@@ -1,0 +1,77 @@
+<div class="card">
+  <h3 class="mb-2">Telco Report</h3>
+
+  <div class="col-12 md:col-12">
+    <div class="col-12">
+      <section class="col-12 transaction-filter">
+        <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+          <div class="field col-2 md:col-12 p-2">
+            <label htmlFor="zip">From Date</label>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+          </div>
+
+          <div class="field col-2 md:col-12 p-2">
+            <label htmlFor="zip">To Date</label>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+          </div>
+          <div class="field col-3 md:col-12 p-2">
+            <label htmlFor="type">Operator</label>
+            <p-dropdown [options] ="operatorList" placeholder="Select operator" [(ngModel)]="selectedOperator" optionLabel="key"
+                        optionValue="value" ></p-dropdown>
+          </div>
+        </div>
+
+        <div class="btn-box col-12 md:col-12 p-2 text-right">
+          <button class="btn btn-md btn-primary" type="button" (click)="onFilter()">
+            <i class="pi pi-filter"></i>
+            Filter
+          </button>
+          <button class="btn btn-md btn-secondary mx-1" type="button" (click)="onReset()">
+            Reset
+          </button>
+          <button class="btn btn-md btn-primary" type="button" (click)="onExport()">
+            Export
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <p-table [value]="telcoReport" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="false"
+             [totalRecords]="totalSize" [showCurrentPageReport]="true"
+             currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+          <th>Telco</th>
+          <th>Total Sessions</th>
+          <th>Revenue Session</th>
+          <th>Non Revenue Session</th>
+          <th>Free Session</th>
+          <th>Non Registered</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-telcoReportInfo>
+        <tr *ngFor="let details of telcoReportInfo.telcoReportDetails; let j=index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ telcoReportInfo.operatorName }}</td>
+          <td>{{ details.totalSession }}</td>
+          <td>{{ details.revenueSession }}</td>
+          <td>{{ details.nonRevenueSession }}</td>
+          <td>{{ details.freeSession }}</td>
+          <td>{{ details.nonRegistered }}</td>
+          <td>
+            {{ telcoReportInfo.dynamicDetails | slice: 0:20 }}
+            <span *ngIf="telcoReportInfo?.dynamicDetails?.length > 20">...</span>
+            <span>
+          <button *ngIf="telcoReportInfo?.dynamicDetails?.length > 20" pButton pRipple type="button" icon="pi pi-arrow-up-right"
+                  class="p-button-rounded p-button-secondary p-button-text"
+                  (click)="show(telcoReportInfo?.dynamicDetails, telcoReportInfo.transactionRef)"></button>
+        </span>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+  </div>
+</div>
+

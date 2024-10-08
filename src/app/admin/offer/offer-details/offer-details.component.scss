@@ -1,0 +1,11 @@
+.data-table {
+  display: flex;
+}
+
+.key {
+  width: 50%;
+}
+
+.val::before {
+  content: ' ';
+}

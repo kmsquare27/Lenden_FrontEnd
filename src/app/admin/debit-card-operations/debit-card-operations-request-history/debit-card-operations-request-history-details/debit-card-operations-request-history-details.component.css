@@ -1,0 +1,15 @@
+.row {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .button-container {
+    flex-grow: 1;
+    position: relative;
+  }
+  
+  .button-container button {
+    position: absolute;
+    bottom: 4px;
+    right: 12px;
+  }

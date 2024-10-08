@@ -1,0 +1,473 @@
+<div class="row">
+  <div class="col-xl-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="row">
+          <p-accordion>
+            <p-accordionTab header="Basic Information" [selected]="true">
+              <div class="col-12">
+                <div class="text-start">
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.createdDate
+                    "
+                  >
+                    <strong>Date of Request :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.createdDate
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.walletNumber
+                    "
+                  >
+                    <strong>Wallet Number :</strong
+                    ><span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.walletNumber
+                    }}</span>
+                  </p>
+
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.walletType
+                    "
+                  >
+                    <strong>Wallet Type :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.walletType
+                    }}</span>
+                  </p>
+
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo?.name
+                    "
+                  >
+                    <strong>Name :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo?.name
+                    }}</span>
+                  </p>
+
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo?.nid
+                    "
+                  >
+                    <strong>NID :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo?.nid
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.cardNetworkType
+                    "
+                  >
+                    <strong>Card Network :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.cardNetworkType
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.typeOfCard
+                    "
+                  >
+                    <strong>Type of Card :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.typeOfCard
+                    }}</span>
+                  </p>
+
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.allocatedBank
+                    "
+                  >
+                    <strong>Allocated Bank :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.allocatedBank
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.cardCharge
+                    "
+                  >
+                    <strong>Card Charge :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.cardCharge
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.deliveryCharge
+                    "
+                  >
+                    <strong>Delivery Charge :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.deliveryCharge
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.subscriptionCharge
+                    "
+                  >
+                    <strong>Subscription Charge :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.subscriptionCharge
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.cardRequisitionStatus
+                    "
+                  >
+                    <strong>Card Requisition Status :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionBasicInfo
+                        ?.cardRequisitionStatus
+                    }}</span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab header="Documents">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted">
+                    <strong>Office Id :</strong>
+                    <input
+                      pInputText
+                      id="officeIdImageUpload"
+                      type="file"
+                      class="form-control"
+                      (change)="uploadOfficeIdImage($event)"
+                    />
+                    <span class="ms-2" *ngIf="officeIdPreviewImg">
+                      <p-image
+                        [src]="officeIdPreviewImg"
+                        [alt]="officeIdImgAlt"
+                        width="150"
+                        height="100"
+                        [preview]="true"
+                      ></p-image>
+                    </span>
+                  </p>
+
+                  <p class="text-muted">
+                    <strong>Electric Bill :</strong>
+                    <input
+                      pInputText
+                      id="electricBillImageUpload"
+                      type="file"
+                      class="form-control"
+                      (change)="uploadElectricityBillImage($event)"
+                    />
+                    <span class="ms-2" *ngIf="electricBillPreviewImg">
+                      <p-image
+                        [src]="electricBillPreviewImg"
+                        [alt]="electricBillImgAlt"
+                        width="150"
+                        height="100"
+                        [preview]="true"
+                      ></p-image>
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab header="Additional Information">
+              <div class="col-12">
+                <div class="text-start">
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.dob
+                    "
+                  >
+                    <strong>Date of Birth :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.dob
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.gender
+                    "
+                  >
+                    <strong>Gender :</strong
+                    ><span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.gender
+                    }}</span>
+                  </p>
+
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.fatherName
+                    "
+                  >
+                    <strong>Father Name :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.fatherName
+                    }}</span>
+                  </p>
+
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.motherName
+                    "
+                  >
+                    <strong>Mother Name :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.motherName
+                    }}</span>
+                  </p>
+
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.tin
+                    "
+                  >
+                    <strong>TIN :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.tin
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.religion
+                    "
+                  >
+                    <strong>Religion :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.religion
+                    }}</span>
+                  </p>
+                  <p class="text-muted">
+                    <strong>Contact Address </strong>
+                    <input
+                      pInputText
+                      id="contactAddress"
+                      type="text"
+                      [(ngModel)]="contactAddress"
+                    />
+                  </p>
+
+                  <p class="text-muted">
+                    <strong>Present Address </strong>
+                    <input
+                      pInputText
+                      id="presentAddress"
+                      type="text"
+                      [(ngModel)]="presentAddress"
+                    />
+                  </p>
+                  <p class="text-muted">
+                    <strong>Present PostCode </strong>
+                    <input
+                      pInputText
+                      id="presentPostCode"
+                      type="number"
+                      [(ngModel)]="presentPostCode"
+                    />
+                  </p>
+                  <p class="text-muted">
+                    <strong>Permanent Address </strong>
+                    <input
+                      pInputText
+                      id="permanentAddress"
+                      type="text"
+                      [(ngModel)]="permanentAddress"
+                    />
+                  </p>
+                  <p class="text-muted">
+                    <strong>Permanent PostCode </strong>
+                    <input
+                      pInputText
+                      id="permanentPostcode"
+                      type="number"
+                      [(ngModel)]="permanentPostCode"
+                    />
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.deliveryAddress
+                    "
+                  >
+                    <strong>Delivery Address</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.deliveryAddress
+                    }}</span>
+                  </p>
+                  <p
+                    class="text-muted"
+                    *ngIf="
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.preferredBranch
+                    "
+                  >
+                    <strong>Preferred Branch :</strong>
+                    <span class="ms-2">{{
+                      cardRequistionDetailsInfo.cardRequisitionOtherInformation
+                        ?.preferredBranch
+                    }}</span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab header="Nominee Information">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted">
+                    <strong>Name </strong>
+                    <input
+                      pInputText
+                      id="nomineeName"
+                      type="text"
+                      [(ngModel)]="nomineeName"
+                    />
+                  </p>
+                  <p class="text-muted">
+                    <strong>NID </strong>
+                    <input
+                      pInputText
+                      id="nomineeNID"
+                      type="number"
+                      [(ngModel)]="nomineeNid"
+                    />
+                  </p>
+
+                  <p class="text-muted">
+                    <strong>Relationship </strong>
+                    <p-dropdown
+                      [options]="nomineeRelationShipList"
+                      [(ngModel)]="nomineeRelationship"
+                      [filter]="true"
+                      optionLabel="value"
+                      optionValue="key"
+                    ></p-dropdown>
+                  </p>
+
+                  <p class="text-muted">
+                    <strong>Phone Number </strong>
+                    <input
+                      pInputText
+                      id="nomineePhoneNumber"
+                      type="number"
+                      [(ngModel)]="nomineePhoneNumber"
+                    />
+                  </p>
+                  <p class="text-muted">
+                    <strong>Date Of Birth </strong>
+                    <input
+                      pInputText
+                      id="nomineeDOB"
+                      type="date"
+                      [(ngModel)]="nomineeDob"
+                    />
+                  </p>
+                  <p class="text-muted">
+                    <strong>Nid Front :</strong>
+                    <input
+                      pInputText
+                      id="nomineeNidFrontImageUpload"
+                      type="file"
+                      class="form-control"
+                      (change)="uploadNomineeNidFrontImage($event)"
+                    />
+                    <span class="ms-2" *ngIf="nomineeNidFrontPreviewImg">
+                      <p-image
+                        [src]="nomineeNidFrontPreviewImg"
+                        [alt]="nomineeNidFrontImgAlt"
+                        width="150"
+                        height="100"
+                        [preview]="true"
+                      ></p-image>
+                    </span>
+                  </p>
+                  <p class="text-muted">
+                    <strong>Nid Back :</strong>
+                    <input
+                      pInputText
+                      id="nomineeNidBackImageUpload"
+                      type="file"
+                      class="form-control"
+                      (change)="uploadNomineeNidBackImage($event)"
+                    />
+                    <span class="ms-2" *ngIf="nomineeNidBackPreviewImg">
+                      <p-image
+                        [src]="nomineeNidBackPreviewImg"
+                        [alt]="nomineeNidBackImgAlt"
+                        width="150"
+                        height="100"
+                        [preview]="true"
+                      ></p-image>
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
+          </p-accordion>
+        </div>
+        <button class="btn btn-primary m-1" type="button" (click)="submit()">
+          Update
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

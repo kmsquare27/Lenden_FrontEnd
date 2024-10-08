@@ -1,0 +1,75 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>
+        Add Document
+      </h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="addDocumentForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <div *ngFor="let type of ultimateTypeList; let i = index">
+              <label htmlFor="image" [style.margin-left.px]="5" class="fw-bold">{{ type }}</label>
+              <div class="p-inputgroup m-1">
+                <input
+                id="{{type}}"
+                type="file"
+                class="form-control"
+                (change)="onFiledSourceChange($event, type, i); showUploadedImage(i)"/>
+              </div>
+              <div class="image-container">
+                <ng-template ngFor let-documentItem [ngForOf]="imageDocuments[i]">
+                    <div *ngIf="isImage(documentItem.fileName)" class="text-center">
+                      <p-image class="m-1" [src]="sanitizeImageSource(documentItem.path)" [alt]="documentItem.fileName" width="100" height="50" [preview]="true"></p-image>
+                      <div [style.margin-bottom.px]="10">{{ removeTime(documentItem.createdDate) }}</div>
+                    </div>
+                    <div *ngIf="!isImage(documentItem.fileName)" class="text-center">
+                      <button class="btn btn-secondary customize-size margin-style" pTooltip="Open in new tab" tooltipPosition="top" (click)="downloadFile(documentItem.path)">Document</button>
+                      <div [style.margin-bottom.px]="10">{{ removeTime(documentItem.createdDate) }}</div>
+                    </div>
+                </ng-template>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+
+            <label htmlFor="image" [style.margin-left.px]="5" class="fw-bold">Add Other Document: </label><br>
+            <input pInputText class="m-1" style="width:100%" type="text" [ngModelOptions]="{standalone: true}" placeholder="Enter Document Name"
+              [(ngModel)]="othersImageType"
+              [disabled]="disableOtherInput"
+              (input)="othersImage()"/>
+            <div *ngIf="showOthersImage" class="p-inputgroup m-1">
+              <input
+              id="attestationImage"
+              type="file"
+              class="form-control"
+              (change)="onFiledSourceChange($event, othersImageType, 'imageOthersType')"/>
+            </div>
+            <div *ngIf="showOthersImage" class="image-style">
+              <ng-container *ngIf="imageOthersType">
+                 <p-image *ngIf="isOtherImage" [src]="storeOtherImage" alt="Image" width="100" height="50" [preview]="true"></p-image>
+                 <button *ngIf="!isOtherImage" class="btn btn-secondary customize-size" pTooltip="Open in new tab" tooltipPosition="right" (click)="downloadFile(optinalDocument)">Document</button>
+              </ng-container>
+            </div>
+                            
+          </div>
+
+        </div>
+
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" [routerLink]="['/admin/merchant/requests', id]">
+            Cancel
+          </button>
+          <button [disabled]="!enableDocumentButton" class="btn btn-primary m-1" type="button" (click)="submit()">
+            <i class="uil-plus"></i>
+            Add Document
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

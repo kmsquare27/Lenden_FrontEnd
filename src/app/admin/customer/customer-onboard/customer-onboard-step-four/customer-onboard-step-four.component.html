@@ -1,0 +1,101 @@
+<div class="col-12">
+  <div class="card ">
+    <div class="row">
+      <div class="col">
+        <h4>Review and Confirm</h4>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <div class="text-start">
+          <p class="text-muted" *ngIf="onboardEkycNidData">
+            <strong>Phone :</strong><span class="ms-2">{{phoneNo}}</span>
+          </p>
+
+          <p class="text-muted" *ngIf="onboardEkycNidData?.name">
+            <strong>Name :</strong>
+            <span class="ms-2">{{onboardEkycNidData?.name}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData?.nameBengali">
+            <strong>Name (Bengali) :</strong>
+            <span class="ms-2">{{onboardEkycNidData?.nameBengali}}</span>
+          </p>
+
+          <p class="text-muted" *ngIf="onboardEkycNidData.fatherName">
+            <strong>Father's Name :</strong>
+            <span class="ms-2">{{onboardEkycNidData.fatherName}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData.fatherNameBengali">
+            <strong>Father's Name (Bengali) :</strong>
+            <span class="ms-2">{{onboardEkycNidData.fatherNameBengali}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData.motherName">
+            <strong>Mother's Name :</strong>
+            <span class="ms-2">{{onboardEkycNidData.motherName}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData.motherNameBengali">
+            <strong>Mother's Name (Bengali) :</strong>
+            <span class="ms-2">{{onboardEkycNidData.motherNameBengali}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData.spouseNameEN">
+            <strong>Spouse's Name :</strong>
+            <span class="ms-2">{{onboardEkycNidData.spouseNameEN}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData.spouseNameBN">
+            <strong>Spouse's Name (Bengali) :</strong>
+            <span class="ms-2">{{onboardEkycNidData.spouseNameBN}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData?.dob">
+            <strong>Date of Birth :</strong>
+            <span class="ms-2">{{onboardEkycNidData?.dob}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData?.nid">
+            <strong>National ID :</strong>
+            <span class="ms-2">{{onboardEkycNidData?.nid}}</span>
+          </p>
+
+          <p class="text-muted" *ngIf="onboardEkycNidData.presentAddress">
+            <strong>Present Address :</strong>
+            <span class="ms-2">{{onboardEkycNidData.presentAddress}}</span>
+          </p>
+
+          <p class="text-muted" *ngIf="onboardEkycNidData.presentAddressBN">
+            <strong>Present Address (Bengali) :</strong>
+            <span class="ms-2">{{onboardEkycNidData.presentAddressBN}}</span>
+          </p>
+
+          <p class="text-muted" *ngIf="onboardEkycNidData.permanentAddress">
+            <strong>Permanent Address :</strong>
+            <span class="ms-2">{{onboardEkycNidData.permanentAddress}}</span>
+          </p>
+
+          <p class="text-muted" *ngIf="onboardEkycNidData.permanentAddressBN">
+            <strong>Permanent Address (Bengali) :</strong>
+            <span class="ms-2">{{onboardEkycNidData.permanentAddressBN}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData.postCode">
+            <strong>Post Code :</strong>
+            <span class="ms-2">{{onboardEkycNidData.postCode}}</span>
+          </p>
+          <p class="text-muted" *ngIf="onboardEkycNidData.postOffice">
+            <strong>Post Office :</strong>
+            <span class="ms-2">{{onboardEkycNidData.postOffice}}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-right">
+      <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+        Cancel
+      </button>
+      <button
+        class="btn btn-primary m-1"
+        type="button"
+        [disabled]="confirmOnboardForm.invalid"
+        (click)="confirmOnboard()">
+        Confirm and Onboard
+      </button>
+    </div>
+  </div>
+</div>

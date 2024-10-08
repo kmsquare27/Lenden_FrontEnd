@@ -1,0 +1,96 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>General Ledger</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="generalLedgerForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="field col-6 md:col-12 p-2">
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="startDate">Start Date<span class="required">*</span></label>
+              <p-calendar
+                [showIcon]="true"
+                inputId="startDate"
+                [maxDate]="maxFromDate"
+                formControlName="startDate"
+                (onSelect)="onDateSelect($event,'start')">
+              </p-calendar>
+            </div>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="endDate">End Date<span class="required">*</span></label>
+              <p-calendar
+                [showIcon]="true"
+                inputId="endDate"
+                [maxDate]="maxToDate"
+                [minDate]="minToDate"
+                formControlName="endDate"
+                (onSelect)="onDateSelect($event,'end')">
+              </p-calendar>
+            </div>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="glAccountId">GL Account <span class="required">*</span></label>
+              <p-dropdown
+                [options]="glAccountlist"
+                [filter]="false"
+                placeholder="Select Account"
+                optionLabel="name"
+                optionValue="id"
+                formControlName="glAccountId"
+              >
+              <ng-template let-account pTemplate="item">
+                {{ account.name + '(' + account.glCode + ')' }}
+              </ng-template>
+            </p-dropdown>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button
+            class="btn btn-primary m-1"
+            type="button"
+            [disabled]="generalLedgerForm.invalid"
+            (click)="searchGeneralLedger()">
+            {{ "Search" }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div *ngIf="isResponse">
+      <div class="user-list-header__action col-12 text-right">
+        <button class="btn btn-primary m-1 " [disabled]="balanceSheetList.length === 0" (click)="exportReport()">
+          Export
+        </button>
+      </div>
+      <p-table [value]="rows"
+      [lazy]="true"
+      (onLazyLoad)="loadData($event)"
+      [rows]="rowss"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [totalRecords]="noOfRows"
+      [paginator]="true"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      <!-- <p-table  [value]="rows"> -->
+        <ng-template pTemplate="header">
+          <tr>
+            <th>SL</th>
+            <th *ngFor="let columnName of columnNames">{{ columnName | keyToLabel }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowData let-i="rowIndex">
+          <tr >
+            <td> {{i+1}} </td>
+            <td *ngFor="let rowValue of rowData">
+              {{rowValue}}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+  </div>
+
+  </div>
+</div>

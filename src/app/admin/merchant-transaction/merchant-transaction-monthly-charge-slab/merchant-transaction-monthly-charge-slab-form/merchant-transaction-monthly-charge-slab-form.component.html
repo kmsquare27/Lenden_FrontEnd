@@ -1,0 +1,90 @@
+<div class="col-12">
+  <div class="card" *ngIf="monthlyChargeSlabForm">
+    <div class="card-title">
+      <h3>{{ monthlyChargeSlabDetails ? "Edit" : "Create" }} Monthly Charge Slab</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="monthlyChargeSlabForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="monthlyTotalTransactionMinCount">Monthly Total Transaction Min Count<span class="required">*</span></label>
+            <input
+              pInputText
+              id="monthlyTotalTransactionMinCount"
+              type="text"
+              formControlName="monthlyTotalTransactionMinCount"
+              />
+            </div>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="monthlyTotalTransactionMaxCount">Monthly Total Transaction Max Count<span class="required">*</span></label>
+              <input
+              pInputText
+              id="monthlyTotalTransactionMaxCount"
+              type="text"
+              formControlName="monthlyTotalTransactionMaxCount"
+              [min]="monthlyChargeSlabForm.value?.monthlyTotalTransactionMinCount"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="monthlyTotalTransactionMinAmount">Monthly Total Transaction Min Amount<span class="required">*</span></label>
+            <input
+              pInputText
+              id="monthlyTotalTransactionMinAmount"
+              type="text"
+              formControlName="monthlyTotalTransactionMinAmount"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="monthlyTotalTransactionMaxAmount">Monthly Total Transaction Max Amount<span class="required">*</span></label>
+            <input
+              pInputText
+              id="monthlyTotalTransactionMaxAmount"
+              type="text"
+              formControlName="monthlyTotalTransactionMaxAmount"
+              [min]="monthlyChargeSlabForm.value?.monthlyTotalTransactionMinAmount"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="chargeValueInPercent">Charge Value in Percent<span class="required">*</span></label>
+            <input
+              pInputText
+              id="chargeValueInPercent"
+              type="text"
+              formControlName="chargeValueInPercent"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionFeatureCode"
+              >Transaction Config Selectors <span class="required">*</span></label
+            >
+            <p-dropdown
+                [options]="configSelectors"
+                [filter]="true"
+                placeholder="Select Config Selector"
+                optionLabel="selectorName"
+                optionValue="selectorCode"
+                formControlName="selectorCode"
+                ></p-dropdown>
+          </div>
+          
+        </div>
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" [routerLink]="['/admin/merchant-transaction-monthly-charge-slab']">
+            Cancel
+          </button>
+          <button
+            [disabled]="monthlyChargeSlabForm.invalid"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="submit()"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

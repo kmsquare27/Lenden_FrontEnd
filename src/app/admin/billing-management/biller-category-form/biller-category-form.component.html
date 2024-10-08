@@ -1,0 +1,126 @@
+<div class="col-12">
+  <div class="card" *ngIf="billerCategoryForm">
+    <div class="card-title">
+      <h3>
+        {{
+        billerCategoryDetails
+        ? "Edit Biller Category"
+        : "Create Biller Category"
+        }}
+      </h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="billerCategoryForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billerCategoryCode">Biller Category Code <span class="required">*</span></label>
+            <input pInputText [readOnly]="billerCategoryDetails" id="billerCategoryCode" type="text"
+              formControlName="billerCategoryCode" />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billerCategoryName">Biller Category Name <span class="required">*</span></label>
+            <input pInputText id="billerCategoryName" type="text" formControlName="billerCategoryName" />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billerParentCategoryCode">Parent Category</label>
+            <p-dropdown [options]="parentCategoryList" [filter]="true" filterBy="billerCategoryName" placeholder="Select Parent Category"
+              optionLabel="billerCategoryName" optionValue="billerCategoryCode"
+              formControlName="billerParentCategoryCode">
+            </p-dropdown>
+          </div>
+
+          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billPaymentAmountMonthlyMinLimit">Bill Payment Amount Monthly Min Limit <span
+                class="required">*</span></label>
+            <input pInputText id="billPaymentAmountMonthlyMinLimit" type="number"
+              formControlName="billPaymentAmountMonthlyMinLimit" />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billPaymentAmountMonthlyMaxLimit">Bill Payment Amount Monthly Max Limit <span
+                class="required">*</span></label>
+            <input pInputText id="billPaymentAmountMonthlyMaxLimit" type="number"
+              formControlName="billPaymentAmountMonthlyMaxLimit" />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billPaymentAmountDailyMinLimit">Bill Payment Amount Daily Min Limit <span
+                class="required">*</span></label>
+            <input pInputText id="billPaymentAmountDailyMinLimit" type="number"
+              formControlName="billPaymentAmountDailyMinLimit" />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billPaymentAmountDailyMaxLimit">Bill Payment Amount Daily Max Limit <span
+                class="required">*</span></label>
+            <input pInputText id="billPaymentAmountDailyMaxLimit" type="number"
+              formControlName="billPaymentAmountDailyMaxLimit" />
+          </div> -->
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billerCategoryIcon">Biller Category Icon <span class="required">*</span></label>
+            <div class="p-inputgroup">
+              <input
+              id="billerCategoryIcon"
+              type="file"
+              class="form-control"
+              formControlName="fileSource"
+              (change)="onFiledSourceChange($event)"
+            />
+            </div>
+            
+            <div>
+              <ng-container *ngIf="isImageUploaded; else apiResponseImage">
+                <p-image [src]="image" alt="Image" width="150" height="100" [preview]="true"></p-image>
+              </ng-container>
+              <ng-template #apiResponseImage>
+                  <ng-container *ngIf="billerCategoryDetails?.billerCategoryIcon; else noImage">
+                    <p-image [src]="sanitizeImageSource(billerCategoryDetails?.billerCategoryIcon)" alt="Image" width="150" height="100" [preview]="true"></p-image>
+                  </ng-container>
+                  <ng-template #noImage>
+                    <!-- This handles 'Create Biller Category' -->
+                  </ng-template>
+              </ng-template>
+            </div>
+            
+            
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <input pInputText id="billerCategoryIcon" type="text" hidden formControlName="billerCategoryIcon" placeholder="Image URL" readonly />
+          </div>
+
+          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="userType">User Type <span class="required">*</span></label>
+            <p-dropdown [options]="userTypeDropDown" [filter]="false" placeholder="Select user type" optionLabel="name"
+              optionValue="code" formControlName="userType"></p-dropdown>
+          </div> -->
+
+          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="userType">Group</label>
+            <p-dropdown [options]="groupDropDown" [filter]="false" placeholder="Select group" optionLabel="groupName"
+              optionValue="groupId" formControlName="userGroupId"></p-dropdown>
+          </div> -->
+
+          <div *ngIf="billerCategoryDetails" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <div class="p-field-checkbox">
+              <p-checkbox formControlName="isActive" [binary]="true" inputId="isActive"></p-checkbox>
+              <label class="mx-2" htmlFor="isActive">Is Active</label>
+            </div>
+          </div>
+        </div>
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" [routerLink]="['/admin/biller-management']">
+            Cancel
+          </button>
+          <button [disabled]="billerCategoryForm.invalid" class="btn btn-primary m-1" type="button" (click)="
+              billerCategoryDetails ? editBillerCategory() : addBillerCategory()
+            ">
+            <i class="uil-plus"></i>
+            {{ billerCategoryDetails ? "Edit" : "Create" }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

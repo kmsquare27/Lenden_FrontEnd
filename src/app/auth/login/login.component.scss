@@ -1,0 +1,16 @@
+.auth-background {
+    background-image: url('/assets/images/bg-pattern-light.svg');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+}
+
+.login-page-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+input::placeholder {
+    color: #6e7174;
+}

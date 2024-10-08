@@ -1,0 +1,34 @@
+<div class="row">
+  <div class="col-12">
+    <div class="card widget-inline">
+      <div class="card-body p-0">
+        <div class="row">
+          <div class="col">
+            <h3 class="text-muted">Application Settings</h3>
+          </div>
+          <!-- <div class="user-list-header__action col-6 text-right">
+            <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+              <i class="pi pi-filter"></i> Filter
+            </button>
+          </div> -->
+          <!-- <div class="col text-right">
+                      
+                      <h4 class="text-muted">Showing Last 6 Months Summary</h4>
+                  </div> -->
+        </div>
+        <div class="row g-0">
+          <div class="col-sm-6 col-lg-3 box" *ngFor="let item of serviceList">
+            <div class="card rounded-0 shadow-none m-1 border border-light" height="2rem">
+              <div class="card-body text-center pe-auto" [routerLink]="['list']" [queryParams]="{service: item.applicationSettingServiceUrl}" >
+                <!-- <i class="uil-bill font-24"></i> -->
+                <h4 class="text-muted font-15 mb-0"><span>{{item.applicationSettingServiceName}}</span></h4>
+                <!-- <p class="text-muted font-15 mb-0">{{item.applicationSettingServiceName}}</p> -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

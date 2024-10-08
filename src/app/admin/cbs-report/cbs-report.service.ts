@@ -1,0 +1,122 @@
+import {HttpClient, HttpParams} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {ApplicationConfigService} from 'src/app/core/config/application-config.service';
+import {TempRequestService} from 'src/app/core/services/temp-request.service';
+import {CommonService} from 'src/app/shared/services/common.service';
+import {Observable} from "rxjs";
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CbsReportService {
+  private resourceUrl = this.applicationConfigService.getEndpointFor('admin/cbs-report');
+
+  constructor(
+    private http: HttpClient,
+    private commonService: CommonService,
+    private applicationConfigService: ApplicationConfigService,
+    protected tempRequestService: TempRequestService,
+  ) {
+  }
+
+  getBalanceSheet(data: any): Observable<any> {
+    const params = new HttpParams().set('endDate', data.endDate);
+
+    const api = `${this.resourceUrl}/balance-sheet`;
+
+    return this.http.get(api, {params});
+  }
+
+  exportBalanceSheet(data: any) {
+    const params = new HttpParams().set('endDate', data.endDate);
+
+    return this.http.get(`${this.resourceUrl}/balance-sheet/export?${ params }`, { responseType: 'arraybuffer' });
+  }
+  exportGeneralLedger(data: any) {
+    const params = new HttpParams()
+    .set('endDate', data.endDate)
+    .set('glAccountId', data.glAccountId)
+    .set('startDate', data.startDate);    
+    return this.http.get(`${this.resourceUrl}/general-ledger/export?${params}`, { responseType: 'arraybuffer' });
+  }
+  exportIncomeStatement(data: any) {
+    const params = new HttpParams()
+    .set('endDate', data.endDate)
+    .set('startDate', data.startDate); 
+    return this.http.get(`${this.resourceUrl}/income-statement/export?${params}`, { responseType: 'arraybuffer' });
+  }
+  exportTrailBalance(data: any) {
+    const params = new HttpParams()
+    .set('endDate', data.endDate)
+    .set('startDate', data.startDate); 
+    return this.http.get(`${this.resourceUrl}/trail-balance/export?${params}`, { responseType: 'arraybuffer' });
+  }
+
+
+  getGeneralLedger(data: any): Observable<any> {
+    const params = new HttpParams()
+      .set('endDate', data.endDate)
+      .set('glAccountId', data.glAccountId)
+      .set('startDate', data.startDate);
+
+    const api = `${this.resourceUrl}/general-ledger`;
+
+    return this.http.get(api, {params});
+  }
+
+  getIncomeStatement(data: any): Observable<any> {
+    const params = new HttpParams()
+      .set('endDate', data.endDate)
+      .set('startDate', data.startDate);
+
+    const api = `${this.resourceUrl}/income-statement`;
+
+    return this.http.get(api, {params});
+  }
+
+  getTrailBalance(data: any): Observable<any> {
+    const params = new HttpParams()
+      .set('endDate', data.endDate)
+      .set('startDate', data.startDate);
+
+    const api = `${this.resourceUrl}/trail-balance`;
+
+    return this.http.get(api, {params});
+  }
+
+  getAllGlAccounts() {
+    const api = `${this.resourceUrl}/get-gl-accounts`;
+
+    return this.http.get(api);
+  }
+
+  getSatementReport(data: any, stDate: any, enDate: any): Observable<any> {
+    let params = '';
+    if (data.startDate) {
+      params += `fromDate=${stDate}`;
+    }
+    if (data.endDate) {
+      params+= params != '' ? '&' : ''; 
+      params += `toDate=${enDate}`;
+    }
+
+    this.resourceUrl = this.applicationConfigService.getEndpointFor(
+      `${data.userType}/transaction-history/statement/${data.userIdentity}/export`
+    );
+    const api = `${this.resourceUrl}?${params}`;
+
+    return this.http.get(api, { responseType: 'arraybuffer' });
+  }
+
+  getEmoneyReportDetails(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor('merchant');
+    return this.http.get<any[]>(`${resourceUrl}/e-money/request/all?${options}`, { observe: 'response' });
+  }
+
+  reportMerchant(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor('merchant');
+    return this.http.get(`${resourceUrl}/e-money/request/export?${options}`, { responseType: 'arraybuffer' });
+  }
+}

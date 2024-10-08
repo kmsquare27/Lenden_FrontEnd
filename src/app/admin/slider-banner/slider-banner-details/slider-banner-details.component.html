@@ -1,0 +1,66 @@
+<div class="col-12">
+    <div class="card">
+      <div class="card-title">
+        <h3>Slider Banner Details</h3>
+      </div>
+      <div class="col-12" *ngIf="details">
+        <div class="p-fluid p-formgrid grid">
+          <!-- <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Banner ID</h5>
+            <p>{{ details.id }}</p>
+          </div> -->
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Banner Title</h5>
+            <p>{{ details.bannerTitle }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Banner Image</h5>
+            <p-image [src]="details.bannerImage" alt="Banner Image" height="90" width="393" (click)="openImageInNewTab(details.bannerImage)"></p-image>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Scheduler Type</h5>
+            <p>{{ details.schedulerType === 1 ? "Now" : "Scheduled" }}</p>
+          </div>
+
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Start Date</h5>
+            <p>{{ details.startDate }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">End Date</h5>
+            <p>{{ details.endDate }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Linked Feature Name</h5>
+            <p>{{ getFeatureName(details.linkedFeatureCode) }}</p>
+          </div>
+          <div *ngIf="details?.bannerUrl != ''" class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Banner Url</h5>
+            <p>{{ details.bannerUrl }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Platform Type</h5>
+            <p>
+              {{
+                  details.platformType === 1
+                      ? "Customer"
+                      : details.platformType === 2
+                      ? "Merchant"
+                      : details.platformType === 4
+                      ? "Both"
+                      : "Unknown"
+              }}
+          </p>          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Banner Order</h5>
+            <p>{{ details.bannerOrder }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="email">Is Active</h5>
+            <p>{{ details.isActive ? "Active" : "InActive" }}</p>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  

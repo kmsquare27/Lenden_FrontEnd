@@ -1,0 +1,33 @@
+<div class="card" *ngIf="dataList">
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3>Income Statement</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      
+      <button class="btn btn-primary m-1"
+        [disabled]="responseData.data.data.length === 0" (click)="exportReport()">
+        Export
+      </button>
+    </div>
+  </section>
+  <p-table [value]="dataList.data.data">
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let column of dataList.data.columnHeaders">{{ column.columnName | keyToLabel}}</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData>
+      <tr>
+        <ng-container *ngFor="let cell of rowData.row; let j = index">
+          <td *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'" [ngClass]="{'fw-bold': j == 0}">
+            {{ cell | number: '1.2-2'}}
+          </td>
+          <td *ngIf="dataList.data.columnHeaders[j].columnType !== 'numeric'" [ngClass]="{'fw-bold': j == 0}">
+            {{ cell }}
+          </td>
+        </ng-container>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

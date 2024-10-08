@@ -1,0 +1,108 @@
+<div class="card">
+  <section class="charge-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="charge-list-header__title col-6 text-left">
+      <h3>Charge and GL</h3>
+    </div>
+    <div class="charge-list-header__action col-6 text-right">
+      <button
+        class="btn btn-outline-primary mr-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <button class="btn btn-primary" [routerLink]="['./create']">
+        <i class="uil-plus"></i> Create
+      </button>
+    </div>
+  </section>
+
+  <p-table
+    [value]="chargeList"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th pSortableColumn="transactionCategoryCode">Transaction Category <p-sortIcon field="transactionCategoryCode"></p-sortIcon></th>
+        <th>Transaction Feature Code</th>
+        <th>Charge GL Acc</th>
+        <th>Fee GL Acc</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-chargeInfo>
+      <tr>
+        <td>{{i + 1}}</td>
+        <td>{{ chargeInfo.transactionCategoryCode }}</td>
+        <td>{{ chargeInfo.transactionFeatureCode }}</td>
+        <td>{{ chargeInfo.chargeGlAccountNo }}</td>
+        <td>{{ chargeInfo.feeGlAccountNo }}</td>
+        <td>
+          <div class="btn-wrapper">
+            <button
+              [routerLink]="['./', 'details', chargeInfo.id]"
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-info-circle"
+              class="p-button-rounded p-button-success p-button-text"
+            ></button>
+            <button
+              [routerLink]="['./', 'edit', chargeInfo.id]"
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-pencil"
+              class="p-button-rounded p-button-warning p-button-text"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="categoryCode">Category Code</label>
+          <input
+            pInputText
+            placeholder="filter by transaction category code"
+            id="categoryCode"
+            type="text"
+            [(ngModel)]="queryModel.transactionCategoryCode"
+          />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="featureCode">Feature Code</label>
+          <input
+            pInputText
+            placeholder="filter by transaction feature code"
+            id="featureCode"
+            type="text"
+            [(ngModel)]="queryModel.transactionFeatureCode"
+          />
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

@@ -1,0 +1,221 @@
+<div class="row">
+  <p-accordion>
+    <p-accordionTab header="Edit Merchant" [selected]="true">
+      <div class="card ">
+        <div class="card-title d-flex justify-content-between align-items-center">
+          <h3>Edit Merchant</h3>
+        </div>
+        <div class="">
+          <form [formGroup]="editForm" class="form-container">
+            <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+              <div class="w-100" *ngIf="merchantDetails?.ekycLevel === 2 || merchantDetails?.ekycLevel === 3">
+                <div class="form-group col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="userType">Merchant Name <span class="required">*</span></label>
+                  <input pInputText id="remarks" type="text" placeholder="Enter Merchant Name" formControlName="merchantName" />
+                </div>
+                <div class="form-group col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="userType">Income Source <span class="required">*</span></label>
+                  <p-dropdown [options]="salarySources" [filter]="false" placeholder="Select Income Source" optionLabel="key"
+                    optionValue="value" formControlName="incomeSource"></p-dropdown>
+                </div>
+                <div class="form-group col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="userType">Monthly Income <span class="required">*</span></label>
+                  <p-dropdown [options]="approximateSalaries" [filter]="false" placeholder="Select Monthly Income" optionLabel="key"
+                    optionValue="value" formControlName="monthlyIncome"></p-dropdown>
+                </div>
+                <div class="form-group col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="userType">Rate Card <span class="required">*</span></label>
+                  <p-dropdown [options]="rateCardList" [filter]="false" placeholder="Select Rate Card" optionLabel="name"
+                    optionValue="id" formControlName="rateCardId"></p-dropdown>
+                </div>
+                <div class="form-group col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="group">Group</label>
+                  <p-dropdown [options]="groupList" placeholder="Select Group" formControlName="groupId"
+                          optionLabel="groupName" optionValue="groupCode" [filter]="true"></p-dropdown>
+                </div>
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="merchantDetails?.ekycLevel === 1 || merchantDetails?.ekycLevel === 2 || merchantDetails?.ekycLevel === 3">
+                <label htmlFor="accountStatus">Account Status</label>
+                <p-dropdown
+                  [options]="accountStatus"
+                  placeholder="Select Account Status"
+                  formControlName="accountStatus"
+                  optionLabel="name"
+                  optionValue="code"
+                ></p-dropdown>
+              </div>
+              <div class="w-100" *ngIf="merchantDetails?.ekycLevel === 3">
+                <div class="form-group col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="role">Signatory Hierarchy Level</label>
+                  <p-dropdown [options]="signatoryHierarchyLevels" [filter]="false" placeholder="Select Level"  formControlName="merchantUserHierarchyRange"></p-dropdown>
+                </div>
+                <div class="form-group w-100 my-2">
+                  <button class="btn btn-outline-secondary w-100 text-left" type="button" [routerLink]="['signatory-hierarchy']">
+                    Update Signatory Hierarchy Settings
+                  </button>
+                </div>
+              </div>
+
+              <div class="w-100 form-group col-lg-6 col-md-12 col-sm-12" *ngIf="!openSettlementManualfeild">
+                <label htmlFor="userType">Settlement Mode</label>
+                <p-dropdown [options]="settlementModeList" [filter]="false" placeholder="Select Settlement Mode" optionLabel="key"
+                  optionValue="value" formControlName="settlementInDays" (onChange)="settlementModeChange()"></p-dropdown>
+              </div>
+    
+                <div class="w-100 d-flex justify-content-between" *ngIf="openSettlementManualfeild">
+                  <div class="w-40 form-group col-lg-5 col-md-12 col-sm-12">
+                    <label htmlFor="userType">Settlement Mode</label>
+                    <p-dropdown [options]="settlementModeList" [filter]="false" placeholder="Select Settlement Mode" optionLabel="key"
+                      optionValue="value" formControlName="settlementInDays" (onChange)="settlementModeChange()"></p-dropdown>
+                  </div>
+        
+                  <div class="w-40 form-group col-lg-5 col-md-12 col-sm-12">
+                    <label htmlFor="manualSettlementValue" >Manual Settlement Value<span class="required">*</span></label>
+                    <input pInputText type="number" class="form-control" formControlName="manualSettlementValue"
+                     placeholder="Enter Settlement value" (ngModelChange)="settlementModeValueChange()">
+    
+                    <div *ngIf="editForm.get('manualSettlementValue').hasError('notNull')">
+                      <span style="color: red;">Value cannot be null.</span>
+                    </div>
+                    <div *ngIf="editForm.get('manualSettlementValue').hasError('negativeValue')">
+                      <span style="color: red;">Value must be greater than 0.</span>
+                    </div>
+                  </div>
+                  <!-- <div *ngIf="editForm.get('manualSettlementValue').hasError('negativeValue')">
+                    <small>{{ editForm.get('manualSettlementValue').getError('message') }}</small>
+                  </div> -->
+                </div>
+
+              <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center" *ngIf="merchantDetails?.ekycLevel === 1 || merchantDetails?.ekycLevel === 2 || merchantDetails?.ekycLevel === 3">
+                <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+                  Cancel
+                </button>
+                <button class="btn btn-primary m-1" type="button" [disabled]="!editForm.valid || disableSubmitButton" (click)="submit()">Submit
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+     </p-accordionTab> 
+
+  <p-accordionTab header="Edit Business, Bank & POC Information">
+    <div class="card ">
+      <div class="card-title d-flex justify-content-between align-items-center">
+        <h3>Edit Business, Bank & POC Information</h3>
+      </div>
+      <div class="">
+        <form [formGroup]="editFormOfBusiness" class="form-container">
+          <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+            <div class="w-100" *ngIf="merchantDetails?.ekycLevel === 2 || merchantDetails?.ekycLevel === 3">
+              <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">User Identity <span class="required">*</span></label>
+                <input pInputText id="remarks" type="text" placeholder="Enter User Identity" formControlName="userIdentity" />
+              </div> -->
+              <h4 class="my-3 text-center">Business Information</h4>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Business Name</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Business Name" formControlName="businessName" />
+              </div>
+
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="type">Type Of Business</label>
+                <p-dropdown [options]="businessTypeList" placeholder="Select Type Of Business" formControlName="typeOfBusiness" optionLabel="name"
+                            optionValue="name" [showClear]="true" (onClear)="makeSubTypeToFalse()" (onChange)="onParentTypeChange($event)"></p-dropdown>
+              </div>
+
+              <div *ngIf="showSubTypes" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="type">Business Subtype</label>
+                <p-dropdown [options]="businessSubTypeList" placeholder="Select Business Subtype" formControlName="subTypeOfBusiness" optionLabel="name"
+                            optionValue="name" [showClear]="true"></p-dropdown>
+              </div>
+
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Business Address</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Business Address" formControlName="businessAddress" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Trade Licence Number</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Trade Licence Number" formControlName="tradeLicence" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">TIN</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Tin Number" formControlName="tinNumber" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">BIN</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Bin Number" formControlName="binNumber" />
+              </div>
+
+              <h4 class="my-3 text-center">Point Of Contact Information</h4>
+  
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType" style="margin-right: 10px;">POC Type: </label>
+                <input class="form-radio-input" type="radio" id="ownerCheckbox" [value]="1" formControlName="contactType" />
+                <label class="form-radio-label mx-1" style="margin-right: 20px;" for="ownerCheckbox">Owner</label>
+
+                <input class="form-radio-input" type="radio" id="ownerCheckbox" [value]="2" formControlName="contactType" />
+                <label class="form-radio-label mx-1" style="margin-right: 20px;" for="ownerCheckbox">Representative</label>
+              </div>
+
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Name Of POC</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Name Of POC" formControlName="nameContactPerson" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Phone Number</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Phone Number" formControlName="numberContactPerson" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">NID Number</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter NID Number" formControlName="nidContactPerson" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Email</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Email" formControlName="emailContactPerson" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Permanent Address</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Permanent Address" formControlName="addressContactPerson" />
+              </div>
+
+              <h4 class="my-3 text-center">Bank Information</h4>
+
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Name Of The Bank</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Name Of The Bank" formControlName="bankName" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Bank Account Name</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Bank Account Name" formControlName="bankAccountName" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Bank Account Number</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Bank Account Number" formControlName="bankAccountNo" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Branch</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Branch" formControlName="bankBranchName" />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="userType">Routing Number</label>
+                <input pInputText id="remarks" type="text" placeholder="Enter Routing Number" formControlName="routingNumber" />
+              </div>
+            </div>
+  
+  
+            <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center" *ngIf="merchantDetails?.ekycLevel === 1 || merchantDetails?.ekycLevel === 2 || merchantDetails?.ekycLevel === 3">
+              <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+                Cancel
+              </button>
+              <button class="btn btn-primary m-1" type="button" [disabled]="!editFormOfBusiness.valid" (click)="updateBusinessInformation()">Submit
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>      
+  </p-accordionTab>
+
+  </p-accordion>
+</div>

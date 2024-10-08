@@ -1,0 +1,46 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { CustomerReportListComponent } from './customer/customer-report-list/customer-report-list.component';
+import { MerchantReportListComponent } from './merchant/merchant-report-list/merchant-report-list.component';
+import { MerchantReportDetailsComponent } from './merchant/merchant-report-details/merchant-report-details.component';
+import { CustomerReportDetailsComponent } from './customer/customer-report-details/customer-report-details.component';
+import { WalletBalanceListComponent } from './wallet-balance/wallet-balance-list/wallet-balance-list.component';
+import { WalletBalanceDetailsComponent } from './wallet-balance/wallet-balance-details/wallet-balance-details.component';
+
+const routes: Routes = [
+  {
+    path: 'balance/:userType',
+    component: WalletBalanceListComponent
+  },
+  {
+    path: 'balance/:userType/details/:userIdentity',
+    component: WalletBalanceDetailsComponent
+  },
+  {
+    path: 'status/customer',
+    component: CustomerReportListComponent
+  },
+  {
+    path: 'status/customer/details/:userIdentity',
+    component: CustomerReportDetailsComponent
+  },
+  {
+    path: 'status/merchant',
+    component: MerchantReportListComponent
+  },
+  {
+    path: 'status/merchant/details/:userIdentity',
+    component: MerchantReportDetailsComponent
+  },
+  {
+    path: '',
+    redirectTo: 'customer',
+    pathMatch: 'full'
+  }
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class ReportRoutingModule { }

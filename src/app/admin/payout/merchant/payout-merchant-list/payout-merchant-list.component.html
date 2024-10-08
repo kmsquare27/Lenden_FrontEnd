@@ -1,0 +1,221 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>All Payout List</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-outline-primary" type="button" (click)="showAll()">
+        Show All
+      </button>
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <button class="btn btn-primary mx-1" type="button" (click)="exportReport()">
+        Export
+      </button>
+      <button class="btn btn-primary" type="button" [disabled]="selectedItems.length === 0 || !isPayoutActive"
+        (click)="request.toggle($event)">
+        <i class="pi pi-check"></i> Payout Request
+      </button>
+    </div>
+  </section>
+
+  <p-table (onPage)="onPageChange()" [value]="payoutList" [lazy]="true" (onLazyLoad)="loadData($event)" [(selection)]="selectedItems"
+    [paginator]="true" [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 4rem">
+          <p-tableHeaderCheckbox [disabled]="isHeaderCheckBoxDisable" (click)="onHeaderCheckboxToggle($event)"></p-tableHeaderCheckbox>
+        </th>
+        <th>SL</th>
+        <th>Wallet</th>
+        <th>Name</th>
+        <th>Total Amount</th>
+        <th>Total Charge</th>
+        <th>Total Cashback Amount</th>
+        <th>Total Payable Amount</th>
+        <th>Hold Amount</th>
+        <th>Paid Amount</th>
+        <th>Unpaid Amount</th>
+        <th>Pending Settlement Amount</th>
+        <th>Partial Payout Number</th>
+        <th>No. of Trx</th>
+        <th>Settlement Status</th>
+        <th>Payout Status</th>
+        <th>Maturity Date</th>
+        <th class="text-center">Details</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-payout>
+      <tr [pSelectableRow]="payout">
+        <td>
+          <p-tableCheckbox [value]="payout" [disabled]="payout?.status === 2"></p-tableCheckbox>
+        </td>
+        <td>{{ i + 1 }}</td>
+        <td>{{payout?.toWallet}}</td>
+        <td>{{payout?.toAccountName}}</td>
+        <td>{{payout?.totalAmount}}</td>
+        <td>{{payout?.totalCharge}}</td>
+        <td>{{payout?.cashbackAmount}}</td>
+        <td>{{payout?.settlementTotalAmount}}</td>
+        <td>{{payout?.holdAmount}}</td>
+        <td>{{payout?.paidAmount}}</td>
+        <td>{{payout?.unpaidAmount}}</td>
+        <td>{{payout?.settlementPartialAmount}}</td>
+        <td>{{payout?.numberOfPartialPayout}}</td>
+        <td>{{payout?.numberOfTransaction}}</td>
+        <td>{{payout?.settlementStatus ? 'Done' : 'Pending' }}</td>
+        <td>{{getPayoutStatus(payout?.status)}}</td>
+        <td>{{payout?.settlementDate | date}}</td>
+        <td>
+          <div class="btn-wrapper">
+            <button pButton pRipple type="button" icon="pi pi-eye" class="p-button-rounded p-button-text"
+              [routerLink]="['./', 'details', payout?.id]"></button>
+            <!-- <button pButton pRipple type="button" icon="pi pi-pencil"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [routerLink]="['./', 'edit', reconciliation?.id]"></button> -->
+            <!-- <button pButton pRipple type="button" icon="pi pi-trash"
+                          class="p-button-rounded p-button-text p-button-danger" (click)="submit()"></button> -->
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="paginatorleft"> </ng-template>
+    <ng-template pTemplate="paginatorright"> </ng-template>
+  </p-table>
+  <div *ngIf="this.isMesssageShow && !isHeaderCheckBoxDisable" class="message-container">
+    {{ queryModel.pageSize - payoutList.length }} disabled item{{ queryModel.pageSize - payoutList.length > 1 ? 's' : '' }} have been hidden.
+  </div>
+  
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">Merchant Identity</label>
+          <input pInputText placeholder="Filter By Wallet No." id="phoneNo" type="text"
+            [(ngModel)]="queryModel.merchantIdentity" (ngModelChange)="queryModel.merchantIdentity= $event.trim()"/>
+        </div>
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="row">
+            <div class="col">
+              <label htmlFor="username">From Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="username">To Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <!-- <div class="col text-left">
+            <button class="btn btn-primary m-1" (click)="exportReport()">
+              Export
+            </button>
+          </div> -->
+          <div class="col text-right">
+            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+              Reset
+            </button>
+            <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+              Filter
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<p-overlayPanel #request [showCloseIcon]="false" [style]="{width: '450px'}">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <!-- <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">Merchant Identity</label>
+          <input pInputText placeholder="Filter By Wallet No." id="phoneNo" type="text"
+            [(ngModel)]="reqModel.merchantWallet" />
+        </div> -->
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">Bank</label>
+          <p-dropdown [options]="glAccountList" [(ngModel)]="queryModel.glAccountId" placeholder="Select Bank"
+            [showClear]="true" optionLabel="name" optionValue="id"></p-dropdown>
+        </div>
+        <div class="row">
+          <!-- <div class="col text-left">
+            <button class="btn btn-primary m-1" (click)="exportReport()">
+              Export
+            </button>
+          </div> -->
+          <div class="col text-right">
+            <button class="btn btn-outline-secondary m-1" (click)="request.hide()">
+              Cancel
+            </button>
+            <button class="btn btn-primary m-1" [disabled]="!queryModel.glAccountId" (click)="confirmSubmit()">
+              Submit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<p-dialog header="Header" [(visible)]="showDialog" [modal]="true" [closable]="false" [style]="{width: '55vw'}">
+  <ng-template pTemplate="header">
+    <h3>Confirm Payout Request</h3>
+  </ng-template>
+  <div>
+    <table class="table table-sm table-responsive table-bordered my-3">
+      <tbody>
+        <tr class="fw-bold">
+          <th>Bank</th>
+          <th>Wallet</th>
+          <th>Name</th>
+          <th>Amount</th>
+          <th>No. of Transactions</th>
+          <th>Unpaid Amount</th>
+          <th>Payout Amount</th>
+          <th>Payout Percentage</th>
+        </tr>
+        <tr *ngFor="let data of requestSummary">
+          <td>{{data.glAccountName}}</td>
+          <td>{{data.merchantWallet}}</td>
+          <td>{{data.merchantName}}</td>
+          <td>{{data.settlementTotalAmount}}</td>
+          <td>{{data.numberOfTransaction}}</td>
+          <td>{{data.unpaidAmount}}</td>
+          <td>
+            <input style="width: 100px;" placeholder="" id="partialPaymentAmount" type="text" required #partialPayment="ngModel"
+              [(ngModel)]="data.partialPaymentAmount" (input)="isInValid(partialPayment.errors, data)"/>
+            <div style="width: 100px;" *ngIf="isInValidPartialPaymentAmount" [ngStyle]="{'color': 'red'}">
+              Amount must be a valid non-zero number and can't be greater than unpaid amount.
+            </div>
+            </td>
+            <td>
+              <input style="width: 100px !important;" [(ngModel)]="data.percentPartialPaymentAmount" type="text"
+                (input)="convertPercentToAmount(data)" />
+              <div style="width: 100px;" *ngIf="isInValidPartialPaymentAmount" [ngStyle]="{'color': 'red'}">
+                {{data.percentPartialPaymentAmount > 0 ? '':'Amount percent must be a non-zero number.'}}
+              </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2"></td>
+          <td class="fw-bold">Total Amount:</td>
+          <td class="fw-bold">{{ calculateTotalAmount() }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template pTemplate="footer">
+    <button type="button" class="btn btn-outline-secondary" icon="pi pi-times" label="Cancel"
+      (click)="cancel()">Cancel</button>
+    <button type="button" class="btn btn-primary" icon="pi pi-check" label="Confirm" [disabled]="isInValidPartialPaymentAmount" (click)="submit()">Confirm</button>
+  </ng-template>
+</p-dialog>

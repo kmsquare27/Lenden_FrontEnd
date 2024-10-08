@@ -1,0 +1,298 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>Bangla Qr Settlement List</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+        <i class="pi pi-filter"></i> Filter
+      </button>
+    </div>
+  </section>
+
+  <p-table [value]="banglaQrSettlementList" [lazy]="true" (onLazyLoad)="loadData($event)" [(selection)]="selectedItems"
+           [paginator]="false" [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+           [totalRecords]="totalSize" [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+           currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Issuer Institute Id</th>
+        <th>Issuer Account Name</th>
+        <th>Issuer Account Number</th>
+        <th>Acquirer Institute Id</th>
+        <th>Acquirer Account Name</th>
+        <th>Acquirer Account Number</th>
+<!--        <th>Transaction ID</th>-->
+        <th>Retrieval Reference Number(RRN)</th>
+        <th>Trace ID</th>
+        <th>Feature Code</th>
+        <th>Amount</th>
+        <th>Transaction Status</th>
+        <th>settlementFileStatus</th>
+        <th>Transaction Date</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-settlemenList>
+      <tr [pSelectableRow]="settlemenList">
+        <td>{{ i + 1 }}</td>
+        <td>{{settlemenList?.issuerInstituteId}}</td>
+        <td>{{settlemenList?.issuerAccountName}}</td>
+        <td>{{settlemenList?.issuerAccountNumber}}</td>
+        <td>{{settlemenList?.acquirerInstituteId}}</td>
+        <td>{{settlemenList?.acquirerAccountName }}</td>
+        <td>{{settlemenList?.acquirerAccountNumber}}</td>
+        <td>{{settlemenList?.retrievalReferenceNumber}}</td>
+        <td>{{settlemenList?.traceNumber}}</td>
+        <td>{{settlemenList?.featureCode}}</td>
+        <td>{{settlemenList?.amount}}</td>
+        <td>{{settlemenList?.transactionStatus}}</td>
+        <td>{{settlemenList?.settlementFileStatus}}</td>
+        <td>{{settlemenList?.transactionDate}}</td>
+
+        <td>
+          <div class="btn-wrapper">
+<!--
+            <p-dropdown [options]="actionOptions" [(ngModel)]="selectedAction" [optionLabel]="'label'" [optionValue]="'value'" placeholder="Select Action" (onChange)="handleActionAndShowDetails(payout?.settlementGroupId, i, payout?.status, selectedAction)"></p-dropdown>
+-->
+            <p-dropdown [options]="actionOptions" [(ngModel)]="selectedActions[i]" [optionLabel]="'label'" [optionValue]="'value'" placeholder="Select Action" (onChange)="handleActionAndShowDetails(i, selectedActions[i])"></p-dropdown>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="paginatorleft"> </ng-template>
+    <ng-template pTemplate="paginatorright"> </ng-template>
+  </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">Bank</label>
+          <!-- <input pInputText placeholder="Filter By GL Account Name" id="glAccountId"
+            [(ngModel)]="queryModel.glAccountId" (ngModelChange)="queryModel.glAccountId"/> -->
+          <p-dropdown [options]="glAccountList" [(ngModel)]="queryModel.glAccountId" optionLabel="name"
+                      optionValue="id" placeholder="Filter By Bank Name" [showClear]="true"></p-dropdown>
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">Merchant Wallet</label>
+          <input pInputText placeholder="Filter By Merchant Wallet Number" id="merchantWallet"
+                 [(ngModel)]="queryModel.merchantWallet" (ngModelChange)="queryModel.merchantWallet"/>
+        </div>
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="row">
+            <div class="col">
+              <label htmlFor="username">From Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="username">To Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col text-right">
+            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+              Reset
+            </button>
+            <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+              Filter
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+
+<!--
+<p-dialog header="Header" [(visible)]="showDialog" [modal]="true" [closable]="false" [style]="{width: '60vw'}">
+  <ng-template pTemplate="header" class="d-flex justify-content-between">
+    <h3>Settlement Account</h3>
+    &lt;!&ndash;<div style="margin-left: auto;">
+      <button class="btn btn-primary mx-1" type="button" (click)="exportReport()">
+        Export
+      </button>
+    </div>&ndash;&gt;
+  </ng-template>
+  <div>
+    <table class="table table-sm table-responsive table-bordered my-3">
+      <tbody>
+      <tr class="fw-bold">
+        <td>Acquirer</td>
+        <td>Issuer</td>
+        <td>Name</td>
+        <td>Amount</td>
+       &lt;!&ndash; <td>Charge</td>
+        <td>Payable Amount</td>
+        <td>Hold Amount</td>
+        <td>No. of Transactions</td>
+        <td>Settlement Amount</td>&ndash;&gt;
+      </tr>
+      <tr *ngFor="let data of payoutList[dialogIndex]?.merchantPayoutProcessResponseList">
+        <td>{{getGlAccountName(data.glAccountId)}}</td>
+        <td>{{data.toWallet}}</td>
+        <td>{{data.toAccountName}}</td>
+        <td>{{data.totalAmount}}</td>
+        &lt;!&ndash;<td>{{data.totalCharge}}</td>
+        <td>{{data.settlementTotalAmount}}</td>
+        <td>{{data.holdAmount}}</td>
+        <td>{{data.numberOfTransaction}}</td>
+        <td>{{data.settlementPartialAmount}}</td>&ndash;&gt;
+      </tr>
+      <tr>
+        <td colspan="3" class="fw-bold text-center">Total</td>
+        <td>{{ payoutList[dialogIndex]?.totalAmount }}</td>
+        &lt;!&ndash;<td>{{ payoutList[dialogIndex]?.totalCharge }}</td>
+        <td>{{ payoutList[dialogIndex]?.totalPayableAmount }}</td>
+        <td>{{ payoutList[dialogIndex]?.totalHoldAmount }}</td>
+        <td>{{ totalTransaction }}</td>
+        <td>{{payoutList[dialogIndex]?.totalSettlementPartialAmount}}</td>&ndash;&gt;
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template pTemplate="footer">
+    <div [class.d-flex]="showRemarksButton" [class.justify-content-between]="showRemarksButton">
+      <div *ngIf="showRemarksButton" class="col-7">
+        <input style="width: 100%;" type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments">
+      </div>
+      <div>
+        <button type="button" class="btn btn-secondary" icon="pi pi-times" label="Cancel"
+                (click)="cancel()">Cancel</button>
+&lt;!&ndash;        <button *ngIf="showRejectButton" [disabled]="payoutStatusCheck || !comments" type="button" class="btn btn-danger mx-1" icon="pi pi-check" label="Confirm" (click)="reject()">Reject</button>&ndash;&gt;
+        <button *ngIf="showApproveButton" [disabled]="payoutStatusCheck || !comments" type="button" class="btn btn-success" icon="pi pi-check" label="Confirm" (click)="approve()">Do Settlement</button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+-->
+<p-dialog header="Header" [(visible)]="showSettlementDialog" [modal]="true" [closable]="false" [style]="{width: '60vw'}">
+  <ng-template pTemplate="header" class="d-flex justify-content-between">
+    <h3>Settlement</h3>
+  </ng-template>
+  <div>
+    <table class="table table-sm table-responsive table-bordered my-3">
+      <tbody>
+      <tr class="fw-bold">
+        <td>Acquirer</td>
+        <td>Issuer</td>
+        <td>Issuer Account Number</td>
+        <td>Amount</td>
+      </tr>
+     <!--// <pre>{{ selectedPayout | json }}</pre>-->
+
+      <!-- Iterate over the single object in selectedPayout -->
+      <tr>
+        <td>{{banglaQrSettlementList[dialogIndex]?.acquirerAccountName }}</td>
+        <td>{{banglaQrSettlementList[dialogIndex]?.issuerAccountName }}</td>
+        <td>{{banglaQrSettlementList[dialogIndex]?.issuerAccountNumber }}</td>
+        <td>{{banglaQrSettlementList[dialogIndex]?.amount }}</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="fw-bold text-center">Total</td>
+        <td>{{ banglaQrSettlementList[dialogIndex]?.amount }}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template pTemplate="footer">
+    <div [class.d-flex]="showRemarksButton" [class.justify-content-between]="showRemarksButton">
+      <div *ngIf="showRemarksButton" class="col-7">
+        <input style="width: 100%;" type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments">
+      </div>
+      <div>
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+
+
+        <button *ngIf="showApproveButton" [disabled]="payoutStatusCheck || !comments" type="button" class="btn btn-success" icon="pi pi-check" label="Confirm" (click)="doSettlement(selectedPayout)">Do Settlement</button>
+
+<!--
+        <button *ngIf="showApproveButton" [disabled]="payoutStatusCheck || !comments" type="button" class="btn btn-success" icon="pi pi-check" label="Confirm" (click)="doSettlement(selectedPayout)">Do Settlement</button>
+-->
+
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-dialog header="Do Reverse" [(visible)]="showReverseDialog" [modal]="true" [closable]="false" [style]="{width: '60vw'}">
+  <ng-template pTemplate="header">
+    <h3>Reverse</h3>
+  </ng-template>
+  <div>
+    <table class="table table-sm table-responsive table-bordered my-3">
+      <tbody>
+      <tr class="fw-bold">
+        <td>Acquirer</td>
+        <td>Issuer</td>
+        <td>Issuer Account Number</td>
+        <td>Amount</td>
+      </tr>
+      <tr>
+      <td>{{banglaQrSettlementList[dialogIndex]?.acquirerAccountName }}</td>
+      <td>{{banglaQrSettlementList[dialogIndex]?.issuerAccountName }}</td>
+      <td>{{banglaQrSettlementList[dialogIndex]?.issuerAccountNumber }}</td>
+      <td>{{banglaQrSettlementList[dialogIndex]?.amount }}</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="fw-bold text-center">Total</td>
+        <td>{{ banglaQrSettlementList[dialogIndex]?.amount }}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template pTemplate="footer">
+    <div [class.d-flex]="showRemarksButton" [class.justify-content-between]="showRemarksButton">
+      <div *ngIf="showRemarksButton" class="col-7">
+        <input style="width: 100%;" type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments">
+      </div>
+      <div>
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button *ngIf="showApproveButton" [disabled]="payoutStatusCheck || !comments" type="button" class="btn btn-success" icon="pi pi-check" label="Confirm" (click)="doReverse(selectedPayout)">Do Reverse</button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+<p-dialog header="Do Deposit" [(visible)]="showDepositDialog" [modal]="true" [closable]="false" [style]="{width: '60vw'}">
+  <ng-template pTemplate="header">
+    <h3>Deposit</h3>
+  </ng-template>
+  <div>
+    <table class="table table-sm table-responsive table-bordered my-3">
+      <tbody>
+      <tr class="fw-bold">
+        <td>Acquirer</td>
+        <td>Issuer</td>
+        <td>Name</td>
+        <td>Amount</td>
+      </tr>
+      <tr *ngFor="let data of payoutList[dialogIndex]?.merchantPayoutProcessResponseList">
+        <td>{{getGlAccountName(data.glAccountId)}}</td>
+        <td>{{data.toWallet}}</td>
+        <td>{{data.toAccountName}}</td>
+        <td>{{data.totalAmount}}</td>
+      </tr>
+      <tr>
+        <td colspan="3" class="fw-bold text-center">Total</td>
+        <td>{{ payoutList[dialogIndex]?.totalAmount }}</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template pTemplate="footer">
+    <div [class.d-flex]="showRemarksButton" [class.justify-content-between]="showRemarksButton">
+      <div *ngIf="showRemarksButton" class="col-7">
+        <input style="width: 100%;" type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments">
+      </div>
+      <div>
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+        <button *ngIf="showApproveButton" [disabled]="payoutStatusCheck || !comments" type="button" class="btn btn-success" icon="pi pi-check" label="Confirm" (click)="doDeposit(3)">Do Deposit</button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>

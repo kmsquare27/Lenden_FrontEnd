@@ -1,0 +1,39 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "title": "Total Transaction Ammount",
+            "amount": 53485785
+        },
+
+        {
+            "id": 2,
+            "title": "Success Rate",
+            "amount": 201
+        },
+
+        {
+            "id": 3,
+            "title": "Wallet to Bank",
+            "amount": 10999000
+        },
+
+
+        {
+            "id": 4,
+            "title": "Bank to waller",
+            "amount": 458475
+        },
+        {
+            "id": 5,
+            "title": "Paisa",
+            "amount": 2.458475
+        },
+        {
+            "id": 6,
+            "title": "Dollar",
+            "amount": 102.6
+        }
+       
+    ]
+}

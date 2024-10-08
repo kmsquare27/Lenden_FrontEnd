@@ -1,0 +1,102 @@
+<div class="col-12">
+  <div class="card" *ngIf="editForm">
+    <div class="card-title">
+      <h3>{{ transactionCategory?.transactionCategoryCode !== null ? 'Edit' : 'Create' }} Category</h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="editForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionCategoryCode">Category Code <span class="required">*</span></label>
+            <input
+              pInputText
+              id="transactionCategoryCode"
+              type="text"
+              formControlName="transactionCategoryCode"
+              [readonly]="transactionCategory?.transactionCategoryCode !== null"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionCategoryName">Category Name <span class="required">*</span></label>
+            <input
+              pInputText
+              id="transactionCategoryName"
+              type="text"
+              formControlName="transactionCategoryName"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionCountMonthlyLimit">Count Monthly Limit</label>
+            <input
+              pInputText
+              id="transactionCountMonthlyLimit"
+              type="number"
+              min="-1"
+              formControlName="transactionCountMonthlyLimit"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionCountDailyLimit">Count Daily Limit <span class="required">*</span></label>
+            <input
+              pInputText
+              id="transactionCountDailyLimit"
+              type="number"
+              min="-1"
+              formControlName="transactionCountDailyLimit"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionAmountMonthlyMaxLimit">Amount Monthly Max Limit <span class="required">*</span></label>
+            <input
+              pInputText
+              id="transactionAmountMonthlyMaxLimit"
+              type="number"
+              min="-1"
+              formControlName="transactionAmountMonthlyMaxLimit"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionAmountDailyMaxLimit">Amount Daily Max Limit <span class="required">*</span></label>
+            <input
+              pInputText
+              id="transactionAmountDailyMaxLimit"
+              type="number"
+              min="-1"
+              formControlName="transactionAmountDailyMaxLimit"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox formControlName="isVisibleCategory" inputId="isVisibleCategory"
+            [binary]="true"></p-checkbox>
+            <label for="isVisibleCategory" class="mx-2">Is Visible</label>
+          </div>
+          
+          <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox formControlName="isActive" inputId="isActive"
+            [binary]="true"></p-checkbox>
+            <label for="isActive" class="mx-2">Is Active</label>
+          </div>
+          <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox formControlName="isActive" inputId="isActive"
+            [binary]="true"></p-checkbox>
+            <label for="isActive" class="mx-2">Is Active</label>
+          </div>
+        </div>
+  
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+            Cancel
+          </button>
+          <button
+            [disabled]="editForm.invalid || isSaving"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="submit()">
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

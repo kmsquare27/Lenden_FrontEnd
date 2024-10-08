@@ -1,0 +1,39 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+      <div class="user-list-header__title col-6 text-left">
+        <h3>Journal Entry Details </h3>
+      </div>
+    </section>
+  
+    <p-table [value]="journalDetails">
+      <ng-template pTemplate="header">
+        <tr>
+          <!-- <th>GL Account ID</th> -->
+          <th>SL</th>
+          <th>GL Account Name</th>
+          <th>GL Account Id</th>
+          <th>Debit</th>
+          <th>Credit</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-journal>
+        <tr>
+          <!-- <td>{{ journal.glAccountId }}</td> -->
+          <td>{{ i + 1 }}</td>
+          <td>{{ journal?.glAccountName }}</td>
+          <td>{{ journal?.glAccountId }}</td>
+          <td *ngIf="journal.debitCreditValue.toLowerCase() === 'debit'; else creditCell">{{ journal.amount !== undefined ? (journal.amount % 1 !== 0 ? journal.amount.toFixed(2) : journal.amount) : ' ' }}</td>
+          <td *ngIf="journal.debitCreditValue.toLowerCase() === 'credit'; else debitCell">{{ journal.amount !== undefined ? (journal.amount % 1 !== 0 ? journal.amount.toFixed(2) : journal.amount) : ' ' }}</td>
+
+        </tr>
+      </ng-template>
+      <ng-template #debitCell>
+        <td></td>
+      </ng-template>
+      <ng-template #creditCell>
+        <td></td>
+      </ng-template>
+    </p-table>
+  </div>
+
+  

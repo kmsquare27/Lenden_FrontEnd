@@ -1,0 +1,146 @@
+<div class="card">
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3> COG Config List </h3>
+    </div>
+    <div class="limit-list-header__action col-6 text-right btn-wrapper">
+      <button
+        class="btn btn-outline-primary mr-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <button class="btn btn-primary" [routerLink]="['create']">
+        <i class="uil-plus"></i>
+        Create
+      </button>
+    </div>
+  </section>
+  <p-table
+  [lazy]="true" (onLazyLoad)="loadData($event)"
+    [value]="cogConfig"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Transaction Feature Name</th>
+        <th>Transaction Feature Code</th>
+        <th>Provider Identification Name</th>
+        <th>Provider Identification Code</th>
+        <th>Minimum Amount</th>
+        <th>Maximum Amount</th>
+        <th>Fee Percent</th>
+        <th>Maximum Amount In Percent</th>
+        <th>Fee Amount Flat</th>
+        <th>Vat</th>
+        <th>Selector Flag</th>
+        <th>Status</th>
+        <!-- <th>Rate Card Json</th> -->
+        <th>Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-data>
+      <tr>
+        <td>{{i + 1}}</td>
+        <td>{{data.txnFeatureName}}</td>
+        <td>{{data.txnFeatureCode}}</td>
+        <td>{{data.providerIdentificationName}}</td>
+        <td>{{data.providerIdentificationCode}}</td>
+        <td>{{data.minAmount}}</td>
+        <td>{{data.maxAmount}}</td>
+        <td>{{data.feePercent}}</td>
+        <td>{{data.maxAmountInPercent}}</td>
+        <td>{{data.feeAmountFlat}}</td>
+        <td>{{data.vat}}</td>
+        <td>{{getselectorFlag(data.selectorFlag)}}</td>
+        <td>{{getStatus(data.isActive)}}</td>
+        <!-- <td>{{data.rateCardJson}}</td> -->
+        <td>
+          <div class="btn-wrapper text-left">
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-eye"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [routerLink]="['/admin/cog/cog-config', 'details',data?.id]"
+            ></button>
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-pencil"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [routerLink]="['/admin/cog/cog-config', 'edit',data?.id]"
+            ></button>
+            <!-- <button
+                pButton
+                pRipple
+                type="button"
+                icon="pi pi-trash"
+                class="p-button-rounded p-button-danger p-button-text"
+                (click) = "delete(data)"
+              ></button> -->
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="transactionFeatureCode">Transaction Feature Name</label>
+          <p-dropdown [options]="featuresList" [(ngModel)]="queryModel.featureName" placeholder="Select Feature Name"
+            [showClear]="true" optionLabel="featureName" optionValue="featureName"></p-dropdown>
+        </div>
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">Transaction Feature Code</label>
+          <p-dropdown [options]="featuresList" [(ngModel)]="queryModel.featureCode" placeholder="Select Feature Code"
+            [showClear]="true" optionLabel="featureCode" optionValue="featureCode"></p-dropdown>
+        </div>
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">Provider Identification Name</label>
+          <input pInputText placeholder="Provider Identification Name" id="providerIdentificationName" type="text"
+            [(ngModel)]="queryModel.providerIdentificationName" (ngModelChange)="queryModel.providerIdentificationName= $event.trim()"/>
+        </div>
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">Provider Identification Code</label>
+          <input pInputText placeholder="Provider Identification Code" id="providerIdentificationCode" type="text"
+            [(ngModel)]="queryModel.providerIdentificationCode" (ngModelChange)="queryModel.providerIdentificationCode= $event.trim()"/>
+        </div>
+        <!-- <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="row">
+            <div class="col">
+              <label htmlFor="username">From Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="username">To Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+            </div>
+          </div>
+        </div> -->
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

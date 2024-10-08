@@ -1,0 +1,92 @@
+<div class="col-12">
+  <div class="card" *ngIf="amountChargeSlabForm">
+    <div class="card-title">
+      <h3>{{ amountChargeSlabDetails ? "Edit" : "Create" }} Amount Charge Slab</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="amountChargeSlabForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="transactionFeatureCode"
+            >Transaction Feature <span class="required">*</span></label
+          >
+          <p-dropdown
+              [options]="transactionFeatures"
+              [filter]="false"
+              placeholder="Select feature"
+              optionLabel="transactionFeatureName"
+              optionValue="transactionFeatureCode"
+              formControlName="transactionFeatureCode"
+              ></p-dropdown>
+        </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="minAmount">Min Amount<span class="required">*</span></label>
+            <input
+              pInputText
+              id="minAmount"
+              type="number"
+              formControlName="minAmount"
+              />
+            </div>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="maxAmount">Max Amount<span class="required">*</span></label>
+              <input
+              pInputText
+              id="maxAmount"
+              type="number"
+              formControlName="maxAmount"
+              [min]="amountChargeSlabForm.value?.minAmount"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="chargeValue">Fixed Charge Value<span class="required">*</span></label>
+            <input
+              pInputText
+              id="chargeValue"
+              type=number 
+              step=0.01
+              formControlName="fixedChargeValue"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="chargeValue">Charge Selector<span class="required">*</span></label>
+            <p-dropdown
+            [options]="chargeSelectors"
+            [filter]="false"
+            placeholder="Select Charge Selector"
+            optionLabel="selectorType"
+            optionValue="selectorCode"
+            formControlName="chargeSelector"
+            ></p-dropdown>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="chargeValue">Percentage Charge<span class="required">*</span></label>
+            <input
+              pInputText
+              id="chargeValue"
+              type=number 
+              step=0.01
+              formControlName="percentageCharge"
+            />
+          </div>
+          
+        </div>
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" [routerLink]="['/admin/merchant-transaction-amount-charge-slab']">
+            Cancel
+          </button>
+          <button
+            [disabled]="amountChargeSlabForm.invalid"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="submit()"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+.user-list-header {
+
+  &__action {
+      text-align: right;
+  }
+
+}
+
+.btn-wrapper {
+  & > * {
+      margin-left: 5px;
+  } 
+}
+

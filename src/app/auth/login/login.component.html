@@ -1,0 +1,52 @@
+<div class="login-page-wrapper account-pages pt-2 pt-sm-5 pb-4 pb-sm-5 auth-background">
+  <div class="container">
+      <div class="row justify-content-center">
+          <div class="col-xxl-4 col-lg-5">
+              <div class="card">
+                  <div class="card-body p-4">
+
+                      <div class="text-center w-75 m-auto">
+                          <h4 class="text-dark-50 text-center pb-0 fw-bold">Log In</h4>
+                          <p class="text-muted mb-4">Enter your Username and Password to access admin panel.</p>
+                      </div>
+
+                      <form [formGroup]="loginForm">
+
+                          <div class="mb-3">
+                              <label for="userIdentity" class="form-label">Username</label>
+                              <input pInputText class="form-control" type="text" id="userIdentity" formControlName="userIdentity" required="" placeholder="Enter your Username">
+                          </div>
+
+                          <div class="mb-3">
+                              <!-- <a href="/" class="text-muted float-end"><small>Forgot your password?</small></a> -->
+                              <label for="password" class="form-label">Password</label>
+                              <div class="input-group input-group-merge">
+                                <p-password formControlName="password" placeholder="Enter your Password" [toggleMask]="true" [feedback]="false"></p-password>
+                              </div>
+                          </div>
+
+                          <div class="mb-3 mb-3">
+                              <div class="form-check">
+                                  <input type="checkbox" class="form-check-input" formControlName="rememberMe" id="checkbox-signin" checked="">
+                                  <label class="form-check-label" for="checkbox-signin">Remember me</label>
+                              </div>
+                          </div>
+
+                          <div class="mb-3 mb-0 text-center">
+                              <button class="btn btn-primary" type="button" [disabled]="loginForm.invalid" (click)="login()"> Log In </button>
+                          </div>
+
+                      </form>
+                  </div> <!-- end card-body -->
+              </div>
+              <!-- end card -->
+
+              
+              <!-- end row -->
+
+          </div> <!-- end col -->
+      </div>
+      <!-- end row -->
+  </div>
+  <!-- end container -->
+</div>

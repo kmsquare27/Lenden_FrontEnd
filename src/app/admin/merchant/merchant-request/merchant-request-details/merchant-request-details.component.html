@@ -1,0 +1,506 @@
+<div class="row" #content>
+  <div class="col-xl-12">
+    <!-- Personal-Information -->
+    <div class="card">
+      <div class="card-body">.
+        <div class="row">
+          <div class="col">
+            <h3 class="text-muted">Merchant Request Details</h3>
+          </div>
+          <div class="col-sm-4">
+            <div class="text-right mt-sm-0 mt-3 text-sm-end">
+              <button type="button" class="btn btn-light mx-2" routerLink="update-status">
+                Update Status
+              </button>
+              <button type="button" class="btn btn-light" routerLink="docs">
+                Add Document
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="row">
+          <p-accordion>
+            <p-accordionTab header="Basic Information" [selected]="true">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted" *ngIf="merchantReqDetails?.userIdentity">
+                    <strong>User Identity:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.userIdentity}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.fullNameEN">
+                    <strong>Full Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.fullNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.fullNameBN">
+                    <strong>Full Name (Bengali) :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.fullNameBN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.fathersNameEN">
+                    <strong>Father's Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.fathersNameEN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.fathersNameBN">
+                    <strong>Father's Name (Bengali) :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.fathersNameBN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.mothersNameEN">
+                    <strong>Mother's Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.mothersNameEN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.mothersNameBN">
+                    <strong>Mother's Name (Bengali) :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.mothersNameBN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.spouseNameEN">
+                    <strong>Spouse's Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.spouseNameEN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.spouseNameBN">
+                    <strong>Spouse's Name (Bengali):</strong>
+                    <span class="ms-2">{{merchantReqDetails?.spouseNameBN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.gender">
+                    <strong>Gender :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.gender}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.bloodGroup">
+                    <strong>Blood Group :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.bloodGroup}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.dateOfBirth">
+                    <strong>Date of Birth :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.dateOfBirth}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.nationalIdNumber">
+                    <strong>NID :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.nationalIdNumber}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.oldNationalIdNumber !== undefined">
+                    <strong>Old NID:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.oldNationalIdNumber}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.permenantAddressEN">
+                    <strong>Permanent Address :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.permenantAddressEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.permanentAddressBN">
+                    <strong>Permanent Address (Bengali) :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.permanentAddressBN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.state">
+                    <strong>State :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.state}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.district">
+                    <strong>District :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.district}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.thana">
+                    <strong>Thana :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.thana}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.postOffice">
+                    <strong>Post Office :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.postOffice}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.postalCode">
+                    <strong>Postal Code :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.postalCode}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.occupation">
+                    <strong>Profesion :</strong>
+                    <span class="ms-2">{{getOccupation(merchantReqDetails?.occupation)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.incomeSource">
+                    <strong>Income Source :</strong>
+                    <span class="ms-2">{{getSalarySource(merchantReqDetails?.incomeSource)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.monthlyIncome">
+                    <strong>Monthly Income :</strong>
+                    <span class="ms-2">{{getApproximateSalary(merchantReqDetails?.monthlyIncome)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.checkerMakerStatus">
+                    <strong>Status:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.checkerMakerStatus === 0 ? 'Rejected' : 'Pending'}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.checkerMakerStatus">
+                    <strong>Checker Maker Status :</strong>
+                    <span class="ms-2">{{getCheckerMakerStatus(merchantReqDetails?.checkerMakerStatus)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.checkerName">
+                    <strong>Checker Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.checkerName}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.makerName">
+                    <strong>Maker Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.makerName}}</span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab header="Porichoy" *ngIf="merchantReqDetails?.porichoyResponse">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.nationalIdNumber">
+                    <strong>NID:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.nationalIdNumber}}</span>
+                  </p>
+                  <!-- <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.oldNationalIdNumber">
+                    <strong>Old NID:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.oldNationalIdNumber}}</span>
+                  </p> -->
+                  <p class="text-muted" *ngIf="merchantReqDetails?.oldNationalIdNumber !== undefined">
+                    <strong>Old NID:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.oldNationalIdNumber}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.dateOfBirth">
+                    <strong>Date of Birth :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.dateOfBirth}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.gender">
+                    <strong>Gender :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.gender}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.similarityPercentage">
+                    <strong>Face Similarity :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.similarityPercentage}} %</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.fullNameEN">
+                    <strong>Full Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.fullNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.fullNameBN">
+                    <strong>Full Name (Bengali) :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.fullNameBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.fathersNameEN">
+                    <strong>Father's Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.fathersNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.fathersNameBN">
+                    <strong>Father's Name (Bengali) :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.fathersNameBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.mothersNameEN">
+                    <strong>Mother's Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.mothersNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.mothersNameBN">
+                    <strong>Mother's Name (Bengali) :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.mothersNameBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.spouseNameEN">
+                    <strong>Spouse's Name :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.spouseNameEN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.spouseNameBN">
+                    <strong>Spouse's Name (Bengali):</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.spouseNameBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.presentAddressEN">
+                    <strong>Present Address :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.presentAddressEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.presentAddressBN">
+                    <strong>Present Address (Bengali) :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.presentAddressBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.permenantAddressEN">
+                    <strong>Permanent Address :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.permenantAddressEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.porichoyResponse?.permanentAddressBN">
+                    <strong>Permanent Address (Bengali) :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.permanentAddressBN}}</span>
+                  </p>
+
+                  <!-- <p class="text-muted" *ngIf="merchantReqDetails?.">
+                    <strong>profession :</strong>
+                    <span class="ms-2">{{merchantReqDetails?.porichoyResponse?.profession}}</span>
+                  </p> -->
+
+                  <!-- <p class="text-muted" *ngIf="merchantReqDetails?.">
+                    <strong>Image :</strong>
+                    <span class="ms-2">
+                      <p-image [src]="merchantReqDetails?.porichoyResponse?.photoUrl" [alt]="merchantReqDetails?.porichoyResponse?.fullNameEN" width="100" height="50"
+                    [preview]="true"></p-image>
+                    </span>
+                  </p> -->
+
+                </div>
+              </div>
+            </p-accordionTab>
+
+            <p-accordionTab header="Business Information" *ngIf="merchantReqDetails?.businessInformationResponse">
+              <div class="col-12">
+                <div class="text-start">
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.businessName">
+                    <strong>Business Name:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.businessName}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.typeOfBusiness">
+                    <strong>Business Type:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.typeOfBusiness}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.subTypeOfBusiness">
+                    <strong>Business Subtype:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.subTypeOfBusiness}}</span>
+                  </p>
+                  
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.businessAddress">
+                    <strong>Business Address:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.businessAddress}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.tradeLicence">
+                    <strong>Trade Licence:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.tradeLicence}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.businessServiceChannel">
+                    <strong>Business Service Channel:</strong>
+                    <span class="ms-2">{{getServiceChannel(merchantReqDetails?.businessInformationResponse?.businessServiceChannel)}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.bankAccountNo">
+                    <strong>Bank Account No:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.bankAccountNo}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.bankAccountName">
+                    <strong>Bank Account Name:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.bankAccountName}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.bankName">
+                    <strong>Bank Name:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.bankName}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.bankBranchName">
+                    <strong>Bank Branch Name:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.bankBranchName}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.routingNumber">
+                    <strong>Routing Number:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.routingNumber}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.binnumber">
+                    <strong>Bin Number:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.binnumber}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.businessInformationResponse?.tinnumber">
+                    <strong>Tin Number:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.businessInformationResponse?.tinnumber}}</span>
+                  </p>
+                  
+                </div>
+              </div>
+            </p-accordionTab>
+
+            <p-accordionTab header="Shop Information" *ngIf="merchantReqDetails?.shopInformationResponse">
+              <div class="col-12">
+                <div class="text-start">
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.shopInformationResponse?.shopAddress">
+                    <strong>Shop Address:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.shopInformationResponse?.shopAddress}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.shopInformationResponse?.district">
+                    <strong>District:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.shopInformationResponse?.district}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.shopInformationResponse?.thana">
+                    <strong>Thana:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.shopInformationResponse?.thana}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.shopInformationResponse?.postCode">
+                    <strong>Post Code:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.shopInformationResponse?.postCode}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.shopInformationResponse?.webAddress">
+                    <strong>Web Address:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.shopInformationResponse?.webAddress}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.shopInformationResponse?.facebookLink">
+                    <strong>Facebook Link:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.shopInformationResponse?.facebookLink}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.shopInformationResponse?.otherLink">
+                    <strong>Other Link:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.shopInformationResponse?.otherLink}}</span>
+                  </p>
+                  
+                </div>
+              </div>
+            </p-accordionTab>
+
+            <p-accordionTab header="Point Of Contact Information" *ngIf="merchantReqDetails?.pointOfContactResponse">
+              <div class="col-12">
+                <div class="text-start">
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.pointOfContactResponse?.contactType">
+                    <strong>Contact Type:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.pointOfContactResponse?.contactType == 1 ? 'Owner' : 'Representative'}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.pointOfContactResponse?.nameContactPerson">
+                    <strong>Contact Person Name:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.pointOfContactResponse?.nameContactPerson}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.pointOfContactResponse?.numberContactPerson">
+                    <strong>Contact Person Number:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.pointOfContactResponse?.numberContactPerson}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.pointOfContactResponse?.emailContactPerson">
+                    <strong>Contact Person Email:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.pointOfContactResponse?.emailContactPerson}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.pointOfContactResponse?.addressContactPerson">
+                    <strong>Contact Person Address:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.pointOfContactResponse?.addressContactPerson}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantReqDetails?.pointOfContactResponse?.nidContactPerson">
+                    <strong>Contact Person NID:</strong>
+                    <span class="ms-2">{{merchantReqDetails?.pointOfContactResponse?.nidContactPerson}}</span>
+                  </p>
+                  
+                </div>
+              </div>
+            </p-accordionTab>
+
+
+            <p-accordionTab header="Documents" *ngIf="merchantReqDetails?.documents">
+              <p-table [value]="merchantReqDetails?.documents" [totalRecords]="merchantReqDetails?.documents.length">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>SL</th>
+                    <th>Type</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-i="rowIndex" let-document>
+                  <tr>
+                    <td>{{i + 1}}</td>
+                    <td class="p-1 m-1">
+                      <p-accordion>
+                        <p-accordionTab header="{{ document.type }}">
+                            <div class="image-container">
+                              <ng-template ngFor let-documentItem [ngForOf]="document.merchantDocuments">
+                                <div *ngIf="isImage(documentItem.fileName)" class="image-wrapper text-center">
+                                  <p-image [src]="sanitizeImageSource(documentItem.path)" [alt]="documentItem.type" width="100" height="50" [preview]="true"></p-image>
+                                  <div class="margin-style">{{ removeTime(documentItem.createdDate) }}</div>
+                                </div>
+                                <div *ngIf="!isImage(documentItem.fileName)" class="image-wrapper text-center">
+                                  <button class="btn btn-secondary customize-size" pTooltip="Open in new tab" tooltipPosition="top" (click)="downloadFile(documentItem)">Document</button>
+                                  <div class="margin-style">{{ removeTime(documentItem.createdDate) }}</div>
+                                </div>
+                              </ng-template>
+                            </div>
+                        </p-accordionTab>
+                      </p-accordion>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </p-accordionTab>
+
+            <p-accordionTab header="Bank Account">
+              <div class="text-right mt-sm-0 mt-3 text-sm-end">
+                <button type="button" class="btn btn-light mb-2" routerLink="create">
+                  Add New Settlement Bank
+                </button><br>
+              </div>
+              <div class="col-12">
+                <div class="text-start">
+                  <p-table [value]="merchantBankList" [lazy]="true">
+                    <ng-template pTemplate="header">
+                      <tr>
+                        <th>SL</th>
+                        <th>Bank Name</th>
+                        <th>Account Number</th>
+                        <th>Account Name</th>
+                        <th>Branch Name</th>
+                        <th>Routing Number</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-i="rowIndex" let-merchantBank>
+                      <tr>
+                        <td>{{i + 1}}</td>
+                        <td>{{ merchantBank.bankName }}</td>
+                        <td>{{ merchantBank.bankAccountNo }}</td>
+                        <td>{{ merchantBank.bankAccountName }}</td>
+                        <td>{{ merchantBank.bankBranchName }}</td>
+                        <td>{{ merchantBank.routingNumber }}</td>
+                        <td>{{ merchantBank?.isActive ? 'Active' : 'Inactive'}}</td>
+                        <td>
+                          <div class="btn-wrapper text-left">
+                            <button pButton pRipple type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text"
+                              pTooltip="Edit" tooltipPosition="top"
+                              [routerLink]="['/admin/merchant/requests', merchantBank?.id, 'edit']">
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                </div>
+              </div>
+            </p-accordionTab>
+
+            <p-accordionTab header="QR" *ngIf="base64Image">
+              <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+                <h5 htmlFor="lastname">QR</h5>
+                <div class="qr-image-container">               
+                  <img class="qr-image" [src]="base64Image" alt="Base64 Image" *ngIf="base64Image" width="230" height="230">              
+                </div>        
+                <div>              
+                  <button class="btn btn-primary download-button mt-2" (click)="downloadQR()">Download</button>              
+                  <button class="btn btn-secondary mt-2" (click)="copyQrUrl()">Share</button>              
+                </div>              
+              </div>
+            </p-accordionTab>
+
+          </p-accordion>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

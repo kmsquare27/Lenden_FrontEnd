@@ -1,0 +1,89 @@
+<div class="card">
+  <h3 class="mb-2">Activity Log</h3>
+
+  <div class="col-12 md:col-12">
+    <div class="col-12 filter-container">
+      <section class="col-12">
+        <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+          <div class="field col-12 md:col-12 p-2">
+            <label htmlFor="search">Class/Method Name</label>
+            <input
+              pInputText
+              id="search"
+              type="text"
+              [(ngModel)]="queryModel.searchString"
+              (ngModelChange)="queryModel.searchString = $event.trim()"
+            />
+          </div>
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="username">Username</label>
+            <input
+              pInputText
+              id="username"
+              type="text"
+              [(ngModel)]="queryModel.userName"
+              (ngModelChange)="queryModel.userName= $event.trim()"
+            />
+          </div>
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="state">Feature</label>
+            <p-dropdown
+              [options]="dropdownItems"
+              optionLabel="typeName"
+              optionValue="code"
+              [(ngModel)]="queryModel.featureId"
+              placeholder="All"
+            ></p-dropdown>
+          </div>
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="zip">From Date</label>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+          </div>
+
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="zip">To Date</label>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+          </div>
+
+        </div>
+      </section>
+      <div class=" col-12 md:col-12 p-2 text-right">
+        <button class="btn btn-md btn-primary" type="button" (click)="onFilter()">Filter</button>
+        <button class="btn btn-md btn-outline-secondary ml-2" type="button" (click)="onReset()">Reset</button>
+      </div>
+    </div>
+
+    <p-table
+      [value]="activityList"
+      [lazy]="true"
+      (onLazyLoad)="loadData($event)"
+      [paginator]="true"
+      [rows]="queryModel.pageSize"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [totalRecords]="totalSize"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+          <th>User Name</th>
+          <th>Feature</th>
+          <th>Class</th>
+          <th>Method</th>
+          <th>Time</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-activityInfo>
+        <tr>
+        <td>{{i + 1}}</td>
+          <td>{{ activityInfo.userName }}</td>
+          <td>{{ activityInfo.featureName }}</td>
+          <td>{{ activityInfo.className }}</td>
+          <td>{{ activityInfo.methodName }}</td>
+          <td>{{ activityInfo.timestamp }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

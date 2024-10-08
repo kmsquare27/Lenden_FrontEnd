@@ -1,0 +1,101 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+      <div class="user-list-header__title col-6 text-left">
+        <h3>All Rejected Payout</h3>
+      </div>
+      <div class="user-list-header__action col-6 text-right">
+        <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+          <i class="pi pi-filter"></i> Filter
+        </button>
+      </div>
+    </section>
+  
+    <p-table [value]="payoutList" [lazy]="true" (onLazyLoad)="loadData($event)" [(selection)]="selectedItems"
+      [paginator]="true" [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100,{ showAll:'All' }]"
+      [totalRecords]="totalSize" [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+          <th>Wallet</th>
+          <th>Name</th>
+          <th>Total Amount</th>
+          <th>Total Charge</th>
+          <th>Total Payable Amount</th>
+          <th>Hold Amount</th>
+          <th>Paid Amount</th>
+          <th>Rejected Amount</th>
+          <th>No. of Trx</th>
+          <th>Settlement Status</th>
+          <th>Payout Status</th>
+          <th>Rejected By</th>
+          <th>Rejected Date</th>
+          <th>Remarks</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-payout>
+        <tr [pSelectableRow]="payout">
+          <td>{{ i + 1 }}</td>
+          <td>{{payout?.toWallet}}</td>
+          <td>{{payout?.toAccountName}}</td>
+          <td>{{payout?.totalAmount}}</td>
+          <td>{{payout?.totalCharge}}</td>
+          <td>{{payout?.settlementTotalAmount}}</td>
+          <td>{{payout?.holdAmount}}</td>
+          <td>{{payout?.paidAmount}}</td>
+          <td>{{payout?.settlementPartialAmount}}</td>
+          <td>{{payout?.numberOfTransaction}}</td>
+          <td>{{payout?.settlementStatus ? 'Done' : 'Pending' }}</td>
+          <td>{{getPayoutStatus(payout?.status)}}</td>
+          <td>{{payout?.approvedBy}}</td>
+          <td>{{payout?.approvedDate | date}}</td>
+          <td>{{payout.remarks}}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="paginatorleft"> </ng-template>
+      <ng-template pTemplate="paginatorright"> </ng-template>
+    </p-table>
+  </div>
+  
+  <p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+    <ng-template pTemplate>
+      <div class="col-12 form-container">
+        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+          <div class="form-group col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="templateType">Rejected By</label>
+            <input pInputText placeholder="Filter By Rejector" id="approvedBy" type="text"
+              [(ngModel)]="queryModel.approvedBy" (ngModelChange)="queryModel.approvedBy= $event.trim()"/>
+          </div>
+          <div class="form-group col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="templateType">Wallet</label>
+            <input pInputText placeholder="Filter By Wallet Number" id="walletNumber" type="text"
+              [(ngModel)]="queryModel.merchantIdentity" (ngModelChange)="queryModel.merchantIdentity= $event.trim()"/>
+          </div>
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <div class="row">
+              <div class="col">
+                <label htmlFor="username">From Date</label>
+                <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+              </div>
+              <div class="col">
+                <label htmlFor="username">To Date</label>
+                <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col text-right">
+              <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+                Reset
+              </button>
+              <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+                Filter
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-overlayPanel>
+  
+  

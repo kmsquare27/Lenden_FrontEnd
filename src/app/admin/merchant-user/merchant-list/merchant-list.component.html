@@ -1,0 +1,182 @@
+<div class="card">
+  <section
+    class="merchant-list-header col-12 d-flex justify-content-space mb-2"
+  >
+    <div class="merchant-list-header__title col-6 text-left">
+      <h3>Merchant User</h3>
+    </div>
+    <div class="merchant-list-header__action col-6 text-right">
+      <button
+        class="btn btn-outline-primary mr-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <button class="btn btn-primary" [routerLink]="['./create']">
+        <i class="uil-plus"></i> Create
+      </button>
+    </div>
+  </section>
+
+  <p-table
+    [value]="merchantList"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Wallet No.</th>
+        <th>Username</th>
+        <th>Phone Number</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-merchantInfo>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ merchantInfo.merchantIdentity }}</td>
+        <td>{{ merchantInfo.userName }}</td>
+        <td>{{ merchantInfo.mobileNo }}</td>
+        <td>{{ merchantInfo.email }}</td>
+        <td>{{ getRoleLabel(merchantInfo.role) }}</td>
+        <td>{{ merchantInfo.isActive ? "Active" : "Inactive" }}</td>
+        <td>
+          <div class="btn-wrapper">
+            <button
+              (click)="sendResetEmail(merchantInfo.userName)"
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-send"
+              pTooltip="Send Email to Reset Password"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-secondary p-button-text"
+            ></button>
+            <button
+              [routerLink]="['./', 'edit', merchantInfo.id]"
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-pencil"
+              pTooltip="Edit"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-secondary p-button-text"
+            ></button>
+            <button
+              [routerLink]="['./', 'details', merchantInfo.id]"
+              pButton
+              pRipple
+              type="button"
+              pTooltip="Details"
+              tooltipPosition="top"
+              icon="pi pi-info-circle"
+              class="p-button-rounded p-button-secondary p-button-text"
+            ></button>
+            <button pButton pRipple type="button" icon="pi pi-list"
+                            class="p-button-rounded p-button-secondary p-button-text"
+                            [pTooltip]="(merchantInfo.role === 1001 || merchantInfo.role === 1002) ? 'Menu Permissions' : 'Menu Permissions (Not Allowed)'" tooltipPosition="top"
+                            [disabled]="merchantInfo.role !== 1001 && merchantInfo.role !== 1002"
+                            [routerLink]="['menu-permission', merchantInfo.userName]"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="categoryCode">User Name</label>
+          <input
+            pInputText
+            placeholder="Filter by Username"
+            id="categoryCode"
+            type="text"
+            [(ngModel)]="queryModel.userName"
+            (ngModelChange)="queryModel.userName = $event.trim()"
+          />
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="merchantIdentity">Merchant Identity</label>
+          <input
+            pInputText
+            placeholder="Filter by Merchant Identity"
+            id="merchantIdentity"
+            type="text"
+            [(ngModel)]="queryModel.merchantIdentity"
+            (ngModelChange)="queryModel.merchantIdentity = $event.trim()"
+          />
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="role">Role</label>
+          <p-dropdown
+            [options]="roles"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="queryModel.role"
+            placeholder="--Select--"
+          ></p-dropdown>
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isActive">Is Active</label>
+            <p-dropdown
+                [options]="status"
+                optionLabel="label"
+                optionValue="value"
+                [(ngModel)]="queryModel.status"
+                placeholder="--Select--"
+              ></p-dropdown>
+            <!-- <input
+              pInputText
+              placeholder="filter by banner action code"
+              id="categoryCode"
+              type="text"
+              [(ngModel)]="queryModel.actionCode"
+            /> -->
+          
+          
+          
+          <!-- <p-checkbox
+            inputId="isActive"
+            [(ngModel)]="queryModel.isActive"
+            [binary]="true"
+          ></p-checkbox>
+          <label class="mx-2" htmlFor="isActive">Is Active</label> -->
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="onReset(op, $event)"
+          >
+            Reset
+          </button>
+          <button
+            class="btn btn-outline-primary m-1"
+            (click)="onFilter(op, $event)"
+          >
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<p-confirmDialog></p-confirmDialog>

@@ -1,0 +1,131 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="user-list-header__title col-6 text-left">
+            <h3>Dynamic Billings</h3>
+        </div>
+        <div class="user-list-header__action col-6 text-right">
+            <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+                <i class="pi pi-filter"></i> Filter
+            </button>
+            <!-- <button class="btn btn-primary" [routerLink]="['./create']">
+                <i class="uil-plus"></i>
+                Create
+            </button> -->
+        </div>
+    </section>
+
+    <p-table [value]="dynamicBillings" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+        [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+        [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>SL</th>
+                <th>Feature Code</th>
+                <th>Aggregator</th>
+                <th>Form Type</th>
+                <th>Field Type</th>
+                <th>Field Name</th>
+                <th>Is Unique</th>
+                <th>Is Savable</th>
+                <th>Status</th>
+                <!-- <th>Priority</th> -->
+                <th>Created At</th>
+                <!-- <th class="text-center">Action</th> -->
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-dynamicBilling>
+            <tr>
+        <td>{{i + 1}}</td>
+                <td>{{dynamicBilling.featureCode}}</td>
+                <td>{{getLabel(aggregators, dynamicBilling.aggregatorCode)}}</td>
+                <td>{{dynamicBilling.formType}}</td>
+                <td>{{dynamicBilling.fieldType}}</td>
+                <td>{{dynamicBilling.fieldName}}</td>
+                <td>{{dynamicBilling.isUnique ? 'Yes' : 'No'}}</td>
+                <td>{{dynamicBilling.isSavable ? 'Yes' : 'No'}}</td>
+                <td>{{dynamicBilling.status ? 'Active' : 'Inactive'}}</td>
+                <!-- <td>{{getLabel(priority, dynamicBilling.priority)}}</td> -->
+                <td>{{dynamicBilling.createdDate | date}}</td>
+                <!-- <td>
+                    <div class="btn-wrapper text-center">
+                        <button pButton pRipple type="button" icon="pi pi-pencil"
+                            class="p-button-rounded p-button-secondary p-button-text"
+                            [routerLink]="['./', 'edit', dynamicBilling.id]"></button>
+                        <button pButton pRipple type="button" icon="pi pi-trash"
+                            class="p-button-rounded p-button-text p-button-danger"
+                            (click)="delete(dynamicBilling.id)"></button>
+                    </div>
+                </td> -->
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="paginatorleft"> </ng-template>
+        <ng-template pTemplate="paginatorright"> </ng-template>
+    </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+    <ng-template pTemplate>
+        <div class="col-12 form-container">
+            <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="transactionCategoryCode">Feature Code</label>
+                    <input pInputText placeholder="Feature Code" id="transactionCategoryCode" type="text"
+                        [(ngModel)]="queryModel.featureCode" />
+                </div>
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label for="status">Aggregator</label>
+                    <p-dropdown [options]="aggregators" [(ngModel)]="queryModel.aggregatorCode"
+                        placeholder="Select Aggregator" [showClear]="true" optionLabel="name"
+                        optionValue="value"></p-dropdown>
+                </div>
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label for="status">Status</label>
+                    <p-dropdown [options]="status" [(ngModel)]="queryModel.status" placeholder="Select Status"
+                        [showClear]="true" optionLabel="name" optionValue="value"></p-dropdown>
+                </div>
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label for="status">Priority</label>
+                    <p-dropdown [options]="priority" [(ngModel)]="queryModel.priority" placeholder="Select Priority"
+                        [showClear]="true" optionLabel="name" optionValue="value"></p-dropdown>
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="transactionCategoryCode">Form Type</label>
+                    <input pInputText placeholder="Form Type" id="transactionCategoryCode" type="text"
+                        [(ngModel)]="queryModel.formType" />
+                </div>
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="transactionCategoryCode">Field Type</label>
+                    <input pInputText placeholder="Field Type" id="transactionCategoryCode" type="text"
+                        [(ngModel)]="queryModel.fieldType" />
+                </div>
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="transactionCategoryCode">Field Name</label>
+                    <input pInputText placeholder="Field Name" id="transactionCategoryCode" type="text"
+                        [(ngModel)]="queryModel.fieldName" />
+                </div>
+
+                <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+                    <div class="row">
+                        <div class="col">
+                            <label htmlFor="username">From Date</label>
+                            <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+                        </div>
+                        <div class="col">
+                            <label htmlFor="username">To Date</label>
+                            <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+                        </div>
+                    </div>
+                </div>
+                <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+                    <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+                        Reset
+                    </button>
+                    <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>

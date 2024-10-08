@@ -1,0 +1,104 @@
+<div class="col-12">
+  <div class="card" *ngIf="transactionDetails">
+    <div class="card-title">
+      <h3>Transaction Details</h3>
+    </div>
+    <div class="col-12">
+      <div class="p-fluid p-formgrid grid">
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="firstname">Transaction Reference</h5>
+          <p>{{ transactionDetails.transactionRefNo }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="firstname">Acquirer Institute Name</h5>
+          <p>{{ transactionDetails.acquirerName }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="firstname">Issuer Institute Name</h5>
+          <p>{{ transactionDetails.issuerName }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Acquirer Account</h5>
+          <p>{{ transactionDetails.acquirerAccount }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Retrieval Reference Number</h5>
+          <p>{{ transactionDetails.retrievalReferenceNumber }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Trace ID</h5>
+          <p>{{ transactionDetails.traceId }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Acquirer Account Name</h5>
+          <p>{{ transactionDetails.acquirerAccountName }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Acquirer Bin</h5>
+          <p>{{ transactionDetails.acquirerBin }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Acquirer Institute</h5>
+          <p>{{ transactionDetails.acquirerInstitute }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Acquirer MCC</h5>
+          <p>{{ transactionDetails.acquirerMcc }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Acquirer Mobile Number</h5>
+          <p>{{ transactionDetails.acquirerMobileNumber }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Issuer Account</h5>
+          <p>{{ transactionDetails.issuerAccount }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Issuer Account Name</h5>
+          <p>{{ transactionDetails.issuerAccountName }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Issuer Institute</h5>
+          <p>{{ transactionDetails.issuerInstitute }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="username">Transaction Status</h5>
+          <p>{{ getTransactionStatusLabel(transactionDetails.transactionStatus) }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="email">Transaction Amount</h5>
+          <p>{{ transactionDetails.transactionAmount }}</p>
+        </div>
+        <!--<div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="email">Charge</h5>
+          <p>{{ transactionDetails.charge }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="email">Fee</h5>
+          <p>{{ transactionDetails.fee }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="email">Grand Total</h5>
+          <p>{{ transactionDetails.grandTotal }}</p>
+        </div>-->
+        <!--     <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+               <h5 htmlFor="email">Charge Bearer</h5>
+               <p>{{ transactionDetails.chargeBearer }}</p>
+             </div>-->
+        <!--<div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="email">Vat</h5>
+          <p>{{ transactionDetails.vat }}</p>
+        </div>-->
+
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="email">Transaction Remarks</h5>
+          <p>{{ transactionDetails.transactionRemarks }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="email">Transaction Date</h5>
+          <p>{{ transactionDetails.createdDate | date:'yy-M-d, h:mm a'}}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

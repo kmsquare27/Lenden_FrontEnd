@@ -1,0 +1,16 @@
+p-radioButton {
+    margin: 2px;
+
+    ::ng-deep .p-radiobutton-box .p-radiobutton-icon {
+        background-color: #0b7ad1;
+    }
+
+    ::ng-deep .p-radiobutton-box.p-highlight {
+        background-color: white;
+        border-color: #0b7ad1;
+    }
+
+    ::ng-deep .p-radiobutton-box:not(.p-disabled).p-focus {
+        box-shadow: 0 0 0 0;
+    }
+}

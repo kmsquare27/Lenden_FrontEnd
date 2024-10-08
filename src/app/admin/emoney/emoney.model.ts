@@ -1,0 +1,12 @@
+import { QueryModel } from "src/app/shared/common/query.model";
+
+export interface IEmoneyRequest {
+
+}
+
+export class IEmoneyRequestFilter extends QueryModel {
+  bankName?: string | any;
+  userIdentity?: string | any;
+  fromDate?: any | null;
+  toDate?: any | null;
+}

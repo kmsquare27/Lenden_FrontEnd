@@ -1,0 +1,94 @@
+{
+    "data": {
+        "currentPage": 1,
+        "pageSize": 10,
+        "totalItems": 30,
+        "totalPages": 3,
+        "data": [
+            {
+                "id": 1,
+                "transactionCategoryCode": "101",
+                "transactionFeatureCode": "test 1",
+                "transactionTitle": "test",
+                "transactionConfigCode": 5,
+                "coolDownPeriodInMinute": 5,
+                "perTransactionMaximumLimit": 5,
+                "perTransactionMinimumLimit": 2,
+                "dailyTransactionAmountLimit": 1,
+                "dailyTransactionCountLimit": 2,
+                "monthlyTransactionAmountLimit": 1,
+                "monthlyTransactionCountLimit": 2
+            },
+            {
+                "id": 2,
+                "transactionCategoryCode": "101",
+                "transactionFeatureCode": "test 1",
+                "transactionTitle": "test",
+                "transactionConfigCode": 5,
+                "coolDownPeriodInMinute": 5,
+                "perTransactionMaximumLimit": 15,
+                "perTransactionMinimumLimit": 12,
+                "dailyTransactionAmountLimit": 11,
+                "dailyTransactionCountLimit": 12,
+                "monthlyTransactionAmountLimit": 11,
+                "monthlyTransactionCountLimit": 12
+            },
+            {
+                "id": 3,
+                "transactionCategoryCode": "101",
+                "transactionFeatureCode": "test 1",
+                "transactionTitle": "test",
+                "transactionConfigCode": 25,
+                "coolDownPeriodInMinute": 25,
+                "perTransactionMaximumLimit": 25,
+                "perTransactionMinimumLimit": 22,
+                "dailyTransactionAmountLimit": 21,
+                "dailyTransactionCountLimit": 22,
+                "monthlyTransactionAmountLimit": 21,
+                "monthlyTransactionCountLimit": 22
+            },
+            {
+                "id": 4,
+                "transactionCategoryCode": "101",
+                "transactionFeatureCode": "test 1",
+                "transactionTitle": "test",
+                "transactionConfigCode": 35,
+                "coolDownPeriodInMinute": 35,
+                "perTransactionMaximumLimit": 35,
+                "perTransactionMinimumLimit": 32,
+                "dailyTransactionAmountLimit": 31,
+                "dailyTransactionCountLimit": 32,
+                "monthlyTransactionAmountLimit": 31,
+                "monthlyTransactionCountLimit": 32
+            },
+            {
+                "id": 5,
+                "transactionCategoryCode": "102",
+                "transactionFeatureCode": "test 1",
+                "transactionTitle": "test",
+                "transactionConfigCode": 45,
+                "coolDownPeriodInMinute": 45,
+                "perTransactionMaximumLimit": 45,
+                "perTransactionMinimumLimit": 42,
+                "dailyTransactionAmountLimit": 41,
+                "dailyTransactionCountLimit": 42,
+                "monthlyTransactionAmountLimit": 41,
+                "monthlyTransactionCountLimit": 42
+            },
+            {
+                "id": 6,
+                "transactionCategoryCode": "103",
+                "transactionFeatureCode": "test 1",
+                "transactionTitle": "test",
+                "transactionConfigCode": 55,
+                "coolDownPeriodInMinute": 55,
+                "perTransactionMaximumLimit": 55,
+                "perTransactionMinimumLimit": 52,
+                "dailyTransactionAmountLimit": 51,
+                "dailyTransactionCountLimit": 52,
+                "monthlyTransactionAmountLimit": 15,
+                "monthlyTransactionCountLimit": 25
+            }
+        ]
+    }
+}

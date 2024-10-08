@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "userName": "admin",
+      "firstName": "Abdullah",
+      "lastName": "Amin",
+      "email": "amin@localhost",
+      "imageUrl": "",
+      "phoneNumber": "0980909098",
+      "nid": "9840932900",
+      "activated": true,
+      "createdBy": "system",
+      "createdDate": "2023-01-15",
+      "lastModifiedBy": "system",
+      "lastModifiedDate": "2023-01-15",
+      "authorities": "ROLE_USER"
+    }
+  ]
+}

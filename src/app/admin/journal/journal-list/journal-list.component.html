@@ -1,0 +1,112 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>Journal Entry </h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <button class="btn btn-primary" [routerLink]="['create']">
+        <i class="uil-plus"></i>
+        Create
+      </button>
+      <button class="btn btn-primary m-1 "  (click)="exportJournalReport()">
+        Export
+      </button>
+    </div>
+  </section>
+
+  <p-table #dataTable [value]="journalList"
+           [lazy]="true"
+           (onLazyLoad)="loadData($event)"
+           [paginator]="true"
+           [rows]="queryModel.pageSize"
+           [rowsPerPageOptions]="[10, 20, 30, 50, { showAll: 'All' }]"
+           [totalRecords]="totalSize"
+           [showCurrentPageReport]="true"
+           currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <!-- <th>GL Account ID</th> -->
+        <th>SL</th>
+        <th>Entry ID</th>
+        <th>Transaction Id</th>
+        <th>Transaction Reference</th>
+        <th>Transaction Date</th>
+        <th>GL Account Code</th>
+        <th>GL Account Name</th>
+        <th>GL Account Type</th>
+        <th>Debit</th>
+        <th>Credit</th>
+        <th>Details</th>
+
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-journal>
+      <tr>
+        <!-- <td>{{ journal.glAccountId }}</td> -->
+        <td>{{ i + 1 }}</td>
+        <td>{{ journal.id }}</td>
+        <td>{{ journal.transactionId }}</td>
+        <td>{{ journal.referenceNumber }}</td>
+        <td>{{ journal.transactionDate | date:'d MMMM y'}}</td>
+        <td>{{ journal.glAccountCode }}</td>
+        <td>{{ journal.glAccountName }}</td>
+        <td>{{ journal.glAccountType.value }}</td>
+        <td
+          *ngIf="journal.entryType.value.toLowerCase() === 'debit'; else creditCell">{{ journal.amount !== undefined ? (journal.amount % 1 !== 0 ? journal.amount.toFixed(2) : journal.amount) : ' ' }}</td>
+        <td
+          *ngIf="journal.entryType.value.toLowerCase() === 'credit'; else debitCell">{{ journal.amount !== undefined ? (journal.amount % 1 !== 0 ? journal.amount.toFixed(2) : journal.amount) : ' ' }}</td>
+         <td>
+          <button pButton pRipple type="button" icon="pi pi-eye" class="p-button-rounded p-button-text"
+              [routerLink]="['/admin/journal', journal?.transactionId]"></button>
+         </td> 
+      </tr>
+    </ng-template>
+    <ng-template #debitCell>
+      <td></td>
+    </ng-template>
+    <ng-template #creditCell>
+      <td></td>
+    </ng-template>
+    <ng-template pTemplate="paginatorleft"></ng-template>
+    <ng-template pTemplate="paginatorright"></ng-template>
+  </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="glAccountId">GL Account Name</label>
+          <p-dropdown [options]="glAccountList" placeholder="Filter by GL Account Name" optionLabel="name"
+                      optionValue="id" [filter]="true" filterBy="name" [(ngModel)]="queryModel.glAccountId" [showClear]="true"></p-dropdown>
+        </div>
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="transactionId">Transaction Id</label>
+          <input pInputText placeholder="Filter by Transaction Id" id="transactionId" type="text"
+                 [(ngModel)]="queryModel.transactionId"/>
+        </div>
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="fromDate">From Date</label>
+          <p-calendar [(ngModel)]="queryModel.fromDate" [showButtonBar]="true" inputId="fromDate" [maxDate]="maxFromDate"></p-calendar>
+        </div>
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="toDate">To Date</label>
+          <p-calendar [(ngModel)]="queryModel.toDate" [showButtonBar]="true" inputId="toDate" [maxDate]="maxToDate" [minDate]="queryModel.fromDate"></p-calendar>
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

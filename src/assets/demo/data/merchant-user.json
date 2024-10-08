@@ -1,0 +1,32 @@
+{
+    "data": {
+        "currentPage": 1,
+        "pageSize": 10,
+        "totalItems": 30,
+        "totalPages": 3,
+        "data": [
+            {
+                "id": 1,
+                "merchantIdentity": "01760981028",
+                "userName": "username1",
+                "email": "a@gmail.com",
+                "mobileNo": "01733730883",
+                "role": 1002,
+                "isActive": true,
+                "createdDate": "2023-02-07",
+                "updatedDate": "2023-02-07"
+            },
+            {
+                "id": 11,
+                "merchantIdentity": "01760981028",
+                "userName": "username11",
+                "email": "a@gmail.com",
+                "mobileNo": "01733730883",
+                "role": 1002,
+                "isActive": true,
+                "createdDate": "2023-02-08",
+                "updatedDate": ""
+            }
+        ]
+    }
+}

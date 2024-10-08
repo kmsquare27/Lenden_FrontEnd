@@ -1,0 +1,52 @@
+{
+  "data": [
+		{
+			"id": "1",
+			"name": "ROLE_ADMIN"
+		},
+		{
+			"id": "1",
+			"name": "ROLE_USER"
+		},
+		{
+			"id": "5",
+			"name": "ROLE_CUSTOMER"
+		},
+		{
+			"id": "1",
+			"name": "ROLE_ADMIN"
+		},
+		{
+			"id": "1",
+			"name": "ROLE_USER"
+		},
+		{
+			"id": "5",
+			"name": "ROLE_CUSTOMER"
+		},
+		{
+			"id": "1",
+			"name": "ROLE_ADMIN"
+		},
+		{
+			"id": "1",
+			"name": "ROLE_USER"
+		},
+		{
+			"id": "5",
+			"name": "ROLE_CUSTOMER"
+		},
+		{
+			"id": "1",
+			"name": "ROLE_ADMIN"
+		},
+		{
+			"id": "1",
+			"name": "ROLE_USER"
+		},
+		{
+			"id": "5",
+			"name": "ROLE_CUSTOMER"
+		}
+  ]
+}

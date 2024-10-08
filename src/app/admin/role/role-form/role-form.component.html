@@ -1,0 +1,34 @@
+<div class="col-12">
+  <div class="card ">
+    <div class="card-title">
+      <h3>{{ role ? 'Edit' : 'Create' }} Role</h3>
+    </div>
+    <div class="">
+      <form [formGroup]="editForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="name">Role Name</label>
+            <div class="p-inputgroup">
+              <!-- <span class="p-inputgroup-addon">ROLE_</span> -->
+              <!-- #nameRef (input)="nameRef.value = nameRef.value.toUpperCase()" -->
+              <input 
+                pInputText id="name" type="text" 
+                formControlName="name" />
+            </div>
+          </div>
+          <div *ngIf="role !== null" class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox inputId="isActive" formControlName="isActive" [binary]="true"></p-checkbox>
+            <label for="isActive" class="mx-2">Is Active</label>
+          </div>
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button class="btn btn-outline-secondary m-1" [routerLink]="['/admin/role']">
+              Cancel
+            </button>
+            <button class="btn btn-primary m-1" type="button" [disabled]="editForm.invalid" (click)="submit()">Submit
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

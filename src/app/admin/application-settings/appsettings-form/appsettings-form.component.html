@@ -1,0 +1,92 @@
+<div class="col-12">
+  <div class="card" *ngIf="settingsForm">
+    <div class="card-title">
+      <h3>{{ settingsDetails ? "Edit Settings" : "Add Settings" }}</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="settingsForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="settingName"
+              >Settings Name <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="settingName"
+              type="text"
+              formControlName="settingName"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="settingCode"
+              >Settings Code <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              readonly
+              id="settingCode"
+              type="text"
+              formControlName="settingCode"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="settingValue"
+              >Setting Value <span class="required">*</span></label
+            >
+            <textarea
+              pInputText
+              id="settingValue"
+              type="text"
+              rows="7"
+              formControlName="settingValue"
+            ></textarea>
+          </div>
+        
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="description">Description <span class="required">*</span></label>
+            <input
+              pInputText
+              id="description"
+              type="text"
+              formControlName="description"
+            />
+          </div>
+           <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="dataType">Data Type <span class="required">*</span></label>
+            <input
+              pInputText
+              id="dataType"
+              type="text"
+              formControlName="dataType"
+            />
+          </div> -->
+          <!-- <div *ngIf="settingsDetails" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox
+              formControlName="isActive"
+              inputId="isActive"
+              [binary]="true"
+            ></p-checkbox>
+            <label for="isActive" class="mx-2"
+              >Is Active <span class="required">*</span></label
+            >
+          </div> -->
+        </div>
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" (click)="goBack()">
+            Cancel
+          </button>
+          <button
+            [disabled]="settingsForm.invalid"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="settingsDetails ? edit() : create()"
+          >
+            {{ settingsDetails ? "Edit App Settings" : "Add Settings" }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

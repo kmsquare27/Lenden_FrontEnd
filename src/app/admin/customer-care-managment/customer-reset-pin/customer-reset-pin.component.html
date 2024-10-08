@@ -1,0 +1,92 @@
+<div class="row">
+  <div class="col-sm-12">
+    <!-- Profile -->
+    <!--end profile/ card -->
+  </div>
+  <!-- end col-->
+</div>
+<div class="row">
+  <div class="col-xl-12">
+    <div class="card">
+      <div class="card-body">
+        .
+        <div class="row">
+          <div class="col">
+            <h3 class="text-muted">Customer Reset PIN</h3>
+          </div>
+          <div class="col-sm-4">
+            <div class="text-right mt-sm-0 mt-3 text-sm-end" *ngIf="customerInfo !== null">
+              <button type="button" class="btn btn-light"
+                [routerLink]="['/admin/customer-care',  customerInfo?.userIdentity, 'reset-pin']">
+                <i class="mdi mdi-account-edit me-1"></i>
+                Reset PIN
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr />
+
+        <br />
+
+        <form [formGroup]="searchingForm" (ngSubmit)="onSearch()">
+          <span class="p-input-icon-right p-float-label">
+            <i class="pi pi-search"></i>
+            <input pInputText id="walletNo" formControlName="walletNo" />
+            <label htmlFor="walletNo"
+              >Wallet No.<span class="required">*</span></label
+            >
+          </span>
+
+          <button
+            [disabled]="searchingForm.invalid"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="onSearch()"
+          >
+            Search
+          </button>
+        </form>
+
+        <div class="row">
+          <p-accordion>
+            <p-accordionTab header="Basic Information" [selected]="true">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted" *ngIf="customerInfo?.userIdentity">
+                    <!-- <strong>User Identity :</strong> -->
+                    <strong>Wallet No :</strong>
+                    <span class="ms-2">{{ customerInfo?.userIdentity }}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.firstName">
+                    <strong>Name :</strong>
+                    <span class="ms-2">{{ customerInfo?.firstName }}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.groupId">
+                    <strong>Group :</strong>
+                    <span class="ms-2">{{
+                      getGroup(customerInfo?.groupId)
+                    }}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.accountStatus">
+                    <strong>Account Status :</strong>
+                    <span class="ms-2">{{
+                      getAccountStatus(customerInfo?.accountStatus)
+                    }}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycStatus">
+                    <strong>eKYC Status :</strong>
+                    <span class="ms-2">{{
+                      getEkycStatus(customerInfo?.ekycStatus)
+                    }}</span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
+          </p-accordion>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

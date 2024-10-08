@@ -1,0 +1,27 @@
+.sr-only {
+
+    position: absolute;
+
+    width: 1px;
+
+    height: 1px;
+
+    padding: 0;
+
+    margin: -1px;
+
+    overflow: hidden;
+
+    clip: rect(0, 0, 0, 0);
+
+    white-space: nowrap;
+
+    border: 0;
+
+  }
+
+.custom-styel {
+    background-color: #0E88EC;
+    font-size: 14px;
+    font-weight:500;
+}

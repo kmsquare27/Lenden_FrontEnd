@@ -1,0 +1,91 @@
+<div class="col-12">
+    <div class="card" *ngIf="bannerDetails">
+      <div class="card-title">
+        <h3>Banner Details</h3>
+      </div>
+      <div class="col-12">
+        <div class="p-fluid p-formgrid grid">
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Image Only Banner</h5>
+            <p>{{ bannerDetails.imageOnly }}</p>
+          </div>
+          <div *ngIf="!bannerDetails.imageOnly" class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Banner Title</h5>
+            <p>{{ bannerDetails.bannerTitle }}</p>
+          </div>
+          <div *ngIf="!bannerDetails.imageOnly" class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Description</h5>
+            <p [innerHTML]="bannerDetails.description"></p>
+          </div>
+          <!-- <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="email">Action Code</h5>
+            <p>{{ bannerDetails.actionCode }}</p>
+          </div>
+  
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="role">Action Url</h5>
+            <p>{{ bannerDetails.actionUrl }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="phone">merchantUrl</h5>
+            <p>{{ bannerDetails.merchantUrl }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="isActive">Banner Location</h5>
+            <p>{{ bannerDetails.bannerLocation }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="isActive">Banner Promotional Category</h5>
+            <p>{{ bannerDetails.promotionalBannerCategory + "%" }}</p>
+          </div> -->
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="isActive">Image</h5>
+            <p-image [src]="bannerDetails.bannerImage" [alt]="bannerDetails.bannerTitle" width="150" height="100"
+                        [preview]="true"></p-image>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="isActive">Scheduler Type</h5>
+            <p>{{ getScheduleTypeName(bannerDetails.schedulerType)}}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12" *ngIf="bannerDetails.frequencyType != null">
+            <h5 htmlFor="isActive">Repeat Every</h5>
+            <p>{{ bannerDetails.frequencyType == 1 ? 'Day': 'Week'}}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12" *ngIf="bannerDetails.frequencyRate != null">
+            <h5 htmlFor="isActive">Recuring Day</h5>
+            <p>{{ bannerDetails.frequencyRate}}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12" *ngIf="bannerDetails.frequencyDays != null">
+            <h5 htmlFor="isActive">Selected Recuring Week</h5>
+            <p>{{ formatFrequencyDays(bannerDetails.frequencyDays)}}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="isActive">Start Date</h5>
+            <p>{{ convertTo12HourFormat(bannerDetails.startDate)}}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="isActive">End date</h5>
+            <p>{{ convertTo12HourFormat(bannerDetails.endDate) }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="isActive">Linked Feature</h5>
+            <p>{{ getlinkedFeatureLabel(bannerDetails.linkedFeatureCode) }}</p>
+          </div>
+          <div *ngIf="getlinkedFeatureLabel(bannerDetails.linkedFeatureCode)== 'URL'"
+            class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="isActive">Linked URL</h5>
+            <p>{{bannerDetails.linkedUrl}}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="isActive">Banner Status</h5>
+            <p>{{ bannerDetails.isActive ? 'Active' : 'Inactive' }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12" *ngIf="bannerDetails.bannerLocation != null">
+            <h5 htmlFor="isActive">Notification Location</h5>
+            <p>{{ bannerDetails.bannerLocation == 'F100' ? 'Offer' : 'Alert'}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  

@@ -1,0 +1,103 @@
+<!-- <div class="col-12">
+    <div class="text-start">
+        <h3>eKYC Details</h3>
+        <hr>
+        <div class="row">
+            <div class="col-12">
+              <div class="text-start">
+                <p class="text-muted data-table" *ngFor="let ekycKey of ekycKeys">
+                  <strong class="key">{{ekycKey | keyToLabel}}</strong>
+                  <span class="val ms-2" *ngIf="ekycKey !== 'photoUrl'">:   {{ekycDetails[ekycKey]}}</span>
+                </p>
+                <p class="text-muted data-table" *ngIf="ekycDetails?.photoUrl">
+                  <strong class="key">Image</strong>
+                  <p-image [src]="ekycDetails?.photoUrl" [alt]="ekycDetails?.ekycName" width="150" height="100"
+                          [preview]="true"></p-image>
+                </p>
+              </div>
+            </div>
+          </div>
+    </div>
+</div> -->
+
+<div class="col-12">
+  <div class="text-start">
+    <h3>eKYC Details</h3>
+    <hr>
+    <p>
+      <strong>Full Name:</strong>
+      <span class="ms-2">{{ekycDetails.fullNameEN}}</span>
+    </p>
+    <p>
+      <strong>Full Name(Bengali):</strong>
+      <span class="ms-2">{{ekycDetails.fullNameBN}}</span>
+    </p>
+    <p>
+      <strong>Gender:</strong>
+      <span class="ms-2">{{ ekycDetails.gender }}</span>
+    </p>
+    <p>
+      <strong>National ID:</strong>
+      <span class="ms-2">{{ekycDetails.nationalIdNumber}}</span>
+    </p>
+    <p>
+      <strong>National ID (Old):</strong>
+      <span class="ms-2">{{ekycDetails.oldNationalIdNumber}}</span>
+    </p>
+    <p>
+      <strong>Profession:</strong>
+      <span class="ms-2">{{ ekycDetails.profession }}</span>
+    </p>
+    <p>
+      <strong>Date of Birth:</strong>
+      <span class="ms-2">{{dateOfBirth}}</span>
+    </p>
+    <p *ngIf="ekycDetails?.spouseNameEN">
+      <strong>Spouse Name:</strong>
+      <span class="ms-2">{{ekycDetails.spouseNameEN}}</span>
+    </p>
+    <p *ngIf="ekycDetails?.spouseNameBN">
+      <strong>Spouse Name(Bengali):</strong>
+      <span class="ms-2">{{ekycDetails.spouseNameBN}}</span>
+    </p>
+    <p>
+      <strong>Father's Name:</strong>
+      <span class="ms-2">{{ekycDetails.fathersNameEN}}</span>
+    </p>
+    <p>
+      <strong>Father's Name(Bengali):</strong>
+      <span class="ms-2">{{ekycDetails.fathersNameBN}}</span>
+    </p>
+    <p>
+      <strong>Mother's Name:</strong>
+      <span class="ms-2">{{ekycDetails.mothersNameEN}}</span>
+    </p>
+    <p>
+      <strong>Mother's Name(Bengali):</strong>
+      <span class="ms-2">{{ekycDetails.mothersNameBN}}</span>
+    </p>
+    <p>
+      <strong>Permanent Address:</strong>
+      <span class="ms-2">{{ekycDetails.permenantAddressEN}}</span>
+    </p>
+    <p>
+      <strong>Permanent Address(Bengali):</strong>
+      <span class="ms-2">{{ekycDetails.permanentAddressBN}}</span>
+    </p>
+    <p>
+      <strong>Present Address:</strong>
+      <span class="ms-2">{{ekycDetails.presentAddressEN}}</span>
+    </p>
+    <p>
+      <strong>Present Address(Bengali):</strong>
+      <span class="ms-2">{{ekycDetails.presentAddressBN}}</span>
+    </p>
+    <!-- <p class="text-muted data-table" *ngIf="ekycDetails?.photoUrl">
+      <strong>Image:</strong>
+      <span class="ms-2"><p-image [src]="ekycDetails?.photoUrl" [alt]="ekycDetails?.ekycName" width="150" height="100" [preview]="true"></p-image></span>
+    </p> -->
+  </div>
+</div>
+
+
+  

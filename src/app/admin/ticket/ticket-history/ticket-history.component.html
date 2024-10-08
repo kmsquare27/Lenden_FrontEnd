@@ -1,0 +1,96 @@
+<!-- <div class="card">
+    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+      <div class="limit-list-header__title col-6 text-left">
+        <h3> Ticket Inventory Details </h3>
+      </div>
+      <div class="limit-list-header__action col-6 text-right btn-wrapper">
+        <button
+          class="btn btn-outline-primary mr-2"
+          type="button"
+          (click)="op.toggle($event)"
+        >
+          <i class="pi pi-filter"></i> Filter
+        </button>
+      </div>
+    </section>
+
+    <p-table
+    [lazy]="true" (onLazyLoad)="loadData($event)"
+    [value]="historyList"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Category</th>
+        <th>Gate</th>
+        <th>Level</th>
+        <th>Row</th>
+        <th>Seat</th>
+        <th>Price</th>
+        <th>Purchased by</th>
+        <th>Transaction ID</th>
+        <th>QR</th>
+        <th>Block</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-data>
+      <tr>
+        <td>{{i + 1}}</td>
+        <td>{{data.ticketCategoryName}}</td>
+        <td>{{data.gateNumber}}</td>
+        <td>{{data.level}}</td>
+        <td>{{data.row}}</td>
+        <td>{{data.seatNumber}}</td>
+        <td>{{data.price}}</td>
+        <td>{{data.purchasedBy}}</td>
+        <td>{{data.transactionId}}</td>
+        <td>{{data.qrCode}}</td>
+        <td>
+            <input type="checkbox" [checked]="data.blocked" >
+        </td> -->
+        <!-- <td>
+            <input type="checkbox" [checked]="data.blocked === 'true'" disabled>
+        </td> -->
+      <!-- </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+    <ng-template pTemplate>
+      <div class="col-12 form-container">
+        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="transactionFeatureCode">Feature Name</label>
+            <p-dropdown [options]="featuresList" [(ngModel)]="queryModel.status" placeholder="Select Feature"
+              [showClear]="true" optionLabel="status" optionValue="status"></p-dropdown>
+          </div> -->
+          <!-- <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <div class="row">
+              <div class="col">
+                <label htmlFor="username">From Date</label>
+                <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+              </div>
+              <div class="col">
+                <label htmlFor="username">To Date</label>
+                <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+              </div>
+            </div>
+          </div> -->
+          <!-- <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+              Reset
+            </button>
+            <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+              Apply
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-overlayPanel> -->

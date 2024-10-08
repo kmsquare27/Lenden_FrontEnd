@@ -1,0 +1,42 @@
+{
+  "data": {
+    "currentPage": 1,
+    "pageSize": 10,
+    "totalItems": 30,
+    "totalPages": 3,
+    "data": [
+      {
+        "id": 6,
+        "userName": "superadmin3",
+        "firstName": "super",
+        "lastName": "admin",
+        "email": "srsamim041@gmail.com",
+        "activated": true,
+        "imageUrl": null,
+        "phoneNumber": "01743983335",
+        "adminRole": {
+          "id": 1,
+          "name": "ROLE_ADMIN",
+          "isActive": true,
+          "createdAt": "2022-12-31T18:00:00.001+00:00"
+        }
+      },
+      {
+        "id": 5,
+        "userName": "Mini Super",
+        "firstName": "Test",
+        "lastName": "T1",
+        "email": "srsamim043@gmail.com",
+        "activated": false,
+        "imageUrl": null,
+        "phoneNumber": "01843983455",
+        "adminRole": {
+          "id": 1,
+          "name": "ROLE_ADMIN",
+          "isActive": true,
+          "createdAt": "2022-12-31T18:00:00.001+00:00"
+        }
+      }
+    ]
+  }
+}

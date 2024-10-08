@@ -1,0 +1,207 @@
+<div class="col-12">
+    <div class="card">
+        <div class="card-title">
+            <h3>Campaign Configuration</h3>
+        </div>
+        <div class="col-12 border-red">
+            <form [formGroup]="campaignConfigurationForm" class="form-container">
+                <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+                    formGroupName="campaignConfigRequest">
+                    <div style="display: flex;" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <div class="col-md-6 col-sm-12">
+                            <label htmlFor="ownershipCode">Ownership<span class="required">*</span></label>
+                            <p-dropdown [options]="ownerShipTypes" id="ownershipCode" [filter]="false"
+                                placeholder="Select Owner Type" optionLabel="label" optionValue="value"
+                                formControlName="ownershipCode"
+                                (onChange)="ownerShipUpdateValidation($event.value)"></p-dropdown>
+                        </div>
+                        <div class="col-md-5 col-sm-12" style="margin-left: auto;">
+                            <div
+                                *ngIf="campaignConfigurationForm?.value.campaignConfigRequest.ownershipCode && campaignConfigurationForm.value.campaignConfigRequest.ownershipCode === 3">
+                                <label htmlFor="merchantPaysInPercentage">Merchant Pays<span
+                                        class="required">*</span></label>
+                                <div class="input-group" style="height: 36px;">
+                                    <input type="text" formControlName="merchantPaysInPercentage" class="form-control" placeholder="Enter Number">
+                                    <div class="input-group-append" >
+                                        <span class="input-group-text" style="font-weight: bold; height: 36px;">%</span>
+                                    </div>
+                                </div>
+                                <div class="text-danger">
+                                    <ng-container
+                                        *ngIf="campaignConfigurationForm.get('campaignConfigRequest.merchantPaysInPercentage').errors as errors">
+                                        <ng-container *ngIf="errors.max; else patternError">
+                                            <p>
+                                                Percentage must be less or equal to 100.
+                                            </p>
+                                        </ng-container>
+                                        <ng-template #patternError>
+                                            <ng-container *ngIf="errors.pattern; else greaterThanZeroError">
+                                                <p>
+                                                    Please enter valid input.
+                                                </p>
+                                            </ng-container>
+                                        </ng-template>
+                                        <ng-template #greaterThanZeroError>
+                                            <ng-container *ngIf="campaignConfigurationForm.get('campaignConfigRequest.merchantPaysInPercentage').dirty && errors.greaterThanZero">
+                                                <p>
+                                                    Input must be greater than 0.
+                                                </p>
+                                            </ng-container>
+                                        </ng-template>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="campaignConfigurationForm?.value.campaignConfigRequest.ownershipCode && campaignConfigurationForm?.value.campaignConfigRequest.ownershipCode != 2">
+                        <label htmlFor="pocketCashbackGlId">Pocket GL<span class="required">*</span></label>
+                        <p-dropdown [options]="glTypes" id="pocketCashbackGlId" [filter]="false" placeholder="Select Owner Type"
+                            class="cashbackGlId" optionLabel="name" optionValue="code" formControlName="pocketCashbackGlId" [readonly]="true"
+                            [dropdownIcon]=" true ? 'none' : ''"></p-dropdown>
+                    </div>
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="campaignConfigurationForm?.value.campaignConfigRequest.ownershipCode && campaignConfigurationForm?.value.campaignConfigRequest.ownershipCode != 1">
+                        <label htmlFor="merchantCashbackGlId">Merchant GL<span class="required">*</span></label>
+                        <p-dropdown [options]="glTypes" id="merchantCashbackGlId" [filter]="false" placeholder="Select Owner Type"
+                            optionLabel="name" optionValue="code" formControlName="merchantCashbackGlId" [readonly]="true" class="cashbackGlId"
+                            [dropdownIcon]=" true ? 'none' : ''"></p-dropdown>
+                    </div>
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label htmlFor="campaignBudgetType">Campaign Budget<span class="required">*</span></label>
+                        <div class="field-checkbox col-md-6 col-sm-12" *ngFor="let cb of campaignBudgetTypes">
+                            <p-radioButton [inputId]="cb.key" [value]="cb.key" formControlName="campaignBudgetType"
+                                id="campaignBudgetType"
+                                (ngModelChange)="budgetUpdateValidation($event)"></p-radioButton>
+                            <label [for]="cb.key" class="ml-2">{{ cb.name }}</label>
+                        </div>
+                        <div class="col-md-6 col-sm-12" style="margin-top: 10px;"
+                            *ngIf="campaignConfigurationForm?.value.campaignConfigRequest.campaignBudgetType && campaignConfigurationForm.value.campaignConfigRequest.campaignBudgetType === 2">
+                                <div class="input-group">
+                                    <input type="text" formControlName="limitAmount" class="form-control" placeholder="Enter Amount">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" style="font-weight: bold;">BDT</span>
+                                    </div>
+                                </div>
+                                <div class="text-danger">
+                                    <p *ngIf="campaignConfigurationForm.get('campaignConfigRequest.limitAmount').errors?.pattern">
+                                        Please enter valid input.
+                                    </p>
+                                </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <div class="col-md-6 col-sm-12">
+                            <label class="col-md-5 col-sm-12" htmlFor="durationType"> Duration: <span
+                                    class="required">*</span></label>
+                            <div *ngFor="let dt of durationTypes" class="field-checkbox">
+                                <p-radioButton [inputId]="dt.key" [value]="dt.key" formControlName="durationType"
+                                    id="durationType"
+                                    (ngModelChange)="durationUpdateValidation($event)"></p-radioButton>
+                                <label [for]="dt.key" class="ml-2">{{ dt.name }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12" style="display: flex; gap: 15px;"
+                            *ngIf="campaignConfigurationForm.value.campaignConfigRequest.durationType && campaignConfigurationForm.value.campaignConfigRequest.durationType === 1">
+                            <div style="width: 50%;">
+                                <label htmlFor="startDate">Start Date <span class="required">*</span></label>
+                                <p-calendar appendTo="body" dataType="string" formControlName="startDate"
+                                    (onSelect)="setMinMaxDate()" [minDate]="minDate" [showButtonBar]="true"
+                                    inputId="icon" dateFormat="yy-mm-dd" [showTime]="false" [showSeconds]="true"
+                                    id="startDate" >
+                                </p-calendar>  
+                                <p class="text-danger"
+                                    *ngIf="isStartDateInvalid()">
+                                    Start date must be greater or
+                                    equal to the current date.
+                                </p>
+                            </div>
+                            
+                            <div style="width: 50%;">
+                                <label htmlFor="endDate">End Date <span class="required">*</span></label>
+                                <p-calendar appendTo="body" dataType="string" formControlName="endDate"
+                                    (onSelect)="setMinMaxDate()" [minDate]="minDate" [showButtonBar]="true"
+                                    inputId="icon" dateFormat="yy-mm-dd" [showTime]="false" [showSeconds]="true"
+                                    id="endDate"></p-calendar>
+                                    <div *ngIf="campaignConfigurationForm.get('campaignConfigRequest.endDate')?.hasError('invalidEndDate')" class="error-message" style="color: red;">End Date cannot be before Start Date</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" style="display: flex;">
+                        <div class="col-md-8 col-sm-12" style="margin-right: auto;">
+                            <label class="col-md-8 col-sm-12" htmlFor="redemptionLimitType"> Redemption Limit <span
+                                    class="required">*</span></label>
+                            <div *ngFor="let redemption of redemptionTypes" class="field-checkbox">
+                                <p-radioButton [inputId]="redemption.key" [value]="redemption.key"
+                                    formControlName="redemptionLimitType" id="redemptionLimitType"
+                                    (ngModelChange)="redemptionUpdateValidation($event)"></p-radioButton>
+                                <label [for]="redemption.key" class="ml-2">{{ redemption.name }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-12" style="display: flex; flex-wrap: wrap;"
+                            *ngIf="campaignConfigurationForm.value.campaignConfigRequest?.redemptionLimitType && campaignConfigurationForm.value.campaignConfigRequest.redemptionLimitType != 3">
+                            <ng-container *ngFor="let redemtionLimitValue of redemtionLimitValueTypes">
+                                <div class="field-checkbox">
+                                    <p-radioButton [inputId]="redemtionLimitValue.key" [value]="redemtionLimitValue.key"
+                                        formControlName="redemptionLimitValueType"
+                                        id="redemptionLimitValueType" (onClick)="redemptionLimitValueValidation($event.value)"></p-radioButton>
+                                    <label [for]="redemtionLimitValue.key" class="ml-2">{{ redemtionLimitValue.name }}</label>
+                                </div>
+                            </ng-container>
+                            <div class="field-input" style="position: relative;">
+                                <input pInputText id="redemptionLimitValue" type="text" placeholder="Enter Number"
+                                    formControlName="redemptionLimitValue" (keypress)="preventInvalidNumber($event)" />
+                                <div style="position: absolute;">
+                                    <p class="text-danger"
+                                        *ngIf="campaignConfigurationForm.get('campaignConfigRequest.redemptionLimitValue').errors?.pattern">
+                                        Please enter valid input.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label htmlFor="perTransactionLimit">Per Transaction Offer Limit</label>
+                        <div class="input-group">
+                            <input type="text" formControlName="perTransactionLimit" class="form-control" placeholder="Enter Amount"
+                                id="perTransactionLimit">
+                            <div class="input-group-append">
+                                <span class="input-group-text" style="font-weight: bold;">BDT</span>
+                            </div>
+                        </div>
+                        <div class="text-danger">
+                            <p *ngIf="campaignConfigurationForm.get('campaignConfigRequest.perTransactionLimit').errors?.pattern">
+                                Enter valid input.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label htmlFor="minTransactionAmount">Min. transaction amount</label>
+                        <div class="input-group">
+                            <input type="text" formControlName="minTransactionAmount" class="form-control" placeholder="Enter Amount"
+                                id="minTransactionAmount">
+                            <div class="input-group-append">
+                                <span class="input-group-text" style="font-weight: bold;">BDT</span>
+                            </div>
+                        </div>
+                        <div class="text-danger">
+                            <p *ngIf="campaignConfigurationForm.get('campaignConfigRequest.minTransactionAmount').errors?.pattern">
+                                Please enter valid input.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+                    <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+                        Back
+                    </button>
+                    <button [disabled]="campaignConfigurationForm.invalid || isStartDateInvalid()" class="btn btn-primary m-1" type="button"
+                        (click)="submit()">
+                        Save and Continue
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

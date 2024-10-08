@@ -1,0 +1,48 @@
+<div class="col-12">
+    <div class="card" *ngIf="merchantForm">
+      <div class="card-title">
+        <h3>{{ isEditMode ? "Edit" : "Add" }} Merchant Bank Account</h3>
+      </div>
+      <div class="col-12 border-red">
+        <form [formGroup]="merchantForm" class="form-container">
+          <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+            <div  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="bankAccountName">Beneficiary Account Name <span class="required">*</span></label>
+              <input pInputText id="bankAccountName" type="text" formControlName="bankAccountName" />
+            </div>
+            <div *ngIf="!merchantDetails" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="bankName">Bank Name <span class="required">*</span></label>
+              <input pInputText id="bankName" type="text" formControlName="bankName" />
+            </div>
+            <div  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="bankBranchName">Branch Name<span class="required">*</span></label>
+              <input pInputText id="bankBranchName" type="text" formControlName="bankBranchName" />
+            </div>
+            <div  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="bankAccountNo">Account Number <span class="required">*</span></label>
+              <input pInputText id="bankAccountNo" type="text" formControlName="bankAccountNo" />
+            </div>
+            <div  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="routingNumber">Routing Number<span class="required">*</span></label>
+              <input pInputText id="routingNumber" type="text" formControlName="routingNumber" />
+            </div>
+            <div  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="remarks">Remarks <span class="required">*</span></label>
+              <input pInputText id="remarks" formControlName="remarks" />
+            </div>
+            <div *ngIf="merchantDetails" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <p-checkbox formControlName="isActive" inputId="isActive" [binary]="true"></p-checkbox>
+                <label for="isActive" class="mx-2">Is Active</label>
+              </div>
+           
+          </div>
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button [disabled]="merchantForm.invalid" class="btn btn-primary m-1" type="button"
+              (click)="isEditMode ? edit() : create()">
+              {{ isEditMode ? "Update" : "Create" }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

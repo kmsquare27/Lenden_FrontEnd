@@ -1,0 +1,207 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>All Approved Merchant for Operation</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button
+        class="btn btn-outline-primary mx-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
+        <i class="pi pi-filter"></i>
+        Filter
+      </button>
+    </div>
+  </section>
+
+  <p-table
+    #dataTable
+    [value]="merchantRegistereds"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Wallet No</th>
+        <!-- <th>User Identity</th> -->
+        <th>Owner Name</th>
+        <th>Merchant Name</th>
+        <th>National ID</th>
+        <th>Account Source</th>
+        <th>Account Type</th>
+        <th>Status</th>
+        <th>Settlement Mode</th>
+        <th>Approve Date</th>
+        <th>Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-merchantReg>
+      <tr>
+        <td>{{ merchantReg.id }}</td>
+        <td>{{ merchantReg.walletNo }}</td>
+        <!-- <td>{{ merchantReg.userIdentity }}</td> -->
+        <td>{{ merchantReg.fullNameEN }}</td>
+        <td>{{ merchantReg.displayName }}</td>
+        <td>{{ merchantReg.nationalIdNumber }}</td>
+        <td>{{merchantReg?.accountSource === 1 ? 'Self' : 'Bulk'}}</td>
+        <td>{{merchantReg?.accountType === 1 ? 'Personal Retail' : 'Merchant'}}</td>
+        <td>{{ getAccountStatus(merchantReg?.accountStatus) }}</td>
+        <td>{{merchantReg?.settlementInDays === -1 ? 'Auto' : merchantReg?.settlementInDays ? 'Manual' : null}}</td>
+        <td>{{ merchantReg.approvedDate }}</td>
+        <td>
+          <div class="btn-wrapper text-left">
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-eye"
+              class="p-button-rounded p-button-text"
+              [routerLink]="[merchantReg?.userIdentity]"
+            ></button>
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-pencil"
+              class="p-button-rounded p-button-text"
+              [routerLink]="[merchantReg?.userIdentity, 'edit']"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="paginatorleft"> </ng-template>
+    <ng-template pTemplate="paginatorright"> </ng-template>
+  </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="userIdentity">Wallet No.</label>
+          <input
+            pInputText
+            placeholder="Filter By Wallet No."
+            id="userIdentity"
+            type="text"
+            [(ngModel)]="queryModel.walletNo"
+            (ngModelChange)="queryModel.walletNo = $event.trim()"
+          />
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="userIdentity">Owner Name.</label>
+          <input
+            pInputText
+            placeholder="Filter By Owner Name."
+            id="userIdentity"
+            type="text"
+            [(ngModel)]="queryModel.ownerName"
+            (ngModelChange)="queryModel.ownerName = $event.trim()"
+          />
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="userIdentity">Merchant Name.</label>
+          <input
+            pInputText
+            placeholder="Filter By Merchant Name."
+            id="userIdentity"
+            type="text"
+            [(ngModel)]="queryModel.merchantName"
+            (ngModelChange)="queryModel.merchantName = $event.trim()"
+          />
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="userIdentity">National ID.</label>
+          <input
+            pInputText
+            placeholder="Filter By National ID."
+            id="userIdentity"
+            type="text"
+            [(ngModel)]="queryModel.nationalId"
+            (ngModelChange)="queryModel.nationalId = $event.trim()"
+          />
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="accountSource">Account Source</label>
+          <p-dropdown [options]="accountSource" [(ngModel)]="queryModel.accountSource" placeholder="Select Account Type"
+            [showClear]="true" optionLabel="name" optionValue="value"></p-dropdown>
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="accountStatus">Account Type</label>
+          <p-dropdown [options]="accountType" [(ngModel)]="queryModel.accountType" placeholder="Select Account Type"
+            [showClear]="true" optionLabel="name" optionValue="value"></p-dropdown>
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="userIdentity">Settlement Mode</label>
+          <p-dropdown placeholder="Filter By Settlement Mode"
+          [options]="settlementModeOptions"
+          optionLabel="name"
+          optionValue="value"
+          [showClear]="true"
+          id="settlementInDays"
+          [(ngModel)]="queryModel.settlementInDays"
+          (ngModelChange)="queryModel.settlementInDays = $event.trim()"></p-dropdown>
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="userIdentity">Approve Date</label>
+          <p-calendar
+            appendTo="body"
+            dataType="string"
+            [(ngModel)]="queryModel.approvedDate"
+            dateFormat="yy-mm-dd"
+            [showButtonBar]="true"
+            inputId="icon"
+          ></p-calendar>
+        </div>
+
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="row">
+            <div class="col">
+              <label htmlFor="username">From Date</label>
+              <app-custom-calendar
+                [queryModel]="this.queryModel"
+                calendarType="from"
+              ></app-custom-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="username">To Date</label>
+              <app-custom-calendar
+                [queryModel]="this.queryModel"
+                calendarType="to"
+              ></app-custom-calendar>
+            </div>
+          </div>
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="onReset(op, $event)"
+          >
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

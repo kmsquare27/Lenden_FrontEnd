@@ -1,0 +1,49 @@
+import { Component } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { MerchantService } from '../../merchant.service';
+
+@Component({
+  selector: 'app-merchant-pin-reset-step-three',
+  templateUrl: './merchant-pin-reset-step-three.component.html',
+  styleUrls: ['./merchant-pin-reset-step-three.component.scss']
+})
+export class MerchantPinResetStepThreeComponent {
+  userIdentity: any;
+  sessionId: string | any;
+  customerLevel: string | any;
+  customerData: any;
+
+  constructor(
+    private router: Router,
+    private activatedRoute: ActivatedRoute,
+    private alertService: AlertService,
+    private merchantService: MerchantService
+  ) { }
+
+  ngOnInit(): void {
+    this.userIdentity = this.activatedRoute.snapshot.parent?.params['userIdentity'];
+    this.sessionId = this.activatedRoute.snapshot.parent?.queryParams['sessionId'];
+  }
+
+  generateTempPassword(): void {
+    const payload = {
+      sessionId: this.sessionId,
+      userIdentity: this.userIdentity,
+    }
+    this.merchantService.generateTempPassword(payload)
+      .subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          } 
+          this.router.navigate(['/admin/merchant/registered', this.userIdentity]);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(err.error.resMessage, err.error.responseCode);
+        }
+      })
+
+  }
+}

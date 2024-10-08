@@ -1,0 +1,95 @@
+<div class="col-12">
+  <div class="card" *ngIf="multiWalletChargeConfigUpdateForm && multiWalletChargeDetailsInfoList">
+    <div class="card-title">
+      <h3>Update Multi Wallet Charge Configuration</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form
+        [formGroup]="multiWalletChargeConfigUpdateForm"
+        class="form-container"
+      >
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column col-lg-12 col-md-12 col-sm-12"
+        >
+          <div class="container mb-2">
+            <label htmlFor="transactionFeatureCode"
+              >Feature Name<span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="transactionFeatureCode"
+              type="text"
+              formControlName="transactionFeatureCode"
+              [(ngModel)]="featureName"
+              readonly
+            />
+          </div>
+            <div formArrayName="multiWalletChargeDetailsInfoList">
+              <div
+                *ngFor="
+                  let chargeGroup of multiWalletChargeDetailsInfoList.controls;
+                  let i = index
+                "
+                [formGroupName]="i"
+              >
+                <div class="container">
+                  <div class="row row-cols-3 mb-2">
+                    <div class="col">
+                      <label for="walletId">Wallet</label>
+                      <input
+                        pInputText
+                        id="walletId"
+                        type="text"
+                        formControlName="walletId"
+                        readonly
+                      />
+                    </div>
+                    <div class="col">
+                      <label for="chargeValueInPercent"
+                        >Charge Value (Percent)<span class="required"
+                          >*</span
+                        ></label
+                      >
+                      <input
+                        pInputText
+                        id="chargeValueInPercent"
+                        placeholder="Percent %"
+                        type="number"
+                        (change)="updateChargeValue($event, i)"
+                        formControlName="chargeValueInPercent"
+                      />
+                    </div>
+                    <div class="col">
+                      <label for="priority"
+                        >Priority<span class="required">*</span></label
+                      >
+                      <p-dropdown
+                        [options]="priorityRangeList"
+                        [filter]="true"
+                        placeholder="Select Priority"
+                        formControlName="priority"
+                      ></p-dropdown>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="container text-center">
+              <div class="row">
+                <div class="col-12">
+                  <button
+                    class="btn btn-primary m-1"
+                    type="button"
+                    (click)="submit()"
+                    [disabled]="checkSubmissionValidity()"
+                  >
+                    Submit
+                  </button>
+                </div>
+              </div>
+            </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

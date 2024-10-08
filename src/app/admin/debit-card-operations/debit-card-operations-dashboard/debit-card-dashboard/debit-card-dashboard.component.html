@@ -1,0 +1,175 @@
+<div class="card">
+  <h3 class="mb-2">Analytics</h3>
+
+  <div class="col-12">
+    <section class="col-12 transaction-filter">
+      <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+        <div class="field col-6 md:col-12 p-2">
+          <label htmlFor="zip">From Date</label>
+          <app-custom-calendar
+            [queryModel]="this.queryModel"
+            calendarType="from"
+          ></app-custom-calendar>
+        </div>
+
+        <div class="field col-6 md:col-12 p-2">
+          <label htmlFor="zip">To Date</label>
+          <app-custom-calendar
+            [queryModel]="this.queryModel"
+            calendarType="to"
+          ></app-custom-calendar>
+        </div>
+      </div>
+
+      <div>
+        <p-fieldset
+          legend="Advance Filter"
+          [toggleable]="true"
+          [collapsed]="true"
+          styleClass="p-2"
+        >
+          <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field col-6 md:col-12 p-2">
+              <label htmlFor="search">Bank</label>
+              <p-dropdown
+                [options]="bankList"
+                [filter]="true"
+                placeholder="Select Bank"
+                [(ngModel)]="queryModel.bankName"
+                optionLabel="value"
+                optionValue="value"
+              ></p-dropdown>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+
+      <div class="btn-box col-12 md:col-12 p-2 text-right">
+        <button
+          class="btn btn-md btn-primary"
+          type="button"
+          (click)="onFilter()"
+        >
+          <i class="pi pi-filter"></i>
+          Filter
+        </button>
+        <button
+          class="btn btn-md btn-secondary mx-1"
+          type="button"
+          (click)="onReset()"
+        >
+          Reset
+        </button>
+        <!-- <button
+          class="btn btn-md btn-primary"
+          type="button"
+          (click)="onExport()"
+        >
+          Export
+        </button> -->
+      </div>
+    </section>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card widget-inline">
+        <div class="card-body p-0">
+          <div class="row">
+            <div class="col">
+              <h3 class="text-muted">POCKET</h3>
+            </div>
+            <div class="user-list-header__action col-6 text-right"></div>
+          </div>
+          <div class="row g-0">
+            <div
+              class="col-sm-6 col-lg-3"
+              *ngFor="let item of dashBoardAdminData"
+            >
+              <div
+                class="card rounded-0 shadow-none m-1 border border-light"
+                height="2rem"
+              >
+                <div class="card-body text-center">
+                  <!-- <i class="uil-bill font-24"></i> -->
+                  <h3>
+                    <span>{{ item.amount }}</span>
+                  </h3>
+                  <p class="text-muted font-15 mb-0">{{ item.name }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card widget-inline">
+        <div class="card-body p-0">
+          <div class="row">
+            <div class="col">
+              <h3 class="text-muted">Bank</h3>
+            </div>
+            <div class="user-list-header__action col-6 text-right"></div>
+          </div>
+          <div class="row g-0">
+            <div
+              class="col-sm-6 col-lg-3"
+              *ngFor="let item of dashBoardBankData"
+            >
+              <div
+                class="card rounded-0 shadow-none m-1 border border-light"
+                height="2rem"
+              >
+                <div class="card-body text-center">
+                  <!-- <i class="uil-bill font-24"></i> -->
+                  <h3>
+                    <span>{{ item.amount }}</span>
+                  </h3>
+                  <p class="text-muted font-15 mb-0">{{ item.name }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12">
+      <div class="card widget-inline">
+        <div class="card-body p-0">
+          <div class="row">
+            <div class="col">
+              <h3 class="text-muted">Transaction History</h3>
+            </div>
+            <div class="user-list-header__action col-6 text-right"></div>
+          </div>
+          <div class="row g-0">
+            <div
+              class="col-sm-6 col-lg-3"
+              *ngFor="let item of dashBoardTransactionData"
+            >
+              <div
+                class="card rounded-0 shadow-none m-1 border border-light"
+                height="2rem"
+              >
+                <div class="card-body text-center">
+                  <!-- <i class="uil-bill font-24"></i> -->
+                  <h3>
+                    <span>{{ item.amount }}</span>
+                  </h3>
+                  <p class="text-muted font-15 mb-0">{{ item.name }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

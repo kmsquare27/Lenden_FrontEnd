@@ -1,0 +1,74 @@
+<div class="col-12">
+    <div class="card">
+      <div class="card-title">
+        <h3>
+          Add Document
+        </h3>
+      </div>
+      <div class="col-12 border-red">
+        <form [formGroup]="addDocumentForm" class="form-container">
+          <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+  
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <div *ngFor="let type of ultimateTypeList; let i = index">
+                <label htmlFor="image" [style.margin-left.px]="5" class="fw-bold">{{ type }}</label>
+                <div class="p-inputgroup m-1">
+                  <input
+                  id="{{type}}"
+                  type="file"
+                  class="form-control"
+                  (change)="onFiledSourceChange($event, type, i); showUploadedImage(i)"/>
+                </div>
+                <div class="image-style">
+                  <ng-container *ngIf="uploadedDocuments[i]; else apiResponseImage">
+                    <p-image [src]="imageLists[i]" alt="Image" width="150" height="100" [preview]="true"></p-image>
+                  </ng-container>
+    
+                  <ng-template #apiResponseImage>
+                    <ng-container *ngIf="imageDocuments[i]; else noImage">
+                      <p-image [src]="sanitizeImageSource(imageDocuments[i])" alt="Image" width="150" height="100" [preview]="true"></p-image>
+                    </ng-container>
+                    <ng-template #noImage>
+                      <!-- This handles 'nothing' -->
+                    </ng-template>
+                  </ng-template>
+    
+                </div>
+              </div>
+            </div>
+  
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+  
+                <label htmlFor="image" [style.margin-left.px]="5" class="fw-bold">Other Document: </label>
+                <input pInputText class="m-1" type="text" [ngModelOptions]="{standalone: true}" placeholder="Enter Document Name"
+                 [(ngModel)]="othersImageType"
+                 [disabled]="disableOtherInput"
+                 (input)="othersImage()">
+                <div *ngIf="showOthersImage" class="p-inputgroup m-1">
+                  <input
+                  id="attestationImage"
+                  type="file"
+                  class="form-control"
+                  (change)="onFiledSourceChange($event, othersImageType, 'imageOthersType')"/>
+                </div>
+                <div *ngIf="showOthersImage" class="image-style">
+                  <ng-container *ngIf="imageOthersType">
+                    <p-image [src]="storeOtherImage" alt="Image" width="150" height="100" [preview]="true"></p-image>
+                  </ng-container>
+                </div>
+                              
+              </div>
+  
+          </div>
+  
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button [disabled]="!enableDocumentButton" class="btn btn-primary m-1" type="button" (click)="submit()">
+              <i class="uil-plus"></i>
+              Add Document
+            </button>
+          </div>
+  
+        </form>
+      </div>
+    </div>
+  </div>

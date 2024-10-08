@@ -1,0 +1,159 @@
+<div class="card">
+  <h3 class="mb-2">Bangla QR Merchant Transactions</h3>
+
+  <div class="col-12 md:col-12">
+    <div class="col-12">
+      <section class="col-12 transaction-filter">
+        <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="zip">From Date</label>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+          </div>
+
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="zip">To Date</label>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+          </div>
+        </div>
+
+        <div>
+          <p-fieldset legend="Advance Filter" [toggleable]="true" [collapsed]="true" styleClass="p-2">
+            <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+              <!-- <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">Wallet No.</label>
+                <input
+                  pInputText
+                  id="username"
+                  type="text"
+                  [(ngModel)]="queryModel.userIdentity"
+                />
+              </div> -->
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">Transaction Reference No </label>
+                <input pInputText id="username" type="text" [(ngModel)]="queryModel.transactionRefNo" (ngModelChange)="onFieldChange($event, 'transactionRefNo')"/>
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">Retrieval Reference Number </label>
+                <input pInputText id="username" type="text" [(ngModel)]="queryModel.retrievalReferenceNumber" (ngModelChange)="onFieldChange($event, 'retrievalReferenceNumber')"/>
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">Acquirer Account </label>
+                <input pInputText id="username" type="text" [(ngModel)]="queryModel.acquirerAccount" (ngModelChange)="onFieldChange($event, 'acquirerAccount')"/>
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="search">Acquirer Account Name</label>
+                <input pInputText id="search" type="text" [(ngModel)]="queryModel.acquirerAccountName" (ngModelChange)="onFieldChange($event, 'acquirerAccountName')"/>
+              </div>
+
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">Issuer Account</label>
+                <input pInputText id="username" type="text" [(ngModel)]="queryModel.issuerAccount" (ngModelChange)="onFieldChange($event, 'issuerAccount')"/>
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">Issuer Account Name</label>
+                <input pInputText id="username" type="text" [(ngModel)]="queryModel.issuerAccountName" (ngModelChange)="onFieldChange($event, 'issuerAccountName')"/>
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">Transaction Amount</label>
+                <input pInputText id="amount" type="number" [(ngModel)]="queryModel.transactionAmount" (ngModelChange)="queryModel.transactionAmount = $event.trim()"/>
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="state">Status</label>
+                <p-dropdown [options]="dropdownItems" optionLabel="label" optionValue="value"
+                            [(ngModel)]="queryModel.transactionStatus" placeholder="Select transaction status"></p-dropdown>
+              </div>
+
+            </div>
+          </p-fieldset>
+        </div>
+
+        <div class="btn-box col-12 md:col-12 p-2 text-right">
+          <button class="btn btn-md btn-primary" type="button" (click)="onFilter()">
+            <i class="pi pi-filter"></i>
+            Filter
+          </button>
+          <button class="btn btn-md btn-secondary mx-1" type="button" (click)="onReset()">
+            Reset
+          </button>
+          <button class="btn btn-md btn-primary" type="button" (click)="onExport()">
+            Export
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <p-table #dataTable [value]="transactionList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+             [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+             [totalRecords]="totalSize" [showCurrentPageReport]="true"
+             currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+          <th>Acquirer Account</th>
+          <th>Transaction ID</th>
+          <th>Retrieval Reference Number(RRN)</th>
+          <th>Trace ID</th>
+          <th>Acquirer Account Name</th>
+          <th>Acquirer Bin</th>
+          <th>Acquirer Institute</th>
+          <th>Acquirer Institute Name</th>
+          <th>Acquirer MCC</th>
+          <th>Acquirer Mobile Number</th>
+          <th>Issuer Account</th>
+          <th>Issuer Account Name</th>
+          <th>Issuer Institute</th>
+          <th>Issuer Institute Name</th>
+          <th>Transaction Status</th>
+          <th>Amount</th>
+          <!--th>Charge</th>
+          <th>Grand Total</th>
+          <th>Charge Bearer</th>-->
+         <!-- <th>Dynamic Details</th>-->
+          <th>Transaction Remarks</th>
+          <th>Transaction Date</th>
+          <th>Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-transactionInfo>
+        <tr>
+          <td>{{i + 1}}</td>
+          <td>{{ transactionInfo.acquirerAccount }}</td>
+          <td>{{ transactionInfo.transactionRefNo }}</td>
+          <td>{{ transactionInfo.retrievalReferenceNumber }}</td>
+          <td>{{ transactionInfo.traceId }}</td>
+          <td>{{ transactionInfo.acquirerAccountName }}</td>
+          <td>{{ transactionInfo.acquirerBin }}</td>
+          <td>{{ transactionInfo.acquirerInstitute }}</td>
+          <td>{{ transactionInfo.acquirerName }}</td>
+          <td>{{ transactionInfo.acquirerMcc }}</td>
+          <td>{{ transactionInfo.acquirerMobileNumber }}</td>
+
+          <td>{{ transactionInfo.issuerAccount }}</td>
+          <td>{{ transactionInfo.issuerAccountName }}</td>
+          <td>{{ transactionInfo.issuerInstitute }}</td>
+          <td>{{ transactionInfo.issuerName }}</td>
+          <td>{{ getTransactionStatusLabel(transactionInfo.transactionStatus) }}</td>
+          <td>{{ transactionInfo.transactionAmount }}</td>
+          <!--<td>{{ transactionInfo.charge }}</td>
+          <td>{{ transactionInfo.grandTotal }}</td>
+          <td>{{ transactionInfo.chargeBearer }}</td>-->
+<!--          <td>-->
+<!--            {{transactionInfo.dynamicDetails | slice: 0:20}}-->
+<!--            <span *ngIf="transactionInfo?.dynamicDetails?.length > 20">...</span>-->
+<!--            <span>-->
+<!--                <button *ngIf="transactionInfo?.dynamicDetails?.length > 20" pButton pRipple type="button" icon="pi pi-arrow-up-right"-->
+<!--                        class="p-button-rounded p-button-secondary p-button-text"-->
+<!--                        (click)="show(transactionInfo?.dynamicDetails)"></button>-->
+<!--            </span>-->
+<!--          </td>-->
+          <td>{{ transactionInfo.transactionRemarks }}</td>
+          <td>{{ transactionInfo.createdDate | date:'yy/M/d'}}</td>
+          <td>
+            <button [routerLink]="['./', 'details', transactionInfo.transactionRefNo]" pButton pRipple type="button"
+                    icon="pi pi-info-circle" class="p-button-rounded p-button-success p-button-text"></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

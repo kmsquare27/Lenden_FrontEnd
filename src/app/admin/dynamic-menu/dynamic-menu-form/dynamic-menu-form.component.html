@@ -1,0 +1,46 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>Update Permission - {{menuDetails?.menuName}}</h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="menuForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="row">
+            <div class="form-group py-2 m-1 col-md-3">
+              <p-checkbox inputId="authorizePermission" trueValue="Y" falseValue="N" formControlName="authorizePermission" [binary]="true"></p-checkbox>
+              <label for="authorizePermission" class="mx-2">Authorize</label>
+            </div>
+            <div class="form-group py-2 m-1 col-md-3">
+              <p-checkbox inputId="browsePermission" trueValue="Y" falseValue="N" formControlName="browsePermission" [binary]="true"></p-checkbox>
+              <label for="browsePermission" class="mx-2">Browse</label>
+            </div>
+            <div class="form-group py-2 m-1 col-md-3">
+              <p-checkbox inputId="createPermission" trueValue="Y" falseValue="N" formControlName="createPermission" [binary]="true"></p-checkbox>
+              <label for="createPermission" class="mx-2">Create</label>
+            </div>
+            <div class="form-group py-2 m-1 col-md-3">
+              <p-checkbox inputId="modifyPermission" trueValue="Y" falseValue="N" formControlName="modifyPermission" [binary]="true"></p-checkbox>
+              <label for="modifyPermission" class="mx-2">Modify</label>
+            </div>
+            <div class="form-group py-2 m-1 col-md-3">
+              <p-checkbox inputId="deletePermission" trueValue="Y" falseValue="N" formControlName="deletePermission" [binary]="true"></p-checkbox>
+              <label for="deletePermission" class="mx-2">Delete</label>
+            </div>
+
+          </div>
+
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button backBtn class="btn btn-outline-secondary m-1" [routerLink]="['/admin/role']">
+              Cancel
+            </button>
+            <button  class="btn btn-primary m-1" type="button"
+              (click)="submit()">
+              Submit
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,109 @@
+<div class="col-12">
+  <div class="card" *ngIf="bankForm">
+    <div class="card-title">
+      <h3>{{ "Edit Bank Info" }}</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="bankForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="instituteCode"
+              >Institute Code <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="instituteCode"
+              type="text"
+              readonly
+              class="form-control"
+              formControlName="instituteCode"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="instituteName"
+              >Institute Name <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="instituteName"
+              readonly
+              type="text"
+              class="form-control"
+              formControlName="instituteName"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="swiftCode"
+              >Swift Code <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="swiftCode"
+              type="text"
+              class="form-control"
+              formControlName="swiftCode"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="operationType"
+              >Operation Type <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="operationTypeDropDown"
+              optionLabel="name"
+              optionValue="code"
+              placeholder="Select type"
+              formControlName="operationType"
+            ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="glAccForAddMoney"
+              >GL Account for Add Money <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="glAccForAddMoney"
+              type="text"
+              class="form-control"
+              formControlName="glAccForAddMoney"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="glAccForSendMoney"
+              >GL Account for Send Money <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="glAccForSendMoney"
+              type="text"
+              class="form-control"
+              formControlName="glAccForSendMoney"
+            />
+          </div>
+        </div>
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button
+            class="btn btn-outline-danger m-1"
+            [routerLink]="['/admin/bank']"
+          >
+            Cancel
+          </button>
+          <button
+            [disabled]="bankForm.invalid"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="saveChange()"
+          >
+            {{ "Save Changes" }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,110 @@
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
+import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+
+@Component({
+  selector: 'app-maker-checker-request-details',
+  templateUrl: './maker-checker-request-details.component.html',
+  styleUrls: ['./maker-checker-request-details.component.scss']
+})
+export class MakerCheckerRequestDetailsComponent {
+
+  requestDetails: any;
+  payload: any;
+  dataKeys: any;
+  isRawData = false;
+  remarks: any = '';
+  monthend_process=false;
+
+  constructor(
+    public dialogRef: DynamicDialogRef,
+    public dialogConfig: DynamicDialogConfig,
+    public router: Router,
+    private alertService: AlertService,
+    private confirmationService: ConfirmationService,
+    private tempRequestService: TempRequestService
+  ) { }
+
+  ngOnInit() {
+    this.requestDetails = this.dialogConfig.data;
+    this.payload = JSON.parse(this.requestDetails?.displayData);
+    if (this.payload && Array.isArray(this.payload)) {
+      for (const item of this.payload) {
+        if (item.menuResponses && Array.isArray(item.menuResponses)) {
+          console.log("menuResponses found:", item.menuResponses);
+          this.payload = this.flattenArray(this.payload);
+        }
+      }
+    }
+
+    this.dataKeys = Object.keys(this.payload);
+    if(this.payload[0].name && this.payload[0].amount && this.payload[0].type) this.monthend_process = true;
+  }
+
+  toggleView() {
+    this.isRawData = !this.isRawData;
+  }
+
+  isArray(data: any): boolean {
+    return Array.isArray(data);
+  }
+
+  isObject(data: any): boolean {
+    return typeof data === 'object' && !Array.isArray(data);
+  }
+  getObjectKeys(obj: any): string[] {
+    return Object.keys(obj);
+  }
+  isArrayOfObjects(data: any[]): boolean {
+    return data.length > 0 && typeof data[0] === 'object' && !Array.isArray(data[0]);
+  }
+
+  booleanToString(value: any): string | undefined {
+    if (typeof value === 'boolean') {
+        return value.toString();
+    }
+    return value;
+}
+
+  flattenArray(data: any[]): any[] {
+    return data.reduce((acc, item) => {
+      if (item.menuResponses && item.menuResponses.length > 0) {
+        acc.push(...this.flattenArray(item.menuResponses));
+        delete item.menuResponses;
+      }
+      acc.push(item);
+      return acc;
+    }, []);
+  }
+
+
+  updateStatus(id: any, status: any) {
+    const type = status === 1 ? 'Approve' : 'Reject';
+    const remarks = this.remarks;
+    this.confirmationService.confirm({
+      message: `Are you sure that you want to ${type}?`,
+      header: 'Update Status',
+      icon: 'pi pi-exclamation-circle',
+      rejectButtonStyleClass: status === 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      acceptButtonStyleClass: status !== 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      accept: () => {
+        this.tempRequestService.checkRequest(id, status, remarks)
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+              this.dialogRef.close();
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+            }
+          })
+      },
+      reject: () => {
+        this.alertService.showWarningMessage();
+      }
+    });
+  }
+}

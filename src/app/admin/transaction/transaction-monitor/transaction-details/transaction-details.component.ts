@@ -1,0 +1,34 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ITransaction } from '../transaction-monitor.models';
+import { TransactionService } from '../transaction.service';
+
+@Component({
+  selector: 'app-transaction-details',
+  templateUrl: './transaction-details.component.html',
+  styleUrls: ['./transaction-details.component.scss']
+})
+export class TransactionDetailsComponent  implements OnInit{
+  transactionDetails : ITransaction | any;
+  constructor(private activatedRoute : ActivatedRoute, private route: Router, private transactionService: TransactionService) {}
+
+  ngOnInit(): void {
+    const id = this.activatedRoute?.snapshot?.params['id']
+    if (id) {
+      this.getDetails(id);
+    }
+  }
+
+  getDetails(id:string) {
+     this.transactionService.getTransactionDetails(id).subscribe({
+      next: (res:any) => {
+        console.log(res);
+        
+        this.transactionDetails = res.data;
+      },
+      error: (err:any) => {
+
+      }
+     })
+  }
+}

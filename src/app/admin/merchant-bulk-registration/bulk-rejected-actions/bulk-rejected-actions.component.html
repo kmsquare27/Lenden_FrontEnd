@@ -1,0 +1,193 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+      <div class="user-list-header__title col-6 text-left">
+        <h3>All Rejected Actions</h3>
+      </div>
+      <div class="user-list-header__action col-6 text-right">
+        <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+          <i class="pi pi-filter"></i> Filter
+        </button>
+      </div>
+    </section>
+  
+    <p-table
+      [value]="merchantList"
+      [lazy]="true"
+      (onLazyLoad)="loadData($event)"
+      [paginator]="true"
+      [rows]="queryModel.pageSize" 
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]" 
+      [totalRecords]="totalSize"
+      [tableStyle]="{'min-width': '50rem'}" 
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+      *ngIf="hasData"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+            <th>File Name</th>
+            <th>Batch ID</th>
+            <th>Is Active</th>
+            <th>Created By</th>
+            <th>Created Date</th>
+            <th>Rejected By</th>
+            <th>Rejected Date</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th class="text-center">Action</th>
+          </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-batchInfo>
+        <tr>
+          <td>{{i + 1}}</td>
+            <td>{{ batchInfo.fileName }}</td>
+            <td>{{ batchInfo.batchId }}</td>
+            <td>{{ batchInfo.isActive ? 'Active' : 'Inactive' }}</td>
+            <td>{{ batchInfo.createdBy }}</td>
+            <td>{{ batchInfo.createdDate }}</td>
+            <td>{{ batchInfo.rejectedBy }}</td>
+            <td>{{ batchInfo.rejectedDate }}</td>
+            <td>{{ batchInfo.remarks }}</td>
+            <td>{{ status[batchInfo.status-1].name }}</td>
+            <td class="text-center">
+              <button
+                [routerLink]="['./details', batchInfo.batchId, batchInfo.fileName, batchInfo.isActive]"
+                pButton
+                pRipple
+                type="button"
+                icon="pi pi-info-circle"
+                class="p-button-rounded p-button-success p-button-text"
+              ></button>
+            </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <div class="text-center" *ngIf="!hasData">
+      No Records Found
+    </div>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="fileName">File Name</label>
+          <input pInputText placeholder="-- File Name --" id="fileName" type="text"
+          [(ngModel)]="queryModel.fileName"/>
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="createdBy">Created By</label>
+          <input pInputText placeholder="-- Created By --" id="createdBy" type="text"
+          [(ngModel)]="queryModel.createdBy"/>
+        </div>
+
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="row">
+            <div class="col">
+              <label htmlFor="fromDate">Created From Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" [(ngModel)]="queryModel.fromCreatedDate" calendarType="from"></app-custom-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="toDate">Created To Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" [(ngModel)]="queryModel.toCreatedDate" calendarType="to"></app-custom-calendar>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="rejectedBy">Rejected By</label>
+          <input pInputText placeholder="-- Rejected By --" id="RejectedBy" type="text"
+          [(ngModel)]="queryModel.rejectedBy"/>
+        </div>
+
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="row">
+            <div class="col">
+              <label htmlFor="fromDate">Rejected From Date</label>
+              <p-calendar 
+              [(ngModel)]="queryModel.fromRejectedDate" 
+              #primeCalendar
+              dataType="string"
+              (onSelect)="setMinMaxDate()"
+              [maxDate]="maxFromDate"
+              inputId="icon"
+              dateFormat="yy-mm-dd"
+              appendTo="body"
+              (click)="calendarClicked($event)"
+              >
+              <ng-template pTemplate="footer">
+                <div class="border-top p-2">
+                  <button type="button" (click)="setDay()" class="p-ripple p-element p-button-text p-button p-component inline-block">
+                    Today
+                  </button>
+                  <button type="button" (click)="setDays(6)" class="p-ripple p-element p-button-text p-button p-component inline-block">
+                    Last 7 days
+                  </button>
+                  <button type="button" (click)="setDays(14)" class="p-ripple p-element p-button-text p-button p-component inline-block">
+                    Last 15 days
+                  </button>
+                  <button type="button" (click)="setDays(29)" class="p-ripple p-element p-button-text p-button p-component inline-block">
+                    Last 30 days
+                  </button>
+                  <button type="button" (click)="reset()" class="btn btn-md btn-primary inline-block">
+                    Reset
+                  </button>
+                </div>
+              </ng-template>
+            </p-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="toDate">Rejected To Date</label>
+              <p-calendar 
+              [(ngModel)]="queryModel.toRejectedDate" 
+              #primeCalendar
+              dataType="string"
+              (onSelect)="setMinMaxDate()"
+              [minDate]="minToDate"
+              inputId="icon"
+              dateFormat="yy-mm-dd"
+              appendTo="body"
+              (click)="calendarClicked($event)"
+              >
+              <ng-template pTemplate="footer">
+                <div class="border-top p-2">
+                  <button type="button" (click)="setDay()" class="p-ripple p-element p-button-text p-button p-component inline-block">
+                    Today
+                  </button>
+                  <button type="button" (click)="setDays(6)" class="p-ripple p-element p-button-text p-button p-component inline-block">
+                    Last 7 days
+                  </button>
+                  <button type="button" (click)="setDays(14)" class="p-ripple p-element p-button-text p-button p-component inline-block">
+                    Last 15 days
+                  </button>
+                  <button type="button" (click)="setDays(29)" class="p-ripple p-element p-button-text p-button p-component inline-block">
+                    Last 30 days
+                  </button>
+                  <button type="button" (click)="reset()" class="btn btn-md btn-primary inline-block">
+                    Reset
+                  </button>
+                </div>
+              </ng-template>
+            </p-calendar>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+
+

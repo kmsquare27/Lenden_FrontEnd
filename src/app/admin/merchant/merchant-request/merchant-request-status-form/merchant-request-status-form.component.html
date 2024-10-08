@@ -1,0 +1,36 @@
+<div class="col-12">
+  <div class="card" *ngIf="statusForm">
+    <div class="card-title">
+      <h3 class="text-muted">{{this.merchantReqDetails?.checkerMakerStatus === 1 ? 'Make' : 'Check'}}
+        Merchant Request Status for {{this.merchantReqDetails?.userIdentity}}
+      </h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="statusForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="status">Status</label>
+            <p-dropdown [options]="currentStatusList" placeholder="Select Status" formControlName="status"
+                    optionLabel="name" optionValue="value" [showClear]="true"></p-dropdown>
+          </div>
+          <div class="form-group my-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="remarks">Remarks</label>
+            <div class="p-inputgroup">
+              <input pInputText id="remarks" type="text" placeholder="Enter Remarks" formControlName="remarks" />
+            </div>
+          </div>
+
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button class="btn btn-outline-secondary m-1" [routerLink]="['/admin/merchant/requests', this.merchantReqDetails.userIdentity]">
+              Cancel
+            </button>
+            <button [disabled]="statusForm.invalid" class="btn btn-primary m-1" type="button"
+              (click)="submit()">
+              Submit
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

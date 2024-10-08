@@ -1,0 +1,36 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { ReconciliationMerchantListComponent } from './merchant/reconciliation-merchant-list/reconciliation-merchant-list.component';
+import { ReconciliationAggregatorListComponent } from './aggregator/reconciliation-aggregator-list/reconciliation-aggregator-list.component';
+import { ReconciliationMerchantDetailsComponent } from './merchant/reconciliation-merchant-details/reconciliation-merchant-details.component';
+import { ReconciliationAggregatorDetailsComponent } from './aggregator/reconciliation-aggregator-details/reconciliation-aggregator-details.component';
+import { TcsReconciliationComponent } from './tcs-reconciliation/tcs-reconciliation.component';
+
+const routes: Routes = [
+  {
+    path: 'tcs',
+    component: TcsReconciliationComponent
+  },
+  {
+    path: 'merchant',
+    component: ReconciliationMerchantListComponent
+  },
+  {
+    path: 'aggregator',
+    component: ReconciliationAggregatorListComponent
+  },
+  {
+    path: 'merchant/details/:id',
+    component: ReconciliationMerchantDetailsComponent
+  },
+  {
+    path: 'aggregator/details/:id',
+    component: ReconciliationAggregatorDetailsComponent
+  },
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class ReconciliationRoutingModule { }

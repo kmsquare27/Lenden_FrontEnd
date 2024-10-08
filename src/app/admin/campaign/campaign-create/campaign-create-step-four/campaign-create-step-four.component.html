@@ -1,0 +1,39 @@
+<div class="col-12">
+    <div class="card">
+        <div class="card-title">
+            <h3>Triggers</h3>
+        </div>
+        <div class="col-12 border-red">
+            <form [formGroup]="triggerForm" class="form-container">
+                <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+                    formGroupName="campaignTriggerRequest">
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label class="col-md-8 col-sm-12" htmlFor="triggerType"> When does this campaign
+                            triggers? <span class="required">*</span></label>
+                        <div *ngFor="let campaignTrigger of campaignTriggerTypes" class="field-checkbox" style="display: flex;">
+                            <p-radioButton [inputId]="campaignTrigger.key" [value]="campaignTrigger.key"
+                                formControlName="triggerType" id="triggerType"></p-radioButton>
+                            <label [for]="campaignTrigger.key" style="margin-left: 5px;">{{ campaignTrigger.name }}</label>
+                        </div>
+                    </div>
+                    <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label htmlFor="campaignStatusType">Campaign status <span class="required">*</span></label>
+                        <p-dropdown [options]="campaignStatusTypes" id="campaignStatusType" [filter]="false"
+                            placeholder="Select Campaign Status Type" optionLabel="label" optionValue="value"
+                            formControlName="campaignStatusType"></p-dropdown>
+                    </div> -->
+                </div>
+                <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+                    <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+                        Back
+                    </button>
+                    <button [disabled]="triggerForm.invalid" class="btn btn-primary m-1" type="button"
+                        (click)="submit()">
+                        Submit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

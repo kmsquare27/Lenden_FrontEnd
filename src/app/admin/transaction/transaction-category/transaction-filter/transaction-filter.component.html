@@ -1,0 +1,38 @@
+<section *ngIf="filterForm">
+  <form [formGroup]="filterForm" class="form-container">
+    <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+      <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+        <label htmlFor="transactionCategoryName">Name</label>
+        <input pInputText id="transactionCategoryName" type="text" formControlName="transactionCategoryName" />
+      </div>
+      <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+        <label htmlFor="transactionCategoryCode">Code</label>
+        <input pInputText id="transactionCategoryCode" type="text" formControlName="transactionCategoryCode" />
+      </div>
+
+      <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+        <p-checkbox formControlName="isActive" inputId="isActive" [binary]="true"></p-checkbox>
+        <label for="isActive" class="mx-2">Is Active</label>
+      </div>
+
+      <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+        <div class="row">
+          <div class="col">
+            <label htmlFor="username">From</label>
+            <p-calendar appendTo="body" dataType="string" formControlName="createdAt" [showButtonBar]="true" inputId="icon"></p-calendar>
+          </div>
+          <div class="col">
+            <label htmlFor="username">To</label>
+            <p-calendar appendTo="body" dataType="string" formControlName="createdAt" [showButtonBar]="true" inputId="icon"></p-calendar>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-12 col-md-12 col-sm-12 d-flex justify-content-end">
+      <button class="btn btn-outline-primary m-1" type="button" (click)="onSubmit()">
+        Apply
+      </button>
+    </div>
+  </form>
+</section>

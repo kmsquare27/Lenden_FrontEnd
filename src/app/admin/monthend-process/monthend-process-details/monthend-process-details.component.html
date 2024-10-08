@@ -1,0 +1,18 @@
+<p-table [value]="transactionDetails">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Sl</th>
+      <th>Date</th>
+      <th>Amount</th>
+      <th>Trx. Type</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-i="rowIndex" let-trxDetails>
+    <tr>
+      <td>{{i + 1}}</td>
+      <td>{{trxDetails?.transactionDate | date:'yy-M-d, h:mm a'}}</td>
+      <td>{{trxDetails?.transactionAmount}}</td>
+      <td>{{trxDetails?.transactionType | titlecase}}</td>
+    </tr>
+  </ng-template>
+</p-table>

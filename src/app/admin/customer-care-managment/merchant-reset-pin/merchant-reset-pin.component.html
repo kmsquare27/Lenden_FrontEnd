@@ -1,0 +1,145 @@
+<div class="row">
+  <div class="col-sm-12">
+    <!-- Profile -->
+    <!--end profile/ card -->
+  </div>
+  <!-- end col-->
+</div>
+<div class="row">
+  <div class="col-xl-12">
+    <div class="card">
+      <div class="card-body">
+        .
+        <div class="row">
+          <div class="col">
+            <h3 class="text-muted">Merchant Reset PIN</h3>
+          </div>
+          <div class="col-sm-4">
+            <div class="text-right mt-sm-0 mt-3 text-sm-end" *ngIf="merchantDetails !== null">
+              <button type="button" class="btn btn-light" [routerLink]="['/admin/customer-care',merchantDetails?.userIdentity,'merchant']">
+                <i class="mdi mdi-account-edit me-1"></i>Reset PIN </button>
+            </div>
+          </div>
+        </div>
+
+        <hr />
+
+        <br />
+
+        <form [formGroup]="searchingForm" (ngSubmit)="onSearch()">
+          <span class="p-input-icon-right p-float-label">
+            <i class="pi pi-search"></i>
+            <input pInputText id="userIdentity" formControlName="userIdentity"/>
+            <label htmlFor="userIdentity">Wallet No.<span class="required">*</span></label>
+          </span>
+
+          <button [disabled]="searchingForm.invalid" class="btn btn-primary m-1" type="button" (click)="onSearch()">Search</button>
+        </form>
+
+        <div class="row">
+          <p-accordion>
+            <!-- <p-accordionTab header="Basic Information" [selected]="true">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted" *ngIf="merchantDetails?.userIdentity">
+                    <strong>Wallet No :</strong>
+                    <span class="ms-2">{{ merchantDetails?.userIdentity }}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.merchantName">
+                    <strong>Merchant Name :</strong>
+                    <span class="ms-2">{{ merchantDetails?.merchantName }}</span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab> -->
+            <p-accordionTab header="Basic Information" [selected]="true">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted" *ngIf="merchantDetails?.userIdentity">
+                    <strong>User Identity:</strong>
+                    <span class="ms-2">{{merchantDetails?.userIdentity}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.walletNo">
+                    <strong>Wallet No.:</strong>
+                    <span class="ms-2">{{merchantDetails?.walletNo}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.mobileNo">
+                    <strong>Mobile No.:</strong>
+                    <span class="ms-2">{{merchantDetails?.mobileNo}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.nid">
+                    <strong>National ID:</strong>
+                    <span class="ms-2">{{merchantDetails?.nid || merchantDetails?.nationalIdNumber}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.gender">
+                    <strong>Gender :</strong>
+                    <span class="ms-2">{{merchantDetails?.gender || 'M'}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.bloodGroup">
+                    <strong>Blood Group :</strong>
+                    <span class="ms-2">{{merchantDetails?.bloodGroup}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.dateOfBirth">
+                    <strong>Date of Birth :</strong>
+                    <span class="ms-2">{{merchantDetails?.dateOfBirth}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.oldNationalIdNumber">
+                    <strong>National ID (Old):</strong>
+                    <span class="ms-2">{{merchantDetails?.oldNationalIdNumber}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantDetails?.displayName">
+                    <strong>Merchant Name :</strong>
+                    <span class="ms-2">{{merchantDetails?.displayName}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.fullNameEN">
+                    <strong>Full Name :</strong>
+                    <span class="ms-2">{{merchantDetails?.fullNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="merchantDetails?.fullNameBN">
+                    <strong>Full Name (Bengali) :</strong>
+                    <span class="ms-2">{{merchantDetails?.fullNameBN}}</span>
+                  </p>
+
+                  <!-- <p class="text-muted" *ngIf="merchantDetails?.occupation">
+                    <strong>Profesion :</strong>
+                    <span class="ms-2">{{getOccupation(merchantDetails?.occupation)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.rateCardId">
+                    <strong>Rate Card :</strong>
+                    <span class="ms-2">{{getRateCard(merchantDetails?.rateCardId)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.incomeSource">
+                    <strong>Income Source :</strong>
+                    <span class="ms-2">{{getSalarySource(merchantDetails?.incomeSource)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.monthlyIncome">
+                    <strong>Monthly Income :</strong>
+                    <span class="ms-2">{{getApproximateSalary(merchantDetails?.monthlyIncome)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.checkerMakerStatus">
+                    <strong>Status:</strong>
+                    <span class="ms-2">{{merchantDetails?.checkerMakerStatus === 0 ? 'Rejected' : 'Approved'}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.checkerMakerStatus">
+                    <strong>Checker Maker Status :</strong>
+                    <span class="ms-2">{{getCheckerMakerStatus(merchantDetails?.checkerMakerStatus)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.checkerName">
+                    <strong>Checker Name :</strong>
+                    <span class="ms-2">{{merchantDetails?.checkerName}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="merchantDetails?.makerName">
+                    <strong>Maker Name :</strong>
+                    <span class="ms-2">{{merchantDetails?.makerName}}</span>
+                  </p>-->
+                </div>
+              </div>
+            </p-accordionTab>
+          </p-accordion>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

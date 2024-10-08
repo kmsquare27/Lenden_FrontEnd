@@ -1,0 +1,40 @@
+<div class="col-12">
+    <div class="card" *ngIf="userInfo">
+      <div class="card-title">
+        <h3>User Details</h3>
+      </div>
+      <div class="col-12">
+          <div class="p-fluid p-formgrid grid">
+            <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+              <h5 htmlFor="firstname">First Name</h5>
+              <p>{{userInfo.firstName}}</p>
+            </div>
+            <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+              <h5 htmlFor="lastname">Last Name</h5>
+              <p>{{userInfo.lastName}}</p>
+            </div>
+            <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+              <h5 htmlFor="username">Username</h5>
+              <p>{{userInfo.userName}}</p>
+            </div>
+            <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+              <h5 htmlFor="email">Email</h5>
+              <p>{{userInfo.email}}</p>
+            </div>
+  
+            <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+              <h5 htmlFor="role">Role</h5>
+              <p *ngFor="let role of userInfo?.roleList">{{role.roleName}}{{userInfo?.roleList.length > 1 ? ',' : ''}}</p>
+            </div>
+            <div *ngIf="userInfo.phoneNumber" class="field m-3 col-lg-6 col-md-12 col-sm-12">
+              <h5 htmlFor="phone">Phone</h5>
+              <p>{{userInfo.phoneNumber}}</p>
+            </div>
+            <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+              <h5 htmlFor="isActive">Is Active</h5>
+              <p>{{userInfo.active ? 'Active' : 'Inactive'}}</p>
+          </div>
+      </div>
+    </div>
+  </div>
+  

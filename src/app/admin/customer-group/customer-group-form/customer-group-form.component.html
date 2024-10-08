@@ -1,0 +1,67 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>{{ isEditMode ? "Edit" : "Create" }} Customer Group</h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="groupForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="groupCode">Group Code <span class="required">*</span></label>
+            <input pInputText id="groupCode" type="text" formControlName="groupCode" [readOnly]="isEditMode" />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="groupName">Group Name <span class="required">*</span></label>
+            <input pInputText id="groupName" type="text" formControlName="groupName" />
+          </div>
+        </div>
+
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button backBtn class="btn btn-outline-secondary m-1" [routerLink]="['..']">
+            Cancel
+          </button>
+          <button [disabled]="groupForm.invalid" class="btn btn-primary m-1" type="button" (click)="submit()">
+            {{isEditMode ? 'Update Group' : 'Create Group'}}
+          </button>
+        </div>
+      </form>
+
+      <div class="form-container" *ngIf="isEditMode">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-6 col-sm-6">
+          <div *ngIf="this.screenSize > 1200" class="row">
+            <h4 class="text-muted">Update Features</h4>
+        
+            <div class="col-md-6" *ngFor="let feature of featureList; let i = index">
+                <div class="form-group py-2">
+                    <p-checkbox [value]="feature" [(ngModel)]="feature.isActive" [binary]="true"></p-checkbox>
+                    <label for="authorizePermission{{i}}" class="mx-2">{{feature.featureName}}</label>
+                </div>
+            </div>
+          </div>
+          <div *ngIf="this.screenSize <= 1200" class="row">
+            <h4 class="text-muted">Update Features</h4>
+        
+            <div *ngFor="let feature of featureList; let i = index">
+                <div class="form-group py-2">
+                    <p-checkbox [value]="feature" [(ngModel)]="feature.isActive" [binary]="true"></p-checkbox>
+                    <label for="authorizePermission{{i}}" class="mx-2">{{feature.featureName}}</label>
+                </div>
+            </div>
+          </div>
+
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button  class="btn btn-primary m-1" type="button"
+              (click)="updateFeatures()">
+              Update Features
+            </button>
+          </div>
+        </div>
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button backBtn class="btn btn-outline-secondary m-1" [routerLink]="['/admin', 'customer-group']">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>

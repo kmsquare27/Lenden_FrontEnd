@@ -1,0 +1,117 @@
+<div class="card">
+  <section class="biller-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="biller-list-header__title col-6 text-left">
+      <h3>Biller Category List</h3>
+    </div>
+    <div class="biller-list-header__action col-6 text-right btn-wrapper">
+      <button
+        class="btn btn-outline-primary mr-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
+        <i class="pi pi-filter"></i> Filter
+      </button>
+
+      <button class="btn btn-primary" [routerLink]="['/admin/biller-management/category-create']">
+        <i class="uil-plus"></i> Create
+      </button>
+    </div>
+  </section>
+  <p-table
+    [value]="billerCategoryList"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Icon</th>
+        <th>Name</th>
+        <th>Code</th>
+        <th>Parent Category</th>
+        <th>Status</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-billerCategory>
+      <tr>
+      <td>{{i + 1}}</td>
+        <td>
+          <img [alt]="billerCategory.billerCategoryName" [src]="billerCategory.billerCategoryIcon ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'" width="32" style="vertical-align: middle" />
+        </td>
+        <td>{{ billerCategory.billerCategoryName }}</td>
+        <td>{{ billerCategory.billerCategoryCode }}</td>
+        <td>{{ billerCategory.billerParentCategoryName ?? billerCategory.billerParentCategoryCode ?? "N/A" }}</td>
+        <td>{{ billerCategory.isActive ? "Active" : "Inactive" }}</td>
+        <td class="text-center">
+          <button
+            [routerLink]="['/admin/biller-management/category-details', billerCategory.billerCategoryCode]"
+            pButton
+            pRipple
+            type="button"
+            icon="pi pi-info-circle"
+            class="p-button-rounded p-button-text"
+          ></button>
+          <button
+            [routerLink]="['/admin/biller-management/category-edit', billerCategory.billerCategoryCode]"
+            pButton
+            pRipple
+            type="button"
+            icon="pi pi-pencil"
+            class="p-button-rounded p-button-text"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+    
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div cclass="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+      <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+        <label htmlFor="featureCode">Category Code</label>
+        <input
+          pInputText
+          placeholder="Filter By Category Code"
+          id="categoryCode"
+          type="text"
+          [(ngModel)]="queryModel.categoryCode"
+          (ngModelChange)="queryModel.categoryCode = $event.trim()"
+        />
+      </div>
+      <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+        <label htmlFor="featureCode">Parent Category</label>
+        <input
+          pInputText
+          placeholder="Filter By Parent Category"
+          id="parentCategory"
+          type="text"
+          [(ngModel)]="queryModel.parentCategoryName"
+          (ngModelChange)="queryModel.parentCategoryName = $event.trim()"
+        />
+      </div>
+      <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="status">Status</label>
+          <p-dropdown [options]="status" placeholder="Filter by Status" optionLabel="name"
+                      optionValue="value" filterBy="name" [(ngModel)]="queryModel.status" [showClear]="true"></p-dropdown>
+      </div>
+      <div class="m-0 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+        <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+          Reset
+        </button>
+        <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+          Apply
+        </button>
+      </div>
+    </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

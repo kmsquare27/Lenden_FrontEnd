@@ -1,0 +1,358 @@
+<div class="col-12">
+    <div class="card" *ngIf="billerForm">
+      <div class="card-title">
+        <h3>{{ billerDetails ? "Edit" : "Create" }} Donation</h3>
+      </div>
+      <div class="col-12">
+        <form [formGroup]="billerForm" class="form-container">
+          <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+            <div class="row">
+            </div>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="billerType">Biller Type <span class="required">*</span></label>
+                <p-dropdown [options]="billerType" [filter]="false" filterBy="billerType"
+                  placeholder="Select Biller Type" formControlName="billerType" optionLabel="name"
+                  optionValue="value" [showClear]="true" (onChange)="onBillerTypeChange()">
+                </p-dropdown>
+            </div>
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="billerIdentity">Biller Identity</label>
+                <p-dropdown [options]="merchantList" placeholder="Select Biller" formControlName="billerIdentity" 
+                  optionLabel="userIdentity" optionValue="userIdentity" [filter]="true" ></p-dropdown>
+            </div>
+
+            <!-- <div *ngIf="billerDetails" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="billerIdentity">Biller Identity</label>
+              <input pInputText id="billerIdentity" type="text" formControlName="billerIdentity" />
+            </div> -->
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="billerCode">Biller Code <span class="required">*</span></label>
+              <input pInputText id="billerCode" type="text" [readOnly]="billerDetails"
+                  formControlName="billerCode" />
+            </div>
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="billerName">Biller Name <span class="required">*</span></label>
+                <input pInputText id="billerName" type="text" [readOnly]="billerDetails"
+                  formControlName="billerName" />
+            </div>
+    
+            <!-- <div *ngIf="isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+                <label for="userIdentity">Merchant Identity <span class="required">*</span></label>
+                <input pInputText id="userIdentity" type="text" formControlName="userIdentity" readonly />
+            </div> -->
+
+            <div *ngIf="!billerDetails" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="billerCategoryCode">Biller Category <span class="required">*</span></label>
+              <p-dropdown [options]="CategoryList" [filter]="true" filterBy="billerCategoryName"
+                placeholder="Select Biller Category" formControlName="billerCategoryCode" optionLabel="billerCategoryName"
+                optionValue="billerCategoryCode" [showClear]="true" ></p-dropdown>
+            </div>
+
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="billerFeatureCode">Biller Feature Code</label>
+              <input pInputText id="billerFeatureCode" type="text" [readOnly]="true" 
+                  formControlName="billerFeatureCode" [(ngModel)]="billerFeatureCodeValue" />
+            </div>
+  
+  
+            <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="billerIcon">Biller  Icon <span class="required">*</span></label>
+              <div class="p-inputgroup">
+                <input
+                id="billerIcon"
+                type="file"
+                class="form-control"
+                formControlName="fileSource"
+                (change)="onFiledSourceChange($event)"
+              />
+              </div>
+              
+              <div>
+                <ng-container *ngIf="isImageUploaded; else apiResponseImage">
+                  <p-image [src]="image" alt="Image" width="150" height="100" [preview]="true"></p-image>
+                </ng-container>
+                <ng-template #apiResponseImage>
+                    <ng-container *ngIf="billerDetails?.billerIcon; else noImage">
+                      <p-image [src]="sanitizeImageSource(billerDetails?.billerIcon)" alt="Image" width="150" height="100" [preview]="true"></p-image>
+                    </ng-container>
+                    <ng-template #noImage>
+                    </ng-template>
+                </ng-template>
+              </div>
+              
+              
+            </div>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <input pInputText id="billerIcon" type="text" hidden formControlName="billerIcon" placeholder="Image URL" readonly />
+            </div> -->
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="billerIcon">Biller Feature Icon <span class="required">*</span></label>
+              <div class="p-inputgroup">
+                <input id="billerIcon" type="file" class="form-control" formControlName="fileSource"
+                  (change)="onFiledSourceChange($event)" />
+              </div>
+              <div *ngIf="billerDetails">
+                <p-image [src]="billerDetails?.billerIcon" alt="Image" width="150" height="100"
+                  [preview]="true"></p-image>
+              </div>
+            </div>
+  
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <input pInputText id="billerIcon" type="text" formControlName="billerIcon"
+                placeholder="Image URL" readonly hidden />
+            </div>
+  
+            
+            <div *ngIf="billerDetails" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="billerCategoryCode">Biller Category <span class="required">*</span></label>
+              <input pInputText id="billerCategoryCode" type="text" formControlName="billerCategoryCode" [readOnly]="billerDetails"/>
+            </div>
+            <div *ngIf="selectedBillerType === 'aggregator_based'" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="aggregatorCode">Aggregator Code</label>
+              <p-dropdown [options]="aggregators" formControlName="aggregatorCode" placeholder="Select Aggregator"
+                optionLabel="aggregatorName" optionValue="aggregatorCode" [(ngModel)]="billerAggregatorCodeValue"></p-dropdown>
+            </div>
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="tutorialLink">Tutorial Link</label>
+                <input pInputText id="tutorialLink" type="text" 
+                  formControlName="tutorialLink" />
+            </div>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="sortingOrder">Sorting Order</label>
+                <input pInputText id="sortingOrder" type="text" 
+                  formControlName="sortingOrder" />
+            </div>
+
+            <!-- <div class="row d-flex align-items-center justify-content-between m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <div class="form-group col-lg-3 col-md-12 col-sm-12 text-left d-flex p-0">
+                  <p-checkbox formControlName="infoCheckRequired" inputId="infoCheckRequired" [binary]="true"></p-checkbox>
+                  <label htmlFor="infoCheckRequired" class="mx-2">Info Check Required</label>
+              </div>
+            
+              <div class="form-group d-flex align-items-center justify-content-between col-lg-7 col-md-12 col-sm-12 p-0">
+                <label htmlFor="infoCheckEndpoint">Info Check Endpoint</label>
+                <input class="w-50" pInputText id="infoCheckEndpoint" type="text" [readOnly]="!billerForm.get('infoCheckRequired').value" formControlName="infoCheckEndpoint" />
+              </div>
+            </div>
+            
+            
+            <div class="row d-flex align-items-center justify-content-between m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <div class="form-group col-lg-3 col-md-12 col-sm-12 text-left d-flex p-0">
+                <p-checkbox formControlName="billerPaymentRequired" inputId="billerPaymentRequired" [binary]="true"></p-checkbox>
+                  <label for="billerPaymentRequired" class="mx-2">Biller Payment Required</label>
+                </div>
+              
+                <div class="form-group d-flex align-items-center justify-content-between col-lg-7 col-md-12 col-sm-12 p-0">
+                  <label htmlFor="billerPaymentEndpoint">Biller Payment Endpoint</label>
+                  <input class="w-50" pInputText id="infoCheckEndpoint" type="text" [readOnly]="!billerForm.get('billerPaymentRequired').value" formControlName="billerPaymentEndpoint">
+                </div>
+            </div>
+            <div class="row d-flex align-items-center justify-content-between m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <div class="form-group col-lg-3 col-md-12 col-sm-12 text-left d-flex p-0">
+                <p-checkbox formControlName="paymentStatusRequired" inputId="status" [binary]="true"></p-checkbox>
+                  <label for="status" class="mx-2">Payment Status Required</label>
+                </div>
+              
+                <div class="form-group d-flex align-items-center justify-content-between col-lg-7 col-md-12 col-sm-12 p-0">
+                  <label htmlFor="paymentStatusEndpoint">Payment Status Endpoint</label>
+                  <input class="w-50" pInputText id="paymentStatusEndpoint" type="text" [readOnly]="!billerForm.get('paymentStatusRequired').value" formControlName="paymentStatusEndpoint">
+                </div>
+            </div>
+
+            <div class="row d-flex align-items-center justify-content-between m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <div class="form-group col-lg-3 col-md-12 col-sm-12 text-left d-flex p-0">
+                <p-checkbox formControlName="externalNotificationRequired" inputId="status" [binary]="true"></p-checkbox>
+                  <label for="status" class="mx-2">External Notification Required</label>
+                </div>
+              
+                <div class="form-group d-flex align-items-center justify-content-between col-lg-7 col-md-12 col-sm-12 p-0">
+                  <label for="externalNotificationEndpoint">External Notification Endpoint</label>
+                  <input class="w-50" pInputText id="externalNotificationEndpoint" type="text" [readOnly]="!billerForm.get('externalNotificationRequired').value" formControlName="externalNotificationEndpoint">
+                </div>
+            </div> -->
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label for="loadInfoEndpoint">Load Info Endpoint</label>
+              <input pInputText id="loadInfoEndpoint" type="text" formControlName="loadInfoEndpoint">
+            </div>
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="infoCheckEndpoint">Info Check Endpoint</label>
+              <input pInputText id="infoCheckEndpoint" type="text" formControlName="infoCheckEndpoint" />
+            </div>
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="makePaymentEndpoint">Make Payment Endpoint</label>
+              <input pInputText id="makePaymentEndpoint" type="text" formControlName="makePaymentEndpoint">
+            </div>
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="paymentStatusEndpoint">Payment Status Endpoint</label>
+              <input pInputText id="paymentStatusEndpoint" type="text" formControlName="paymentStatusEndpoint">
+            </div>
+              
+
+            <div class="form-group my-2 col-lg-6 col-md-12 col-sm-12 w-100">
+              <p-checkbox formControlName="isActive" inputId="isActive" [binary]="true"></p-checkbox>
+              <label for="isActive" class="mx-2">Is Active</label>
+            </div>
+
+
+  
+            <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="userType">User Type <span class="required">*</span></label>
+              <p-dropdown [options]="userTypeDropDown" [filter]="false" placeholder="Select user type" optionLabel="name"
+                optionValue="code" formControlName="userType"></p-dropdown>
+            </div> -->
+  
+            <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="userType"
+                >Group</label
+              >
+              <p-dropdown
+                [options]="groupDropDown"
+                [filter]="false"
+                placeholder="Select group"
+                optionLabel="groupName"
+                optionValue="groupId"
+                formControlName="userGroupId"
+              ></p-dropdown>
+            </div> -->
+  
+            <div class="text-left">
+              <h4>Dynamic Billing Fields</h4>
+            </div>
+            <p-accordion>
+              <p-accordionTab class="mt-2" [header]="item.get('displayText').value || 'Field ' + (i + 1)" formArrayName="dynamicBillingFields"
+                *ngFor="let item of billerForm.get('dynamicBillingFields').controls; let i = index;" [formGroup]="item">
+                <div [formGroupName]="i"
+                  class="p-fluid p-formgrid grid d-flex flex-column col-lg-12 col-md-12 col-sm-12 w-100">
+                  <!-- <h3 class="text-start">Field {{i + 1}}</h3> -->
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <label htmlFor="formType">Form Type<span class="required">*</span></label>
+                      <p-dropdown [options]="formTypes" placeholder="Select Form Type" formControlName="formType"
+                        optionLabel="name" optionValue="value"></p-dropdown>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label htmlFor="fieldType">Field Type<span class="required">*</span></label>
+                      <p-dropdown [options]="fieldTypes" placeholder="Select Field Type" formControlName="fieldType"
+                        optionLabel="fieldName" optionValue="fieldCode"></p-dropdown>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <label htmlFor="fieldName">Field Name<span class="required">*</span></label>
+                      <input pInputText id="fieldName" type="text" formControlName="fieldName" />
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label htmlFor="fieldLabel">Field Label<span class="required">*</span></label>
+                      <input pInputText id="fieldLabel" type="text" formControlName="fieldLabel" />
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <label htmlFor="placeholder">Placeholder</label>
+                      <input pInputText id="placeholder" type="text" formControlName="placeholder" />
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label htmlFor="displayOrder">Display Order</label>
+                      <input pInputText id="displayOrder" type="number" formControlName="displayOrder" />
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="form-group col-md-12">
+                      <label htmlFor="displayText">Display Text</label>
+                      <input pInputText id="displayText" type="text" formControlName="displayText" />
+                    </div>
+                  </div>
+                  <div class="row d-none">
+                    <!-- <div class="form-group col-md-6">
+                      <label htmlFor="aggregatorCode">Aggregator Code</label>
+                      <input pInputText id="aggregatorCode" type="text" [(ngModel)]="billerAggregatorCodeValue"
+                        formControlName="aggregatorCode" />
+                    </div> -->
+                    <div class="form-group col-md-6">
+                      <label htmlFor="featureCode">Feature Code</label>
+                      <input pInputText id="featureCode" type="text" [(ngModel)]="billerFeatureCodeValue"
+                        formControlName="featureCode" />
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="form-group col-md-12">
+                      <label htmlFor="validationRegex">Validation Regex</label>
+                      <textarea pInputText id="validationRegex" type="text" formControlName="validationRegex"></textarea>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="form-group col-md-12">
+                      <label htmlFor="datasource">Data Source<span class="required">*</span></label>
+                      <textarea pInputText id="datasource" type="text" formControlName="datasource"></textarea>
+                    </div>
+                  </div>
+    
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <p-checkbox formControlName="status" inputId="status" [binary]="true"></p-checkbox>
+                      <label for="status" class="mx-2">Is Active</label>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <p-checkbox formControlName="isRequired" inputId="isRequired" [binary]="true"></p-checkbox>
+                      <label for="isRequired" class="mx-2">Is Required</label>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <p-checkbox formControlName="isSavable" inputId="isSavable" [binary]="true"></p-checkbox>
+                      <label for="isSavable" class="mx-2">Is Savable</label>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <p-checkbox formControlName="isUnique" inputId="isUnique" [binary]="true"></p-checkbox>
+                      <label for="isUnique" class="mx-2">Is Unique</label>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <p-checkbox formControlName="isHidden" inputId="isHidden" [binary]="true"></p-checkbox>
+                      <label for="isHidden" class="mx-2">Is Hidden</label>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <p-checkbox formControlName="isReadable" inputId="isReadable" [binary]="true"></p-checkbox>
+                      <label for="isReadable" class="mx-2">Is Readable</label>
+                    </div>
+  
+                  </div>
+    
+                  <div class="form-group text-right">
+                    <button pButton pRipple type="button" icon="pi pi-trash" (click)="removeItem(i)"
+                      class="p-button-rounded p-button-outline p-button-danger">
+                    </button>
+                  </div>  
+                </div>
+              </p-accordionTab>
+            </p-accordion>
+            <button class="btn btn-primary m-2" type="button" (click)="addItem()">
+              Add Field
+            </button>
+  
+            <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+              <button class="btn btn-outline-secondary m-1" [routerLink]="['/admin/payment/payment-list']">
+                Cancel
+              </button>
+              <button [disabled]="billerForm.invalid" class="btn btn-primary m-1" type="button"
+                (click)="submit()">
+                Submit
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  

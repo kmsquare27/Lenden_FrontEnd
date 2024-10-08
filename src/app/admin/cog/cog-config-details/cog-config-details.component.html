@@ -1,0 +1,69 @@
+<div class="col-12">
+    <div class="card">
+      <div class="card-title">
+        <h3>COG Details</h3>
+      </div>
+      <div class="col-12" *ngIf="details">
+        <div class="p-fluid p-formgrid grid">
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Transaction Feature Name</h5>
+            <p>{{ details.txnFeatureName }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Transaction Feature Code</h5>
+            <p>{{ details.txnFeatureCode }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Provider Identification Name</h5>
+            <p>{{ details.providerIdentificationName }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="firstname">Provider Identification Code</h5>
+            <p>{{ details.providerIdentificationCode }}</p>
+          </div>
+
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Minimum Amount</h5>
+            <p>{{ details.minAmount }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Maximum Amount</h5>
+            <p>{{ details.maxAmount }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Fee Percent</h5>
+            <p>{{ details.feePercent }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Maximum Amount In Percent</h5>
+            <p>{{ details.maxAmountInPercent }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Fee Amount Flat</h5>
+            <p>{{ details.feeAmountFlat }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="lastname">Selector Flag</h5>
+            <p>{{ getselectorFlag(details.selectorFlag) }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="username">Vat</h5>
+            <p>{{ details.vat || 0.00 }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="email">Is Active</h5>
+            <p>{{ details.isActive ? "Active" : "In Active" }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="email">Is Deleted</h5>
+            <p>{{ details.isDeleted ? "Deleted" : "Not Deleted" }}</p>
+          </div>
+          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+            <h5 htmlFor="username">Rate Card Json</h5>
+            <p>{{ details.rateCardJson }}</p>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  

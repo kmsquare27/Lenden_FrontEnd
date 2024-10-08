@@ -1,0 +1,134 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>All Aggregator Payout </h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-outline-primary" type="button" (click)="showAll()">
+        Show All
+      </button>
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <button class="btn btn-primary" type="button" [disabled]="selectedItems.length === 0 || !queryModel.aggregatorCode" (click)="request.toggle($event)">
+        <i class="pi pi-check"></i> Payout Request
+      </button>
+    </div>
+  </section>
+
+  <p-table [value]="payoutList" [lazy]="true" (onLazyLoad)="loadData($event)" [(selection)]="selectedItems" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 4rem">
+          <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+        </th>
+        <th>SL</th>
+        <th>Aggregator</th>
+        <th>Total Amount</th>
+        <th>No. of Trx</th>
+        <th>Settlement Status</th>
+        <th>Date</th>
+        <th class="text-center">Details</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-payout>
+      <tr>
+        <td>
+          <p-tableCheckbox [value]="payout"></p-tableCheckbox>
+        </td>
+        <td>{{i + 1}}</td>
+        <td>{{payout?.aggregatorName}}</td>
+        <td>{{payout?.settlementTotalAmount}}</td>
+        <td>{{payout?.numberOfTransaction}}</td>
+        <td>{{payout?.settlementStatus ? 'Active' : 'Inactive' }}</td>
+        <td>{{payout?.settlementDate}}</td>
+        <td>
+          <div class="btn-wrapper">
+            <button pButton pRipple type="button" icon="pi pi-eye"
+                    class="p-button-rounded p-button-text"[routerLink]="['./', 'details', payout?.id]"></button>
+            <!-- <button pButton pRipple type="button" icon="pi pi-pencil"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [routerLink]="['./', 'edit', reconciliation?.id]"></button> -->
+            <!-- <button pButton pRipple type="button" icon="pi pi-trash"
+                          class="p-button-rounded p-button-text p-button-danger" (click)="submit()"></button> -->
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="paginatorleft"> </ng-template>
+    <ng-template pTemplate="paginatorright"> </ng-template>
+  </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="status">Aggregator</label>
+          <p-dropdown [options]="aggregators" [(ngModel)]="queryModel.aggregatorCode" placeholder="Select Aggregator"
+            [showClear]="true" optionLabel="aggregatorName" optionValue="aggregatorCode"></p-dropdown>
+        </div>
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="row">
+            <div class="col">
+              <label htmlFor="username">From Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="username">To Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col text-left">
+            <button class="btn btn-primary m-1" (click)="exportReport()">
+              Export
+            </button>
+          </div>
+          <div class="col text-right">
+            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+              Reset
+            </button>
+            <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+              Filter
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<p-overlayPanel #request [showCloseIcon]="false" [style]="{width: '450px'}">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <!-- <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">Identity</label>
+          <input pInputText placeholder="Filter By Wallet No." id="phoneNo" type="text"
+            [(ngModel)]="reqModel.aggregatorCode" />
+        </div> -->
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="templateType">GL Account</label>
+          <p-dropdown [options]="glAccountList" [(ngModel)]="reqModel.glAccountId" placeholder="Select GL Account"
+            [showClear]="true" optionLabel="name" optionValue="id"></p-dropdown>
+        </div>
+        <div class="row">
+          <div class="col text-right">
+            <button class="btn btn-outline-secondary m-1">
+              Cancel
+            </button>
+            <button class="btn btn-primary m-1" (click)="submit()">
+              Submit
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

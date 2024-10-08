@@ -1,0 +1,58 @@
+<div class="card">
+  <h3>Execute Month End Process </h3>
+
+  <div class="col-12 md:col-12 my-2">
+    <div class="col-12">
+      <section class="col-12">
+        <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="zip">Select Month</label>
+            <p-calendar [(ngModel)]="month" view="month" dateFormat="mm/yy" [readonlyInput]="true"></p-calendar>
+          </div>
+          <div class="field col-6 md:col-12 p-2">
+            <div class="btn-box col-12 md:col-12 text-right mt-3">
+              <button class="btn btn-md btn-primary mx-2" type="button" [disabled]="!month" (click)="getList()">
+                Fetch Data
+              </button>
+              <button class="btn btn-md btn-primary" type="button" [disabled]="monthendProcessList.length === 0" (click)="execute()">
+                Execute
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div *ngIf="monthendProcessList.length > 0">
+    <div>
+      <h4>Month End Processes of {{payload.startDate | date:'MMMM, y'}} </h4>
+    </div>
+  
+    <p-table [value]="monthendProcessList">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Sl</th>
+          <th>Name</th>
+          <th>Amount</th>
+          <th>Trx. Type</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-monthend>
+        <tr>
+          <td>{{i + 1}}</td>
+          <td>{{monthend?.glAccountName}}</td>
+          <td>{{monthend?.totalTransactionAmount}}</td>
+          <td>{{monthend?.transactionType | titlecase}}</td>
+          <td>
+            <div class="btn-wrapper">
+              <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details" tooltipPosition="top"
+                class="p-button-rounded p-button-secondary p-button-text" (click)="showDetails(monthend)"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

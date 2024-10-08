@@ -1,0 +1,47 @@
+<div class="row">
+  <div class="col-xl-12">
+    <div class="card">
+      <div class="card-body">.
+        <div class="row">
+          <div class="col">
+            <h3 class="text-muted">{{userType | titlecase}} Wallet Balance</h3>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="row">
+          <div class="col-12">
+            <div class="text-start">
+              <p class="text-muted">
+                <strong>User Identity:</strong>
+                <span class="ms-2">{{reportDetails?.userIdentity}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Name :</strong>
+                <span class="ms-2">{{reportDetails?.name}}</span>
+              </p>
+              <!-- <p class="text-muted">
+                <strong>Account No :</strong>
+                <span class="ms-2">{{reportDetails?.accountNo}}</span>
+              </p> -->
+              <p class="text-muted">
+                <strong>Account balance :</strong>
+                <span class="ms-2">{{reportDetails?.accountBalance}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Currency :</strong>
+                <span class="ms-2">{{reportDetails?.currencyCode}}</span>
+              </p>
+              
+              <p class="text-muted">
+                <strong> Status :</strong>
+                <span class="ms-2">{{reportDetails?.status | titlecase}}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

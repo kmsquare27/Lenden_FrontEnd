@@ -1,0 +1,81 @@
+<div class="col-12">
+  <div class="card" *ngIf="languageForm">
+    <div class="card-title">
+      <h3>{{ language ? "Edit" : "Create" }} Language</h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="languageForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="row">
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="menuFeatureCode">Name <span class="required">*</span></label>
+            <input pInputText id="menuFeatureCode" type="text" formControlName="name" />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="menuFeatureName">Language Code <span class="required">*</span></label>
+            <input pInputText id="menuFeatureName" type="text" formControlName="code" />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="menuFeatureName">Locale Message <span class="required">*</span></label>
+            <textarea pInputText id="menuFeatureName" type="text" formControlName="localeMessage"></textarea>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="menuFeatureName">Bilingual Version <span class="required">*</span></label>
+            <input pInputText id="menuFeatureName" type="number" ng-model="bilingualVersion | number : 2" ng-pattern="/^[0-9]+(\.[0-9]{1,2})?$/" step="0.01" formControlName="bilingualVersion" />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="menuFeatureName">Bilingual Data <span class="required">*</span></label>
+            <textarea pInputText id="menuFeatureName" type="text" formControlName="bilingualData"></textarea>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billerFeatureIcon">Flag <span class="required">*</span></label>
+            <div class="p-inputgroup">
+              <input id="bannerImage" type="file" class="form-control"
+                (change)="onFiledSourceChange($event, 'flag')" />
+            </div>
+            <div *ngIf="language">
+              <p-image [src]="language?.flag" alt="Flag" width="150" height="100"
+                [preview]="true"></p-image>
+            </div>
+
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <input pInputText id="flag" type="text" formControlName="flag" placeholder="Image URL" readonly hidden />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billerFeatureIcon">Background Image <span class="required">*</span></label>
+            <div class="p-inputgroup">
+              <input id="bannerImage" type="file" class="form-control"
+                (change)="onFiledSourceChange($event, 'backgroundImage')" />
+            </div>
+            <div *ngIf="language">
+              <p-image [src]="language?.backgroundImage" alt="Background Image" width="150" height="100"
+                [preview]="true"></p-image>
+            </div>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <input pInputText id="backgroundImage" type="text" formControlName="backgroundImage" placeholder="Image URL"
+                readonly hidden />
+            </div>
+          </div>
+
+          <!-- <div *ngIf="isEditMode" class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox inputId="isActive" formControlName="isActive" [binary]="true"></p-checkbox>
+            <label for="isActive" class="mx-2">Is Active</label>
+          </div> -->
+
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+              Cancel
+            </button>
+            <button [disabled]="languageForm.invalid" class="btn btn-primary m-1" type="button"
+              (click)="submit()">
+              Submit
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

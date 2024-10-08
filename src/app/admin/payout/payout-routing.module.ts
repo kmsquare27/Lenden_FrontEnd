@@ -1,0 +1,46 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { PayoutMerchantListComponent } from './merchant/payout-merchant-list/payout-merchant-list.component';
+import { PayoutMerchantDetailsComponent } from './merchant/payout-merchant-details/payout-merchant-details.component';
+import { PayoutAggregatorListComponent } from './aggregator/payout-aggregator-list/payout-aggregator-list.component';
+import { PayoutAggregatorDetailsComponent } from './aggregator/payout-aggregator-details/payout-aggregator-details.component';
+import { PayoutMerchantReportComponent } from './merchant/payout-merchant-report/payout-merchant-report.component';
+import { PayoutRejectedListComponent } from './rejected/payout-rejected-list/payout-rejected-list.component'
+import { PayoutPendingListComponent} from './pending/payout-pending-list/payout-pending-list.component'
+
+const routes: Routes = [
+  {
+    path: 'merchant',
+    component: PayoutMerchantListComponent
+  },
+  {
+    path: 'merchant/report',
+    component: PayoutMerchantReportComponent
+  },
+  {
+    path: 'merchant/details/:id',
+    component: PayoutMerchantDetailsComponent
+  },
+  {
+    path: 'aggregator',
+    component: PayoutAggregatorListComponent
+  },
+  {
+    path: 'aggregator/details/:id',
+    component: PayoutAggregatorDetailsComponent
+  },
+  {
+    path: 'rejected',
+    component: PayoutRejectedListComponent
+  },
+  {
+    path: 'pending',
+    component: PayoutPendingListComponent
+  },
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class PayoutRoutingModule { }

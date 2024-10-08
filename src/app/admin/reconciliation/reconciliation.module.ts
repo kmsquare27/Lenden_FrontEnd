@@ -1,0 +1,31 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { ReconciliationRoutingModule } from './reconciliation-routing.module';
+import { ReconciliationMerchantListComponent } from './merchant/reconciliation-merchant-list/reconciliation-merchant-list.component';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ReconciliationAggregatorListComponent } from './aggregator/reconciliation-aggregator-list/reconciliation-aggregator-list.component';
+import { ReconciliationAggregatorDetailsComponent } from './aggregator/reconciliation-aggregator-details/reconciliation-aggregator-details.component';
+import { ReconciliationMerchantDetailsComponent } from './merchant/reconciliation-merchant-details/reconciliation-merchant-details.component';
+import { TcsReconciliationComponent } from './tcs-reconciliation/tcs-reconciliation.component';
+import { SharedModule } from 'src/app/shared/shared.module';
+
+@NgModule({
+  declarations: [
+    ReconciliationMerchantListComponent,
+    ReconciliationAggregatorListComponent,
+    ReconciliationAggregatorDetailsComponent,
+    ReconciliationMerchantDetailsComponent,
+    TcsReconciliationComponent,
+  ],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    UIComponentModule,
+    ReconciliationRoutingModule,
+    SharedModule,
+  ],
+})
+export class ReconciliationModule {}

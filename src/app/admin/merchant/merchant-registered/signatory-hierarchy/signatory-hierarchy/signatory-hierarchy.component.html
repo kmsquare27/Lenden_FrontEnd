@@ -1,0 +1,327 @@
+<div class="card">
+  <div class="container">
+    <h3 class="mb-2">Signatory Hierarchy</h3>
+    <div class="item">
+      <p-dropdown class="dropdown" [options]="featureList" [(ngModel)]="featureName" (ngModelChange)="filterByFeatureName()"></p-dropdown>
+    </div>
+  </div>
+  <div class="col-12 md:col-12" *ngIf="signatoryForm">
+    <form [formGroup]="signatoryForm">
+      <p-fieldset legend="Initiator" class="p-2" *ngIf="lengthGroup1UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class="col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 5px;" formGroupName="group1">
+              <p-multiSelect
+                [options]="group1UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(1, $event)"
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group1']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Checker-1" class="p-2" *ngIf="lengthGroup2UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class=" col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 10px;" formGroupName="group2">
+              <p-multiSelect
+                [options]="group2UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                (onChange)="onInitiatorSelect($event, 'numberOfChecker2', 'numberOfChecker2Max')"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(2, $event)"
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group2']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="" class="fw-bold">Min Approvals</label><br>
+            <input type="number" class="input-style" [min]="1" [max]="numberOfChecker2Max" [ngModelOptions]="{standalone: true}"
+             [(ngModel)]="numberOfChecker2"
+             [disabled]="!numberOfChecker2 || numberOfChecker2Max <= 1"
+             (keydown)="preventInput($event)">
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Checker-2" class="p-2" *ngIf="lengthGroup3UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class=" col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 10px;" formGroupName="group3">
+              <p-multiSelect
+                [options]="group3UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                (onChange)="onInitiatorSelect($event, 'numberOfChecker3', 'numberOfChecker3Max')"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(3, $event)"
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group3']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="" class="fw-bold">Min Approvals</label><br>
+            <input type="number" class="input-style" [min]="1" [max]="numberOfChecker3Max" [ngModelOptions]="{standalone: true}" 
+            [(ngModel)]="numberOfChecker3"
+            [disabled]="!numberOfChecker3 || numberOfChecker3Max <= 1"
+            (keydown)="preventInput($event)">
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Checker-3" class="p-2" *ngIf="lengthGroup4UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class="col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 10px;" formGroupName="group4">
+              <p-multiSelect
+                [options]="group4UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                (onChange)="onInitiatorSelect($event, 'numberOfChecker4', 'numberOfChecker4Max')"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(4, $event)"
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group4']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="" class="fw-bold">Min Approvals</label><br>
+            <input type="number" class="input-style" [min]="1" [max]="numberOfChecker4Max" [ngModelOptions]="{standalone: true}"
+             [(ngModel)]="numberOfChecker4"
+             [disabled]="!numberOfChecker4 || numberOfChecker4Max <= 1"
+             (keydown)="preventInput($event)">
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Checker-4" class="p-2" *ngIf="lengthGroup5UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class="col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 10px;" formGroupName="group5">
+              <p-multiSelect
+                [options]="group5UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                (onChange)="onInitiatorSelect($event, 'numberOfChecker5', 'numberOfChecker5Max')"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(5, $event)"
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group5']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="" class="fw-bold">Min Approvals</label><br>
+            <input type="number" class="input-style" [min]="1" [max]="numberOfChecker5Max" [ngModelOptions]="{standalone: true}"
+             [(ngModel)]="numberOfChecker5"
+             [disabled]="!numberOfChecker5 || numberOfChecker5Max <= 1"
+             (keydown)="preventInput($event)">
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Checker-5" class="p-2" *ngIf="lengthGroup6UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class="col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 10px;" formGroupName="group6">
+              <p-multiSelect
+                [options]="group6UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                (onChange)="onInitiatorSelect($event, 'numberOfChecker6', 'numberOfChecker6Max')"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(6, $event)"
+
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group6']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="" class="fw-bold">Min Approvals</label><br>
+            <input type="number" class="input-style" [max]="numberOfChecker6Max" [ngModelOptions]="{standalone: true}"
+             [(ngModel)]="numberOfChecker6"
+             [disabled]="!numberOfChecker6 || numberOfChecker6Max <= 1"
+             (keydown)="preventInput($event)">
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Checker-6" class="p-2" *ngIf="lengthGroup7UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class="col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 10px;" formGroupName="group7">
+              <p-multiSelect
+                [options]="group7UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                (onChange)="onInitiatorSelect($event, 'numberOfChecker7', 'numberOfChecker7Max')"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(7, $event)"
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group7']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="" class="fw-bold">Min Approvals</label><br>
+            <input type="number" class="input-style" [min]="1" [max]="numberOfChecker7Max" [ngModelOptions]="{standalone: true}"
+             [(ngModel)]="numberOfChecker7"
+             [disabled]="!numberOfChecker7 || numberOfChecker7Max <= 1"
+             (keydown)="preventInput($event)">
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Checker-7" class="p-2" *ngIf="lengthGroup8UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class="col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 10px;" formGroupName="group8">
+              <p-multiSelect
+                [options]="group8UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                (onChange)="onInitiatorSelect($event, 'numberOfChecker8', 'numberOfChecker8Max')"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(8, $event)"
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group8']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="" class="fw-bold">Min Approvals</label><br>
+            <input type="number" class="input-style" [min]="1" [max]="numberOfChecker8Max" [ngModelOptions]="{standalone: true}"
+             [(ngModel)]="numberOfChecker8"
+             [disabled]="!numberOfChecker8 || numberOfChecker8Max <= 1"
+             (keydown)="preventInput($event)">
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Checker-8" class="p-2" *ngIf="lengthGroup9UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class="col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 10px;" formGroupName="group9">
+              <p-multiSelect
+                [options]="group9UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                (onChange)="onInitiatorSelect($event, 'numberOfChecker9', 'numberOfChecker9Max')"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(9, $event)"
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group9']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="" class="fw-bold">Min Approvals</label><br>
+            <input type="number" class="input-style" [min]="1" [max]="numberOfChecker9Max" [ngModelOptions]="{standalone: true}"
+             [(ngModel)]="numberOfChecker9"
+             [disabled]="!numberOfChecker9 || numberOfChecker9Max <= 1"
+             (keydown)="preventInput($event)">
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Approver" class="p-2" *ngIf="lengthGroup10UserDropDown.length!=0">
+        <div class="d-flex justify-content-between">
+          <div class="col-10 p-fluid p-formgrid grid d-flex flex-wrap">
+            <div class="field lg:col-4 md:col-12 p-2 b-1" style="margin-top: 10px;" formGroupName="group10">
+              <p-multiSelect
+                [options]="group10UserDropDown"
+                [filter]="true"
+                optionLabel="username"
+                (onChange)="onInitiatorSelect($event, 'numberOfApprover', 'numberOfApproverMax')"
+                placeholder="Select group user"
+                formControlName="users"
+                (onChange)="addRemove(10, $event)"
+              ></p-multiSelect>
+            </div>
+            <div class="field lg:col-8 md:col-12 p-2 b-1 selected-user-container">
+              <p-chip
+                *ngFor="let item of this.signatoryForm?.value['group10']['users']"
+                label="{{ item['username'] }}"
+                class="m-1"
+              ></p-chip>
+            </div>
+          </div>
+          <div class="col-2">
+            <label for="" class="fw-bold">Min Approvals</label><br>
+            <input type="number" class="input-style" [min]="1" [max]="numberOfApproverMax" [ngModelOptions]="{standalone: true}"
+             [(ngModel)]="numberOfApprover"
+             [disabled]="!numberOfApprover || numberOfApproverMax <= 1"
+             (keydown)="preventInput($event)">
+          </div>
+        </div>
+      </p-fieldset>
+      <div class="col-12 text-right">
+        <button pButton type="button" label="Save Changes" (click)="onSave()"></button>
+      </div>
+    </form>
+  </div>
+</div>

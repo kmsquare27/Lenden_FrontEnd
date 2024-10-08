@@ -1,0 +1,25 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { MerchantGroupListComponent } from './merchant-group-list/merchant-group-list.component';
+import { MerchantGroupFormComponent } from './merchant-group-form/merchant-group-form.component';
+
+const routes: Routes = [
+  {
+    path: '',
+    component: MerchantGroupListComponent
+  },
+  {
+    path: 'create',
+    component: MerchantGroupFormComponent
+  },
+  {
+    path: 'edit/:groupCode',
+    component: MerchantGroupFormComponent
+  },
+];
+
+@NgModule({
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule]
+})
+export class MerchantGroupRoutingModule { }

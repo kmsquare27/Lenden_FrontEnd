@@ -1,0 +1,35 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { EmoneyRoutingModule } from './emoney-routing.module';
+import { EmoneyRequestListComponent } from './emoney-request-list/emoney-request-list.component';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { ImageModule } from 'primeng/image';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { EmoneyRequestPendingListComponent } from './emoney-request-pending-list/emoney-request-pending-list.component';
+import { EmoneyRequestAllListComponent } from './emoney-request-all-list/emoney-request-all-list.component';
+import { EmoneyFormComponent } from './emoney-form/emoney-form.component';
+import { ReactiveFormsModule } from '@angular/forms';
+import { FileUploadModule } from 'primeng/fileupload';
+import { EmoneyUploadedDocumentDetailsComponent } from './emoney-uploaded-document-details/emoney-uploaded-document-details.component';
+
+
+@NgModule({
+  declarations: [
+    EmoneyRequestListComponent,
+    EmoneyRequestPendingListComponent,
+    EmoneyRequestAllListComponent,
+    EmoneyFormComponent,
+    EmoneyUploadedDocumentDetailsComponent
+  ],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    UIComponentModule,
+    SharedModule,
+    ImageModule,
+    EmoneyRoutingModule,
+    FileUploadModule
+  ]
+})
+export class EmoneyModule { }

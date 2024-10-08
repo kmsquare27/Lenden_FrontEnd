@@ -1,0 +1,167 @@
+<div class="card">
+  <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+    <div class="card-title">
+      <h4>{{ "Upload Tickets File:" }}</h4>
+    </div>
+      <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+        <input
+          pInputText
+          id="ticketFileUpload"
+          type="file"
+          accept=".xlsx"
+          class="form-control mr-1"
+          formControlName="fileSource"
+          (change)="onFiledSourceChange($event)"
+        />
+        <small class="warning-text">** file type must be with following extensions <strong>.xlsx</strong>. <a class="file-link" href="assets/Ticket.xlsx"> Download sample <i class="pi pi-file-excel"></i> </a> </small>
+      </div>
+      <div class="m-3 col-lg-12 col-md-12 col-sm-12 text-center">
+        <button
+          class="btn btn-primary m-1"
+          pButton type="button"
+          (click)="onSubmit()"
+          [disabled]="uploadFileForm?.get('fileSource')?.value === null"
+        >
+          <i class="uil-plus"></i>
+          {{ "Upload" }}
+        </button>
+      </div>
+  </div>
+  
+    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+      <div class="limit-list-header__title col-6 text-left">
+        <h3> Ticket Inventory History </h3>
+      </div>
+      <div class="limit-list-header__action col-6 text-right btn-wrapper">
+        <button
+          class="btn btn-outline-primary mr-2"
+          type="button"
+          (click)="op.toggle($event)"
+        >
+          <i class="pi pi-filter"></i> Filter
+        </button>
+      </div>
+    </section>
+
+    <p-table
+  [lazy]="true" (onLazyLoad)="loadData($event)"
+    [value]="details"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Event Day Date</th>
+        <th>Event Day Time</th>
+        <th>Venue</th>
+        <th>Category</th>
+        <th>Gate</th>
+        <th>Level</th>
+        <th>Row</th>
+        <th>Seat</th>
+        <th>Price</th>
+        <th>Purchased by</th>
+        <th>Transaction ID</th>
+        <th>Status</th>
+        <th>QR</th>
+        <th>Block</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-data>
+      <tr>
+        <td>{{i + 1}}</td>
+        <td>{{data.eventDayDate}}</td>
+        <td>{{data.eventDaytime}}</td>
+        <td>{{data.venue}}</td>
+        <td>{{data.ticketCategoryName}}</td>
+        <td>{{data.gateNumber}}</td>
+        <td>{{data.level}}</td>
+        <td>{{data.row}}</td>
+        <td>{{data.seatNumber}}</td>
+        <td>{{data.ticketPrice}}</td>
+        <td>{{data.purchasedBy}}</td>
+        <td>{{data.transactionId}}</td>
+        <td>{{getStatus(data.status)}}</td>
+        <td>
+          <button (click)="exportQRCode(data.ticketId)">Download</button>
+        </td>
+        <td>
+            <input type="checkbox" [disabled]="data.status === 2 || data.status === 3" [checked]="data.status === 4" (change)="statusCheck(data.ticketId,data.status)">
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="status">Status</label>
+          <p-dropdown [options]="status" [(ngModel)]="queryModel.status" placeholder="Select Status"
+            [showClear]="true" optionLabel="label" optionValue="value"></p-dropdown>
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="ticketCategoryName">Ticket Category Name</label>
+          <p-dropdown [options]="categories" [(ngModel)]="queryModel.ticketCategoryName" placeholder="Select Ticket Category Name"
+            [showClear]="true" ></p-dropdown>
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="purchasedBy">Purchased By</label>
+          <input pInputText placeholder="Purchased By" id="purchasedBy" type="text"
+            [(ngModel)]="queryModel.purchasedBy" 
+            (ngModelChange)="queryModel.purchasedBy = $event.trim()"
+          />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="transactionId">Transaction Id</label>
+          <input pInputText placeholder="Transaction Id" id="transactionId" type="text"
+            [(ngModel)]="queryModel.transactionId" 
+            (ngModelChange)="queryModel.transactionId = $event.trim()"
+          />
+        </div>
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <div class="row">
+              <div class="col">
+                <label htmlFor="username">From Date</label>
+                <p-calendar appendTo="body" dataType="string"
+                [(ngModel)]="queryModel.eventDayFromDate"
+                (onSelect)="setMinMaxDate()"
+                [showButtonBar]="true"
+                inputId="icon"
+                dateFormat="yy-mm-dd"
+            ></p-calendar>           
+            </div>
+              <div class="col">
+                <label htmlFor="username">To Date</label>
+                <p-calendar appendTo="body" dataType="string"
+                [(ngModel)]="queryModel.eventDayToDate"
+                (onSelect)="setMinMaxDate()"
+                [showButtonBar]="true"
+                inputId="icon"
+                dateFormat="yy-mm-dd"
+                [minDate]="minToDate"     
+                ></p-calendar>  
+            </div>
+            </div>
+        </div>
+        
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<p-confirmDialog></p-confirmDialog>

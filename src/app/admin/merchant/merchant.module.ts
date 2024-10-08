@@ -1,0 +1,74 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { MerchantRoutingModule } from './merchant-routing.module';
+import { MerchantRequestListComponent } from './merchant-request/merchant-request-list/merchant-request-list.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedModule } from 'primeng/api';
+import { ImageModule } from 'primeng/image';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { FileUploadModule } from 'primeng/fileupload';
+import { InplaceModule } from 'primeng/inplace';
+import { MerchantRequestDetailsComponent } from './merchant-request/merchant-request-details/merchant-request-details.component';
+import { MerchantFileComponent } from './merchant-request/merchant-file/merchant-file.component';
+import { MerchantRegisteredListComponent } from './merchant-registered/merchant-registered-list/merchant-registered-list.component';
+import { MerchantRegisteredDetailsComponent } from './merchant-registered/merchant-registered-details/merchant-registered-details.component';
+import { MerchantRegisteredFormComponent } from './merchant-registered/merchant-registered-form/merchant-registered-form.component';
+import { AccordionModule } from 'primeng/accordion';
+import { MerchantRequestStatusFormComponent } from './merchant-request/merchant-request-status-form/merchant-request-status-form.component';
+import { MerchantPinResetComponent } from './merchant-pin-reset/merchant-pin-reset.component';
+import { MerchantPinResetStepOneComponent } from './merchant-pin-reset/merchant-pin-reset-step-one/merchant-pin-reset-step-one.component';
+import { MerchantPinResetStepTwoComponent } from './merchant-pin-reset/merchant-pin-reset-step-two/merchant-pin-reset-step-two.component';
+import { MerchantPinResetStepThreeComponent } from './merchant-pin-reset/merchant-pin-reset-step-three/merchant-pin-reset-step-three.component';
+import { StepsModule } from 'primeng/steps';
+import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
+import { SharedModule as CustomSharedModule } from 'src/app/shared/shared.module';
+import { SignatoryHierarchyComponent } from './merchant-registered/signatory-hierarchy/signatory-hierarchy/signatory-hierarchy.component';
+import { MerchantBankAccountFormComponent } from './merchant-request/merchant-bank-account-form/merchant-bank-account-form.component';
+import { MerchantRegisteredBankFormComponent } from './merchant-registered/merchant-registered-bank-form/merchant-registered-bank-form.component';
+import { MerchantProfileMakerCheckerComponent } from './merchant-profile-maker-checker/merchant-profile-maker-checker.component';
+import { ProfileCheckerDetailsComponent } from './profile-checker-details/profile-checker-details.component';
+import { MerchantActivityLogComponent } from './merchant-activity-log/merchant-activity-log.component';
+import { DialogModule } from 'primeng/dialog';
+import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
+
+@NgModule({
+  declarations: [
+    MerchantRequestListComponent,
+    MerchantRequestDetailsComponent,
+    MerchantFileComponent,
+    MerchantRegisteredListComponent,
+    MerchantRegisteredDetailsComponent,
+    MerchantRegisteredFormComponent,
+    MerchantRequestStatusFormComponent,
+    MerchantPinResetComponent,
+    MerchantPinResetStepOneComponent,
+    MerchantPinResetStepTwoComponent,
+    MerchantPinResetStepThreeComponent,
+    MerchantSettlementComponent,
+    SignatoryHierarchyComponent,
+    MerchantBankAccountFormComponent,
+    MerchantRegisteredBankFormComponent,
+    MerchantProfileMakerCheckerComponent,
+    ProfileCheckerDetailsComponent,
+    MerchantActivityLogComponent,
+
+    MerchantBankPendingApprovalComponent,
+  ],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    SharedModule,
+    UIComponentModule,
+    ImageModule,
+    FileUploadModule,
+    InplaceModule,
+    StepsModule,
+    AccordionModule,
+    MerchantRoutingModule,
+    CustomSharedModule,
+    DialogModule
+  ],
+})
+export class MerchantModule {}

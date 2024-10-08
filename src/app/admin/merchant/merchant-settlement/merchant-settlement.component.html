@@ -1,0 +1,235 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3 class="mb-2">Merchant Settlement</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <button class="btn btn-md btn-primary mr-2" type="button" (click)="onExport()">
+        Export
+      </button>
+    </div>
+  </section>
+
+  <div class="col-12 md:col-12">
+    <!-- <div class="col-12">
+      <section class="col-12 transaction-filter">
+        <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="zip">From Date</label>
+            <p-calendar appendTo="body" dataType="string"
+              [(ngModel)]="queryModel.fromDate"  (onSelect)="setMinMaxDate()" [maxDate]="maxDate"
+              [showButtonBar]="true"
+              inputId="icon"
+            ></p-calendar>
+          </div>
+
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="zip">To Date</label>
+            <p-calendar appendTo="body" dataType="string"
+              [(ngModel)]="queryModel.toDate"  (onSelect)="setMinMaxDate()" [maxDate]="maxDate"
+              [showButtonBar]="true"
+              inputId="icon"
+            ></p-calendar>
+          </div>
+        </div>
+
+        <div>
+          <p-fieldset
+            legend="Advance Filter"
+            [toggleable]="true"
+            [collapsed]="true"
+            styleClass="p-2"
+          >
+            <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">User Identity</label>
+                <input
+                  pInputText
+                  id="username"
+                  type="text"
+                  [(ngModel)]="queryModel.userIdentity"
+                />
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="search">Transaction Category Name</label>
+                <input
+                  pInputText
+                  id="search"
+                  type="text"
+                  [(ngModel)]="queryModel.transactionCategoryName"
+                />
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">Sender</label>
+                <input
+                  pInputText
+                  id="username"
+                  type="text"
+                  [(ngModel)]="queryModel.senderAccountName"
+                />
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="search">Receiver</label>
+                <input
+                  pInputText
+                  id="search"
+                  type="text"
+                  [(ngModel)]="queryModel.receiverAccountName"
+                />
+              </div>
+
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="username">Transaction Reference No</label>
+                <input
+                  pInputText
+                  id="username"
+                  type="text"
+                  [(ngModel)]="queryModel.transactionRefNo"
+                />
+              </div>
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="state">Transaction Status</label>
+                <p-dropdown
+                  [options]="dropdownItems"
+                  optionLabel="label"
+                  optionValue="value"
+                  [(ngModel)]="queryModel.transactionStatus"
+                  placeholder="Select transaction status"
+                ></p-dropdown>
+              </div>
+
+            </div>
+          </p-fieldset>
+        </div>
+
+        <div class="btn-box col-12 md:col-12 p-2 text-right">
+          <button class="btn btn-md btn-primary mr-2" type="button" (click)="onExport()">
+            Export
+          </button>
+          <button
+            class="btn btn-md btn-primary mr-2"
+            type="button"
+            (click)="onFilter()"
+          >
+            Filter
+          </button>
+          <button
+            class="btn btn-md btn-outline-secondary ml-2"
+            type="button"
+            (click)="onReset()"
+          >
+            Reset
+          </button>
+        </div>
+      </section>
+    </div> -->
+
+    <p-table
+      [value]="transactionList"
+      [lazy]="true"
+      (onLazyLoad)="loadData($event)"
+      [paginator]="true"
+      [rows]="queryModel.pageSize"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [totalRecords]="totalSize"
+      [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    >
+      <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+          <th>User Identity</th>
+          <th>Transaction Reference</th>
+          <!-- <th>Feature</th> -->
+          <th>Sender</th>
+          <!-- <th>Receiver</th> -->
+          <th>Status</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <!-- <th>Action</th> -->
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-transactionInfo>
+        <tr>
+        <td>{{i + 1}}</td>
+          <td>{{ transactionInfo.userIdentity }}</td>
+          <td>{{ transactionInfo.transactionRef }}</td>
+          <!-- <td>{{ transactionInfo.transactionFeatureName }}</td> -->
+          <td>{{ transactionInfo.senderName }}</td>
+          <!-- <td>{{ transactionInfo.receiverName }}</td> -->
+          <td>{{ transactionInfo.transactionStatus }}</td>
+          <td>{{ transactionInfo.transactionAmount }}</td>
+          <td>{{ transactionInfo.transactionDate }}</td>
+          <!-- <td>
+            <button
+              [routerLink]="['./', 'details', transactionInfo.transactionRef]"
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-info-circle"
+              class="p-button-rounded p-button-success p-button-text"
+            ></button>
+          </td> -->
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="userIdentity">User Identity</label>
+          <input pInputText placeholder="Filter By User Identity" id="userIdentity" type="text"
+            [(ngModel)]="queryModel.userIdentity" 
+            (ngModelChange)="queryModel.userIdentity= $event.trim()"
+          />
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="transactionReference">Transaction Reference</label>
+          <input pInputText placeholder="Filter By Transaction Reference" id="transactionReference" type="text"
+            [(ngModel)]="queryModel.transactionRefNo" />
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="sender">Sender</label>
+          <input pInputText placeholder="Filter By Sender" id="sender" type="text"
+            [(ngModel)]="queryModel.senderAccountName"/>
+        </div>
+
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="status">Status</label>
+          <input pInputText placeholder="Filter By Status" id="transactionStatus" type="text"
+            [(ngModel)]="queryModel.transactionStatus"/>
+        </div>
+
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="row">
+            <div class="col">
+              <label htmlFor="username">From Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="username">To Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+            </div>
+          </div>
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

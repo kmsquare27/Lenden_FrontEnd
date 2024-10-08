@@ -1,0 +1,98 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>{{userType | titlecase}}s' Wallet Balance Report</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <button class="btn btn-md btn-primary mr-2" type="button" (click)="export()">
+        Export
+      </button>
+    </div>
+  </section>
+
+  <p-table [value]="reportList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>User Identity</th>
+        <th>Name</th>
+        <!-- <th>Account No.</th> -->
+        <th>Balance</th>
+        <th>Currency</th>
+        <th>Status</th>
+        <th>Details</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-report>
+      <tr>
+        <td>{{i + 1}}</td>
+        <td>{{report.userIdentity}}</td>
+        <td *ngIf="userType === 'merchant'">{{report?.fullName}}</td>
+        <td *ngIf="userType === 'customer'">{{report?.name}}</td>
+        <!-- <td>{{report?.accountNo}}</td> -->
+        <td>{{report?.accountBalance}}</td>
+        <td>{{report?.currencyCode}}</td>
+        <td *ngIf="userType === 'customer'">{{report?.status | titlecase}}</td>
+        <td *ngIf="userType === 'merchant'">{{report?.cbsStatus | titlecase}}</td>
+        <td>
+          <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="Details" tooltipPosition="top"
+              class="p-button-rounded p-button-secondary p-button-text" [routerLink]="['details', report.userIdentity]"></button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="paginatorleft"> </ng-template>
+    <ng-template pTemplate="paginatorright"> </ng-template>
+  </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="col">
+            <label htmlFor="userIdentity">User Identity</label>
+            <input pInputText placeholder="User Identity" id="userIdentity" type="text"
+              [(ngModel)]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity= $event.trim()"/>
+          </div>
+          <!-- <div class="row">
+            <div class="col">
+              <label htmlFor="firstName">First Name</label>
+              <input pInputText placeholder="First Name" id="firstName" type="text"
+              [(ngModel)]="queryModel.firstName" />
+            </div>
+            <div class="col">
+              <label htmlFor="lastName">Last Name</label>
+              <input pInputText placeholder="Last Name" id="lastName" type="text"
+              [(ngModel)]="queryModel.lastName" />
+            </div>
+          </div> -->
+          <!-- <div class="row">
+            <div class="col">
+              <label htmlFor="username">From Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="username">To Date</label>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+            </div>
+          </div> -->
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

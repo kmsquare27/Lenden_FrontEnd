@@ -1,0 +1,79 @@
+<div class="row">
+  <div class="col-xl-12">
+    <div class="card">
+      <div class="card-body">.
+        <div class="row">
+          <div class="col">
+            <h3 class="text-muted">Merchant Reconciliation Details</h3>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="row">
+          <div class="col-12">
+            <div class="text-start">
+              <p class="text-muted">
+                <strong>To Account:</strong>
+                <span class="ms-2">{{details?.toWalletAccount}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>From Account :</strong>
+                <span class="ms-2">{{details?.fromWalletAccount}}</span>
+              </p>
+              
+              <p class="text-muted">
+                <strong>Transaction Category :</strong>
+                <span class="ms-2">{{details?.transactionCategoryName}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Transaction Ref. No. :</strong>
+                <span class="ms-2">{{details?.transactionRefNo}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Transaction Amount :</strong>
+                <span class="ms-2">{{details?.transactionAmount}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Charge :</strong>
+                <span class="ms-2">{{details?.charge}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Fee :</strong>
+                <span class="ms-2">{{details?.fee}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>VAT :</strong>
+                <span class="ms-2">{{details?.vat}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Grand Total :</strong>
+                <span class="ms-2">{{details?.grandTotal}}</span>
+              </p>
+              <!-- <p class="text-muted">
+                <strong>Currency :</strong>
+                <span class="ms-2">{{details?.currency}}</span>
+              </p> -->
+              <p class="text-muted">
+                <strong>Date :</strong>
+                <span class="ms-2">{{details?.transactionDate | date}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Reconciliation Status :</strong>
+                <span class="ms-2">{{details?.reconcileApprovedStatus ? 'Active' : 'Inactive'}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Remarks :</strong>
+                <span class="ms-2">{{details?.transactionRemarks}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Description :</strong>
+                <span class="ms-2">{{details?.transactionDescription}}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

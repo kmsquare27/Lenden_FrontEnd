@@ -1,0 +1,69 @@
+// @import 'assets/vendor/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css';
+// @import 'assets/vendor/datatables.net-bs5/css/dataTables.bootstrap5.min.css';
+
+// @import './assets//css/icons.min.css';
+// @import './assets/css/app-modern-rtl.min.css';
+// @import './assets/css/app-modern.min.css';
+@import "assets/layout/styles/layout/layout.scss";
+
+@import "./assets/scss/app-modern.scss";
+@import "./assets/scss/icons.scss";
+
+/* Demos */
+@import "./assets/demo/styles/flags/flags.css";
+@import "./assets/demo/styles/badges.scss";
+@import "./assets/demo/styles/code.scss";
+
+body {
+  font-size: 14px;
+}
+
+.btn-wrapper {
+  text-align: center;
+  & > * {
+    margin-left: 5px;
+  }
+}
+
+.confirm-dialog {
+  &__accept {
+    background-color: #cd4425 !important;
+    border: none !important;
+  }
+
+  &__reject {
+    background-color: #0b8b49 !important;
+    border: none !important;
+  }
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.required {
+  color: red;
+}
+
+.text-right {
+  text-align: right !important;
+}
+
+.text-center {
+  text-align: center !important;
+}
+
+.text-left {
+  text-align: left !important;
+}
+
+input[readonly] {
+  background-color: #ebe9e6
+}
+
+.p-breadcrumb {
+  border: none !important;
+  overflow-x: scroll;
+}

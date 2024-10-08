@@ -1,0 +1,19 @@
+<p-table [value]="documents" [totalRecords]="documents.length">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Type</th>
+        <th class="text-center"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-document>
+      <tr>
+        <td>{{i + 1}}</td>
+        <td>{{ document.type }}</td>
+        <td class="text-center">
+          <p-image [src]="document.path" [alt]="document.type" width="100" height="50"
+            [preview]="true"></p-image>
+        </td>
+      </tr>
+    </ng-template>
+</p-table>

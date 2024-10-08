@@ -1,0 +1,166 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>Merchant Details Edit</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="bulkEditForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column col-lg-6 col-md-12 col-sm-12"
+        >
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="walletNo"
+              >Wallet No <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="walletNo"
+              type="text"
+              formControlName="walletNo"
+            />
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="merchantName"
+              >Merchant Name<span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="merchantName"
+              type="text"
+              formControlName="merchantName"
+            />
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="tradeLicence"
+              >Trade Licence<span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="tradeLicence"
+              type="text"
+              formControlName="tradeLicence"
+            />
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="nidNo">NID No<span class="required">*</span></label>
+            <input pInputText id="nidNo" type="text" formControlName="nidNo" />
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="dob"
+              >Date Of Birth<span class="required">*</span></label
+            >
+            <p-calendar
+              formControlName="dob"
+              placeholder="Select Date of Birth"
+              dateFormat="yy-mm-dd"
+              [maxDate]="maxDate"
+            ></p-calendar>
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="address">Address<span class="required">*</span></label>
+            <input
+              pInputText
+              id="address"
+              type="text"
+              formControlName="address"
+            />
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="bankAccountNo"
+              >Bank Account No<span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="bankAccountNo"
+              type="text"
+              formControlName="bankAccountNo"
+            />
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="bankAccountName"
+              >Bank Account Name<span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="bankAccountName"
+              type="text"
+              formControlName="bankAccountName"
+            />
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="bankName"
+              >Bank Name<span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="bankName"
+              type="text"
+              formControlName="bankName"
+            />
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="branchName"
+              >Branch Name<span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="branchName"
+              type="text"
+              formControlName="branchName"
+            />
+          </div>
+          <div
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="taxIdNo"
+              >Tax Id No<span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="taxIdNo"
+              type="text"
+              formControlName="taxIdNo"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="merchantIdentity"
+              >Account Type <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="accountTypeOptions"
+              placeholder="Select Account Type"
+              formControlName="accountType"
+              optionLabel="name"
+              optionValue="value"
+            ></p-dropdown>
+          </div>
+        </div>
+
+        <div class="m-3 col-lg-8 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-secondary m-1" (click)="changeRoute()">Cancel</button>
+          <button class="btn btn-primary m-1" (click)="edit()">Edit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

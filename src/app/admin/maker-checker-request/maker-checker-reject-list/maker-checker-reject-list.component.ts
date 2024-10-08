@@ -1,0 +1,106 @@
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { IMakerCheckerRequestFilter, IMakerCheckerRequest } from '../maker-checker-request';
+
+@Component({
+  selector: 'app-maker-checker-reject-list',
+  templateUrl: './maker-checker-reject-list.component.html',
+  styleUrls: ['./maker-checker-reject-list.component.scss']
+})
+export class MakerCheckerRejectListComponent {
+  queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(0, 10);
+  requestList: IMakerCheckerRequest[] | any[] = [];
+  isLoading = false;
+
+  predicate = 'id';
+  ascending = true;
+
+  itemsPerPage = ITEMS_PER_PAGE;
+  totalItems = 0;
+  // page = 1;
+  totalSize = 0;
+
+  status = [
+    { name: 'Active', value: 'true' },
+    { name: 'Inactive', value: 'false' },
+  ];
+  ref: DynamicDialogRef | any;
+  maxFromDate: any = new Date();
+  minFromDate: any;
+  maxToDate: any = new Date();
+  minToDate: any;
+
+  constructor(
+    public router: Router,
+    // public dialogService: DialogService,
+    private alertService: AlertService,
+    private commonService: CommonService,
+    private confirmationService: ConfirmationService,
+    private tempRequestService: TempRequestService
+  ) { }
+
+  ngOnInit(): void { }
+
+  setMinMaxDate() {
+    this.maxFromDate = new Date(this.queryModel.toDate);
+    this.minToDate = new Date(this.queryModel.fromDate);
+    this.minFromDate = new Date(this.queryModel.fromDate);
+  }
+
+  protected getList() {    
+    this.tempRequestService.queryRejectList(this.queryModel)
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.requestList = [...res.data.data];
+        },
+        error: (err: any) => {
+          console.log(err);
+        }
+      });
+  }
+
+  protected loadData(event: LazyLoadEvent) {
+    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.getList();
+  }
+
+  protected onFilter(op: OverlayPanel, event: Event) {
+    if (this.queryModel.fromDate || this.queryModel.toDate) {
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
+      this.queryModel.toDate = new Date(this.queryModel.toDate);
+
+      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
+      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+    }
+
+    if (
+      this.queryModel.featureCode ||
+      this.queryModel.createdBy ||
+      this.queryModel.fromDate ||
+      this.queryModel.toDate
+    ) {
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+      this.getList();
+      op.toggle(event);
+    }
+  }
+
+  protected onReset(op: OverlayPanel, event: Event) {
+    this.maxFromDate = new Date();
+    this.maxToDate = new Date();
+    this.queryModel = new IMakerCheckerRequestFilter(0, 10);
+    this.getList();
+    op.toggle(event);
+  }
+}

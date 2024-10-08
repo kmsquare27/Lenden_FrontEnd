@@ -1,0 +1,151 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import {
+  IMappedResponseList,
+  IMultiWalletChargeConfigList,
+} from './multi-wallet-charge-config/multi-wallet-charge-config.model';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class MultiWalletService {
+  protected multiWalletServiceRequestUrl: any;
+  protected chargeConfigServiceRequestUrl: any;
+
+  private url = 'cobranded-card-money-withdraw/client-feature-config';
+  constructor(
+    private commonService: CommonService,
+    private configService: ApplicationConfigService,
+    private http: HttpClient,
+    protected tempRequestService: TempRequestService
+  ) {
+    this.multiWalletServiceRequestUrl =
+      this.configService.getEndpointFor('multi-wallet');
+    this.chargeConfigServiceRequestUrl = this.configService.getEndpointFor(
+      'charge-and-fee/multi-wallet'
+    );
+  }
+
+  getMultiWalletChargeConfigList(
+    query?: any
+  ): Observable<IMultiWalletChargeConfigList[]> {
+    const api = `${this.chargeConfigServiceRequestUrl}/charge/config`;
+    const options: any = this.commonService.toQueryString(query);
+    return this.http.get<any[]>(`${api}?${options}`);
+  }
+
+  getMultiWalletMappedFeatureList(
+    query?: any
+  ): Observable<IMappedResponseList[]> {
+    const api = `${this.chargeConfigServiceRequestUrl}/feature/config/mapped-list`;
+
+    return this.http.get<any[]>(`${api}`);
+  }
+
+  createMultiWalletChargeConfigMaker(
+    data: any,
+    displayData: any,
+    remarksDetails: any,
+    featureCode: string
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/charge-and-fee/multi-wallet/charge/config`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: featureCode,
+      remarks: featureCode,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  getWalletListInfo(query?: any): Observable<IMappedResponseList[]> {
+    const api = `${this.multiWalletServiceRequestUrl}/wallet/list`;
+    return this.http.get<any[]>(`${api}`);
+  }
+
+  getMultiWalletServiceConnectivity(query?: any): Observable<any> {
+    const api = `${this.multiWalletServiceRequestUrl}`;
+    return this.http.get<any[]>(`${api}`);
+  }
+
+  updateMultiWalletChargeConfigMaker(
+    data: any,
+    displayData: any,
+    remarksDetails: any,
+    transactionFeatureCode: any,
+    featureCode: string
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/charge-and-fee/multi-wallet/charge/config/${transactionFeatureCode}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: featureCode,
+      remarks: featureCode,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  getMultiWalletChargeConfigDetails(featureCode: string): Observable<any> {
+    const api = `${this.chargeConfigServiceRequestUrl}/charge/config/${featureCode}`;
+    return this.http.get<any>(`${api}`);
+  }
+
+  createMultiWalletFeatureConfigMaker(
+    data: any,
+    displayData: any,
+    remarksDetails: any,
+    featureCode: string
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/charge-and-fee/multi-wallet/feature/config`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: featureCode,
+      remarks: featureCode,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  getMultiWalletFeatureConfigList(
+    query?: any
+  ): Observable<IMultiWalletChargeConfigList[]> {
+    const api = `${this.chargeConfigServiceRequestUrl}/feature/config`;
+    const options: any = this.commonService.toQueryString(query);
+    return this.http.get<any[]>(`${api}?${options}`);
+  }
+
+  getMultiWalletFeatureConfigDetails(id: number): Observable<any> {
+    const api = `${this.chargeConfigServiceRequestUrl}/feature/config/${id}`;
+    return this.http.get<any>(`${api}`);
+  }
+
+  updateMultiWalletFeatureConfigMaker(
+    id: number,
+    data: any,
+    displayData: any,
+    remarksDetails: any,
+    featureCode: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/charge-and-fee/multi-wallet/feature/config/${id}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: featureCode,
+      remarks: featureCode,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+}

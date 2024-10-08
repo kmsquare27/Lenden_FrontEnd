@@ -1,0 +1,202 @@
+<div class="col-12">
+    <div class="card" *ngIf="chargeForm">
+      <div class="card-title">
+        <h3>
+          {{
+            isEditMode
+              ? "Edit COG Configuration"
+              : "Create COG Configuration"
+          }}
+        </h3>
+      </div>
+      <div class="col-12 border-red">
+        <form [formGroup]="chargeForm" class="form-container">
+          <div
+            class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+          >
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="featureName"
+                        >Transaction Feature Name<span class="required">*</span></label
+                    >
+                    <p-dropdown
+                        [options]="transactionFeatures"
+                        placeholder="Select Transaction Feature Name"
+                        [optionLabel]="'featureName'"
+                        [(ngModel)]="data"
+                        [ngModelOptions]="{standalone: true}"
+                        (onChange)="setFeatureCode(data)"
+                    ></p-dropdown>
+                </div>
+
+                <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="txnFeatureName"
+                        >Transaction Feature Name  <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="txnFeatureName"
+                    type="text"
+                    formControlName="txnFeatureName" readonly
+                    />
+                </div>
+
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="txnFeatureCode"
+                        >Transaction Feature Code <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="txnFeatureCode"
+                    type="text"
+                    formControlName="txnFeatureCode" readonly
+                    />
+                </div>
+                
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="providerIdentificationName"
+                        >Provider Identification Name </label
+                    >
+                    <input
+                    pInputText
+                    id="providerIdentificationName"
+                    type="text"
+                    formControlName="providerIdentificationName"
+                    />
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="providerIdentificationCode"
+                        >Provider Identification Code </label
+                    >
+                    <input
+                    pInputText
+                    id="providerIdentificationCode"
+                    type="text"
+                    formControlName="providerIdentificationCode"
+                    />
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="minAmount">Minimum Transaction Amount<span class="required">*</span></label>
+                    <input
+                    pInputText
+                    id="minAmount"
+                    type="number"
+                    min="0"
+                    formControlName="minAmount"
+                    />
+                </div>
+    
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="maxAmount">Maximum Transaction Amount <span class="required">*</span></label>
+                <input
+                  pInputText
+                  id="maxAmount"
+                  type="number"
+                  formControlName="maxAmount"
+                  [min]="chargeForm.value?.minAmount || 0"
+                />
+              </div>
+
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="feePercent">Fee Amount In Percent <span class="required">*</span></label>
+                <input
+                  pInputText
+                  id="feePercent"
+                  type="number"
+                  min="0"
+                  formControlName="feePercent"
+                />
+              </div>
+
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="maxAmountInPercent">Max Amount In Percent <span class="required">*</span></label>
+                <input
+                  pInputText
+                  id="maxAmountInPercent"
+                  type="number"
+                  min="0"
+                  formControlName="maxAmountInPercent"
+                />
+              </div>
+
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="feeAmountFlat">Fee Amount Flat <span class="required">*</span></label>
+                <input
+                  pInputText
+                  id="feeAmountFlat"
+                  type="number"
+                  min="0"
+                  formControlName="feeAmountFlat"
+                />
+              </div>
+
+              <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="selectorFlag">Selector Flag <span class="required">*</span></label>
+                <p-dropdown
+                  [options]="allType"
+                  placeholder="Select Selector Flag"
+                  optionLabel="description"
+                  optionValue="type"
+                  formControlName="selectorFlag"
+                ></p-dropdown>
+              </div>
+
+              <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="selectorFlag">Selector Flag <span class="required">*</span></label>
+                <p-dropdown
+                  [options]="allType"
+                  placeholder="Select Selector Flag"
+                  optionLabel="description"
+                  optionValue="type"
+                  formControlName="selectorFlag"
+                ></p-dropdown>
+              </div>
+
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="vat">VAT In Percentage </label>
+                <input
+                  pInputText
+                  id="vat"
+                  type="number"
+                  min="0"
+                  formControlName="vat"
+                />
+              </div>
+              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <label htmlFor="rateCardJson">Rate Card <span class="required">*</span></label>
+                <textarea pInputText id="rateCardJson" type="text" formControlName="rateCardJson" rows="10" placeholder="Paste Your Rate Card JSON Here"></textarea>
+                <button class="btn btn-secondary m-1" ngxClipboard [cbContent]="sampleJson" (cbOnSuccess)="copyJson()" pTooltip="Copy Sample JSON for System Rate Card Value" tooltipPosition="top">
+                  Copy Sample JSON
+                </button>
+              </div>
+
+              <div  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <p-checkbox formControlName="isActive" inputId="isActive"
+                [binary]="true"></p-checkbox>
+                <label for="isActive" class="mx-2">Is Active <span class="required">*</span></label>
+              </div>
+
+              <!-- <div  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <p-checkbox formControlName="isDeleted" inputId="isDeleted"
+                [binary]="false"></p-checkbox>
+                <label for="isDeleted" class="mx-2">Is Deleted <span class="required">*</span></label>
+              </div> -->
+            </div>
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button class="btn btn-outline-danger m-1" [routerLink]="['/admin/cog/cog-config']">
+              Cancel
+            </button>
+            <button
+              [disabled]="chargeForm.invalid"
+              class="btn btn-primary m-1"
+              type="button"
+              (click)="isEditMode ? update() : create()"
+            >{{ isEditMode ? "Update" : "Create" }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

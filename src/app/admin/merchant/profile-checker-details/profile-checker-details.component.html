@@ -1,0 +1,31 @@
+<div class="col-12 form-container">
+    <div class="p-fluid p-formgrid grid col-12">
+      <!-- Display request details table -->
+      <table class="table table-bordered">
+        <tbody>
+          <tr *ngFor="let detail of getRequestDetails(currentRequestData.requestDetails)">
+            <td>{{ detail.key }}</td>
+            <td style="max-width: 300px; word-wrap: break-word;">{{ detail.value }}</td>
+          </tr>
+        </tbody>
+      </table>
+  
+      <!-- Input for remarks -->
+      <div class="col-12">
+        <div class="p-inputgroup">
+          <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" name="comments" required>
+        </div>
+      </div>
+  
+      <!-- Buttons for cancel and approve -->
+      <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+        <button class="btn btn-danger m-1" [disabled]="comments === ''" (click)="updateStatus(3)">
+            Reject
+        </button>
+        <button class="btn btn-success m-1" [disabled]="comments === ''" (click)="updateStatus(2)">
+          Approve
+        </button>
+      </div>
+    </div>
+  </div>
+  

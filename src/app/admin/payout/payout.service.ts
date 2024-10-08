@@ -1,0 +1,99 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class PayoutService {
+
+  merchantResourceUrl: any;
+  aggregatorResourceUrl: any;
+  rejectedResourceUrl: any;
+  pendingResourceUrl: any;
+
+  constructor(
+    protected http: HttpClient,
+    protected commonService: CommonService,
+    protected tempRequestService: TempRequestService,
+    protected applicationConfigService: ApplicationConfigService,
+  ) {
+    this.merchantResourceUrl = this.applicationConfigService.getEndpointFor('payment/payout/merchant-payout');
+    this.aggregatorResourceUrl = this.applicationConfigService.getEndpointFor('payment/payout/aggregator-payout');
+    this.rejectedResourceUrl = this.applicationConfigService.getEndpointFor('payment/payout/rejected');
+    this.pendingResourceUrl = this.applicationConfigService.getEndpointFor('payment/payout/merchant/pending/settlement');
+  }
+
+  findMerchant(id: any): Observable<any> {
+    return this.http.get<any>(`${this.merchantResourceUrl}/details/${id}`, { observe: 'response' });
+  }
+
+  queryMerchant(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(`${this.merchantResourceUrl}/all?${options}`, { observe: 'response' });
+  }
+  queryRejected(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(`${this.merchantResourceUrl}/all?${options}`, { observe: 'response' });
+  }
+  queryPending(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(`${this.pendingResourceUrl}?${options}`, { observe: 'response' });
+  }
+  findAggregator(id: any): Observable<any> {
+    return this.http.get<any>(`${this.aggregatorResourceUrl}/details/${id}`, { observe: 'response' });
+  }
+
+  queryAggregator(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(`${this.aggregatorResourceUrl}/all?${options}`, { observe: 'response' });
+  }
+
+  reportMerchant(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get(`${this.merchantResourceUrl}/export?${options}`, { responseType: 'arraybuffer' });
+  }
+  reportAggregator(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get(`${this.aggregatorResourceUrl}/export?${options}`, { responseType: 'arraybuffer' });
+  }
+
+  merchantPayoutApprove(data: any): Observable<any> {
+    const url = this.applicationConfigService.getEndpointFor('payment/payout/merchant/settlement/workflow');
+    
+    return this.http.post(url, data);
+  }
+
+  pendingPayoutApprove(data: any): Observable<any> {
+    const url = this.applicationConfigService.getEndpointFor('payment/payout/checker/merchant/settlement/workflow');
+    
+    return this.http.post(url, data);
+  }
+
+  aggregatorPayoutApprove(data: any): Observable<any> {
+    const url = this.applicationConfigService.getRequestUrlFor('payment/payout/make/aggregators/settlement');
+    const payload = {
+      data,
+      url: `${url}`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.PAYOUT_APPROVE_REQUEST_AGGREGATOR,
+      remarks: FeatureCodeEnum.PAYOUT_APPROVE_REQUEST_AGGREGATOR
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  queryGlAccountList(query?: any): Observable<any> {
+    const url = this.applicationConfigService.getEndpointFor('payment/gl/account/all');
+    return this.http.get<any[]>(`${url}`, { observe: 'response' });
+  }
+
+  getReportTransactionDetails(settlementDetailsTrackingCode: any): Observable<any> {
+    const url = this.applicationConfigService.getEndpointFor('payment/payout/merchant/settlement/transaction/details');
+    return this.http.get<any[]>(`${url}/${settlementDetailsTrackingCode}`, { observe: 'response' });
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "responseCode": "S100000",
+  "responseMessage": "Operation is successful.",
+  "data": [
+      {
+          "id": 1,
+          "transactionCategoryCode": "103",
+          "transactionCategoryName": "update name",
+          "isActive": true,
+          "createdDate": "2023-01-04",
+          "updatedDate": "2023-01-04",
+          "approvedDate": ""
+      },
+      {
+          "id": 2,
+          "transactionCategoryCode": "101",
+          "transactionCategoryName": "test 01",
+          "isActive": true,
+          "createdDate": "2023-01-04",
+          "updatedDate": "2023-01-04",
+          "approvedDate": ""
+      },
+      {
+          "id": 3,
+          "transactionCategoryCode": "102",
+          "transactionCategoryName": "test 02",
+          "isActive": true,
+          "createdDate": "2023-01-04",
+          "updatedDate": "2023-01-04",
+          "approvedDate": ""
+      }
+  ]
+}

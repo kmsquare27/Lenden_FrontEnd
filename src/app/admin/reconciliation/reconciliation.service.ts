@@ -1,0 +1,104 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ReconciliationService {
+
+  merchantResourceUrl: any;
+  merchantRequestUrl: any;
+  aggregatorResourceUrl: any;
+  aggregatorRequestUrl: any;
+  tcsResourceUrl: string;
+  tcsRequestUrl: string;
+
+  constructor(
+    protected http: HttpClient,
+    protected commonService: CommonService,
+    protected applicationConfigService: ApplicationConfigService,
+    protected tempRequestService: TempRequestService,
+  ) {
+    this.merchantResourceUrl = this.applicationConfigService.getEndpointFor('payment/reconciliation/merchant-reconciliation');
+    this.merchantRequestUrl = this.applicationConfigService.getRequestUrlFor('payment/reconciliation/merchant-reconciliation');
+    this.aggregatorResourceUrl = this.applicationConfigService.getEndpointFor('payment/reconciliation/aggregator-reconciliation');
+    this.aggregatorRequestUrl = this.applicationConfigService.getRequestUrlFor('payment/reconciliation/aggregator-reconciliation');
+    this.tcsResourceUrl = this.applicationConfigService.getEndpointFor('admin/tsc-reconciliation');
+    this.tcsRequestUrl = this.applicationConfigService.getRequestUrlFor('admin/tsc-reconciliation');
+  }
+
+  findMerchant(id: any): Observable<any> {
+    return this.http.get<any>(`${this.merchantResourceUrl}/payment/details/${id}`, { observe: 'response' });
+  }
+
+  queryMerchant(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(`${this.merchantResourceUrl}/payment/all?${options}`, { observe: 'response' });
+  }
+  findAggregator(id: any): Observable<any> {
+    return this.http.get<any>(`${this.aggregatorResourceUrl}/payment/details/${id}`, { observe: 'response' });
+  }
+
+  queryAggregator(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(`${this.aggregatorResourceUrl}/payment/all?${options}`, { observe: 'response' });
+  }
+  queryTcs(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(`${this.tcsResourceUrl}?${options}`, { observe: 'response' });
+  }
+
+  approveRequestMerchant(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${this.merchantRequestUrl}/request`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.RECONCILIATION_APPROVE_REQUEST_MERCHANT,
+      remarks: FeatureCodeEnum.RECONCILIATION_APPROVE_REQUEST_MERCHANT
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
+  approveRequestAggregator(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${this.aggregatorRequestUrl}/request`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.RECONCILIATION_APPROVE_REQUEST_AGGREGATOR,
+      remarks: FeatureCodeEnum.RECONCILIATION_APPROVE_REQUEST_AGGREGATOR
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
+  approveRequestTcs(data: any): Observable<any> {
+    const payload = {
+      data,
+      url: `${this.tcsRequestUrl}/reconcile`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.RECONCILIATION_APPROVE_REQUEST_TCS,
+      remarks: FeatureCodeEnum.RECONCILIATION_APPROVE_REQUEST_TCS
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  reportMerchant(merchantIdentity: any) {
+    const options: any = this.commonService.toQueryString({merchantIdentity}) ?? '';
+    return this.http.get(`${this.merchantResourceUrl}/report?${options}`, { responseType: 'arraybuffer' });
+  }
+  reportAggregator(aggregatorCode: any) {
+    const options: any = this.commonService.toQueryString({aggregatorCode}) ?? '';
+    return this.http.get(`${this.aggregatorResourceUrl}/report?${options}`, { responseType: 'arraybuffer' });
+  }
+  reportTcs(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get(`${this.tcsResourceUrl}/report?${options}`, { responseType: 'arraybuffer' });
+  }
+}

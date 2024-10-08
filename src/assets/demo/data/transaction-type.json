@@ -1,0 +1,26 @@
+{
+  "responseCode": "S100000",
+  "responseMessage": "Operation is successful.",
+  "data": [
+    {
+      "id": 2,
+      "featureName": "featureCode2",
+      "featureCode": "1002",
+      "transactionCategoryName": "test 02",
+      "transactionCategoryCode": "102",
+      "createDate": "2023-01-04",
+      "updateDate": "",
+      "approvedDate": ""
+    },
+    {
+      "id": 1,
+      "featureName": "fasdvasfv",
+      "featureCode": "1001",
+      "transactionCategoryName": "test 01",
+      "transactionCategoryCode": "101",
+      "createDate": "2023-01-04",
+      "updateDate": "2023-01-04",
+      "approvedDate": ""
+    }
+  ]
+}

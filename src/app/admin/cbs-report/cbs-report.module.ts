@@ -1,0 +1,45 @@
+import {NgModule} from '@angular/core';
+import {CommonModule, DatePipe} from '@angular/common';
+import {UIComponentModule} from 'src/app/uicomponent/uicomponent.module';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {BalanceSheetFormComponent} from "./balance-sheet/balance-sheet-form/balance-sheet-form.component";
+import {CbsReportRoutingModule} from "./cbs-report-routing.module";
+import {CalendarModule} from "primeng/calendar";
+import {BalanceSheetListComponent} from "./balance-sheet/balance-sheet-list/balance-sheet-list.component";
+import {GeneralLedgerFormComponent} from "./general-ledger/general-ledger-form/general-ledger-form.component";
+import {GeneralLedgerListComponent} from "./general-ledger/general-ledger-list/general-ledger-list.component";
+import {IncomeStatementFormComponent} from "./income-statement/income-statement-form/income-statement-form.component";
+import {IncomeStatementListComponent} from "./income-statement/income-statement-list/income-statement-list.component";
+import {TrailBalanceFormComponent} from "./trail-balance/trail-balance-form/trail-balance-form.component";
+import {TrailBalanceListComponent} from "./trail-balance/trail-balance-list/trail-balance-list.component";
+import { SharedModule } from 'src/app/shared/shared.module';
+import { StatementComponent } from './statement/statement.component';
+import { EmoneyReportListComponent } from './emoney-report/emoney-report-list/emoney-report-list.component';
+
+
+@NgModule({
+  declarations: [
+    BalanceSheetFormComponent,
+    BalanceSheetListComponent,
+    GeneralLedgerFormComponent,
+    GeneralLedgerListComponent,
+    IncomeStatementFormComponent,
+    IncomeStatementListComponent,
+    TrailBalanceFormComponent,
+    TrailBalanceListComponent,
+    StatementComponent,
+    EmoneyReportListComponent
+  ],
+  imports: [
+    CommonModule,
+    CbsReportRoutingModule,
+    UIComponentModule,
+    ReactiveFormsModule,
+    FormsModule,
+    CalendarModule,
+    SharedModule
+  ],
+  providers: [DatePipe],
+})
+export class CbsModule {
+}

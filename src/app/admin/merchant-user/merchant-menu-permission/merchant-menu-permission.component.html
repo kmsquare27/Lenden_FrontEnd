@@ -1,0 +1,36 @@
+<div class="card">
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3>Manage Menus for Merchant - {{username}}</h3>
+    </div>
+  </section>
+
+  <p-accordion>
+    <p-accordionTab *ngFor="let menu of menus" [header]="menu.menuTitle">
+      <span class="text-mute" *ngIf="menu.menuLink !== '#'">
+        <p-checkbox type="checkbox"  [value]="menu.menuLinkCode" trueValue="Y" falseValue="N" [(ngModel)]="menu.hasAccess"
+        [inputId]="menu.menuLinkCode" [binary]="true"></p-checkbox>
+        {{menu.menuLink}}
+      </span>
+      <div class="p-3">
+        <div *ngFor="let subMenu of menu.menuResponses">
+          <p-checkbox type="checkbox"  [value]="subMenu.menuLinkCode" trueValue="Y" falseValue="N" [(ngModel)]="subMenu.hasAccess"
+            [inputId]="subMenu.menuLinkCode" [binary]="true"></p-checkbox>
+          <label class="mx-2" [for]="subMenu.menuLinkCode">{{ subMenu.menuTitle }}</label> <br>
+          <span class="text-mute">
+            <small>{{subMenu.menuLink}}</small>
+          </span>
+        </div>
+      </div>
+    </p-accordionTab>
+  </p-accordion>
+
+  <div class="text-right py-2" *ngIf="menus.length > 0">
+    <button class="btn btn-outline-danger m-1" [routerLink]="['/admin', 'merchant-user-management']">
+      Cancel
+    </button>
+    <button class="btn btn-primary m-1" type="button" (click)="submit()">
+      Submit
+    </button>
+  </div>
+</div>

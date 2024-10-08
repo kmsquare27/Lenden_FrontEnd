@@ -1,0 +1,12 @@
+version: '3.3'
+
+services:
+  myapp:
+    image: abg-admin-qa
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+      args:
+        PROFILE: qa
+    ports:
+      - "8080:80"

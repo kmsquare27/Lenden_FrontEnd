@@ -1,0 +1,64 @@
+<div class="col-12">
+    <div class="card">
+        <div class="card-title">
+            <h3>Target Audience</h3>
+        </div>
+        <div class="col-12 border-red">
+            <form [formGroup]="targetAudienceForm" class="form-container">
+                <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+                    formGroupName="campaignAudienceRequest">
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label class="col-md-5 col-sm-12" htmlFor="targetAudienceType"> Audience selection: <span
+                                class="required">*</span></label>
+                        <div *ngFor="let audienceSelection of audienceSelectionTypes" class="field-checkbox">
+                            <p-radioButton [inputId]="audienceSelection.key" [value]="audienceSelection.key"
+                                formControlName="targetAudienceType" id="targetAudienceType"
+                                (ngModelChange)="audienceSelectionUpdateValidation($event)"></p-radioButton>
+                            <label [for]="audienceSelection.key" class="ml-2">{{ audienceSelection.name }}</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+                        *ngIf="targetAudienceForm.value.campaignAudienceRequest.targetAudienceType === 1">
+                        <label htmlFor="audiences">Upload List<span class="required">*</span></label>
+                        <div class="p-inputgroup">
+                            <input pInputText id="audiences" type="file" accept=".xlsx" class="form-control mr-1"
+                                (change)="onFiledSourceChange($event)" />
+                        </div>
+                        <small class="warning-text">
+                            ** file type must be with following extensions <strong>.xlsx</strong>.
+                            <a class="file-link" href="./assets/Target_Users.xlsx">
+                                Download sample <i class="pi pi-file-excel"></i>
+                            </a>
+                            <p *ngIf="uploadUserCount">
+                                ** {{uploadUserCount}} user found
+                            </p>
+                        </small>
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+                        *ngIf="targetAudienceForm.value.campaignAudienceRequest.targetAudienceType === 2">
+                        <label class="col-md-5 col-sm-12" htmlFor="userType"> User Type <span
+                                class="required">*</span></label>
+                        <div *ngFor="let user of userTypes" class="field-checkbox">
+                            <p-radioButton [inputId]="user.key" [value]="user.key" formControlName="userType"
+                                id="userType"></p-radioButton>
+                            <label [for]="user.key" class="ml-2">{{ user.name }}</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+                    <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+                        Back
+                    </button>
+                    <button [disabled]="targetAudienceForm.invalid" class="btn btn-primary m-1" type="button"
+                        (click)="submit()">
+                        Save and Continue
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

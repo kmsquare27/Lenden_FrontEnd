@@ -1,0 +1,185 @@
+<div class="col-12">
+  <div class="text-start">
+    <p>
+      <strong>ID:</strong>
+      <span class="ms-2">{{requestDetails?.id}}</span>
+    </p>
+    <p>
+      <strong>Created By:</strong>
+      <span class="ms-2">{{requestDetails?.createdByName? requestDetails?.createdByName + ' (' + requestDetails?.createdBy + ')' : requestDetails?.createdBy }}</span>
+    </p>
+    <p>
+      <strong>Created At:</strong>
+      <span class="ms-2">{{requestDetails?.createdDate}}</span>
+    </p>
+    <!-- <p>
+      <strong>Remarks:</strong>
+      <span class="ms-2">{{requestDetails?.remarks}}</span>
+    </p> -->
+
+    <div>
+      <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="user-list-header__title col-6 text-left">
+          <strong>Details</strong>
+        </div>
+        <div class="user-list-header__action col-6 text-right">
+          <button class="btn btn-link" type="button" (click)="toggleView()">
+            {{isRawData ? 'Table View' : 'Raw View'}}
+          </button>
+        </div>
+      </section>
+      <pre class="ms-2" *ngIf="isRawData">{{payload | json}}</pre>
+      <!-- <table class="table table-sm table-responsive table-bordered my-3" *ngIf="payload && !isRawData">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="isArray(payload)">
+          <ng-container *ngFor="let item of payload; let i = index">
+            <tr *ngFor="let displayData of item | keyvalue">
+              <td><strong>{{displayData.key}}</strong></td>
+              <td>{{displayData.value}}</td>
+            </tr>
+            <tr *ngIf="i < payload.length - 1"><td colspan="2">&nbsp;</td></tr>
+          </ng-container>
+        </tbody>
+        <tbody *ngIf="isObject(payload)">
+          <tr *ngFor="let displayData of payload | keyvalue">
+            <td><strong>{{displayData.key}}</strong></td>
+            <td>{{displayData.value}}</td>
+          </tr>
+        </tbody>
+      </table> -->
+
+      <!-- <table class="table table-sm table-responsive table-bordered my-3" *ngIf="payload && !isRawData">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let displayData of dataKeys">
+            <ng-container *ngIf="isArray(payload[displayData]) && isArrayOfObjects(payload[displayData])">
+              <tr>
+                <td colspan="2"><strong>{{displayData}}</strong></td>
+              </tr>
+              <ng-container *ngFor="let item of payload[displayData]; let i = index">
+                <ng-container *ngFor="let nestedData of getObjectKeys(item)">
+                  <tr>
+                    <td><strong>{{nestedData}}</strong></td>
+                    <td>{{item[nestedData]}}</td>
+                  </tr>
+                </ng-container>
+                <tr *ngIf="i < payload[displayData].length - 1"><td colspan="2">&nbsp;</td></tr>
+              </ng-container>
+            </ng-container>
+            <ng-container *ngIf="isArray(payload[displayData]) && !isArrayOfObjects(payload[displayData])">
+              <tr>
+                <td><strong>{{displayData}}</strong></td>
+                <td>{{payload[displayData]}}</td>
+              </tr>
+            </ng-container>
+            <ng-container *ngIf="!isArray(payload[displayData])">
+              <tr>
+                <td><strong>{{displayData}}</strong></td>
+                <td>{{payload[displayData]}}</td>
+              </tr>
+            </ng-container>
+          </ng-container>
+        </tbody>
+      </table> -->
+
+      <table class="table table-sm table-responsive table-bordered my-3" *ngIf="payload && !isRawData && !monthend_process">
+        <!-- <thead>
+          <tr>
+            <th>Key</th>
+            <th>Value</th>
+          </tr>
+        </thead> -->
+        <tbody>
+          <ng-container *ngFor="let displayData of dataKeys">
+            <ng-container *ngIf="isObject(payload[displayData])">
+              <ng-container *ngFor="let nestedData of payload[displayData] | keyvalue">
+                <tr>
+                  <td><strong>{{nestedData.key}}</strong></td>
+                  <td>{{booleanToString(nestedData.value)}}</td>
+                </tr>
+              </ng-container>
+            </ng-container>
+            <ng-container *ngIf="isArray(payload[displayData]) && !isArrayOfObjects(payload[displayData])">
+              <tr>
+                <td><strong>{{displayData | titlecase}}</strong></td>
+                <td [innerHTML]="payload[displayData]"></td>
+              </tr>
+            </ng-container>
+            <ng-container *ngIf="isArray(payload[displayData]) && isArrayOfObjects(payload[displayData])">
+              <tr>
+                <td colspan="2"><strong>{{displayData | titlecase}}</strong></td>
+              </tr>
+              <ng-container *ngFor="let item of payload[displayData]">
+                <ng-container *ngFor="let nestedData of item | keyvalue">
+                  <tr>
+                    <td><strong>{{nestedData.key}}</strong></td>
+                    <td>{{nestedData.value}}</td>
+                  </tr>
+                </ng-container>
+              </ng-container>
+            </ng-container>
+            <ng-container *ngIf="!isArray(payload[displayData]) && !isObject(payload[displayData])">
+              <tr>
+                <td><strong>{{displayData}}</strong></td>
+                <td>{{booleanToString(payload[displayData])}}</td>
+              </tr>
+            </ng-container>
+          </ng-container>
+        </tbody>
+      </table>
+      <table class="table table-sm table-responsive table-bordered my-3" *ngIf="monthend_process && !isRawData">
+        <ng-container *ngFor="let data of payload">
+          <tr>
+            <td><strong>name</strong></td>
+            <td>{{data.name}}</td>
+          </tr>
+          <tr>
+            <td><strong>amount</strong></td>
+            <td>{{data.amount}}</td>
+          </tr>
+          <tr>
+            <td><strong>type</strong></td>
+            <td>{{data.type}}</td>
+          </tr>
+          <tr>
+            <td class="p-2 m-1"></td>
+            <td class="p-2 m-1"></td>
+          </tr>
+        </ng-container>
+
+    </table>
+      <div>
+      </div>
+    </div>
+  </div>
+  <p class="mb-2">
+    <strong>Description:</strong>
+    <span class="ms-2" [innerHTML]="requestDetails?.remarksDetails"></span>
+  </p>
+</div>
+<form class="row w-100">
+  <div class="col-9">
+    <input pInputText class="form-control" placeholder="Remarks" name="remarks" type="text"
+      [(ngModel)]="remarks" />
+  </div>
+  <div class="col-3">
+    <div class="text-right ">
+      <button class="btn btn-danger mx-1" [disabled]="remarks === ''" (click)="updateStatus(requestDetails?.id, 0)">
+        Reject
+      </button>
+      <button class="btn btn-success" type="button" [disabled]="remarks === ''" (click)="updateStatus(requestDetails?.id, 1)">
+        Approve
+      </button>
+    </div>
+  </div>
+</form>

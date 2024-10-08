@@ -1,0 +1,258 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { IMerchantRequest } from './merchant-request/merchant-request.model';
+import { map, catchError } from 'rxjs/operators';
+import { IMerchantRegistered } from './merchant-registered/merchant-registered.model';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+ 
+// export type PartialUpdateRole = Partial<IRole> & Pick<IRole, 'id'>;
+ 
+export type EntityResponseTypeRequest = HttpResponse<IMerchantRequest>;
+export type EntityArrayResponseTypeRequest = HttpResponse<IMerchantRequest[]>;
+export type EntityResponseTypeRegistered = HttpResponse<IMerchantRegistered>;
+export type EntityArrayResponseTypeRegistered = HttpResponse<IMerchantRegistered[]>;
+ 
+@Injectable({ providedIn: 'root' })
+export class MerchantService {
+  protected resourceUrl = 'assets/demo/data/merchant.json';
+  protected requestUrl: any;
+  protected resourceUrl2 :any;
+ 
+  constructor(
+    protected http: HttpClient,
+    protected commonService: CommonService,
+    protected tempRequestService: TempRequestService,
+    protected applicationConfigService: ApplicationConfigService
+  ) {
+    this.resourceUrl = this.applicationConfigService.getEndpointFor('merchant');
+    this.requestUrl = this.applicationConfigService.getRequestUrlFor('merchant');
+    this.resourceUrl2 = this.applicationConfigService.getEndpointFor('customer');
+  }
+ 
+  findMerchantRequest(userIdentity: string): Observable<EntityResponseTypeRequest> {
+    return this.http.get<IMerchantRequest>(`${this.resourceUrl}/request/${userIdentity}`, { observe: 'response' });
+  }
+
+  findFileName(): Observable<EntityResponseTypeRequest> {
+    return this.http.get<IMerchantRequest>(`${this.resourceUrl}/documents/type`, { observe: 'response' });
+  }
+ 
+  merchantReqQuery(req?: any): Observable<any[]> {
+    const options: any = this.commonService.toQueryString(req);
+    return this.http.get<IMerchantRequest[]>(`${this.resourceUrl}/all/request?${options}`);
+  }
+ 
+  checkMerchantRequestStatus(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.resourceUrl}/request/check`,
+      payload,
+      { observe: 'response' }
+    );
+  }
+  makeMerchantRequestStatus(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.resourceUrl}/request/make`,
+      payload,
+      { observe: 'response' }
+    );
+  }
+ 
+  getAccountStatusOptions(): Observable<any[]> {
+    // const url = this.applicationConfigService.getEndpointFor('customer/settings/customer/status'); // Update with your API endpoint
+    const url = `${this.resourceUrl2}/settings/customer/status`;
+    return this.http.get<any[]>(url).pipe(
+      map((response: any) => response.data),
+      catchError((error: any) => {
+        console.error('API Error:', error);
+        return [];
+      })
+    );
+  }
+ 
+  findMerchantRegistered(userIdentity: string): Observable<EntityResponseTypeRegistered> {
+    return this.http.get<IMerchantRegistered>(`${this.resourceUrl}/registered/details/${userIdentity}`, { observe: 'response' });
+  }
+ 
+  merchantRegQuery(req?: any): Observable<any[]> {
+    const options: any = this.commonService.toQueryString(req);
+    return this.http.get<IMerchantRegistered[]>(`${this.resourceUrl}/all?${options}`);
+  }
+ 
+  delete(id: number): Observable<HttpResponse<{}>> {
+    return this.http.get(`${this.resourceUrl}/delete/${id}`, { observe: 'response' });
+  }
+ 
+  addFile(payload: any) {
+    return this.http.post(`${this.resourceUrl}/request/make`, payload);
+  }
+ 
+  addFiles(payload: any) {
+    return this.http.post(`${this.resourceUrl}/request/make/document/upload`, payload);
+  }
+  addFiles2(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${this.requestUrl}/request/make/document/upload`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_MERCHANT_DOCUMENTS,
+      remarks: FeatureCodeEnum.ADD_MERCHANT_DOCUMENTS
+    }
+    return this.tempRequestService.makeRequest(payload);
+    // return this.http.put<any>(
+    //   `${this.resourceUrl}/registered/edit/${userIdentity}`,
+    //   payload,
+    //   { observe: 'response' }
+    // );
+  }
+
+  uploadDocument(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${this.requestUrl}/request/make/document/upload`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_MERCHANT_DOCUMENTS,
+      remarks: FeatureCodeEnum.ADD_MERCHANT_DOCUMENTS
+    }
+    return this.tempRequestService.makeRequest(payload);
+    // return this.http.put<any>(
+    //   `${this.resourceUrl}/registered/edit/${userIdentity}`,
+    //   payload,
+    //   { observe: 'response' }
+    // );
+  }
+ 
+  editRegisteredMerchant(data: any, userIdentity: string, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${this.requestUrl}/registered/edit/${userIdentity}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.EDIT_REGISTERED_MERCHANT,
+      remarks: FeatureCodeEnum.EDIT_REGISTERED_MERCHANT
+    }
+    return this.tempRequestService.makeRequest(payload);
+    // return this.http.put<any>(
+    //   `${this.resourceUrl}/registered/edit/${userIdentity}`,
+    //   payload,
+    //   { observe: 'response' }
+    // );
+  }
+
+  editBusinessInformation(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${this.requestUrl}/admin/onboarding/details/update`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.EDIT_REGISTERED_MERCHANT,
+      remarks: FeatureCodeEnum.EDIT_REGISTERED_MERCHANT
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
+ 
+ 
+  generateFormPDF(userIdentity: string) {
+    return this.http.get(`${this.resourceUrl}/list/statement/${userIdentity}`, { responseType: 'arraybuffer' });
+  }
+ 
+  sendOtp(userIdentity: any): Observable<any> {
+    return this.http.get<any>(`${this.resourceUrl}/forgot/password/send-otp/${userIdentity}`, { observe: 'response' });
+  }
+ 
+  verifyOtp(body: any): Observable<any> {
+    return this.http.post<any>(`${this.resourceUrl}/forgot/password/verify-otp`, body, { observe: 'response' });
+  }
+ 
+  generateTempPassword(body: any): Observable<any> {
+    return this.http.post<any>(`${this.resourceUrl}/forgot/password/create/temp/password`, body, { observe: 'response' });
+  }
+ 
+  queryFeedback(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query);
+    return this.http.get<any>(`${this.resourceUrl}/feedback/list?${options}`, { observe: 'response' });
+  }
+
+  businessTypeList(): Observable<any> {
+    const api = this.applicationConfigService.getEndpointFor('merchant/business-type/parent-types');
+    return this.http.get<any>(`${api}`, { observe: 'response' });
+  }
+
+  businessSubTypeList(code: any): Observable<any> {
+    const api = this.applicationConfigService.getEndpointFor(`merchant/business-type/sub-type/${code}`);
+    return this.http.get<any>(`${api}`, { observe: 'response' });
+  }
+
+  merchantQRDownload(merchantIdentity : any) : Observable<any> {
+    const api =  this.applicationConfigService.getEndpointFor(`merchant/qr-code/${merchantIdentity}`);
+    return this.http.get<any>(`${api}`, {observe : 'response'});
+  }
+ 
+
+  createMerchantBankAC(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${this.requestUrl}/bank/create`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_MERCHANT_BANK_ACCOUNT,
+      remarks: FeatureCodeEnum.ADD_MERCHANT_BANK_ACCOUNT
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  getMerchantDetails(id: any) {
+    const api = this.applicationConfigService.getEndpointFor(`${this.resourceUrl}/details/id/${id}`, '/api/', 'v1/');
+    return this.http.get(api);
+  }
+
+  editMerchantBankAC(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${this.requestUrl}/bank/edit`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.EDIT_MERCHANT_BANK_ACCOUNT,
+      remarks: FeatureCodeEnum.EDIT_MERCHANT_BANK_ACCOUNT
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  getMerchantBankAccountList(userIdentity: any) {
+    return this.http.get<IMerchantRegistered>(`${this.resourceUrl}/bank/list/${userIdentity}`, { observe: 'response' });
+  }
+
+  getMerchantBankAccountDetails(id: number): Observable<HttpResponse<{}>> {
+    return this.http.get(`${this.resourceUrl}/bank/${id}`, { observe: 'response' });
+  }
+
+  activityLog(query?: any): Observable<any> {
+    const options: any = `${this.commonService.toQueryString(query)}`;
+    return this.http.get<any>(`${this.resourceUrl}/activity-log/all?${options}`, { observe: 'response' });
+  }
+ 
+  queryChecker(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(`${this.resourceUrl}/bank/pending-request/all?${options}`, { observe: 'response' });
+  }
+
+  approveBankRequest(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.resourceUrl}/bank/approve/request`,
+      payload,
+      { observe: 'response' }
+    );
+  }
+}

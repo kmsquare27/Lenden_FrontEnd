@@ -1,0 +1,116 @@
+<div class="card">
+    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="limit-list-header__title col-6 text-left">
+            <h3>Transaction History</h3>
+        </div>
+
+        <div class="limit-list-header__action col-6 text-right btn-wrapper">
+            <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event);">
+                <i class="pi pi-filter"></i> Filter
+            </button>
+            <button class="btn btn-primary mx-1" type="button" (click)="exportReport()">
+                Export
+            </button>
+        </div>
+    </section>
+    <p-table [value]="transactionList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+        [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col">SL</th>
+                <th scope="col">Campaign Name</th>
+                <th scope="col">Campaign ID</th>
+                <th scope="col">Date & time</th>
+                <th scope="col">Camapign type</th>
+                <th scope="col">Txn. Type</th>
+                <th scope="col">Txn. ID</th>
+                <th scope="col">From Account</th>
+                <th scope="col">To Account</th>
+                <th scope="col">Txn. Amount</th>
+                <th scope="col">Cashback</th>
+                <th scope="col">POCKET Pays</th>
+                <th scope="col">Merchant Pays</th>
+                <!-- <th scope="col" class="text-center">Action</th> -->
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-campaignInfo>
+            <tr>
+                <td>{{ i + 1 }}</td>
+                <td>{{ campaignInfo.campaignName }}</td>
+                <td>{{ campaignInfo.campaignId }}</td>
+                <td>{{ formatDate(campaignInfo.offerUtilizationDate) }}</td>
+                <td>{{ campaignInfo.campaignCategory == 1 ? 'Cashback':'Cash bonus'  }}</td>
+                <td>{{ getCampaignAppliedLabel(campaignInfo.campaignAppliedCategory) }}</td>
+                <td>{{ campaignInfo.transactionRefNo }}</td>
+                <td>{{ campaignInfo.fromWalletAccount }}</td>
+                <td>{{ campaignInfo.toWalletAccount }}</td>
+                <td>{{ campaignInfo.transactionAmount }}</td>
+                <td>{{ campaignInfo.calculatedOfferAmount }}</td>
+                <td>{{ campaignInfo.pocketPaysAmount ? campaignInfo.pocketPaysAmount: 0 }}</td>
+                <td>{{ campaignInfo.merchantPaysAmount ? campaignInfo.merchantPaysAmount: 0 }}</td>
+                <!-- <td class="text-center"> -->
+                    <!-- <button
+                [routerLink]="['./', 'details', campaignInfo.id]"
+                pButton
+                pRipple
+                type="button"
+                icon="pi pi-info-circle"
+                class="p-button-rounded p-button-success p-button-text"
+              ></button> -->
+                    <!-- <button [routerLink]="['/admin/campaign', 'edit', campaignInfo.campaignId]" pButton pRipple
+                        type="button" icon="pi pi-pencil"
+                        class="p-button-rounded p-button-warning p-button-text"></button> -->
+                <!-- </td> -->
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+    <ng-template pTemplate>
+        <div class="col-12 form-container">
+            <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="id">Campaign ID</label>
+                    <input type="text" id="id" pInputText placeholder="Enter campaign Id or Name"
+                        [(ngModel)]="queryModel.campaignNameOrId">
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="fcode">Campaign Category</label>
+                    <p-dropdown [options]="categoryTypes" [(ngModel)]="queryModel.campaignCategory" optionValue="key"
+                        optionLabel="name" [showClear]="true" placeholder="--Select--"></p-dropdown>
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="zip">Campaign applied on</label>
+                    <p-dropdown [options]="campaignAppliedTypes" optionLabel="campaign_category_name"
+                        optionValue="campaign_category_code" [(ngModel)]="queryModel.campaignAppliedCategory"
+                        placeholder="--Select--"></p-dropdown>
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="zip">Ownership</label>
+                    <p-dropdown [options]="ownerShipTypes" optionLabel="label" optionValue="value"
+                        [(ngModel)]="queryModel.ownership" placeholder="--Select--"></p-dropdown>
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="zip">Status</label>
+                    <p-dropdown [options]="statusList" optionLabel="label" optionValue="value"
+                        [(ngModel)]="queryModel.campaignStatus" placeholder="--Select--"></p-dropdown>
+                </div>
+                <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+                    <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+                        Reset
+                    </button>
+                    <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>

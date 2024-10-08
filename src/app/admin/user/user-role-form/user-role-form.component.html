@@ -1,0 +1,48 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>{{ userData ? "Edit User Info" : "Create User" }}</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="userRoleForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"> 
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="role">Add Role <span class="required">*</span></label>
+            <p-multiSelect
+              [options]="roles"
+              [filter]="true"
+              placeholder="Select roles"
+              optionLabel="name"
+              optionValue="id"
+              trueValue="1"
+              falseValue="0"
+              formControlName="roleIds"
+              filterBy="name"
+          ></p-multiSelect>
+          </div>
+          
+          <!-- <div *ngIf="userData" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox formControlName="isActive" inputId="isActive"
+            [binary]="true"></p-checkbox>
+            <label for="isActive" class="mx-2">Is Active <span class="required">*</span></label>
+          </div> -->
+        </div>
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" [routerLink]="['./', '']">
+            Cancel
+          </button>
+          <button
+            [disabled]="userRoleForm.invalid"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="userData ? editUserInfo() : AddNewUser()"
+          >
+            <i class="uil-user-plus"></i>
+            {{ userData ? "Edit User Info" : "Create User" }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

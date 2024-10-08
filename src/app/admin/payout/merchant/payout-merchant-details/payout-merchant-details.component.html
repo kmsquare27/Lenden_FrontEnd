@@ -1,0 +1,96 @@
+<div class="row">
+  <div class="col-xl-12">
+    <div class="card">
+      <div class="card-body">.
+        <div class="row">
+          <div class="col">
+            <h3 class="text-muted">Merchant Payout Details</h3>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="row">
+          <div class="col-12">
+            <div class="text-start">
+              <p class="text-muted">
+                <strong>To Wallet No.:</strong>
+                <span class="ms-2">{{details?.toWallet}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Name :</strong>
+                <span class="ms-2">{{details?.toAccountName}}</span>
+              </p>
+
+              <p class="text-muted">
+                <strong>Total Payable Amount :</strong>
+                <span class="ms-2">{{details?.settlementTotalAmount}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Total Amount :</strong>
+                <span class="ms-2">{{details?.totalAmount}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Total Charge :</strong>
+                <span class="ms-2">{{details?.totalCharge}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>No. of Trx :</strong>
+                <span class="ms-2">{{details?.numberOfTransaction}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Settlement Status :</strong>
+                <span class="ms-2">{{details?.settlementStatus ? 'Done' : 'Pending'}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Maturity Date :</strong>
+                <span class="ms-2">{{details?.settlementDate | date}}</span>
+              </p>
+              <p *ngIf="details?.approvedDate" class="text-muted">
+                <strong>Payout Date :</strong>
+                <span class="ms-2">{{details?.approvedDate | date}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Merchant's Rate Card :</strong>
+                <span class="ms-2">{{details?.rateCardName}}</span>
+              </p>
+              <div class="py-2">
+                <h4 class="text-muted">Settlement Details</h4>
+              </div>
+              <p-table [value]="details?.settlementDetailsProcessResponses"
+                [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+                currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>SL</th>
+                    <th>Transaction Ref.</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Charge</th>
+                    <th>Cashback Amount</th>
+                    <th>Grand Total</th>
+                    <th>Tracking Code</th>
+                    <th>Transaction Date</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-i="rowIndex" let-settlement>
+                  <tr>
+                    <td>{{i + 1}}</td>
+                    <td>{{settlement?.transactionRefNo}}</td>
+                    <td>{{settlement?.transactionCategoryName}}</td>
+                    <td>{{settlement?.transactionAmount}}</td>
+                    <td>{{settlement?.charge}}</td>
+                    <td>{{settlement?.cashbackAmount}}</td>
+                    <td>{{settlement?.grandTotal }}</td>
+                    <td>{{settlement?.settlementDetailsTrackingCode }}</td>
+                    <td>{{settlement?.transactionDate | date}}</td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

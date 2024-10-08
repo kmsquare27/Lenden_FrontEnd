@@ -1,0 +1,88 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>{{ isEditMode ? "Edit" : "Create" }} Menu </h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="menuForm" class="form-container" (ngSubmit)="onSubmit()">
+        <div class="p-fluid p-form grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="title">Menu Name <span class="required">*</span></label>
+            <input pInputText id="title" type="text" formControlName="title" />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label>Menu Type <span class="required">*</span></label>
+            <p-dropdown [options]="menuTypeList" placeholder="Select Type" formControlName="type" optionLabel="value" optionValue="value"></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label>Transaction Type <span class="required">*</span></label>
+            <p-dropdown
+              [options]="transactionTypeList"
+              placeholder="Select Transaction Type"
+              formControlName="telcoChargeConfigurations"
+              optionLabel="value"
+              optionValue="id"
+              (onChange)="onTelcoChargeConfigChange($event)">
+            </p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 mb-4">
+            <label for="priority">Menu Priority <span class="required">*</span></label>
+            <input type="number" class="form-control" id="priority" formControlName="priority">
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <div class="row align-items-center">
+              <div class="col-auto">
+                <div class="form-check">
+                  <input type="radio" class="form-check-input" id="Menu" formControlName="radioOption" value="Menu" (click)="onRadioChange()">
+                  <label class="form-check-label" for="Menu">Menu</label>
+                </div>
+              </div>
+              <div class="col-auto">
+                <div class="form-check">
+                  <input type="radio" class="form-check-input" id="Option" formControlName="radioOption" value="Option" (click)="onRadioChange()">
+                  <label class="form-check-label" for="Option">Option</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="menuForm.get('radioOption')?.value === 'Menu'" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <div class="mt-3 mb-3">
+              <button type="button" class="btn btn-primary m-2" (click)="addChildMenu()">+Add Child</button>
+            </div>
+            <div formArrayName="childMenus">
+              <div *ngFor="let childMenu of childMenus.controls; let i = index" [formGroupName]="i" class="input-group mb-3">
+                <label class="mb-0">{{i + 1}}<ng-container>&nbsp;. &nbsp;</ng-container></label>
+                <p-dropdown [options]="childMenuList" placeholder="Select Type" formControlName="childMenu" optionLabel="value" optionValue="id" [filter]="true"></p-dropdown>
+                <button type="button" class="btn btn-danger" (click)="deleteChildMenu(i)">Delete</button>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="menuForm.get('radioOption')?.value === 'Option'" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <div class="mt-3 mb-3">
+              <button type="button" class="btn btn-primary m-2" (click)="addChildOption()">+Add Child</button>
+            </div>
+            <div formArrayName="optionInfos">
+              <div *ngFor="let optionInfo of optionInfos.controls; let i = index" [formGroupName]="i" class="input-group mb-3">
+                <label class="mb-0">{{i + 1}}<ng-container>&nbsp;. &nbsp;</ng-container></label>
+                <p-dropdown [options]="childOptionList" placeholder="Select Type" formControlName="optionInfo" optionLabel="value" optionValue="id" [filter]="true"></p-dropdown>
+                <button type="button" class="btn btn-danger" (click)="deleteChildOption(i)">Delete</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" [routerLink]="['/admin', 'ussd-menu']">Cancel</button>
+          <button class="btn btn-primary m-1" type="submit" [disabled]="menuForm.invalid">{{ isEditMode ? "Save Changes" : "Create" }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

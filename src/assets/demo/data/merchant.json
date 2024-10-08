@@ -1,0 +1,48 @@
+{
+    "responseCode": "S100000",
+    "responseMessage": "operation.success",
+    "data": {
+        "currentPage": 1,
+        "pageSize": 10,
+        "totalItems": 2,
+        "totalPages": 1,
+        "data": [
+            {
+                "merchantId": 2,
+                "userIdentity": "01760981029",
+                "mobileNo": "01760981029",
+                "firstName": "shamim",
+                "lastName": "osman",
+                "nid": "1234567891",
+                "dob": "2023-02-06",
+                "createdDate": "06-02-2023",
+                "isActive": true,
+                "ekycLevel": 2,
+                "merchantLegalName": "bs24",
+                "organizationName": "Lab",
+                "merchantAddress": "dhanmondi",
+                "merchantCategory": "corporate",
+                "tin": "1234567",
+                "checkerMakerStatus": 1
+            },
+            {
+                "merchantId": 1,
+                "userIdentity": "01760981028",
+                "mobileNo": "01760981028",
+                "firstName": "shahin",
+                "lastName": "beg",
+                "nid": "1234567890",
+                "dob": "2023-02-06",
+                "createdDate": "06-02-2023",
+                "isActive": true,
+                "ekycLevel": 2,
+                "merchantLegalName": "bs23",
+                "organizationName": "BS23",
+                "merchantAddress": "mohakhali",
+                "merchantCategory": "grossary",
+                "tin": "123456",
+                "checkerMakerStatus": 1
+            }
+        ]
+    }
+}

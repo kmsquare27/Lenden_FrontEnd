@@ -1,0 +1,146 @@
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { EMONEY_STATUS } from 'src/app/shared/common/common.constant';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { IEmoneyRequestFilter } from '../emoney.model';
+import { EmoneyService } from '../emoney.service';
+import { EmoneyUploadedDocumentDetailsComponent } from "../emoney-uploaded-document-details/emoney-uploaded-document-details.component"
+import * as saveAs from 'file-saver';
+
+@Component({
+  selector: 'app-emoney-request-all-list',
+  templateUrl: './emoney-request-all-list.component.html',
+  styleUrls: ['./emoney-request-all-list.component.scss'],
+  providers: [DialogService]
+})
+export class EmoneyRequestAllListComponent {
+  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
+  requestList: any[] = [];
+  isLoading = false;
+
+  predicate = 'id';
+  ascending = true;
+
+  itemsPerPage = ITEMS_PER_PAGE;
+  totalItems = 0;
+  // page = 1;
+  totalSize = 0;
+
+  status = [
+    { name: 'Active', value: 'true' },
+    { name: 'Inactive', value: 'false' },
+  ];
+  ref: DynamicDialogRef | any;
+  maxFromDate: any = new Date();
+  minFromDate: any;
+  maxToDate: any = new Date();
+  minToDate: any;
+  emoneyStatus = EMONEY_STATUS;
+
+  constructor(
+    public router: Router,
+    public dialogService: DialogService,
+    private alertService: AlertService,
+    private commonService: CommonService,
+    private confirmationService: ConfirmationService,
+    private emoneyService: EmoneyService
+  ) { }
+
+  ngOnInit(): void { }
+
+  setMinMaxDate() {
+    this.maxFromDate = new Date(this.queryModel.toDate);
+    this.minToDate = new Date(this.queryModel.fromDate);
+    this.minFromDate = new Date(this.queryModel.fromDate);
+  }
+
+  protected getList() {    
+    this.emoneyService.queryAll(this.queryModel)
+      .subscribe({
+        next: (res: any) => {          
+          this.queryModel.pageNumber = res.body.data.currentPage;
+          this.queryModel.pageSize = res.body.data.pageSize;
+          this.totalSize = res.body.data.totalItems;
+          this.requestList = [...res.body.data.data];
+        },
+        error: (err: any) => {
+        }
+      });
+  }
+
+  protected loadData(event: LazyLoadEvent) {
+    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.getList();
+  }
+
+  protected showDetails(data: any) {
+    this.ref = this.dialogService.open(EmoneyUploadedDocumentDetailsComponent, {
+      data,
+      header: "Uploaded Documents",
+      width: '70%',
+      maximizable: true,
+    });
+  }
+
+  protected onFilter(op: OverlayPanel, event: Event) {
+    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
+      this.queryModel.toDate = new Date(this.queryModel.toDate);
+
+      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
+      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+    }
+
+    if (
+      this.queryModel.bankName ||
+      this.queryModel.userIdentity ||
+      (this.queryModel.fromDate &&
+      this.queryModel.toDate)
+    ) {
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+      this.getList();
+      op.toggle(event);
+    }
+  }
+
+  protected onReset(op: OverlayPanel, event: Event) {
+    this.maxFromDate = new Date();
+    this.maxToDate = new Date();
+    this.queryModel = new IEmoneyRequestFilter(0, 10);
+    this.getList();
+    op.toggle(event);
+  }
+
+  getEmoneyStatus(value: any) {
+    return this.emoneyStatus.find(el => el.value == value)?.label ?? '';
+  }
+
+  exportReport() {
+    this.emoneyService.exportRequestHistory(this.queryModel)
+      .subscribe({
+        next: (res: any) => {
+          this.downloadFile(res);
+          if (res.body.responseCode !== 'S100000') {
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(err.responseMessage, err.responseCode);
+        },
+      });
+  }
+
+  downloadFile(res: any) {
+    const fileName = 'e-money-request-history';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', { type: 'application/vnd.ms.excel' });
+    saveAs(file);
+  }
+}

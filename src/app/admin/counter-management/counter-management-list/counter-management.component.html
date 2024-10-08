@@ -1,0 +1,136 @@
+<div class="card">
+    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="limit-list-header__title col-6 text-left">
+          <h3> Counter Management </h3>
+        </div>
+      </section>
+      <div class="limit-list-header__action text-right btn-wrapper">
+        <button class="btn btn-danger mr-4 mb-2 text-dark-50" [disabled]="buttonDisabled" (click)="submit(3)">Delete</button>
+        <button class="btn btn-warning mr-4 mb-2" [disabled]="buttonDisabled" (click)="submit(2)">Deactivate</button>
+        <button class="btn btn-success mb-2" [disabled]="buttonDisabled" (click)="submit(1)">Activate</button>
+        <button
+          class="btn btn-outline-primary mr-2 mb-2"
+          type="button"
+          (click)="op.toggle($event)"
+        >
+          <i class="pi pi-filter"></i> Filter
+        </button>
+        <button class="btn btn-primary mb-2" [routerLink]="['create']">
+          <i class="uil-plus"></i>
+          Add Counter
+        </button>
+      </div>
+
+    <p-table
+      [lazy]="true"
+      (onLazyLoad)="loadData($event)" 
+      [value]="counterList"
+      [paginator]="true"
+      [rows]="queryModel.pageSize"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [totalRecords]="totalSize"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th style="width: 4rem">
+            <p-tableHeaderCheckbox (click)="onCheckboxChange(counterList)"></p-tableHeaderCheckbox>
+          </th>
+          <th>SL</th>
+          <th>User Name</th>
+          <th>Merchant Identity</th>
+          <th>Counter Name</th>
+          <th>Counter Number</th>
+          <th>Email</th>
+          <th>Mobile No</th>
+          <th>Status</th>
+          <th>Created Date</th>
+          <th>SMS Receiver</th>
+          <th>Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-data>
+        <tr [pSelectableRow]="data">
+          <td>
+            <p-tableCheckbox [value]="data" (click)="onCheckboxChange(data)"></p-tableCheckbox>
+          </td>
+          <td>{{ i + 1 }}</td>
+          <td>{{ data.userName }}</td>
+          <td>{{ data.merchantIdentity }}</td>
+          <td>{{ data.counterName }}</td>
+          <td>{{ data.counterNumber }}</td>
+          <td>{{ data.email }}</td>
+          <td>{{ data.mobileNo }}</td>
+          <td>{{ getStatus(data.status) }}</td>
+          <td>{{ data.createdDate }}</td>
+          <td>{{ getSmsReceiverTypeName(data.smsReceiverType) }}</td>
+          <td>
+            <div class="btn-wrapper text-left">
+              <button
+                pButton
+                pRipple
+                type="button"
+                icon="pi pi-eye"
+                pTooltip="Details" tooltipPosition="top"
+                class="p-button-rounded p-button-secondary p-button-text"
+                [routerLink]="['/admin/counter-management', 'details',data?.userName]"
+              ></button>
+              <button
+                pButton
+                pRipple
+                type="button"
+                icon="pi pi-pencil"
+                pTooltip="Edit" tooltipPosition="top"
+                class="p-button-rounded p-button-secondary p-button-text"
+                [routerLink]="['/admin/counter-management', 'edit',data?.userName]"
+                ></button>
+                <button
+                pButton
+                pRipple
+                type="button"
+                icon="pi pi-key"
+                pTooltip="Change Password" tooltipPosition="top"
+                class="p-button-rounded p-button-danger p-button-text"
+                [routerLink]="['/admin/counter-management', 'counter-change-password',data?.userName]"
+                ></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="userIdentity">Merchant Identity</label>
+          <input pInputText placeholder="Merchant Identity" id="merchantIdentity" type="text"
+            [(ngModel)]="queryModel.merchantIdentity" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="status">Status</label>
+          <p-dropdown
+            [options]="status"
+            [(ngModel)]="queryModel.status"
+            placeholder="Select Account Status"
+            optionLabel="name"
+            optionValue="value"
+            [showClear]="true"
+          ></p-dropdown>
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+<p-confirmDialog></p-confirmDialog>

@@ -1,0 +1,107 @@
+<div class="col-12">
+  <div class="card ">
+    <div class="row">
+      <div class="col">
+        <h3>Customer Details</h3>
+      </div>
+      <div class="col-sm-4">
+        <div class="text-right mt-sm-0 mt-3 text-sm-end">
+          <button type="button" class="btn btn-primary mx-2" (click)="generateTempPassword()" style="margin-top: -10px;">
+            <i class="mdi mdi-account-edit me-1"></i>
+            Confirm and Generate Temporary PIN
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <p-accordion>
+        <p-accordionTab header="Basic Information" *ngIf="customerData">
+          <div class="col-12">
+            <div class="text-start">
+
+              <p class="text-muted">
+                <strong>NID :</strong>
+                <span class="ms-2">{{customerData?.nidNumber}}</span>
+              </p>
+
+              <p class="text-muted">
+                <strong>Date of Birth :</strong>
+                <span class="ms-2">{{customerData.dateOfBirth==='null' ? '' : customerData.dateOfBirth}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Current Balance :</strong>
+                <span class="ms-2">{{customerData?.currentBalance}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Father's Name :</strong>
+                <span class="ms-2">{{customerData?.fatherName}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Mother's Name :</strong>
+                <span class="ms-2">{{customerData?.motherName}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Account Creation Date :</strong>
+                <span class="ms-2">{{customerData?.accountCreationDate}}</span>
+              </p>
+
+            </div>
+          </div>
+        </p-accordionTab>
+        <p-accordionTab header="Linked Bank List">
+          <p-table [value]="customerData?.userLinkedBankList">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>SL</th>
+                <th>Logo</th>
+                <th>Institute Name</th>
+                <th>Institute Code</th>
+                <th>Bank Acc. No.</th>
+                <th>Bank Acc. Name</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-i="rowIndex" let-linkedBank>
+              <tr>
+                <td>{{i + 1}}</td>
+                <td class="text-center">
+                  <p-image [src]="linkedBank.instituteLogo" [alt]="linkedBank.instituteName" width="50" height="50"
+                    [preview]="true"></p-image>
+                </td>
+                <td>{{ linkedBank.instituteName }}</td>
+                <td>{{ linkedBank.instituteCode }}</td>
+                <td>{{ linkedBank.bankAccountNumber }}</td>
+                <td>{{ linkedBank.bankAccountName }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-accordionTab>
+        <p-accordionTab header="Transaction History">
+          <p-table [value]="customerData?.transactionHistoryList">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>SL</th>
+                <th>User Identity</th>
+                <th>To Acc.</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-i="rowIndex" let-trxHistory>
+              <tr>
+                <td>{{i + 1}}</td>
+                <td>{{ trxHistory.userIdentity }}</td>
+                <td>{{ trxHistory.toAccount }}</td>
+                <td>{{ trxHistory.categoryName }}</td>
+                <td>{{ trxHistory.transactionAmount }}</td>
+                <td>{{ trxHistory.transactionStatus }}</td>
+                <td>{{ trxHistory.transactionDate }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-accordionTab>
+      </p-accordion>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+<p-table [value]="documents" [totalRecords]="documents.length">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Type</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-document>
+      <tr>
+        <td>{{i + 1}}</td>
+        <td>{{ document.type }}</td>
+        <td class="text-center">
+          <ng-container *ngIf="isImage(document.type)">
+            <img [src]="document.path" [alt]="document.type" class="image-preview" height="50px" hidden>
+            <a [href]="document.path" target="_blank">
+              <img [src]="document.path" [alt]="document.type" class="image-preview" height="50px">
+            </a>
+          </ng-container>
+          <ng-container *ngIf="!isImage(document.type)">
+            <button class="btn btn-primary" (click)="downloadFile(document)">Download</button>
+          </ng-container>
+        </td>
+      </tr>
+    </ng-template>
+</p-table>

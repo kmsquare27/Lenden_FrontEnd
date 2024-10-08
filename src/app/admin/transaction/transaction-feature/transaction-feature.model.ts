@@ -1,0 +1,25 @@
+import { QueryModel } from "src/app/shared/common/query.model";
+
+export interface ITransactionFeature {
+  id: number;
+  transactionFeatureName?: string | null;
+  transactionFeatureCode?: string | null;
+  transactionCategoryCode?: string | null;
+  transactionCategoryName?: string | null;
+  transactionFeatureIcon?: string | any;
+  createDate?: string | null;
+  updateDate?: string | null;
+  approvedDate?: string | null;
+  fileSource?: string | any;
+  rateValueSystem?: string | null;
+}
+
+export type NewTransactionFeature = Omit<ITransactionFeature, 'id'> & { id: null };
+
+export class ITransactionFeatureFilter extends QueryModel {
+  transactionCategoryCode?: string | null;
+  featureCode?: string | null;
+  featureName?: string | null;
+  fromDate?: any | null;
+  toDate?: any | null;
+}

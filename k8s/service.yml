@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: abg-admin-frontend
+  namespace: abg-pkt-uat
+  labels:
+    app: abg-admin-frontend
+    environment: uat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: abg-admin-frontend
+  template:
+    metadata:
+      labels:
+        app: abg-admin-frontend
+    spec:
+      containers:
+        - name: abg-admin-frontend
+          image: imreg.abgpocket.com/abg-pocket/bs23-wallet-admin-frontend:v1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+      imagePullSecrets:
+        - name: uat-harbor
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: abg-admin-frontend
+  namespace: abg-pkt-uat
+  labels:
+    app: abg-admin-frontend
+    environment: uat
+spec:
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+  selector:
+    app: abg-admin-frontend
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: admin-frontend-ingress
+  namespace: abg-pkt-uat
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "uat-admin.abgpocket.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: abg-admin-frontend
+                port:
+                  number: 80

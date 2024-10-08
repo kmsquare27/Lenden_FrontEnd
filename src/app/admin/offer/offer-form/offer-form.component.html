@@ -1,0 +1,171 @@
+<div class="col-12">
+  <div class="card ">
+    <div class="card-title">
+      <h3>{{isEditMode ? 'Edit' : 'Create'}} Offer</h3>
+    </div>
+    <div class="">
+      <form [formGroup]="editForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="offerCode">Offer Code</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="offerCode" type="text" formControlName="offerCode" [readOnly]="isEditMode" />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="offerName">Offer Name</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="offerName" type="text" formControlName="offerName" />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="offerImage">Image</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input id="bannerImage" type="file" class="form-control" formControlName="fileSource"
+                (change)="onFiledSourceChange($event)" />
+            </div>
+            <div *ngIf="isEditMode">
+              <p-image [src]="offerDetails?.offerImage" alt="Image" width="150" height="100" [preview]="true"></p-image>
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="description">Description</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="description" type="text" formControlName="description" />
+            </div>
+          </div>
+          <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox inputId="isFlat" formControlName="isFlat" [binary]="true"></p-checkbox>
+            <label for="isFlat" class="mx-2">Is Flat</label>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="offerAmount">Offer Amount</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="offerAmount" type="number" formControlName="offerAmount" />
+              <span class="p-inputgroup-addon" *ngIf="!editForm.value.isFlat">%</span>
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="!editForm.value.isFlat">
+            <label htmlFor="maxOfferAmount">Maximum Offer Amount</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="maxOfferAmount" type="number" formControlName="maxOfferAmount" />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="maxUseLimit">Maximum Use Limit</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="maxUseLimit" type="number" formControlName="maxUseLimit" />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="minTxnAmount">Minimum Transaction Amount</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="minTxnAmount" type="number" formControlName="minTxnAmount" />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="maxTxnAmount">Maximum Transaction Amount</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="maxTxnAmount" type="number" formControlName="maxTxnAmount"
+                [min]="editForm?.value.minTxnAmount" />
+            </div>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="offerConditions">Offer Conditions</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="offerConditions" type="text" formControlName="offerConditions" />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="termsAndConditionsFeatureCode">Terms & Conditions URL</label>
+            <span class="required">*</span>
+            <!-- <p-dropdown
+              [options]="termsAndConditionList"
+              [filter]="false"
+              placeholder="Select Terms & Conditions"
+              optionLabel="instructionCode"
+              optionValue="instructionCode"
+              formControlName="termsAndConditionsFeatureCode"
+              ></p-dropdown> -->
+            <div class="p-inputgroup">
+              <input pInputText id="termsAndConditionsFeatureCode" type="text"
+                formControlName="termsAndConditionsFeatureCode" />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="actionCode">Action Code</label>
+            <span class="required">*</span>
+            <p-dropdown [options]="actionCodeList" [filter]="false" placeholder="Select Action" optionLabel="key"
+              optionValue="value" formControlName="actionCode"></p-dropdown>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="actionUrl">Action URL</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="actionUrl" type="text" formControlName="actionUrl" />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="merchantUrl">Merchant URL</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="merchantUrl" type="text" formControlName="merchantUrl" />
+            </div>
+          </div>
+          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="offerStatus">Offer Status</label>
+            <div class="p-inputgroup">
+              <input pInputText id="offerStatus" type="number" formControlName="offerStatus" />
+            </div>
+          </div> -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="showingOrder">Showing Order</label>
+            <span class="required">*</span>
+            <div class="p-inputgroup">
+              <input pInputText id="showingOrder" type="number" formControlName="showingOrder" />
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="startDate">Start Date</label>
+            <span class="required">*</span>
+            <p-calendar appendTo="body" dataType="string" formControlName="startDate" [showButtonBar]="true" inputId="icon"
+              dateFormat="yy-mm-dd"></p-calendar>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="endDate">End Date</label>
+            <span class="required">*</span>
+            <p-calendar appendTo="body" dataType="string" formControlName="endDate" [showButtonBar]="true" inputId="icon" dateFormat="yy-mm-dd"
+              ></p-calendar>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="userType">User Type <span class="required">*</span></label>
+            <p-dropdown [options]="userTypes" [filter]="false" placeholder="Select user type" optionLabel="name"
+              optionValue="code" formControlName="userTypeCode"></p-dropdown>
+          </div>
+          <div *ngIf="isEditMode" class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox inputId="isActive" formControlName="isActive" [binary]="true"></p-checkbox>
+            <label for="isActive" class="mx-2">Is Active</label>
+          </div>
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button class="btn btn-outline-secondary m-1" [routerLink]="['/admin/offer']">
+              Cancel
+            </button>
+            <button class="btn btn-primary m-1" type="button" [disabled]="editForm.invalid" (click)="submit()">Submit
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,133 @@
+<div class="card flex justify-content-center" *ngIf="menu">
+      <div class="flex flex-wrap gap-3">
+        <div class="row">
+            <p>Status</p>
+            <div class="flex align-items-center">
+                <!-- <label class="p-radiobutton-label">
+                <input type="radio" name="status" value="active" [checked]="menu.isActive" (change)="onStatusChange('active')" class="p-radiobutton">
+                <span class="p-radiobutton-icon"></span>
+                Active
+                </label>
+                <label class="p-radiobutton-label">
+                <input type="radio" name="status" value="inactive" [checked]="!menu.isActive" (change)="onStatusChange('inactive')" class="p-radiobutton">
+                <span class="p-radiobutton-icon"></span>
+                Inactive
+                </label> -->
+                <div class="row align-items-center">
+                    <div class="col-2">
+                        <label>
+                            <input type="radio" [name]="menu.featureCode" [checked]="(isActive === true)" (change)="onStatusChange(true)">
+                            Active
+                        </label>
+                    </div>
+                    <div class="col-2">
+                        <label>
+                            <input type="radio" [name]="menu.featureCode" [checked]="(isActive === false)" (change)="onStatusChange(false)">
+                            Inactive
+                        </label>
+                    </div>
+
+                    <div class="col-4" *ngIf="showCancelSaveButtonsFeature">
+                    <div class="col-9 mt-2">
+                        <button class="btn btn-outline-danger m-1" (click)="cancelMenu()">Cancel</button>
+                        <button class="btn btn-primary" (click)="saveFeature()">Save Change</button>
+                    </div>                
+                    </div>
+                </div>
+            </div>
+
+            <ng-container *ngIf="showRemarksFeature">
+              <div class="col-10">
+                <div class="red-text">Remark* (Popup message)</div>
+                <div class="row">
+                    <div class="col-7 mt-2" *ngIf="menu.remarks != null && initialMenuRemarks === true" >
+                        <textarea 
+                            style="height: 35px; width: 100%;" class="filled-textarea" type="text" pInputTextarea [(ngModel)]="menu.remarks" readonly [disabled]="true" [autoResize]="true">
+                        </textarea>
+                    </div>
+                    <div class="col-4 mt-2" *ngIf="initialMenuRemarks === false">
+                        <textarea 
+                            rows="5"
+                            cols="30" style="height: 35px; width: 100%;" type="text" pInputTextarea [(ngModel)]="menu.remarks" (ngModelChange)="menu.remarks = $event.trim()" maxlength="300"  [autoResize]="true">
+                        </textarea>
+                    </div>
+                    <!-- <div class="col-4 mt-2" *ngIf="menu.remarks != null && initialMenuRemarks === false" >
+                        <input style="height: 35px" type="text" pInputText [(ngModel)]="menu.remarks" (ngModelChange)="menu.remarks = $event.trim()" maxlength="300"/>
+                    </div> -->
+                    <div class="col-3 mt-2" *ngIf="initialButtonsInactive">
+                        <button class="btn btn-outline-danger m-1" (click)="cancelMenu()">Cancel</button>
+                        <button class="btn btn-primary" (click)="saveFeature()" [disabled]="menu.remarks === '' || menu.remarks === null ">Save Change</button>
+                    </div> 
+                </div>
+              </div> 
+                          
+            </ng-container>
+            
+        </div>
+    </div>
+
+        <div class="mt-4">
+            <h4>Sub Feature : </h4>
+        </div>
+    
+        <div *ngIf="featureList">
+            <div class="col-12 flex justify-content-between">
+                <div *ngFor="let feature of featureList ; let i = index" class="row align-items-center">
+                  <div class="row align-items-center mt-4">
+                    <div class="col-3">
+                        {{ feature.featureName }}
+                    </div>
+                    <div class="col-2">
+                        <label>
+                            <input type="radio" [name]="feature.featureCode" [checked]="feature.isActive" (change)="onFeatureStatusChange(feature, true, i)">
+                            Active
+                        </label>
+                    </div>
+                    <div class="col-2">
+                        <label>
+                            <input type="radio" [name]="feature.featureCode" [checked]="!feature.isActive" (change)="onFeatureStatusChange(feature, false, i)">
+                            Inactive
+                        </label>
+                    </div>
+                    <div class="col-4" *ngIf="showCancelSaveButtons[i] ">
+                        <div class="col-9 mt-2">
+                            <button class="btn btn-outline-danger m-1" (click)="cancel(i)">Cancel</button>
+                            <button class="btn btn-primary" (click)="saveActive(i)">Save Change</button>
+                        </div>                
+                    </div>
+                </div>
+                
+                  <ng-container *ngIf="!feature.isActive">
+                    <div class="col-10">
+                        <div class="red-text">Remark* (Popup message)</div>
+                        <div class="row">
+                            <div class="col-7 mt-2" *ngIf="feature.remarks === null && initialSubRemarks[i] === true">
+                                <textarea
+                                     style="height: 35px; width: 100%; margin-top: 4px;" class="filled-textarea" type="text" pInputTextarea [(ngModel)]="feature.remarks" maxlength="300" readonly [disabled]="true" size="300" [autoResize]="true">
+                                </textarea>
+                            </div>
+                            <div class="col-7 mt-2" *ngIf="feature.remarks != null && initialSubRemarks[i] === true">
+                                <textarea
+                                     style="height: 35px; width: 100%; margin-top: 4px;" class="filled-textarea" type="text" pInputTextarea [(ngModel)]="feature.remarks" maxlength="300" readonly [disabled]="true" size="300" [autoResize]="true">
+                                </textarea>
+                            </div>
+                            <div class="col-4 mt-2" *ngIf="initialSubRemarks[i] === false">
+                                <textarea
+                                    rows="5"
+                                    cols="30" style="height: 35px; width: 100%; margin-top: 4px;" type="text" pInputTextarea [(ngModel)]="feature.remarks" (ngModelChange)="feature.remarks = $event.trim()" maxlength="300" size="300" [autoResize]="true">
+                                </textarea>
+                            </div>
+                            <!-- <div class="col-4 mt-2" *ngIf="feature.remarks != null && initialSubRemarks === false">
+                                <input style="height: 35px; margin-top: 4px;" type="text" pInputText [(ngModel)]="feature.remarks" (ngModelChange)="feature.remarks = $event.trim()" maxlength="300"/>
+                            </div> -->
+                            <div class="col-3 mt-2" *ngIf="feature.inactiveFieldVisible ">
+                                <button class="btn btn-outline-danger m-1" (click)="cancel(i)">Cancel</button>
+                                <button class="btn btn-primary" (click)="saveActive(i)" [disabled]="feature.remarks === '' || feature.remarks == null ">Save Change</button>
+                            </div> 
+                        </div>
+                    </div> 
+                  </ng-container>
+                </div>
+            </div>
+      </div>
+</div>

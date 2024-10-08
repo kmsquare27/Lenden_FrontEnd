@@ -1,0 +1,45 @@
+{
+    "data": {
+        "currentPage": 1,
+        "pageSize": 10,
+        "totalItems": 30,
+        "totalPages": 3,
+        "data": [
+            {
+                "id": 1,
+                "name": "Test 1",
+                "type": "CORONA",
+                "category": "420",
+                "amount": 100000
+            },
+            {
+                "id": 2,
+                "name": "Test 2",
+                "type": "Maleria",
+                "category": "520",
+                "amount": 100010
+            },
+            {
+                "id": 3,
+                "name": "Test 3",
+                "type": "Dengue",
+                "category": "120",
+                "amount": 100020
+            },
+            {
+                "id": 4,
+                "name": "Test 4",
+                "type": "HIV",
+                "category": "220",
+                "amount": 109900
+            },
+            {
+                "id": 5,
+                "name": "Test 5",
+                "type": "Cancer",
+                "category": "320",
+                "amount": 107700
+            }
+        ]
+    }
+}

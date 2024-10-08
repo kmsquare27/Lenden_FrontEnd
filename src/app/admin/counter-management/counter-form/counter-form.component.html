@@ -1,0 +1,177 @@
+<div class="col-12">
+    <div class="card" *ngIf="counterForm">
+      <div class="card-title">
+        <h3>
+          {{
+            isEditMode
+              ? "Edit Counter"
+              : "Create Counter"
+          }}
+        </h3>
+      </div>
+      <div class="col-12 border-red">
+        <form [formGroup]="counterForm" class="form-container">
+          <div
+            class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+          >
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="merchantIdentity">Merchant Identity <span class="required">*</span></label>
+                    <p-dropdown [options]="merchantList" placeholder="Select Merchant" formControlName="merchantIdentity" 
+                      optionLabel="userIdentity" optionValue="userIdentity" [filter]="true" ></p-dropdown>
+                </div>
+
+                <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="merchantIdentity">Merchant Identity <span class="required">*</span></label>
+                    <input
+                      pInputText
+                      id="userIdentity"
+                      type="text"
+                      formControlName="merchantIdentity"
+                      readonly
+                      />
+                </div>
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="userName">Username <span class="required">*</span></label>
+                  <input
+                    pInputText
+                    id="userName"
+                    type="text"
+                    formControlName="userName"
+                    [ngClass]="{
+                      'is-invalid': counterForm.get('userName')?.hasError('whitespace') && (counterForm.get('userName')?.dirty || counterForm.get('userName')?.touched)
+                    }"
+                  />
+                  <div *ngIf="counterForm.get('userName')?.hasError('whitespace')" class="text-danger">
+                    Username cannot contain whitespace.
+                  </div>
+                </div>
+                
+
+                <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="userName"
+                        >Username  <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="userName"
+                    type="text"
+                    formControlName="userName"
+                    readonly
+                    />
+                </div>
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="counterName"
+                      >Counter Name<span class="required">*</span></label
+                  >
+                  <input
+                  pInputText
+                  id="counterName"
+                  type="text"
+                  formControlName="counterName"
+                  
+                  />
+              </div>
+
+                <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="counterName"
+                      >Counter Name<span class="required">*</span></label
+                  >
+                  <input
+                  pInputText
+                  id="counterName"
+                  type="text"
+                  formControlName="counterName"
+                  />
+              </div>
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="password"
+                      >Password <span class="required">*</span></label>
+                    <input
+                    pInputText
+                    formControlName="password" 
+                    onpaste="return false" 
+                    (focus)="showPasswordSuggestions()" 
+                    (focusout)="hidePasswordSuggestions()" 
+                    required
+                    >
+                    <div *ngIf="counterForm.controls['password'].invalid && (counterForm.controls['password'].dirty || counterForm.controls['password'].touched)"
+                      class="text-danger">
+                      <div *ngIf="counterForm.controls['password'].errors?.['required']">
+                        Password is required.
+                      </div>
+                      <div *ngIf="counterForm.controls['password'].invalid">
+                        Password criteria not met.
+                      </div>
+                      
+                    </div>
+                    <div class="password-suggestions" *ngIf="isPasswordInputFocused && !checkAllCriteriaMet() && (counterForm.controls['password'].dirty || counterForm.controls['password'].touched)">
+                      <p class="mt-2">Suggestions : </p>
+                      <ul class="pl-2 ml-2 mt-0" style="line-height: 1.5">
+                        <li *ngIf="!lowercaseRegex.test(counterForm.controls['password'].value)"> At least one lowercase</li>
+                        <li *ngIf="!uppercaseRegex.test(counterForm.controls['password'].value)"> At least one uppercase</li>
+                        <li *ngIf="!numericRegex.test(counterForm.controls['password'].value)"> At least one numeric</li>
+                        <li *ngIf="!specialCharRegex.test(counterForm.controls['password'].value)"> At least one special character</li>
+                        <li *ngIf="!lengthRegex.test(counterForm.controls['password'].value)"> Minimum 8 characters</li>
+                      </ul>
+                    </div>
+                </div>
+                
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="email"
+                        >Email </label
+                    >
+                    <input
+                    pInputText
+                    id="email"
+                    type="email"
+                    name="email"
+                    email="true"
+                    formControlName="email"
+                    />
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="mobileNo"
+                        >Mobile No <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="mobileNo"
+                    type="text"
+                    formControlName="mobileNo"
+                    />
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                  <label htmlFor="smsReceiverType">SMS Receiver <span class="required">*</span></label>
+                  <p-dropdown [options]="smsReceiverType" placeholder="Select SMS Receiver Type" formControlName="smsReceiverType" 
+                    optionLabel="name" optionValue="value" ></p-dropdown>
+                </div>
+
+              <!-- <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                <p-checkbox formControlName="isActive" inputId="isActive"
+                [binary]="true"></p-checkbox>
+                <label for="isActive" class="mx-2">Is Active</label>
+              </div> -->
+
+            </div>
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button class="btn btn-outline-danger m-1" [routerLink]="['/admin/counter-management']">
+              Cancel
+            </button>
+            <button
+              [disabled]="counterForm.invalid"
+              class="btn btn-primary m-1"
+              type="button"
+              [routerLink]="['/admin/counter-management']"
+              (click)="isEditMode ? update() : create()"
+            >{{ isEditMode ? "Update" : "Create" }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

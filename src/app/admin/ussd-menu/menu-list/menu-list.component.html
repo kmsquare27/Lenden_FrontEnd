@@ -1,0 +1,47 @@
+<div class="container">
+  <div class="row">
+    <div class="col-md-12 mb-3">
+      <!--      <button class="btn btn-primary" (click)="onCreate()">Create a New Option</button>-->
+      <button class="btn btn-primary" [routerLink]="['create']">
+        <i class="uil-plus"></i>
+        Create New Menu
+      </button>
+    </div>
+    <div class="user-list-header__title col-6 text-left">
+      <h3>Menu List </h3>
+    </div>
+  </div>
+  <br>
+  <p-table [value]="menuList" dataKey="id">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Sl</th>
+        <th>Menu Title</th>
+        <th>Menu Type</th>
+        <th>Transaction Type</th>
+        <th>Action</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-menu let-i="rowIndex">
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ menu.title }}</td>
+        <td>{{ menu.type }}</td>
+        <td>{{ menu.telcoChargeConfigurations ? menu.telcoChargeConfigurations.type : 'N/A' }}</td>
+        <td>
+          <button
+            [routerLink]="['./', 'edit', menu.id]"
+            pButton
+            pRipple
+            type="button"
+            class="btn btn-primary"
+          >
+            Edit
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+

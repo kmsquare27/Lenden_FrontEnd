@@ -1,0 +1,95 @@
+import { Component } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
+import { ITransactionAmountChargeSlabFilter, ITransactionAmountChargeSlab } from '../transaction-amount-charge-slab.model';
+import { TransactionAmountChargeSlabService } from '../transaction-amount-charge-slab.service';
+
+@Component({
+  selector: 'app-transaction-amount-charge-slab-list',
+  templateUrl: './transaction-amount-charge-slab-list.component.html',
+  styleUrls: ['./transaction-amount-charge-slab-list.component.scss']
+})
+export class TransactionAmountChargeSlabListComponent {
+  queryModel: ITransactionAmountChargeSlabFilter = new ITransactionAmountChargeSlabFilter(0, 10);
+  transactionAmountChargeSlabs: ITransactionAmountChargeSlab[] | any[] = [];
+  isLoading = false;
+  configSelectors: any = [];
+
+
+  predicate = 'id';
+  ascending = true;
+
+  itemsPerPage = ITEMS_PER_PAGE;
+  totalItems = 0;
+  // page = 1;
+  totalSize = 0;
+
+  constructor(
+    public router: Router,
+    protected activatedRoute: ActivatedRoute,
+    private alertService: AlertService,
+    protected commonService: CommonService,
+    private chargeService: ChargeService,
+    protected transactionAmountChargeSlabService: TransactionAmountChargeSlabService
+  ) { }
+
+  ngOnInit(): void { 
+    this.getConfigSelectors();
+  }
+
+  protected getList() {
+    this.transactionAmountChargeSlabService.query(this.queryModel)
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.transactionAmountChargeSlabs = [...res.data.data];
+        },
+        error: (err: any) => {
+          console.log(err);
+        }
+      });
+  }
+
+  getConfigSelectors() {
+    const model = new ITransactionAmountChargeSlabFilter(0, -1);
+    this.chargeService.getFeatureCodeDropDown()
+      .subscribe({
+        next: (res: any) => {
+          this.configSelectors = [...res.data];
+          
+        },
+        error: (err: any) => {
+          console.log(err);
+        }
+      });
+  }
+
+  protected loadData(event: LazyLoadEvent) {
+    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.getList();
+  }
+
+  protected onFilter(op: OverlayPanel, event: Event) {
+    
+  if (this.queryModel.transactionFeatureCode) {
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = 10;
+    this.getList();
+    op.toggle(event);
+  }
+}
+
+protected onReset(op: OverlayPanel, event: Event) {
+  this.queryModel = new ITransactionAmountChargeSlabFilter(0, 10);
+
+  this.getList();
+  op.toggle(event);
+}
+}

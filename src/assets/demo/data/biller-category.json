@@ -1,0 +1,26 @@
+{
+    "data": {
+        "currentPage": 1,
+        "pageSize": 10,
+        "totalItems": 30,
+        "totalPages": 3,
+        "data": [
+            {
+                "id": 1,
+                "menuCategoryCode": "101",
+                "menuCategoryName": "Test 2",
+                "parentMenuCategoryCode": null,
+                "menuCategoryType":"Biller",
+                "isActive": true
+            },
+            {
+                "id": 2,
+                "menuCategoryCode": "102",
+                "menuCategoryName": "Test 2",
+                "parentMenuCategoryCode": "101",
+                "menuCategoryType":"Biller",
+                "isActive": true
+            }
+        ]
+    }
+}

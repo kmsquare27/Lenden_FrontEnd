@@ -1,0 +1,54 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+      <div class="user-list-header__title col-6 text-left">
+          <h3>All Languages - {{queryModel.userType | titlecase}}</h3>
+      </div>
+      <div class="user-list-header__action col-6 text-right">
+          <button class="btn btn-primary" [routerLink]="['./create']">
+              <i class="uil-plus"></i>
+              Create
+          </button>
+      </div>
+  </section>
+
+  <p-table [value]="languages" [paginator]="false"
+  [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+  [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+  currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      <ng-template pTemplate="header">
+          <tr>
+            <th>SL</th>
+              <th>Flag</th>
+              <th>Name</th>
+              <th>Code</th>
+              <th>Version</th>
+              <th class="text-center">Action</th>
+          </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-language>
+          <tr>
+        <td>{{i + 1}}</td>
+              <td>
+                <img [alt]="language?.name" [src]="language?.flag ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'" width="32" style="vertical-align: middle" />
+              </td>
+              <td>{{language?.name}}</td>
+              <td>{{language?.code}}</td>
+              <td>{{language?.languageVersion}}</td>
+              <td>
+                  <div class="btn-wrapper">
+                      <!-- <button pButton pRipple type="button" icon="pi pi-eye"
+                          class="p-button-rounded p-button-text"></button> -->
+                      <button pButton pRipple type="button" icon="pi pi-pencil"
+                          class="p-button-rounded p-button-secondary p-button-text"
+                          [routerLink]="['./', 'edit', language.id]"></button>
+                      <!-- <button pButton pRipple type="button" icon="pi pi-trash"
+                          class="p-button-rounded p-button-text p-button-danger" (click)="delete(role.id)"></button> -->
+                  </div>
+              </td>
+          </tr>
+      </ng-template>
+      <ng-template pTemplate="paginatorleft"> </ng-template>
+      <ng-template pTemplate="paginatorright"> </ng-template>
+  </p-table>
+</div>
+

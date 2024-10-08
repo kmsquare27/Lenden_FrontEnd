@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ABG Pocket Wallet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      content="A fully featured admin theme which can be used to build CRM, CMS, etc."
+      name="description"
+    />
+    <meta content="ABG Pocket" name="author" />
+
+    <!-- App favicon -->
+    <!-- <link rel="shortcut icon" href="assets/images/logo.png" /> -->
+    <link rel="shortcut icon" href="assets/images/POCKET-Logo.png" />
+
+    <base href="/" />
+    <style type="text/css" media="print">
+      * {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <app-root></app-root>
+
+    <script>
+      window.addEventListener("keydown", function (event) {
+        if (
+          (event.ctrlKey || event.metaKey) &&
+          (event.key === "p" || event.key === "P")
+        ) {
+          event.preventDefault();
+        }
+      });
+    </script>
+  </body>
+</html>

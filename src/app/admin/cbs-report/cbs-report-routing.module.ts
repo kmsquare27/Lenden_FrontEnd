@@ -1,0 +1,66 @@
+import {NgModule} from '@angular/core';
+import {RouterModule, Routes} from "@angular/router";
+import {BalanceSheetFormComponent} from "./balance-sheet/balance-sheet-form/balance-sheet-form.component";
+import {BalanceSheetListComponent} from "./balance-sheet/balance-sheet-list/balance-sheet-list.component";
+import {GeneralLedgerFormComponent} from "./general-ledger/general-ledger-form/general-ledger-form.component";
+import {GeneralLedgerListComponent} from "./general-ledger/general-ledger-list/general-ledger-list.component";
+import {IncomeStatementFormComponent} from "./income-statement/income-statement-form/income-statement-form.component";
+import {IncomeStatementListComponent} from "./income-statement/income-statement-list/income-statement-list.component";
+import {TrailBalanceFormComponent} from "./trail-balance/trail-balance-form/trail-balance-form.component";
+import {TrailBalanceListComponent} from "./trail-balance/trail-balance-list/trail-balance-list.component";
+import { StatementComponent } from './statement/statement.component';
+import { EmoneyReportListComponent } from './emoney-report/emoney-report-list/emoney-report-list.component'
+
+const routes: Routes = [
+  {
+    path: 'balance-sheet',
+    component: BalanceSheetFormComponent
+  },
+  {
+    path: 'balance-sheet/list',
+    component: BalanceSheetListComponent
+  },
+  {
+    path: 'general-ledger',
+    component: GeneralLedgerFormComponent
+  },
+  {
+    path: 'general-ledger/list',
+    component: GeneralLedgerListComponent
+  },
+  {
+    path: 'income-statement',
+    component: IncomeStatementFormComponent
+  },
+  {
+    path: 'income-statement/list',
+    component: IncomeStatementListComponent
+  },
+  {
+    path: 'trail-balance',
+    component: TrailBalanceFormComponent
+  },
+  {
+    path: 'trail-balance/list',
+    component: TrailBalanceListComponent
+  },
+  {
+    path: 'account-statement',
+    component: StatementComponent
+  },
+  {
+    path: 'emoney-report',
+    component: EmoneyReportListComponent
+  }
+]
+
+
+@NgModule({
+  declarations: [],
+  imports: [
+    RouterModule.forChild(routes)
+  ],
+  exports: [RouterModule]
+})
+export class CbsReportRoutingModule {
+}

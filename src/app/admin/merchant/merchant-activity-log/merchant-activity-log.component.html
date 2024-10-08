@@ -1,0 +1,200 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+      <div class="user-list-header__title col-6 text-left">
+        <h3>Merchants' Activity Log</h3>
+      </div>
+      <div class="user-list-header__action col-6 text-right">
+        <button
+          class="btn btn-outline-primary mx-2"
+          type="button"
+          (click)="op.toggle($event)"
+        >
+          <i class="pi pi-filter"></i> Filter
+        </button>
+      </div>
+    </section>
+  
+    <p-table
+      [value]="activityLogs"
+      [lazy]="true"
+      (onLazyLoad)="loadData($event)"
+      [paginator]="true"
+      [rows]="queryModel.pageSize"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [totalRecords]="totalSize"
+      [tableStyle]="{ 'min-width': '50rem' }"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+          <th>Wallet No.</th>
+          <th>Activity Name</th>
+          <th>Activity Status</th>
+          <th>Date</th>
+          <th>Details</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-activityLog>
+        <tr>
+          <td>{{ i + 1 }}</td>
+          <td>{{ activityLog?.userIdentity }}</td>
+          <td>{{ activityLog?.activityTypeName }}</td>
+          <td>{{ activityLog?.activityStatus }}</td>
+          <td>{{ activityLog?.activityDate }}</td>
+          <td>
+            <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details Information" tooltipPosition="top"
+                class="p-button-rounded p-button-secondary p-button-text" (click)="showRequest(activityLog)"></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="paginatorleft"> </ng-template>
+      <ng-template pTemplate="paginatorright"> </ng-template>
+    </p-table>
+  </div>
+  
+  <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+    <ng-template pTemplate>
+      <div class="col-12 form-container">
+        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <div class="col">
+              <label htmlFor="userIdentity">Wallet No.</label>
+              <input
+                pInputText
+                placeholder="Wallet No."
+                id="userIdentity"
+                type="text"
+                [(ngModel)]="queryModel.userIdentity"
+                (ngModelChange)="queryModel.userIdentity= $event.trim()"
+              />
+              
+            </div>
+            <div class="col">
+              <label htmlFor="accountStatus">Activity Type</label>
+              <p-dropdown
+                [options]="activityTypeList"
+                [(ngModel)]="queryModel.activityTypeCode"
+                placeholder="Select Activity Type"
+                [filter]="true"
+                filterBy="name"
+                optionLabel="name"
+                optionValue="value"
+                [showClear]="true"
+              ></p-dropdown>
+            </div>
+            <div class="col">
+              <label htmlFor="accountStatus">Activity Status</label>
+              <p-dropdown
+                [options]="activityStatusList"
+                [(ngModel)]="queryModel.activityStatusCode"
+                placeholder="Select Activity Status"
+                [filter]="true"
+                filterBy="name"
+                optionLabel="name"
+                optionValue="value"
+                [showClear]="true"
+              ></p-dropdown>
+            </div>
+            <div class="row">
+              <div class="col">
+                <label htmlFor="username">From Date</label>
+                <app-custom-calendar
+                  [queryModel]="this.queryModel"
+                  calendarType="from"
+                ></app-custom-calendar>
+              </div>
+              <div class="col">
+                <label htmlFor="username">To Date</label>
+                <app-custom-calendar
+                  [queryModel]="this.queryModel"
+                  calendarType="to"
+                ></app-custom-calendar>
+              </div>
+            </div>
+          </div>
+          <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+            <button
+              class="btn btn-outline-secondary m-1"
+              (click)="onReset(op, $event)"
+            >
+              Reset
+            </button>
+            <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+              Apply
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-overlayPanel>
+  
+  
+  <p-dialog header="Request Details" [modal]="true" [(visible)]="visible" (onHide)="toggleReq()" [style]="{ width: '35rem' }">
+    <span><strong>Request</strong></span>
+    <div *ngIf="stringRequest" class="btn-detail">
+      <p>{{request}}</p>
+    </div>
+    <div *ngIf="!stringRequest">
+      <div class="btn-detail">
+        <button class="btn btn-link" type="button" (click)="toggleViewReq()">
+          {{isRawDataReq ? 'Table View' : 'Raw View'}}
+        </button>
+      </div>
+      <pre *ngIf="isRawDataReq">{{request | json}}</pre>
+      <table *ngIf="!isRawDataReq" class="table table-bordered">
+        <tbody>
+            <tr *ngFor="let detail of requestTableData">
+            <td>{{ detail.key }}</td>
+            <td style="max-width: 300px; word-wrap: break-word;">{{ detail.value }}</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+  
+    <span><strong>Response</strong></span>
+    <div *ngIf="stringResponse" class="btn-detail">
+      <p>{{response}}</p>
+    </div>
+    <div *ngIf="!stringResponse">
+      <div class="btn-detail">
+        <button class="btn btn-link" type="button" (click)="toggleViewRes()">
+          {{isRawDataRes ? 'Table View' : 'Raw View'}}
+        </button>
+      </div>
+      <pre *ngIf="isRawDataRes">{{response | json}}</pre>
+      <table *ngIf="!isRawDataRes" class="table table-bordered">
+        <tbody>
+            <tr *ngFor="let res of responseTableData">
+            <td>{{ res.key }}</td>
+            <td style="max-width: 300px; word-wrap: break-word;">{{ res.value }}</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+  
+    <span><strong>Error</strong></span>
+    <div class="btn-detail">
+      <p>{{error}}</p>
+    </div>
+  
+  </p-dialog>
+  
+  
+  <!-- <p-dialog header="Response Data" [modal]="true" [(visible)]="responseVisible" (onHide)="toggleRes()" [style]="{ width: '35rem' }">
+    <div class="btn-detail">
+      <button class="btn btn-link" type="button" (click)="toggleViewRes()">
+        {{isRawDataRes ? 'Table View' : 'Raw View'}}
+      </button>
+    </div>
+    <pre *ngIf="isRawDataRes">{{response | json}}</pre>
+    <table *ngIf="!isRawDataRes" class="table table-bordered">
+      <tbody>
+          <tr *ngFor="let res of responseTableData">
+          <td>{{ res.key }}</td>
+          <td style="max-width: 300px; word-wrap: break-word;">{{ res.value }}</td>
+          </tr>
+      </tbody>
+    </table>
+  </p-dialog> -->

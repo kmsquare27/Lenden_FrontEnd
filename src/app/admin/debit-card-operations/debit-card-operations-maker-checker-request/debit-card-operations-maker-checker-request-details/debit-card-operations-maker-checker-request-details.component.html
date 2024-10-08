@@ -1,0 +1,71 @@
+<div class="col-12">
+  <div class="text-start">
+    <p>
+      <strong>ID:</strong>
+      <span class="ms-2">{{requestDetails?.id}}</span>
+    </p>
+    <p>
+      <strong>Created By:</strong>
+      <span class="ms-2">{{requestDetails?.createdByName? requestDetails?.createdByName + ' (' + requestDetails?.createdBy + ')' : requestDetails?.createdBy }}</span>
+    </p>
+    <p>
+      <strong>Created At:</strong>
+      <span class="ms-2">{{requestDetails?.createdDate}}</span>
+    </p>
+    <!-- <p>
+      <strong>Remarks:</strong>
+      <span class="ms-2">{{requestDetails?.remarks}}</span>
+    </p> -->
+
+    <div>
+      <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="user-list-header__title col-6 text-left">
+          <strong>Details</strong>
+        </div>
+        <div class="user-list-header__action col-6 text-right">
+          <button class="btn btn-link" type="button" (click)="toggleView()">
+            {{isRawData ? 'Table View' : 'Raw View'}}
+          </button>
+        </div>
+      </section>
+      <pre class="ms-2" *ngIf="isRawData">{{payload | json}}</pre>
+      <table class="table table-sm table-responsive table-bordered my-3" *ngIf="!isRawData">
+        <!-- <thead>
+          <tr>
+        <td>{{i + 1}}</td>
+            <th>Key</th>
+            <th>Value</th>
+          </tr>
+        </thead> -->
+        <tbody>
+          <tr *ngFor="let displayData of payload | keyvalue">
+            <td><strong>{{displayData.key}}</strong></td>
+            <td>{{displayData.value | json}}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div>
+      </div>
+    </div>
+  </div>
+  <p class="mb-2">
+    <strong>Description:</strong>
+    <span class="ms-2">{{requestDetails?.remarksDetails}}</span>
+  </p>
+</div>
+<form class="row w-100">
+  <div class="col-9">
+    <input pInputText class="form-control" placeholder="Remarks" name="remarks" type="text"
+      [(ngModel)]="remarks" />
+  </div>
+  <div class="col-3">
+    <div class="text-right ">
+      <button class="btn btn-danger mx-1" [disabled]="remarks === ''" (click)="updateStatus(requestDetails?.id, 0)">
+        Reject
+      </button>
+      <button class="btn btn-success" type="button" [disabled]="remarks === ''" (click)="updateStatus(requestDetails?.id, 1)">
+        Approve
+      </button>
+    </div>
+  </div>
+</form>

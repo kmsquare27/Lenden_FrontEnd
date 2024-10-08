@@ -1,0 +1,132 @@
+<div class="card">
+    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="limit-list-header__title col-6 text-left">
+            <h3>Drafts</h3>
+        </div>
+        <div class="limit-list-header__action col-6 text-right btn-wrapper">
+            <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event);">
+                <i class="pi pi-filter"></i> Filter
+            </button>
+
+        </div>
+    </section>
+    <p-table [value]="campaignDrafts" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+        [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col">Campaign ID</th>
+                <th scope="col">Campaign Name</th>
+                <th scope="col">Merchant ID</th>
+                <th scope="col">Service</th>
+                <th scope="col">Owner</th>
+                <th scope="col">Category</th>
+                <th scope="col">Offer Amount</th>
+                <th scope="col">Offer %</th>
+                <th scope="col">Budget</th>
+                <th scope="col">Min. txn amount</th>
+                <th scope="col">Duration</th>
+                <!-- <th scope="col">Status</th> -->
+                <th scope="col" class="text-center">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-campaignInfo>
+            <tr>
+                <td>{{ campaignInfo.campaignId }}</td>
+                <td>{{ campaignInfo.campaignName }}</td>
+                <td>{{ campaignInfo.merchantId }}</td>
+                <td>{{ getCampaignAppliedLabel(campaignInfo.campaignAppliedCategory) }}</td>
+                <td>{{ campaignInfo.ownershipCode === 1 ? 'POCKET Owned' : campaignInfo.ownershipCode === 2 ? 'Merchant Owned' : campaignInfo.ownershipCode === 3 ? 'Partnership': null }}</td>
+                <td>{{ campaignInfo.campaignCategory == 1 ? 'Cashback':'Cash bonus'  }}</td>
+                <td>{{ campaignInfo.offerAppliedAsType === 1 ? campaignInfo.offerAppliedAsValue : '' }}</td>
+                <td>{{ campaignInfo.offerAppliedAsType === 2 ? campaignInfo.offerAppliedAsValue + '%' : '' }}</td>
+                <td>{{ campaignInfo.limitAmount }}</td>
+                <td>{{ campaignInfo.minTransactionAmount }}</td>
+                <ng-container *ngIf="campaignInfo.startDate">
+                    <td>{{ formatDate(campaignInfo.startDate) }} to {{ formatDate(campaignInfo.endDate) }}</td>
+                </ng-container>
+                <ng-container *ngIf="!campaignInfo.startDate">
+                    <td></td>
+                </ng-container>
+                <!-- <td *ngIf="campaignInfo.campaignStatus == 1">
+                    Active
+                </td>
+                <td *ngIf="campaignInfo.campaignStatus == 2">
+                    Paused
+                </td>
+                <td *ngIf="campaignInfo.campaignStatus == 3">
+                    ENDED
+                </td> -->
+                <!-- <ng-container *ngIf="campaignInfo.campaignStatus == 4; else elseBlock">
+                    <td>Pending approval</td>
+                </ng-container>
+                <ng-template #elseBlock>
+                    <td>Draft</td>
+                </ng-template> -->
+                
+                <td class="text-center">
+                    <p-toast></p-toast>
+                    <button pButton pRipple type="button" [disabled]="campaignInfo.campaignStatus == 4"
+                        (click)=" currentRequestData = campaignInfo; menu.toggle($event); menuInit(currentRequestData.campaignStatus);" class="p-button-text"><i
+                            class="pi pi-check-square" style="font-weight: bold; color: #4B5C6B;" ></i></button>
+
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-menu #menu [model]="items" [popup]="true" (onShow)="true"></p-menu>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+    <ng-template pTemplate>
+        <div class="col-12 form-container">
+            <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="id">Campaign Name or ID</label>
+                    <input type="text" id="id" pInputText placeholder="Enter campaign Id or Name"
+                        [(ngModel)]="queryModel.campaignNameOrId">
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="fcode">Campaign Category</label>
+                    <p-dropdown [options]="campaignCategories" [(ngModel)]="queryModel.campaignCategory"
+                        optionValue="key" optionLabel="name" [showClear]="true"
+                        placeholder="--Select--"></p-dropdown>
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="zip">Campaign applied on</label>
+                    <p-dropdown [options]="campaignAppliedTypes" optionLabel="campaign_category_name" optionValue="campaign_category_code"
+                        [(ngModel)]="queryModel.campaignAppliedCategory" placeholder="--Select--"></p-dropdown>
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="zip">Ownership</label>
+                    <p-dropdown [options]="ownerShipTypes" optionLabel="label" optionValue="value"
+                        [(ngModel)]="queryModel.ownership" placeholder="--Select--"></p-dropdown>
+                </div>
+
+                <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+                    <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+                        Reset
+                    </button>
+                    <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>
+
+<p-confirmDialog>
+    <!-- <ng-template pTemplate="header">
+        <div class="col-12">
+            <div class="p-inputgroup">
+                <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" name="comments" required>
+            </div>
+        </div>
+    </ng-template> -->
+</p-confirmDialog>

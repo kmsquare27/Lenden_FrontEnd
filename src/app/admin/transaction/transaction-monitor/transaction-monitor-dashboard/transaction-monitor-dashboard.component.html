@@ -1,0 +1,64 @@
+<div class="row">
+    <div class="col-12">
+        <div class="card widget-inline">
+            <div class="card-body p-0">
+                <div class="row">
+                    <div class="col">
+                        <h3 class="text-muted">Transaction Dashboard</h3>
+                    </div>
+                    <div class="user-list-header__action col-6 text-right">
+                        <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+                          <i class="pi pi-filter"></i> Filter
+                        </button>
+                      </div>
+                    <!-- <div class="col text-right">
+                        
+                        <h4 class="text-muted">Showing Last 6 Months Summary</h4>
+                    </div> -->
+                </div>
+                <div class="row g-0">
+                    <div class="col-sm-6 col-lg-3" *ngFor="let item of dasboardData">
+                        <div class="card rounded-0 shadow-none m-1 border border-light" height="2rem">
+                            <div class="card-body text-center">
+                                <!-- <i class="uil-bill font-24"></i> -->
+                                <h3><span>{{item.total}}</span></h3>
+                                <p class="text-muted font-15 mb-0">{{item.name}}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false">
+    <ng-template pTemplate>
+      <div class="col-12 form-container">
+        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+  
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <div class="row">
+              <div class="col">
+                <label htmlFor="username">From Date</label>
+                <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+              </div>
+              <div class="col">
+                <label htmlFor="username">To Date</label>
+                <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+              </div>
+            </div>
+          </div>
+          <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+              Reset
+            </button>
+            <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+              Apply
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-overlayPanel>

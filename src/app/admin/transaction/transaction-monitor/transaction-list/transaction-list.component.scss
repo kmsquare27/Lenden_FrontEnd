@@ -1,0 +1,20 @@
+.transaction-filter ::ng-deep .p-fieldset {
+    border: none !important;
+}
+
+.transaction-filter ::ng-deep  .p-fieldset-legend>a, .p-fieldset-legend>span {
+    text-align: left;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.transaction-filter ::ng-deep .p-fieldset .p-fieldset-legend  {
+
+}
+.transaction-filter ::ng-deep .p-fieldset.p-fieldset-toggleable .p-fieldset-legend a {
+    font-size: 15px;
+}
+
+.mr-2 {
+    margin-right: 2px;
+}

@@ -1,0 +1,64 @@
+{
+  "responseCode": "S100000",
+  "responseMessage": "Operation is successful.",
+  "data": [
+    {
+      "id": 1,
+      "menuName": "Home",
+      "parentId": 0,
+      "createPermission": "Y",
+      "modifyPermission": "N",
+      "deletePermission": "N",
+      "browsePermission": "N",
+      "roleId": 1,
+      "menuLinkId": 1,
+      "menuUrl": "#",
+      "position": 0,
+      "subMenus": [
+        {
+          "id": 3,
+          "menuName": "Customer",
+          "parentId": 1,
+          "createPermission": "Y",
+          "modifyPermission": "N",
+          "deletePermission": "Y",
+          "browsePermission": "N",
+          "roleId": 1,
+          "menuLinkId": 3,
+          "menuUrl": "/admin/customers",
+          "position": 2,
+          "subMenus": null
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "menuName": "Bank",
+      "parentId": 0,
+      "createPermission": "N",
+      "modifyPermission": "Y",
+      "deletePermission": "Y",
+      "browsePermission": "Y",
+      "roleId": 1,
+      "menuLinkId": 4,
+      "menuUrl": "#",
+      "position": 0,
+      "subMenus": [
+        {
+          "id": 35,
+          "menuName": "Bank",
+          "parentId": 34,
+          "createPermission": "Y",
+          "modifyPermission": "Y",
+          "deletePermission": "Y",
+          "browsePermission": "N",
+          "roleId": 1,
+          "menuLinkId": 5,
+          "menuUrl": "/admin/bank",
+          "position": 1,
+          "subMenus": null
+        }
+      ]
+    }
+  ]
+}

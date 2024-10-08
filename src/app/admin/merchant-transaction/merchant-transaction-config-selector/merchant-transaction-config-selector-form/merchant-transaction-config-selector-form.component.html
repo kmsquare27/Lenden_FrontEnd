@@ -1,0 +1,104 @@
+<div class="col-12">
+  <div class="card" *ngIf="configSelectorForm">
+    <div class="card-title">
+      <h3>{{ transactionConfigSelector ? "Edit" : "Create" }} Config Selector</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="configSelectorForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="selectorName">Name<span class="required">*</span></label>
+            <input
+              pInputText
+              id="selectorName"
+              type="text"
+              formControlName="selectorName"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionCategoryCode"
+              >Merchant Transaction Category <span class="required">*</span></label
+            >
+            <p-dropdown
+                [options]="transactionCategories"
+                [filter]="false"
+                (onChange)="getMerchantTransactionFeaturesByCategory($event.value)"
+                placeholder="Select Category"
+                optionLabel="transactionCategoryName"
+                optionValue="transactionCategoryCode"
+                formControlName="transactionCategoryCode"
+                ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionFeatureCode"
+              >Merchant Transaction Feature <span class="required">*</span></label
+            >
+            <p-dropdown
+                [options]="transactionFeatures"
+                [filter]="false"
+                [readonly]="configSelectorForm.value?.transactionCategoryCode == null"
+                placeholder="Select feature"
+                optionLabel="transactionFeatureName"
+                optionValue="transactionFeatureCode"
+                formControlName="transactionFeatureCode"
+                ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="senderGroupCode">Sender Group<span class="required">*</span></label>
+            <p-dropdown
+                [options]="groups"
+                [filter]="false"
+                placeholder="Select Sender Group"
+                optionLabel="groupName"
+                optionValue="groupCode"
+                formControlName="senderGroupCode"
+                ></p-dropdown>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="receiverGroupCode">Receiver Group<span class="required">*</span></label>
+            <p-dropdown
+                [options]="groupsreceiver"
+                [filter]="false"
+                placeholder="Select Receiver Group"
+                optionLabel="groupName"
+                optionValue="groupCode"
+                formControlName="receiverGroupCode"
+                ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="channelType"
+              >Channel Type <span class="required">*</span></label
+            >
+            <p-dropdown
+                [options]="channelTypes"
+                [filter]="false"
+                placeholder="Select Channel Type"
+                optionLabel="channelName"
+                optionValue="channelName"
+                formControlName="channelType"
+                ></p-dropdown>
+          </div>
+          
+        </div>
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" [routerLink]="['/admin/merchant-transaction-config-selector']">
+            Cancel
+          </button>
+          <button
+            [disabled]="configSelectorForm.invalid"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="submit()"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

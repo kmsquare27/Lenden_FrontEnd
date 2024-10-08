@@ -1,0 +1,85 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+      <div class="user-list-header__title col-9 text-left">
+        <h3>Batch File Details for {{ fileName }}</h3>
+      </div>
+      <div class="col-3">
+          <div class="text-right ">
+            <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+              <i class="pi pi-filter"></i> Filter
+            </button>
+          </div>
+        </div>
+    </section>
+  
+    <p-table [value]="filteredMerchant" [scrollable]="true" scrollHeight="600px" [lazy]="true" (onLazyLoad)="loadData($event)" [tableStyle]="{'min-width': '50rem'}" >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+          <th>Wallet No.</th>
+          <th>Merchant Name</th>
+          <th>Trade Licence</th>
+          <th>NID No.</th>
+          <th>DoB</th>
+          <th>Address</th>
+          <th>Bank Account No.</th>
+          <th>Bank Account Name</th>
+          <th>Bank Name</th>
+          <th>Branch Name</th>
+          <th>Tax ID No.</th>
+          <th>Status</th>
+          <th>Remarks</th>
+          <th>eKYC Details</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-merchant>
+        <tr>
+          <td>{{i + 1}}</td>
+          <td>{{ merchant.walletNo }}</td>
+          <td>{{ merchant.merchantName }}</td>
+          <td>{{ merchant.tradeLicence }}</td>
+          <td>{{ merchant.nidNo }}</td>
+          <td>{{ merchant.dob }}</td>
+          <td>{{ merchant.address }}</td>
+          <td>{{ merchant.bankAccountNo }}</td>
+          <td>{{ merchant.bankAccountName }}</td>
+          <td>{{ merchant.bankName }}</td>
+          <td>{{ merchant.branchName }}</td>
+          <td>{{ merchant.taxIdNo }}</td>
+          <td>{{ status[merchant.status-1].name }}</td>
+          <td>{{ merchant.remarks }}</td>
+          <td>
+            <div class="btn-wrapper">
+              <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details" tooltipPosition="top"
+                class="p-button-rounded p-button-secondary p-button-text" (click)="showDetails(merchant)"></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <!-- <ng-template pTemplate="paginatorleft"> </ng-template>
+      <ng-template pTemplate="paginatorright"> </ng-template> -->
+    </p-table>
+  </div>
+  
+
+  <p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+    <ng-template pTemplate>
+      <div class="col-12 form-container">
+        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+          <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="walletNo">Wallet No.</label>
+            <input pInputText placeholder="Filter by Wallet No." id="walletNo" type="text"
+            [(ngModel)]="walletNo" />
+          </div>
+          <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+              Reset
+            </button>
+            <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+              Apply
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-overlayPanel>

@@ -1,0 +1,40 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>{{ termsConditionDetails ? "Edit" : "Create" }} Terms & Condition</h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="termsConditionForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="row">
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="instructionCode">Instruction Code <span class="required">*</span></label>
+            <input pInputText id="instructionCode" type="text" formControlName="instructionCode" [readOnly]="isEditMode" />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="instructionCode">Content <span class="required">*</span></label>
+            <div class="form-group my-2 col-lg-6 col-md-12 col-sm-12 w-100 border rounded">
+              <ngx-editor-menu [editor]="editor" [toolbar]="toolbar"></ngx-editor-menu>
+            </div>
+            <ngx-editor [editor]="editor" formControlName="description" rows="7"></ngx-editor>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="userType">User Type <span class="required">*</span></label>
+            <p-dropdown [options]="userTypes" [filter]="false" placeholder="Select user type" optionLabel="name"
+              optionValue="code" formControlName="userType" [readonly]="isEditMode"></p-dropdown>
+          </div>
+        </div>
+
+
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+            Cancel
+          </button>
+          <button [disabled]="termsConditionForm.invalid" class="btn btn-primary m-1" type="button" (click)="submit()">
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>

@@ -1,0 +1,64 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>PIN Reset History</h3>
+    </div>
+    <!-- <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)" ><i class="pi pi-filter"></i> Filter</button>
+    </div> -->
+  </section>
+  <br />
+
+  <form [formGroup]="searchingForm" (ngSubmit)="onSearch()">
+     <span class="p-input-icon-right p-float-label">
+      <i class="pi pi-search"></i>
+      <input pInputText id="Wallet No." formControlName="userIdentity" />
+      <label htmlFor="Wallet No.">Wallet No</label>
+    </span>
+    &nbsp;
+
+    <span class="p-input-icon-right p-float-label">
+      <i class="pi pi-search"></i>
+      <input pInputText id="passwordChangeBy" formControlName="passwordChangeBy"/>
+      <label htmlFor="passwordChangeBy">Password Update By</label>
+    </span>
+
+    <button [disabled]="searchingForm.invalid" class="btn btn-primary m-1" type="button" (click)="onSearch()">Search</button>
+    <button class="btn btn-outline-secondary m-1" (click)="onReset()">Reset</button>
+  </form>
+  <br>
+  <p-table
+    [value]="customerPinResetHistories"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Wallet No.</th>
+        <th>Customer Name</th>
+        <th>Update By</th>
+        <th>Change Date</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-customer>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ customer.userIdentity }}</td>
+        <td>{{ customer.firstName }}</td>
+        <td>{{ customer.passwordChangeBy }}</td>
+        <td>{{ customer.changeDate | date:'dd-MM-yyyy hh:mm:ss' }}</td>
+
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="paginatorleft"> </ng-template>
+    <ng-template pTemplate="paginatorright"> </ng-template>
+  </p-table>
+</div>

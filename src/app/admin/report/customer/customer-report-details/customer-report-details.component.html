@@ -1,0 +1,75 @@
+<div class="row">
+  <div class="col-xl-12">
+    <div class="card">
+      <div class="card-body">.
+        <div class="row">
+          <div class="col">
+            <h3 class="text-muted">Customer Report Details</h3>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="row">
+          <div class="col-12">
+            <div class="text-start">
+              <p class="text-muted">
+                <strong>User Identity:</strong>
+                <span class="ms-2">{{reportDetails?.userIdentity}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Date of Birth :</strong>
+                <span class="ms-2">{{reportDetails?.dob}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Gender :</strong>
+                <span class="ms-2">{{genders[reportDetails?.gender]}}</span>
+              </p>
+              
+              <p class="text-muted">
+                <strong>First Name :</strong>
+                <span class="ms-2">{{reportDetails?.firstName}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Last Name :</strong>
+                <span class="ms-2">{{reportDetails?.lastName}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>National ID :</strong>
+                <span class="ms-2">{{reportDetails?.customerNid}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>National ID (Old) :</strong>
+                <span class="ms-2">{{reportDetails?.customerOldNid}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Blood Group :</strong>
+                <span class="ms-2">{{reportDetails?.bloodGroup}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Occupation :</strong>
+                <span class="ms-2">{{reportDetails?.occupation}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Account Status :</strong>
+                <span class="ms-2">{{reportDetails?.accountStatusName | titlecase}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>eKYC Status :</strong>
+                <span class="ms-2">{{reportDetails?.ekycStatus | titlecase}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Group :</strong>
+                <span class="ms-2">{{reportDetails?.groupId}}</span>
+              </p>
+              <p class="text-muted">
+                <strong>Present Address :</strong>
+                <span class="ms-2">{{reportDetails?.presentAddress}}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

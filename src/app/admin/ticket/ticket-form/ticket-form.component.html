@@ -1,0 +1,279 @@
+<div class="col-12">
+    <div class="card" *ngIf="ticketForm">
+      <div class="card-title">
+        <h3>
+          {{
+            isEditMode
+              ? "Edit Event"
+              : "Create New Event"
+          }}
+        </h3>
+      </div>
+      <div class="col-12 border-red">
+        <form [formGroup]="ticketForm" class="form-container">
+          <div
+            class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+          >
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventTypeName"
+                        >Event Type<span class="required">*</span></label
+                    >
+                    <p-dropdown
+                        [options]="eventTypes"
+                        placeholder="Select Event Type"
+                        optionLabel="eventTypeName"
+                        optionValue="eventTypeCode"
+                        formControlName="eventTypeCode"
+                    ></p-dropdown>
+                </div>
+
+                <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventTypeName"
+                        >Event Type<span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="eventTypeName"
+                    type="text"
+                    formControlName="eventType" readonly
+                    />
+                </div>
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventPartner"
+                        >Event Partner<span class="required">*</span></label
+                    >
+                    <p-dropdown
+                        [options]="eventPartners"
+                        placeholder="Select Event Partner"
+                        optionLabel="eventPartnerName"
+                        optionValue="eventPartnerCode"
+                        formControlName="eventPartner"
+                    ></p-dropdown>
+                </div>
+
+                <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventPartner"
+                        >Event Partner<span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="eventPartnerName"
+                    type="text"
+                    formControlName="eventPartner" readonly
+                    />
+                </div>
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventName"
+                        >Event Name  <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="eventName"
+                    type="text"
+                    formControlName="eventName"
+                    />
+                </div>
+
+                <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventDetailsName"
+                        >Event Name  <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="eventName"
+                    type="text"
+                    formControlName="eventName" readonly
+                    />
+                </div>
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="venue"
+                        >Venue  <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="venue"
+                    type="text"
+                    formControlName="venue"
+                    />
+                </div>
+
+                <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="venue"
+                        >Venue  <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="venue"
+                    type="text"
+                    formControlName="venue" readonly
+                    />
+                </div>
+
+                <div *ngIf="!isEditMode"  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventStartDate"
+                      >Event Date <span class="required">*</span></label
+                    >
+                    <p-calendar appendTo="body" dataType="string"
+                      formControlName="eventStartDate"
+                      (onSelect)="setMinMaxDate()"
+                      [minDate]="minDate"
+                      [showButtonBar]="true"
+                      inputId="icon"
+                      dateFormat="dd-mm-yy"
+                    ></p-calendar>
+                </div>
+
+                <div *ngIf="isEditMode"  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventStartDate"
+                      >Event Date <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="eventStartDate"
+                    type="text"
+                    formControlName="eventStartDate" readonly
+                    />
+                </div>
+
+                <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventStartTime"
+                      >Event Time <span class="required">*</span>
+                    </label>
+                    <p-calendar 
+                        [timeOnly]="true" 
+                        formControlName="eventStartTime" 
+                        placeholder="hh:mm">
+                    </p-calendar>
+                </div>
+
+                <div *ngIf="isEditMode"  class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventStartTime"
+                      >Event Time <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="eventStartTime"
+                    type="text"
+                    formControlName="eventStartTime" readonly
+                    />
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventExpirationDate"
+                      > Expiration Date <span class="required">*</span></label
+                    >
+                    <p-calendar appendTo="body" dataType="string"
+                      formControlName="eventExpirationDate"
+                      (onSelect)="setMinMaxDate()"
+                      [minDate]="minDate"
+                      [showButtonBar]="true"
+                      inputId="icon"
+                      dateFormat="dd-mm-yy"
+                    ></p-calendar>
+                </div>
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="eventExpirationTime"
+                      > Expiration Time <span class="required">*</span>
+                    </label>
+                    <p-calendar 
+                        [timeOnly]="true" 
+                        formControlName="eventExpirationTime" 
+                        placeholder="hh:mm">
+                    </p-calendar>
+                </div>
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="maxPerTransaction"
+                        >Maximum Per Trxn <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="maxPerTransaction"
+                    type="text"
+                    formControlName="maxPerTransaction"
+                    />
+                </div>
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="maxPerDay"
+                        >Maximum Per Day <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="maxPerDay"
+                    type="text"
+                    formControlName="maxPerDay"
+                    />
+                </div>
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="maxPerAccount"
+                        >Maximum Per Account <span class="required">*</span></label
+                    >
+                    <input
+                    pInputText
+                    id="maxPerAccount"
+                    type="text"
+                    formControlName="maxPerAccount"
+                    />
+                </div>
+
+                <!-- <h5>
+                    All Running Events:
+                </h5>
+
+                <p-table
+                    [lazy]="true" (onLazyLoad)="loadDataEvents($event)"
+                        [value]="runningEvents"
+                       
+                >
+                <ng-template pTemplate="header">
+                    <tr>
+                      <th>SL</th>
+                      <th>Event Name</th>
+                      <th>Event Code</th>
+                      <th>Upload Document</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-i="rowIndex" let-data>
+                    <tr>
+                      <td>{{i + 1}}</td>
+                      <td>{{data.eventDetailsName}}</td>
+                      <td>{{data.eventDetailsCode}}</td>
+                      <td>
+                        <p-fileUpload 
+                        mode="basic" 
+                        name="demo[]" 
+                        url="https://www.primefaces.org/cdn/api/upload.php" 
+                        accept="image/*" 
+                        (onUpload)="onBasicUploadAuto($event)" 
+                        [auto]="true" 
+                        chooseLabel="Browse">
+                      </p-fileUpload>
+                      
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table> -->
+
+                
+
+              
+                <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+                    <button class="btn btn-outline-danger m-1" [routerLink]="['/admin/ticket']">
+                      Cancel
+                    </button>
+                    <button
+                      [disabled]="ticketForm.invalid"
+                      class="btn btn-primary m-1"
+                      type="button"
+                      (click)="isEditMode ? update() : create()"
+                    >{{ isEditMode ? "Update" : "Create" }}</button>
+                  </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

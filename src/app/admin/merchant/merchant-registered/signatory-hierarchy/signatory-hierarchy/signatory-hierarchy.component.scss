@@ -1,0 +1,30 @@
+.selected-user-container {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.item {
+  flex: 1; /* This will push the dropdown to the right */
+  text-align: right;
+}
+
+.dropdown {
+  text-align: left;
+}
+
+.input-style {
+  height: 30px;
+  width: 50px;
+  margin-left: 17px;
+  margin-top: 5px;
+  margin-bottom: 20px;
+  text-align: center;
+}

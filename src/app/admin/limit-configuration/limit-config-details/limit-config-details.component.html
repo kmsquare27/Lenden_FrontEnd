@@ -1,0 +1,61 @@
+<div class="col-12">
+  <div class="card" *ngIf="limitDetails">
+    <div class="card-title">
+      <h3>Limit Configuration Details</h3>
+    </div>
+    <div class="col-12">
+      <div class="p-fluid p-formgrid grid">
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="firstname">Transaction Title</h5>
+          <p>{{ limitDetails.transactionTitle }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="lastname">Transaction Category Code</h5>
+          <p>{{ limitDetails.transactionCategoryCode }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="username">Transaction Configuration Code</h5>
+          <p>{{ limitDetails.transactionConfigCode }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="email">Transaction Feature Code</h5>
+          <p>{{ limitDetails.transactionFeatureCode }}</p>
+        </div>
+        
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="email">Group Code</h5>
+          <p>{{ limitDetails.groupCode }}</p>
+        </div>
+
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="role">Cool Down Period</h5>
+          <p>{{ limitDetails.coolDownPeriodInMinute + "min" }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="isActive">Daily Transaction Amount Limit</h5>
+          <p>{{ limitDetails.dailyTransactionAmountLimit }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="isActive">Daily Transaction Count Limit</h5>
+          <p>{{ limitDetails.dailyTransactionCountLimit }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="isActive">Monthly Transaction Amount Limit</h5>
+          <p>{{ limitDetails.monthlyTransactionAmountLimit }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="isActive">Monthly Transaction Count Limit</h5>
+          <p>{{ limitDetails.monthlyTransactionCountLimit }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="isActive">Per Transaction Maximum Limit</h5>
+          <p>{{ limitDetails.perTransactionMaximumLimit }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
+          <h5 htmlFor="isActive">Per Transaction Minimum Limit</h5>
+          <p>{{ limitDetails.perTransactionMinimumLimit }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

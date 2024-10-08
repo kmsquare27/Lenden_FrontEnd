@@ -1,0 +1,364 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="user-list-header__title col-6 text-left">
+            <h3>Pending Approval</h3>
+        </div>
+        <div class="user-list-header__action col-6 text-right">
+            <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+                <i class="pi pi-filter"></i> Filter
+            </button>
+        </div>
+    </section>
+
+    <p-table [value]="requestList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+        [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+        [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th scope="col">Campaign ID</th>
+                <th scope="col">Campaign Name</th>
+                <th scope="col">Merchant ID</th>
+                <th scope="col">Service</th>
+                <th scope="col">Owner</th>
+                <th scope="col">Category</th>
+                <th scope="col">Offer Amount</th>
+                <th scope="col">Offer %</th>
+                <th scope="col">Budget</th>
+                <th scope="col">Min. txn amount</th>
+                <th scope="col">Per transaction offer limit</th>
+                <th scope="col">Duration</th>
+                <th scope="col">Remarks</th>
+                <th scope="col">Requested Status</th>
+                <th scope="col" class="text-center">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-request>
+            <tr>
+                <td>{{ request.campaignId }}</td>
+                <td>{{ request.campaignName }}</td>
+                <td *ngIf="request?.merchantIdentityList === null">{{ request.merchantId }}</td>
+                <td *ngIf="request?.merchantIdentityList != null">
+                    {{ request?.merchantIdentityList[0] }}
+                    <span *ngIf="request?.merchantIdentityList?.length > 1">...</span>
+                    <span>
+                        <button *ngIf="request?.merchantIdentityList?.length > 1" pButton pRipple type="button" icon="pi pi-arrow-up-right"
+                              class="p-button-rounded p-button-secondary p-button-text"
+                              (click)="merchantIDDetails(request.merchantIdentityList); merchantIDs.toggle($event)"></button>
+                    </span>
+                </td>
+                <td>{{ getCampaignAppliedLabel(request.campaignAppliedCategory) }}</td>
+                <td>{{ request.ownershipCode === 1 ? 'POCKET Owned' : (request.ownershipCode === 2 ? 'Merchant Owned' : 'Partnership') }}</td>
+                <td>{{ request.campaignCategory == 1 ? 'Cashback':'Cash bonus'  }}</td>
+                <td>{{ request.offerAppliedAsType === 1 ? request.offerAppliedAsValue : 0 }}</td>
+                <td>{{ request.offerAppliedAsType === 2 ? request.offerAppliedAsValue + '%' : '0%' }}</td>
+                <td>{{ request.limitAmount }}</td>
+                <td>{{ request.minTransactionAmount }}</td>
+                <td>{{ request.perTransactionLimit }}</td>
+                <ng-container *ngIf="request.startDate">
+                    <td>{{ formatDate(request.startDate) }} to {{ formatDate(request.endDate) }}</td>
+                </ng-container>
+                <ng-container *ngIf="!request.startDate">
+                    <td>Forever</td>
+                </ng-container>
+                <td>{{ request.remarks }}</td>
+                <!-- <td>
+            <p-image 
+              [alt]="request.tnxRefNo" 
+              [preview]="true"
+              [width]="'150'"
+              [src]="request.uploadedDocuments ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'" 
+            ></p-image>
+          </td> -->
+                <!-- <td>
+            <ng-container *ngIf="request.uploadedDocuments">
+              <a pButton pRipple type="button" icon="pi pi-eye" target="_blank" [href]="request.uploadedDocuments" pTooltip="Open Document in New Tab" tooltipPosition="top"
+                class="p-button-rounded p-button-secondary p-button-text"></a>
+            </ng-container>
+            <ng-container *ngIf="!request.uploadedDocuments">
+              Document Not Available
+            </ng-container>
+          </td> -->
+        <td>{{ getStatusLabel(request.campaignStatus)}} to {{getStatusLabel(request.requestedStatus) }}</td>
+                <td>
+                    <div class="btn-wrapper d-flex align-items-center">
+                        <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="Details" tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
+                            (click)="showDialogBox(request.campaignId)"></button>
+                        <button pButton pRipple type="button" icon="pi pi-check" pTooltip="Approve" tooltipPosition="top"
+                            class="p-button-rounded p-button-success p-button-text"
+                            (click)="approveForm.toggle($event); currentRequestData = request"></button>
+                        <button pButton pRipple type="button" icon="pi pi-times" pTooltip="Reject" tooltipPosition="top"
+                            class="p-button-rounded p-button-danger p-button-text p-button-danger"
+                            (click)="rejectForm.toggle($event); currentRequestData = request"></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="paginatorleft"> </ng-template>
+        <ng-template pTemplate="paginatorright"> </ng-template>
+        <tr>
+            <td>{{totalSize}}</td>
+        </tr>
+    </p-table>
+</div>
+
+<p-overlayPanel #approveForm [showCloseIcon]="false" [style]="{ width: '450px' }">
+    <ng-template pTemplate>
+        <div class="col-12 form-container">
+            <div class="p-fluid p-formgrid grid col-12">
+                <div class="col-12">
+                    <div class="p-inputgroup">
+                        <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" name="comments" required>
+                    </div>
+                </div>
+
+                <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+                    <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(approveForm, $event)">
+                        Cancel
+                    </button>
+                    <button class="btn btn-primary m-1" (click)="updateStatus(currentRequestData.campaignId, true)" [disabled]="!comments">
+                        Approve
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>
+
+<p-overlayPanel #rejectForm [showCloseIcon]="false" [style]="{ width: '450px' }">
+    <ng-template pTemplate>
+        <div class="col-12 form-container">
+            <div class="p-fluid p-formgrid grid col-12">
+                <div class="col-12">
+                    <div class="p-inputgroup">
+                        <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments">
+                    </div>
+                </div>
+
+                <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+                    <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(rejectForm, $event)">
+                        Cancel
+                    </button>
+                    <button class="btn btn-danger m-1" (click)="updateStatus(currentRequestData.campaignId, false)" [disabled]="!comments">
+                        Reject
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+    <ng-template pTemplate>
+        <div class="col-12 form-container">
+            <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label htmlFor="id">Campaign ID or Name</label>
+                    <input type="text" id="id" pInputText placeholder="Enter campaign Id"
+                        [(ngModel)]="queryModel.campaignNameOrId">
+                </div>
+
+                <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+                    <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+                        Reset
+                    </button>
+                    <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>
+
+<p-confirmDialog></p-confirmDialog>
+
+<p-overlayPanel header="Header" #merchantIDs [showCloseIcon]="true" [style]="{ width: '200px' }">
+    <div>
+      <table class="table table-sm table-responsive table-bordered my-3">
+        <tbody>
+          <tr class="fw-bold">
+            <th>Merchant ID</th>
+          </tr>
+          <tr *ngFor="let data of merchantIdList">
+            <td>{{data}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+</p-overlayPanel>
+
+<p-overlayPanel header="Header" #targetUser [showCloseIcon]="true" [style]="{ width: '250px' }">
+    <div>
+        <table class="table table-sm table-responsive table-bordered my-3">
+            <tbody>
+                <tr class="fw-bold">
+                    <th>User ID</th>
+                    <th>User Type</th>
+                </tr>
+                <tr *ngFor="let data of targetUserList">
+                    <td>{{data.userIdentity}}</td>
+                    <td>
+                        <ng-container *ngIf="data.userType === 1; else other">
+                            Customer
+                        </ng-container>
+                        <ng-template #other>
+                            Merchant
+                        </ng-template>
+                    </td>
+
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</p-overlayPanel>
+
+<p-dialog header="Pending Approval Details" [modal]="true" [(visible)]="display" [style]="{ width: '800px' }" *ngIf="display">
+    <table class="table table-sm table-responsive table-bordered my-3" aria-hidden="true">
+        <tbody>
+            <tr>
+                <td><strong>Campaign Id</strong></td>
+                <td>{{ dialogData?.campaignId }}</td>
+            </tr>
+            <tr>
+                <td><strong>Campaign Applied Category</strong></td>
+                <td>{{ getCampaignAppliedLabel(dialogData?.campaignAppliedCategory) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Biller</strong></td>
+                <td>{{ getBillerLabel( dialogData?.campaignAppliedCategory, dialogData?.campaignAppliedFeature ) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Merchant Identity List</strong></td>
+                <td *ngIf="dialogData?.merchantIdentityList.length > 0">
+                    {{ dialogData?.merchantIdentityList[0] }}
+                    <span *ngIf="dialogData?.merchantIdentityList?.length > 1">...</span>
+                    <span>
+                        <button *ngIf="dialogData?.merchantIdentityList?.length > 1" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+                            (click)="merchantIDDetails(dialogData.merchantIdentityList); merchantIDs.toggle($event)"></button>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Campaign Name</strong></td>
+                <td>{{ dialogData?.campaignName }}</td>
+            </tr>
+            <tr>
+                <td><strong>Campaign Description</strong></td>
+                <td>{{ dialogData?.campaignDescription }}</td>
+            </tr>
+            <tr>
+                <td><strong>Campaign Category</strong></td>
+                <td>{{ dialogData?.campaignCategory == 1 ? 'Cashback':'Cash bonus' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Offer Applied Type</strong></td>
+                <td>{{ dialogData?.offerAppliedAsType == 1 ? 'Amount':'Percentage' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Offer Applied Value</strong></td>
+                <td>{{ dialogData?.offerAppliedAsValue == 1 ? dialogData?.offerAppliedAsValue:
+                    dialogData?.offerAppliedAsValue + '%' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Ownership Code</strong></td>
+                <td>{{ dialogData?.ownershipCode == 1 ? 'Pocket Owned':dialogData?.ownershipCode == 2 ?
+                    'MerchantOwned':'Partnership' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Pocket Cashback Gl Name</strong></td>
+                <td>{{ getGlLabel(dialogData?.pocketCashbackGlId, 1) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Merchant Cashback Gl Name</strong></td>
+                <td>{{ getGlLabel(dialogData?.merchantCashbackGlId, 2) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Merchant Pays Percentage</strong></td>
+                <td>{{ dialogData?.merchantPaysInPercentage }}</td>
+            </tr>
+            <tr>
+                <td><strong>Campaign Budget Type</strong></td>
+                <td>{{ dialogData?.campaignBudgetType == 1 ? 'Unlimited':'Limited' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Budget Amount</strong></td>
+                <td>{{ dialogData?.limitAmount }}</td>
+            </tr>
+            <tr>
+                <td><strong>Duration Type</strong></td>
+                <td>{{ dialogData?.durationType == 1 ? 'Set date':'Forever' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Start Date</strong></td>
+                <td>{{ formatDate(dialogData?.startDate) }}</td>
+            </tr>
+            <tr>
+                <td><strong>End Date</strong></td>
+                <td>{{ formatDate(dialogData?.endDate) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Redemption Limit Type</strong></td>
+                <td>{{ dialogData?.redemptionLimitType == 1 ? 'Limit over campaign': dialogData?.redemptionLimitType ==
+                    2 ? 'Daily Limit':dialogData?.redemptionLimitType == 3 ? 'Unlimited':'' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Redemption Limit Value Type</strong></td>
+                <td>{{ dialogData?.redemptionLimitValueType == 1 ? 'Count':dialogData?.redemptionLimitValueType == 2 ?
+                    'Amount':'' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Redemption Limit Value</strong></td>
+                <td>{{ dialogData?.redemptionLimitValue }}</td>
+            </tr>
+            <tr>
+                <td><strong>Min Transaction Amount</strong></td>
+                <td>{{ dialogData?.minTransactionAmount }}</td>
+            </tr>
+            <tr>
+                <td><strong>Per Transaction Offer Limit</strong></td>
+                <td>{{ dialogData?.perTransactionLimit }}</td>
+            </tr>
+            <tr>
+                <td><strong>Audience Selection</strong></td>
+                <td>{{ dialogData?.targetAudienceType == 1 ? 'Bulk upload':'Define audience' }}</td>
+            </tr>
+            <tr>
+                <td><strong>User Type</strong></td>
+                <td>{{ dialogData?.targetAudienceUserType == 1 ? 'All': dialogData?.targetAudienceUserType == 2 ? 'Merchant': dialogData?.targetAudienceUserType
+                    == 3 ? 'Customer': '' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Target User List</strong></td>
+                <td *ngIf="dialogData?.targetAudienceList.length > 0">
+                    {{ dialogData?.targetAudienceList[0].userIdentity }}
+                    <!-- {{ dialogData?.targetAudienceList.length }} -->
+                    <span *ngIf="dialogData?.targetAudienceList?.length > 1">...</span>
+                    <span>
+                        <button *ngIf="dialogData?.targetAudienceList?.length > 1" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+                            (click)="targetUsers(dialogData.targetAudienceList); targetUser.toggle($event)"></button>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Trigger Type</strong></td>
+                <td>{{ dialogData?.triggerType == 2 ? 'Dynamic & repeated [People who match rules now and in the future]':'' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Campaign Status</strong></td>
+                <td>{{ getStatusLabel(dialogData?.campaignStatus) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Requested Status</strong></td>
+                <td>{{ getStatusLabel(dialogData?.requestedStatus) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Remarks</strong></td>
+                <td>{{ dialogData?.remarks }}</td>
+            </tr>
+        </tbody>
+    </table>
+</p-dialog>
