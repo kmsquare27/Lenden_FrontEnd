@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  baseUrl : 'http://test-api.abgpocket.com/admin',
-  imageBaseUrl: 'http://test-api.abgpocket.com'
+  baseUrl : 'http://103.191.179.211:8000/admin',
+  imageBaseUrl: 'http://103.191.179.211:8000'
 };
