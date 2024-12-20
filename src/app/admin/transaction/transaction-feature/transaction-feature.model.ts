@@ -1,12 +1,15 @@
-import { QueryModel } from "src/app/shared/common/query.model";
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 export interface ITransactionFeature {
   id: number;
+  userType?: number | null;
   transactionFeatureName?: string | null;
   transactionFeatureCode?: string | null;
   transactionCategoryCode?: string | null;
   transactionCategoryName?: string | null;
   transactionFeatureIcon?: string | any;
+  section?: number | any;
+  sequence?: number | any;
   createDate?: string | null;
   updateDate?: string | null;
   approvedDate?: string | null;
@@ -14,7 +17,9 @@ export interface ITransactionFeature {
   rateValueSystem?: string | null;
 }
 
-export type NewTransactionFeature = Omit<ITransactionFeature, 'id'> & { id: null };
+export type NewTransactionFeature = Omit<ITransactionFeature, 'id'> & {
+  id: null;
+};
 
 export class ITransactionFeatureFilter extends QueryModel {
   transactionCategoryCode?: string | null;
