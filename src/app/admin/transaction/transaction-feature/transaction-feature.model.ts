@@ -8,6 +8,7 @@ export interface ITransactionFeature {
   transactionCategoryCode?: string | null;
   transactionCategoryName?: string | null;
   transactionFeatureIcon?: string | any;
+  transactionFeatureDescription?: string | any;
   section?: number | any;
   sequence?: number | any;
   createDate?: string | null;

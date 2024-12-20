@@ -45,6 +45,7 @@ type TransactionFeatureFormGroupContent = {
   transactionFeatureCode: FormControl<
     ITransactionFeature['transactionFeatureCode']
   >;
+
   transactionFeatureIcon: FormControl<
     ITransactionFeature['transactionFeatureIcon']
   >;
@@ -60,6 +61,10 @@ type TransactionFeatureFormGroupContent = {
   fileSource: FormControl<ITransactionFeature['fileSource']>;
   rateValueSystem: FormControl<ITransactionFeature['rateValueSystem']>;
   userType: FormControl<ITransactionFeature['userType']>;
+  transactionFeatureDescription: FormControl<
+    ITransactionFeature['transactionFeatureDescription']
+  >;
+  section: FormControl<ITransactionFeature['section']>;
 };
 
 export type TransactionFeatureFormGroup =
@@ -173,16 +178,20 @@ export class TransactionFeatureFormComponent implements OnInit {
       userType: this.transactionFeature?.userType,
       transactionFeatureName: this.transactionFeature?.transactionFeatureName,
       transactionCategoryName: this.transactionFeature?.transactionCategoryName,
+      transactionFeatureDescription:
+        this.transactionFeature?.transactionFeatureDescription,
+      section: this.transactionFeature?.section,
       transactionFeatureIcon: this.transactionFeature?.transactionFeatureIcon,
       rateValueSystem: this.transactionFeature?.rateValueSystem,
       createDate: this.transactionFeature?.createDate,
     };
 
-    console.log('previous data---->>>', this.previousData);
-
     this.updatedData = {
       userType: this.editForm?.value.userType,
       transactionFeatureName: this.editForm?.value.transactionFeatureName,
+      section: this.editForm?.value.section,
+      transactionFeatureDescription:
+        this.editForm?.value.transactionFeatureDescription,
       transactionCategoryName: this.getTransactionCategoryName(
         this.editForm?.value.transactionCategoryCode
       ),
@@ -308,7 +317,13 @@ export class TransactionFeatureFormComponent implements OnInit {
       userType: new FormControl<number | null>(
         transactionFeatureRawValue.userType ?? null
       ),
-      // To Do : Check
+      transactionFeatureDescription: new FormControl(
+        transactionFeatureRawValue.transactionFeatureDescription,
+        { validators: [Validators.required] }
+      ),
+      section: new FormControl(transactionFeatureRawValue.section, {
+        validators: [Validators.required],
+      }),
     });
   }
 

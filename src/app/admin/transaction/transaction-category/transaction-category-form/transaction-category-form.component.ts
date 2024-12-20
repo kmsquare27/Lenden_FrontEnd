@@ -37,6 +37,9 @@ type TransactionCategoryFormGroupContent = {
   transactionCategoryName: FormControl<
     ITransactionCategory['transactionCategoryName']
   >;
+  transactionCategoryDescription: FormControl<
+    ITransactionCategory['transactionCategoryDescription']
+  >;
   transactionCountDailyLimit: FormControl<
     ITransactionCategory['transactionCountDailyLimit']
   >;
@@ -96,6 +99,8 @@ export class TransactionCategoryFormComponent {
     this.previousData = {
       transactionCategoryName:
         this.transactionCategory?.transactionCategoryName,
+      transactionCategoryDescription:
+        this.transactionCategory?.transactionCategoryDescription,
       transactionCountDailyLimit:
         this.transactionCategory?.transactionCountDailyLimit,
       transactionAmountDailyMaxLimit:
@@ -110,6 +115,8 @@ export class TransactionCategoryFormComponent {
 
     this.updatedData = {
       transactionCategoryName: this.editForm?.value.transactionCategoryName,
+      transactionCategoryDescription:
+        this.editForm?.value.transactionCategoryDescription,
       transactionCountDailyLimit:
         this.editForm?.value.transactionCountDailyLimit,
       transactionAmountDailyMaxLimit:
@@ -214,6 +221,11 @@ export class TransactionCategoryFormComponent {
       ),
       transactionCategoryName: new FormControl(
         transactionCategoryRawValue.transactionCategoryName,
+        { validators: [Validators.required] }
+      ),
+      transactionCategoryDescription: new FormControl(
+        transactionCategoryRawValue.transactionCategoryDescription ??
+          'This is a category',
         { validators: [Validators.required] }
       ),
       transactionAmountDailyMaxLimit: new FormControl(
