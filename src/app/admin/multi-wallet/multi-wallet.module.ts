@@ -12,6 +12,9 @@ import { MultiWalletChargeConfigDetailsComponent } from './multi-wallet-charge-c
 import { MultiWalletFeatureConfigCreateComponent } from './multi-wallet-feature-config/multi-wallet-feature-config-create/multi-wallet-feature-config-create.component';
 import { MultiWalletFeatureConfigDetailsComponent } from './multi-wallet-feature-config/multi-wallet-feature-config-details/multi-wallet-feature-config-details.component';
 import { MultiWalletFeatureConfigListComponent } from './multi-wallet-feature-config/multi-wallet-feature-config-list/multi-wallet-feature-config-list.component';
+import { MultiWalletWalletsCreateComponent } from './multi-wallet-wallets/multi-wallet-wallets-create/multi-wallet-wallets-create.component';
+import { MultiWalletWalletsDetailsComponent } from './multi-wallet-wallets/multi-wallet-wallets-details/multi-wallet-wallets-details.component';
+import { MultiWalletWalletsListComponent } from './multi-wallet-wallets/multi-wallet-wallets-list/multi-wallet-wallets-list.component';
 
 @NgModule({
   declarations: [
@@ -21,6 +24,9 @@ import { MultiWalletFeatureConfigListComponent } from './multi-wallet-feature-co
     MultiWalletFeatureConfigCreateComponent,
     MultiWalletFeatureConfigDetailsComponent,
     MultiWalletFeatureConfigListComponent,
+    MultiWalletWalletsCreateComponent,
+    MultiWalletWalletsDetailsComponent,
+    MultiWalletWalletsListComponent
   ],
   imports: [
     CommonModule,
