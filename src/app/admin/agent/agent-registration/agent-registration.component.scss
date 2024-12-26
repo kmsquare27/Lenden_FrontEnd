@@ -1,0 +1,23 @@
+.text-custom {
+  color: #6c757d;
+  font-size: 24px;
+}
+.account-creation {
+  display: flex;
+  align-items: center;
+}
+.logo-icon {
+  font-size: 16px;
+  color: #6c757d;
+  margin-right: 8px;
+}
+
+.account-text {
+  font-size: 16px;
+  color: #6c757d;
+  font-weight: 500;
+}
+::ng-deep .p-dropdown {
+  width: 100% !important;
+  box-sizing: border-box;
+}

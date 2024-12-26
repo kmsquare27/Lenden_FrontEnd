@@ -7,7 +7,7 @@ import { environment } from 'src/environments/environment';
 export class ApplicationConfigService {
   private baseUrl = environment.baseUrl;
   // private port = environment.port;
-  
+
   getEndpointFor(api: string, prefix = '/api/', version = 'v1/'): string {
     return `${this.baseUrl}${prefix}${version}${api}`;
   }

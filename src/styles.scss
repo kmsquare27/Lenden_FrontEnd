@@ -13,6 +13,9 @@
 @import "./assets/demo/styles/flags/flags.css";
 @import "./assets/demo/styles/badges.scss";
 @import "./assets/demo/styles/code.scss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 body {
   font-size: 14px;
@@ -60,7 +63,7 @@ body {
 }
 
 input[readonly] {
-  background-color: #ebe9e6
+  background-color: #ebe9e6;
 }
 
 .p-breadcrumb {
