@@ -1,0 +1,64 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="user-list-header__title col-6 text-left">
+            <h3>Commission Config List</h3>
+        </div>
+        <div class="user-list-header__action col-6 text-right">
+            <button class="btn btn-primary" [routerLink]="['create']">
+                <i class="uil-plus"></i> Create
+            </button>
+        </div>
+    </section>
+
+    <p-table [value]="commissionConfigs" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+        [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+        [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+
+        <ng-template pTemplate="header">
+            <tr>
+                <th>ID</th>
+                <th>Feature Name</th>
+                <th>Feature Code</th>
+                <th>User Type</th>
+                <th>Fixed Commission</th>
+                <th>Percentage (%)</th>
+                <th>Commission Selector</th>
+                <th>Payment Type</th>
+                <th>Payment Days</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-config>
+            <tr>
+                <td>{{config.id}}</td>
+                <td>{{config.transactionFeatureName}}</td>
+                <td>{{config.transactionFeatureCode}}</td>
+                <td>{{getUserType(config.userType)}}</td>
+                <td>{{config.fixedCommissionValue | number:'1.2-2'}}</td>
+                <td>{{config.percentageCommission | number:'1.2-2'}}</td>
+                <td>{{getCommissionSelector(config.commissionSelector)}}</td>
+                <td>{{getPaymentType(config.paymentType)}}</td>
+                <td>{{config.paymentDays}}</td>
+                <td>
+                    <p-tag [severity]="config.isActive ? 'success' : 'danger'"
+                        [value]="config.isActive ? 'Active' : 'Inactive'">
+                    </p-tag>
+                </td>
+                <td>
+                    <button pButton type="button" icon="pi pi-pencil" class="p-button-text p-button-sm"
+                        [routerLink]="['edit', config.id]" pTooltip="Edit">
+                    </button>
+                </td>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="11" class="text-center">No commission configs found.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

@@ -95,7 +95,8 @@ const routes: Routes = [
       { path: 'slider-banner', loadChildren: () => import('./slider-banner/slider-banner.module').then(m => m.SliderModule) },
       { path: 'feature-management', loadChildren: () => import('./feature-management/feature-management.module').then(m => m.FeatureManagementModule) },
 
-      { path: 'multi-wallet', loadChildren: () => import('./multi-wallet/multi-wallet.module').then(m => m.MultiWalletModule), data: { breadcrumb: 'Multi Wallet' }  },
+      { path: 'multi-wallet', loadChildren: () => import('./multi-wallet/multi-wallet.module').then(m => m.MultiWalletModule), data: { breadcrumb: 'Multi Wallet' } },
+      { path: 'commission-config', loadChildren: () => import('./transaction/commision-config/commision-config.module').then(m => m.CommisionConfigModule), data: { breadcrumb: 'Commission Config' } },
     ]
   }
 ]
