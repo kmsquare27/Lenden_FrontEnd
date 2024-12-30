@@ -29,9 +29,9 @@ export class CustomerService {
     protected tempRequestService: TempRequestService,
     protected applicationConfigService: ApplicationConfigService
   ) {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('customer');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor('user');
     this.requestUrl =
-      this.applicationConfigService.getRequestUrlFor('customer');
+      this.applicationConfigService.getRequestUrlFor('user');
   }
 
 
