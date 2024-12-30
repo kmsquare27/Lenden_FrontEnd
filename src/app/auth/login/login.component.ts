@@ -1,13 +1,12 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { DynamicMenuService } from 'src/app/admin/dynamic-menu/dynamic-menu.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { LoadingService } from '../../core/services/loading.service';
 import { AccountService } from '../account.service';
 import { AuthTokenService } from '../auth-token.service';
 import { AuthService } from '../auth.service';
-import { DynamicMenuService } from 'src/app/admin/dynamic-menu/dynamic-menu.service';
-import { MessageService  } from 'primeng/api';
 
 @Component({
   selector: 'app-login',
@@ -18,7 +17,10 @@ export class LoginComponent implements OnInit {
   @ViewChild('username', { static: false })
   username!: ElementRef;
 
+
   authenticationError = false;
+
+  showPassword = false;
 
   loginForm = new FormGroup({
     userIdentity: new FormControl('', {
@@ -42,7 +44,7 @@ export class LoginComponent implements OnInit {
     private alertService: AlertService,
     private dynamicMenuService: DynamicMenuService,
     private router: Router,
-    private messageService: MessageService,
+    private messageService: MessageService
   ) {}
 
   ngOnInit(): void {
@@ -97,7 +99,10 @@ export class LoginComponent implements OnInit {
         this.authenticationError = false;
         const username = this.loginForm.get('userIdentity')?.value;
         if (this.loginForm.get('rememberMe')?.value) {
-          localStorage.setItem('rememberedUsername', this.loginForm.get('userIdentity')?.value??"");
+          localStorage.setItem(
+            'rememberedUsername',
+            this.loginForm.get('userIdentity')?.value ?? ''
+          );
         } else {
           localStorage.removeItem('rememberedUsername');
         }
@@ -115,14 +120,24 @@ export class LoginComponent implements OnInit {
   getEmoneyAlertMessage(username: any) {
     this.accountService.getEmoneymessage(username).subscribe({
       next: (res: any) => {
-        if(res.data.isVisible) {
+        if (res.data.isVisible) {
           this.messageService.add({
-            severity: 'info', 
-            summary: 'Info', 
-            detail: res.data.message
+            severity: 'info',
+            summary: 'Info',
+            detail: res.data.message,
           });
         }
-      }
-    })
+      },
+    });
+  }
+  hasError(
+    controlName: 'userIdentity' | 'password' | 'rememberMe',
+    errorName: string
+  ): boolean {
+    return this.loginForm.controls[controlName]?.hasError(errorName) ?? false;
+  }
+
+  togglePasswordVisibility() {
+    this.showPassword = !this.showPassword;
   }
 }
