@@ -32,9 +32,9 @@ export class DistributorRegistrationComponent {
     'Basic Information',
     'Business Information',
     'Bank Information',
-    'Introducer Information',
+    'Verification Officer Information',
     'License Information',
-    // 'Attachment',
+    'Attachment',
   ];
   walletNo: string = '';
   districtOptions: { label: string; value: string }[] = [];
@@ -43,6 +43,29 @@ export class DistributorRegistrationComponent {
   presentPostOfficeOptions: { label: string; value: string }[] = [];
   permanentPostOfficeOptions: { label: string; value: string }[] = [];
   businessThanaOptions: { label: string; value: string }[] = [];
+  genderOptions = [
+    { label: 'Male', value: 'Male' },
+    { label: 'Female', value: 'Female' },
+    { label: 'Others', value: 'Others' },
+  ];
+  occupationOptions = [
+    { label: 'Government Service Holder', value: 'Government Service Holder' },
+    {
+      label: 'Private Sector Service Holder',
+      value: 'Private Sector Service Holder',
+    },
+    { label: 'Farmer', value: 'Farmer' },
+    { label: 'Daily Basis Worker', value: 'Daily Basis Worker' },
+    { label: 'Business', value: 'Business' },
+  ];
+  businessServiceChannelOptions = [
+    { label: 'Retail', value: 'Retail' },
+    { label: 'Wholesale', value: 'Wholesale' },
+    { label: 'Online', value: 'Online' },
+    { label: 'Direct Sales', value: 'Direct Sales' },
+    { label: 'Franchise', value: 'Franchise' },
+    { label: 'Physical Store', value: 'Physical Store' },
+  ];
 
   constructor(
     private fb: FormBuilder,
@@ -60,6 +83,8 @@ export class DistributorRegistrationComponent {
       firstName: ['', Validators.required],
       lastname: ['', Validators.required],
       nid: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
+      gender: ['', Validators.required],
+      occupation: ['', Validators.required],
       email: ['', [Validators.email]],
       dob: ['', Validators.required],
       presentaddress: ['', Validators.required],
@@ -92,14 +117,12 @@ export class DistributorRegistrationComponent {
       branchName: ['', Validators.required],
     });
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: ['', Validators.required],
       introducerName: ['', Validators.required],
       introducerId: ['', Validators.required],
       introducerPhone: [
         '',
         [Validators.required, Validators.pattern('^[0-9]{11}$')],
       ],
-      introducerRelation: ['', Validators.required],
     });
 
     this.licenseInfoForm = this.fb.group({
@@ -111,6 +134,7 @@ export class DistributorRegistrationComponent {
     this.attachmentInfoForm = this.fb.group({
       nidFront: [null, Validators.required],
       nidBack: [null, Validators.required],
+      tradeLicense: [null, Validators.required],
       picture: [null, Validators.required],
     });
 
@@ -120,7 +144,7 @@ export class DistributorRegistrationComponent {
       bankInfo: this.bankInfoForm,
       introducerInfo: this.introducerInfoForm,
       licenseInfo: this.licenseInfoForm,
-      // attachmentInfo: this.attachmentInfoForm,
+      attachmentInfo: this.attachmentInfoForm,
     });
     this.loadDistricts();
   }
@@ -174,6 +198,15 @@ export class DistributorRegistrationComponent {
         } else {
           this.licenseInfoForm.markAllAsTouched();
           this.logInvalidFields(this.licenseInfoForm);
+          alert('Please fill the required fields');
+        }
+        break;
+      case 5:
+        if (this.attachmentInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.attachmentInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.attachmentInfoForm);
           alert('Please fill the required fields');
         }
         break;
@@ -418,11 +451,16 @@ export class DistributorRegistrationComponent {
       permanentArea: formValue.basicInfo.permanentaddress,
       dob: formValue.basicInfo.dob,
       phoneNo: formValue.basicInfo.phone,
-      occupation: formValue.basicInfo.occupation || null,
+      nid: formValue.basicInfo.nid,
+      gender: formValue.basicInfo.gender?.value,
+      occupation: formValue.basicInfo.occupation,
     };
 
     const userDetails = {
       proprietorName: `${formValue.basicInfo.firstName} ${formValue.basicInfo.lastname}`,
+      businessName: formValue.businessInfo.businessName,
+      businessServiceChannelOptions:
+        formValue.businessInfo.businessServiceChannel?.value,
       businessDivision: formValue.businessInfo.businesDivision,
       businessDistrict: formValue.businessInfo.businessDistrict?.value,
       businessThana: formValue.businessInfo.businessThana?.value,
@@ -443,9 +481,10 @@ export class DistributorRegistrationComponent {
       tradeLicenseNumber: formValue.licenseInfo.tradeLicenseNumber,
       tradeLicenseAuthority: formValue.licenseInfo.tradeLicenseAuthority,
       taxIdNumber: formValue.licenseInfo.taxIdNumber,
-      // nidFront: formValue.attachmentInfo.nidFront,
-      // nidBack: formValue.attachmentInfo.nidBack,
-      // picture: formValue.attachmentInfo.picture,
+      nidFront: formValue.attachmentInfo.nidFront,
+      nidBack: formValue.attachmentInfo.nidBack,
+      tradeLicense: formValue.attachmentInfo.tradeLicense,
+      picture: formValue.attachmentInfo.picture,
     };
 
     return {
@@ -483,22 +522,18 @@ export class DistributorRegistrationComponent {
       const formData = new FormData();
       formData.append('file', file);
 
-      // Call the file service to upload the file
       this.fileService.public(formData).subscribe({
         next: (res: any) => {
-          // Update the respective form control with the uploaded file's URL/path
           this.attachmentInfoForm.patchValue({
-            [fieldName]: res.body.data, // Assuming `res.body.data` contains the file URL or path
+            [fieldName]: res.body.data,
           });
 
-          // Display a success message
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
             res.body.responseCode
           );
         },
         error: (err: any) => {
-          // Display an error message
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode

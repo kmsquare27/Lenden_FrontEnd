@@ -1,23 +1,23 @@
 <div class="card">
-    <section class="setting-list-header col-12 d-flex justify-content-space mb-2">
-      <div class="setting-list-header__title col-6 text-left">
-        <h3>Application Settings - {{serviceType | titlecase}}</h3>
-      </div>
-      <div class="setting-list-header__action col-6 text-right">
-        <button
-          class="btn btn-outline-primary mr-2"
-          type="button"
-          (click)="op.toggle($event)"
-        >
-          <i class="pi pi-filter"></i> Filter
-        </button>
-        <!-- <button class="btn btn-primary" [routerLink]="['./create']">
+  <section class="setting-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="setting-list-header__title col-6 text-left">
+      <h3>Application Settings - {{ serviceType | titlecase }}</h3>
+    </div>
+    <div class="setting-list-header__action col-6 text-right">
+      <button
+        class="btn btn-outline-primary mr-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <!-- <button class="btn btn-primary" [routerLink]="['./create']">
           <i class="uil-plus"></i> Create
         </button> -->
-      </div>
-    </section>
-  
-    <p-table
+    </div>
+  </section>
+
+  <p-table
     [value]="settingsList"
     [lazy]="true"
     (onLazyLoad)="loadData($event)"
@@ -41,27 +41,42 @@
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-settingsInfo>
       <tr>
-        <td>{{i + 1}}</td>
+        <td>{{ i + 1 }}</td>
         <td>{{ settingsInfo.settingName }}</td>
         <td>{{ settingsInfo.settingCode }}</td>
         <!-- <td>{{ settingsInfo.settingValue }}</td> -->
         <td>
-          {{settingsInfo.settingValue | slice: 0:20}}
+          {{ settingsInfo.settingValue | slice : 0 : 20 }}
           <span *ngIf="settingsInfo?.settingValue?.length > 20">...</span>
           <span>
-              <button *ngIf="settingsInfo?.settingValue?.length > 20" pButton pRipple type="button" icon="pi pi-arrow-up-right"
-                    class="p-button-rounded p-button-secondary p-button-text"
-                    (click)="show(settingsInfo?.settingValue)"></button>
+            <button
+              *ngIf="settingsInfo?.settingValue?.length > 20"
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-arrow-up-right"
+              class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(settingsInfo?.settingValue)"
+            ></button>
           </span>
-                <p-toast></p-toast>
+          <p-toast></p-toast>
         </td>
         <td>{{ settingsInfo.dataType }}</td>
-        <td>{{ settingsInfo.isActive ? "Active" : "In Active" }}</td>
+        <!-- <td>{{ settingsInfo.isActive ? "Active" : "In Active" }}</td> -->
+        <td>
+          <button
+            [ngClass]="
+              settingsInfo.isActive ? 'custom-button' : 'inactive-button'
+            "
+          >
+            {{ settingsInfo.isActive ? "Active" : "Inactive" }}
+          </button>
+        </td>
         <td>
           <div class="btn-wrapper">
             <button
               [routerLink]="['../', 'details', settingsInfo.settingCode]"
-              [queryParams]="{service: serviceType}"
+              [queryParams]="{ service: serviceType }"
               pButton
               pRipple
               type="button"
@@ -70,7 +85,7 @@
             ></button>
             <button
               [routerLink]="['../', 'edit', settingsInfo.settingCode]"
-              [queryParams]="{service: serviceType}"
+              [queryParams]="{ service: serviceType }"
               pButton
               pRipple
               type="button"
@@ -82,43 +97,47 @@
       </tr>
     </ng-template>
   </p-table>
-  </div>
-  
-  <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-    <ng-template pTemplate>
-      <div class="col-12 form-container">
-        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="categoryCode">Settings Name</label>
-            <input
-              pInputText
-              placeholder="filter by settings name"
-              id="categoryCode"
-              type="text"
-              [(ngModel)]="queryModel.settingName"
-            />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="featureCode">Settings Code</label>
-            <input
-              pInputText
-              placeholder="filter by settings code"
-              id="featureCode"
-              type="text"
-              [(ngModel)]="queryModel.settingCode"
-            />
-          </div>
-          <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-              Reset
-            </button>
-            <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-              Apply
-            </button>
-          </div>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="categoryCode">Settings Name</label>
+          <input
+            pInputText
+            placeholder="filter by settings name"
+            id="categoryCode"
+            type="text"
+            [(ngModel)]="queryModel.settingName"
+          />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="featureCode">Settings Code</label>
+          <input
+            pInputText
+            placeholder="filter by settings code"
+            id="featureCode"
+            type="text"
+            [(ngModel)]="queryModel.settingCode"
+          />
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="onReset(op, $event)"
+          >
+            Reset
+          </button>
+          <button
+            class="btn btn-outline-primary m-1"
+            (click)="onFilter(op, $event)"
+          >
+            Apply
+          </button>
         </div>
       </div>
-    </ng-template>
-  </p-overlayPanel>
-  
-  
+    </div>
+  </ng-template>
+</p-overlayPanel>
