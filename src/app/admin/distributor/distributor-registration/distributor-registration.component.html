@@ -7,21 +7,24 @@
     >
   </div>
 
-  <div class="flex items-center p-2 bg-gray-50 mb-4">
+  <div class="flex flex-col sm:flex-row items-center p-2 bg-gray-50 mb-4">
     <div class="w-full">
-      <div class="flex flex-col items-center p-2">
+      <div class="flex flex-col items-center sm:items-start p-2">
+        <!-- Stepper Line -->
         <div class="relative w-full">
           <div
             class="w-full border-t border-gray-300 absolute top-1/2 transform -translate-y-1/2"
           ></div>
 
-          <div class="flex justify-between items-center relative z-10 px-2">
+          <div
+            class="flex justify-around sm:justify-between items-center relative z-10 px-2"
+          >
             <div
               *ngFor="let step of steps; let i = index"
               class="flex items-center justify-center"
             >
               <div
-                class="w-10 h-10 flex justify-center items-center rounded-full"
+                class="w-8 h-8 sm:w-10 sm:h-10 flex justify-center items-center rounded-full"
                 [ngClass]="{
                   'bg-blue-500 text-white': i === currentStep,
                   'bg-gray-300 text-gray-700': i !== currentStep
@@ -33,13 +36,14 @@
           </div>
         </div>
 
-        <div class="flex justify-between w-full mt-1">
+        <!-- Step Descriptions -->
+        <div class="flex flex-col sm:flex-row justify-between w-full mt-4">
           <div
             *ngFor="let step of steps; let i = index"
-            class="flex flex-col items-center p-2"
+            class="flex flex-col items-center sm:items-start p-2"
           >
             <p
-              class="text-sm"
+              class="text-xs sm:text-sm"
               [ngClass]="{
                 'text-blue-500': i === currentStep,
                 'text-gray-700': i !== currentStep
@@ -52,10 +56,8 @@
       </div>
     </div>
   </div>
+
   <div class="flex flex-col justify-center">
-    <!-- <div class="text-center">
-        <h3 class="text-xl font-bold">{{ steps[currentStep] }}</h3>
-      </div> -->
     <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
       <div
         *ngIf="currentStep === 0"
@@ -73,11 +75,8 @@
           />
         </div>
 
-        <!-- Card 1: Basic Information -->
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="grid grid-cols-2 gap-4">
-            <!-- Use grid for better responsive layout -->
-            <!-- Phone -->
             <div>
               <label for="phone" class="block font-semibold">
                 Phone <span class="text-red-400">*</span>
@@ -91,7 +90,6 @@
               />
             </div>
 
-            <!-- Wallet No -->
             <div>
               <label for="walletNo" class="block font-semibold">
                 Wallet No <span class="text-red-400">*</span>
@@ -106,7 +104,6 @@
               />
             </div>
 
-            <!-- First Name -->
             <div>
               <label for="firstName" class="block font-semibold">
                 Applicant First Name <span class="text-red-400">*</span>
@@ -119,7 +116,6 @@
               />
             </div>
 
-            <!-- Last Name -->
             <div>
               <label for="lastname" class="block font-semibold">
                 Applicant Last Name <span class="text-red-400">*</span>
@@ -132,7 +128,6 @@
               />
             </div>
 
-            <!-- NID -->
             <div>
               <label for="nid" class="block font-semibold">
                 NID <span class="text-red-400">*</span>
@@ -145,7 +140,19 @@
               />
             </div>
 
-            <!-- Email -->
+            <div class="mb-4">
+              <label for="permanentDistrict" class="block font-semibold">
+                Gender <span class="text-red-400">*</span>
+              </label>
+              <p-dropdown
+                [options]="genderOptions"
+                optionLabel="label"
+                formControlName="gender"
+                [placeholder]="'Select Gender'"
+                [showClear]="true"
+              ></p-dropdown>
+            </div>
+
             <div>
               <label for="email" class="block font-semibold"> Email </label>
               <input
@@ -156,7 +163,6 @@
               />
             </div>
 
-            <!-- Date of Birth -->
             <div>
               <label for="dob" class="block font-semibold">
                 Date of Birth <span class="text-red-400">*</span>
@@ -168,14 +174,24 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
+            <div class="mb-4">
+              <label for="occupation" class="block font-semibold">
+                Occupation <span class="text-red-400">*</span>
+              </label>
+              <p-dropdown
+                [options]="occupationOptions"
+                optionLabel="label"
+                formControlName="occupation"
+                [placeholder]="'Select Occupation'"
+                [showClear]="true"
+              ></p-dropdown>
+            </div>
           </div>
         </div>
 
-        <!-- Card 2: Address -->
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex gap-8">
-            <!-- Present Address Section -->
-            <div class="w-[48%]">
+            <div class="w-[35%] md:w-[48%]">
               <h4 class="font-semibold mb-4">Present Address</h4>
               <div class="mb-4">
                 <label for="presentaddress" class="block font-semibold">
@@ -231,11 +247,9 @@
               </div>
             </div>
 
-            <!-- Vertical Divider -->
             <div class="flex items-center justify-center w-1 bg-gray-300"></div>
 
-            <!-- Permanent Address Section -->
-            <div class="w-[48%]">
+            <div class="w-[35%] md:w-[48%]">
               <h4 class="font-semibold mb-4">Permanent Address</h4>
               <div class="mb-4">
                 <label for="permanentaddress" class="block font-semibold">
@@ -295,15 +309,11 @@
         </div>
       </div>
 
-      <!-- Other steps -->
-
       <div *ngIf="currentStep === 1" [formGroup]="businessInfoForm">
-        <!-- First Card -->
         <div class="bg-white p-4 border rounded shadow-lg mb-4">
           <h2 class="text-lg font-semibold mb-4">Business Information</h2>
           <div class="flex flex-wrap gap-4">
-            <!-- Row 1 -->
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label for="businessName" class="block font-semibold">
                 Business Name <span class="text-red-400">*</span>
               </label>
@@ -314,7 +324,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label for="businessType" class="block font-semibold">
                 Business Type <span class="text-red-400">*</span>
               </label>
@@ -326,8 +336,7 @@
               />
             </div>
 
-            <!-- Row 2 -->
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label for="businessAddress" class="block font-semibold">
                 Business Address <span class="text-red-400">*</span>
               </label>
@@ -338,20 +347,20 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label for="businessServiceChannel" class="block font-semibold">
                 Business Service Channel <span class="text-red-400">*</span>
               </label>
-              <input
-                id="businessServiceChannel"
+              <p-dropdown
+                [options]="businessServiceChannelOptions"
+                optionLabel="label"
                 formControlName="businessServiceChannel"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+                [placeholder]="'Select Business Service Channel'"
+                [showClear]="true"
+              ></p-dropdown>
             </div>
 
-            <!-- Row 3 -->
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label for="businessDivision" class="block font-semibold">
                 Business Division <span class="text-red-400">*</span>
               </label>
@@ -362,7 +371,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label for="businessDistrict" class="block font-semibold">
                 Business District <span class="text-red-400">*</span>
               </label>
@@ -376,7 +385,7 @@
               ></p-dropdown>
             </div>
 
-            <div class="w-[48%] mb-4">
+            <div class="w-full md:w-[48%] mb-4">
               <label for="businessThana" class="block font-semibold">
                 Business Thana <span class="text-red-400">*</span>
               </label>
@@ -389,7 +398,7 @@
               ></p-dropdown>
             </div>
 
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label for="businessArea" class="block font-semibold">
                 Business Area <span class="text-red-400">*</span>
               </label>
@@ -403,14 +412,12 @@
           </div>
         </div>
 
-        <!-- Second Card -->
         <div class="bg-white p-4 border rounded shadow-lg">
           <h2 class="text-lg font-semibold mb-4">
             Proposed Business Territory
           </h2>
           <div class="flex flex-wrap gap-4">
-            <!-- Row 1 -->
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label for="proposedBusinessArea" class="block font-semibold">
                 Proposed Business Area <span class="text-red-400">*</span>
               </label>
@@ -421,7 +428,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label for="proposedBusinessRegion" class="block font-semibold">
                 Proposed Business Region <span class="text-red-400">*</span>
               </label>
@@ -433,8 +440,7 @@
               />
             </div>
 
-            <!-- Row 2 -->
-            <div class="w-[48%]">
+            <div class="w-full md:w-[48%]">
               <label
                 for="proposedBusinessTerritory"
                 class="block font-semibold"
@@ -456,7 +462,7 @@
       <div *ngIf="currentStep === 2" [formGroup]="bankInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex flex-wrap gap-4">
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="accountNumber" class="block font-semibold"
                 >accountNumber <span class="text-red-400">*</span></label
               >
@@ -468,7 +474,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="accountName" class="block font-semibold"
                 >accountName <span class="text-red-400">*</span></label
               >
@@ -480,7 +486,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="bankName" class="block font-semibold"
                 >bankName
                 <span class="text-red-400">*</span>
@@ -493,7 +499,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="branchName" class="block font-semibold"
                 >Bank BranchName
                 <span class="text-red-400">*</span>
@@ -512,20 +518,9 @@
       <div *ngIf="currentStep === 3" [formGroup]="introducerInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex flex-wrap gap-4">
-            <div class="mb-1 w-[48%]">
-              <label for="introducerWallet" class="block font-semibold">
-                Introducer Wallet <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="introducerWallet"
-                formControlName="introducerWallet"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-            </div>
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="introducerName" class="block font-semibold">
-                Introducer Name <span class="text-red-400">*</span>
+                Name <span class="text-red-400">*</span>
               </label>
               <input
                 id="introducerName"
@@ -534,20 +529,10 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="mb-1 w-[48%]">
-              <label for="introducerId" class="block font-semibold">
-                Introducer ID <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="introducerId"
-                formControlName="introducerId"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-            </div>
-            <div class="mb-1 w-[48%]">
+
+            <div class="w-full md:w-[48%] mb-1">
               <label for="introducerPhone" class="block font-semibold">
-                Introducer Phone <span class="text-red-400">*</span>
+                Phone <span class="text-red-400">*</span>
               </label>
               <input
                 id="introducerPhone"
@@ -556,13 +541,13 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="mb-1 w-[48%]">
-              <label for="introducerRelation" class="block font-semibold">
-                Introducer Relation <span class="text-red-400">*</span>
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="introducerId" class="block font-semibold">
+                Employee ID <span class="text-red-400">*</span>
               </label>
               <input
-                id="introducerRelation"
-                formControlName="introducerRelation"
+                id="introducerId"
+                formControlName="introducerId"
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
@@ -574,7 +559,7 @@
       <div *ngIf="currentStep === 4" [formGroup]="licenseInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex flex-wrap gap-4">
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="tradeLicence" class="block font-semibold">
                 Trade Licence <span class="text-red-400">*</span>
               </label>
@@ -585,7 +570,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="tradeLicenseNumber" class="block font-semibold">
                 Trade License Number <span class="text-red-400">*</span>
               </label>
@@ -596,7 +581,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="tradeLicenseAuthority" class="block font-semibold">
                 Trade License Authority <span class="text-red-400">*</span>
               </label>
@@ -607,7 +592,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
             </div>
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="taxIdNumber" class="block font-semibold">
                 Tax ID Number <span class="text-red-400">*</span>
               </label>
@@ -621,11 +606,10 @@
           </div>
         </div>
       </div>
-      <!-- <div *ngIf="currentStep === 5" [formGroup]="attachmentInfoForm">
+      <div *ngIf="currentStep === 5" [formGroup]="attachmentInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex flex-wrap gap-4">
-           
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="nidFront" class="block font-semibold">
                 NID Front <span class="text-red-400">*</span>
               </label>
@@ -637,8 +621,7 @@
               />
             </div>
 
-            
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="nidBack" class="block font-semibold">
                 NID Back <span class="text-red-400">*</span>
               </label>
@@ -649,9 +632,19 @@
                 (change)="onAttachmentFileChange($event, 'nidBack')"
               />
             </div>
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="tradeLicense" class="block font-semibold">
+                Trace License <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="tradeLicense"
+                type="file"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                (change)="onAttachmentFileChange($event, 'picture')"
+              />
+            </div>
 
-            
-            <div class="mb-1 w-[48%]">
+            <div class="w-full md:w-[48%] mb-1">
               <label for="picture" class="block font-semibold">
                 Picture <span class="text-red-400">*</span>
               </label>
@@ -664,7 +657,7 @@
             </div>
           </div>
         </div>
-      </div> -->
+      </div>
     </form>
   </div>
   <div class="mt-4 flex justify-end space-x-4">

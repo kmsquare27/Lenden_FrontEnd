@@ -1,11 +1,54 @@
 .merchant-list-header {
-
-    &__action {
-        text-align: right;
-    }
-
+  &__action {
+    text-align: right;
+  }
 }
 
 .mr-2 {
-    margin-right: 2px;
+  margin-right: 2px;
+}
+@mixin custom-button-style {
+  width: 92px;
+  height: 26px;
+  border-radius: 23px;
+  opacity: 1;
+}
+
+.custom-button {
+  @include custom-button-style;
+  background-color: #0fa05b26;
+  color: #009a51;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  &:hover {
+    opacity: 1;
+  }
+}
+@mixin inactive-button-style {
+  width: 92px;
+  height: 26px;
+  border-radius: 23px;
+  opacity: 1;
+}
+
+.inactive-button {
+  @include inactive-button-style;
+  background-color: #f66b6d26;
+  color: #f66b6d;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border: none;
+  cursor: pointer;
+  position: relative;
+
+  &:hover {
+    opacity: 1;
+  }
 }
