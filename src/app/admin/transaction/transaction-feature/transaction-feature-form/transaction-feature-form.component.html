@@ -24,9 +24,7 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userType"
-              >User Type <span class="required">*</span></label
-            >
+            <label htmlFor="userType">User Type </label>
             <p-dropdown
               [options]="[
                 { label: 'Distributor', value: userTypes.Distributor },
@@ -39,21 +37,7 @@
               placeholder="Select User Type"
               [showClear]="true"
             ></p-dropdown>
-            <small class="text-danger" *ngIf="hasError('userType', 'required')">
-              User Type is Required
-            </small>
           </div>
-
-          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionFeatureCode">Feature Code</label>
-            <input
-              pInputText
-              id="transactionFeatureCode"
-              type="text"
-              [readOnly]="transactionFeature?.id !== null"
-              formControlName="transactionFeatureCode"
-            />
-          </div> -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionFeatureName">Feature Name</label>
             <input
@@ -72,15 +56,6 @@
               id="transactionFeatureDescription"
               type="text"
               formControlName="transactionFeatureDescription"
-            />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="section">Section</label>
-            <input
-              pInputText
-              id="section"
-              type="text"
-              formControlName="section"
             />
           </div>
 

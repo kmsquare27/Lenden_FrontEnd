@@ -322,7 +322,7 @@ export class TransactionFeatureFormComponent implements OnInit {
         { validators: [Validators.required] }
       ),
       section: new FormControl(transactionFeatureRawValue.section, {
-        validators: [Validators.required],
+        // validators: [Validators.required],
       }),
     });
   }

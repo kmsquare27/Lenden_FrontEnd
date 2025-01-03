@@ -220,12 +220,13 @@ export class TransactionCategoryFormComponent {
         transactionCategoryRawValue.transactionCategoryCode
       ),
       transactionCategoryName: new FormControl(
-        transactionCategoryRawValue.transactionCategoryName,
+        transactionCategoryRawValue.transactionCategoryName ??
+          'Please add a category name',
         { validators: [Validators.required] }
       ),
       transactionCategoryDescription: new FormControl(
         transactionCategoryRawValue.transactionCategoryDescription ??
-          'This is a category',
+          'Add a description',
         { validators: [Validators.required] }
       ),
       transactionAmountDailyMaxLimit: new FormControl(
