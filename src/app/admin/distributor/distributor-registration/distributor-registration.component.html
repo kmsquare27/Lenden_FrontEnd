@@ -88,6 +88,14 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
                 (input)="onPhoneChange()"
               />
+              <span
+                *ngIf="
+                  basicInfoForm.controls['phone'].touched &&
+                  basicInfoForm.controls['phone'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >Phone is required</span
+              >
             </div>
 
             <div>
@@ -105,27 +113,23 @@
             </div>
 
             <div>
-              <label for="firstName" class="block font-semibold">
-                Applicant First Name <span class="text-red-400">*</span>
+              <label for="fullName" class="block font-semibold">
+                Applicant FullName <span class="text-red-400">*</span>
               </label>
               <input
-                id="firstName"
-                formControlName="firstName"
+                id="fullName"
+                formControlName="fullName"
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
-            </div>
-
-            <div>
-              <label for="lastname" class="block font-semibold">
-                Applicant Last Name <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="lastname"
-                formControlName="lastname"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <span
+                *ngIf="
+                  basicInfoForm.controls['fullName'].touched &&
+                  basicInfoForm.controls['fullName'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >Full Name is required</span
+              >
             </div>
 
             <div>
@@ -138,6 +142,22 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >NID is required</span
+              >
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('pattern')
+                "
+                class="text-red-500 text-sm"
+                >Invalid NID</span
+              >
             </div>
 
             <div class="mb-4">
@@ -163,16 +183,65 @@
               />
             </div>
 
+            <div class="mb-4">
+              <!-- Source of Income Dropdown -->
+              <label for="sourceOfIncome">Source of Income</label>
+              <p-dropdown
+                id="sourceOfIncome"
+                formControlName="sourceOfIncome"
+                [options]="sourceOfIncomeOptions"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select Source of Income"
+              ></p-dropdown>
+              <span
+                *ngIf="
+                  basicInfoForm.controls['gender'].touched &&
+                  basicInfoForm.controls['gender'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >please select a Source of Income</span
+              >
+            </div>
+            <div class="mb-4">
+              <!-- Occupation Dropdown -->
+              <label for="occupation">Occupation</label>
+              <p-dropdown
+                id="occupation"
+                formControlName="occupation"
+                [options]="occupationOptions"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select Occupation"
+              ></p-dropdown>
+              <span
+                *ngIf="
+                  basicInfoForm.controls['gender'].touched &&
+                  basicInfoForm.controls['gender'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >please select a Occupation</span
+              >
+            </div>
+
             <div>
               <label for="dob" class="block font-semibold">
                 Date of Birth <span class="text-red-400">*</span>
               </label>
+
               <input
                 id="dob"
                 formControlName="dob"
                 type="date"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  basicInfoForm.controls['gender'].touched &&
+                  basicInfoForm.controls['gender'].hasError('required')
+                "
+                >please select Date of birth</span
+              >
             </div>
             <div class="mb-4">
               <label for="occupation" class="block font-semibold">
@@ -217,6 +286,14 @@
                   [showClear]="true"
                   (onChange)="onPresentDistrictChange()"
                 ></p-dropdown>
+                <span
+                  *ngIf="
+                    basicInfoForm.controls['gender'].touched &&
+                    basicInfoForm.controls['gender'].hasError('required')
+                  "
+                  class="text-red-500 text-sm"
+                  >please select Present District</span
+                >
               </div>
 
               <div class="mb-4">
@@ -230,6 +307,14 @@
                   (onChange)="onPresentThanaChange()"
                   placeholder="Select Present Thana"
                 ></p-dropdown>
+                <span
+                  *ngIf="
+                    basicInfoForm.controls['gender'].touched &&
+                    basicInfoForm.controls['gender'].hasError('required')
+                  "
+                  class="text-red-500 text-sm"
+                  >please select Present Thana</span
+                >
               </div>
               <div class="mb-4">
                 <label for="presentPostalcode" class="block font-semibold">
@@ -244,6 +329,14 @@
                   [showClear]="true"
                   class="w-full"
                 ></p-dropdown>
+                <span
+                  *ngIf="
+                    basicInfoForm.controls['gender'].touched &&
+                    basicInfoForm.controls['gender'].hasError('required')
+                  "
+                  class="text-red-500 text-sm"
+                  >please select Present PostalCode</span
+                >
               </div>
             </div>
 
@@ -274,6 +367,14 @@
                   [showClear]="true"
                   (onChange)="onPermanentDistrictChange()"
                 ></p-dropdown>
+                <span
+                  *ngIf="
+                    basicInfoForm.controls['gender'].touched &&
+                    basicInfoForm.controls['gender'].hasError('required')
+                  "
+                  class="text-red-500 text-sm"
+                  >please select Permanent District</span
+                >
               </div>
 
               <div class="mb-4">
@@ -289,6 +390,14 @@
                   (onChange)="onPermanentThanaChange()"
                   placeholder="Select Permanent Thana"
                 ></p-dropdown>
+                <span
+                  *ngIf="
+                    basicInfoForm.controls['gender'].touched &&
+                    basicInfoForm.controls['gender'].hasError('required')
+                  "
+                  class="text-red-500 text-sm"
+                  >please select Permanent Thana</span
+                >
               </div>
               <div class="mb-4">
                 <label for="permanentPostalcode" class="block font-semibold">
@@ -303,6 +412,14 @@
                   [showClear]="true"
                   class="w-full"
                 ></p-dropdown>
+                <span
+                  *ngIf="
+                    basicInfoForm.controls['gender'].touched &&
+                    basicInfoForm.controls['gender'].hasError('required')
+                  "
+                  class="text-red-500 text-sm"
+                  >please select Permanent PostalCode</span
+                >
               </div>
             </div>
           </div>

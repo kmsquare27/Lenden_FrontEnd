@@ -66,6 +66,13 @@ export class DistributorRegistrationComponent {
     { label: 'Franchise', value: 'Franchise' },
     { label: 'Physical Store', value: 'Physical Store' },
   ];
+  sourceOfIncomeOptions = [
+    { label: 'Salary', value: 'salary' },
+    { label: 'Business', value: 'business' },
+    { label: 'Investments', value: 'investments' },
+    { label: 'Pension', value: 'pension' },
+    { label: 'Other', value: 'other' },
+  ];
 
   constructor(
     private fb: FormBuilder,
@@ -80,11 +87,12 @@ export class DistributorRegistrationComponent {
       userType: ['Distributor'],
       phone: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       walletNo: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
-      firstName: ['', Validators.required],
-      lastname: ['', Validators.required],
-      nid: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
-      gender: ['', Validators.required],
+      fullName: ['', Validators.required],
       occupation: ['', Validators.required],
+      gender: ['', Validators.required],
+      sourceOfIncome: ['', Validators.required],
+      nid: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
+
       email: ['', [Validators.email]],
       dob: ['', Validators.required],
       presentaddress: ['', Validators.required],
@@ -439,8 +447,7 @@ export class DistributorRegistrationComponent {
     const formValue = this.registrationForm.value;
 
     const basicInformation = {
-      firstName: formValue.basicInfo.firstName,
-      lastName: formValue.basicInfo.lastname,
+      fullName: formValue.basicInfo.fullName,
       email: formValue.basicInfo.email,
       presentDistrict: formValue.basicInfo.presentDistrict?.value,
       presentThana: formValue.basicInfo.presentThana?.value,
@@ -451,9 +458,13 @@ export class DistributorRegistrationComponent {
       permanentArea: formValue.basicInfo.permanentaddress,
       dob: formValue.basicInfo.dob,
       phoneNo: formValue.basicInfo.phone,
-      nid: formValue.basicInfo.nid,
+      occupation: formValue.basicInfo.occupation || null,
+      walletNo: formValue.basicInfo.walletNo,
+      sourceOfIncome: formValue.basicInfo.sourceOfIncome?.value,
       gender: formValue.basicInfo.gender?.value,
-      occupation: formValue.basicInfo.occupation,
+      nid: formValue.basicInfo.nid,
+      presentPostalcode: formValue.basicInfo.presentPostalcode?.value,
+      permanentPostalcode: formValue.basicInfo.permanentPostalcode?.value,
     };
 
     const userDetails = {
