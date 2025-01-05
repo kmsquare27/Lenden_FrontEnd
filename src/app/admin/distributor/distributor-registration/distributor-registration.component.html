@@ -243,18 +243,6 @@
                 >please select Date of birth</span
               >
             </div>
-            <div class="mb-4">
-              <label for="occupation" class="block font-semibold">
-                Occupation <span class="text-red-400">*</span>
-              </label>
-              <p-dropdown
-                [options]="occupationOptions"
-                optionLabel="label"
-                formControlName="occupation"
-                [placeholder]="'Select Occupation'"
-                [showClear]="true"
-              ></p-dropdown>
-            </div>
           </div>
         </div>
 
@@ -440,6 +428,15 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  businessInfoForm.get('taxIdNumber')?.touched &&
+                  businessInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
             <div class="w-full md:w-[48%]">
               <label for="businessType" class="block font-semibold">
@@ -514,64 +511,6 @@
                 [showClear]="true"
               ></p-dropdown>
             </div>
-
-            <div class="w-full md:w-[48%]">
-              <label for="businessArea" class="block font-semibold">
-                Business Area <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="businessArea"
-                formControlName="businessArea"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white p-4 border rounded shadow-lg">
-          <h2 class="text-lg font-semibold mb-4">
-            Proposed Business Territory
-          </h2>
-          <div class="flex flex-wrap gap-4">
-            <div class="w-full md:w-[48%]">
-              <label for="proposedBusinessArea" class="block font-semibold">
-                Proposed Business Area <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="proposedBusinessArea"
-                formControlName="proposedBusinessArea"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-            </div>
-            <div class="w-full md:w-[48%]">
-              <label for="proposedBusinessRegion" class="block font-semibold">
-                Proposed Business Region <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="proposedBusinessRegion"
-                formControlName="proposedBusinessRegion"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-            </div>
-
-            <div class="w-full md:w-[48%]">
-              <label
-                for="proposedBusinessTerritory"
-                class="block font-semibold"
-              >
-                Proposed Business Territory
-                <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="proposedBusinessTerritory"
-                formControlName="proposedBusinessTerritory"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-            </div>
           </div>
         </div>
       </div>
@@ -581,7 +520,7 @@
           <div class="flex flex-wrap gap-4">
             <div class="w-full md:w-[48%] mb-1">
               <label for="accountNumber" class="block font-semibold"
-                >accountNumber <span class="text-red-400">*</span></label
+                >Account No <span class="text-red-400">*</span></label
               >
 
               <input
@@ -590,10 +529,19 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  bankInfoForm.get('taxIdNumber')?.touched &&
+                  bankInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="accountName" class="block font-semibold"
-                >accountName <span class="text-red-400">*</span></label
+                >Account Name <span class="text-red-400">*</span></label
               >
 
               <input
@@ -602,10 +550,19 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  bankInfoForm.get('taxIdNumber')?.touched &&
+                  bankInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="bankName" class="block font-semibold"
-                >bankName
+                >Bank Name
                 <span class="text-red-400">*</span>
               </label>
 
@@ -615,10 +572,19 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  bankInfoForm.get('taxIdNumber')?.touched &&
+                  bankInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="branchName" class="block font-semibold"
-                >Bank BranchName
+                >Bank Branch
                 <span class="text-red-400">*</span>
               </label>
 
@@ -628,6 +594,15 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  bankInfoForm.get('taxIdNumber')?.touched &&
+                  bankInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
           </div>
         </div>
@@ -636,8 +611,19 @@
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex flex-wrap gap-4">
             <div class="w-full md:w-[48%] mb-1">
+              <label for="introducerWallet" class="block font-semibold">
+                Name
+              </label>
+              <input
+                id="introducerWallet"
+                formControlName="introducerWallet"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+            </div>
+            <div class="w-full md:w-[48%] mb-1">
               <label for="introducerName" class="block font-semibold">
-                Name <span class="text-red-400">*</span>
+                Name
               </label>
               <input
                 id="introducerName"
@@ -649,7 +635,7 @@
 
             <div class="w-full md:w-[48%] mb-1">
               <label for="introducerPhone" class="block font-semibold">
-                Phone <span class="text-red-400">*</span>
+                Phone
               </label>
               <input
                 id="introducerPhone"
@@ -660,11 +646,22 @@
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="introducerId" class="block font-semibold">
-                Employee ID <span class="text-red-400">*</span>
+                Introducer NID
               </label>
               <input
                 id="introducerId"
                 formControlName="introducerId"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+            </div>
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="introducerRelation" class="block font-semibold">
+                Introducer Relation
+              </label>
+              <input
+                id="introducerRelation"
+                formControlName="introducerRelation"
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
@@ -686,6 +683,15 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  licenseInfoForm.get('taxIdNumber')?.touched &&
+                  licenseInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="tradeLicenseNumber" class="block font-semibold">
@@ -697,6 +703,37 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  licenseInfoForm.get('taxIdNumber')?.touched &&
+                  licenseInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
+            </div>
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="DateofExpire" class="block font-semibold">
+                Date of Exoire of Trade License<span class="text-red-400"
+                  >*</span
+                >
+              </label>
+              <input
+                id="DateofExpire"
+                formControlName="DateofExpire"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+              <span
+                *ngIf="
+                  licenseInfoForm.get('taxIdNumber')?.touched &&
+                  licenseInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="tradeLicenseAuthority" class="block font-semibold">
@@ -708,6 +745,15 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  licenseInfoForm.get('taxIdNumber')?.touched &&
+                  licenseInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="taxIdNumber" class="block font-semibold">
@@ -719,6 +765,15 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  licenseInfoForm.get('taxIdNumber')?.touched &&
+                  licenseInfoForm.get('taxIdNumber')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
           </div>
         </div>
@@ -757,7 +812,7 @@
                 id="tradeLicense"
                 type="file"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                (change)="onAttachmentFileChange($event, 'picture')"
+                (change)="onAttachmentFileChange($event, 'tradeLicense')"
               />
             </div>
 

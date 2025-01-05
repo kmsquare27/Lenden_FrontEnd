@@ -32,7 +32,7 @@ export class DistributorRegistrationComponent {
     'Basic Information',
     'Business Information',
     'Bank Information',
-    'Verification Officer Information',
+    'Intoducer Information',
     'License Information',
     'Attachment',
   ];
@@ -43,36 +43,10 @@ export class DistributorRegistrationComponent {
   presentPostOfficeOptions: { label: string; value: string }[] = [];
   permanentPostOfficeOptions: { label: string; value: string }[] = [];
   businessThanaOptions: { label: string; value: string }[] = [];
-  genderOptions = [
-    { label: 'Male', value: 'Male' },
-    { label: 'Female', value: 'Female' },
-    { label: 'Others', value: 'Others' },
-  ];
-  occupationOptions = [
-    { label: 'Government Service Holder', value: 'Government Service Holder' },
-    {
-      label: 'Private Sector Service Holder',
-      value: 'Private Sector Service Holder',
-    },
-    { label: 'Farmer', value: 'Farmer' },
-    { label: 'Daily Basis Worker', value: 'Daily Basis Worker' },
-    { label: 'Business', value: 'Business' },
-  ];
-  businessServiceChannelOptions = [
-    { label: 'Retail', value: 'Retail' },
-    { label: 'Wholesale', value: 'Wholesale' },
-    { label: 'Online', value: 'Online' },
-    { label: 'Direct Sales', value: 'Direct Sales' },
-    { label: 'Franchise', value: 'Franchise' },
-    { label: 'Physical Store', value: 'Physical Store' },
-  ];
-  sourceOfIncomeOptions = [
-    { label: 'Salary', value: 'salary' },
-    { label: 'Business', value: 'business' },
-    { label: 'Investments', value: 'investments' },
-    { label: 'Pension', value: 'pension' },
-    { label: 'Other', value: 'other' },
-  ];
+  genderOptions: any[] = [];
+  sourceOfIncomeOptions: any[] = [];
+  businessServiceChannelOptions: any[] = [];
+  occupationOptions: any[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -92,7 +66,6 @@ export class DistributorRegistrationComponent {
       gender: ['', Validators.required],
       sourceOfIncome: ['', Validators.required],
       nid: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
-
       email: ['', [Validators.email]],
       dob: ['', Validators.required],
       presentaddress: ['', Validators.required],
@@ -110,12 +83,9 @@ export class DistributorRegistrationComponent {
       businessType: ['', Validators.required],
       businessAddress: ['', Validators.required],
       businessServiceChannel: ['', Validators.required],
+      businessDivision: ['', Validators.required],
       businessDistrict: ['', Validators.required],
       businessThana: ['', Validators.required],
-      businessArea: ['', Validators.required],
-      proposedBusinessArea: ['', Validators.required],
-      proposedBusinessRegion: ['', Validators.required],
-      proposedBusinessTerritory: ['', Validators.required],
     });
 
     this.bankInfoForm = this.fb.group({
@@ -125,12 +95,11 @@ export class DistributorRegistrationComponent {
       branchName: ['', Validators.required],
     });
     this.introducerInfoForm = this.fb.group({
-      introducerName: ['', Validators.required],
-      introducerId: ['', Validators.required],
-      introducerPhone: [
-        '',
-        [Validators.required, Validators.pattern('^[0-9]{11}$')],
-      ],
+      introducerWallet: [''],
+      introducerName: [''],
+      introducerNID: [''],
+      introducerPhone: [''],
+      introducerRelation: [''],
     });
 
     this.licenseInfoForm = this.fb.group({
@@ -138,6 +107,7 @@ export class DistributorRegistrationComponent {
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
       taxIdNumber: ['', Validators.required],
+      DateofExpire: ['', Validators.required],
     });
     this.attachmentInfoForm = this.fb.group({
       nidFront: [null, Validators.required],
@@ -155,70 +125,74 @@ export class DistributorRegistrationComponent {
       attachmentInfo: this.attachmentInfoForm,
     });
     this.loadDistricts();
+    // this.fetchDropdownOptions('GENDER');
+    // this.fetchDropdownOptions('OCCUPATION');
+    // this.fetchDropdownOptions('SOURCEOFINCOME');
   }
 
   nextStep(): void {
-    switch (this.currentStep) {
-      case 0:
-        if (this.basicInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.basicInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.basicInfoForm);
+    this.currentStep++;
+    // switch (this.currentStep) {
+    //   case 0:
+    //     if (this.basicInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.basicInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.basicInfoForm);
 
-          alert('Please fill the required fields');
-        }
-        break;
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
 
-      case 1:
-        if (this.businessInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.businessInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.businessInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
+    //   case 1:
+    //     if (this.businessInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.businessInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.businessInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
 
-      case 2:
-        if (this.bankInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.bankInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.bankInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
+    //   case 2:
+    //     if (this.bankInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.bankInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.bankInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
 
-      case 3:
-        if (this.introducerInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.introducerInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.introducerInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
+    //   case 3:
+    //     if (this.introducerInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.introducerInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.introducerInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
 
-      case 4:
-        if (this.licenseInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.licenseInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.licenseInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
-      case 5:
-        if (this.attachmentInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.attachmentInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.attachmentInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
-    }
+    //   case 4:
+    //     if (this.licenseInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.licenseInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.licenseInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
+    //   case 5:
+    //     if (this.attachmentInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.attachmentInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.attachmentInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
+    // }
   }
 
   logInvalidFields(form: any): void {
@@ -442,6 +416,31 @@ export class DistributorRegistrationComponent {
       );
     }
   }
+  fetchDropdownOptions(dropdownType: string): void {
+    this.distributorRegistration.getDropdownData(dropdownType).subscribe(
+      (response: any) => {
+        switch (dropdownType) {
+          case 'GENDER':
+            this.genderOptions = response.data || [];
+            console.log('GENDER options:', this.genderOptions);
+            break;
+          case 'OCCUPATION':
+            this.occupationOptions = response.data || [];
+            console.log('OCCUPATION options:', this.occupationOptions);
+            break;
+          case 'SOURCEOFINCOME':
+            this.sourceOfIncomeOptions = response.data || [];
+            console.log('SOURCEOFINCOME options:', this.sourceOfIncomeOptions);
+            break;
+          default:
+            console.error('Unsupported dropdown type:', dropdownType);
+        }
+      },
+      (error) => {
+        console.error(`Error fetching options for ${dropdownType}:`, error);
+      }
+    );
+  }
 
   prepareRequestPayload(): any {
     const formValue = this.registrationForm.value;
@@ -475,12 +474,7 @@ export class DistributorRegistrationComponent {
       businessDivision: formValue.businessInfo.businesDivision,
       businessDistrict: formValue.businessInfo.businessDistrict?.value,
       businessThana: formValue.businessInfo.businessThana?.value,
-      businessArea: formValue.businessInfo.businessArea,
       businessAddress: formValue.businessInfo.businessAddress,
-      proposedBusinessArea: formValue.businessInfo.proposedBusinessArea,
-      proposedBusinessRegion: formValue.businessInfo.proposedBusinessRegion,
-      proposedBusinessTerritory:
-        formValue.businessInfo.proposedBusinessTerritory,
       bankName: formValue.bankInfo.bankName,
       branchName: formValue.bankInfo.branchName,
       bankAccountNo: formValue.bankInfo.accountNumber,

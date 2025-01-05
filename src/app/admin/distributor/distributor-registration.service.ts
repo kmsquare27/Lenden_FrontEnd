@@ -12,6 +12,7 @@ import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 export class DistributorRegistrationService {
   protected requestUrl: string;
   protected resourceUrl: string;
+  protected basedropdownUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -23,6 +24,12 @@ export class DistributorRegistrationService {
       this.applicationConfigService.getEndpointFor('user/onboard');
     this.requestUrl =
       this.applicationConfigService.getRequestUrlFor('user/onboard');
+    this.basedropdownUrl =
+      this.applicationConfigService.getEndpointFor('meta/dropdown');
+  }
+  getDropdownData(dropdownType: string) {
+    const url = `${this.basedropdownUrl}?dropdownType=${dropdownType}`;
+    return this.http.get(url);
   }
   onSubmit(data: any, displayData: any, remarksDetails: any): Observable<any> {
     console.log('data from service', data);

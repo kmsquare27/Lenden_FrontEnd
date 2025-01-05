@@ -21,24 +21,12 @@ import { DsrRegistrationService } from '../dsr-registration.service';
 })
 export class DSRRegistrationComponent {
   basicInfoForm!: FormGroup;
-  businessInfoForm!: FormGroup;
-  bankInfoForm!: FormGroup;
   introducerInfoForm!: FormGroup;
-  licenseInfoForm!: FormGroup;
-  attachmentForm!: FormGroup;
-  DSRlimit!: FormGroup;
+  attachmentInfoForm!: FormGroup;
 
   registrationForm!: FormGroup;
   currentStep = 0;
-  steps = [
-    'Basic Information',
-    'Business Information',
-    'Bank Information',
-    'Introducer Information',
-    'License Information',
-    'DSR Limit Info',
-    // 'Attachment',
-  ];
+  steps = ['Basic Information', 'Introducer Information', 'Attachment'];
   walletNo: string = '';
   districtOptions: { label: string; value: string }[] = [];
   presentThanaOptions: { label: string; value: string }[] = [];
@@ -48,6 +36,28 @@ export class DSRRegistrationComponent {
   businessThanaOptions: { label: string; value: string }[] = [];
   distributorList: any[] = [];
   selectedDistributor: any;
+  genderOptions = [
+    { label: 'Male', value: 'Male' },
+    { label: 'Female', value: 'Female' },
+    { label: 'Others', value: 'Others' },
+  ];
+  occupationOptions = [
+    { label: 'Government Service Holder', value: 'Government Service Holder' },
+    {
+      label: 'Private Sector Service Holder',
+      value: 'Private Sector Service Holder',
+    },
+    { label: 'Farmer', value: 'Farmer' },
+    { label: 'Daily Basis Worker', value: 'Daily Basis Worker' },
+    { label: 'Business', value: 'Business' },
+  ];
+  sourceOfIncomeOptions = [
+    { label: 'Salary', value: 'salary' },
+    { label: 'Business', value: 'business' },
+    { label: 'Investments', value: 'investments' },
+    { label: 'Pension', value: 'pension' },
+    { label: 'Other', value: 'other' },
+  ];
 
   constructor(
     private fb: FormBuilder,
@@ -60,10 +70,10 @@ export class DSRRegistrationComponent {
     this.basicInfoForm = this.fb.group({
       userType: [{ value: 'DSR', disabled: true }, Validators.required],
       DistributorWalletNo: ['', Validators.required],
-      firstName: ['', Validators.required],
-      lastname: ['', Validators.required],
+      fullName: ['', Validators.required],
       walletNo: ['', Validators.required],
       phone: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
+      gender: ['', Validators.required],
       nid: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
       email: ['', [Validators.email]],
       dob: ['', Validators.required],
@@ -77,122 +87,92 @@ export class DSRRegistrationComponent {
       permanentThana: ['', Validators.required],
     });
 
-    this.businessInfoForm = this.fb.group({
-      businessName: ['', Validators.required],
-      businessType: ['', Validators.required],
-      businessAddress: ['', Validators.required],
-      BusinessServiceChanel: ['', Validators.required],
-      businessDivision: ['', Validators.required],
-      businessDistrict: ['', Validators.required],
-      businessThana: ['', Validators.required],
-      businessArea: ['', Validators.required],
-      proposedBusinessArea: ['', Validators.required],
-      proposedBusinessRegion: ['', Validators.required],
-      proposedBusinessTerritory: ['', Validators.required],
-    });
-
-    this.bankInfoForm = this.fb.group({
-      accountNumber: ['', Validators.required],
-      accountName: ['', Validators.required],
-      bankName: ['', Validators.required],
-      branchName: ['', Validators.required],
-    });
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: ['', Validators.required],
-      introducerName: ['', Validators.required],
-      introducerId: ['', Validators.required],
-      introducerPhone: [
-        '',
-        [Validators.required, Validators.pattern('^[0-9]{11}$')],
-      ],
-      introducerRelation: ['', Validators.required],
+      introducerWallet: [''],
+      introducerName: [''],
+      introducerNID: [''],
+      introducerPhone: [''],
+      introducerRelation: [''],
     });
-
-    this.licenseInfoForm = this.fb.group({
-      tradeLicence: ['', Validators.required],
-      tradeLicenseNumber: ['', Validators.required],
-      tradeLicenseAuthority: ['', Validators.required],
-      taxIdNumber: ['', Validators.required],
-    });
-    this.DSRlimit = this.fb.group({
-      cashoutLimit: ['', [Validators.required, Validators.pattern('^[0-9]+$')]], // Numeric values only
-      topupLimit: ['', [Validators.required, Validators.pattern('^[0-9]+$')]], // Numeric values only
+    this.attachmentInfoForm = this.fb.group({
+      nidFront: [null, Validators.required],
+      nidBack: [null, Validators.required],
+      tradeLicense: [null, Validators.required],
+      picture: [null, Validators.required],
     });
 
     this.registrationForm = this.fb.group({
       basicInfo: this.basicInfoForm,
-      businessInfo: this.businessInfoForm,
-      bankInfo: this.bankInfoForm,
       introducerInfo: this.introducerInfoForm,
-      licenseInfo: this.licenseInfoForm,
-      DSRlimit: this.DSRlimit,
+      attachmentInfo: this.attachmentInfoForm,
     });
-    this.loadDistricts();
+    // this.loadDistricts();
     this.getDistributorList();
   }
 
   nextStep(): void {
-    switch (this.currentStep) {
-      case 0:
-        if (this.basicInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.basicInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.basicInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
+    this.currentStep++;
+    // switch (this.currentStep) {
+    //   case 0:
+    //     if (this.basicInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.basicInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.basicInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
 
-      case 1:
-        if (this.businessInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.businessInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.businessInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
+    //   case 1:
+    //     if (this.businessInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.businessInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.businessInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
 
-      case 2:
-        if (this.bankInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.bankInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.bankInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
+    //   case 2:
+    //     if (this.bankInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.bankInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.bankInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
 
-      case 3:
-        if (this.introducerInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.introducerInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.introducerInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
+    //   case 3:
+    //     if (this.introducerInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.introducerInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.introducerInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
 
-      case 4:
-        if (this.licenseInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.licenseInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.licenseInfoForm);
-          alert('Please fill the required fields');
-        }
-        break;
+    //   case 4:
+    //     if (this.licenseInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.licenseInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.licenseInfoForm);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
 
-      case 5:
-        if (this.DSRlimit.valid) {
-          this.currentStep++;
-        } else {
-          this.DSRlimit.markAllAsTouched();
-          this.logInvalidFields(this.DSRlimit);
-          alert('Please fill the required fields');
-        }
-        break;
-    }
+    //   case 5:
+    //     if (this.DSRlimit.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.DSRlimit.markAllAsTouched();
+    //       this.logInvalidFields(this.DSRlimit);
+    //       alert('Please fill the required fields');
+    //     }
+    //     break;
+    // }
   }
 
   logInvalidFields(form: any): void {
@@ -378,41 +358,7 @@ export class DSRRegistrationComponent {
       );
     }
   }
-  onBusinessDistrictChange() {
-    const district = this.businessInfoForm.get('businessDistrict')?.value;
-    console.log('Selected business district:', district);
 
-    if (district) {
-      this.addressService.getThanas(district.label).subscribe(
-        (response: any) => {
-          console.log('Received thanas response:', response);
-
-          const thanas = response?.data?.data;
-          if (Array.isArray(thanas)) {
-            console.log('Received thanas:', thanas);
-
-            this.businessThanaOptions = thanas.map((thanaObj: any) => ({
-              label: thanaObj.thana,
-              value: thanaObj.thana,
-            }));
-
-            console.log(
-              'Mapped thanas for business dropdown:',
-              this.businessThanaOptions
-            );
-          } else {
-            console.error(
-              'Received thanas data is not an array or is empty:',
-              thanas
-            );
-          }
-        },
-        (error) => {
-          console.error('Error fetching thanas:', error);
-        }
-      );
-    }
-  }
   getDistributorList(): void {
     this.dsrRegistration.getDistributorList().subscribe(
       (response: any) => {
@@ -431,48 +377,46 @@ export class DSRRegistrationComponent {
       }
     );
   }
-  // onAttachmentFileChange(event: any, fieldName: string) {
-  //   if (event?.target?.files?.length > 0) {
-  //     const file = event.target.files[0];
+  onAttachmentFileChange(event: any, fieldName: string) {
+    if (event?.target?.files?.length > 0) {
+      const file = event.target.files[0];
 
-  //     const MAX_FILE_SIZE = 5 * 1024 * 1024;
-  //     const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
-  //     if (
-  //       file.size > MAX_FILE_SIZE ||
-  //       !ALLOWED_FILE_TYPES.includes(file.type)
-  //     ) {
-  //       this.alertService.showCommonAlertMessage(
-  //         'Invalid file type or size',
-  //         'ERROR'
-  //       );
-  //       return;
-  //     }
+      const MAX_FILE_SIZE = 5 * 1024 * 1024;
+      const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
+      if (
+        file.size > MAX_FILE_SIZE ||
+        !ALLOWED_FILE_TYPES.includes(file.type)
+      ) {
+        this.alertService.showCommonAlertMessage(
+          'Invalid file type or size',
+          'ERROR'
+        );
+        return;
+      }
 
-  //     const formData = new FormData();
-  //     formData.append('file', file);
+      const formData = new FormData();
+      formData.append('file', file);
 
-  //     this.fileService.public(formData).subscribe({
-  //       next: (res: any) => {
+      this.fileService.public(formData).subscribe({
+        next: (res: any) => {
+          this.attachmentInfoForm.patchValue({
+            [fieldName]: res.body.data,
+          });
 
-  //         this.attachmentInfoForm.patchValue({
-  //           [fieldName]: res.body.data,
-  //         });
-
-  //         this.alertService.showCommonAlertMessage(
-  //           res.body.responseMessage,
-  //           res.body.responseCode
-  //         );
-  //       },
-  //       error: (err: any) => {
-
-  //         this.alertService.showCommonAlertMessage(
-  //           err.error.responseMessage,
-  //           err.error.responseCode
-  //         );
-  //       },
-  //     });
-  //   }
-  // }
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+    }
+  }
   prepareRequestPayload(): any {
     const formValue = this.registrationForm.value;
 
