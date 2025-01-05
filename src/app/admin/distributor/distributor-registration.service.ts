@@ -13,6 +13,8 @@ export class DistributorRegistrationService {
   protected requestUrl: string;
   protected resourceUrl: string;
   protected basedropdownUrl: string;
+  protected basebankUrl: string;
+  protected bankBranchUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -26,22 +28,25 @@ export class DistributorRegistrationService {
       this.applicationConfigService.getRequestUrlFor('user/onboard');
     this.basedropdownUrl =
       this.applicationConfigService.getEndpointFor('meta/dropdown');
+    this.basebankUrl =
+      this.applicationConfigService.getEndpointFor('meta/bank/list');
+    this.bankBranchUrl =
+      this.applicationConfigService.getEndpointFor('meta/branches/list');
   }
   getDropdownData(dropdownType: string) {
+    console.log('calling drop down data');
     const url = `${this.basedropdownUrl}?dropdownType=${dropdownType}`;
     return this.http.get(url);
   }
-  onSubmit(data: any, displayData: any, remarksDetails: any): Observable<any> {
-    console.log('data from service', data);
-    const payload = {
-      data,
-      displayData,
-      remarksDetails,
-      url: this.requestUrl,
-      actionType: ActionTypeEnum.POST,
-      featureCode: FeatureCodeEnum.ADD_NEW_DISTRIBUTOR,
-      remarks: FeatureCodeEnum.ADD_NEW_DISTRIBUTOR,
-    };
-    return this.tempRequestService.makeRequest(payload);
+  getBankList(): Observable<any> {
+    console.log('Fetching bank list data');
+    return this.http.get<any>(this.basebankUrl);
+  }
+  getBranches(bankName: string): Observable<any> {
+    const fullUrl = `${this.bankBranchUrl}/${encodeURIComponent(bankName)}`;
+    return this.http.get<any>(fullUrl);
+  }
+  onSubmit(data: any): Observable<any> {
+    return this.http.post<any>(this.resourceUrl, data);
   }
 }

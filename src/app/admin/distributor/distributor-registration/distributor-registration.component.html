@@ -165,12 +165,21 @@
                 Gender <span class="text-red-400">*</span>
               </label>
               <p-dropdown
-                [options]="genderOptions"
-                optionLabel="label"
+                [options]="dropdownOptions.GENDER"
+                optionLabel="value"
+                optionValue="key"
                 formControlName="gender"
                 [placeholder]="'Select Gender'"
                 [showClear]="true"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  basicInfoForm.controls['gender'].touched &&
+                  basicInfoForm.controls['gender'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >please select Gender</span
+              >
             </div>
 
             <div>
@@ -184,15 +193,16 @@
             </div>
 
             <div class="mb-4">
-              <!-- Source of Income Dropdown -->
-              <label for="sourceOfIncome">Source of Income</label>
+              <label for="sourceOfIncome" class="block font-semibold">
+                Source of Income <span class="text-red-400">*</span>
+              </label>
               <p-dropdown
-                id="sourceOfIncome"
+                [options]="dropdownOptions.SOURCE_OF_INCOME"
+                optionLabel="value"
+                optionValue="key"
                 formControlName="sourceOfIncome"
-                [options]="sourceOfIncomeOptions"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="Select Source of Income"
+                [placeholder]="'Select Source of Income'"
+                [showClear]="true"
               ></p-dropdown>
               <span
                 *ngIf="
@@ -204,14 +214,13 @@
               >
             </div>
             <div class="mb-4">
-              <!-- Occupation Dropdown -->
               <label for="occupation">Occupation</label>
               <p-dropdown
                 id="occupation"
                 formControlName="occupation"
-                [options]="occupationOptions"
-                optionLabel="label"
-                optionValue="value"
+                [options]="dropdownOptions.OCCUPATION"
+                optionLabel="value"
+                optionValue="key"
                 placeholder="Select Occupation"
               ></p-dropdown>
               <span
@@ -440,14 +449,24 @@
             </div>
             <div class="w-full md:w-[48%]">
               <label for="businessType" class="block font-semibold">
-                Business Type <span class="text-red-400">*</span>
+                Business Tyoe<span class="text-red-400">*</span>
               </label>
-              <input
-                id="businessType"
+              <p-dropdown
+                [options]="dropdownOptions.BUSINESS_TYPE"
+                optionLabel="value"
+                optionValue="key"
                 formControlName="businessType"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+                [placeholder]="'Select BusinessType'"
+                [showClear]="true"
+              ></p-dropdown>
+              <span
+                *ngIf="
+                  basicInfoForm.controls['gender'].touched &&
+                  basicInfoForm.controls['gender'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >please select Business Type</span
+              >
             </div>
 
             <div class="w-full md:w-[48%]">
@@ -466,8 +485,9 @@
                 Business Service Channel <span class="text-red-400">*</span>
               </label>
               <p-dropdown
-                [options]="businessServiceChannelOptions"
-                optionLabel="label"
+                [options]="dropdownOptions.BusinessServiceChannel"
+                optionLabel="value"
+                optionValue="key"
                 formControlName="businessServiceChannel"
                 [placeholder]="'Select Business Service Channel'"
                 [showClear]="true"
@@ -478,12 +498,13 @@
               <label for="businessDivision" class="block font-semibold">
                 Business Division <span class="text-red-400">*</span>
               </label>
-              <input
-                id="businessDivision"
+              <p-dropdown
+                [options]="divisionOptions"
+                optionLabel="label"
                 formControlName="businessDivision"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+                [placeholder]="'Select Business Division'"
+                [showClear]="true"
+              ></p-dropdown>
             </div>
             <div class="w-full md:w-[48%]">
               <label for="businessDistrict" class="block font-semibold">
@@ -560,7 +581,7 @@
                 Field is required
               </span>
             </div>
-            <div class="w-full md:w-[48%] mb-1">
+            <!-- <div class="w-full md:w-[48%] mb-1">
               <label for="bankName" class="block font-semibold"
                 >Bank Name
                 <span class="text-red-400">*</span>
@@ -581,8 +602,24 @@
               >
                 Field is required
               </span>
-            </div>
+            </div> -->
             <div class="w-full md:w-[48%] mb-1">
+              <label for="bankName" class="block font-semibold">
+                Select Bank <span class="text-red-400">*</span>
+              </label>
+              <p-dropdown
+                id="bank"
+                [options]="bankList"
+                optionLabel="label"
+                optionValue="value"
+                formControlName="bankName"
+                [placeholder]="'Select Bank'"
+                [showClear]="true"
+                (onChange)="onBankNameChange()"
+              ></p-dropdown>
+            </div>
+
+            <!-- <div class="w-full md:w-[48%] mb-1">
               <label for="branchName" class="block font-semibold"
                 >Bank Branch
                 <span class="text-red-400">*</span>
@@ -603,6 +640,20 @@
               >
                 Field is required
               </span>
+            </div> -->
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="branchList" class="block font-semibold">
+                Select Bank Branch <span class="text-red-400">*</span>
+              </label>
+              <p-dropdown
+                id="bank"
+                [options]="branchList"
+                optionLabel="label"
+                optionValue="value"
+                formControlName="branchName"
+                [placeholder]="'Select Bank'"
+                [showClear]="true"
+              ></p-dropdown>
             </div>
           </div>
         </div>
@@ -612,7 +663,7 @@
           <div class="flex flex-wrap gap-4">
             <div class="w-full md:w-[48%] mb-1">
               <label for="introducerWallet" class="block font-semibold">
-                Name
+                Wallet No
               </label>
               <input
                 id="introducerWallet"
