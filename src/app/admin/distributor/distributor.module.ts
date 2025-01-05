@@ -3,9 +3,12 @@ import { CommonModule } from '@angular/common';
 
 import { DistributorRoutingModule } from './distributor-routing.module';
 import { DistributorRegistrationComponent } from './distributor-registration/distributor-registration.component';
+import { DistributorListComponent } from './distributor-list/distributor-list.component';
 
 @NgModule({
-  declarations: [],
+  declarations: [
+    DistributorListComponent
+  ],
   imports: [
     CommonModule,
     DistributorRoutingModule,
