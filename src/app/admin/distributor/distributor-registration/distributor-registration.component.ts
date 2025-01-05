@@ -538,7 +538,7 @@ export class DistributorRegistrationComponent {
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,
-      businessArea: formValue.businessInfo.businessArea || null,
+      businessArea: formValue.businessInfo.businessAddress || null,
       businessAddress: formValue.businessInfo.businessAddress || null,
       introducerWallet: formValue.introducerInfo.introducerWallet || null,
       introducerName: formValue.introducerInfo.introducerName || null,
@@ -562,11 +562,9 @@ export class DistributorRegistrationComponent {
       bloodGroup: formValue.basicInfo.bloodGroup || null,
       presentAddress: formValue.basicInfo.presentaddress || null,
       permanentAddress: formValue.basicInfo.permanentaddress || null,
-
       presentDistrict: formValue.basicInfo.presentDistrict?.value || null,
       presentThana: formValue.basicInfo.presentThana?.value || null,
       presentPostalCode: formValue.basicInfo.presentPostalcode?.value || null,
-
       permanentDistrict: formValue.basicInfo.permanentDistrict?.value || null,
       permanentThana: formValue.basicInfo.permanentThana?.value || null,
       permanentPostalCode:
@@ -574,8 +572,6 @@ export class DistributorRegistrationComponent {
       gender: formValue.basicInfo.gender || null,
       nidFrontImageData: formValue.attachmentInfo.nidFront || null,
       nidBackImageData: formValue.attachmentInfo.nidBack || null,
-
-      signatureImageData: formValue.attachmentInfo.picture || null,
     };
 
     const bankInformation = {
