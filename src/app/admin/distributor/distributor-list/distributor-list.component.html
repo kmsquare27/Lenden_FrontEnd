@@ -1,1 +1,44 @@
-<p>distributor-list works!</p>
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="user-list-header__title col-6 text-left">
+            <h3>All Distributors Pending KYC</h3>
+        </div>
+    </section>
+
+    <p-table [value]="distributors" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
+        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>SL</th>
+                <th>Phone Number</th>
+                <th>Name</th>
+                <th>NID</th>
+                <th>Gender</th>
+                <th>Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-distributor>
+            <tr>
+                <td>{{ i + 1 }}</td>
+                <td>{{ distributor.phoneNumber }}</td>
+                <td>{{ distributor.fullName }}</td>
+                <td>{{ distributor.nid }}</td>
+                <td>{{ distributor.gender }}</td>
+                <td>
+                    <div class="btn-wrapper text-left">
+                        <button pButton pRipple type="button" icon="pi pi-clock"
+                            class="p-button-rounded p-button-warning p-button-text"
+                            (click)="confirmApproval(distributor)"></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-confirmDialog header="Confirmation" icon="pi pi-exclamation-triangle" [style]="{width: '450px'}"
+    [breakpoints]="{'960px': '75vw', '640px': '90vw'}" styleClass="custom-confirm-dialog"
+    acceptButtonStyleClass="p-button-success" rejectButtonStyleClass="p-button-danger" acceptLabel="Approve"
+    rejectLabel="Cancel" [dismissableMask]="true">
+</p-confirmDialog>
