@@ -119,4 +119,14 @@ export class CbsReportService {
     const resourceUrl = this.applicationConfigService.getEndpointFor('merchant');
     return this.http.get(`${resourceUrl}/e-money/request/export?${options}`, { responseType: 'arraybuffer' });
   }
+  getRitReport(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor('admin/rit');
+    return this.http.get(`${resourceUrl}/report?${options}`, { responseType: 'arraybuffer' });
+  }
+  exportRitReport(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor('admin/rit');
+    return this.http.get(`${resourceUrl}/report/export?${options}`, { responseType: 'arraybuffer' });
+  }
 }

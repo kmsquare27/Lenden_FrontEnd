@@ -17,4 +17,5 @@ export class MultiWalletChargeConfigFilter extends QueryModel {
 export interface IMappedResponseList {
   key?: string;
   value?: string;
+  code?: string;
 }
