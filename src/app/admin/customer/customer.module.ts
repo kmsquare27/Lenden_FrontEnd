@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TableModule } from 'primeng/table';
 import { CustomerRoutingModule } from './customer-routing.module';
 import { CustomerListComponent } from './customer-list/customer-list.component';
 import { CustomerDetailsComponent } from './customer-details/customer-details.component';
@@ -26,6 +27,8 @@ import { CustomerOnboardStepTwoComponent } from './customer-onboard/customer-onb
 import { CustomerOnboardStepThreeComponent } from './customer-onboard/customer-onboard-step-three/customer-onboard-step-three.component';
 import { CustomerOnboardStepFourComponent } from './customer-onboard/customer-onboard-step-four/customer-onboard-step-four.component';
 import { DialogModule } from 'primeng/dialog';
+import { ConfirmationService } from 'primeng/api';
+import { CustomerPendingListComponent } from './customer-pending-list/customer-pending-list.component';
 @NgModule({
   declarations: [
     CustomerListComponent,
@@ -43,7 +46,8 @@ import { DialogModule } from 'primeng/dialog';
     CustomerOnboardStepOneComponent,
     CustomerOnboardStepTwoComponent,
     CustomerOnboardStepThreeComponent,
-    CustomerOnboardStepFourComponent
+    CustomerOnboardStepFourComponent,
+    CustomerPendingListComponent,
   ],
   imports: [
     CommonModule,
@@ -56,7 +60,10 @@ import { DialogModule } from 'primeng/dialog';
     AccordionModule,
     RatingModule,
     CustomerRoutingModule,
-    DialogModule
-  ]
+    DialogModule,
+    ConfirmDialogModule,
+    TableModule,
+  ],
+  providers: [ConfirmationService],
 })
-export class CustomerModule { }
+export class CustomerModule {}
