@@ -130,6 +130,11 @@ export class MultiWalletService {
     return this.http.get<any>(`${api}`);
   }
 
+  getWalletInfo(id: number): Observable<any[]> {
+    const api = `${this.multiWalletServiceRequestUrl}/wallet/details/${id}`;
+    return this.http.get<any[]>(`${api}`);
+  }
+  
   updateMultiWalletFeatureConfigMaker(
     id: number,
     data: any,
@@ -143,6 +148,43 @@ export class MultiWalletService {
       remarksDetails,
       url: `/api/v1/charge-and-fee/multi-wallet/feature/config/${id}`,
       actionType: ActionTypeEnum.PUT,
+      featureCode: featureCode,
+      remarks: featureCode,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  updateMultiWalletMaker(
+    id: number,
+    data: any,
+    displayData: any,
+    remarksDetails: any,
+    featureCode: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/multi-wallet/wallet/details/${id}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: featureCode,
+      remarks: featureCode,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  createMultiWalletMaker(
+    data: any,
+    displayData: any,
+    remarksDetails: any,
+    featureCode: string
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/multi-wallet/wallet/create`,
+      actionType: ActionTypeEnum.POST,
       featureCode: featureCode,
       remarks: featureCode,
     };

@@ -48,3 +48,7 @@ function formatDate(today: any) {
   const day = String(today.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
+
+export class IRitReportFilter extends QueryModel {
+  month?: any;
+}

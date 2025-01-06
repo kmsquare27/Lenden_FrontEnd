@@ -15,6 +15,7 @@ import {TrailBalanceListComponent} from "./trail-balance/trail-balance-list/trai
 import { SharedModule } from 'src/app/shared/shared.module';
 import { StatementComponent } from './statement/statement.component';
 import { EmoneyReportListComponent } from './emoney-report/emoney-report-list/emoney-report-list.component';
+import { RitReportComponent } from './rit-report/rit-report.component';
 
 
 @NgModule({
@@ -28,7 +29,8 @@ import { EmoneyReportListComponent } from './emoney-report/emoney-report-list/em
     TrailBalanceFormComponent,
     TrailBalanceListComponent,
     StatementComponent,
-    EmoneyReportListComponent
+    EmoneyReportListComponent,
+    RitReportComponent
   ],
   imports: [
     CommonModule,
