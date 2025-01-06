@@ -34,7 +34,6 @@ export class DSRRegistrationComponent {
   permanentThanaOptions: { label: string; value: string }[] = [];
   presentPostOfficeOptions: { label: string; value: string }[] = [];
   permanentPostOfficeOptions: { label: string; value: string }[] = [];
-  businessThanaOptions: { label: string; value: string }[] = [];
   distributorList: any[] = [];
   selectedDistributor: any;
   dropdownOptions: any = {
@@ -94,46 +93,45 @@ export class DSRRegistrationComponent {
   }
 
   nextStep(): void {
-    this.currentStep++;
-    // switch (this.currentStep) {
-    //   case 0:
-    //     if (this.basicInfoForm.valid) {
-    //       this.currentStep++;
-    //     } else {
-    //       this.basicInfoForm.markAllAsTouched();
-    //       this.logInvalidFields(this.basicInfoForm);
-    //       this.alertService.showWarningMessage(
-    //         'Please fill the required fields',
-    //         'Step 1: Basic Information'
-    //       );
-    //     }
-    //     break;
+    switch (this.currentStep) {
+      case 0:
+        if (this.basicInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.basicInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.basicInfoForm);
+          this.alertService.showWarningMessage(
+            'Please fill the required fields',
+            'Step 1: Basic Information'
+          );
+        }
+        break;
 
-    //   case 1:
-    //     if (this.introducerInfoForm.valid) {
-    //       this.currentStep++;
-    //     } else {
-    //       this.introducerInfoForm.markAllAsTouched();
-    //       this.logInvalidFields(this.introducerInfoForm);
-    //       this.alertService.showWarningMessage(
-    //         'Please fill the required fields',
-    //         'Step 4: Introducer Information'
-    //       );
-    //     }
-    //     break;
-    //   case 2:
-    //     if (this.attachmentInfoForm.valid) {
-    //       this.currentStep++;
-    //     } else {
-    //       this.introducerInfoForm.markAllAsTouched();
-    //       this.logInvalidFields(this.introducerInfoForm);
-    //       this.alertService.showWarningMessage(
-    //         'Please fill the required fields',
-    //         'Step 4: Introducer Information'
-    //       );
-    //     }
-    //     break;
-    // }
+      case 1:
+        if (this.introducerInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.introducerInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.introducerInfoForm);
+          this.alertService.showWarningMessage(
+            'Please fill the required fields',
+            'Step 4: Introducer Information'
+          );
+        }
+        break;
+      case 2:
+        if (this.attachmentInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.introducerInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.introducerInfoForm);
+          this.alertService.showWarningMessage(
+            'Please fill the required fields',
+            'Step 4: Introducer Information'
+          );
+        }
+        break;
+    }
   }
 
   logInvalidFields(form: any): void {

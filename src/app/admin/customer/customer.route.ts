@@ -13,6 +13,7 @@ import { CustomerPinResetStepOneComponent } from './customer-pin-reset/customer-
 import { CustomerPinResetStepThreeComponent } from './customer-pin-reset/customer-pin-reset-step-three/customer-pin-reset-step-three.component';
 import { CustomerPinResetStepTwoComponent } from './customer-pin-reset/customer-pin-reset-step-two/customer-pin-reset-step-two.component';
 import { CustomerPinResetComponent } from './customer-pin-reset/customer-pin-reset.component';
+import { CustomerRegistrationComponent } from './customer-registration/customer-registration.component';
 import { CustomerStatusFormComponent } from './customer-status-form/customer-status-form.component';
 
 export const CUSTOMER_ONBOARD_ROUTES = [
@@ -75,8 +76,7 @@ export const CUSTOMER_ROUTES = [
   },
   {
     path: 'onboard',
-    component: CustomerOnboardComponent,
-    children: [...CUSTOMER_ONBOARD_ROUTES],
+    component: CustomerRegistrationComponent,
   },
   {
     path: ':id',
