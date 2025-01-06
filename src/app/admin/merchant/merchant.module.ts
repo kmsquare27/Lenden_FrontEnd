@@ -32,6 +32,7 @@ import { MerchantActivityLogComponent } from './merchant-activity-log/merchant-a
 import { DialogModule } from 'primeng/dialog';
 import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
 import { MerchantRegistrationComponent } from './merchant-registration/merchant-registration.component';
+import { MerchantPendingListComponent } from './merchant-pending-list/merchant-pending-list.component';
 
 @NgModule({
   declarations: [
@@ -55,6 +56,7 @@ import { MerchantRegistrationComponent } from './merchant-registration/merchant-
     MerchantActivityLogComponent,
 
     MerchantBankPendingApprovalComponent,
+      MerchantPendingListComponent,
   ],
   imports: [
     CommonModule,
