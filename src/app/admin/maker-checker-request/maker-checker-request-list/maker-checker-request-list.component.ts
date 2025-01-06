@@ -8,7 +8,10 @@ import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IMakerCheckerRequest, IMakerCheckerRequestFilter } from '../maker-checker-request';
+import {
+  IMakerCheckerRequest,
+  IMakerCheckerRequestFilter,
+} from '../maker-checker-request';
 import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-details/maker-checker-request-details.component';
 
 @Component({
@@ -42,9 +45,6 @@ export class MakerCheckerRequestListComponent {
   minFromDate: any;
   maxToDate: any = new Date();
   minToDate: any;
-
-
-
 
   constructor(
     public router: Router,
