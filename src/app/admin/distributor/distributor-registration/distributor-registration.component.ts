@@ -6,11 +6,11 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { FileService } from 'src/app/core/services/file.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AddressService } from '../address.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
 import { DistributorRegistrationService } from '../distributor-registration.service';
-import { FileService } from 'src/app/core/services/file.service';
 @Component({
   selector: 'app-distributor-registration',
   standalone: true,
@@ -54,6 +54,14 @@ export class DistributorRegistrationComponent {
 
   bankList: { label: string; value: string }[] = [];
   branchList: { label: string; value: string }[] = [];
+  markFormGroupTouched(formGroup: FormGroup): void {
+    Object.values(formGroup.controls).forEach((control) => {
+      control.markAsTouched();
+      if (control instanceof FormGroup) {
+        this.markFormGroupTouched(control);
+      }
+    });
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -148,72 +156,82 @@ export class DistributorRegistrationComponent {
           this.currentStep++;
         } else {
           this.basicInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.basicInfoForm);
-          this.alertService.showWarningMessage(
+          this.markFormGroupTouched(this.basicInfoForm);
+          this.alertService.showCommonAlertMessage(
             'Please fill the required fields',
             'Step 1: Basic Information'
           );
         }
         break;
+
       case 1:
         if (this.businessInfoForm.valid) {
           this.currentStep++;
         } else {
           this.businessInfoForm.markAllAsTouched();
           this.logInvalidFields(this.businessInfoForm);
-          this.alertService.showWarningMessage(
+          this.alertService.showCommonAlertMessage(
             'Please fill the required fields',
             'Step 2: Business Information'
           );
+          this.markFormGroupTouched(this.businessInfoForm);
         }
         break;
+
       case 2:
         if (this.bankInfoForm.valid) {
           this.currentStep++;
         } else {
           this.bankInfoForm.markAllAsTouched();
           this.logInvalidFields(this.bankInfoForm);
-          this.alertService.showWarningMessage(
+          this.alertService.showCommonAlertMessage(
             'Please fill the required fields',
             'Step 3: Bank Information'
           );
+          this.markFormGroupTouched(this.bankInfoForm);
         }
         break;
+
       case 3:
         if (this.introducerInfoForm.valid) {
           this.currentStep++;
         } else {
           this.introducerInfoForm.markAllAsTouched();
           this.logInvalidFields(this.introducerInfoForm);
-          this.alertService.showWarningMessage(
+          this.alertService.showCommonAlertMessage(
             'Please fill the required fields',
-            'Step 4: Introducer Information'
+            'Step 4: Intoducer Information'
           );
+          this.markFormGroupTouched(this.introducerInfoForm);
         }
         break;
+
       case 4:
         if (this.licenseInfoForm.valid) {
           this.currentStep++;
         } else {
           this.licenseInfoForm.markAllAsTouched();
           this.logInvalidFields(this.licenseInfoForm);
-          this.alertService.showWarningMessage(
+          this.alertService.showCommonAlertMessage(
             'Please fill the required fields',
             'Step 5: License Information'
           );
+          this.markFormGroupTouched(this.licenseInfoForm);
         }
         break;
       case 5:
         if (this.attachmentInfoForm.valid) {
           this.currentStep++;
         } else {
-          this.licenseInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.licenseInfoForm);
-          this.alertService.showWarningMessage(
+          this.attachmentInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.attachmentInfoForm);
+          this.alertService.showCommonAlertMessage(
             'Please fill the required fields',
-            'Step 5: License Information'
+            'Step 6: Attachment'
           );
+          this.markFormGroupTouched(this.attachmentInfoForm);
         }
+        break;
     }
   }
 
@@ -221,7 +239,7 @@ export class DistributorRegistrationComponent {
     Object.keys(form.controls).forEach((controlName) => {
       const control = form.get(controlName);
       if (control?.invalid) {
-        console.log(`Field ${controlName} is invalid`);
+        // console.log(Field ${controlName} is invalid);
       }
     });
   }
@@ -288,8 +306,6 @@ export class DistributorRegistrationComponent {
 
   onPresentDistrictChange() {
     const district = this.basicInfoForm.get('presentDistrict')?.value;
-    console.log('Selected district:', district);
-
     if (district) {
       this.addressService.getThanas(district.label).subscribe(
         (response: any) => {
@@ -519,16 +535,16 @@ export class DistributorRegistrationComponent {
       (response: any) => {
         if (response?.data) {
           this.dropdownOptions[dropdownType] = response.data;
-          console.log(
-            `${dropdownType} options:`,
-            this.dropdownOptions[dropdownType]
-          );
+          // console.log(
+          //   ${dropdownType} options:,
+          //   this.dropdownOptions[dropdownType]
+          // );
         } else {
-          console.error(`No data received for ${dropdownType}`);
+          // console.error(No data received for ${dropdownType});
         }
       },
       (error) => {
-        console.error(`Error fetching options for ${dropdownType}:`, error);
+        // console.error(Error fetching options for ${dropdownType}:, error);
       }
     );
   }
@@ -550,7 +566,7 @@ export class DistributorRegistrationComponent {
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,
-      businessArea: formValue.businessInfo.businessAddress || null,
+      businessArea: formValue.businessInfo.businessArea || null,
       businessAddress: formValue.businessInfo.businessAddress || null,
       introducerWallet: formValue.introducerInfo.introducerWallet || null,
       introducerName: formValue.introducerInfo.introducerName || null,
@@ -565,6 +581,14 @@ export class DistributorRegistrationComponent {
       TINNumber: formValue.licenseInfo.TINNumber || null,
       BINNumber: formValue.licenseInfo.BINNumber || null,
       tradeLicenseExpiryDate: formValue.licenseInfo.DateofExpire || null,
+      distributorWalletNo: formValue.basicInfo.phone,
+      businessEmail: formValue.businessInfo.businessEmail || null, // Missing
+      proposedBusinessArea: formValue.businessInfo.proposedBusinessArea || null, // Missing
+      proposedBusinessRegion:
+        formValue.businessInfo.proposedBusinessRegion || null, // Missing
+      proposedBusinessTerritory:
+        formValue.businessInfo.proposedBusinessTerritory || null, // Missing
+      dsrWalletNo: formValue.businessInfo.dsrWalletNo || null, // Missing
     };
 
     const ekycData = {
@@ -574,16 +598,25 @@ export class DistributorRegistrationComponent {
       bloodGroup: formValue.basicInfo.bloodGroup || null,
       presentAddress: formValue.basicInfo.presentaddress || null,
       permanentAddress: formValue.basicInfo.permanentaddress || null,
-      presentDistrict: formValue.basicInfo.presentDistrict?.value || null,
-      presentThana: formValue.basicInfo.presentThana?.value || null,
-      presentPostalCode: formValue.basicInfo.presentPostalcode?.value || null,
-      permanentDistrict: formValue.basicInfo.permanentDistrict?.value || null,
-      permanentThana: formValue.basicInfo.permanentThana?.value || null,
+
+      presentDistrict: formValue.basicInfo.presentDistrict.label || null,
+      presentThana: formValue.basicInfo.presentThana || null,
+      presentPostalCode: formValue.basicInfo.presentPostalcode.value || null,
+
+      permanentDistrict: formValue.basicInfo.permanentDistrict.label || null,
+      permanentThana: formValue.basicInfo.permanentThana || null,
       permanentPostalCode:
-        formValue.basicInfo.permanentPostalcode?.value || null,
+        formValue.basicInfo.permanentPostalcode.value || null,
       gender: formValue.basicInfo.gender || null,
       nidFrontImageData: formValue.attachmentInfo.nidFront || null,
       nidBackImageData: formValue.attachmentInfo.nidBack || null,
+
+      signatureImageData: formValue.attachmentInfo.picture || null,
+      fatherName: formValue.basicInfo.fatherName || null, // Missing
+      motherName: formValue.basicInfo.motherName || null, // Missing
+      presentDivision: formValue.basicInfo.presentDivision?.value || null, // Missing
+      permanentDivision: formValue.basicInfo.permanentDivision?.value || null, // Missing
+      liveSelfieImageData: formValue.attachmentInfo.liveSelfie || null, // Missing
     };
 
     const bankInformation = {
@@ -591,6 +624,7 @@ export class DistributorRegistrationComponent {
       bankAccountName: formValue.bankInfo.accountName || null,
       bankName: formValue.bankInfo.bankName || null,
       bankBranchName: formValue.bankInfo.branchName || null,
+      routingNumber: formValue.bankInfo.routingNumber || null, // Missing
     };
 
     return {
@@ -651,19 +685,17 @@ export class DistributorRegistrationComponent {
       });
     }
   }
+  hasError(controlName: string, errorName: string): boolean {
+    const control = this.registrationForm.get(controlName);
+    return (control?.touched && control?.hasError(errorName)) || false;
+  }
 
   onSubmit(): void {
-    console.log('submitbutton is clicked');
-    console.log(this.registrationForm);
-    console.log(this.registrationForm.valid);
-
     const requestPayload = this.prepareRequestPayload();
 
     if (this.registrationForm.valid) {
-      console.log('inside the calling');
       this.distributorRegistration.onSubmit(requestPayload).subscribe({
         next: (res: any) => {
-          // Show the response message regardless of the response code
           this.alertService.showCommonAlertMessage(
             res.responseMessage,
             res.responseCode
