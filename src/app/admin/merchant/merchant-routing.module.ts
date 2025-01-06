@@ -1,13 +1,14 @@
-import { Component, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { MERCHANT_REGISTERED_ROUTES } from './merchant-registered/merchant-registered.route';
-import { MERCHANT_REQUEST_ROUTES } from './merchant-request/merchant-request.route';
-import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
-import { MerchantRegisteredFormComponent } from './merchant-registered/merchant-registered-form/merchant-registered-form.component';
-import { MerchantProfileMakerCheckerComponent } from './merchant-profile-maker-checker/merchant-profile-maker-checker.component';
 import { MerchantActivityLogComponent } from './merchant-activity-log/merchant-activity-log.component';
 import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
+import { MerchantPendingListComponent } from './merchant-pending-list/merchant-pending-list.component';
+import { MerchantProfileMakerCheckerComponent } from './merchant-profile-maker-checker/merchant-profile-maker-checker.component';
+import { MerchantRegisteredFormComponent } from './merchant-registered/merchant-registered-form/merchant-registered-form.component';
+import { MERCHANT_REGISTERED_ROUTES } from './merchant-registered/merchant-registered.route';
 import { MerchantRegistrationComponent } from './merchant-registration/merchant-registration.component';
+import { MERCHANT_REQUEST_ROUTES } from './merchant-request/merchant-request.route';
+import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
 
 const routes: Routes | any = [
   ...MERCHANT_REQUEST_ROUTES,
@@ -35,6 +36,10 @@ const routes: Routes | any = [
   {
     path: 'registration',
     component: MerchantRegistrationComponent,
+  },
+  {
+    path: '',
+    component: MerchantPendingListComponent,
   },
 ];
 
