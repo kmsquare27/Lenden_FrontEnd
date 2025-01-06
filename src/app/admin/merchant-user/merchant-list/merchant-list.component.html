@@ -50,7 +50,17 @@
         <td>{{ merchantInfo.mobileNo }}</td>
         <td>{{ merchantInfo.email }}</td>
         <td>{{ getRoleLabel(merchantInfo.role) }}</td>
-        <td>{{ merchantInfo.isActive ? "Active" : "Inactive" }}</td>
+        <!-- <td>{{ merchantInfo.isActive ? "Active" : "Inactive" }}</td> -->
+        <td>
+          <button
+            [ngClass]="
+              merchantInfo.isActive ? 'custom-button' : 'inactive-button'
+            "
+          >
+            {{ merchantInfo.isActive ? "Active" : "Inactive" }}
+          </button>
+        </td>
+
         <td>
           <div class="btn-wrapper">
             <button
@@ -83,11 +93,23 @@
               icon="pi pi-info-circle"
               class="p-button-rounded p-button-secondary p-button-text"
             ></button>
-            <button pButton pRipple type="button" icon="pi pi-list"
-                            class="p-button-rounded p-button-secondary p-button-text"
-                            [pTooltip]="(merchantInfo.role === 1001 || merchantInfo.role === 1002) ? 'Menu Permissions' : 'Menu Permissions (Not Allowed)'" tooltipPosition="top"
-                            [disabled]="merchantInfo.role !== 1001 && merchantInfo.role !== 1002"
-                            [routerLink]="['menu-permission', merchantInfo.userName]"></button>
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-list"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [pTooltip]="
+                merchantInfo.role === 1001 || merchantInfo.role === 1002
+                  ? 'Menu Permissions'
+                  : 'Menu Permissions (Not Allowed)'
+              "
+              tooltipPosition="top"
+              [disabled]="
+                merchantInfo.role !== 1001 && merchantInfo.role !== 1002
+              "
+              [routerLink]="['menu-permission', merchantInfo.userName]"
+            ></button>
           </div>
         </td>
       </tr>
@@ -135,24 +157,22 @@
         </div>
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="isActive">Is Active</label>
-            <p-dropdown
-                [options]="status"
-                optionLabel="label"
-                optionValue="value"
-                [(ngModel)]="queryModel.status"
-                placeholder="--Select--"
-              ></p-dropdown>
-            <!-- <input
+          <label htmlFor="isActive">Is Active</label>
+          <p-dropdown
+            [options]="status"
+            optionLabel="label"
+            optionValue="value"
+            [(ngModel)]="queryModel.status"
+            placeholder="--Select--"
+          ></p-dropdown>
+          <!-- <input
               pInputText
               placeholder="filter by banner action code"
               id="categoryCode"
               type="text"
               [(ngModel)]="queryModel.actionCode"
             /> -->
-          
-          
-          
+
           <!-- <p-checkbox
             inputId="isActive"
             [(ngModel)]="queryModel.isActive"

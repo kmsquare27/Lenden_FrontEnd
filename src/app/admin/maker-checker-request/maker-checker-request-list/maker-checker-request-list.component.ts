@@ -1,5 +1,6 @@
+import { DatePipe } from '@angular/common';
 import { Component } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -12,7 +13,6 @@ import {
   IMakerCheckerRequestFilter,
 } from '../maker-checker-request';
 import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-details/maker-checker-request-details.component';
-import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-maker-checker-request-list',
@@ -71,7 +71,6 @@ export class MakerCheckerRequestListComponent {
         this.queryModel.pageSize = res.data.pageSize;
         this.totalSize = res.data.totalItems;
         this.requestList = [...res.data.data];
-        console.log('pop up data ===>>>', this.requestList);
       },
       error: (err: any) => {
         console.log(err);
@@ -130,10 +129,12 @@ export class MakerCheckerRequestListComponent {
     details.displayData = JSON.stringify(parseObj);
     let data = details;
 
+    const isMobile = window.innerWidth <= 768; // Common mobile breakpoint
+
     this.ref = this.dialogService.open(MakerCheckerRequestDetailsComponent, {
       data,
       header: details.featureCode,
-      width: '70%',
+      width: isMobile ? '70%' : '40%',
       maximizable: true,
     });
 

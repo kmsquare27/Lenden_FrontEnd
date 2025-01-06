@@ -1,0 +1,93 @@
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { MultiWalletService } from '../../multi-wallet.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+
+@Component({
+  selector: 'app-multi-wallet-wallets-create',
+  templateUrl: './multi-wallet-wallets-create.component.html',
+  styleUrls: ['./multi-wallet-wallets-create.component.scss']
+})
+export class MultiWalletWalletsCreateComponent implements OnInit {
+  walletForm: FormGroup | any;
+  walletDetails: any;
+
+  // Dropdown with number values
+  userTypeList = [1, 2, 3, 4, 5];
+
+  status = [
+    { name: 'Active', value: 'true' },
+    { name: 'Inactive', value: 'false' },
+  ]
+
+  constructor(
+    private route: Router,
+    private fb: FormBuilder,
+    private alertService: AlertService,
+    private multiWalletService: MultiWalletService,
+    private activatedRoute: ActivatedRoute
+  ) { }
+
+  ngOnInit() {
+    this.initForm();
+  }
+
+  initForm() {
+    this.walletForm = this.fb.group({
+      walletTitle: [
+        this.walletDetails?.walletTitle || '',
+        Validators.required,
+      ],
+      walletCode: [
+        this.walletDetails?.walletCode || '',
+        Validators.required,
+      ],
+      priority: [
+        this.walletDetails?.priority || '',
+        [Validators.required, Validators.min(1)],
+      ],
+      userType: [
+        this.walletDetails?.userType || null,
+        Validators.required,
+      ],
+      isActive: [
+        this.walletDetails?.active || '',
+        Validators.required,
+      ],
+    });
+  }
+
+  submit() {
+    if (this.walletForm.invalid) {
+      this.walletForm.markAllAsTouched(); // Mark fields as touched to display validation errors
+      return;
+    }
+
+    this.multiWalletService
+      .createMultiWalletMaker(
+        this.walletForm.value,
+        JSON.stringify(this.walletForm.value),
+        'New data has been updated',
+        FeatureCodeEnum.ADD_MULTI_WALLET
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          this.walletForm.reset();
+          this.route.navigate(['/admin/multi-wallet/wallets']);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+  }
+}

@@ -1,6 +1,7 @@
 import {
   Component,
   EventEmitter,
+  HostListener,
   Input,
   Output,
   SimpleChanges,
@@ -24,6 +25,13 @@ export class CustomCalendarComponent {
   showFromDateWarning: boolean = false;
   showToDateWarning: boolean = false;
   @ViewChild('primeCalendar') calendar!: Calendar;
+  isMobile = window.innerWidth <= 768;
+
+  // Add to constructor or ngOnInit
+  @HostListener('window:resize')
+  onResize() {
+    this.isMobile = window.innerWidth <= 768;
+  }
 
   ngOnInit() {
     this.hide = false;
@@ -33,7 +41,7 @@ export class CustomCalendarComponent {
 
   setMinMaxDate() {
     this.minToDate = new Date(this.queryModel.fromDate);
-    console.log("minn", this.minToDate);
+    console.log('minn', this.minToDate);
   }
 
   setDay() {
@@ -67,7 +75,6 @@ export class CustomCalendarComponent {
 
   // Emit an event when the calendar is clicked
   @Output() calendarClick = new EventEmitter<void>();
-
 
   // Method to handle date selection
   onDateSelected() {

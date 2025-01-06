@@ -1,0 +1,489 @@
+<div class="flex flex-col">
+  <h1 class="text-custom">DSR Registration</h1>
+  <div class="account-creation">
+    <i class="fas fa-user-plus logo-icon"></i>
+    <span class="account-text">Account Creation – DSR Registration</span>
+  </div>
+
+  <div class="flex items-center p-2 bg-gray-50 mb-4">
+    <div class="w-full">
+      <div class="flex flex-col items-center p-2">
+        <div class="relative w-full">
+          <div
+            class="w-full border-t border-gray-300 absolute top-1/2 transform -translate-y-1/2"
+          ></div>
+
+          <div class="flex justify-between items-center relative z-10 px-2">
+            <div
+              *ngFor="let step of steps; let i = index"
+              class="flex items-center justify-center"
+            >
+              <div
+                class="w-10 h-10 flex justify-center items-center rounded-full"
+                [ngClass]="{
+                  'bg-blue-500 text-white': i === currentStep,
+                  'bg-gray-300 text-gray-700': i !== currentStep
+                }"
+              >
+                {{ i + 1 }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step Names Below the Circles -->
+        <div class="flex justify-between w-full mt-1">
+          <div
+            *ngFor="let step of steps; let i = index"
+            class="flex flex-col items-center p-2"
+          >
+            <p
+              class="text-sm"
+              [ngClass]="{
+                'text-blue-500': i === currentStep,
+                'text-gray-700': i !== currentStep
+              }"
+            >
+              {{ step }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card View -->
+  <div class="flex flex-col justify-center">
+    <!-- <div class="text-center">
+        <h3 class="text-xl font-bold">{{ steps[currentStep] }}</h3>
+      </div> -->
+    <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
+      <div
+        *ngIf="currentStep === 0"
+        [formGroup]="basicInfoForm"
+        class="flex flex-col gap-8 ml-4"
+      >
+        <!-- Card: User Type -->
+        <div class="card p-4">
+          <label for="userType" class="font-bold text-lg">User Type</label>
+          <select
+            id="userType"
+            class="mt-2 p-2 border rounded w-full bg-gray-100 cursor-not-allowed"
+            formControlName="userType"
+          >
+            <option value="DSR">DSR</option>
+          </select>
+
+          <div class="mt-4">
+            <label for="DistributorWalletNo" class="block font-semibold">
+              Distributor Wallet No <span class="text-red-400">*</span>
+            </label>
+            <p-dropdown
+              [options]="distributorList"
+              [(ngModel)]="selectedDistributor"
+              optionLabel="label"
+              placeholder="Select a Distributor"
+              formControlName="DistributorWalletNo"
+              class="w-full border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+            ></p-dropdown>
+          </div>
+        </div>
+
+        <div class="p-4 bg-white border rounded shadow-lg">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="phone" class="block font-semibold">
+                Phone <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="phone"
+                formControlName="phone"
+                type="tel"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                (input)="onPhoneChange()"
+              />
+            </div>
+
+            <div>
+              <label for="walletNo" class="block font-semibold">
+                Wallet No <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="walletNo"
+                formControlName="walletNo"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [value]="walletNo"
+                [readonly]="true"
+              />
+            </div>
+            <div>
+              <label for="fullName" class="block font-semibold">
+                Applicant FullName <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="fullName"
+                formControlName="fullName"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+              <span
+                *ngIf="
+                  basicInfoForm.controls['fullName'].touched &&
+                  basicInfoForm.controls['fullName'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >Full Name is required</span
+              >
+            </div>
+
+            <div>
+              <label for="nid" class="block font-semibold">
+                NID <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="nid"
+                formControlName="nid"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >NID is required</span
+              >
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('pattern')
+                "
+                class="text-red-500 text-sm"
+                >Invalid NID</span
+              >
+            </div>
+
+            <div class="mb-4">
+              <label for="permanentDistrict" class="block font-semibold">
+                Gender <span class="text-red-400">*</span>
+              </label>
+              <p-dropdown
+                [options]="dropdownOptions.GENDER"
+                optionLabel="value"
+                optionValue="key"
+                formControlName="gender"
+                [placeholder]="'Select Gender'"
+                [showClear]="true"
+              ></p-dropdown>
+              <span
+                *ngIf="
+                  basicInfoForm.controls['gender'].touched &&
+                  basicInfoForm.controls['gender'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >please select Gender</span
+              >
+            </div>
+
+            <div>
+              <label for="email" class="block font-semibold"> Email </label>
+              <input
+                id="email"
+                formControlName="email"
+                type="email"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+            </div>
+
+            <div>
+              <label for="dob" class="block font-semibold">
+                Date of Birth <span class="text-red-400">*</span>
+              </label>
+
+              <input
+                id="dob"
+                formControlName="dob"
+                type="date"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+              <span
+                *ngIf="
+                  basicInfoForm.controls['gender'].touched &&
+                  basicInfoForm.controls['gender'].hasError('required')
+                "
+                >please select Date of birth</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Address -->
+        <div class="p-4 bg-white border rounded shadow-lg">
+          <div class="flex gap-8">
+            <!-- Present Address Section -->
+            <div class="w-[48%]">
+              <h4 class="font-semibold mb-4">Present Address</h4>
+              <div class="mb-4">
+                <label for="presentaddress" class="block font-semibold">
+                  Present Address <span class="text-red-400">*</span>
+                </label>
+                <input
+                  id="presentaddress"
+                  formControlName="presentaddress"
+                  type="text"
+                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                />
+              </div>
+
+              <div class="mb-4">
+                <label for="presentDistrict" class="block font-semibold">
+                  Present District <span class="text-red-400">*</span>
+                </label>
+                <p-dropdown
+                  [options]="districtOptions"
+                  optionLabel="label"
+                  formControlName="presentDistrict"
+                  [placeholder]="'Select District'"
+                  [showClear]="true"
+                  (onChange)="onPresentDistrictChange()"
+                ></p-dropdown>
+              </div>
+
+              <div class="mb-4">
+                <label for="presentThana">Present Thana</label>
+                <p-dropdown
+                  id="presentThana"
+                  formControlName="presentThana"
+                  [options]="presentThanaOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  (onChange)="onPresentThanaChange()"
+                  placeholder="Select Present Thana"
+                ></p-dropdown>
+              </div>
+              <div class="mb-4">
+                <label for="presentPostalcode" class="block font-semibold">
+                  Postal Code <span class="text-red-400">*</span>
+                </label>
+                <p-dropdown
+                  id="presentPostalcode"
+                  formControlName="presentPostalcode"
+                  [options]="presentPostOfficeOptions"
+                  optionLabel="value"
+                  placeholder="Select Postal Code"
+                  [showClear]="true"
+                  class="w-full"
+                ></p-dropdown>
+              </div>
+            </div>
+
+            <!-- Vertical Divider -->
+            <div class="flex items-center justify-center w-1 bg-gray-300"></div>
+
+            <!-- Permanent Address Section -->
+            <div class="w-[48%]">
+              <h4 class="font-semibold mb-4">Permanent Address</h4>
+              <div class="mb-4">
+                <label for="permanentaddress" class="block font-semibold">
+                  Permanent Address <span class="text-red-400">*</span>
+                </label>
+                <input
+                  id="permanentaddress"
+                  formControlName="permanentaddress"
+                  type="text"
+                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                />
+              </div>
+              <div class="mb-4">
+                <label for="permanentDistrict" class="block font-semibold">
+                  Permanent District <span class="text-red-400">*</span>
+                </label>
+                <p-dropdown
+                  [options]="districtOptions"
+                  optionLabel="label"
+                  formControlName="permanentDistrict"
+                  [placeholder]="'Select District'"
+                  [showClear]="true"
+                  (onChange)="onPermanentDistrictChange()"
+                ></p-dropdown>
+              </div>
+
+              <div class="mb-4">
+                <label for="permanentThana" class="block font-semibold">
+                  Permanent Thana <span class="text-red-400">*</span>
+                </label>
+                <p-dropdown
+                  id="permanentThana"
+                  formControlName="permanentThana"
+                  [options]="permanentThanaOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  (onChange)="onPermanentThanaChange()"
+                  placeholder="Select Permanent Thana"
+                ></p-dropdown>
+              </div>
+              <div class="mb-4">
+                <label for="permanentPostalcode" class="block font-semibold">
+                  Postal Code <span class="text-red-400">*</span>
+                </label>
+                <p-dropdown
+                  id="permanentPostalcode"
+                  formControlName="permanentPostalcode"
+                  [options]="permanentPostOfficeOptions"
+                  optionLabel="value"
+                  placeholder="Select Postal Code"
+                  [showClear]="true"
+                  class="w-full"
+                ></p-dropdown>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="currentStep === 1" [formGroup]="introducerInfoForm">
+        <div class="p-4 bg-white border rounded shadow-lg">
+          <div class="flex flex-wrap gap-4">
+            <div class="mb-1 w-[48%]">
+              <label for="introducerWallet" class="block font-semibold">
+                Introducer Wallet
+              </label>
+              <input
+                id="introducerWallet"
+                formControlName="introducerWallet"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+            </div>
+            <div class="mb-1 w-[48%]">
+              <label for="introducerName" class="block font-semibold">
+                Introducer Name
+              </label>
+              <input
+                id="introducerName"
+                formControlName="introducerName"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+            </div>
+            <div class="mb-1 w-[48%]">
+              <label for="introducerId" class="block font-semibold">
+                Introducer NID
+              </label>
+              <input
+                id="introducerId"
+                formControlName="introducerId"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+            </div>
+            <div class="mb-1 w-[48%]">
+              <label for="introducerPhone" class="block font-semibold">
+                Introducer Phone
+              </label>
+              <input
+                id="introducerPhone"
+                formControlName="introducerPhone"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+            </div>
+            <div class="mb-1 w-[48%]">
+              <label for="introducerRelation" class="block font-semibold">
+                Introducer Relation
+              </label>
+              <input
+                id="introducerRelation"
+                formControlName="introducerRelation"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="currentStep === 2" [formGroup]="attachmentInfoForm">
+        <div class="p-4 bg-white border rounded shadow-lg">
+          <div class="flex flex-wrap gap-4">
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="nidFront" class="block font-semibold">
+                NID Front <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="nidFront"
+                type="file"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                (change)="onAttachmentFileChange($event, 'nidFront')"
+              />
+            </div>
+
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="nidBack" class="block font-semibold">
+                NID Back <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="nidBack"
+                type="file"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                (change)="onAttachmentFileChange($event, 'nidBack')"
+              />
+            </div>
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="tradeLicense" class="block font-semibold">
+                Trace License <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="tradeLicense"
+                type="file"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                (change)="onAttachmentFileChange($event, 'tradeLicense')"
+              />
+            </div>
+
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="picture" class="block font-semibold">
+                Picture <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="picture"
+                type="file"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                (change)="onAttachmentFileChange($event, 'picture')"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Navigation Buttons -->
+  <div class="mt-4 flex justify-end space-x-4">
+    <button
+      *ngIf="currentStep > 0"
+      type="button"
+      (click)="previousStep()"
+      class="bg-gray-400 text-white py-2 px-4 rounded"
+    >
+      Previous
+    </button>
+    <button
+      *ngIf="currentStep < steps.length - 1"
+      type="button"
+      (click)="nextStep()"
+      class="bg-blue-500 text-white py-2 px-4 rounded"
+    >
+      Next
+    </button>
+    <button
+      *ngIf="currentStep === steps.length - 1"
+      type="submit"
+      (click)="onSubmit()"
+      class="bg-green-500 text-white py-2 px-4 rounded"
+    >
+      Submit
+    </button>
+  </div>
+</div>

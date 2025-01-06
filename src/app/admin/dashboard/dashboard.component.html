@@ -8,40 +8,25 @@
       <div *ngIf="screenSize>=1850" class="card header-style">
         <div class="row">
           <div class="col-3">
-            <p-image
-              src="../../../assets/images/customerBalance.png"
-              alt="asdf"
-              width="75"
-              height="75"
-            ></p-image>
+            <p-image src="../../../assets/images/customerBalance.png" alt="asdf" width="75" height="75"></p-image>
           </div>
           <div class="col-9 my-auto">
             <H3 class="header-section">User Balance</H3>
-            <H3
-              ><span style="margin-right: 5px">৳</span
-              >{{ balanceData[0].balanceValue | number }}</H3
-            >
+            <H3><span style="margin-right: 5px">৳</span>{{ balanceData[0].balanceValue | number }}</H3>
           </div>
         </div>
       </div>
 
       <div *ngIf="screenSize<1850" class="card header-style">
-          <div class="text-center" style="margin-bottom:5px">
-            <p-image
-              src="../../../assets/images/customerBalance.png"
-              alt="asdf"
-              width="70"
-              height="70"
-            ></p-image>
-          </div>
-          <div class="text-center">
-            <H4 class="header-section">User Balance</H4>
-            <H3
-              ><span style="margin-right: 5px">৳</span>
-              <span>{{ balanceData[0].balanceValue}}</span>
-            </H3
-            >
-          </div>
+        <div class="text-center" style="margin-bottom:5px">
+          <p-image src="../../../assets/images/customerBalance.png" alt="asdf" width="70" height="70"></p-image>
+        </div>
+        <div class="text-center">
+          <H4 class="header-section">User Balance</H4>
+          <H3><span style="margin-right: 5px">৳</span>
+            <span>{{ balanceData[0].balanceValue}}</span>
+          </H3>
+        </div>
       </div>
 
     </div>
@@ -49,31 +34,18 @@
       <div *ngIf="screenSize>=1850" class="card header-style">
         <div class="row">
           <div class="col-3">
-            <p-image
-              src="../../../assets/images/merchantBalance.png"
-              alt="asdf"
-              width="75"
-              height="75"
-            ></p-image>
+            <p-image src="../../../assets/images/merchantBalance.png" alt="asdf" width="75" height="75"></p-image>
           </div>
           <div class="col-9 my-auto">
             <H3 class="header-section">{{ balanceData[1].balanceName }}</H3>
-            <H3
-              ><span style="margin-right: 5px">৳</span
-              >{{ balanceData[1].balanceValue | number }}</H3
-            >
+            <H3><span style="margin-right: 5px">৳</span>{{ balanceData[1].balanceValue | number }}</H3>
           </div>
         </div>
       </div>
       <div *ngIf="screenSize<1850" class="card header-style">
         <div class="row">
           <div class="text-center" style="margin-bottom: 5px;">
-            <p-image
-              src="../../../assets/images/merchantBalance.png"
-              alt="asdf"
-              width="70"
-              height="70"
-            ></p-image>
+            <p-image src="../../../assets/images/merchantBalance.png" alt="asdf" width="70" height="70"></p-image>
           </div>
           <div class="text-center">
             <H4 class="header-section">{{ balanceData[1].balanceName }}</H4>
@@ -89,31 +61,18 @@
       <div *ngIf="screenSize>=1850" class="card header-style">
         <div class="row">
           <div class="col-3">
-            <p-image
-              src="../../../assets/images/tcsaBalance.png"
-              alt="asdf"
-              width="75"
-              height="75"
-            ></p-image>
+            <p-image src="../../../assets/images/tcsaBalance.png" alt="asdf" width="75" height="75"></p-image>
           </div>
           <div class="col-9 my-auto">
             <H3 class="header-section">{{ balanceData[2].balanceName }}</H3>
-            <H3
-              ><span style="margin-right: 5px">৳</span
-              >{{ balanceData[2].balanceValue | number }}</H3
-            >
+            <H3><span style="margin-right: 5px">৳</span>{{ balanceData[2].balanceValue | number }}</H3>
           </div>
         </div>
       </div>
       <div *ngIf="screenSize<1850" class="card header-style">
         <div class="row">
           <div class="text-center" style="margin-bottom: 5px;">
-            <p-image
-              src="../../../assets/images/tcsaBalance.png"
-              alt="asdf"
-              width="70"
-              height="70"
-            ></p-image>
+            <p-image src="../../../assets/images/tcsaBalance.png" alt="asdf" width="70" height="70"></p-image>
           </div>
           <div class="text-center">
             <H4 class="header-section">{{ balanceData[2].balanceName }}</H4>
@@ -127,7 +86,7 @@
     </div>
   </div>
 
-  <div class="card flex justify-content-space-between border-style">
+  <!-- <div class="card flex justify-content-space-between border-style">
     <div [class.row]="isLarge">
       <div class="col-4" [class.col-12]="!isLarge" [class.bb]="!isLarge" [class.br]="isLarge">
         <div *ngIf="screenSize>=1599" class="row">
@@ -146,14 +105,11 @@
           </div>
           <div class="col-7 text-center">
             <div class="rel">
-              <p-chart
-              type="doughnut"
-              [data]="customerEkycStatusChartData"
-              [options]="options"
-            ></p-chart>
-            <span class="center-value" style="font-weight: 500;" pTooltip="{{customerEkycStatus.totalCustomer | number}}" tooltipPosition="top">
-              {{ formatNumber(customerEkycStatus.totalCustomer) }}
-            </span>
+              <p-chart type="doughnut" [data]="customerEkycStatusChartData" [options]="options"></p-chart>
+              <span class="center-value" style="font-weight: 500;"
+                pTooltip="{{customerEkycStatus.totalCustomer | number}}" tooltipPosition="top">
+                {{ formatNumber(customerEkycStatus.totalCustomer) }}
+              </span>
             </div>
             <h5 class="content-style" [style.color]="maxCustomerEkycStatusDataColor">{{maxCustomerEkycStatusData}}</h5>
           </div>
@@ -161,14 +117,11 @@
         <div *ngIf="screenSize<1599" class="row">
           <div class="text-center">
             <div class="rel">
-              <p-chart
-              type="doughnut"
-              [data]="customerEkycStatusChartData"
-              [options]="options"
-            ></p-chart>
-            <span class="center-value" style="font-weight: 500;" [style.font-size.px]="20" pTooltip="{{customerEkycStatus.totalCustomer | number}}" tooltipPosition="top">
-              {{ formatNumber(customerEkycStatus.totalCustomer) }}
-            </span>
+              <p-chart type="doughnut" [data]="customerEkycStatusChartData" [options]="options"></p-chart>
+              <span class="center-value" style="font-weight: 500;" [style.font-size.px]="20"
+                pTooltip="{{customerEkycStatus.totalCustomer | number}}" tooltipPosition="top">
+                {{ formatNumber(customerEkycStatus.totalCustomer) }}
+              </span>
             </div>
             <h5 class="content-style" [style.color]="maxCustomerEkycStatusDataColor">{{maxCustomerEkycStatusData}}</h5>
           </div>
@@ -206,14 +159,11 @@
           </div>
           <div class="col-7 text-center">
             <div class="rel">
-              <p-chart
-              type="doughnut"
-              [data]="customerByGenderDataChartData"
-              [options]="options"
-            ></p-chart>
-            <span class="center-value" style="font-weight: 500;" pTooltip="{{customerByGenderData.ekycCompletedCustomer | number}}" tooltipPosition="top">
-             {{ formatNumber(customerByGenderData.ekycCompletedCustomer) }}
-            </span>
+              <p-chart type="doughnut" [data]="customerByGenderDataChartData" [options]="options"></p-chart>
+              <span class="center-value" style="font-weight: 500;"
+                pTooltip="{{customerByGenderData.ekycCompletedCustomer | number}}" tooltipPosition="top">
+                {{ formatNumber(customerByGenderData.ekycCompletedCustomer) }}
+              </span>
             </div>
             <h5 class="content-style" [style.color]="maxCustomerByGenderDataColor">{{maxCustomerByGenderData}}</h5>
           </div>
@@ -221,14 +171,11 @@
         <div *ngIf="screenSize<1599" class="row">
           <div class="text-center">
             <div class="rel">
-              <p-chart
-              type="doughnut"
-              [data]="customerByGenderDataChartData"
-              [options]="options"
-            ></p-chart>
-            <span class="center-value" style="font-weight: 500;" [style.font-size.px]="20" pTooltip="{{customerByGenderData.ekycCompletedCustomer | number}}" tooltipPosition="top">
-              {{ formatNumber(customerByGenderData.ekycCompletedCustomer) }}
-             </span>
+              <p-chart type="doughnut" [data]="customerByGenderDataChartData" [options]="options"></p-chart>
+              <span class="center-value" style="font-weight: 500;" [style.font-size.px]="20"
+                pTooltip="{{customerByGenderData.ekycCompletedCustomer | number}}" tooltipPosition="top">
+                {{ formatNumber(customerByGenderData.ekycCompletedCustomer) }}
+              </span>
             </div>
             <h5 class="content-style" [style.color]="maxCustomerByGenderDataColor">{{maxCustomerByGenderData}}</h5>
           </div>
@@ -270,29 +217,23 @@
           </div>
           <div class="col-7 text-center">
             <div class="rel">
-              <p-chart
-              type="doughnut"
-              [data]="merchantEkycDataChartData"
-              [options]="options"
-            ></p-chart>
-            <span class="center-value" style="font-weight: 500;" pTooltip="{{merchantEkycData.totalMerchant | number}}" tooltipPosition="top">
-              {{ formatNumber(merchantEkycData.totalMerchant) }}
-             </span>
+              <p-chart type="doughnut" [data]="merchantEkycDataChartData" [options]="options"></p-chart>
+              <span class="center-value" style="font-weight: 500;"
+                pTooltip="{{merchantEkycData.totalMerchant | number}}" tooltipPosition="top">
+                {{ formatNumber(merchantEkycData.totalMerchant) }}
+              </span>
             </div>
-             <h5 class="content-style" [style.color]="maxMerchantEkycStatusDataColor">{{maxMerchantEkycStatusData}}</h5>
+            <h5 class="content-style" [style.color]="maxMerchantEkycStatusDataColor">{{maxMerchantEkycStatusData}}</h5>
           </div>
         </div>
         <div *ngIf="screenSize<1599" class="row">
           <div class="text-center">
             <div class="rel">
-              <p-chart
-              type="doughnut"
-              [data]="merchantEkycDataChartData"
-              [options]="options"
-            ></p-chart>
-            <span class="center-value" style="font-weight: 500;" [style.font-size.px]="20" pTooltip="{{merchantEkycData.totalMerchant | number}}" tooltipPosition="top">
-              {{ formatNumber(merchantEkycData.totalMerchant) }}
-             </span>
+              <p-chart type="doughnut" [data]="merchantEkycDataChartData" [options]="options"></p-chart>
+              <span class="center-value" style="font-weight: 500;" [style.font-size.px]="20"
+                pTooltip="{{merchantEkycData.totalMerchant | number}}" tooltipPosition="top">
+                {{ formatNumber(merchantEkycData.totalMerchant) }}
+              </span>
             </div>
             <h5 class="content-style" [style.color]="maxMerchantEkycStatusDataColor">{{maxMerchantEkycStatusData}}</h5>
           </div>
@@ -316,7 +257,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 
   <!-- ================================== transaction history starts ============================================================ -->
 
@@ -326,11 +267,7 @@
         <h2>
           Transaction History
           <span [style.margin-left.px]="20">
-            <button
-              class="btn btn-primary m-2 mx-6 togole-button"
-              type="button"
-              (click)="toggleTimeChart()"
-            >
+            <button class="btn btn-primary m-2 mx-6 togole-button" type="button" (click)="toggleTimeChart()">
               {{ showTimeChart ? "View Bar Chart" : "View Time Chart" }}
             </button>
           </span>
@@ -338,72 +275,34 @@
       </div>
       <div>
         <span>
-          <label
-          htmlFor="username"
-          class="font-weight-bold h4"
-          style="margin-right: 5px"
-          >From:</label
-        >
-        <p-calendar
-          *ngIf="!disabled"
-          [disabled]="disabled"
-          dateFormat="yy-mm-dd"
-          [(ngModel)]="fromDate"
-          [showTime]="true"
-          [showSeconds]="true"
-          [maxDate]="maxFromDate"
-          appendTo="body"
-        >
-        </p-calendar>
-        <span *ngIf="disabled" class="font-weight-bold h4">{{ fromDate }}</span>
+          <label htmlFor="username" class="font-weight-bold h4" style="margin-right: 5px">From:</label>
+          <p-calendar *ngIf="!disabled" [disabled]="disabled" dateFormat="yy-mm-dd" [(ngModel)]="fromDate"
+            [showTime]="true" [showSeconds]="true" [maxDate]="maxFromDate" appendTo="body">
+          </p-calendar>
+          <span *ngIf="disabled" class="font-weight-bold h4">{{ fromDate }}</span>
         </span>
         <span>
-          <label
-          htmlFor="username"
-          class="font-weight-bold h4"
-          style="margin-left: 20px; margin-right: 5px"
-          >To:</label
-        >
-        <p-calendar
-          *ngIf="!disabled"
-          [disabled]="disabled"
-          dateFormat="yy-mm-dd"
-          [(ngModel)]="toDate"
-          [showTime]="true"
-          [showSeconds]="true"
-          [minDate]="fromDate"
-          [maxDate]="maxToDate"
-          appendTo="body"
-        >
-        </p-calendar>
-        <span *ngIf="disabled" class="font-weight-bold h4">{{ toDate }}</span>
+          <label htmlFor="username" class="font-weight-bold h4" style="margin-left: 20px; margin-right: 5px">To:</label>
+          <p-calendar *ngIf="!disabled" [disabled]="disabled" dateFormat="yy-mm-dd" [(ngModel)]="toDate"
+            [showTime]="true" [showSeconds]="true" [minDate]="fromDate" [maxDate]="maxToDate" appendTo="body">
+          </p-calendar>
+          <span *ngIf="disabled" class="font-weight-bold h4">{{ toDate }}</span>
         </span>
         <span>
-          <button
-          *ngIf="disabled"
-          class="btn btn-primary m-1"
-          type="button"
-          (click)="onFill()"
-          style="padding-top: 10px; padding-bottom: -3px"
-        >
-          <i class="pi pi-filter"></i> Filter
-        </button>
-        <button
-          *ngIf="!disabled"
-          class="btn btn-primary m-1"
-          type="button"
-          (click)="onFilter()"
-        >
-          <i class="pi pi-filter"></i> Apply
-        </button>
+          <button *ngIf="disabled" class="btn btn-primary m-1" type="button" (click)="onFill()"
+            style="padding-top: 10px; padding-bottom: -3px">
+            <i class="pi pi-filter"></i> Filter
+          </button>
+          <button *ngIf="!disabled" class="btn btn-primary m-1" type="button" (click)="onFilter()">
+            <i class="pi pi-filter"></i> Apply
+          </button>
         </span>
       </div>
     </div>
     <div *ngIf="!showTimeChart" class="card">
       <div class="row flex-content">
         <h3 style="text-align: center">
-          Transaction Count (<span>{{ transactionCountTotal | number }}</span
-          >)
+          Transaction Count (<span>{{ transactionCountTotal || 0 | number }}</span>)
         </h3>
 
         <div [class.row]="isLarge">
@@ -411,33 +310,33 @@
             <p-chart type="bar" [data]="barData" [options]="barOptions"></p-chart>
           </div>
           <div [class.col-4]="isLarge" class="text-center">
-            <div  class="rel">
+            <div class="rel">
               <p-chart type="doughnut" [data]="data" [options]="options"></p-chart>
-              <span *ngIf="screenSize>=1599" class="center-value" style="font-weight: 500;" pTooltip="{{transactionCountTotal | number}}" tooltipPosition="top">
-               {{ formatNumber(transactionCountTotal) }}
+              <span *ngIf="screenSize>=1599" class="center-value" style="font-weight: 500;"
+                pTooltip="{{transactionCountTotal | number}}" tooltipPosition="top">
+                {{ formatNumber(transactionCountTotal || 0) }}
               </span>
-              <span *ngIf="screenSize<1599" class="center-value" style="font-weight: 500;" [style.font-size.px]="20" pTooltip="{{transactionCountTotal | number}}" tooltipPosition="top">
-                {{ formatNumber(transactionCountTotal) }}
-               </span>
+              <span *ngIf="screenSize<1599" class="center-value" style="font-weight: 500;" [style.font-size.px]="20"
+                pTooltip="{{transactionCountTotal | number}}" tooltipPosition="top">
+                {{ formatNumber(transactionCountTotal || 0) }}
+              </span>
             </div>
-              <h5 [style.color]="maxTransactionCountColor">{{maxTransactionCountType + ' ' + formatNumber(maxTransactionCount) + ' ' + '(' + maxTransactionCountPercentage + '%)'}}</h5>
+            <h5 *ngIf="transactionCountTotal" [style.color]="maxTransactionCountColor">
+              {{maxTransactionCountType + ' ' + formatNumber(maxTransactionCount || 0) + ' ' + '(' + maxTransactionCountPercentage + '%)'}}
+            </h5>
           </div>
         </div>
 
       </div>
     </div>
 
-    <div
-      *ngIf="!showTimeChart"
-      style="font-weight: bolder; font-size: 15px; margin-bottom: 20px"
-    >
-      <span style="font-weight: bolder; font-size: 18px"
-        >Successful Transaction Count:&nbsp;&nbsp;</span
-      >
+    <div *ngIf="!showTimeChart" style="font-weight: bolder; font-size: 15px; margin-bottom: 20px">
+      <span style="font-weight: bolder; font-size: 18px">Successful Transaction Count:&nbsp;&nbsp;</span>
       <ng-container *ngFor="let type of transactionType; let i = index">
-        <div class="display"  (click)="toggleTypeStatus(i)">
+        <div class="display" (click)="toggleTypeStatus(i)">
           <span [style.background-color]="color[i]" class="circle"></span>&nbsp;
-          <span [ngClass]="{ 'thicker-line-through': !typeStatus[i] }">{{ type }} {{ transactionCount[i] | number }}</span>&nbsp;&nbsp;
+          <span [ngClass]="{ 'thicker-line-through': !typeStatus[i] }">{{ type }} {{ transactionCount[i] | number
+            }}</span>&nbsp;&nbsp;
         </div>
       </ng-container>
     </div>
@@ -445,45 +344,40 @@
     <div *ngIf="!showTimeChart" class="card">
       <div class="row flex-content">
         <h3 style="text-align: center">
-          Transaction Amount (<span>{{ transactionAmountTotal | number }}</span
-          >)
+          Transaction Amount (<span>{{ transactionAmountTotal || 0 | number }}</span>)
         </h3>
         <div [class.row]="isLarge">
           <div class="text-center" [class.col-8]="isLarge">
-            <p-chart
-              type="bar"
-              [data]="barDataOfCount"
-              [options]="barOptions"
-            ></p-chart>
+            <p-chart type="bar" [data]="barDataOfCount" [options]="barOptions"></p-chart>
           </div>
           <div class="text-center" [class.col-4]="isLarge">
             <div class="rel">
-              <p-chart
-              type="doughnut"
-              [data]="dataOfAmount"
-              [options]="options"
-            ></p-chart>
-            <span *ngIf="screenSize>=1599" class="center-value" style="font-weight: 500;" pTooltip="{{transactionAmountTotal | number}}" tooltipPosition="top">
-              {{ formatNumber(transactionAmountTotal) }}
-             </span>
-             <span *ngIf="screenSize<1599" class="center-value" style="font-weight: 500;" [style.font-size.px]="20" pTooltip="{{transactionAmountTotal | number}}" tooltipPosition="top">
-               {{ formatNumber(transactionAmountTotal) }}
-             </span>
+              <p-chart type="doughnut" [data]="dataOfAmount" [options]="options"></p-chart>
+              <span *ngIf="screenSize>=1599" class="center-value" style="font-weight: 500;"
+                pTooltip="{{transactionAmountTotal || 0 | number}}" tooltipPosition="top">
+                {{ formatNumber(transactionAmountTotal || 0) }}
+              </span>
+              <span *ngIf="screenSize<1599" class="center-value" style="font-weight: 500;" [style.font-size.px]="20"
+                pTooltip="{{transactionAmountTotal || 0 | number}}" tooltipPosition="top">
+                {{ formatNumber(transactionAmountTotal || 0) }}
+              </span>
             </div>
-              <h5 [style.color]="maxTransactionAmountColor">{{maxTransactionAmountType + ' ' + formatNumber(maxTransactionAmount) + ' ' + '(' + maxTransactionAmountPercentage + '%)'}}</h5>
+            <h5 *ngIf="transactionAmountTotal" [style.color]="maxTransactionAmountColor">
+              {{maxTransactionAmountType + ' ' + formatNumber(maxTransactionAmount || 0) + ' ' + '(' +
+              maxTransactionAmountPercentage + '%)'}}
+            </h5>
           </div>
         </div>
       </div>
     </div>
 
     <div *ngIf="!showTimeChart" style="font-weight: bolder; font-size: 15px">
-      <span style="font-weight: bolder; font-size: 18px"
-        >Successful Transaction Amount:&nbsp;&nbsp;</span
-      >
+      <span style="font-weight: bolder; font-size: 18px">Successful Transaction Amount:&nbsp;&nbsp;</span>
       <ng-container *ngFor="let type of transactionType; let i = index">
         <div class="display" (click)="toggleTypeStatusOfAmount(i)">
           <span [style.background-color]="color[i]" class="circle"></span>&nbsp;
-          <span [ngClass]="{ 'thicker-line-through': !typeStatusOfAmount[i] }">{{ type }} {{ transactionAmount[i] | number }}</span>&nbsp;&nbsp;
+          <span [ngClass]="{ 'thicker-line-through': !typeStatusOfAmount[i] }">{{ type }} {{ transactionAmount[i] || 0 |
+            number }}</span>&nbsp;&nbsp;
         </div>
       </ng-container>
     </div>
@@ -491,21 +385,12 @@
     <div *ngIf="showTimeChart" class="card">
       <div class="row flex-content">
         <h3 style="text-align: center">
-          Transaction Count (Hourly)<span style="margin-left: 30px"
-            ><p-dropdown
-              class="dropdown-box"
-              [options]="transactionTypeList"
-              [(ngModel)]="selectedType"
-              (onChange)="countTypeFilter()"
-            ></p-dropdown
-          ></span>
+          Transaction Count (Hourly)<span style="margin-left: 30px"><p-dropdown class="dropdown-box"
+              [options]="transactionTypeList" [(ngModel)]="selectedType"
+              (onChange)="countTypeFilter()"></p-dropdown></span>
         </h3>
         <div class="col-12 text-center">
-          <p-chart
-            type="line"
-            [data]="lineData"
-            [options]="lineOptions"
-          ></p-chart>
+          <p-chart type="line" [data]="lineData" [options]="lineOptions"></p-chart>
         </div>
       </div>
     </div>
@@ -514,21 +399,12 @@
       <div class="row flex-content">
         <h3 style="text-align: center">
           Transaction Amount (Hourly)
-          <span style="margin-left: 30px"
-            ><p-dropdown
-              class="dropdown-box"
-              [options]="transactionTypeList"
-              [(ngModel)]="selectedTypeOfAmount"
-              (onChange)="amountTypeFilter()"
-            ></p-dropdown
-          ></span>
+          <span style="margin-left: 30px"><p-dropdown class="dropdown-box" [options]="transactionTypeList"
+              [(ngModel)]="selectedTypeOfAmount" (onChange)="amountTypeFilter()"></p-dropdown></span>
         </h3>
         <div class="col-12 text-center">
-          <p-chart
-            type="line"
-            [data]="hourlyTransactionCountLineData"
-            [options]="hourlyTransactionCountOptions"
-          ></p-chart>
+          <p-chart type="line" [data]="hourlyTransactionCountLineData"
+            [options]="hourlyTransactionCountOptions"></p-chart>
         </div>
       </div>
     </div>

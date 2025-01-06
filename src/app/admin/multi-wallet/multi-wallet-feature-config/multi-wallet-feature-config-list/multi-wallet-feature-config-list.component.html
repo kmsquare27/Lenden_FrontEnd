@@ -3,9 +3,11 @@
     <div class="user-list-header__title col-6 text-left">
       <h3>Feature Config List</h3>
     </div>
-    <div class="user-list-header__action col-6 text-right">
+    <div
+      class="user-list-header__action col-10 col-md-6 d-flex flex-column flex-md-row align-items-center justify-content-end gap-2 my-2"
+    >
       <button
-        class="btn btn-outline-primary mx-2"
+        class="btn btn-outline-primary"
         type="button"
         (click)="op.toggle($event)"
       >
@@ -13,12 +15,9 @@
       </button>
       <button
         class="btn btn-primary"
-        [routerLink]="[
-          '/admin/multi-wallet/feature-config/create'
-        ]"
+        [routerLink]="['/admin/multi-wallet/charge-config/create']"
       >
-        <i class="uil-plus"></i>
-        Create
+        <i class="uil-plus"></i> Create
       </button>
     </div>
   </section>
