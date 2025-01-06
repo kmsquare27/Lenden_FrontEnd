@@ -8,13 +8,13 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CustomerFilterComponent } from './customer-filter/customer-filter.component';
-import {ImageModule} from 'primeng/image';
+import { ImageModule } from 'primeng/image';
 import { CustomerPinResetComponent } from './customer-pin-reset/customer-pin-reset.component';
-import {StepsModule} from 'primeng/steps';
+import { StepsModule } from 'primeng/steps';
 import { CustomerPinResetStepOneComponent } from './customer-pin-reset/customer-pin-reset-step-one/customer-pin-reset-step-one.component';
 import { CustomerPinResetStepTwoComponent } from './customer-pin-reset/customer-pin-reset-step-two/customer-pin-reset-step-two.component';
 import { CustomerPinResetStepThreeComponent } from './customer-pin-reset/customer-pin-reset-step-three/customer-pin-reset-step-three.component';
-import {AccordionModule} from 'primeng/accordion';
+import { AccordionModule } from 'primeng/accordion';
 import { RatingModule } from 'primeng/rating';
 import { CustomerStatusFormComponent } from './customer-status-form/customer-status-form.component';
 import { CustomerFeedbackListComponent } from './customer-feedback-list/customer-feedback-list.component';
@@ -26,6 +26,7 @@ import { CustomerOnboardStepTwoComponent } from './customer-onboard/customer-onb
 import { CustomerOnboardStepThreeComponent } from './customer-onboard/customer-onboard-step-three/customer-onboard-step-three.component';
 import { CustomerOnboardStepFourComponent } from './customer-onboard/customer-onboard-step-four/customer-onboard-step-four.component';
 import { DialogModule } from 'primeng/dialog';
+import { CustomerRegistrationComponent } from './customer-registration/customer-registration.component';
 @NgModule({
   declarations: [
     CustomerListComponent,
@@ -43,7 +44,7 @@ import { DialogModule } from 'primeng/dialog';
     CustomerOnboardStepOneComponent,
     CustomerOnboardStepTwoComponent,
     CustomerOnboardStepThreeComponent,
-    CustomerOnboardStepFourComponent
+    CustomerOnboardStepFourComponent,
   ],
   imports: [
     CommonModule,
@@ -56,7 +57,8 @@ import { DialogModule } from 'primeng/dialog';
     AccordionModule,
     RatingModule,
     CustomerRoutingModule,
-    DialogModule
-  ]
+    DialogModule,
+    CustomerRegistrationComponent,
+  ],
 })
-export class CustomerModule { }
+export class CustomerModule {}
