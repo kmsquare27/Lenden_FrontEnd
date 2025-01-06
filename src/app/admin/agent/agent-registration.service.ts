@@ -14,6 +14,9 @@ export class AgentRegistrationService {
   protected resourceUrl: string;
   protected resourceUrlDistributor: string;
   protected resourceUrlDSR: string;
+  protected basedropdownUrl: string;
+  protected basebankUrl: string;
+  protected bankBranchUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -30,6 +33,25 @@ export class AgentRegistrationService {
     );
     this.resourceUrlDSR =
       this.applicationConfigService.getEndpointFor('user/list/dsr');
+    this.basedropdownUrl =
+      this.applicationConfigService.getEndpointFor('meta/dropdown');
+    this.basebankUrl =
+      this.applicationConfigService.getEndpointFor('meta/bank/list');
+    this.bankBranchUrl =
+      this.applicationConfigService.getEndpointFor('meta/branches/list');
+  }
+  getDropdownData(dropdownType: string) {
+    console.log('calling drop down data');
+    const url = `${this.basedropdownUrl}?dropdownType=${dropdownType}`;
+    return this.http.get(url);
+  }
+  getBankList(): Observable<any> {
+    console.log('Fetching bank list data');
+    return this.http.get<any>(this.basebankUrl);
+  }
+  getBranches(bankName: string): Observable<any> {
+    const fullUrl = `${this.bankBranchUrl}/${encodeURIComponent(bankName)}`;
+    return this.http.get<any>(fullUrl);
   }
   onSubmit(data: any, displayData: any, remarksDetails: any): Observable<any> {
     console.log('data from service', data);

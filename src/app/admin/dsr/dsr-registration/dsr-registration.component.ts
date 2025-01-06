@@ -6,11 +6,12 @@ import {
   ReactiveFormsModule,
   FormGroup,
 } from '@angular/forms';
-import { AddressService } from '../../distributor/address.service';
+
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { FileService } from 'src/app/core/services/file.service';
 import { DsrRegistrationService } from '../dsr-registration.service';
+import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 
 @Component({
   selector: 'app-dsr-registration',
@@ -36,32 +37,13 @@ export class DSRRegistrationComponent {
   businessThanaOptions: { label: string; value: string }[] = [];
   distributorList: any[] = [];
   selectedDistributor: any;
-  genderOptions = [
-    { label: 'Male', value: 'Male' },
-    { label: 'Female', value: 'Female' },
-    { label: 'Others', value: 'Others' },
-  ];
-  occupationOptions = [
-    { label: 'Government Service Holder', value: 'Government Service Holder' },
-    {
-      label: 'Private Sector Service Holder',
-      value: 'Private Sector Service Holder',
-    },
-    { label: 'Farmer', value: 'Farmer' },
-    { label: 'Daily Basis Worker', value: 'Daily Basis Worker' },
-    { label: 'Business', value: 'Business' },
-  ];
-  sourceOfIncomeOptions = [
-    { label: 'Salary', value: 'salary' },
-    { label: 'Business', value: 'business' },
-    { label: 'Investments', value: 'investments' },
-    { label: 'Pension', value: 'pension' },
-    { label: 'Other', value: 'other' },
-  ];
+  dropdownOptions: any = {
+    GENDER: [],
+  };
 
   constructor(
     private fb: FormBuilder,
-    private addressService: AddressService,
+    private addressService: AddressServiceService,
     private alertService: AlertService,
     private fileService: FileService,
     private dsrRegistration: DsrRegistrationService
@@ -106,8 +88,9 @@ export class DSRRegistrationComponent {
       introducerInfo: this.introducerInfoForm,
       attachmentInfo: this.attachmentInfoForm,
     });
-    // this.loadDistricts();
+    this.loadDistricts();
     this.getDistributorList();
+    this.fetchDropdownOptions('GENDER');
   }
 
   nextStep(): void {
@@ -119,57 +102,35 @@ export class DSRRegistrationComponent {
     //     } else {
     //       this.basicInfoForm.markAllAsTouched();
     //       this.logInvalidFields(this.basicInfoForm);
-    //       alert('Please fill the required fields');
+    //       this.alertService.showWarningMessage(
+    //         'Please fill the required fields',
+    //         'Step 1: Basic Information'
+    //       );
     //     }
     //     break;
 
     //   case 1:
-    //     if (this.businessInfoForm.valid) {
-    //       this.currentStep++;
-    //     } else {
-    //       this.businessInfoForm.markAllAsTouched();
-    //       this.logInvalidFields(this.businessInfoForm);
-    //       alert('Please fill the required fields');
-    //     }
-    //     break;
-
-    //   case 2:
-    //     if (this.bankInfoForm.valid) {
-    //       this.currentStep++;
-    //     } else {
-    //       this.bankInfoForm.markAllAsTouched();
-    //       this.logInvalidFields(this.bankInfoForm);
-    //       alert('Please fill the required fields');
-    //     }
-    //     break;
-
-    //   case 3:
     //     if (this.introducerInfoForm.valid) {
     //       this.currentStep++;
     //     } else {
     //       this.introducerInfoForm.markAllAsTouched();
     //       this.logInvalidFields(this.introducerInfoForm);
-    //       alert('Please fill the required fields');
+    //       this.alertService.showWarningMessage(
+    //         'Please fill the required fields',
+    //         'Step 4: Introducer Information'
+    //       );
     //     }
     //     break;
-
-    //   case 4:
-    //     if (this.licenseInfoForm.valid) {
+    //   case 2:
+    //     if (this.attachmentInfoForm.valid) {
     //       this.currentStep++;
     //     } else {
-    //       this.licenseInfoForm.markAllAsTouched();
-    //       this.logInvalidFields(this.licenseInfoForm);
-    //       alert('Please fill the required fields');
-    //     }
-    //     break;
-
-    //   case 5:
-    //     if (this.DSRlimit.valid) {
-    //       this.currentStep++;
-    //     } else {
-    //       this.DSRlimit.markAllAsTouched();
-    //       this.logInvalidFields(this.DSRlimit);
-    //       alert('Please fill the required fields');
+    //       this.introducerInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.introducerInfoForm);
+    //       this.alertService.showWarningMessage(
+    //         'Please fill the required fields',
+    //         'Step 4: Introducer Information'
+    //       );
     //     }
     //     break;
     // }
@@ -374,6 +335,24 @@ export class DSRRegistrationComponent {
       },
       (error: any) => {
         console.error('Error fetching DSR List:', error);
+      }
+    );
+  }
+  fetchDropdownOptions(dropdownType: string): void {
+    this.dsrRegistration.getDropdownData(dropdownType).subscribe(
+      (response: any) => {
+        if (response?.data) {
+          this.dropdownOptions[dropdownType] = response.data;
+          console.log(
+            `${dropdownType} options:`,
+            this.dropdownOptions[dropdownType]
+          );
+        } else {
+          console.error(`No data received for ${dropdownType}`);
+        }
+      },
+      (error) => {
+        console.error(`Error fetching options for ${dropdownType}:`, error);
       }
     );
   }

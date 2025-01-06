@@ -55,7 +55,6 @@ import { MerchantRegistrationComponent } from './merchant-registration/merchant-
     MerchantActivityLogComponent,
 
     MerchantBankPendingApprovalComponent,
-      MerchantRegistrationComponent,
   ],
   imports: [
     CommonModule,
@@ -70,7 +69,8 @@ import { MerchantRegistrationComponent } from './merchant-registration/merchant-
     AccordionModule,
     MerchantRoutingModule,
     CustomSharedModule,
-    DialogModule
+    DialogModule,
+    MerchantRegistrationComponent,
   ],
 })
 export class MerchantModule {}

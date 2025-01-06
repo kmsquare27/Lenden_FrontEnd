@@ -149,59 +149,71 @@ export class DistributorRegistrationComponent {
         } else {
           this.basicInfoForm.markAllAsTouched();
           this.logInvalidFields(this.basicInfoForm);
-
-          alert('Please fill the required fields');
+          this.alertService.showWarningMessage(
+            'Please fill the required fields',
+            'Step 1: Basic Information'
+          );
         }
         break;
-
       case 1:
         if (this.businessInfoForm.valid) {
           this.currentStep++;
         } else {
           this.businessInfoForm.markAllAsTouched();
           this.logInvalidFields(this.businessInfoForm);
-          alert('Please fill the required fields');
+          this.alertService.showWarningMessage(
+            'Please fill the required fields',
+            'Step 2: Business Information'
+          );
         }
         break;
-
       case 2:
         if (this.bankInfoForm.valid) {
           this.currentStep++;
         } else {
           this.bankInfoForm.markAllAsTouched();
           this.logInvalidFields(this.bankInfoForm);
-          alert('Please fill the required fields');
+          this.alertService.showWarningMessage(
+            'Please fill the required fields',
+            'Step 3: Bank Information'
+          );
         }
         break;
-
       case 3:
         if (this.introducerInfoForm.valid) {
           this.currentStep++;
         } else {
           this.introducerInfoForm.markAllAsTouched();
           this.logInvalidFields(this.introducerInfoForm);
-          alert('Please fill the required fields');
+          this.alertService.showWarningMessage(
+            'Please fill the required fields',
+            'Step 4: Introducer Information'
+          );
         }
         break;
-
       case 4:
         if (this.licenseInfoForm.valid) {
           this.currentStep++;
         } else {
           this.licenseInfoForm.markAllAsTouched();
           this.logInvalidFields(this.licenseInfoForm);
-          alert('Please fill the required fields');
+          this.alertService.showWarningMessage(
+            'Please fill the required fields',
+            'Step 5: License Information'
+          );
         }
         break;
       case 5:
         if (this.attachmentInfoForm.valid) {
           this.currentStep++;
         } else {
-          this.attachmentInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.attachmentInfoForm);
-          alert('Please fill the required fields');
+          this.licenseInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.licenseInfoForm);
+          this.alertService.showWarningMessage(
+            'Please fill the required fields',
+            'Step 5: License Information'
+          );
         }
-        break;
     }
   }
 

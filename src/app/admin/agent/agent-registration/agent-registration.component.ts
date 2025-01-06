@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { AddressService } from '../../distributor/address.service';
+import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { FileService } from 'src/app/core/services/file.service';
@@ -37,6 +37,7 @@ export class AgentRegistrationComponent {
     'Attachment',
   ];
   walletNo: string = '';
+  divisionOptions: { label: string; value: string }[] = [];
   districtOptions: { label: string; value: string }[] = [];
   presentThanaOptions: { label: string; value: string }[] = [];
   permanentThanaOptions: { label: string; value: string }[] = [];
@@ -48,40 +49,20 @@ export class AgentRegistrationComponent {
   dsrList: any[] = [];
   selectedDSR: any;
 
-  genderOptions = [
-    { label: 'Male', value: 'Male' },
-    { label: 'Female', value: 'Female' },
-    { label: 'Others', value: 'Others' },
-  ];
-  occupationOptions = [
-    { label: 'Government Service Holder', value: 'Government Service Holder' },
-    {
-      label: 'Private Sector Service Holder',
-      value: 'Private Sector Service Holder',
-    },
-    { label: 'Farmer', value: 'Farmer' },
-    { label: 'Daily Basis Worker', value: 'Daily Basis Worker' },
-    { label: 'Business', value: 'Business' },
-  ];
-  businessServiceChannelOptions = [
-    { label: 'Retail', value: 'Retail' },
-    { label: 'Wholesale', value: 'Wholesale' },
-    { label: 'Online', value: 'Online' },
-    { label: 'Direct Sales', value: 'Direct Sales' },
-    { label: 'Franchise', value: 'Franchise' },
-    { label: 'Physical Store', value: 'Physical Store' },
-  ];
-  sourceOfIncomeOptions = [
-    { label: 'Salary', value: 'salary' },
-    { label: 'Business', value: 'business' },
-    { label: 'Investments', value: 'investments' },
-    { label: 'Pension', value: 'pension' },
-    { label: 'Other', value: 'other' },
-  ];
+  dropdownOptions: any = {
+    GENDER: [],
+    OCCUPATION: [],
+    SOURCE_OF_INCOME: [],
+    BusinessServiceChannel: [],
+    BUSINESS_TYPE: [],
+  };
+
+  bankList: { label: string; value: string }[] = [];
+  branchList: { label: string; value: string }[] = [];
 
   constructor(
     private fb: FormBuilder,
-    private addressService: AddressService,
+    private addressService: AddressServiceService,
     private alertService: AlertService,
     private fileService: FileService,
     private agentRegistration: AgentRegistrationService
@@ -92,6 +73,8 @@ export class AgentRegistrationComponent {
       userType: [{ value: 'Agent', disabled: true }, Validators.required],
       DistributorWalletNo: ['', Validators.required],
       DSRWalletNo: ['', Validators.required],
+      phone: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
+      walletNo: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
@@ -155,9 +138,16 @@ export class AgentRegistrationComponent {
       licenseInfo: this.licenseInfoForm,
       attachmentInfo: this.attachmentInfoForm,
     });
-    // this.loadDistricts();
+    this.loadDistricts();
     this.getDistributorList();
     this.getDSRList;
+    this.loadDivisions();
+    this.fetchDropdownOptions('GENDER');
+    this.fetchDropdownOptions('OCCUPATION');
+    this.fetchDropdownOptions('SOURCE_OF_INCOME');
+    this.fetchDropdownOptions('BusinessServiceChannel');
+    this.fetchDropdownOptions('BUSINESS_TYPE');
+    this.loadBankList();
   }
   getDistributorList(): void {
     console.log('Fetching Distributor list...');
@@ -209,7 +199,10 @@ export class AgentRegistrationComponent {
     //     } else {
     //       this.basicInfoForm.markAllAsTouched();
     //       this.logInvalidFields(this.basicInfoForm);
-    //       alert('Please fill the required fields');
+    //       this.alertService.showWarningMessage(
+    //         'Please fill the required fields',
+    //         'Step 1: Basic Information'
+    //       );
     //     }
     //     break;
     //   case 1:
@@ -218,7 +211,10 @@ export class AgentRegistrationComponent {
     //     } else {
     //       this.businessInfoForm.markAllAsTouched();
     //       this.logInvalidFields(this.businessInfoForm);
-    //       alert('Please fill the required fields');
+    //       this.alertService.showWarningMessage(
+    //         'Please fill the required fields',
+    //         'Step 2: Business Information'
+    //       );
     //     }
     //     break;
     //   case 2:
@@ -227,7 +223,10 @@ export class AgentRegistrationComponent {
     //     } else {
     //       this.bankInfoForm.markAllAsTouched();
     //       this.logInvalidFields(this.bankInfoForm);
-    //       alert('Please fill the required fields');
+    //       this.alertService.showWarningMessage(
+    //         'Please fill the required fields',
+    //         'Step 3: Bank Information'
+    //       );
     //     }
     //     break;
     //   case 3:
@@ -236,7 +235,10 @@ export class AgentRegistrationComponent {
     //     } else {
     //       this.introducerInfoForm.markAllAsTouched();
     //       this.logInvalidFields(this.introducerInfoForm);
-    //       alert('Please fill the required fields');
+    //       this.alertService.showWarningMessage(
+    //         'Please fill the required fields',
+    //         'Step 4: Introducer Information'
+    //       );
     //     }
     //     break;
     //   case 4:
@@ -245,11 +247,26 @@ export class AgentRegistrationComponent {
     //     } else {
     //       this.licenseInfoForm.markAllAsTouched();
     //       this.logInvalidFields(this.licenseInfoForm);
-    //       alert('Please fill the required fields');
+    //       this.alertService.showWarningMessage(
+    //         'Please fill the required fields',
+    //         'Step 5: License Information'
+    //       );
     //     }
     //     break;
+    //   case 5:
+    //     if (this.attachmentInfoForm.valid) {
+    //       this.currentStep++;
+    //     } else {
+    //       this.licenseInfoForm.markAllAsTouched();
+    //       this.logInvalidFields(this.licenseInfoForm);
+    //       this.alertService.showWarningMessage(
+    //         'Please fill the required fields',
+    //         'Step 5: License Information'
+    //       );
+    //     }
     // }
   }
+
   logInvalidFields(form: any): void {
     Object.keys(form.controls).forEach((controlName) => {
       const control = form.get(controlName);
@@ -268,6 +285,29 @@ export class AgentRegistrationComponent {
     this.basicInfoForm.patchValue({
       walletNo: phoneValue,
     });
+  }
+  loadDivisions(): void {
+    this.addressService.getDivisions().subscribe(
+      (response: any) => {
+        if (
+          response.responseCode === 'S100000' &&
+          Array.isArray(response.data)
+        ) {
+          this.divisionOptions = response.data.map(
+            (divisionObj: { division: string }) => ({
+              label: divisionObj.division,
+              value: divisionObj.division,
+            })
+          );
+          console.log('Mapped division options:', this.divisionOptions);
+        } else {
+          console.error('Invalid response data:', response);
+        }
+      },
+      (error) => {
+        console.error('Error fetching divisions:', error);
+      }
+    );
   }
   loadDistricts() {
     this.addressService.getDistricts().subscribe(
@@ -469,6 +509,76 @@ export class AgentRegistrationComponent {
       );
     }
   }
+  onBankNameChange() {
+    const bank = this.bankInfoForm.get('bankName')?.value;
+    console.log('Selected bank:', bank);
+
+    if (bank) {
+      this.agentRegistration.getBranches(bank).subscribe(
+        (response: any) => {
+          console.log('Received branches response:', response);
+
+          const branches = response?.data;
+          if (Array.isArray(branches)) {
+            console.log('Received branches:', branches);
+
+            // Store branch names in branchList
+            this.branchList = branches.map((branchObj: any) => ({
+              label: branchObj.branchName,
+              value: branchObj.branchName,
+            }));
+
+            console.log('Mapped branches for dropdown:', this.branchList);
+          } else {
+            console.error(
+              'Received branches data is not an array or is empty:',
+              branches
+            );
+          }
+        },
+        (error) => {
+          console.error('Error fetching branches:', error);
+        }
+      );
+    }
+  }
+  loadBankList(): void {
+    this.agentRegistration.getBankList().subscribe(
+      (response: any) => {
+        if (response.responseCode === 'S100000') {
+          this.bankList = response.data.map((bankObj: any) => ({
+            label: bankObj.bankName,
+            value: bankObj.bankName,
+          }));
+
+          console.log('Bank list loaded:', this.bankList);
+        } else {
+          console.error('Error: Failed to fetch bank list');
+        }
+      },
+      (error) => {
+        console.error('Error fetching bank list:', error);
+      }
+    );
+  }
+  fetchDropdownOptions(dropdownType: string): void {
+    this.agentRegistration.getDropdownData(dropdownType).subscribe(
+      (response: any) => {
+        if (response?.data) {
+          this.dropdownOptions[dropdownType] = response.data;
+          console.log(
+            `${dropdownType} options:`,
+            this.dropdownOptions[dropdownType]
+          );
+        } else {
+          console.error(`No data received for ${dropdownType}`);
+        }
+      },
+      (error) => {
+        console.error(`Error fetching options for ${dropdownType}:`, error);
+      }
+    );
+  }
   onAttachmentFileChange(event: any, fieldName: string) {
     if (event?.target?.files?.length > 0) {
       const file = event.target.files[0]; // Get the first uploaded file
@@ -576,13 +686,6 @@ export class AgentRegistrationComponent {
     console.log('submitbutton click');
 
     const requestPayload = this.prepareRequestPayload();
-    // let requestPayload;
-    // try {
-    //   requestPayload = this.prepareRequestPayload();
-    // } catch (error) {
-    //   console.error('Error in prepareRequestPayload:', error);
-    //   return; // Stop further execution
-    // }
 
     const remarksDetails = 'New Agent has been created';
     const displayData = JSON.stringify(requestPayload);

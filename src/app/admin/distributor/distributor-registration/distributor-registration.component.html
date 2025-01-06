@@ -285,8 +285,10 @@
                 ></p-dropdown>
                 <span
                   *ngIf="
-                    basicInfoForm.controls['gender'].touched &&
-                    basicInfoForm.controls['gender'].hasError('required')
+                    basicInfoForm.controls['presentDistrict'].touched &&
+                    basicInfoForm.controls['presentDistrict'].hasError(
+                      'required'
+                    )
                   "
                   class="text-red-500 text-sm"
                   >please select Present District</span
@@ -306,8 +308,10 @@
                 ></p-dropdown>
                 <span
                   *ngIf="
-                    basicInfoForm.controls['gender'].touched &&
-                    basicInfoForm.controls['gender'].hasError('required')
+                    basicInfoForm.controls['presentThanaOptions'].touched &&
+                    basicInfoForm.controls['presentThanaOptions'].hasError(
+                      'required'
+                    )
                   "
                   class="text-red-500 text-sm"
                   >please select Present Thana</span
@@ -328,8 +332,10 @@
                 ></p-dropdown>
                 <span
                   *ngIf="
-                    basicInfoForm.controls['gender'].touched &&
-                    basicInfoForm.controls['gender'].hasError('required')
+                    basicInfoForm.controls['presentPostalcode'].touched &&
+                    basicInfoForm.controls['presentPostalcode'].hasError(
+                      'required'
+                    )
                   "
                   class="text-red-500 text-sm"
                   >please select Present PostalCode</span
@@ -366,8 +372,10 @@
                 ></p-dropdown>
                 <span
                   *ngIf="
-                    basicInfoForm.controls['gender'].touched &&
-                    basicInfoForm.controls['gender'].hasError('required')
+                    basicInfoForm.controls['permanentDistrict'].touched &&
+                    basicInfoForm.controls['permanentDistrict'].hasError(
+                      'required'
+                    )
                   "
                   class="text-red-500 text-sm"
                   >please select Permanent District</span
@@ -389,8 +397,10 @@
                 ></p-dropdown>
                 <span
                   *ngIf="
-                    basicInfoForm.controls['gender'].touched &&
-                    basicInfoForm.controls['gender'].hasError('required')
+                    basicInfoForm.controls['permanentThana'].touched &&
+                    basicInfoForm.controls['permanentThana'].hasError(
+                      'required'
+                    )
                   "
                   class="text-red-500 text-sm"
                   >please select Permanent Thana</span
@@ -411,8 +421,10 @@
                 ></p-dropdown>
                 <span
                   *ngIf="
-                    basicInfoForm.controls['gender'].touched &&
-                    basicInfoForm.controls['gender'].hasError('required')
+                    basicInfoForm.controls['permanentPostalcode'].touched &&
+                    basicInfoForm.controls['permanentPostalcode'].hasError(
+                      'required'
+                    )
                   "
                   class="text-red-500 text-sm"
                   >please select Permanent PostalCode</span
@@ -581,28 +593,7 @@
                 Field is required
               </span>
             </div>
-            <!-- <div class="w-full md:w-[48%] mb-1">
-              <label for="bankName" class="block font-semibold"
-                >Bank Name
-                <span class="text-red-400">*</span>
-              </label>
 
-              <input
-                id="bankName"
-                formControlName="bankName"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  bankInfoForm.get('taxIdNumber')?.touched &&
-                  bankInfoForm.get('taxIdNumber')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
-            </div> -->
             <div class="w-full md:w-[48%] mb-1">
               <label for="bankName" class="block font-semibold">
                 Select Bank <span class="text-red-400">*</span>
@@ -619,28 +610,6 @@
               ></p-dropdown>
             </div>
 
-            <!-- <div class="w-full md:w-[48%] mb-1">
-              <label for="branchName" class="block font-semibold"
-                >Bank Branch
-                <span class="text-red-400">*</span>
-              </label>
-
-              <input
-                id="branchName"
-                formControlName="branchName"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  bankInfoForm.get('taxIdNumber')?.touched &&
-                  bankInfoForm.get('taxIdNumber')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
-            </div> -->
             <div class="w-full md:w-[48%] mb-1">
               <label for="branchList" class="block font-semibold">
                 Select Bank Branch <span class="text-red-400">*</span>

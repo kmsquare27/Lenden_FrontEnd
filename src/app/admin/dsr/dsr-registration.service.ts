@@ -13,6 +13,7 @@ export class DsrRegistrationService {
   protected requestUrl: string;
   protected resourceUrl: string;
   protected resourceUrlDistributor: string;
+  protected basedropdownUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -27,7 +28,15 @@ export class DsrRegistrationService {
     this.resourceUrlDistributor = this.applicationConfigService.getEndpointFor(
       'user/list/distributor'
     );
+    this.basedropdownUrl =
+      this.applicationConfigService.getEndpointFor('meta/dropdown');
   }
+  getDropdownData(dropdownType: string) {
+    console.log('calling drop down data');
+    const url = `${this.basedropdownUrl}?dropdownType=${dropdownType}`;
+    return this.http.get(url);
+  }
+
   onSubmit(data: any, displayData: any, remarksDetails: any): Observable<any> {
     console.log('data from service', data);
     const payload = {

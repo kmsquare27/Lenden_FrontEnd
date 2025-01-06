@@ -170,12 +170,21 @@
                 Gender <span class="text-red-400">*</span>
               </label>
               <p-dropdown
-                [options]="genderOptions"
-                optionLabel="label"
+                [options]="dropdownOptions.GENDER"
+                optionLabel="value"
+                optionValue="key"
                 formControlName="gender"
                 [placeholder]="'Select Gender'"
                 [showClear]="true"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  basicInfoForm.controls['gender'].touched &&
+                  basicInfoForm.controls['gender'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >please select Gender</span
+              >
             </div>
 
             <div>
