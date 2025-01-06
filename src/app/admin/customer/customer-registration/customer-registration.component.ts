@@ -11,6 +11,7 @@ import { FileService } from 'src/app/core/services/file.service';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
 
 @Component({
   selector: 'app-customer-registration',
@@ -44,7 +45,8 @@ export class CustomerRegistrationComponent {
     private addressService: AddressServiceService,
     private alertService: AlertService,
     private fileService: FileService,
-    private customerService: CustomerService
+    private customerService: CustomerService,
+    private dropdownService: DropDownServiceService
   ) {}
   ngOnInit(): void {
     this.basicInfoForm = this.fb.group({
@@ -293,7 +295,7 @@ export class CustomerRegistrationComponent {
     }
   }
   fetchDropdownOptions(dropdownType: string): void {
-    this.dropdownOptions.getDropdownData(dropdownType).subscribe(
+    this.dropdownService.getDropdownData(dropdownType).subscribe(
       (response: any) => {
         if (response?.data) {
           this.dropdownOptions[dropdownType] = response.data;
