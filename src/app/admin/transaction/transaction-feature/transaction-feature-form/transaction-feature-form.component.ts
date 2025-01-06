@@ -75,7 +75,7 @@ enum UserType {
   Merchant = 2,
   Distributor = 4,
   Agent = 3,
-  DSR = 5,
+  Dsr = 5,
 }
 
 @Component({
@@ -321,9 +321,7 @@ export class TransactionFeatureFormComponent implements OnInit {
         transactionFeatureRawValue.transactionFeatureDescription,
         { validators: [Validators.required] }
       ),
-      section: new FormControl(transactionFeatureRawValue.section, {
-        // validators: [Validators.required],
-      }),
+      section: new FormControl(transactionFeatureRawValue.section, {}),
     });
   }
 
