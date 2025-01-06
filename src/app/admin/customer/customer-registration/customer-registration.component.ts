@@ -1,15 +1,16 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
 import { Component } from '@angular/core';
 import {
-  Validators,
   FormBuilder,
-  ReactiveFormsModule,
   FormGroup,
+  ReactiveFormsModule,
+  Validators,
 } from '@angular/forms';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { AlertService } from 'src/app/shared/services/alert.service';
+import { CustomerService } from 'src/app/admin/customer/customer.service';
 import { FileService } from 'src/app/core/services/file.service';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 
 @Component({
   selector: 'app-customer-registration',
@@ -42,7 +43,8 @@ export class CustomerRegistrationComponent {
     private fb: FormBuilder,
     private addressService: AddressServiceService,
     private alertService: AlertService,
-    private fileService: FileService
+    private fileService: FileService,
+    private customerService: CustomerService
   ) {}
   ngOnInit(): void {
     this.basicInfoForm = this.fb.group({
@@ -349,11 +351,53 @@ export class CustomerRegistrationComponent {
       });
     }
   }
+  cleanObject(obj: any): any {
+    return Object.fromEntries(
+      Object.entries(obj).filter(
+        ([_, value]) => value !== undefined && value !== null
+      )
+    );
+  }
+  prepareRequestPayload(): any {
+    const formValue = this.registrationForm.value;
+    const basicInformation = {
+      incomeSource: formValue.basicInfo.sourceOfIncome || null,
+      occupation: formValue.basicInfo.occupation || null,
+    };
+    const attachmentInformation = {
+      nidFront: formValue.attachmentInfo.nidFront || null,
+      nidBack: formValue.attachmentInfo.nidBack || null,
+      tradeLicense: formValue.attachmentInfo.tradeLicense || null,
+      picture: formValue.attachmentInfo.picture || null,
+    };
+    return {
+      userType: 1,
+      phoneNo: formValue.basicInfo.phone,
+      basicInformation: this.cleanObject(basicInformation),
+      attachmentInformation: this.cleanObject(attachmentInformation),
+    };
+  }
   hasError(controlName: string, errorName: string): boolean {
     const control = this.registrationForm.get(controlName);
     return (control?.touched && control?.hasError(errorName)) || false;
   }
   onSubmit(): void {
-    console.log('submit button clicked');
+    const requestPayload = this.prepareRequestPayload();
+    if (this.registrationForm.valid) {
+      this.customerService.onSubmit(requestPayload).subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+    }
   }
 }
