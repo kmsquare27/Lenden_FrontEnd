@@ -72,7 +72,6 @@ export class CustomerRegistrationComponent {
     this.attachmentInfoForm = this.fb.group({
       nidFront: [null, Validators.required],
       nidBack: [null, Validators.required],
-      tradeLicense: [null, Validators.required],
       picture: [null, Validators.required],
     });
 
