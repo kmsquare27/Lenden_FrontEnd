@@ -12,6 +12,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
+import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 
 @Component({
   selector: 'app-merchant-registration',
@@ -69,7 +70,8 @@ export class MerchantRegistrationComponent {
     private addressService: AddressServiceService,
     private alertService: AlertService,
     private distributorRegistration: DropDownServiceService,
-    private fileService: FileService
+    private fileService: FileService,
+    private nidlengthValidator: NidlengthvalidationService
   ) {}
   ngOnInit(): void {
     this.basicInfoForm = this.fb.group({
@@ -80,7 +82,11 @@ export class MerchantRegistrationComponent {
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
       sourceOfIncome: ['', Validators.required],
-      nid: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
+      nid: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]+$')],
+        this.nidlengthValidator.nidLengthValidator(),
+      ],
       email: ['', [Validators.email]],
       dob: ['', Validators.required],
       presentaddress: ['', Validators.required],

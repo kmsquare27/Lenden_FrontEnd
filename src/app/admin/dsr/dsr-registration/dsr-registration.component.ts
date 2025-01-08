@@ -12,6 +12,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { FileService } from 'src/app/core/services/file.service';
 import { DsrRegistrationService } from '../dsr-registration.service';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
+import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 
 @Component({
   selector: 'app-dsr-registration',
@@ -45,7 +46,8 @@ export class DSRRegistrationComponent {
     private addressService: AddressServiceService,
     private alertService: AlertService,
     private fileService: FileService,
-    private dsrRegistration: DsrRegistrationService
+    private dsrRegistration: DsrRegistrationService,
+    private nidlengthvalidation: NidlengthvalidationService
   ) {}
   ngOnInit(): void {
     this.basicInfoForm = this.fb.group({
@@ -55,7 +57,14 @@ export class DSRRegistrationComponent {
       walletNo: ['', Validators.required],
       phone: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       gender: ['', Validators.required],
-      nid: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
+      nid: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthvalidation.nidLengthValidator(),
+        ],
+      ],
       email: ['', [Validators.email]],
       dob: ['', Validators.required],
       presentaddress: ['', Validators.required],

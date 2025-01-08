@@ -11,6 +11,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AddressService } from '../address.service';
 import { DistributorRegistrationService } from '../distributor-registration.service';
+import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 @Component({
   selector: 'app-distributor-registration',
   standalone: true,
@@ -68,7 +69,8 @@ export class DistributorRegistrationComponent {
     private addressService: AddressService,
     private alertService: AlertService,
     private distributorRegistration: DistributorRegistrationService,
-    private fileService: FileService
+    private fileService: FileService,
+    private nidlengthvalidation: NidlengthvalidationService
   ) {}
 
   ngOnInit(): void {
@@ -80,7 +82,14 @@ export class DistributorRegistrationComponent {
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
       sourceOfIncome: ['', Validators.required],
-      nid: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
+      nid: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthvalidation.nidLengthValidator(),
+        ],
+      ],
       email: ['', [Validators.email]],
       dob: ['', Validators.required],
       presentaddress: ['', Validators.required],

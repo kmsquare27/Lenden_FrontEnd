@@ -130,7 +130,7 @@
               >
             </div>
 
-            <div>
+            <!-- <div>
               <label for="nid" class="block font-semibold">
                 NID <span class="text-red-400">*</span>
               </label>
@@ -155,6 +155,44 @@
                 "
                 class="text-red-500 text-sm"
                 >Invalid NID</span
+              >
+            </div> -->
+            <div>
+              <label for="nid" class="block font-semibold">
+                NID <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="nid"
+                formControlName="nid"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >NID is required</span
+              >
+
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('pattern')
+                "
+                class="text-red-500 text-sm"
+                >Invalid NID</span
+              >
+
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('invalidLength')
+                "
+                class="text-red-500 text-sm"
+                >NID must be 10, 13, or 17 characters long</span
               >
             </div>
 

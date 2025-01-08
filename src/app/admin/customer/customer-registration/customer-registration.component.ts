@@ -11,6 +11,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { FileService } from 'src/app/core/services/file.service';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
+import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 
 @Component({
   selector: 'app-customer-registration',
@@ -44,7 +45,8 @@ export class CustomerRegistrationComponent {
     private addressService: AddressServiceService,
     private alertService: AlertService,
     private fileService: FileService,
-    private dropdownservice: DropDownServiceService
+    private dropdownservice: DropDownServiceService,
+    private nidlengthvalidator: NidlengthvalidationService
   ) {}
   ngOnInit(): void {
     this.basicInfoForm = this.fb.group({
@@ -55,7 +57,11 @@ export class CustomerRegistrationComponent {
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
       sourceOfIncome: ['', Validators.required],
-      nid: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
+      nid: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]+$')],
+        this.nidlengthvalidator.nidLengthValidator(),
+      ],
       dob: ['', Validators.required],
       presentaddress: ['', Validators.required],
       presentPostalcode: ['', Validators.required],
