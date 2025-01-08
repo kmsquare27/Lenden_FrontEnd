@@ -485,7 +485,7 @@
             </div>
             <div class="w-full md:w-[48%]">
               <label for="businessType" class="block font-semibold">
-                Business Tyoe<span class="text-red-400">*</span>
+                Business Type<span class="text-red-400">*</span>
               </label>
               <p-dropdown
                 [options]="dropdownOptions.BUSINESS_TYPE"
@@ -515,6 +515,16 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessAddress'].touched &&
+                  businessInfoForm.controls['businessAddress'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >Please fill this field</span
+              >
             </div>
             <div class="w-full md:w-[48%]">
               <label for="businessServiceChannel" class="block font-semibold">
@@ -528,6 +538,16 @@
                 [placeholder]="'Select Business Service Channel'"
                 [showClear]="true"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessServiceChannel'].touched &&
+                  businessInfoForm.controls['businessServiceChannel'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >please select Business Service Channel</span
+              >
             </div>
 
             <div class="w-full md:w-[48%]">
@@ -541,6 +561,16 @@
                 [placeholder]="'Select Business Division'"
                 [showClear]="true"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessDivision'].touched &&
+                  businessInfoForm.controls['businessDivision'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >please select Business Division</span
+              >
             </div>
             <div class="w-full md:w-[48%]">
               <label for="businessDistrict" class="block font-semibold">
@@ -554,6 +584,16 @@
                 [showClear]="true"
                 (onChange)="onBusinessDistrictChange()"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessDistrict'].touched &&
+                  businessInfoForm.controls['businessDistrict'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >please select Business District</span
+              >
             </div>
 
             <div class="w-full md:w-[48%] mb-4">
@@ -567,6 +607,16 @@
                 [placeholder]="'Select Business Thana'"
                 [showClear]="true"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessThana'].touched &&
+                  businessInfoForm.controls['businessThana'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >please select Business Thana</span
+              >
             </div>
           </div>
         </div>
@@ -653,6 +703,15 @@
                 [showClear]="true"
                 (onChange)="onBankNameChange()"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  bankInfoForm.get('bankName')?.touched &&
+                  bankInfoForm.get('bankName')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="branchList" class="block font-semibold">
@@ -667,6 +726,15 @@
                 [placeholder]="'Select Bank'"
                 [showClear]="true"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  bankInfoForm.get('branchName')?.touched &&
+                  bankInfoForm.get('branchName')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
             </div>
           </div>
         </div>
