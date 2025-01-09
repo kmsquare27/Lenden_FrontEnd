@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
 import { NgClass, NgFor, NgIf } from '@angular/common';
+import { Component } from '@angular/core';
 
 import {
   FormBuilder,
@@ -8,11 +8,12 @@ import {
   Validators,
 } from '@angular/forms';
 import { FileService } from 'src/app/core/services/file.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { MerchantService } from '../merchant.service';
 
 @Component({
   selector: 'app-merchant-registration',
@@ -69,9 +70,10 @@ export class MerchantRegistrationComponent {
     private fb: FormBuilder,
     private addressService: AddressServiceService,
     private alertService: AlertService,
-    private distributorRegistration: DropDownServiceService,
     private fileService: FileService,
-    private nidlengthValidator: NidlengthvalidationService
+    private nidlengthValidator: NidlengthvalidationService,
+    private dropdownservice: DropDownServiceService,
+    private merchantService: MerchantService
   ) {}
   ngOnInit(): void {
     this.basicInfoForm = this.fb.group({
@@ -84,8 +86,11 @@ export class MerchantRegistrationComponent {
       sourceOfIncome: ['', Validators.required],
       nid: [
         '',
-        [Validators.required, Validators.pattern('^[0-9]+$')],
-        this.nidlengthValidator.nidLengthValidator(),
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthValidator.nidLengthValidator(), // Put it inside the validators array
+        ],
       ],
       email: ['', [Validators.email]],
       dob: ['', Validators.required],
@@ -156,100 +161,48 @@ export class MerchantRegistrationComponent {
   }
 
   nextStep(): void {
-    switch (this.currentStep) {
-      case 0:
-        if (this.basicInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.basicInfoForm.markAllAsTouched();
-          this.markFormGroupTouched(this.basicInfoForm);
-          this.alertService.showCommonAlertMessage(
-            'Please fill the required fields',
-            'Step 1: Basic Information'
-          );
-        }
-        break;
-
-      case 1:
-        if (this.businessInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.businessInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.businessInfoForm);
-          this.alertService.showCommonAlertMessage(
-            'Please fill the required fields',
-            'Step 2: Business Information'
-          );
-          this.markFormGroupTouched(this.businessInfoForm);
-        }
-        break;
-
-      case 2:
-        if (this.bankInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.bankInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.bankInfoForm);
-          this.alertService.showCommonAlertMessage(
-            'Please fill the required fields',
-            'Step 3: Bank Information'
-          );
-          this.markFormGroupTouched(this.bankInfoForm);
-        }
-        break;
-
-      case 3:
-        if (this.introducerInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.introducerInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.introducerInfoForm);
-          this.alertService.showCommonAlertMessage(
-            'Please fill the required fields',
-            'Step 4: Intoducer Information'
-          );
-          this.markFormGroupTouched(this.introducerInfoForm);
-        }
-        break;
-
-      case 4:
-        if (this.licenseInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.licenseInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.licenseInfoForm);
-          this.alertService.showCommonAlertMessage(
-            'Please fill the required fields',
-            'Step 5: License Information'
-          );
-          this.markFormGroupTouched(this.licenseInfoForm);
-        }
-        break;
-      case 5:
-        if (this.attachmentInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.attachmentInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.attachmentInfoForm);
-          this.alertService.showCommonAlertMessage(
-            'Please fill the required fields',
-            'Step 6: Attachment'
-          );
-          this.markFormGroupTouched(this.attachmentInfoForm);
-        }
-        break;
+    const currentForm = this.getCurrentStepForm();
+    if (currentForm.valid) {
+      this.currentStep++;
+    } else {
+      this.markFormGroupTouched(currentForm);
+      this.logInvalidFields(currentForm);
+      this.alertService.showWarningMessage(
+        'Please fill the required fields',
+        `Step ${this.currentStep + 1}: ${this.steps[this.currentStep]}`
+      );
     }
   }
-  logInvalidFields(form: any): void {
-    Object.keys(form.controls).forEach((controlName) => {
-      const control = form.get(controlName);
-      if (control?.invalid) {
-        // console.log(Field ${controlName} is invalid);
-      }
-    });
+
+  private getCurrentStepForm(): FormGroup {
+    switch (this.currentStep) {
+      case 0:
+        return this.basicInfoForm;
+      case 1:
+        return this.businessInfoForm;
+      case 2:
+        return this.bankInfoForm;
+      case 3:
+        return this.introducerInfoForm;
+      case 4:
+        return this.licenseInfoForm;
+      case 5:
+        return this.attachmentInfoForm;
+      default:
+        return this.basicInfoForm;
+    }
   }
+
+  private logInvalidFields(form: FormGroup): void {
+    Object.keys(form.controls)
+      .filter((key) => form.get(key)?.invalid)
+      .forEach((key) => console.log(`Field ${key} is invalid`));
+  }
+
   previousStep(): void {
-    this.currentStep--;
+    if (this.currentStep > 0) {
+      this.currentStep--;
+    }
   }
   onPhoneChange(): void {
     const phoneValue = this.basicInfoForm.get('phone')?.value;
@@ -346,7 +299,7 @@ export class MerchantRegistrationComponent {
     console.log('Selected bank:', bank);
 
     if (bank) {
-      this.distributorRegistration.getBranches(bank).subscribe(
+      this.dropdownservice.getBranches(bank).subscribe(
         (response: any) => {
           console.log('Received branches response:', response);
 
@@ -516,7 +469,7 @@ export class MerchantRegistrationComponent {
     }
   }
   loadBankList(): void {
-    this.distributorRegistration.getBankList().subscribe(
+    this.dropdownservice.getBankList().subscribe(
       (response: any) => {
         if (response.responseCode === 'S100000') {
           this.bankList = response.data.map((bankObj: any) => ({
@@ -535,7 +488,7 @@ export class MerchantRegistrationComponent {
     );
   }
   fetchDropdownOptions(dropdownType: string): void {
-    this.distributorRegistration.getDropdownData(dropdownType).subscribe(
+    this.dropdownservice.getDropdownData(dropdownType).subscribe(
       (response: any) => {
         if (response?.data) {
           this.dropdownOptions[dropdownType] = response.data;
@@ -566,7 +519,7 @@ export class MerchantRegistrationComponent {
       businessName: formValue.businessInfo.businessName || null,
       typeOfBusiness: formValue.businessInfo.businessType || null,
       businessServiceChannel:
-        formValue.businessInfo.businessServiceChannel || null,
+        Number(formValue.businessInfo.businessServiceChannel) || null,
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,
@@ -586,13 +539,13 @@ export class MerchantRegistrationComponent {
       BINNumber: formValue.licenseInfo.BINNumber || null,
       tradeLicenseExpiryDate: formValue.licenseInfo.DateofExpire || null,
       distributorWalletNo: formValue.basicInfo.phone,
-      businessEmail: formValue.businessInfo.businessEmail || null, // Missing
-      proposedBusinessArea: formValue.businessInfo.proposedBusinessArea || null, // Missing
+      businessEmail: formValue.businessInfo.businessEmail || null,
+      proposedBusinessArea: formValue.businessInfo.proposedBusinessArea || null,
       proposedBusinessRegion:
-        formValue.businessInfo.proposedBusinessRegion || null, // Missing
+        formValue.businessInfo.proposedBusinessRegion || null,
       proposedBusinessTerritory:
-        formValue.businessInfo.proposedBusinessTerritory || null, // Missing
-      dsrWalletNo: formValue.businessInfo.dsrWalletNo || null, // Missing
+        formValue.businessInfo.proposedBusinessTerritory || null,
+      dsrWalletNo: formValue.businessInfo.dsrWalletNo || null,
     };
 
     const ekycData = {
@@ -616,11 +569,10 @@ export class MerchantRegistrationComponent {
       nidBackImageData: formValue.attachmentInfo.nidBack || null,
 
       signatureImageData: formValue.attachmentInfo.picture || null,
-      fatherName: formValue.basicInfo.fatherName || null, // Missing
-      motherName: formValue.basicInfo.motherName || null, // Missing
-      presentDivision: formValue.basicInfo.presentDivision?.value || null, // Missing
-      permanentDivision: formValue.basicInfo.permanentDivision?.value || null, // Missing
-      liveSelfieImageData: formValue.attachmentInfo.liveSelfie || null, // Missing
+      fatherName: formValue.basicInfo.fatherName || null,
+      motherName: formValue.basicInfo.motherName || null,
+      presentDivision: formValue.basicInfo.presentDivision?.value || null,
+      permanentDivision: formValue.basicInfo.permanentDivision?.value || null,
     };
 
     const bankInformation = {
@@ -628,11 +580,13 @@ export class MerchantRegistrationComponent {
       bankAccountName: formValue.bankInfo.accountName || null,
       bankName: formValue.bankInfo.bankName || null,
       bankBranchName: formValue.bankInfo.branchName || null,
-      routingNumber: formValue.bankInfo.routingNumber || null, // Missing
+      //TODO: need to add routing number
+      routingNumber:
+        formValue.bankInfo.routingNumber || 'Routing Number Must Be Added',
     };
 
     return {
-      userType: 4,
+      userType: 2,
       phoneNo: formValue.basicInfo.phone,
       basicInformation: this.cleanObject(basicInformation),
       userDetails: this.cleanObject(userDetails),
@@ -695,6 +649,37 @@ export class MerchantRegistrationComponent {
   }
 
   onSubmit(): void {
-    console.log('submit button clicked');
+    if (!this.registrationForm.valid) return;
+
+    const requestPayload = this.prepareRequestPayload();
+    this.merchantService.onSubmit(requestPayload).subscribe({
+      next: (res: any) => {
+        this.alertService.showCommonAlertMessage(
+          res.responseMessage,
+          res.responseCode
+        );
+      },
+      error: (err: any) => {
+        console.error('Error:', err);
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+
+  // Add this helper method to check form validity
+  private isFormValid(form: FormGroup): boolean {
+    if (!form.valid) {
+      Object.keys(form.controls).forEach((key) => {
+        const control = form.get(key);
+        if (control?.invalid) {
+          console.log(`Invalid field ${key}:`, control.errors);
+        }
+      });
+      return false;
+    }
+    return true;
   }
 }

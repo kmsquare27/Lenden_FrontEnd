@@ -41,7 +41,7 @@ export class CustomerRegistrationComponent implements OnInit {
   readonly steps = ['Basic Information', 'Attachment'];
 
   // Form Data
-  walletNo = '';
+  walletNo: string = '';
 
   // Dropdown Options
   districtOptions: DropdownOption[] = [];
@@ -54,6 +54,15 @@ export class CustomerRegistrationComponent implements OnInit {
     OCCUPATION: [],
     SOURCE_OF_INCOME: [],
   };
+
+  markFormGroupTouched(formGroup: FormGroup): void {
+    Object.values(formGroup.controls).forEach((control) => {
+      control.markAsTouched();
+      if (control instanceof FormGroup) {
+        this.markFormGroupTouched(control);
+      }
+    });
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -72,18 +81,22 @@ export class CustomerRegistrationComponent implements OnInit {
 
   private initializeForms(): void {
     this.basicInfoForm = this.fb.group({
-      userType: ['Customer'],
+      userType: [{ value: 'Customer', disabled: true }, Validators.required],
       phone: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
-      walletNo: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
+      walletNo: ['', Validators.required],
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
       sourceOfIncome: ['', Validators.required],
       nid: [
         '',
-        [Validators.required, Validators.pattern('^[0-9]+$')],
-        this.nidlengthvalidator.nidLengthValidator(),
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthvalidator.nidLengthValidator(),
+        ],
       ],
+      email: ['', [Validators.email]],
       dob: ['', Validators.required],
       presentaddress: ['', Validators.required],
       presentPostalcode: ['', Validators.required],
@@ -134,6 +147,12 @@ export class CustomerRegistrationComponent implements OnInit {
       : this.attachmentInfoForm;
   }
 
+  private logInvalidFields(form: FormGroup): void {
+    Object.keys(form.controls)
+      .filter((key) => form.get(key)?.invalid)
+      .forEach((key) => console.log(`Field ${key} is invalid`));
+  }
+
   previousStep(): void {
     if (this.currentStep > 0) this.currentStep--;
   }
@@ -141,7 +160,9 @@ export class CustomerRegistrationComponent implements OnInit {
   onPhoneChange(): void {
     const phoneValue = this.basicInfoForm.get('phone')?.value;
     this.walletNo = phoneValue;
-    this.basicInfoForm.patchValue({ walletNo: phoneValue });
+    this.basicInfoForm.patchValue({
+      walletNo: phoneValue,
+    });
   }
 
   loadDistricts(): void {
@@ -341,12 +362,6 @@ export class CustomerRegistrationComponent implements OnInit {
         );
       },
     });
-  }
-
-  private logInvalidFields(form: FormGroup): void {
-    Object.keys(form.controls)
-      .filter((key) => form.get(key)?.invalid)
-      .forEach((key) => console.log(`Field ${key} is invalid`));
   }
 
   private cleanObject(obj: any): any {
