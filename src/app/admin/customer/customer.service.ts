@@ -22,6 +22,7 @@ export type EntityArrayResponseType = HttpResponse<ICustomer[]>;
 export class CustomerService {
   protected resourceUrl = 'assets/demo/data/customer.json';
   requestUrl: string;
+  protected resourceUrlOnboard: string;
 
   constructor(
     protected http: HttpClient,
@@ -30,13 +31,16 @@ export class CustomerService {
     protected applicationConfigService: ApplicationConfigService
   ) {
     this.resourceUrl = this.applicationConfigService.getEndpointFor('user');
-    this.requestUrl =
-      this.applicationConfigService.getRequestUrlFor('user');
+    this.requestUrl = this.applicationConfigService.getRequestUrlFor('user');
+    this.resourceUrlOnboard = this.applicationConfigService.getEndpointFor(
+      'user/onboard'
+    );
   }
 
-
   create(data: any, displayData: any, remarksDetails: any): Observable<any> {
-    const url = this.applicationConfigService.getRequestUrlFor('customer-auth/admin/signup/customer')
+    const url = this.applicationConfigService.getRequestUrlFor(
+      'customer-auth/admin/signup/customer'
+    );
     const payload = {
       data,
       displayData,
@@ -57,7 +61,12 @@ export class CustomerService {
     );
   }
 
-  updateStatus(data: any, id: any, displayData?: any, remarksDetails?: any): Observable<any> {
+  updateStatus(
+    data: any,
+    id: any,
+    displayData?: any,
+    remarksDetails?: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -77,10 +86,13 @@ export class CustomerService {
 
   updateUnscrsStatus(identity: any, payload: any): Observable<any> {
     const options: any = this.commonService.toQueryString(payload);
-    return this.http.post<any>(`${this.resourceUrl}/unscr/update-status/${identity}?${options}`, { observe: 'response' });
+    return this.http.post<any>(
+      `${this.resourceUrl}/unscr/update-status/${identity}?${options}`,
+      { observe: 'response' }
+    );
   }
 
-  checkEligibilityAndUpdateStatus(userId:any) {
+  checkEligibilityAndUpdateStatus(userId: any) {
     const url = `${this.resourceUrl}/settings/reactivation/eligibility/check/user/${userId}`;
     // return this.http.get<any[]>(url).pipe(
     //   map((response: any) => response.data),
@@ -103,7 +115,11 @@ export class CustomerService {
       })
     );
   }
-  updateGroup(data: any,displayData:any, remarksDetails:any): Observable<any> {
+  updateGroup(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -249,22 +265,42 @@ export class CustomerService {
   /*Customer Onboard*/
 
   onboardSendOTP(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}/onboard/send-otp`, payload, { observe: 'response' });
+    return this.http.post<any>(
+      `${this.resourceUrl}/onboard/send-otp`,
+      payload,
+      { observe: 'response' }
+    );
   }
 
   onboardVerifyOTP(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}/onboard/verify-otp`, payload, { observe: 'response' });
+    return this.http.post<any>(
+      `${this.resourceUrl}/onboard/verify-otp`,
+      payload,
+      { observe: 'response' }
+    );
   }
 
   onboardVerifyeKYC(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}/onboard/verify-ekyc`, payload, { observe: 'response' });
+    return this.http.post<any>(
+      `${this.resourceUrl}/onboard/verify-ekyc`,
+      payload,
+      { observe: 'response' }
+    );
   }
 
   onboardConfirm(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}/onboard/proceed`, payload, { observe: 'response' });
+    return this.http.post<any>(`${this.resourceUrl}/onboard/proceed`, payload, {
+      observe: 'response',
+    });
   }
-  
+
   generateFormPDF(userIdentity: string) {
-    return this.http.get(`${this.resourceUrl}/ekyc/ekyc-details/download/${userIdentity}`, { responseType: 'arraybuffer' });
+    return this.http.get(
+      `${this.resourceUrl}/ekyc/ekyc-details/download/${userIdentity}`,
+      { responseType: 'arraybuffer' }
+    );
+  }
+  onSubmit(data: any): Observable<any> {
+    return this.http.post<any>(this.resourceUrlOnboard, data);
   }
 }

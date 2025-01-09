@@ -1,10 +1,8 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { TempRequestService } from 'src/app/core/services/temp-request.service';
-import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
-import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
 @Injectable({
   providedIn: 'root',

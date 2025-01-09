@@ -5,7 +5,7 @@ import { AgentRegistrationComponent } from './agent-registration/agent-registrat
 
 const routes: Routes = [
   { path: 'registration', component: AgentRegistrationComponent },
-  { path: '', component: AgentListComponent },
+  { path: 'pending-list', component: AgentListComponent },
 ];
 
 @NgModule({

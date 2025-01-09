@@ -5,7 +5,7 @@ import { DistributorRegistrationComponent } from './distributor-registration/dis
 
 const routes: Routes = [
   { path: 'registration', component: DistributorRegistrationComponent },
-  { path: '', component: DistributorListComponent },
+  { path: 'pending-list', component: DistributorListComponent },
 ];
 
 @NgModule({

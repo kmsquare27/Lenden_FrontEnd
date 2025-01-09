@@ -903,20 +903,20 @@
               </span>
             </div>
             <div class="w-full md:w-[48%] mb-1">
-              <label for="DateofExpire" class="block font-semibold">
+              <label for="tradeLicenseExpiryDate" class="block font-semibold">
                 Date of Exoire of Trade License
                 <span class="text-red-400">*</span>
               </label>
               <input
-                id="DateofExpire"
-                formControlName="DateofExpire"
-                type="text"
+                id="tradeLicenseExpiryDate"
+                formControlName="tradeLicenseExpiryDate"
+                type="date"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
               <span
                 *ngIf="
-                  licenseInfoForm.get('DateofExpire')?.touched &&
-                  licenseInfoForm.get('DateofExpire')?.hasError('required')
+                  licenseInfoForm.get('tradeLicenseExpiryDate')?.touched &&
+                  licenseInfoForm.get('tradeLicenseExpiryDate')?.hasError('required')
                 "
                 class="text-red-500 text-sm"
               >
@@ -996,7 +996,7 @@
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="tradeLicense" class="block font-semibold">
-                Trace License
+                Trade License <span class="text-red-400">*</span>
               </label>
               <input
                 id="tradeLicense"

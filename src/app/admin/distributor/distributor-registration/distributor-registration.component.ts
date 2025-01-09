@@ -590,6 +590,7 @@ export class DistributorRegistrationComponent {
       TINNumber: formValue.licenseInfo.TINNumber || null,
       BINNumber: formValue.licenseInfo.BINNumber || null,
       tradeLicenseExpiryDate: formValue.licenseInfo.DateofExpire || null,
+      //TODO: Next Discuss with what is the value of distributorWalletNo
       distributorWalletNo: formValue.basicInfo.phone,
       businessEmail: formValue.businessInfo.businessEmail || null, // Missing
       proposedBusinessArea: formValue.businessInfo.proposedBusinessArea || null, // Missing
@@ -619,7 +620,7 @@ export class DistributorRegistrationComponent {
       gender: formValue.basicInfo.gender || null,
       nidFrontImageData: formValue.attachmentInfo.nidFront || null,
       nidBackImageData: formValue.attachmentInfo.nidBack || null,
-
+      //TODO: Next Discuss with what is the value of signatureImageData
       signatureImageData: formValue.attachmentInfo.picture || null,
       fatherName: formValue.basicInfo.fatherName || null, // Missing
       motherName: formValue.basicInfo.motherName || null, // Missing
@@ -633,7 +634,8 @@ export class DistributorRegistrationComponent {
       bankAccountName: formValue.bankInfo.accountName || null,
       bankName: formValue.bankInfo.bankName || null,
       bankBranchName: formValue.bankInfo.branchName || null,
-      routingNumber: formValue.bankInfo.routingNumber || null, // Missing
+      //TODO: Next It will be added after uat
+      routingNumber: formValue.bankInfo.routingNumber || 'Routing Number Must Be Added', // Missing
     };
 
     return {

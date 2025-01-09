@@ -5,7 +5,7 @@ import { DSRRegistrationComponent } from './dsr-registration/dsr-registration.co
 
 const routes: Routes = [
   { path: 'registration', component: DSRRegistrationComponent },
-  { path: '', component: DsrListComponent },
+  { path: 'pending-list', component: DsrListComponent },
 ];
 
 @NgModule({

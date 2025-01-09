@@ -38,7 +38,7 @@ const routes: Routes | any = [
     component: MerchantRegistrationComponent,
   },
   {
-    path: '',
+    path: 'pending-list',
     component: MerchantPendingListComponent,
   },
 ];
