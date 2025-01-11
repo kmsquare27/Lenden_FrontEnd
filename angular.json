@@ -36,6 +36,10 @@
               "node_modules/primeng/resources/primeng.min.css"
             ],
             "scripts": [
+            ],
+            "allowedCommonJsDependencies": [
+              "file-saver",
+              "dompurify"
             ]
           },
           "configurations": {

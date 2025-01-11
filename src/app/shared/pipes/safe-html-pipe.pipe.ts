@@ -1,15 +1,14 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import * as DOMPurify from 'dompurify';
+import DOMPurify from 'dompurify';
 
 @Pipe({
   name: 'safeHtml'
 })
 export class SafeHtmlPipePipe implements PipeTransform {
+  constructor(private sanitizer: DomSanitizer) {}
 
-  constructor(protected sanitizer: DomSanitizer) { }
-
-  transform(value: any): SafeHtml {
+  transform(value: string): SafeHtml {
     const sanitizedContent = DOMPurify.sanitize(value);
     return this.sanitizer.bypassSecurityTrustHtml(sanitizedContent);
   }
