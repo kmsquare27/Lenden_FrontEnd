@@ -8,9 +8,12 @@ import { DistributorListComponent } from './distributor-list/distributor-list.co
 import { DistributorRegistrationComponent } from './distributor-registration/distributor-registration.component';
 import { DistributorRoutingModule } from './distributor-routing.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { CreateEMoneyRequestComponent } from './create-e-money-request/create-e-money-request.component';
+import { ReactiveFormsModule } from '@angular/forms';
+import { EmoneyAllRequestListComponent } from './emoney-all-request-list/emoney-all-request-list.component';
 
 @NgModule({
-  declarations: [DistributorListComponent],
+  declarations: [DistributorListComponent, CreateEMoneyRequestComponent, EmoneyAllRequestListComponent],
   imports: [
     CommonModule,
     DistributorRoutingModule,
@@ -18,6 +21,7 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
     ConfirmDialogModule,
     TableModule,
     UIComponentModule,
+    ReactiveFormsModule,
   ],
   providers: [ConfirmationService],
 })

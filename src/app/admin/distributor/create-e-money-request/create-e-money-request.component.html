@@ -1,0 +1,527 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>
+        {{ isEditMode ? "Details of " : "Create Distributor" }} E-money Request
+      </h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="emoneyForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column col-lg-6 col-md-12 col-sm-12"
+        >
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
+            <label htmlFor="merchantIdentity"
+              >Distributor Identity <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="distributorList"
+              placeholder="Select Distributor"
+              formControlName="userIdentity"
+              optionLabel="walletNo"
+              optionValue="walletNo"
+              [filter]="true"
+              (onChange)="setDistributorName(emoneyForm?.value.userIdentity)"
+            ></p-dropdown>
+          </div>
+
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="userIdentity"
+              >Distributor Identity <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="userIdentity"
+              type="text"
+              formControlName="userIdentity"
+              readonly
+            />
+          </div>
+
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="distributorName"
+              >Distributor Name <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="distributorName"
+              type="text"
+              formControlName="distributorName"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="distributorName"
+              >Distributor Name <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="distributorName"
+              type="text"
+              formControlName="distributorName"
+              readonly
+            />
+          </div>
+
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="bankId"
+              >Choose Bank <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="banklist"
+              placeholder="Select"
+              [optionLabel]="'bankName'"
+              [(ngModel)]="bank"
+              [ngModelOptions]="{ standalone: true }"
+              (onChange)="setBankData(bank)"
+            ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="bankName"
+              >Bank Name <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="bankName"
+              type="text"
+              formControlName="bankName"
+              readonly
+            />
+          </div>
+          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="branchName"
+              >Branch <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="branchName"
+              type="text"
+              formControlName="branchName"
+              readonly
+            />
+          </div>
+          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="accountName"
+              >Account Name <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="accountName"
+              type="text"
+              formControlName="accountName"
+              readonly
+            />
+          </div>
+          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="routingNumber"
+              >Routing No. <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="routingNumber"
+              type="text"
+              formControlName="routingNumber"
+              readonly
+            />
+          </div>
+          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="toAccountNumber"
+              >To Account No. <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="toAccountNumber"
+              type="text"
+              formControlName="toAccountNumber"
+              readonly
+            />
+          </div>
+          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="instituteCode"
+              >Institute Code <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="instituteCode"
+              type="text"
+              formControlName="instituteCode"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="fromBankName">From Bank Name </label>
+            <input
+              pInputText
+              id="fromBankName"
+              type="text"
+              formControlName="fromBankName"
+            />
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="fromBankName">From Bank Name </label>
+            <input
+              pInputText
+              id="fromBankName"
+              type="text"
+              formControlName="fromBankName"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="fromAccountNumber">From Account No. </label>
+            <input
+              pInputText
+              id="fromAccountNumber"
+              type="text"
+              formControlName="fromAccountNumber"
+            />
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="fromAccountNumber">From Account No. </label>
+            <input
+              pInputText
+              id="fromAccountNumber"
+              type="text"
+              formControlName="fromAccountNumber"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="depositBranchName">Deposit Branch </label>
+            <input
+              pInputText
+              id="depositBranchName"
+              type="text"
+              formControlName="depositBranchName"
+            />
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="depositBranchName">Deposit Branch </label>
+            <input
+              pInputText
+              id="depositBranchName"
+              type="text"
+              formControlName="depositBranchName"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="depositeDate"
+              >Deposit Date <span class="required">*</span></label
+            >
+            <p-calendar
+              appendTo="body"
+              dataType="string"
+              formControlName="depositeDate"
+              [showButtonBar]="true"
+              inputId="icon"
+              dateFormat="yy-mm-dd"
+              [maxDate]="maxDate"
+            ></p-calendar>
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="depositeDate"
+              >Deposit Date <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="depositeDate"
+              type="text"
+              formControlName="depositeDate"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="transactionNumber">Transaction No. </label>
+            <input
+              pInputText
+              id="transactionNumber"
+              type="text"
+              formControlName="transactionNumber"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="transactionNumber">Transaction No. </label>
+            <input
+              pInputText
+              id="transactionNumber"
+              type="text"
+              formControlName="transactionNumber"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="referenceNo">Reference No. </label>
+            <input
+              pInputText
+              id="referenceNo"
+              type="text"
+              formControlName="referenceNo"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="referenceNo">Reference No. </label>
+            <input
+              pInputText
+              id="referenceNo"
+              type="text"
+              formControlName="referenceNo"
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="remarks">Remarks</label>
+            <input
+              pInputText
+              id="remarks"
+              type="text"
+              formControlName="remarks"
+            />
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="remarks">Remarks</label>
+            <input
+              pInputText
+              id="remarks"
+              type="text"
+              formControlName="remarks"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="amount">Amount <span class="required">*</span></label>
+            <input
+              pInputText
+              id="amount"
+              type="number"
+              formControlName="amount"
+            />
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="amount">Amount <span class="required">*</span></label>
+            <input
+              pInputText
+              id="amount"
+              type="number"
+              formControlName="amount"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="paymentReason"
+              >Purpose <span class="required">*</span></label
+            >
+            <p-multiSelect
+              [options]="purposeList"
+              formControlName="purposeList"
+              [defaultLabel]="'Select Reasons'"
+              optionLabel="label"
+              optionValue="label"
+            ></p-multiSelect>
+          </div>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="paymentReason"
+              >Purpose <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="purpose"
+              type="text"
+              [value]="purposeDefaultValue"
+              readonly
+            />
+          </div>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+          >
+            <label for="file"
+              >{{ isEditMode ? "Uploaded" : "Upload" }} Document
+              <span class="required">*</span></label
+            >
+            <div class="p-inputgroup">
+              <div
+                style="
+                  width: 100%;
+                  border: 1px solid #d1d7dd;
+                  padding-bottom: 10px;
+                "
+              >
+                <div
+                  style="
+                    background-color: #f8f9fa;
+                    width: 100%;
+                    margin-bottom: 35px;
+                    border-bottom: 1px solid #d1d7dd;
+                  "
+                >
+                  <label for="billerCategoryIcon" class="upload-button">
+                    <button
+                      type="button"
+                      class="btn btn-primary m-2 custom-styel"
+                      (click)="triggerFileInput()"
+                    >
+                      <i class="pi pi-upload"></i> Upload
+                    </button>
+                  </label>
+                  <button
+                    type="button"
+                    class="btn btn-primary custom-styel"
+                    [disabled]="!uploadedFiles.length"
+                    (click)="cancelDocument()"
+                  >
+                    <i class="pi pi-times"></i> Cancel
+                  </button>
+                </div>
+                <p-table *ngIf="uploadedFiles.length" [value]="uploadedFiles">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th class="text-center">Document</th>
+                      <th class="text-center">Name</th>
+                      <th class="text-center">Cancel</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-product let-i="rowIndex">
+                    <tr>
+                      <td class="text-center">
+                        <ng-container *ngIf="isImage(product.type)">
+                          <p-image
+                            [src]="product.image"
+                            [alt]="product.type"
+                            width="117"
+                            height="60"
+                            [preview]="true"
+                          ></p-image>
+                        </ng-container>
+                        <ng-container *ngIf="!isImage(product.type)">
+                          <button
+                            class="btn btn-secondary"
+                            (click)="downloadFile(i)"
+                          >
+                            View Document
+                          </button>
+                        </ng-container>
+                      </td>
+                      <td class="text-center">{{ product.type }}</td>
+                      <td class="text-center">
+                        <i
+                          class="pi pi-times"
+                          (click)="cancelThisDocument(i)"
+                        ></i>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+              <input
+                id="billerCategoryIcon"
+                type="file"
+                #fileInput
+                class="form-control"
+                formControlName="fileSource"
+                style="display: none"
+                (change)="onFiledSourceChange($event)"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="m-3 col-lg-8 col-md-12 col-sm-12 text-center">
+          <!-- <span *ngIf="isEditMode">
+              <button class="btn btn-outline-secondary m-1" [routerLink]="['/admin', 'emoney']">Back</button>
+            </span> -->
+          <span *ngIf="!isEditMode">
+            <button
+              class="btn btn-outline-secondary m-1"
+              [routerLink]="['/admin', 'emoney']"
+            >
+              Cancel
+            </button>
+          </span>
+          <span *ngIf="!isEditMode">
+            <button
+              class="btn btn-primary m-1"
+              [disabled]="emoneyForm.invalid || !uploadedFiles.length"
+              (click)="submit()"
+            >
+              Submit
+            </button>
+          </span>
+          <span *ngIf="isEditMode">
+            <!-- <button class="btn btn-primary m-1" [disabled]="emoneyForm.invalid || this.emoneyDetails?.status !== 1" (click)="submit()">Update</button> -->
+          </span>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
