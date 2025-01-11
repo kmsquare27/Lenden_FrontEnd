@@ -1,15 +1,14 @@
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { createRequestOption } from 'src/app/core/request/request-util';
-import { isPresent } from 'src/app/core/util/operator';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { ICustomer } from './customer.model';
-import { map, catchError } from 'rxjs/operators';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { isPresent } from 'src/app/core/util/operator';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { ICustomer } from './customer.model';
 
 export type PartialUpdateCustomer = Partial<ICustomer> & Pick<ICustomer, 'id'>;
 
@@ -23,6 +22,9 @@ export class CustomerService {
   protected resourceUrl = 'assets/demo/data/customer.json';
   requestUrl: string;
   protected resourceUrlOnboard: string;
+
+  customerOnboardUrl =
+    this.applicationConfigService.getEndpointFor('user/onboard');
 
   constructor(
     protected http: HttpClient,
