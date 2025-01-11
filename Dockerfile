@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y git
 WORKDIR /app
 
 # Copy package.json and package-lock.json
-COPY package.json ./
+COPY package.json package-lock.json ./
 
 # Install dependencies
 RUN npm install -g @angular/cli@15.0.4
