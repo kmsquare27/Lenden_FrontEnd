@@ -9,8 +9,15 @@ import { IncomeStatementFormComponent } from './income-statement/income-statemen
 import { IncomeStatementListComponent } from './income-statement/income-statement-list/income-statement-list.component';
 import { RitReportComponent } from './rit-report/rit-report.component';
 import { StatementComponent } from './statement/statement.component';
+
 import { TrailBalanceFormComponent } from './trail-balance/trail-balance-form/trail-balance-form.component';
 import { TrailBalanceListComponent } from './trail-balance/trail-balance-list/trail-balance-list.component';
+import {
+  DateWiseTcsaReportFormComponent
+} from "./date-wise-tcsa-report/date-wise-tcsa-report-form/date-wise-tcsa-report-form.component";
+import {
+  DateWiseTcsaReportListComponent
+} from "./date-wise-tcsa-report/date-wise-tcsa-report-list/date-wise-tcsa-report-list.component";
 
 const routes: Routes = [
   {
@@ -57,7 +64,15 @@ const routes: Routes = [
     path: 'rit-report',
     component: RitReportComponent,
   },
-];
+  {
+    path: 'date-wise-tcsa-report',
+    component: DateWiseTcsaReportFormComponent,
+  },
+  {
+    path: 'date-wise-tcsa-report/list',
+    component: DateWiseTcsaReportListComponent,
+  }
+]
 
 @NgModule({
   declarations: [],
