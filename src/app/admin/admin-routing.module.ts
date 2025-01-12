@@ -6,6 +6,7 @@ import { AdminHomeComponent } from './admin-home.component';
 import { MerchantBulkRegistrationModule } from './merchant-bulk-registration/merchant-bulk-registration.module';
 import { ServerErrorComponent } from '../core/server-error/server-error.component';
 import { CustomerCareManagmentModule } from './customer-care-managment/customer-care-managment.module';
+import { Breadcrumb } from 'primeng/breadcrumb';
 
 const routes: Routes = [
   {

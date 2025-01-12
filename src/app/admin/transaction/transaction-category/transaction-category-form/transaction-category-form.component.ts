@@ -3,48 +3,74 @@ import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
-import { ITransactionCategory, NewTransactionCategory } from '../transaction-category.model';
+import {
+  ITransactionCategory,
+  NewTransactionCategory,
+} from '../transaction-category.model';
 import { TransactionCategoryService } from '../transaction-category.service';
 import { MessageService } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
-type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>> & { id: T['id'] };
+type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<
+  Omit<T, 'id'>
+> & { id: T['id'] };
 
 /**
  * Type for createFormGroup and resetForm argument.
  * It accepts ITransactionCategory for edit and NewTransactionCategoryFormGroupInput for create.
  */
-type TransactionCategoryFormGroupInput = ITransactionCategory | PartialWithRequiredKeyOf<NewTransactionCategory>;
+type TransactionCategoryFormGroupInput =
+  | ITransactionCategory
+  | PartialWithRequiredKeyOf<NewTransactionCategory>;
 
-type TransactionCategoryFormDefaults = Pick<NewTransactionCategory, 'id' | 'isActive'>;
+type TransactionCategoryFormDefaults = Pick<
+  NewTransactionCategory,
+  'id' | 'isActive'
+>;
 
 type TransactionCategoryFormGroupContent = {
   // id: FormControl<ITransactionCategory['id'] | NewTransactionCategory['id']>;
-  transactionCategoryCode: FormControl<ITransactionCategory['transactionCategoryCode']>;
-  transactionCategoryName: FormControl<ITransactionCategory['transactionCategoryName']>;
-  transactionCountDailyLimit: FormControl<ITransactionCategory['transactionCountDailyLimit']>;
-  transactionAmountDailyMaxLimit: FormControl<ITransactionCategory['transactionAmountDailyMaxLimit']>;
-  transactionAmountMonthlyMaxLimit: FormControl<ITransactionCategory['transactionAmountMonthlyMaxLimit']>;
-  transactionCountMonthlyLimit: FormControl<ITransactionCategory['transactionCountMonthlyLimit']>;
+  transactionCategoryCode: FormControl<
+    ITransactionCategory['transactionCategoryCode']
+  >;
+  transactionCategoryName: FormControl<
+    ITransactionCategory['transactionCategoryName']
+  >;
+  transactionCategoryDescription: FormControl<
+    ITransactionCategory['transactionCategoryDescription']
+  >;
+  transactionCountDailyLimit: FormControl<
+    ITransactionCategory['transactionCountDailyLimit']
+  >;
+  transactionAmountDailyMaxLimit: FormControl<
+    ITransactionCategory['transactionAmountDailyMaxLimit']
+  >;
+  transactionAmountMonthlyMaxLimit: FormControl<
+    ITransactionCategory['transactionAmountMonthlyMaxLimit']
+  >;
+  transactionCountMonthlyLimit: FormControl<
+    ITransactionCategory['transactionCountMonthlyLimit']
+  >;
   isVisibleCategory: FormControl<ITransactionCategory['isVisibleCategory']>;
   isActive: FormControl<ITransactionCategory['isActive']>;
 };
 
-export type TransactionCategoryFormGroup = FormGroup<TransactionCategoryFormGroupContent>;
-
+export type TransactionCategoryFormGroup =
+  FormGroup<TransactionCategoryFormGroupContent>;
 
 @Component({
   selector: 'app-transaction-category-form',
   templateUrl: './transaction-category-form.component.html',
-  styleUrls: ['./transaction-category-form.component.scss']
+  styleUrls: ['./transaction-category-form.component.scss'],
 })
 export class TransactionCategoryFormComponent {
   transactionCategoryForm: FormGroup | null = null;
   isSaving = false;
   transactionCategory: ITransactionCategory | null = null;
 
-  editForm: TransactionCategoryFormGroup = this.createTransactionCategoryFormGroup();
+  editForm: TransactionCategoryFormGroup =
+    this.createTransactionCategoryFormGroup();
   transactionCategoryCode: any;
   isEditMode = false;
   previousData: any;
@@ -58,36 +84,49 @@ export class TransactionCategoryFormComponent {
     protected alertService: AlertService,
     protected transactionCategoryService: TransactionCategoryService,
     protected tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
-    this.transactionCategoryCode = this.activatedRoute.snapshot.params['code'] || null;
+    this.transactionCategoryCode =
+      this.activatedRoute.snapshot.params['code'] || null;
     if (this.transactionCategoryCode !== null) {
       this.getDetails(this.transactionCategoryCode);
       this.isEditMode = true;
     }
-
   }
 
   loadData() {
     this.previousData = {
-      transactionCategoryName: this.transactionCategory?.transactionCategoryName,
-      transactionCountDailyLimit: this.transactionCategory?.transactionCountDailyLimit,
-      transactionAmountDailyMaxLimit: this.transactionCategory?.transactionAmountDailyMaxLimit,
-      transactionAmountMonthlyMaxLimit: this.transactionCategory?.transactionAmountMonthlyMaxLimit,
-      transactionCountMonthlyLimit: this.transactionCategory?.transactionCountMonthlyLimit,
+      transactionCategoryName:
+        this.transactionCategory?.transactionCategoryName,
+      transactionCategoryDescription:
+        this.transactionCategory?.transactionCategoryDescription,
+      transactionCountDailyLimit:
+        this.transactionCategory?.transactionCountDailyLimit,
+      transactionAmountDailyMaxLimit:
+        this.transactionCategory?.transactionAmountDailyMaxLimit,
+      transactionAmountMonthlyMaxLimit:
+        this.transactionCategory?.transactionAmountMonthlyMaxLimit,
+      transactionCountMonthlyLimit:
+        this.transactionCategory?.transactionCountMonthlyLimit,
       isVisibleCategory: this.transactionCategory?.isVisibleCategory,
-      isActive: this.transactionCategory?.isActive
+      isActive: this.transactionCategory?.isActive,
     };
 
     this.updatedData = {
       transactionCategoryName: this.editForm?.value.transactionCategoryName,
-      transactionCountDailyLimit: this.editForm?.value.transactionCountDailyLimit,
-      transactionAmountDailyMaxLimit: this.editForm?.value.transactionAmountDailyMaxLimit,
-      transactionAmountMonthlyMaxLimit: this.editForm?.value.transactionAmountMonthlyMaxLimit,
-      transactionCountMonthlyLimit: this.editForm?.value.transactionCountMonthlyLimit,
+      transactionCategoryDescription:
+        this.editForm?.value.transactionCategoryDescription,
+      transactionCountDailyLimit:
+        this.editForm?.value.transactionCountDailyLimit,
+      transactionAmountDailyMaxLimit:
+        this.editForm?.value.transactionAmountDailyMaxLimit,
+      transactionAmountMonthlyMaxLimit:
+        this.editForm?.value.transactionAmountMonthlyMaxLimit,
+      transactionCountMonthlyLimit:
+        this.editForm?.value.transactionCountMonthlyLimit,
       isVisibleCategory: this.editForm?.value.isVisibleCategory,
-      isActive: this.editForm?.value.isActive
+      isActive: this.editForm?.value.isActive,
     };
   }
 
@@ -98,34 +137,54 @@ export class TransactionCategoryFormComponent {
 
     const transactionCategory = this.getTransactionCategory(this.editForm);
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-      if(this.remarksDetails.startsWith('F')) {
-        this.subscribeToSaveResponse(this.transactionCategoryService.update(transactionCategory, this.displayData, this.remarksDetails));
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
+      if (this.remarksDetails.startsWith('F')) {
+        this.subscribeToSaveResponse(
+          this.transactionCategoryService.update(
+            transactionCategory,
+            this.displayData,
+            this.remarksDetails
+          )
+        );
       } else {
         this.isSaving = false;
-        this.alertService.showCommonAlertMessage("You haven't made any changes");
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
       }
     } else {
-      this.remarksDetails = "New data has been created";
-      this.subscribeToSaveResponse(this.transactionCategoryService.create(transactionCategory, this.displayData, this.remarksDetails));
+      this.remarksDetails = 'New data has been created';
+      this.subscribeToSaveResponse(
+        this.transactionCategoryService.create(
+          transactionCategory,
+          this.displayData,
+          this.remarksDetails
+        )
+      );
     }
   }
 
   getDetails(code: string): void {
-    this.transactionCategoryService.find(code)
-      .subscribe({
-        next: (res: any) => {
-          this.transactionCategory = res.body.data;
-          this.updateForm(this.transactionCategory as any);
-        },
-        error: (err: any) => console.log(err)
-      })
+    this.transactionCategoryService.find(code).subscribe({
+      next: (res: any) => {
+        this.transactionCategory = res.body.data;
+        this.updateForm(this.transactionCategory as any);
+      },
+      error: (err: any) => console.log(err),
+    });
   }
 
-  protected subscribeToSaveResponse(result: Observable<HttpResponse<ITransactionCategory>>): void {
+  protected subscribeToSaveResponse(
+    result: Observable<HttpResponse<ITransactionCategory>>
+  ): void {
     result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
-      next: (res: any) => this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
-      error: (err) => this.onSaveError(err.error.responseMessage, err.error.responseCode),
+      next: (res: any) =>
+        this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
+      error: (err) =>
+        this.onSaveError(err.error.responseMessage, err.error.responseCode),
     });
   }
 
@@ -142,7 +201,9 @@ export class TransactionCategoryFormComponent {
     this.isSaving = false;
   }
 
-  createTransactionCategoryFormGroup(transactionCategory: TransactionCategoryFormGroupInput = { id: null }): TransactionCategoryFormGroup {
+  createTransactionCategoryFormGroup(
+    transactionCategory: TransactionCategoryFormGroupInput = { id: null }
+  ): TransactionCategoryFormGroup {
     const transactionCategoryRawValue = {
       ...this.getFormDefaults(),
       ...transactionCategory,
@@ -155,23 +216,56 @@ export class TransactionCategoryFormComponent {
       //     validators: [Validators.required],
       //   }
       // ),
-      transactionCategoryCode: new FormControl(transactionCategoryRawValue.transactionCategoryCode, { validators: [Validators.required] }),
-      transactionCategoryName: new FormControl(transactionCategoryRawValue.transactionCategoryName, { validators: [Validators.required] }),
-      transactionAmountDailyMaxLimit: new FormControl(transactionCategoryRawValue.transactionAmountDailyMaxLimit ?? -1, { validators: [Validators.required] }),
-      transactionCountDailyLimit: new FormControl(transactionCategoryRawValue.transactionCountDailyLimit ?? -1, { validators: [Validators.required] }),
-      transactionAmountMonthlyMaxLimit: new FormControl(transactionCategoryRawValue.transactionAmountMonthlyMaxLimit ?? -1, { validators: [Validators.required] }),
-      transactionCountMonthlyLimit: new FormControl(transactionCategoryRawValue.transactionCountMonthlyLimit ?? -1, { validators: [Validators.required] }),
-      isVisibleCategory: new FormControl(transactionCategoryRawValue.isVisibleCategory ?? false),
+      transactionCategoryCode: new FormControl(
+        transactionCategoryRawValue.transactionCategoryCode
+      ),
+      transactionCategoryName: new FormControl(
+        transactionCategoryRawValue.transactionCategoryName ??
+          'Please add a category name',
+        { validators: [Validators.required] }
+      ),
+      transactionCategoryDescription: new FormControl(
+        transactionCategoryRawValue.transactionCategoryDescription ??
+          'Add a description',
+        { validators: [Validators.required] }
+      ),
+      transactionAmountDailyMaxLimit: new FormControl(
+        transactionCategoryRawValue.transactionAmountDailyMaxLimit ?? -1,
+        { validators: [Validators.required] }
+      ),
+      transactionCountDailyLimit: new FormControl(
+        transactionCategoryRawValue.transactionCountDailyLimit ?? -1,
+        { validators: [Validators.required] }
+      ),
+      transactionAmountMonthlyMaxLimit: new FormControl(
+        transactionCategoryRawValue.transactionAmountMonthlyMaxLimit ?? -1,
+        { validators: [Validators.required] }
+      ),
+      transactionCountMonthlyLimit: new FormControl(
+        transactionCategoryRawValue.transactionCountMonthlyLimit ?? -1,
+        { validators: [Validators.required] }
+      ),
+      isVisibleCategory: new FormControl(
+        transactionCategoryRawValue.isVisibleCategory ?? false
+      ),
       isActive: new FormControl(transactionCategoryRawValue.isActive ?? false),
     });
   }
 
-  getTransactionCategory(form: TransactionCategoryFormGroup): ITransactionCategory {
+  getTransactionCategory(
+    form: TransactionCategoryFormGroup
+  ): ITransactionCategory {
     return form.getRawValue() as ITransactionCategory;
   }
 
-  resetForm(form: TransactionCategoryFormGroup, transactionCategory: TransactionCategoryFormGroupInput): void {
-    const transactionCategoryRawValue = { ...this.getFormDefaults(), ...transactionCategory };
+  resetForm(
+    form: TransactionCategoryFormGroup,
+    transactionCategory: TransactionCategoryFormGroupInput
+  ): void {
+    const transactionCategoryRawValue = {
+      ...this.getFormDefaults(),
+      ...transactionCategory,
+    };
     form.reset(
       {
         ...transactionCategoryRawValue,
@@ -179,7 +273,6 @@ export class TransactionCategoryFormComponent {
       } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
     );
   }
-
 
   private getFormDefaults(): TransactionCategoryFormDefaults {
     return {
