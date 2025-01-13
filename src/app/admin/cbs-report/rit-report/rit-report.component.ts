@@ -30,7 +30,7 @@ export class RitReportComponent {
     pageNumber: 1,
     pageSize: 10,
     sortBy: 'id',
-    sortOrder: 'desc',
+    sortOrder: 'asc',
   };
 
   ngOnInit(): void {
