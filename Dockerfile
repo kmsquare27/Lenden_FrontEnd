@@ -38,6 +38,7 @@ COPY . .
 RUN ng build
 
 # Step 2: Use NGINX image to serve the Angular app
+# FROM nginx:alpine
 FROM nginx:alpine
 
 # Copy built Angular app from the build stage
