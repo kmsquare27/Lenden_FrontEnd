@@ -9,10 +9,15 @@ import { MERCHANT_REGISTERED_ROUTES } from './merchant-registered/merchant-regis
 import { MerchantRegistrationComponent } from './merchant-registration/merchant-registration.component';
 import { MERCHANT_REQUEST_ROUTES } from './merchant-request/merchant-request.route';
 import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
+import { MerchantDetailsComponent } from './merchant-details/merchant-details.component';
 
 const routes: Routes | any = [
   ...MERCHANT_REQUEST_ROUTES,
   ...MERCHANT_REGISTERED_ROUTES,
+  {
+    path: 'details/:mobile',
+    component: MerchantDetailsComponent,
+  },
   {
     path: 'details/:userIdentity/edit',
     component: MerchantRegisteredFormComponent,

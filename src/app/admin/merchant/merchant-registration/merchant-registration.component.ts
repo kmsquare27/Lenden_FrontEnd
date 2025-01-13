@@ -119,6 +119,7 @@ export class MerchantRegistrationComponent {
       accountName: ['', Validators.required],
       bankName: ['', Validators.required],
       branchName: ['', Validators.required],
+      routingNumber: ['', Validators.required],
     });
     this.introducerInfoForm = this.fb.group({
       introducerWallet: [''],
@@ -294,38 +295,32 @@ export class MerchantRegistrationComponent {
       );
     }
   }
-  onBankNameChange() {
+  onBankChange(): void {
     const bank = this.bankInfoForm.get('bankName')?.value;
-    console.log('Selected bank:', bank);
+    if (!bank) return;
 
-    if (bank) {
-      this.dropdownservice.getBranches(bank).subscribe(
-        (response: any) => {
-          console.log('Received branches response:', response);
-
-          const branches = response?.data;
-          if (Array.isArray(branches)) {
-            console.log('Received branches:', branches);
-
-            // Store branch names in branchList
-            this.branchList = branches.map((branchObj: any) => ({
-              label: branchObj.branchName,
-              value: branchObj.branchName,
-            }));
-
-            console.log('Mapped branches for dropdown:', this.branchList);
-          } else {
-            console.error(
-              'Received branches data is not an array or is empty:',
-              branches
-            );
-          }
-        },
-        (error) => {
-          console.error('Error fetching branches:', error);
+    this.dropdownservice.getBranches(bank).subscribe({
+      next: (response: any) => {
+        if (
+          response.responseCode === 'S100000' &&
+          Array.isArray(response.data)
+        ) {
+          this.branchList = response.data;
+        } else {
+          this.alertService.showCommonAlertMessage(
+            'Failed to load branches',
+            'ERROR'
+          );
         }
-      );
-    }
+      },
+      error: (error) => {
+        console.error('Error loading bank branches:', error);
+        this.alertService.showCommonAlertMessage(
+          'Failed to load branches',
+          'ERROR'
+        );
+      },
+    });
   }
 
   onPresentThanaChange() {
@@ -469,23 +464,28 @@ export class MerchantRegistrationComponent {
     }
   }
   loadBankList(): void {
-    this.dropdownservice.getBankList().subscribe(
-      (response: any) => {
+    this.dropdownservice.getBankList().subscribe({
+      next: (response: any) => {
         if (response.responseCode === 'S100000') {
-          this.bankList = response.data.map((bankObj: any) => ({
-            label: bankObj.bankName,
-            value: bankObj.bankName,
+          this.bankList = response.data.map((bank: any) => ({
+            label: bank.bankName,
+            value: bank.bankName,
           }));
-
-          console.log('Bank list loaded:', this.bankList);
         } else {
-          console.error('Error: Failed to fetch bank list');
+          this.alertService.showCommonAlertMessage(
+            'Failed to load banks',
+            'ERROR'
+          );
         }
       },
-      (error) => {
-        console.error('Error fetching bank list:', error);
-      }
-    );
+      error: (error) => {
+        console.error('Error loading bank list:', error);
+        this.alertService.showCommonAlertMessage(
+          'Failed to load banks',
+          'ERROR'
+        );
+      },
+    });
   }
   fetchDropdownOptions(dropdownType: string): void {
     this.dropdownservice.getDropdownData(dropdownType).subscribe(
@@ -579,10 +579,8 @@ export class MerchantRegistrationComponent {
       bankAccountNo: formValue.bankInfo.accountNumber || null,
       bankAccountName: formValue.bankInfo.accountName || null,
       bankName: formValue.bankInfo.bankName || null,
-      bankBranchName: formValue.bankInfo.branchName || null,
-      //TODO: need to add routing number
-      routingNumber:
-        formValue.bankInfo.routingNumber || 'Routing Number Must Be Added',
+      bankBranchName: formValue.bankInfo.branchName.branchName || null,
+      routingNumber: formValue.bankInfo.routingNumber || null,
     };
 
     return {
@@ -681,5 +679,14 @@ export class MerchantRegistrationComponent {
       return false;
     }
     return true;
+  }
+
+  onBranchChange(event: any): void {
+    if (event.value) {
+      const selectedBranch = event.value;
+      this.bankInfoForm.patchValue({
+        routingNumber: selectedBranch.routingNumber,
+      });
+    }
   }
 }

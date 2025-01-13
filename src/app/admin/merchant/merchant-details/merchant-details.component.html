@@ -1,0 +1,178 @@
+<div class="container mx-auto px-4 py-8">
+    <!-- Header Section -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-gray-800">{{merchant?.userDetails?.organizationName}}</h1>
+            <span class="px-4 py-2 rounded-full" [ngClass]="{
+                'bg-green-100 text-green-800': merchant?.basicInformation?.isActive,
+                'bg-red-100 text-red-800': !merchant?.basicInformation?.isActive
+            }">
+                {{merchant?.basicInformation?.isActive ? 'Active' : 'Inactive'}}
+            </span>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Basic Information -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Basic Information</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <ng-container *ngIf="merchant?.basicInformation?.walletNo">
+                        <div class="text-sm text-gray-600">Phone Number</div>
+                        <div class="text-sm font-medium">{{merchant?.basicInformation?.walletNo}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.basicInformation?.accountType">
+                        <div class="text-sm text-gray-600">Account Type</div>
+                        <div class="text-sm font-medium">{{merchant?.basicInformation?.accountType}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.basicInformation?.incomeSource">
+                        <div class="text-sm text-gray-600">Income Source</div>
+                        <div class="text-sm font-medium">{{merchant?.basicInformation?.incomeSource}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.basicInformation?.occupation">
+                        <div class="text-sm text-gray-600">Occupation</div>
+                        <div class="text-sm font-medium">{{merchant?.basicInformation?.occupation}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.basicInformation?.ownReferralCode">
+                        <div class="text-sm text-gray-600">Referral Code</div>
+                        <div class="text-sm font-medium">{{merchant?.basicInformation?.ownReferralCode}}</div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Details -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Business Details</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <ng-container *ngIf="merchant?.userDetails?.businessName">
+                        <div class="text-sm text-gray-600">Business Name</div>
+                        <div class="text-sm font-medium">{{merchant?.userDetails?.businessName}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.userDetails?.typeOfBusiness">
+                        <div class="text-sm text-gray-600">Business Type</div>
+                        <div class="text-sm font-medium">{{merchant?.userDetails?.typeOfBusiness}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.userDetails?.businessAddress">
+                        <div class="text-sm text-gray-600">Business Address</div>
+                        <div class="text-sm font-medium">{{merchant?.userDetails?.businessAddress}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.userDetails?.businessDivision">
+                        <div class="text-sm text-gray-600">Business Division</div>
+                        <div class="text-sm font-medium">{{merchant?.userDetails?.businessDivision}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.userDetails?.businessDistrict">
+                        <div class="text-sm text-gray-600">Business District</div>
+                        <div class="text-sm font-medium">{{merchant?.userDetails?.businessDistrict}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.userDetails?.businessThana">
+                        <div class="text-sm text-gray-600">Business Thana</div>
+                        <div class="text-sm font-medium">{{merchant?.userDetails?.businessThana}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.userDetails?.tradeLicenseNumber">
+                        <div class="text-sm text-gray-600">Trade License Number</div>
+                        <div class="text-sm font-medium">{{merchant?.userDetails?.tradeLicenseNumber}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.userDetails?.tradeLicenseAuthority">
+                        <div class="text-sm text-gray-600">Trade License Authority</div>
+                        <div class="text-sm font-medium">{{merchant?.userDetails?.tradeLicenseAuthority}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.userDetails?.taxIdNumber">
+                        <div class="text-sm text-gray-600">Tax ID Number</div>
+                        <div class="text-sm font-medium">{{merchant?.userDetails?.taxIdNumber}}</div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Personal Information</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <ng-container *ngIf="merchant?.ekycData?.fullName">
+                        <div class="text-sm text-gray-600">Full Name</div>
+                        <div class="text-sm font-medium">{{merchant?.ekycData?.fullName}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.ekycData?.nid">
+                        <div class="text-sm text-gray-600">NID</div>
+                        <div class="text-sm font-medium">{{merchant?.ekycData?.nid}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.ekycData?.dob">
+                        <div class="text-sm text-gray-600">Date of Birth</div>
+                        <div class="text-sm font-medium">{{merchant?.ekycData?.dob | date}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.ekycData?.gender">
+                        <div class="text-sm text-gray-600">Gender</div>
+                        <div class="text-sm font-medium">{{merchant?.ekycData?.gender}}</div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address Information -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Address Information</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <ng-container *ngIf="merchant?.ekycData?.presentAddress">
+                        <div class="text-sm text-gray-600">Present Address</div>
+                        <div class="text-sm font-medium">{{merchant?.ekycData?.presentAddress}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.ekycData?.presentDistrict">
+                        <div class="text-sm text-gray-600">Present District</div>
+                        <div class="text-sm font-medium">{{merchant?.ekycData?.presentDistrict}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.ekycData?.presentThana">
+                        <div class="text-sm text-gray-600">Present Thana</div>
+                        <div class="text-sm font-medium">{{merchant?.ekycData?.presentThana}}</div>
+                    </ng-container>
+
+                    <ng-container *ngIf="merchant?.ekycData?.presentPostalCode">
+                        <div class="text-sm text-gray-600">Present Postal Code</div>
+                        <div class="text-sm font-medium">{{merchant?.ekycData?.presentPostalCode}}</div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="bg-white rounded-lg shadow-lg p-6 md:col-span-2">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Documents</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div *ngIf="merchant?.ekycData?.nidFrontImageData" class="aspect-w-16 aspect-h-9">
+                    <img [src]="merchant?.ekycData?.nidFrontImageData" alt="NID Front"
+                        class="rounded-lg object-cover w-full h-full">
+                </div>
+                <div *ngIf="merchant?.ekycData?.nidBackImageData" class="aspect-w-16 aspect-h-9">
+                    <img [src]="merchant?.ekycData?.nidBackImageData" alt="NID Back"
+                        class="rounded-lg object-cover w-full h-full">
+                </div>
+                <div *ngIf="merchant?.ekycData?.signatureImageData" class="aspect-w-16 aspect-h-9">
+                    <img [src]="merchant?.ekycData?.signatureImageData" alt="Signature"
+                        class="rounded-lg object-cover w-full h-full">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
