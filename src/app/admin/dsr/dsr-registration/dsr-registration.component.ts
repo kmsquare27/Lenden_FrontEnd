@@ -6,6 +6,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { filter, take } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -56,8 +57,10 @@ export class DSRRegistrationComponent implements OnInit {
   permanentPostOfficeOptions: DropdownOption[] = [];
   distributorList: DropdownOption[] = [];
   dropdownOptions: any = {
-    GENDER: []
-  }
+    GENDER: [],
+  };
+
+  dateValue: Date | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -309,7 +312,6 @@ export class DSRRegistrationComponent implements OnInit {
 
   onSubmit(): void {
     if (!this.registrationForm.valid) return;
-
     const requestPayload = this.prepareRequestPayload();
     this.dsrRegistration.onSubmit(requestPayload).subscribe({
       next: (res: any) => {
@@ -352,7 +354,6 @@ export class DSRRegistrationComponent implements OnInit {
   private prepareRequestPayload(): any {
     const { basicInfo, introducerInfo, attachmentInfo } =
       this.registrationForm.value;
-
     return {
       userType: 5,
       phoneNo: basicInfo.phone,
@@ -399,13 +400,76 @@ export class DSRRegistrationComponent implements OnInit {
         nidBackImageData: attachmentInfo.nidBack,
         signatureImageData: attachmentInfo.picture,
       }),
-      bankInformation: this.cleanObject({
-        bankAccountNo: null,
-        bankAccountName: null,
-        bankName: null,
-        bankBranchName: null,
-        routingNumber: null,
-      }),
     };
+  }
+  copyPresentToPermanent(event: any) {
+    if (event.checked) {
+      // First copy the address and district
+      this.basicInfoForm.patchValue({
+        permanentaddress: this.basicInfoForm.get('presentaddress')?.value,
+        permanentDistrict: this.basicInfoForm.get('presentDistrict')?.value,
+      });
+
+      // Trigger district change manually
+      this.onPermanentDistrictChange();
+
+      // Subscribe to thana options changes
+      this.addressService
+        .getThanas(this.basicInfoForm.get('permanentDistrict')?.value?.label)
+        .pipe(
+          take(1),
+          filter((response: any) => !!response?.data?.data)
+        )
+        .subscribe(() => {
+          // Once thanas are loaded, set the thana value
+          this.basicInfoForm.patchValue({
+            permanentThana: this.basicInfoForm.get('presentThana')?.value,
+          });
+
+          // Trigger thana change manually
+          this.onPermanentThanaChange();
+
+          // Subscribe to post office options changes
+          this.addressService
+            .getPostOffices(this.basicInfoForm.get('permanentThana')?.value)
+            .pipe(
+              take(1),
+              filter((response: any) => !!response?.data?.data)
+            )
+            .subscribe(() => {
+              // Once post offices are loaded, set the postal code
+              this.basicInfoForm.patchValue({
+                permanentPostalcode:
+                  this.basicInfoForm.get('presentPostalcode')?.value,
+              });
+            });
+        });
+    } else {
+      // Clear all permanent address fields
+      this.basicInfoForm.patchValue({
+        permanentaddress: '',
+        permanentDistrict: '',
+        permanentThana: '',
+        permanentPostalcode: '',
+      });
+
+      // Clear options
+      this.permanentThanaOptions = [];
+      this.permanentPostOfficeOptions = [];
+    }
+  }
+
+  isPresentAddressComplete(): boolean {
+    const presentControls = [
+      'presentaddress',
+      'presentDistrict',
+      'presentThana',
+      'presentPostalcode',
+    ];
+
+    return presentControls.every((controlName) => {
+      const control = this.basicInfoForm.get(controlName);
+      return control?.value && !control.errors;
+    });
   }
 }
