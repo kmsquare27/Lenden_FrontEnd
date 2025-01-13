@@ -777,16 +777,33 @@
               <p-dropdown
                 id="bank"
                 [options]="branchList"
-                optionLabel="label"
-                optionValue="value"
+                optionLabel="branchName"
                 formControlName="branchName"
-                [placeholder]="'Select Bank'"
+                [placeholder]="'Select Bank Branch'"
                 [showClear]="true"
+                styleClass="w-full"
+                (onChange)="onBranchChange($event)"
               ></p-dropdown>
               <span
                 *ngIf="
                   bankInfoForm.get('branchName')?.touched &&
                   bankInfoForm.get('branchName')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
+            </div>
+            <!-- Routing Number -->
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="routingNumber" class="block font-semibold">
+                Routing Number <span class="text-red-400">*</span>
+              </label>
+              <input pInputText formControlName="routingNumber" class="w-full" readonly />  
+              <span
+                *ngIf="
+                  bankInfoForm.get('routingNumber')?.touched &&
+                  bankInfoForm.get('routingNumber')?.hasError('required')
                 "
                 class="text-red-500 text-sm"
               >

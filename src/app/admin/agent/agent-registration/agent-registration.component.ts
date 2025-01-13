@@ -18,6 +18,11 @@ interface DropdownOption {
   value: string;
 }
 
+interface Branch {
+  branchName: string;
+  routingNumber: string;
+}
+
 @Component({
   selector: 'app-agent-registration',
   standalone: true,
@@ -62,7 +67,7 @@ export class AgentRegistrationComponent implements OnInit {
   distributorList: DropdownOption[] = [];
   dsrList: DropdownOption[] = [];
   bankList: DropdownOption[] = [];
-  branchList: DropdownOption[] = [];
+  branchList: Branch[] = [];
   dropdownOptions: any = {
     GENDER: [],
     OCCUPATION: [],
@@ -134,6 +139,7 @@ export class AgentRegistrationComponent implements OnInit {
       accountName: ['', Validators.required],
       bankName: ['', Validators.required],
       branchName: ['', Validators.required],
+      routingNumber: ['', Validators.required],
     });
 
     this.introducerInfoForm = this.fb.group({
@@ -393,12 +399,12 @@ export class AgentRegistrationComponent implements OnInit {
 
     this.agentRegistration.getBranches(bank).subscribe({
       next: (response: any) => {
+        console.log(response, 'branch--> response');
         const branches = response?.data;
+        console.log(branches, 'branch--> branches');
         if (response.responseCode === 'S100000' && Array.isArray(branches)) {
-          this.branchList = branches.map((branch: any) => ({
-            label: branch.branchName,
-            value: branch.branchName,
-          }));
+          this.branchList = branches;
+          console.log(this.branchList, 'branch--> this.branchList');
         }
       },
       error: (error) => {
@@ -409,6 +415,15 @@ export class AgentRegistrationComponent implements OnInit {
         );
       },
     });
+  }
+
+  onBranchChange(event: any): void {
+    if (event.value) {
+      const selectedBranch = event.value;
+      this.bankInfoForm.patchValue({
+        routingNumber: selectedBranch.routingNumber,
+      });
+    }
   }
 
   onAttachmentFileChange(event: any, fieldName: string): void {
@@ -559,9 +574,8 @@ export class AgentRegistrationComponent implements OnInit {
         bankAccountNo: bankInfo.accountNumber,
         bankAccountName: bankInfo.accountName,
         bankName: bankInfo.bankName,
-        bankBranchName: bankInfo.branchName,
-        //TODO: Next It will be added after uat
-        routingNumber: 'Routing Number Must Be Added',
+        bankBranchName: bankInfo.branchName.branchName || null,
+        routingNumber: bankInfo.routingNumber,
       }),
     };
   }
@@ -642,7 +656,6 @@ export class AgentRegistrationComponent implements OnInit {
 
   // Bank Methods
   onBankNameChange(): void {
-    // This is an alias for onBankChange to match the template
     this.onBankChange();
   }
 }
