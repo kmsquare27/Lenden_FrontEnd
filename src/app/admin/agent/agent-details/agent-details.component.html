@@ -1,0 +1,132 @@
+<div class="container mx-auto px-4 py-8">
+    <!-- Header Section -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-gray-800">{{agent?.userDetails?.organizationName}}</h1>
+            <span class="px-4 py-2 rounded-full" [ngClass]="{
+                'bg-green-100 text-green-800': agent?.basicInformation?.isActive,
+                'bg-red-100 text-red-800': !agent?.basicInformation?.isActive
+            }">
+                {{agent?.basicInformation?.isActive ? 'Active' : 'Inactive'}}
+            </span>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Basic Information -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Basic Information</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-sm text-gray-600">Phone Number</div>
+                    <div class="text-sm font-medium">{{agent?.basicInformation?.walletNo}}</div>
+
+                    <div class="text-sm text-gray-600">Account Type</div>
+                    <div class="text-sm font-medium">{{agent?.basicInformation?.accountType}}</div>
+
+                    <div class="text-sm text-gray-600">Income Source</div>
+                    <div class="text-sm font-medium">{{agent?.basicInformation?.incomeSource}}</div>
+
+                    <div class="text-sm text-gray-600">Occupation</div>
+                    <div class="text-sm font-medium">{{agent?.basicInformation?.occupation}}</div>
+
+                    <div class="text-sm text-gray-600">Referral Code</div>
+                    <div class="text-sm font-medium">{{agent?.basicInformation?.ownReferralCode}}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Details -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Business Details</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-sm text-gray-600">Business Name</div>
+                    <div class="text-sm font-medium">{{agent?.userDetails?.businessName}}</div>
+
+                    <div class="text-sm text-gray-600">Business Email</div>
+                    <div class="text-sm font-medium">{{agent?.userDetails?.businessEmail}}</div>
+
+                    <div class="text-sm text-gray-600">Business Type</div>
+                    <div class="text-sm font-medium">{{agent?.userDetails?.typeOfBusiness}}</div>
+
+                    <div class="text-sm text-gray-600">Business Address</div>
+                    <div class="text-sm font-medium">{{agent?.userDetails?.businessAddress}}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Personal Information</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-sm text-gray-600">Full Name</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.fullName}}</div>
+
+                    <div class="text-sm text-gray-600">Father's Name</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.fatherName}}</div>
+
+                    <div class="text-sm text-gray-600">Mother's Name</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.motherName}}</div>
+
+                    <div class="text-sm text-gray-600">NID</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.nid}}</div>
+
+                    <div class="text-sm text-gray-600">Date of Birth</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.dob | date}}</div>
+
+                    <div class="text-sm text-gray-600">Gender</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.gender}}</div>
+
+                    <div class="text-sm text-gray-600">Blood Group</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.bloodGroup}}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address Information -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Address Information</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-sm text-gray-600">Present Address</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.presentAddress}}</div>
+
+                    <div class="text-sm text-gray-600">Present District</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.presentDistrict}}</div>
+
+                    <div class="text-sm text-gray-600">Present Thana</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.presentThana}}</div>
+
+                    <div class="text-sm text-gray-600">Present Postal Code</div>
+                    <div class="text-sm font-medium">{{agent?.ekycData?.presentPostalCode}}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="bg-white rounded-lg shadow-lg p-6 md:col-span-2">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Documents</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div *ngIf="agent?.ekycData?.nidFrontImageData" class="aspect-w-16 aspect-h-9">
+                    <img [src]="agent?.ekycData?.nidFrontImageData" alt="NID Front"
+                        class="rounded-lg object-cover w-full h-full">
+                </div>
+                <div *ngIf="agent?.ekycData?.nidBackImageData" class="aspect-w-16 aspect-h-9">
+                    <img [src]="agent?.ekycData?.nidBackImageData" alt="NID Back"
+                        class="rounded-lg object-cover w-full h-full">
+                </div>
+                <div *ngIf="agent?.ekycData?.liveSelfieImageData" class="aspect-w-16 aspect-h-9">
+                    <img [src]="agent?.ekycData?.liveSelfieImageData" alt="Selfie"
+                        class="rounded-lg object-cover w-full h-full">
+                </div>
+                <div *ngIf="agent?.ekycData?.signatureImageData" class="aspect-w-16 aspect-h-9">
+                    <img [src]="agent?.ekycData?.signatureImageData" alt="Signature"
+                        class="rounded-lg object-cover w-full h-full">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

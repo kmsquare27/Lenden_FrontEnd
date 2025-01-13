@@ -188,7 +188,7 @@
               >
             </div>
 
-            <div>
+            <!-- <div>
               <label for="nid" class="block font-semibold">
                 NID <span class="text-red-400">*</span>
               </label>
@@ -205,6 +205,44 @@
                 "
                 class="text-red-500 text-sm"
                 >NID is required</span
+              >
+            </div> -->
+            <div>
+              <label for="nid" class="block font-semibold">
+                NID <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="nid"
+                formControlName="nid"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('required')
+                "
+                class="text-red-500 text-sm"
+                >NID is required</span
+              >
+
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('pattern')
+                "
+                class="text-red-500 text-sm"
+                >Invalid NID</span
+              >
+
+              <span
+                *ngIf="
+                  basicInfoForm.controls['nid'].touched &&
+                  basicInfoForm.controls['nid'].hasError('invalidLength')
+                "
+                class="text-red-500 text-sm"
+                >NID must be 10, 13, or 17 characters long</span
               >
             </div>
             <div>
@@ -252,8 +290,8 @@
               ></p-dropdown>
               <span
                 *ngIf="
-                  basicInfoForm.controls['gender'].touched &&
-                  basicInfoForm.controls['gender'].hasError('required')
+                  basicInfoForm.controls['sourceOfIncome'].touched &&
+                  basicInfoForm.controls['sourceOfIncome'].hasError('required')
                 "
                 class="text-red-500 text-sm"
                 >please select a Source of Income</span
@@ -271,8 +309,8 @@
               ></p-dropdown>
               <span
                 *ngIf="
-                  basicInfoForm.controls['gender'].touched &&
-                  basicInfoForm.controls['gender'].hasError('required')
+                  basicInfoForm.controls['occupation'].touched &&
+                  basicInfoForm.controls['occupation'].hasError('required')
                 "
                 class="text-red-500 text-sm"
                 >please select a Occupation</span
@@ -292,8 +330,8 @@
               />
               <span
                 *ngIf="
-                  basicInfoForm.controls['gender'].touched &&
-                  basicInfoForm.controls['gender'].hasError('required')
+                  basicInfoForm.controls['dob'].touched &&
+                  basicInfoForm.controls['dob'].hasError('required')
                 "
                 class="text-red-500 text-sm"
                 >please select Date of birth</span
@@ -525,7 +563,7 @@
             </div>
             <div class="w-full md:w-[48%]">
               <label for="businessType" class="block font-semibold">
-                Business Tyoe<span class="text-red-400">*</span>
+                Business Type<span class="text-red-400">*</span>
               </label>
               <p-dropdown
                 [options]="dropdownOptions.BUSINESS_TYPE"
@@ -537,8 +575,8 @@
               ></p-dropdown>
               <span
                 *ngIf="
-                  basicInfoForm.controls['businessType'].touched &&
-                  basicInfoForm.controls['businessType'].hasError('required')
+                  businessInfoForm.controls['businessType'].touched &&
+                  businessInfoForm.controls['businessType'].hasError('required')
                 "
                 class="text-red-500 text-sm"
                 >please select Business Type</span
@@ -555,6 +593,16 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessAddress'].touched &&
+                  businessInfoForm.controls['businessAddress'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >Please fill this field</span
+              >
             </div>
             <div class="w-full md:w-[48%]">
               <label for="businessServiceChannel" class="block font-semibold">
@@ -568,6 +616,16 @@
                 [placeholder]="'Select Business Service Channel'"
                 [showClear]="true"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessServiceChannel'].touched &&
+                  businessInfoForm.controls['businessServiceChannel'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >please select Business Service Channel</span
+              >
             </div>
 
             <div class="w-full md:w-[48%]">
@@ -581,6 +639,16 @@
                 [placeholder]="'Select Business Division'"
                 [showClear]="true"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessDivision'].touched &&
+                  businessInfoForm.controls['businessDivision'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >please select Business Division</span
+              >
             </div>
             <div class="w-full md:w-[48%]">
               <label for="businessDistrict" class="block font-semibold">
@@ -594,6 +662,16 @@
                 [showClear]="true"
                 (onChange)="onBusinessDistrictChange()"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessDistrict'].touched &&
+                  businessInfoForm.controls['businessDistrict'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >please select Business District</span
+              >
             </div>
 
             <div class="w-full md:w-[48%] mb-4">
@@ -607,6 +685,16 @@
                 [placeholder]="'Select Business Thana'"
                 [showClear]="true"
               ></p-dropdown>
+              <span
+                *ngIf="
+                  businessInfoForm.controls['businessThana'].touched &&
+                  businessInfoForm.controls['businessThana'].hasError(
+                    'required'
+                  )
+                "
+                class="text-red-500 text-sm"
+                >please select Business Thana</span
+              >
             </div>
           </div>
         </div>
@@ -689,16 +777,33 @@
               <p-dropdown
                 id="bank"
                 [options]="branchList"
-                optionLabel="label"
-                optionValue="value"
+                optionLabel="branchName"
                 formControlName="branchName"
-                [placeholder]="'Select Bank'"
+                [placeholder]="'Select Bank Branch'"
                 [showClear]="true"
+                styleClass="w-full"
+                (onChange)="onBranchChange($event)"
               ></p-dropdown>
               <span
                 *ngIf="
                   bankInfoForm.get('branchName')?.touched &&
                   bankInfoForm.get('branchName')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Field is required
+              </span>
+            </div>
+            <!-- Routing Number -->
+            <div class="w-full md:w-[48%] mb-1">
+              <label for="routingNumber" class="block font-semibold">
+                Routing Number <span class="text-red-400">*</span>
+              </label>
+              <input pInputText formControlName="routingNumber" class="w-full" readonly />  
+              <span
+                *ngIf="
+                  bankInfoForm.get('routingNumber')?.touched &&
+                  bankInfoForm.get('routingNumber')?.hasError('required')
                 "
                 class="text-red-500 text-sm"
               >
@@ -815,20 +920,20 @@
               </span>
             </div>
             <div class="w-full md:w-[48%] mb-1">
-              <label for="DateofExpire" class="block font-semibold">
+              <label for="tradeLicenseExpiryDate" class="block font-semibold">
                 Date of Exoire of Trade License
                 <span class="text-red-400">*</span>
               </label>
               <input
-                id="DateofExpire"
-                formControlName="DateofExpire"
-                type="text"
+                id="tradeLicenseExpiryDate"
+                formControlName="tradeLicenseExpiryDate"
+                type="date"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
               <span
                 *ngIf="
-                  licenseInfoForm.get('DateofExpire')?.touched &&
-                  licenseInfoForm.get('DateofExpire')?.hasError('required')
+                  licenseInfoForm.get('tradeLicenseExpiryDate')?.touched &&
+                  licenseInfoForm.get('tradeLicenseExpiryDate')?.hasError('required')
                 "
                 class="text-red-500 text-sm"
               >
@@ -908,7 +1013,7 @@
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="tradeLicense" class="block font-semibold">
-                Trace License
+                Trade License <span class="text-red-400">*</span>
               </label>
               <input
                 id="tradeLicense"

@@ -33,7 +33,8 @@ import { DialogModule } from 'primeng/dialog';
 import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
 import { MerchantRegistrationComponent } from './merchant-registration/merchant-registration.component';
 import { MerchantPendingListComponent } from './merchant-pending-list/merchant-pending-list.component';
-
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { MerchantDetailsComponent } from './merchant-details/merchant-details.component';
 @NgModule({
   declarations: [
     MerchantRequestListComponent,
@@ -56,7 +57,8 @@ import { MerchantPendingListComponent } from './merchant-pending-list/merchant-p
     MerchantActivityLogComponent,
 
     MerchantBankPendingApprovalComponent,
-      MerchantPendingListComponent,
+    MerchantPendingListComponent,
+    MerchantDetailsComponent,
   ],
   imports: [
     CommonModule,
@@ -73,6 +75,7 @@ import { MerchantPendingListComponent } from './merchant-pending-list/merchant-p
     CustomSharedModule,
     DialogModule,
     MerchantRegistrationComponent,
+    InputTextareaModule,
   ],
 })
 export class MerchantModule {}

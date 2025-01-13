@@ -23,7 +23,6 @@
         <ng-template pTemplate="header">
             <tr>
                 <th>SL</th>
-                <th>ID</th>
                 <th>Name</th>
                 <th>Description</th>
                 <th class="text-right">Value</th>
@@ -31,7 +30,6 @@
         </ng-template>
         <ng-template pTemplate="body" let-item let-i="rowIndex">
             <tr>
-                <td>{{i + 1}}</td>
                 <td>{{item.id}}</td>
                 <td>{{item.name}}</td>
                 <td>{{item.description}}</td>
