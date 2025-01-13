@@ -15,6 +15,7 @@
 # EXPOSE 80
 # CMD ["nginx", "-g", "daemon off;"]
 
+# --------------------------------------------------------
 
 # Step 1: Use Node.js image for building the Angular app
 FROM node:20.17.0 AS build
