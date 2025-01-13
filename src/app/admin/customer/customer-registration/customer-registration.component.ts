@@ -437,13 +437,6 @@ export class CustomerRegistrationComponent implements OnInit {
         nidBackImageData: attachmentInfo.nidBack,
         signatureImageData: attachmentInfo.picture,
       }),
-      bankInformation: this.cleanObject({
-        bankAccountNo: null,
-        bankAccountName: null,
-        bankName: null,
-        bankBranchName: null,
-        routingNumber: null,
-      }),
     };
   }
 
@@ -459,7 +452,6 @@ export class CustomerRegistrationComponent implements OnInit {
         );
       },
       error: (err: any) => {
-        console.error('Error:', err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode

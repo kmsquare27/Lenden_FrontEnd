@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { DsrDetailsService } from './dsr-details.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
-
+import { DsrDetailsService } from './dsr-details.service';
 @Component({
   selector: 'app-dsr-details',
   templateUrl: './dsr-details.component.html',
