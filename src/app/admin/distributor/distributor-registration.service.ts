@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { CommonService } from 'src/app/shared/services/common.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
 @Injectable({
@@ -13,12 +15,14 @@ export class DistributorRegistrationService {
   protected basedropdownUrl: string;
   protected basebankUrl: string;
   protected bankBranchUrl: string;
+  protected resourceUrlDistributorlist: string;
 
   constructor(
     protected http: HttpClient,
 
     protected tempRequestService: TempRequestService,
-    protected applicationConfigService: ApplicationConfigService
+    protected applicationConfigService: ApplicationConfigService,
+    protected commonService: CommonService
   ) {
     this.resourceUrl =
       this.applicationConfigService.getEndpointFor('user/onboard');
@@ -30,6 +34,8 @@ export class DistributorRegistrationService {
       this.applicationConfigService.getEndpointFor('meta/bank/list');
     this.bankBranchUrl =
       this.applicationConfigService.getEndpointFor('meta/branches/list');
+    this.resourceUrlDistributorlist =
+      this.applicationConfigService.getEndpointFor('user/list/distributor');
   }
   getDropdownData(dropdownType: string) {
     console.log('calling drop down data');
@@ -44,6 +50,17 @@ export class DistributorRegistrationService {
     const fullUrl = `${this.bankBranchUrl}/${encodeURIComponent(bankName)}`;
     return this.http.get<any>(fullUrl);
   }
+
+  getDistributorList(req?: any): Observable<any[]> {
+    const queryString = req ? this.commonService.toQueryString(req) : '';
+
+    const url = queryString
+      ? `${this.resourceUrlDistributorlist}?${queryString}`
+      : this.resourceUrlDistributorlist;
+
+    return this.http.get<any[]>(url);
+  }
+
   onSubmit(data: any): Observable<any> {
     return this.http.post<any>(this.resourceUrl, data);
   }

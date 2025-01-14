@@ -25,4 +25,50 @@ Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To u
 ## Further help
 
 To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+
 # Finance-angular-template
+
+############ The way how to add a new module in this project ############
+
+###### Takrimul Hasan
+
+Go to the parent module where you want to add a new module. i.e, src/app/admin
+
+# ng generate module <name> --routing
+
+# example : ng generate module event --routing
+
+This command does several things:
+
+Create the event module.
+Set up routing for the module.
+Avoid creating a component.
+
+--->>> To create a component within this new feature module:
+
+# navigate to module folder by cd <module_name>
+
+# ng generate component <your-component-name>
+
+# example : ng generate component event-details
+
+Creates the EventDetailsComponent inside the event module directory.
+Automatically adds the new component to the EventModule (in event.module.ts).
+
+--->>> To create a service for this feature:
+
+# ng g service event --flat=true --skip-tests=true
+
+Explanation:
+--flat=true: Creates the service in the event folder without creating a new subfolder.
+--skip-tests=true: Skips generating the spec (test) file for the service.
+
+--->>> To create a modle for this module:
+
+Angular doesn't have a built-in command to generate a model like it does for services, but you can manually create a model file. Here's how to do it:
+
+Create the Model File: Create a model.ts file inside the event module directory.
+
+--->>>> To create a directive for this feature module:
+
+ng generate directive event/event-highlight --module event

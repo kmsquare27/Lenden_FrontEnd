@@ -1,3 +1,12 @@
+import {NgModule} from '@angular/core';
+import {RouterModule, Routes} from '@angular/router';
+import {DistributorListComponent} from './distributor-list/distributor-list.component';
+import {DistributorRegistrationComponent} from './distributor-registration/distributor-registration.component';
+import {CreateEMoneyRequestComponent} from './create-e-money-request/create-e-money-request.component';
+import {EmoneyAllRequestListComponent} from './emoney-all-request-list/emoney-all-request-list.component';
+import {
+  DistributorEmoneyRequestPendingListComponent
+} from "./distributor-emoney-request-pending-list/emoney-pending-request-list.component";
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { DistributorListComponent } from './distributor-list/distributor-list.component';
@@ -8,10 +17,26 @@ const routes: Routes = [
   { path: 'registration', component: DistributorRegistrationComponent },
   { path: 'pending-list', component: DistributorListComponent },
   { path: 'details/:mobile', component: DistributorDetailsComponent },
+  {path: 'registration', component: DistributorRegistrationComponent},
+  {path: '', component: DistributorListComponent},
+  {
+    path: 'e-money/request', component: CreateEMoneyRequestComponent,
+    data: {breadcrumb: null}
+  },
+  {
+    path: 'e-money/all-request-list',
+    component: EmoneyAllRequestListComponent,
+  },
+  {
+    path: 'e-money/request-pending',
+    component: DistributorEmoneyRequestPendingListComponent,
+    data: {breadcrumb: null}
+  }
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class DistributorRoutingModule {}
+export class DistributorRoutingModule {
+}

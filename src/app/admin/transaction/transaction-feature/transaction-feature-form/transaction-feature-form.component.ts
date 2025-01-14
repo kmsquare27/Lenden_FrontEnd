@@ -1,14 +1,20 @@
 import { HttpResponse } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { Observable, finalize } from 'rxjs';
 import { WhiteSpaceValidator } from 'src/app/shared/common/common.validations';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { ITransactionCategory, ITransactionCategoryFilter } from '../../transaction-category/transaction-category.model';
+import {
+  ITransactionCategory,
+  ITransactionCategoryFilter,
+} from '../../transaction-category/transaction-category.model';
 import { TransactionCategoryService } from '../../transaction-category/transaction-category.service';
-import { ITransactionFeature, NewTransactionFeature } from '../transaction-feature.model';
+import {
+  ITransactionFeature,
+  NewTransactionFeature,
+} from '../transaction-feature.model';
 import { TransactionFeatureService } from '../transaction-feature.service';
 import { FileService } from 'src/app/core/services/file.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
@@ -16,54 +22,87 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 /**
  * A partial Type with required key is used as form input.
  */
-type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>> & { id: T['id'] };
+type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<
+  Omit<T, 'id'>
+> & { id: T['id'] };
 
 /**
  * Type for createFormGroup and resetForm argument.
  * It accepts ITransactionFeature for edit and NewTransactionFeatureFormGroupInput for create.
  */
-type TransactionFeatureFormGroupInput = ITransactionFeature | PartialWithRequiredKeyOf<NewTransactionFeature>;
+type TransactionFeatureFormGroupInput =
+  | ITransactionFeature
+  | PartialWithRequiredKeyOf<NewTransactionFeature>;
 
 type TransactionFeatureFormDefaults = Pick<NewTransactionFeature, 'id'>;
 
 type TransactionFeatureFormGroupContent = {
   id: FormControl<ITransactionFeature['id'] | NewTransactionFeature['id']>;
-  transactionFeatureName: FormControl<ITransactionFeature['transactionFeatureName']>;
-  transactionFeatureCode: FormControl<ITransactionFeature['transactionFeatureCode']>;
-  transactionFeatureIcon: FormControl<ITransactionFeature['transactionFeatureIcon']>;
-  transactionCategoryCode: FormControl<ITransactionFeature['transactionCategoryCode']>;
-  transactionCategoryName: FormControl<ITransactionFeature['transactionCategoryName']>;
+
+  transactionFeatureName: FormControl<
+    ITransactionFeature['transactionFeatureName']
+  >;
+  transactionFeatureCode: FormControl<
+    ITransactionFeature['transactionFeatureCode']
+  >;
+
+  transactionFeatureIcon: FormControl<
+    ITransactionFeature['transactionFeatureIcon']
+  >;
+  transactionCategoryCode: FormControl<
+    ITransactionFeature['transactionCategoryCode']
+  >;
+  transactionCategoryName: FormControl<
+    ITransactionFeature['transactionCategoryName']
+  >;
   createDate: FormControl<ITransactionFeature['createDate']>;
   updateDate: FormControl<ITransactionFeature['updateDate']>;
   approvedDate: FormControl<ITransactionFeature['approvedDate']>;
   fileSource: FormControl<ITransactionFeature['fileSource']>;
-  rateValueSystem: FormControl<ITransactionFeature['rateValueSystem']>; 
+  rateValueSystem: FormControl<ITransactionFeature['rateValueSystem']>;
+  userType: FormControl<ITransactionFeature['userType']>;
+  transactionFeatureDescription: FormControl<
+    ITransactionFeature['transactionFeatureDescription']
+  >;
+  section: FormControl<ITransactionFeature['section']>;
 };
 
-export type TransactionFeatureFormGroup = FormGroup<TransactionFeatureFormGroupContent>;
+export type TransactionFeatureFormGroup =
+  FormGroup<TransactionFeatureFormGroupContent>;
 
+enum UserType {
+  Customer = 1,
+  Merchant = 2,
+  Distributor = 4,
+  Agent = 3,
+  Dsr = 5,
+}
 
 @Component({
   selector: 'app-transaction-feature-form',
   templateUrl: './transaction-feature-form.component.html',
-  styleUrls: ['./transaction-feature-form.component.scss']
+  styleUrls: ['./transaction-feature-form.component.scss'],
 })
-export class TransactionFeatureFormComponent {
-
-  categoryQueryModel: ITransactionCategoryFilter = new ITransactionCategoryFilter(0, -1);
-  transactionCategories: ITransactionCategory[]  = [];
+export class TransactionFeatureFormComponent implements OnInit {
+  categoryQueryModel: ITransactionCategoryFilter =
+    new ITransactionCategoryFilter(0, -1);
+  transactionCategories: ITransactionCategory[] = [];
   // transactionFeatureForm: FormGroup | any;
   isSaving = false;
   transactionFeature: ITransactionFeature | any;
   transactionFeatureCode: any;
   isEditMode = false;
-  sampleJson: any = '[\n{\n\"accountType\": \"GL\",\n\"account\": \"18\",\n\"transactionType\": \"C\",\n\"equation\": \"T*0+A*0+C*0+V*1\"\n},\n{\n\"accountType\": \"GL\",\n\"account\": \"17\",\n\"transactionType\": \"C\",\n\"equation\": \"T*0+A*0+C*1+V*0\"\n},\n{\n\"accountType\": \"GL\",\n\"account\": \"26\",\n\"transactionType\": \"C\",\n\"equation\": \"T*0+A*1+C*0+V*0\"\n},\n{\n\"accountType\": \"GL\",\n\"account\": \"15\",\n\"transactionType\": \"D\",\n\"equation\": \"T*1+A*0+C*0+V*0\"\n}\n]'
-  editForm: TransactionFeatureFormGroup = this.createTransactionFeatureFormGroup();
+  sampleJson: any =
+    '[\n{\n"accountType": "GL",\n"account": "18",\n"transactionType": "C",\n"equation": "T*0+A*0+C*0+V*1"\n},\n{\n"accountType": "GL",\n"account": "17",\n"transactionType": "C",\n"equation": "T*0+A*0+C*1+V*0"\n},\n{\n"accountType": "GL",\n"account": "26",\n"transactionType": "C",\n"equation": "T*0+A*1+C*0+V*0"\n},\n{\n"accountType": "GL",\n"account": "15",\n"transactionType": "D",\n"equation": "T*1+A*0+C*0+V*0"\n}\n]';
+  editForm: TransactionFeatureFormGroup =
+    this.createTransactionFeatureFormGroup();
   selectedCategory: any;
   previousData: any;
   updatedData: any;
   remarksDetails: any;
   displayData: any;
+
+  readonly userTypes = UserType;
 
   constructor(
     protected activatedRoute: ActivatedRoute,
@@ -73,11 +112,12 @@ export class TransactionFeatureFormComponent {
     protected transactionFeatureService: TransactionFeatureService,
     protected transactionCategoryService: TransactionCategoryService,
     protected tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getTransactionCategories();
-    this.transactionFeatureCode = this.activatedRoute.snapshot.params['code'] || null;
+    this.transactionFeatureCode =
+      this.activatedRoute.snapshot.params['code'] || null;
     if (this.transactionFeatureCode !== null) {
       this.isEditMode = true;
       this.getDetails(this.transactionFeatureCode);
@@ -89,85 +129,127 @@ export class TransactionFeatureFormComponent {
       }
     });
   }
-  
+
   copyJson() {
-    this.alertService.showSuccessMessage('Successfully Copied JSON Data', 'Success')
+    this.alertService.showSuccessMessage(
+      'Successfully Copied JSON Data',
+      'Success'
+    );
   }
 
   getDetails(code: string): void {
-    this.transactionFeatureService.find(code)
-      .subscribe({
-        next: (res: any) => {
-          this.transactionFeature = res.body.data;
-          this.updateForm(this.transactionFeature as any);
-        },
-        error: (err: any) => console.log(err)
-      })
+    this.transactionFeatureService.find(code).subscribe({
+      next: (res: any) => {
+        this.transactionFeature = res.body.data;
+        this.updateForm(this.transactionFeature as any);
+      },
+      error: (err: any) => console.log(err),
+    });
   }
 
   onFiledSourceChange(event: any) {
     if (event?.target?.files?.length > 0) {
       const file = event.target.files[0];
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append('file', file);
       this.fileService.public(formData).subscribe({
         next: (res: any) => {
           this.editForm?.patchValue({
-            transactionFeatureIcon: res.body.data
+            transactionFeatureIcon: res.body.data,
           });
-          
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
     }
   }
 
   loadData() {
     this.previousData = {
+      userType: this.transactionFeature?.userType,
       transactionFeatureName: this.transactionFeature?.transactionFeatureName,
       transactionCategoryName: this.transactionFeature?.transactionCategoryName,
+      transactionFeatureDescription:
+        this.transactionFeature?.transactionFeatureDescription,
+      section: this.transactionFeature?.section,
       transactionFeatureIcon: this.transactionFeature?.transactionFeatureIcon,
       rateValueSystem: this.transactionFeature?.rateValueSystem,
       createDate: this.transactionFeature?.createDate,
     };
 
     this.updatedData = {
+      userType: this.editForm?.value.userType,
       transactionFeatureName: this.editForm?.value.transactionFeatureName,
-      transactionCategoryName: this.getTransactionCategoryName(this.editForm?.value.transactionCategoryCode),
+      section: this.editForm?.value.section,
+      transactionFeatureDescription:
+        this.editForm?.value.transactionFeatureDescription,
+      transactionCategoryName: this.getTransactionCategoryName(
+        this.editForm?.value.transactionCategoryCode
+      ),
       transactionFeatureIcon: this.editForm?.value.transactionFeatureIcon,
       rateValueSystem: this.editForm?.value.rateValueSystem,
       createDate: this.editForm?.value.createDate,
     };
+
+    console.log('Updated data', this.updatedData);
   }
-  
+
   submit(): void {
-    
     this.loadData();
     this.displayData = JSON.stringify(this.updatedData);
     this.isSaving = true;
     const transactionFeature = this.getTransactionFeature(this.editForm);
-    transactionFeature['transactionCategoryName'] =this.selectedCategory?.transactionCategoryName;
+    console.log('Transaction feature data--->>>', transactionFeature);
+    transactionFeature['transactionCategoryName'] =
+      this.selectedCategory?.transactionCategoryName;
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-      if(this.remarksDetails.startsWith('F')) {
-        this.subscribeToSaveResponse(this.transactionFeatureService.update(transactionFeature, this.displayData, this.remarksDetails));
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
+      if (this.remarksDetails.startsWith('F')) {
+        this.subscribeToSaveResponse(
+          this.transactionFeatureService.update(
+            transactionFeature,
+            this.displayData,
+            this.remarksDetails
+          )
+        );
       } else {
         this.isSaving = false;
-        this.alertService.showCommonAlertMessage("You haven't made any changes");
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
       }
     } else {
-      this.remarksDetails = "New data has been created"
-      this.subscribeToSaveResponse(this.transactionFeatureService.create(transactionFeature, this.displayData, this.remarksDetails));
+      this.remarksDetails = 'New data has been created';
+      this.subscribeToSaveResponse(
+        this.transactionFeatureService.create(
+          transactionFeature,
+          this.displayData,
+          this.remarksDetails
+        )
+      );
     }
   }
 
-  protected subscribeToSaveResponse(result: Observable<HttpResponse<any>>): void {
+  protected subscribeToSaveResponse(
+    result: Observable<HttpResponse<any>>
+  ): void {
     result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
-      next: (res: any) => this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
-      error: (err) => this.onSaveError(err.error.responseMessage, err.error.responseCode),
+      next: (res: any) =>
+        this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
+      error: (err) =>
+        this.onSaveError(err.error.responseMessage, err.error.responseCode),
     });
   }
 
@@ -184,7 +266,9 @@ export class TransactionFeatureFormComponent {
     this.isSaving = false;
   }
 
-  createTransactionFeatureFormGroup(transactionFeature: TransactionFeatureFormGroupInput = { id: null }): TransactionFeatureFormGroup {
+  createTransactionFeatureFormGroup(
+    transactionFeature: TransactionFeatureFormGroupInput = { id: null }
+  ): TransactionFeatureFormGroup {
     const transactionFeatureRawValue = {
       ...this.getFormDefaults(),
       ...transactionFeature,
@@ -197,25 +281,64 @@ export class TransactionFeatureFormComponent {
           validators: [Validators.required],
         }
       ),
-      transactionFeatureName: new FormControl(transactionFeatureRawValue.transactionFeatureName, { validators: [Validators.required,  WhiteSpaceValidator.cannotContainOnlySpace] }),
-      transactionFeatureCode: new FormControl(transactionFeatureRawValue.transactionFeatureCode, { validators: [Validators.required,  WhiteSpaceValidator.cannotContainOnlySpace] }),
-      transactionFeatureIcon: new FormControl(transactionFeatureRawValue.transactionFeatureIcon, { validators: [Validators.required] }),
-      transactionCategoryCode: new FormControl(transactionFeatureRawValue.transactionCategoryCode, { validators: [Validators.required] }),
-      transactionCategoryName: new FormControl(transactionFeatureRawValue.transactionCategoryName),
+      transactionFeatureName: new FormControl(
+        transactionFeatureRawValue.transactionFeatureName,
+        {
+          validators: [
+            Validators.required,
+            WhiteSpaceValidator.cannotContainOnlySpace,
+          ],
+        }
+      ),
+      transactionFeatureCode: new FormControl(
+        transactionFeatureRawValue.transactionFeatureCode,
+        {
+          validators: [WhiteSpaceValidator.cannotContainOnlySpace],
+        }
+      ),
+      transactionFeatureIcon: new FormControl(
+        transactionFeatureRawValue.transactionFeatureIcon,
+        { validators: [Validators.required] }
+      ),
+      transactionCategoryCode: new FormControl(
+        transactionFeatureRawValue.transactionCategoryCode,
+        { validators: [Validators.required] }
+      ),
+      transactionCategoryName: new FormControl(
+        transactionFeatureRawValue.transactionCategoryName
+      ),
       createDate: new FormControl(transactionFeatureRawValue.createDate),
       updateDate: new FormControl(transactionFeatureRawValue.updateDate),
       approvedDate: new FormControl(transactionFeatureRawValue.approvedDate),
       fileSource: new FormControl(),
-      rateValueSystem: new FormControl(transactionFeatureRawValue.rateValueSystem ?? null),
+      rateValueSystem: new FormControl(
+        transactionFeatureRawValue.rateValueSystem ?? null
+      ),
+      userType: new FormControl<number | null>(
+        transactionFeatureRawValue.userType ?? null
+      ),
+      transactionFeatureDescription: new FormControl(
+        transactionFeatureRawValue.transactionFeatureDescription,
+        { validators: [Validators.required] }
+      ),
+      section: new FormControl(transactionFeatureRawValue.section, {}),
     });
   }
 
-  getTransactionFeature(form: TransactionFeatureFormGroup): ITransactionFeature {
+  getTransactionFeature(
+    form: TransactionFeatureFormGroup
+  ): ITransactionFeature {
     return form.getRawValue() as ITransactionFeature;
   }
 
-  resetForm(form: TransactionFeatureFormGroup, transactionFeature: TransactionFeatureFormGroupInput): void {
-    const transactionFeatureRawValue = { ...this.getFormDefaults(), ...transactionFeature };
+  resetForm(
+    form: TransactionFeatureFormGroup,
+    transactionFeature: TransactionFeatureFormGroupInput
+  ): void {
+    const transactionFeatureRawValue = {
+      ...this.getFormDefaults(),
+      ...transactionFeature,
+    };
     form.reset(
       {
         ...transactionFeatureRawValue,
@@ -223,7 +346,6 @@ export class TransactionFeatureFormComponent {
       } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
     );
   }
-
 
   private getFormDefaults(): TransactionFeatureFormDefaults {
     return {
@@ -237,27 +359,34 @@ export class TransactionFeatureFormComponent {
   }
 
   protected getTransactionCategories() {
-    this.transactionCategoryService.query(this.categoryQueryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.transactionCategories = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err); 
-        }
-      });
+    this.transactionCategoryService.query(this.categoryQueryModel).subscribe({
+      next: (res: any) => {
+        this.transactionCategories = [...res.data.data];
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
   getTransactionCategoryName(transactionCategoryCode: any) {
-    return this.transactionCategories.find((el: any) => el.transactionCategoryCode === transactionCategoryCode)?.transactionCategoryName;
+    return this.transactionCategories.find(
+      (el: any) => el.transactionCategoryCode === transactionCategoryCode
+    )?.transactionCategoryName;
   }
 
   protected onTransactionCategorySelect(event: any): void {
     const selectedCategoryCode = event.value;
-    this.selectedCategory = this.transactionCategories.find(category => category.transactionCategoryCode === selectedCategoryCode);
+    this.selectedCategory = this.transactionCategories.find(
+      (category) => category.transactionCategoryCode === selectedCategoryCode
+    );
   }
 
   previousState(): void {
     window.history.back();
+  }
+  hasError(controlName: string, errorName: string): boolean {
+    const control = this.editForm.get(controlName);
+    return (control?.touched && control?.hasError(errorName)) || false;
   }
 }
