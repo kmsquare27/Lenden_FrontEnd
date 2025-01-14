@@ -7,10 +7,6 @@ import {EmoneyAllRequestListComponent} from './emoney-all-request-list/emoney-al
 import {
   DistributorEmoneyRequestPendingListComponent
 } from "./distributor-emoney-request-pending-list/emoney-pending-request-list.component";
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
-import { DistributorListComponent } from './distributor-list/distributor-list.component';
-import { DistributorRegistrationComponent } from './distributor-registration/distributor-registration.component';
 import { DistributorDetailsComponent } from './distributor-details/distributor-details.component';
 
 const routes: Routes = [

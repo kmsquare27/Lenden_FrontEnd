@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
