@@ -14,7 +14,8 @@ import { IEmoneyRequestFilter } from './emoney.model';
 export class EmoneyService {
   resourceUrl: string;
   requestUrl: string;
-  newbanklist: string;
+  distributorEMoneyRequest: string;
+  newBankList: string;
 
   constructor(
     protected http: HttpClient,
@@ -26,7 +27,9 @@ export class EmoneyService {
       this.applicationConfigService.getEndpointFor('merchant/e-money');
     this.requestUrl =
       this.applicationConfigService.getRequestUrlFor('merchant/e-money');
-    this.newbanklist =
+    this.distributorEMoneyRequest =
+      this.applicationConfigService.getEndpointFor('send-money/e-money');
+    this.newBankList =
       this.applicationConfigService.getEndpointFor('meta/e-money');
   }
 
@@ -40,7 +43,20 @@ export class EmoneyService {
     //   remarks: FeatureCodeEnum.INITIATE_EMONEY_REQUEST
     // }
     // return this.tempRequestService.makeRequest(payload);
-    return this.http.post(`${this.resourceUrl}/request/create`, data);
+    return this.http.post(`${this.distributorEMoneyRequest}/request/create`, data);
+  }
+
+  createDistributorEMoneyRequest(data: any): Observable<any> {
+    // const url = `${this.requestUrl}/request/create`;
+    // const payload = {
+    //   data,
+    //   url,
+    //   actionType: ActionTypeEnum.POST,
+    //   featureCode: FeatureCodeEnum.INITIATE_EMONEY_REQUEST,
+    //   remarks: FeatureCodeEnum.INITIATE_EMONEY_REQUEST
+    // }
+    // return this.tempRequestService.makeRequest(payload);
+    return this.http.post(`${this.distributorEMoneyRequest}/request/create`, data);
   }
 
   updateRequest(payload: any): Observable<any> {
@@ -58,7 +74,7 @@ export class EmoneyService {
 
   find(id: any): Observable<any> {
     console.log('URL' + id);
-    return this.http.get<any>(`${this.resourceUrl}/request/get/by/${id}`, {
+    return this.http.get<any>(`${this.distributorEMoneyRequest}/request/get/by/${id}`, {
       observe: 'response',
     });
   }
@@ -66,7 +82,7 @@ export class EmoneyService {
   queryAll(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get<any[]>(
-      `${this.resourceUrl}/request/list/all?${options}`,
+      `${this.distributorEMoneyRequest}/request/list/all?${options}`,
       { observe: 'response' }
     );
   }
@@ -82,14 +98,14 @@ export class EmoneyService {
   queryChecker(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get<any[]>(
-      `${this.resourceUrl}/request/list/final/approved?${options}`,
+      `${this.distributorEMoneyRequest}/request/list/final/approved?${options}`,
       { observe: 'response' }
     );
   }
 
   updateStatus(payload: any): Observable<any> {
     return this.http.put<any[]>(
-      `${this.resourceUrl}/request/update/status`,
+      `${this.distributorEMoneyRequest}/request/update/status`,
       payload,
       { observe: 'response' }
     );
@@ -112,18 +128,21 @@ export class EmoneyService {
       observe: 'response',
     });
   }
+
   bankList1(): Observable<any> {
-    return this.http.get<any>(`${this.newbanklist}/bank/list`, {
+    return this.http.get<any>(`${this.newBankList}/bank/list`, {
       observe: 'response',
     });
   }
+
   exportRequestHistory(model: IEmoneyRequestFilter) {
     let query: IEmoneyRequestFilter = JSON.parse(JSON.stringify(model));
     query.pageNumber = 0;
     query.pageSize = -1;
     const options: any = this.commonService.toQueryString(query) ?? '';
-    const api = `${this.resourceUrl}/request/list/all/export?${options}`;
+    const api = `${this.distributorEMoneyRequest}/request/list/all/export?${options}`;
 
     return this.http.get(`${api}`, { responseType: 'arraybuffer' });
   }
+
 }

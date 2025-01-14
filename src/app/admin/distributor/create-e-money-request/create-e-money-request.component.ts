@@ -41,8 +41,7 @@ export class CreateEMoneyRequestComponent {
   bank: any;
   reqDetails: any;
   reqId: any;
-  emoneyForm: FormGroup | any;
-  merchantIdentity: any;
+  distributorEMoneyForm: FormGroup | any;
   emoneyDetails: any;
   isEditMode = false;
   image: any;
@@ -57,12 +56,12 @@ export class CreateEMoneyRequestComponent {
   baseUrl = environment.baseUrl;
 
   purposeList = [
-    { label: 'Salary', value: 'Salary' },
-    { label: 'Supplier', value: 'Supplier' },
-    { label: 'Stipend', value: 'Stipend' },
-    { label: 'Donation', value: 'Donation' },
-    { label: 'Random', value: 'Random' },
-    { label: 'Mobile Recharge', value: 'Mobile Recharge' },
+    // { label: 'Salary', value: 'Salary' },
+    // { label: 'Supplier', value: 'Supplier' },
+    // { label: 'Stipend', value: 'Stipend' },
+    // { label: 'Donation', value: 'Donation' },
+    // { label: 'Random', value: 'Random' },
+    // { label: 'Mobile Recharge', value: 'Mobile Recharge' },
     { label: 'Others', value: 'Others' },
   ];
 
@@ -96,7 +95,7 @@ export class CreateEMoneyRequestComponent {
       const data = res.body.data;
       this.banklist = data.map((item: any) => ({
         ...item,
-        name: item.bankName,
+        displayName: `${item.bankName} (${item.accountNumber})`,
       }));
       console.log(this.banklist);
     });
@@ -110,6 +109,10 @@ export class CreateEMoneyRequestComponent {
         next: (res: any) => {
           if (res && res.data) {
             this.distributorList = res.data;
+            this.distributorList = res.data.map((item: any) => ({
+              ...item,
+              displayName: `${item.walletNo} (${item.fullName})`, // Combine name and wallet number
+            }));
             console.log('Distributor List:', this.distributorList);
           } else {
             console.error('Unexpected response structure:', res);
@@ -130,7 +133,7 @@ export class CreateEMoneyRequestComponent {
     this.emoneyService.find(id).subscribe({
       next: (res: any) => {
         this.emoneyDetails = res.body.data;
-        this.emoneyForm.patchValue(this.emoneyDetails);
+        this.distributorEMoneyForm.patchValue(this.emoneyDetails);
         this.purposeDefaultValue = this.emoneyDetails.purposeList;
       },
       error: (err: any) => {
@@ -143,7 +146,7 @@ export class CreateEMoneyRequestComponent {
   }
 
   initializeForm() {
-    this.emoneyForm = this.fb.group({
+    this.distributorEMoneyForm = this.fb.group({
       id: [''],
       bankName: ['', Validators.required],
       branchName: ['', Validators.required],
@@ -152,16 +155,16 @@ export class CreateEMoneyRequestComponent {
       routingNumber: ['', Validators.required],
       fromAccountNumber: [''],
       depositBranchName: [''],
-      depositeDate: ['', Validators.required],
+      depositeDate: [new Date().toISOString().split('T')[0], Validators.required],
+      requestedChannel: ['WEB', Validators.required],
       transactionNumber: [uuidv4() as string],
       referenceNo: [''],
       amount: ['', Validators.required],
       remarks: [''],
       uploadedDocumentList: [],
       transactionCode: ['E_MONEY', Validators.required],
-      featureCode: ['EM10', Validators.required],
+      featureCode: ['E-M_32_05', Validators.required],
       userIdentity: ['', Validators.required],
-      distributorName: ['', Validators.required],
       status: [''],
       instituteCode: ['', Validators.required],
       isEditable: [''],
@@ -174,28 +177,33 @@ export class CreateEMoneyRequestComponent {
       checkerComments: [''],
       fromBankName: [''],
       portalIdentity: [''],
-      purposeList: [[], Validators.required],
+      // purposeList: [[], Validators.required],
+
     });
+    this.logInvalidFields(this.distributorEMoneyForm);
   }
 
   setBankData(bank: any) {
-    this.emoneyForm.patchValue({
-      bankName: bank.bankName,
+    this.distributorEMoneyForm.patchValue({
+      bankName: bank.bankName + " - " + bank.branchName + " - " + bank.accountName + " - " + bank.accountNumber,
       branchName: bank.branchName,
       routingNumber: bank.routingNumber,
       accountName: bank.accountName,
       toAccountNumber: bank.accountNumber,
-      featureCode: bank.transactionFeatureCode,
+      // featureCode: bank.transactionFeatureCode,
       instituteCode: bank.instituteCode,
     });
+    this.logInvalidFields(this.distributorEMoneyForm);
   }
 
   setDistributorName(userIdentity: any) {
     const distributorName = this.distributorList.find(
       (el: any) => el.walletNo == userIdentity
     );
-    this.emoneyForm.patchValue({
+    this.distributorEMoneyForm.patchValue({
       distributorName: distributorName?.fullName || '',
+      fromAccountNumber: distributorName?.walletNo || '',
+      userIdentity: distributorName?.walletNo || '',
     });
   }
 
@@ -246,9 +254,10 @@ export class CreateEMoneyRequestComponent {
   }
 
   submit() {
-    if (this.emoneyForm.valid) {
+    this.logInvalidFields(this.distributorEMoneyForm);
+    if (this.distributorEMoneyForm.valid) {
       if (this.isEditMode) {
-        this.emoneyService.updateRequest(this.emoneyForm.value).subscribe(
+        this.emoneyService.updateRequest(this.distributorEMoneyForm.value).subscribe(
           (res) => {
             if (res?.responseCode.startsWith('S')) {
               this.router.navigate(['/admin', 'emoney']);
@@ -272,13 +281,13 @@ export class CreateEMoneyRequestComponent {
           }
         );
       } else {
-        this.emoneyForm.patchValue({
+        this.distributorEMoneyForm.patchValue({
           uploadedDocumentList: this.payloadDocuments,
         });
-        this.emoneyService.createRequest(this.emoneyForm.value).subscribe(
+        this.emoneyService.createDistributorEMoneyRequest(this.distributorEMoneyForm.value).subscribe(
           (res) => {
             if (res.responseCode.startsWith('S')) {
-              this.router.navigate(['/admin', 'emoney']);
+              this.router.navigate(['/admin/distributor', 'e-money', 'all-request-list']);
               this.alertService.showSuccessMessage(res.responseMessage);
             } else {
               this.alertService.showAlertMessage(
@@ -332,5 +341,23 @@ export class CreateEMoneyRequestComponent {
   cancelThisDocument(index: any) {
     this.uploadedFiles.splice(index, 1);
     this.payloadDocuments.splice(index, 1);
+  }
+
+  checkSubmit() {
+    if (this.distributorEMoneyForm.valid) {
+      console.log('Form is valid and ready to submit');
+    } else {
+      console.log('Check log Form is invalid');
+      this.logInvalidFields(this.distributorEMoneyForm);
+    }
+  }
+
+  logInvalidFields(form: any): void {
+    Object.keys(form.controls).forEach((controlName) => {
+      const control = form.get(controlName);
+      if (control?.invalid) {
+        console.log("Field" + controlName + "is invalid. Errors:", control.errors);
+      }
+    });
   }
 }

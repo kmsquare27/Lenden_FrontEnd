@@ -73,7 +73,7 @@ export class EmoneyFormComponent {
     private emoneyService: EmoneyService,
     private merchantService: MerchantService,
     private messageService: MessageService,
-  ) { 
+  ) {
     this.maxDate = new Date();
   }
 
@@ -88,9 +88,9 @@ export class EmoneyFormComponent {
       this.getDetails(this.reqId);
     }
   }
-  
+
   fetchBankList() {
-    this.emoneyService.bankList().subscribe(
+    this.emoneyService.bankList1().subscribe(
       (res: any) => {
         const data = res.body.data;
         this.banklist = data.map((item: any) => ({ ...item, name: item.bankName }));
@@ -117,7 +117,7 @@ export class EmoneyFormComponent {
           this.emoneyDetails = res.body.data;
           this.emoneyForm.patchValue(this.emoneyDetails);
           this.purposeDefaultValue = this.emoneyDetails.purposeList;
-          
+
         },
         error: (err: any) => {
           this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode)
@@ -168,7 +168,7 @@ export class EmoneyFormComponent {
       routingNumber: bank.routingNumber,
       accountName: bank.accountName,
       toAccountNumber: bank.accountNumber,
-      featureCode: bank.transactionFeatureCode,
+      // featureCode: bank.transactionFeatureCode,
       instituteCode: bank.instituteCode
     })
   }
@@ -251,7 +251,7 @@ export class EmoneyFormComponent {
               this.alertService.showSuccessMessage(res.responseMessage);
             }
             else{
-              
+
               this.alertService.showAlertMessage(res.responseMessage, res.responseCode);
             }
 
@@ -268,7 +268,7 @@ export class EmoneyFormComponent {
     let ext = '';
     for(let i = document.length - 1; i>=0; i--) {
       if(document[i] == '.') break;
-      ext += document[i]; 
+      ext += document[i];
     }
     ext = ext.split("").reverse().join("");
     if(ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg') return true;

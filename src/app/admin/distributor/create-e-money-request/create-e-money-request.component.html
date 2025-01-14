@@ -6,7 +6,7 @@
       </h3>
     </div>
     <div class="col-12 border-red">
-      <form [formGroup]="emoneyForm" class="form-container">
+      <form [formGroup]="distributorEMoneyForm" class="form-container">
         <div
           class="p-fluid p-formgrid grid d-flex flex-column col-lg-6 col-md-12 col-sm-12"
         >
@@ -14,17 +14,17 @@
             *ngIf="!isEditMode"
             class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
           >
-            <label htmlFor="merchantIdentity"
+            <label htmlFor="distributorIdentity"
               >Distributor Identity <span class="required">*</span></label
             >
             <p-dropdown
               [options]="distributorList"
               placeholder="Select Distributor"
               formControlName="userIdentity"
-              optionLabel="walletNo"
+              optionLabel="displayName"
               optionValue="walletNo"
               [filter]="true"
-              (onChange)="setDistributorName(emoneyForm?.value.userIdentity)"
+              (onChange)="setDistributorName(distributorEMoneyForm?.value.userIdentity)"
             ></p-dropdown>
           </div>
 
@@ -48,29 +48,24 @@
             *ngIf="!isEditMode"
             class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
           >
-            <label for="distributorName"
-              >Distributor Name <span class="required">*</span></label
-            >
+            <label for="amount">Amount <span class="required">*</span></label>
             <input
               pInputText
-              id="distributorName"
-              type="text"
-              formControlName="distributorName"
-              readonly
+              id="amount"
+              type="number"
+              formControlName="amount"
             />
           </div>
           <div
             *ngIf="isEditMode"
             class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
           >
-            <label for="distributorName"
-              >Distributor Name <span class="required">*</span></label
-            >
+            <label for="amount">Amount <span class="required">*</span></label>
             <input
               pInputText
-              id="distributorName"
-              type="text"
-              formControlName="distributorName"
+              id="amount"
+              type="number"
+              formControlName="amount"
               readonly
             />
           </div>
@@ -85,7 +80,7 @@
             <p-dropdown
               [options]="banklist"
               placeholder="Select"
-              [optionLabel]="'bankName'"
+              [optionLabel]="'displayName'"
               [(ngModel)]="bank"
               [ngModelOptions]="{ standalone: true }"
               (onChange)="setBankData(bank)"
@@ -94,7 +89,7 @@
 
           <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
             <label for="bankName"
-              >Bank Name <span class="required">*</span></label
+              >Bank Info <span class="required">*</span></label
             >
             <input
               pInputText
@@ -104,141 +99,144 @@
               readonly
             />
           </div>
-          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
-            <label for="branchName"
-              >Branch <span class="required">*</span></label
-            >
+<!--          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">-->
+<!--            <label for="branchName"-->
+<!--              >Branch <span class="required">*</span></label-->
+<!--            >-->
             <input
               pInputText
               id="branchName"
               type="text"
               formControlName="branchName"
               readonly
+              hidden="hidden"
             />
-          </div>
-          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
-            <label for="accountName"
-              >Account Name <span class="required">*</span></label
-            >
+<!--          </div>-->
+<!--          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">-->
+<!--            <label for="accountName"-->
+<!--              >Account Name <span class="required">*</span></label-->
+<!--            >-->
             <input
               pInputText
               id="accountName"
               type="text"
               formControlName="accountName"
               readonly
+              hidden="hidden"
             />
-          </div>
-          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
-            <label for="routingNumber"
-              >Routing No. <span class="required">*</span></label
-            >
+<!--          </div>-->
+<!--          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">-->
+<!--            <label for="routingNumber"-->
+<!--              >Routing No. <span class="required">*</span></label-->
+<!--            >-->
             <input
               pInputText
               id="routingNumber"
               type="text"
               formControlName="routingNumber"
               readonly
+              hidden="hidden"
             />
-          </div>
-          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
-            <label for="toAccountNumber"
-              >To Account No. <span class="required">*</span></label
-            >
+<!--          </div>-->
+<!--          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">-->
+<!--            <label for="toAccountNumber"-->
+<!--              >To Account No. <span class="required">*</span></label-->
+<!--            >-->
             <input
               pInputText
               id="toAccountNumber"
               type="text"
               formControlName="toAccountNumber"
               readonly
+              hidden="hidden"
             />
-          </div>
-          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
-            <label for="instituteCode"
-              >Institute Code <span class="required">*</span></label
-            >
+<!--          </div>-->
+<!--          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">-->
+
             <input
               pInputText
               id="instituteCode"
               type="text"
               formControlName="instituteCode"
               readonly
+              hidden="hidden"
             />
-          </div>
-          <div
-            *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="fromBankName">From Bank Name </label>
-            <input
-              pInputText
-              id="fromBankName"
-              type="text"
-              formControlName="fromBankName"
-            />
-          </div>
-          <div
-            *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="fromBankName">From Bank Name </label>
-            <input
-              pInputText
-              id="fromBankName"
-              type="text"
-              formControlName="fromBankName"
-              readonly
-            />
-          </div>
-          <div
-            *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="fromAccountNumber">From Account No. </label>
-            <input
-              pInputText
-              id="fromAccountNumber"
-              type="text"
-              formControlName="fromAccountNumber"
-            />
-          </div>
-          <div
-            *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="fromAccountNumber">From Account No. </label>
-            <input
-              pInputText
-              id="fromAccountNumber"
-              type="text"
-              formControlName="fromAccountNumber"
-              readonly
-            />
-          </div>
-          <div
-            *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="depositBranchName">Deposit Branch </label>
-            <input
-              pInputText
-              id="depositBranchName"
-              type="text"
-              formControlName="depositBranchName"
-            />
-          </div>
-          <div
-            *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="depositBranchName">Deposit Branch </label>
-            <input
-              pInputText
-              id="depositBranchName"
-              type="text"
-              formControlName="depositBranchName"
-              readonly
-            />
-          </div>
+<!--          </div>-->
+<!--          <div-->
+<!--            *ngIf="!isEditMode"-->
+<!--            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"-->
+<!--          >-->
+<!--            <label for="fromBankName">From Bank Name </label>-->
+<!--            <input-->
+<!--              pInputText-->
+<!--              id="fromBankName"-->
+<!--              type="text"-->
+<!--              formControlName="fromBankName"-->
+<!--            />-->
+<!--          </div>-->
+<!--          <div-->
+<!--            *ngIf="isEditMode"-->
+<!--            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"-->
+<!--          >-->
+<!--            <label for="fromBankName">From Bank Name </label>-->
+<!--            <input-->
+<!--              pInputText-->
+<!--              id="fromBankName"-->
+<!--              type="text"-->
+<!--              formControlName="fromBankName"-->
+<!--              readonly-->
+<!--            />-->
+<!--          </div>-->
+<!--          <div-->
+<!--            *ngIf="!isEditMode"-->
+<!--            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"-->
+<!--          >-->
+<!--            <label for="fromAccountNumber">From Account No. </label>-->
+<!--            <input-->
+<!--              pInputText-->
+<!--              id="fromAccountNumber"-->
+<!--              type="text"-->
+<!--              formControlName="fromAccountNumber"-->
+<!--            />-->
+<!--          </div>-->
+<!--          <div-->
+<!--            *ngIf="isEditMode"-->
+<!--            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"-->
+<!--          >-->
+<!--            <label for="fromAccountNumber">From Account No. </label>-->
+<!--            <input-->
+<!--              pInputText-->
+<!--              id="fromAccountNumber"-->
+<!--              type="text"-->
+<!--              formControlName="fromAccountNumber"-->
+<!--              readonly-->
+<!--            />-->
+<!--          </div>-->
+<!--          <div-->
+<!--            *ngIf="!isEditMode"-->
+<!--            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"-->
+<!--          >-->
+<!--            <label for="depositBranchName">Deposit Branch </label>-->
+<!--            <input-->
+<!--              pInputText-->
+<!--              id="depositBranchName"-->
+<!--              type="text"-->
+<!--              formControlName="depositBranchName"-->
+<!--            />-->
+<!--          </div>-->
+<!--          <div-->
+<!--            *ngIf="isEditMode"-->
+<!--            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"-->
+<!--          >-->
+<!--            <label for="depositBranchName">Deposit Branch </label>-->
+<!--            <input-->
+<!--              pInputText-->
+<!--              id="depositBranchName"-->
+<!--              type="text"-->
+<!--              formControlName="depositBranchName"-->
+<!--              readonly-->
+<!--            />-->
+<!--          </div>-->
           <div
             *ngIf="!isEditMode"
             class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
@@ -275,53 +273,29 @@
             *ngIf="!isEditMode"
             class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
           >
-            <label for="transactionNumber">Transaction No. </label>
             <input
               pInputText
               id="transactionNumber"
               type="text"
               formControlName="transactionNumber"
               readonly
+              hidden="hidden"
             />
           </div>
           <div
             *ngIf="isEditMode"
             class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
           >
-            <label for="transactionNumber">Transaction No. </label>
             <input
               pInputText
               id="transactionNumber"
               type="text"
               formControlName="transactionNumber"
               readonly
+              hidden="hidden"
             />
           </div>
-          <div
-            *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="referenceNo">Reference No. </label>
-            <input
-              pInputText
-              id="referenceNo"
-              type="text"
-              formControlName="referenceNo"
-              readonly
-            />
-          </div>
-          <div
-            *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="referenceNo">Reference No. </label>
-            <input
-              pInputText
-              id="referenceNo"
-              type="text"
-              formControlName="referenceNo"
-            />
-          </div>
+
           <div
             *ngIf="!isEditMode"
             class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
@@ -347,61 +321,7 @@
               readonly
             />
           </div>
-          <div
-            *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="amount">Amount <span class="required">*</span></label>
-            <input
-              pInputText
-              id="amount"
-              type="number"
-              formControlName="amount"
-            />
-          </div>
-          <div
-            *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="amount">Amount <span class="required">*</span></label>
-            <input
-              pInputText
-              id="amount"
-              type="number"
-              formControlName="amount"
-              readonly
-            />
-          </div>
-          <div
-            *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="paymentReason"
-              >Purpose <span class="required">*</span></label
-            >
-            <p-multiSelect
-              [options]="purposeList"
-              formControlName="purposeList"
-              [defaultLabel]="'Select Reasons'"
-              optionLabel="label"
-              optionValue="label"
-            ></p-multiSelect>
-          </div>
-          <div
-            *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="paymentReason"
-              >Purpose <span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="purpose"
-              type="text"
-              [value]="purposeDefaultValue"
-              readonly
-            />
-          </div>
+
           <div
             *ngIf="!isEditMode"
             class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
@@ -508,10 +428,16 @@
               Cancel
             </button>
           </span>
+<!--          <button-->
+<!--          class="btn btn-primary m-1"-->
+<!--          (click)="checkSubmit()">-->
+<!--            check-->
+
+<!--          </button>-->
           <span *ngIf="!isEditMode">
             <button
               class="btn btn-primary m-1"
-              [disabled]="emoneyForm.invalid || !uploadedFiles.length"
+              [disabled]="distributorEMoneyForm.invalid || !uploadedFiles.length"
               (click)="submit()"
             >
               Submit

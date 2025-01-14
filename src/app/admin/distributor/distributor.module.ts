@@ -11,9 +11,13 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CreateEMoneyRequestComponent } from './create-e-money-request/create-e-money-request.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { EmoneyAllRequestListComponent } from './emoney-all-request-list/emoney-all-request-list.component';
+import {
+  DistributorEmoneyRequestPendingListComponent
+} from "./distributor-emoney-request-pending-list/emoney-pending-request-list.component";
+import {SharedModule} from "../../shared/shared.module";
 
 @NgModule({
-  declarations: [DistributorListComponent, CreateEMoneyRequestComponent, EmoneyAllRequestListComponent],
+  declarations: [DistributorListComponent, CreateEMoneyRequestComponent, EmoneyAllRequestListComponent, DistributorEmoneyRequestPendingListComponent],
   imports: [
     CommonModule,
     DistributorRoutingModule,
@@ -22,6 +26,7 @@ import { EmoneyAllRequestListComponent } from './emoney-all-request-list/emoney-
     TableModule,
     UIComponentModule,
     ReactiveFormsModule,
+    SharedModule,
   ],
   providers: [ConfirmationService],
 })

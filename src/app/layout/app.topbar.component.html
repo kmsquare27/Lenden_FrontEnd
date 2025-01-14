@@ -21,31 +21,6 @@
     <i class="pi pi-ellipsis-v"></i>
   </button>
 
-  <div
-    #topbarmenu
-    class="layout-topbar-menu"
-    [ngClass]="{
-      'layout-topbar-menu-mobile-active':
-        layoutService.state.profileSidebarVisible
-    }"
-  >
-    <p-button
-      [label]="user?.username || 'Profile'"
-      styleClass="p-button-lg p-button-secondary p-button-rounded p-button-text"
-      routerLink="/admin/account/me"
-    ></p-button>
-    <button
-      class="p-link layout-topbar-button"
-      pTooltip="Logout"
-      tooltipPosition="bottom"
-      [routerLink]="'/auth/logout'"
-    >
-      <i class="pi pi-power-off"></i>
-      <span>Logout</span>
-    </button>
-    <<<<<<< HEAD
-  </div>
-  =======
 
   <!-- <app-breadcrumb></app-breadcrumb> -->
 
@@ -80,5 +55,4 @@
       <span>Logout</span>
     </button>
   </div>
-  >>>>>>> 6ec529ffb657e325ea71097360eccc127ee64c4f
 </div>
