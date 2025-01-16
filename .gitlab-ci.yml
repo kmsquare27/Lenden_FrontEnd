@@ -145,7 +145,7 @@ remove-scan-container_prod:
     - docker rm $CI_PROJECT_NAME  
   allow_failure: true  
   only:
-    - telecash/deployment/prod
+    - telecash/development/prod
 
 deploy_alpha:
   stage: deploy
