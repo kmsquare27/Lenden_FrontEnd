@@ -61,7 +61,7 @@ build_prod:
     - docker push $REGISTRY/telecash-prod/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
     - docker push $REGISTRY/telecash-prod/$CI_PROJECT_NAME:$APP_ENV-latest
   only:
-    - telecash/deployment/devops-prod
+    - telecash/development/prod
 
 # Scan alpha
 scan-sonar_alpha:
@@ -184,4 +184,4 @@ deploy_prod:
     HELM_KUBECONTEXT: kubernetes-admin@telecash-production
     HELM_NAMESPACE: prod
   only:
-  - telecash/deployment/prod
+  - telecash/development/prod
