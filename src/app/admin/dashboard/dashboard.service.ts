@@ -20,7 +20,7 @@ export class DashboardService {
 
   getLedgerBalance() {
     const api = this.configService.getEndpointFor(
-      `user/admin/dashboard/get-balance`,
+      `core/admin/dashboard/get-balance`,
       '/api/',
       'v1/'
     );
