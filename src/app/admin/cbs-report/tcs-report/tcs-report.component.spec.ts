@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TscReportComponent } from './tsc-report.component';
+import { TcsReportComponent } from './tcs-report.component';
 
-describe('TscReportComponent', () => {
-  let component: TscReportComponent;
-  let fixture: ComponentFixture<TscReportComponent>;
+describe('TcsReportComponent', () => {
+  let component: TcsReportComponent;
+  let fixture: ComponentFixture<TcsReportComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ TscReportComponent ]
+      declarations: [ TcsReportComponent ]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(TscReportComponent);
+    fixture = TestBed.createComponent(TcsReportComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

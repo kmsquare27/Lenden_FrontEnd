@@ -11,6 +11,7 @@ import { RitReportComponent } from './rit-report/rit-report.component';
 import { StatementComponent } from './statement/statement.component';
 import { TrailBalanceFormComponent } from './trail-balance/trail-balance-form/trail-balance-form.component';
 import { TrailBalanceListComponent } from './trail-balance/trail-balance-list/trail-balance-list.component';
+import { TcsReportComponent } from './tcs-report/tcs-report.component';
 
 const routes: Routes = [
   {
@@ -57,6 +58,7 @@ const routes: Routes = [
     path: 'rit-report',
     component: RitReportComponent,
   },
+  { path: 'tcs-report', component: TcsReportComponent },
 ];
 
 @NgModule({
