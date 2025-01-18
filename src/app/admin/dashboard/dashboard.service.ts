@@ -20,7 +20,7 @@ export class DashboardService {
 
   getLedgerBalance() {
     const api = this.configService.getEndpointFor(
-      `core/admin/dashboard/get-balance`,
+      `user/admin/dashboard/get-balance`,
       '/api/',
       'v1/'
     );
@@ -60,16 +60,16 @@ export class DashboardService {
       '/api/',
       'v1/'
     );
-    return this.http.get(`${api}?${options}`);
+    return this.http.get(`${api}?${options}&userType=1`);
   }
   getTotalMerchantTransactionHistory(query: any) {
     const options: any = this.commonService.toQueryString(query);
     const api = this.configService.getEndpointFor(
-      `merchant/transaction-history/total/transaction/history`,
+      `user/total/transaction/history`,
       '/api/',
       'v1/'
     );
-    return this.http.get(`${api}?${options}`);
+    return this.http.get(`${api}?${options}&userType=2`);
   }
   getCustomerHourlyTransactionHistory(query: any) {
     const options: any = this.commonService.toQueryString(query);
@@ -78,15 +78,15 @@ export class DashboardService {
       '/api/',
       'v1/'
     );
-    return this.http.get(`${api}?${options}`);
+    return this.http.get(`${api}?${options}&userType=1`);
   }
   getMerchantHourlyTransactionHistory(query: any) {
     const options: any = this.commonService.toQueryString(query);
     const api = this.configService.getEndpointFor(
-      `merchant/transaction-history/hourly/transaction/history`,
+      `user/hourly/transaction/history`,
       '/api/',
       'v1/'
     );
-    return this.http.get(`${api}?${options}`);
+    return this.http.get(`${api}?${options}&userType=2`);
   }
 }

@@ -16,6 +16,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { StatementComponent } from './statement/statement.component';
 import { EmoneyReportListComponent } from './emoney-report/emoney-report-list/emoney-report-list.component';
 import { RitReportComponent } from './rit-report/rit-report.component';
+import { TcsReportComponent } from './tcs-report/tcs-report.component';
 
 
 @NgModule({
@@ -30,7 +31,8 @@ import { RitReportComponent } from './rit-report/rit-report.component';
     TrailBalanceListComponent,
     StatementComponent,
     EmoneyReportListComponent,
-    RitReportComponent
+    RitReportComponent,
+    TcsReportComponent
   ],
   imports: [
     CommonModule,

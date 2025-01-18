@@ -8,9 +8,8 @@ import {
 } from './dashboard.models';
 import { Router } from '@angular/router';
 import { ICustomerFilter } from './dashboard.models';
-import { Chart } from "chart.js"
+import { Chart } from 'chart.js';
 import { formatNumber } from '@angular/common';
-
 
 @Component({
   selector: 'app-dashboard',
@@ -193,10 +192,10 @@ export class DashboardComponent implements OnInit {
       // aspectRatio: 0.8,
       layout: {
         padding: {
-            left: 0,
-            right: 0,
-        }
-    },
+          left: 0,
+          right: 0,
+        },
+      },
       cutout: '60%',
       plugins: {
         legend: {
@@ -242,11 +241,11 @@ export class DashboardComponent implements OnInit {
       aspectRatio: 0.8,
       layout: {
         padding: {
-            left: 0,
-            right: 0,
-        }
-    },
-    clip:false,
+          left: 0,
+          right: 0,
+        },
+      },
+      clip: false,
       plugins: {
         legend: {
           display: false,
@@ -388,8 +387,7 @@ export class DashboardComponent implements OnInit {
   formatNumber(num: any) {
     if (Math.abs(num) >= 1e9) {
       return (num / 1e9).toFixed(1) + 'B';
-    }
-    else if (Math.abs(num) >= 1e6) {
+    } else if (Math.abs(num) >= 1e6) {
       return (num / 1e6).toFixed(1) + 'M';
     } else if (Math.abs(num) >= 1e3) {
       return (num / 1e3).toFixed(1) + 'K';
@@ -398,8 +396,10 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  calculatePercentage(total: any, values:any = []) {
-    const percentages = values.map((value:any) => ((value / total) * 100).toFixed(2));
+  calculatePercentage(total: any, values: any = []) {
+    const percentages = values.map((value: any) =>
+      ((value / total) * 100).toFixed(2)
+    );
     return percentages;
   }
 
@@ -408,10 +408,18 @@ export class DashboardComponent implements OnInit {
       next: (res: any) => {
         console.log(res);
         this.customerEkycStatus = res.data;
-        const percentage = this.calculatePercentage(this.customerEkycStatus.totalCustomer,
-           [this.customerEkycStatus.basicCustomer, this.customerEkycStatus.ekycCompletedCustomer]);
+        const percentage = this.calculatePercentage(
+          this.customerEkycStatus.totalCustomer,
+          [
+            this.customerEkycStatus.basicCustomer,
+            this.customerEkycStatus.ekycCompletedCustomer,
+          ]
+        );
         this.customerEkycStatusChartData = {
-          labels: [`Basic Customer (${percentage[0]}%)`, `Full EKYC (${percentage[1]}%)`],
+          labels: [
+            `Basic Customer (${percentage[0]}%)`,
+            `Full EKYC (${percentage[1]}%)`,
+          ],
           datasets: [
             {
               data: [res.data.basicCustomer, res.data.ekycCompletedCustomer],
@@ -420,11 +428,10 @@ export class DashboardComponent implements OnInit {
             },
           ],
         };
-        if(res.data.basicCustomer >= res.data.ekycCompletedCustomer)  {
+        if (res.data.basicCustomer >= res.data.ekycCompletedCustomer) {
           this.maxCustomerEkycStatusData += `Basic Customer ${res.data.basicCustomer} (${percentage[0]}%)`;
           this.maxCustomerEkycStatusDataColor = '#3eae6f';
-        }
-        else {
+        } else {
           this.maxCustomerEkycStatusData += `Full EKYC ${res.data.ekycCompletedCustomer} (${percentage[1]}%)`;
           this.maxCustomerEkycStatusDataColor = '#000000';
         }
@@ -440,8 +447,13 @@ export class DashboardComponent implements OnInit {
       next: (res: any) => {
         console.log(res);
         this.customerByGenderData = res.data;
-        const percentage = this.calculatePercentage(this.customerByGenderData.ekycCompletedCustomer,
-          [this.customerByGenderData.maleEkycCompletedCustomer, this.customerByGenderData.femaleEkycCompletedCustomer])
+        const percentage = this.calculatePercentage(
+          this.customerByGenderData.ekycCompletedCustomer,
+          [
+            this.customerByGenderData.maleEkycCompletedCustomer,
+            this.customerByGenderData.femaleEkycCompletedCustomer,
+          ]
+        );
         this.customerByGenderDataChartData = {
           labels: [`Male (${percentage[0]}%)`, `Female (${percentage[1]}%)`],
           datasets: [
@@ -455,13 +467,15 @@ export class DashboardComponent implements OnInit {
             },
           ],
         };
-        if(res.data.maleEkycCompletedCustomer >= res.data.femaleEkycCompletedCustomer) {
+        if (
+          res.data.maleEkycCompletedCustomer >=
+          res.data.femaleEkycCompletedCustomer
+        ) {
           this.maxCustomerByGenderData += `Male ${res.data.maleEkycCompletedCustomer} (${percentage[0]}%)`;
-          this.maxCustomerByGenderDataColor = "#3eae6f"
-        }
-        else {
+          this.maxCustomerByGenderDataColor = '#3eae6f';
+        } else {
           this.maxCustomerByGenderData += `Female ${res.data.FemaleEkycCompletedCustomer} (${percentage[1]}%)`;
-          this.maxCustomerByGenderDataColor = "#000000"
+          this.maxCustomerByGenderDataColor = '#000000';
         }
       },
       error: (err: any) => {
@@ -475,10 +489,20 @@ export class DashboardComponent implements OnInit {
       next: (res: any) => {
         console.log(res);
         this.merchantEkycData = res.data;
-        const percentage = this.calculatePercentage(this.merchantEkycData.totalMerchant,
-          [this.merchantEkycData.activeMerchant,this.merchantEkycData.firstApproveMerchant,this.merchantEkycData.pendingMerchant])
+        const percentage = this.calculatePercentage(
+          this.merchantEkycData.totalMerchant,
+          [
+            this.merchantEkycData.activeMerchant,
+            this.merchantEkycData.firstApproveMerchant,
+            this.merchantEkycData.pendingMerchant,
+          ]
+        );
         this.merchantEkycDataChartData = {
-          labels: [`Active Merchant (${percentage[0]}%)`, `1st Approve (${percentage[1]}%)`, `Pending (${percentage[2]}%)`],
+          labels: [
+            `Active Merchant (${percentage[0]}%)`,
+            `1st Approve (${percentage[1]}%)`,
+            `Pending (${percentage[2]}%)`,
+          ],
           datasets: [
             {
               data: [
@@ -491,15 +515,19 @@ export class DashboardComponent implements OnInit {
             },
           ],
         };
-        if(res.data.activeMerchant >= res.data.firstApproveMerchant && res.data.activeMerchant >= res.data.pendingMerchant) {
+        if (
+          res.data.activeMerchant >= res.data.firstApproveMerchant &&
+          res.data.activeMerchant >= res.data.pendingMerchant
+        ) {
           this.maxMerchantEkycStatusData += `Active Merchant ${res.data.activeMerchant} (${percentage[0]}%)`;
           this.maxMerchantEkycStatusDataColor = '#8b0000';
-        }
-        else if(res.data.firstApproveMerchant >= res.data.activeMerchant && res.data.firstApproveMerchant >= res.data.pendingMerchant) {
+        } else if (
+          res.data.firstApproveMerchant >= res.data.activeMerchant &&
+          res.data.firstApproveMerchant >= res.data.pendingMerchant
+        ) {
           this.maxMerchantEkycStatusData += `1st Approve ${res.data.firstApproveMerchant} (${percentage[1]}%)`;
           this.maxMerchantEkycStatusDataColor = '#e60026';
-        }
-        else {
+        } else {
           this.maxMerchantEkycStatusData += `Pending ${res.data.pendingMerchant} (${percentage[2]}%)`;
           this.maxMerchantEkycStatusDataColor = '#787474';
         }
@@ -598,11 +626,13 @@ export class DashboardComponent implements OnInit {
   }
 
   setData() {
-    const percentage = this.calculatePercentage(this.transactionCountTotal, [...this.transactionCount]);
+    const percentage = this.calculatePercentage(this.transactionCountTotal, [
+      ...this.transactionCount,
+    ]);
     let maxPosition = 0;
     this.maxTransactionCount = this.transactionCount[0];
-    for(let i = 0; i < this.transactionType.length; i++) {
-      if(this.transactionCount[i] >= this.maxTransactionCount) {
+    for (let i = 0; i < this.transactionType.length; i++) {
+      if (this.transactionCount[i] >= this.maxTransactionCount) {
         maxPosition = i;
         this.maxTransactionCount = this.transactionCount[i];
         this.maxTransactionCountPercentage = percentage[i];
@@ -623,11 +653,13 @@ export class DashboardComponent implements OnInit {
     };
   }
   setDataOfAmount() {
-    const percentage = this.calculatePercentage(this.transactionAmountTotal, [...this.transactionAmount]);
+    const percentage = this.calculatePercentage(this.transactionAmountTotal, [
+      ...this.transactionAmount,
+    ]);
     let maxPosition = 0;
     this.maxTransactionAmount = this.transactionAmount[0];
-    for(let i = 0; i < this.transactionType.length; i++) {
-      if(this.transactionAmount[i] >= this.maxTransactionAmount) {
+    for (let i = 0; i < this.transactionType.length; i++) {
+      if (this.transactionAmount[i] >= this.maxTransactionAmount) {
         maxPosition = i;
         this.maxTransactionAmount = this.transactionAmount[i];
         this.maxTransactionAmountPercentage = percentage[i];
@@ -859,12 +891,16 @@ export class DashboardComponent implements OnInit {
   }
   toggleTypeStatus(index: number) {
     this.typeStatus[index] = !this.typeStatus[index];
-    this.transactionCount[index] = this.typeStatus[index] ? this.transactionCountFlag[index] : 0;
+    this.transactionCount[index] = this.typeStatus[index]
+      ? this.transactionCountFlag[index]
+      : 0;
     this.setData();
   }
   toggleTypeStatusOfAmount(index: number) {
     this.typeStatusOfAmount[index] = !this.typeStatusOfAmount[index];
-    this.transactionAmount[index] = this.typeStatusOfAmount[index] ? this.transactionAmountFlag[index] : 0;
+    this.transactionAmount[index] = this.typeStatusOfAmount[index]
+      ? this.transactionAmountFlag[index]
+      : 0;
     this.setDataOfAmount();
   }
 }
