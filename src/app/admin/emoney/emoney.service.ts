@@ -59,6 +59,19 @@ export class EmoneyService {
     return this.http.post(`${this.distributorEMoneyRequest}/request/create`, data);
   }
 
+  createDistributorPayoutRequest(data: any): Observable<any> {
+    // const url = `${this.requestUrl}/request/create`;
+    // const payload = {
+    //   data,
+    //   url,
+    //   actionType: ActionTypeEnum.POST,
+    //   featureCode: FeatureCodeEnum.INITIATE_EMONEY_REQUEST,
+    //   remarks: FeatureCodeEnum.INITIATE_EMONEY_REQUEST
+    // }
+    // return this.tempRequestService.makeRequest(payload);
+    return this.http.post(`${this.distributorEMoneyRequest}/request/payout-create`, data);
+  }
+
   updateRequest(payload: any): Observable<any> {
     // const url = `${this.requestUrl}/request/update/data`;
     // const payload = {
@@ -87,6 +100,14 @@ export class EmoneyService {
     );
   }
 
+  queryPayoutAll(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(
+      `${this.distributorEMoneyRequest}/request/list/payout-all?${options}`,
+      { observe: 'response' }
+    );
+  }
+
   queryMaker(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get<any[]>(
@@ -103,9 +124,25 @@ export class EmoneyService {
     );
   }
 
+  queryCheckerPayout(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(
+      `${this.distributorEMoneyRequest}/request/list/final/payout-approved?${options}`,
+      { observe: 'response' }
+    );
+  }
+
   updateStatus(payload: any): Observable<any> {
     return this.http.put<any[]>(
       `${this.distributorEMoneyRequest}/request/update/status`,
+      payload,
+      { observe: 'response' }
+    );
+  }
+
+  updatePayoutStatus(payload: any): Observable<any> {
+    return this.http.put<any[]>(
+      `${this.distributorEMoneyRequest}/request/payout/update/status`,
       payload,
       { observe: 'response' }
     );
