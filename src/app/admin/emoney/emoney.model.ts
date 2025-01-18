@@ -7,6 +7,7 @@ export interface IEmoneyRequest {
 export class IEmoneyRequestFilter extends QueryModel {
   bankName?: string | any;
   userIdentity?: string | any;
+  userType?: string | any;
   fromDate?: any | null;
   toDate?: any | null;
 }

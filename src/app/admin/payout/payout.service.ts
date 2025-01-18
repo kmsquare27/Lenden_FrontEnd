@@ -16,6 +16,7 @@ export class PayoutService {
   aggregatorResourceUrl: any;
   rejectedResourceUrl: any;
   pendingResourceUrl: any;
+  payoutResourceUrl: any;
 
   constructor(
     protected http: HttpClient,
@@ -27,6 +28,7 @@ export class PayoutService {
     this.aggregatorResourceUrl = this.applicationConfigService.getEndpointFor('payment/payout/aggregator-payout');
     this.rejectedResourceUrl = this.applicationConfigService.getEndpointFor('payment/payout/rejected');
     this.pendingResourceUrl = this.applicationConfigService.getEndpointFor('payment/payout/merchant/pending/settlement');
+    this.payoutResourceUrl = this.applicationConfigService.getEndpointFor('send-money/e-money');
   }
 
   findMerchant(id: any): Observable<any> {
@@ -65,13 +67,13 @@ export class PayoutService {
 
   merchantPayoutApprove(data: any): Observable<any> {
     const url = this.applicationConfigService.getEndpointFor('payment/payout/merchant/settlement/workflow');
-    
+
     return this.http.post(url, data);
   }
 
   pendingPayoutApprove(data: any): Observable<any> {
     const url = this.applicationConfigService.getEndpointFor('payment/payout/checker/merchant/settlement/workflow');
-    
+
     return this.http.post(url, data);
   }
 
@@ -95,5 +97,28 @@ export class PayoutService {
   getReportTransactionDetails(settlementDetailsTrackingCode: any): Observable<any> {
     const url = this.applicationConfigService.getEndpointFor('payment/payout/merchant/settlement/transaction/details');
     return this.http.get<any[]>(`${url}/${settlementDetailsTrackingCode}`, { observe: 'response' });
+  }
+
+  createPayoutRequest(data: any): Observable<any> {
+    return this.http.post(`${this.payoutResourceUrl}/request/payout-create`, data);
+  }
+
+  updateRequest(payload: any): Observable<any> {
+    return this.http.put(`${this.payoutResourceUrl}/request/update/data`, payload);
+  }
+
+  queryAll(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(
+      `${this.payoutResourceUrl}/request/list/all?${options}`,
+      { observe: 'response' }
+    );
+  }
+
+  find(id: any): Observable<any> {
+    console.log('URL' + id);
+    return this.http.get<any>(`${this.payoutResourceUrl}/request/get/by/${id}`, {
+      observe: 'response',
+    });
   }
 }

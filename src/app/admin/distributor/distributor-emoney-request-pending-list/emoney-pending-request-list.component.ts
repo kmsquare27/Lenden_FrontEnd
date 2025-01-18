@@ -61,6 +61,7 @@ export class DistributorEmoneyRequestPendingListComponent {
   }
 
   protected getList() {
+    this.queryModel.userType = 4;
     this.emoneyService.queryChecker(this.queryModel)
       .subscribe({
         next: (res: any) => {

@@ -2,6 +2,7 @@ import { QueryModel } from 'src/app/shared/common/query.model';
 
 export class IDistributorRegisteredFilter extends QueryModel {
   userIdentity?: string | null;
+  userType?: string | null;
   walletNo?: string | null;
   phoneNo?: string | null;
   district?: string | null;

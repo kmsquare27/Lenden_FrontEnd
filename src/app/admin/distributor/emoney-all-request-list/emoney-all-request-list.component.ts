@@ -60,6 +60,7 @@ export class EmoneyAllRequestListComponent {
   }
 
   protected getList() {
+    this.queryModel.userType = 4;
     this.emoneyService.queryAll(this.queryModel).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
