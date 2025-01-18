@@ -47,7 +47,7 @@ export class DashboardService {
 
   getMerchantEkycStatus() {
     const api = this.configService.getEndpointFor(
-      `user/admin/dashboard/merchant-status`,
+      `user/admin/dashboard/user-status`,
       '/api/',
       'v1/'
     );

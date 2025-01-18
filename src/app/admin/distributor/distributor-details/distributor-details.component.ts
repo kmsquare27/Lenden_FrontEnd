@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-
+import { Location } from '@angular/common';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { DistributorDetailsService } from './distributor-details.service';
@@ -17,7 +17,8 @@ export class DistributorDetailsComponent {
     private activatedRoute: ActivatedRoute,
     private distributorDetailsService: DistributorDetailsService,
     private route: Router,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private location: Location
   ) {}
 
   ngOnInit(): void {
@@ -47,5 +48,8 @@ export class DistributorDetailsComponent {
         this.route.navigate(['/admin', 'distributor/pending-list']);
       },
     });
+  }
+  goBack(): void {
+    this.location.back();
   }
 }
