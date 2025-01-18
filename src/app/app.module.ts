@@ -15,9 +15,11 @@ import { CookieModule } from 'ngx-cookie';
 import { JwtInterceptor } from './core/interceptors/jwt.interceptor';
 import { ToastModule } from 'primeng/toast';
 import { GlobalErrorHandler } from './core/util/global-error-handler';
+import { TscReportComponent } from './tsc-report/tsc-report.component';
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
+    TscReportComponent
   ],
   imports: [
     HttpClientModule,
