@@ -13,7 +13,7 @@ export class ITransactionDashboardFilter {
 })
 export class TransactionService {
 
-  private url = 'customer/transaction/history';
+  private url = 'user/transaction/history';
   constructor(private http: HttpClient, private commonService: CommonService, private configService: ApplicationConfigService) { }
 
   getTransactionList(query: TransactionFilter) {
