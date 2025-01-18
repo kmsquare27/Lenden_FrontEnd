@@ -37,20 +37,10 @@ export class DsrRegistrationService {
     return this.http.get(url);
   }
 
-  onSubmit(data: any, displayData: any, remarksDetails: any): Observable<any> {
-    console.log('data from service', data);
-    const payload = {
-      data,
-      displayData,
-      remarksDetails,
-      url: this.requestUrl,
-      actionType: ActionTypeEnum.POST,
-      featureCode: FeatureCodeEnum.ADD_NEW_DSR,
-      remarks: FeatureCodeEnum.ADD_NEW_DSR,
-    };
-    return this.tempRequestService.makeRequest(payload);
-  }
   getDistributorList(): Observable<any> {
     return this.http.get<any>(this.resourceUrlDistributor);
+  }
+  onSubmit(data: any): Observable<any> {
+    return this.http.post<any>(this.resourceUrl, data);
   }
 }

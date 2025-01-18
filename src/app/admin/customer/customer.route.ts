@@ -7,7 +7,6 @@ import { CustomerOnboardStepFourComponent } from './customer-onboard/customer-on
 import { CustomerOnboardStepOneComponent } from './customer-onboard/customer-onboard-step-one/customer-onboard-step-one.component';
 import { CustomerOnboardStepThreeComponent } from './customer-onboard/customer-onboard-step-three/customer-onboard-step-three.component';
 import { CustomerOnboardStepTwoComponent } from './customer-onboard/customer-onboard-step-two/customer-onboard-step-two.component';
-import { CustomerOnboardComponent } from './customer-onboard/customer-onboard.component';
 import { CustomerPendingListComponent } from './customer-pending-list/customer-pending-list.component';
 import { CustomerPinResetStepOneComponent } from './customer-pin-reset/customer-pin-reset-step-one/customer-pin-reset-step-one.component';
 import { CustomerPinResetStepThreeComponent } from './customer-pin-reset/customer-pin-reset-step-three/customer-pin-reset-step-three.component';
@@ -79,7 +78,7 @@ export const CUSTOMER_ROUTES = [
     component: CustomerRegistrationComponent,
   },
   {
-    path: ':id',
+    path: 'details/:mobile',
     component: CustomerDetailsComponent,
   },
   {

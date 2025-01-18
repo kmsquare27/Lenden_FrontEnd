@@ -2,6 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import {
+  KYC_STATUS_MAP,
+  KycStatus,
+} from '../../distributor/distributor-list/distributor-list.component';
 
 @Injectable({
   providedIn: 'root',
@@ -12,23 +17,39 @@ export class AgentListService {
 
   constructor(
     protected http: HttpClient,
-    protected applicationConfigService: ApplicationConfigService
+    protected applicationConfigService: ApplicationConfigService,
+    protected commonService: CommonService
   ) {
     this.resourceUrl = this.applicationConfigService.getEndpointFor(
-      'user/pending-kyc/all?userType=1'
+      'user/kyc-list/all?userType=3'
     );
     this.approveUrl = this.applicationConfigService.getEndpointFor(
       'user/paper-kyc/check'
     );
   }
 
-  getAgentList(): Observable<any> {
-    return this.http.get(this.resourceUrl);
+  getAgentList(params: { status: KycStatus; query?: any }): Observable<any> {
+    const { status, query } = params;
+    const userLevel = KYC_STATUS_MAP[status].code;
+    const url = query
+      ? `${
+          this.resourceUrl
+        }&userLevel=${userLevel}&${this.commonService.toQueryString(query)}`
+      : `${this.resourceUrl}&userLevel=${userLevel}`;
+    return this.http.get(url);
   }
-  approveAgent(phoneNumber: string): Observable<any> {
+
+  updateAgentStatus(
+    agent: any,
+    remarks: string = '',
+    isApproved: boolean
+  ): Observable<any> {
     return this.http.patch(
-      `${this.approveUrl}/${phoneNumber}?approved=true`,
-      {}
+      `${this.approveUrl}/${agent.phoneNumber}?approved=${isApproved}`,
+      {
+        userId: agent.userId,
+        remarks: remarks,
+      }
     );
   }
 }

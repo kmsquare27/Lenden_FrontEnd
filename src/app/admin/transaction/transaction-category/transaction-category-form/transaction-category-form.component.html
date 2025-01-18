@@ -1,21 +1,20 @@
 <div class="col-12">
   <div class="card" *ngIf="editForm">
     <div class="card-title">
-      <h3>{{ transactionCategory?.transactionCategoryCode !== null ? 'Edit' : 'Create' }} Category</h3>
+      <h3>
+        {{
+          transactionCategory?.transactionCategoryCode !== null
+            ? "Edit"
+            : "Create"
+        }}
+        Category
+      </h3>
     </div>
     <div class="col-12">
       <form [formGroup]="editForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionCategoryCode">Category Code</label>
-            <input
-              pInputText
-              id="transactionCategoryCode"
-              type="text"
-              formControlName="transactionCategoryCode"
-              [readonly]="transactionCategory?.transactionCategoryCode !== null"
-            />
-          </div>
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionCategoryName">Category Name</label>
             <input
@@ -26,7 +25,18 @@
             />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionCountMonthlyLimit">Count Monthly Limit</label>
+            <label htmlFor="transactionCategoryDescription">Description</label>
+            <input
+              pInputText
+              id="transactionCategoryDescription"
+              type="text"
+              formControlName="transactionCategoryDescription"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionCountMonthlyLimit"
+              >Count Monthly Limit</label
+            >
             <input
               pInputText
               id="transactionCountMonthlyLimit"
@@ -36,7 +46,9 @@
             />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionCountDailyLimit">Count Daily Limit</label>
+            <label htmlFor="transactionCountDailyLimit"
+              >Count Daily Limit</label
+            >
             <input
               pInputText
               id="transactionCountDailyLimit"
@@ -46,7 +58,9 @@
             />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionAmountMonthlyMaxLimit">Amount Monthly Max Limit</label>
+            <label htmlFor="transactionAmountMonthlyMaxLimit"
+              >Amount Monthly Max Limit</label
+            >
             <input
               pInputText
               id="transactionAmountMonthlyMaxLimit"
@@ -56,7 +70,9 @@
             />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionAmountDailyMaxLimit">Amount Daily Max Limit</label>
+            <label htmlFor="transactionAmountDailyMaxLimit"
+              >Amount Daily Max Limit</label
+            >
             <input
               pInputText
               id="transactionAmountDailyMaxLimit"
@@ -65,29 +81,42 @@
               formControlName="transactionAmountDailyMaxLimit"
             />
           </div>
-          
+
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox formControlName="isVisibleCategory" inputId="isVisibleCategory"
-            [binary]="true"></p-checkbox>
+            <p-checkbox
+              formControlName="isVisibleCategory"
+              inputId="isVisibleCategory"
+              [binary]="true"
+            ></p-checkbox>
             <label for="isVisibleCategory" class="mx-2">Is Visible</label>
           </div>
 
-          <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox formControlName="isActive" inputId="isActive"
-            [binary]="true"></p-checkbox>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
+            <p-checkbox
+              formControlName="isActive"
+              inputId="isActive"
+              [binary]="true"
+            ></p-checkbox>
             <label for="isActive" class="mx-2">Is Active</label>
           </div>
         </div>
-  
+
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="previousState()"
+          >
             Cancel
           </button>
           <button
             [disabled]="editForm.invalid || isSaving"
             class="btn btn-primary m-1"
             type="button"
-            (click)="submit()">
+            (click)="submit()"
+          >
             Submit
           </button>
         </div>

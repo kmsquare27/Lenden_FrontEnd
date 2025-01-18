@@ -1,929 +1,788 @@
-<div class="flex flex-col">
-  <h1 class="text-custom">Distributor Registration</h1>
-  <div class="account-creation">
-    <i class="fas fa-user-plus logo-icon"></i>
-    <span class="account-text"
-      >Account Creation – Distributor Registration</span
-    >
+<div class="container mx-auto">
+  <!-- Header Section -->
+  <div class="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg shadow-lg p-6 mb-8">
+    <h1 class="text-2xl md:text-3xl font-bold text-white mb-2">Distributor Registration</h1>
   </div>
-
-  <div class="flex flex-col sm:flex-row items-center p-2 bg-gray-50 mb-4">
-    <div class="w-full">
-      <div class="flex flex-col items-center sm:items-start p-2">
-        <!-- Stepper Line -->
-        <div class="relative w-full">
-          <div
-            class="w-full border-t border-gray-300 absolute top-1/2 transform -translate-y-1/2"
-          ></div>
-
-          <div
-            class="flex justify-around sm:justify-between items-center relative z-10 px-2"
-          >
-            <div
-              *ngFor="let step of steps; let i = index"
-              class="flex items-center justify-center"
-            >
-              <div
-                class="w-8 h-8 sm:w-10 sm:h-10 flex justify-center items-center rounded-full"
-                [ngClass]="{
-                  'bg-blue-500 text-white': i === currentStep,
-                  'bg-gray-300 text-gray-700': i !== currentStep
-                }"
-              >
-                {{ i + 1 }}
-              </div>
-            </div>
+  <!-- Stepper Section -->
+  <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+    <!-- Mobile Stepper (Vertical Layout) -->
+    <div class="md:hidden">
+      <div class="flex flex-col space-y-4">
+        <div *ngFor="let step of steps; let i = index" class="flex items-center space-x-4"
+          [ngClass]="{'opacity-40': i > currentStep}">
+          <!-- Step Circle -->
+          <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" [ngClass]="{
+                 'bg-blue-300 text-white': i === currentStep,
+                 'bg-white border-2 border-gray-300 text-gray-500': i > currentStep,
+                 'bg-green-500 text-white': i < currentStep
+               }">
+            <i *ngIf="i < currentStep" class="fas fa-check text-sm"></i>
+            <span *ngIf="i >= currentStep">{{ i + 1 }}</span>
           </div>
+          <!-- Step Label -->
+          <span class="text-sm" [ngClass]="{
+                  'text-blue-300 font-medium': i === currentStep,
+                  'text-gray-400': i > currentStep,
+                  'text-green-500 font-medium': i < currentStep
+                }">
+            {{ step }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Stepper (Horizontal Layout) -->
+    <div class="hidden md:block relative">
+      <div class="relative">
+        <!-- Progress Line -->
+        <div class="absolute top-5 left-0 right-0 hidden md:block">
+          <div class="h-0.5 w-full bg-gray-200"></div>
         </div>
 
-        <!-- Step Descriptions -->
-        <div class="flex flex-col sm:flex-row justify-between w-full mt-4">
-          <div
-            *ngFor="let step of steps; let i = index"
-            class="flex flex-col items-center sm:items-start p-2"
-          >
-            <p
-              class="text-xs sm:text-sm"
+        <!-- Stepper Items -->
+        <div class="relative flex flex-wrap gap-y-4 justify-between items-start">
+          <div *ngFor="let step of steps; let i = index"
+            class="flex flex-col items-center min-w-[100px] sm:min-w-[120px] px-1 group relative"
+            [class.flex-grow]="steps.length <= 4">
+            <!-- Connector Line for Mobile -->
+            <div *ngIf="i !== steps.length - 1" class="absolute h-10 w-0.5 bg-gray-200 top-8 left-1/2 md:hidden"
+              [ngClass]="{'bg-green-500': i < currentStep}">
+            </div>
+
+            <!-- Step Circle -->
+            <div class="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 relative z-10"
               [ngClass]="{
-                'text-blue-500': i === currentStep,
-                'text-gray-700': i !== currentStep
-              }"
-            >
+                   'bg-blue-300 text-white': i === currentStep,
+                   'bg-white border-2 border-gray-300 text-gray-500': i > currentStep,
+                   'bg-green-500 text-white': i < currentStep,
+                   'border-2': i >= currentStep
+                 }">
+              <i *ngIf="i < currentStep" class="fas fa-check text-sm"></i>
+              <span *ngIf="i >= currentStep" class="text-sm font-medium">{{ i + 1 }}</span>
+            </div>
+
+            <!-- Step Label -->
+            <span class="mt-1 text-xs text-center break-words max-w-[100px] sm:max-w-[120px]" [ngClass]="{
+                    'text-blue-300 font-medium': i === currentStep,
+                    'text-gray-400': i > currentStep,
+                    'text-green-500 font-medium': i < currentStep
+                  }">
               {{ step }}
-            </p>
+            </span>
+
+            <!-- Progress Line Between Steps -->
+            <div *ngIf="i !== steps.length - 1"
+              class="hidden md:block absolute h-0.5 w-[calc(100%-2rem)] top-4 left-[calc(50%+1rem)] -z-10" [ngClass]="{
+                     'bg-green-500': i < currentStep,
+                     'bg-gray-200': i >= currentStep
+                   }">
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-
-  <div class="flex flex-col justify-center">
+  <!-- Form Section -->
+  <div class="bg-white rounded-lg shadow-md p-6">
     <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
-      <div
-        *ngIf="currentStep === 0"
-        [formGroup]="basicInfoForm"
-        class="flex flex-col gap-8 ml-4"
-      >
-        <div class="card p-2">
-          <label for="userType" class="font-bold text-lg">User Type</label>
-          <input
-            id="userType"
-            type="text"
-            [value]="'Distributor'"
-            class="p-1 border rounded w-fullcursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-400"
-            readonly
-          />
-        </div>
 
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label for="phone" class="block font-semibold">
-                Phone <span class="text-red-400">*</span>
+      <!-- Step 1: Basic Information -->
+      <div *ngIf="currentStep === 0" [formGroup]="basicInfoForm" class="space-y-6">
+        <h1 class="text-2xl font-bold">Basic Information</h1>
+
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Phone -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Phone <span class="text-red-500">*</span>
               </label>
-              <input
-                id="phone"
-                formControlName="phone"
-                type="tel"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                (input)="onPhoneChange()"
-              />
-              <span
-                *ngIf="
-                  basicInfoForm.controls['phone'].touched &&
-                  basicInfoForm.controls['phone'].hasError('required')
-                "
-                class="text-red-500 text-sm"
-                >Phone is required</span
-              >
+              <input pInputText formControlName="phone" type="tel" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['phone'].touched && basicInfoForm.controls['phone'].invalid}"
+                (input)="onPhoneChange()" />
+              <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['phone'].touched && 
+                            basicInfoForm.controls['phone'].hasError('required')">
+                Phone is required
+              </small>
+              <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['phone'].touched && 
+                            basicInfoForm.controls['phone'].hasError('pattern')">
+                Invalid Phone Number
+              </small>
             </div>
 
-            <div>
-              <label for="walletNo" class="block font-semibold">
-                Wallet No <span class="text-red-400">*</span>
+            <!-- Wallet No -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Wallet No <span class="text-red-500">*</span>
               </label>
-              <input
-                id="walletNo"
-                formControlName="walletNo"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                [value]="walletNo"
-                [readonly]="true"
-              />
+              <input pInputText formControlName="walletNo" type="text" class="w-full bg-gray-50" [value]="walletNo"
+                [readonly]="true" />
             </div>
 
-            <div>
-              <label for="fullName" class="block font-semibold">
-                Applicant FullName <span class="text-red-400">*</span>
+            <!-- Full Name -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Applicant FullName <span class="text-red-500">*</span>
               </label>
-              <input
-                id="fullName"
-                formControlName="fullName"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  basicInfoForm.controls['fullName'].touched &&
-                  basicInfoForm.controls['fullName'].hasError('required')
-                "
-                class="text-red-500 text-sm"
-                >Full Name is required</span
-              >
+              <input pInputText formControlName="fullName" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['fullName'].touched && basicInfoForm.controls['fullName'].invalid}" />
+              <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['fullName'].touched && 
+                            basicInfoForm.controls['fullName'].hasError('required')">
+                Full Name is required
+              </small>
             </div>
 
-            <div>
-              <label for="nid" class="block font-semibold">
-                NID <span class="text-red-400">*</span>
+            <!-- NID -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                NID <span class="text-red-500">*</span>
               </label>
-              <input
-                id="nid"
-                formControlName="nid"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  basicInfoForm.controls['nid'].touched &&
-                  basicInfoForm.controls['nid'].hasError('required')
-                "
-                class="text-red-500 text-sm"
-                >NID is required</span
-              >
-              <span
-                *ngIf="
-                  basicInfoForm.controls['nid'].touched &&
-                  basicInfoForm.controls['nid'].hasError('pattern')
-                "
-                class="text-red-500 text-sm"
-                >Invalid NID</span
-              >
+              <input pInputText formControlName="nid" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['nid'].touched && basicInfoForm.controls['nid'].invalid}" />
+              <div class="mt-1">
+                <small class="text-red-500 block" *ngIf="basicInfoForm.controls['nid'].touched && 
+                              basicInfoForm.controls['nid'].hasError('required')">
+                  NID is required
+                </small>
+                <small class="text-red-500 block" *ngIf="basicInfoForm.controls['nid'].touched && 
+                              basicInfoForm.controls['nid'].hasError('pattern')">
+                  Invalid NID
+                </small>
+                <small class="text-red-500 block" *ngIf="basicInfoForm.controls['nid'].touched && 
+                              basicInfoForm.controls['nid'].hasError('invalidLength')">
+                  NID must be 10, 13, or 17 characters long
+                </small>
+              </div>
             </div>
 
-            <div class="mb-4">
-              <label for="permanentDistrict" class="block font-semibold">
-                Gender <span class="text-red-400">*</span>
+            <!-- Gender -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Gender <span class="text-red-500">*</span>
               </label>
-              <p-dropdown
-                [options]="dropdownOptions.GENDER"
-                optionLabel="value"
-                optionValue="key"
-                formControlName="gender"
-                [placeholder]="'Select Gender'"
-                [showClear]="true"
-              ></p-dropdown>
-              <span
-                *ngIf="
-                  basicInfoForm.controls['gender'].touched &&
-                  basicInfoForm.controls['gender'].hasError('required')
-                "
-                class="text-red-500 text-sm"
-                >please select Gender</span
-              >
+              <p-dropdown [options]="dropdownOptions.GENDER" optionLabel="value" optionValue="key"
+                formControlName="gender" [placeholder]="'Select Gender'" [showClear]="true" styleClass="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['gender'].touched && basicInfoForm.controls['gender'].invalid}">
+              </p-dropdown>
+              <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['gender'].touched && 
+                            basicInfoForm.controls['gender'].hasError('required')">
+                Please select Gender
+              </small>
             </div>
 
-            <div>
-              <label for="email" class="block font-semibold"> Email </label>
-              <input
-                id="email"
-                formControlName="email"
-                type="email"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-            </div>
-
-            <div class="mb-4">
-              <label for="sourceOfIncome" class="block font-semibold">
-                Source of Income <span class="text-red-400">*</span>
+            <!-- Email -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Email
               </label>
-              <p-dropdown
-                [options]="dropdownOptions.SOURCE_OF_INCOME"
-                optionLabel="value"
-                optionValue="key"
-                formControlName="sourceOfIncome"
-                [placeholder]="'Select Source of Income'"
-                [showClear]="true"
-              ></p-dropdown>
-              <span
-                *ngIf="
-                  basicInfoForm.controls['sourceOfIncome'].touched &&
-                  basicInfoForm.controls['sourceOfIncome'].hasError('required')
-                "
-                class="text-red-500 text-sm"
-                >please select a Source of Income</span
-              >
-            </div>
-            <div class="mb-4">
-              <label for="occupation"
-                >Occupation <span class="text-red-400">*</span></label
-              >
-
-              <p-dropdown
-                id="occupation"
-                formControlName="occupation"
-                [options]="dropdownOptions.OCCUPATION"
-                optionLabel="value"
-                optionValue="key"
-                placeholder="Select Occupation"
-              ></p-dropdown>
-              <span
-                *ngIf="
-                  basicInfoForm.controls['occupation'].touched &&
-                  basicInfoForm.controls['occupation'].hasError('required')
-                "
-                class="text-red-500 text-sm"
-                >please select a Occupation</span
-              >
+              <input pInputText formControlName="email" type="email" class="w-full" />
             </div>
 
-            <div>
-              <label for="dob" class="block font-semibold">
-                Date of Birth <span class="text-red-400">*</span>
+            <!-- Source of Income -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Source of Income <span class="text-red-500">*</span>
               </label>
+              <p-dropdown [options]="dropdownOptions.SOURCE_OF_INCOME" optionLabel="value" optionValue="key"
+                formControlName="sourceOfIncome" [placeholder]="'Select Source of Income'" [showClear]="true"
+                styleClass="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['sourceOfIncome'].touched && basicInfoForm.controls['sourceOfIncome'].invalid}">
+              </p-dropdown>
+              <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['sourceOfIncome'].touched && 
+                            basicInfoForm.controls['sourceOfIncome'].hasError('required')">
+                Please select a Source of Income
+              </small>
+            </div>
 
-              <input
-                id="dob"
-                formControlName="dob"
-                type="date"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  basicInfoForm.controls['dob'].touched &&
-                  basicInfoForm.controls['dob'].hasError('required')
-                "
-                class="text-red-500 text-sm"
-                >please select Date of birth</span
-              >
+            <!-- Occupation -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Occupation <span class="text-red-500">*</span>
+              </label>
+              <p-dropdown [options]="dropdownOptions.OCCUPATION" optionLabel="value" optionValue="key"
+                formControlName="occupation" [placeholder]="'Select Occupation'" [showClear]="true" styleClass="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['occupation'].touched && basicInfoForm.controls['occupation'].invalid}">
+              </p-dropdown>
+              <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['occupation'].touched && 
+                            basicInfoForm.controls['occupation'].hasError('required')">
+                Please select an Occupation
+              </small>
+            </div>
+
+            <!-- Date of Birth -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Date of Birth <span class="text-red-500">*</span>
+              </label>
+              <p-calendar formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full"
+                [readonlyInput]="true"
+                [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['dob'].touched && basicInfoForm.controls['dob'].invalid}">
+              </p-calendar>
+              <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['dob'].touched && 
+                            basicInfoForm.controls['dob'].hasError('required')">
+                Please select Date of Birth
+              </small>
             </div>
           </div>
         </div>
 
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex gap-8">
-            <div class="w-[35%] md:w-[48%]">
-              <h4 class="font-semibold mb-4">Present Address</h4>
-              <div class="mb-4">
-                <label for="presentaddress" class="block font-semibold">
-                  Present Address <span class="text-red-400">*</span>
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="flex justify-end">
+            <p-checkbox [binary]="true" (onChange)="copyPresentToPermanent($event)" styleClass="mr-2"
+              [disabled]="!isPresentAddressComplete()">
+            </p-checkbox>
+            <label class="text-sm text-gray-600">
+              Same as Present Address
+            </label>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Present Address Column -->
+            <div class="space-y-6">
+              <h4 class="text-xl font-semibold text-gray-800 border-b pb-2">Present Address</h4>
+
+              <!-- Present Address -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Present Address <span class="text-red-500">*</span>
                 </label>
-                <input
-                  id="presentaddress"
-                  formControlName="presentaddress"
-                  type="text"
-                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                />
-                <span
-                  *ngIf="
-                    basicInfoForm.controls['presentaddress'].touched &&
-                    basicInfoForm.controls['presentaddress'].hasError(
-                      'required'
-                    )
-                  "
-                  class="text-red-500 text-sm"
-                  >please enter Present Address</span
-                >
+                <input pInputText formControlName="presentaddress" class="w-full" placeholder="Enter present address"
+                  [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['presentaddress'].touched && 
+                                  basicInfoForm.controls['presentaddress'].invalid}" />
+                <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['presentaddress'].touched && 
+                              basicInfoForm.controls['presentaddress'].hasError('required')">
+                  Please enter Present Address
+                </small>
               </div>
 
-              <div class="mb-4">
-                <label for="presentDistrict" class="block font-semibold">
-                  Present District <span class="text-red-400">*</span>
+              <!-- Present District -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Present District <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown
-                  [options]="districtOptions"
-                  optionLabel="label"
-                  formControlName="presentDistrict"
-                  [placeholder]="'Select District'"
-                  [showClear]="true"
-                  (onChange)="onPresentDistrictChange()"
-                ></p-dropdown>
-                <span
-                  *ngIf="
-                    basicInfoForm.controls['presentDistrict'].touched &&
-                    basicInfoForm.controls['presentDistrict'].hasError(
-                      'required'
-                    )
-                  "
-                  class="text-red-500 text-sm"
-                  >please select Present District</span
-                >
+                <p-dropdown [options]="districtOptions" optionLabel="label" formControlName="presentDistrict"
+                  [placeholder]="'Select District'" [showClear]="true" styleClass="w-full"
+                  (onChange)="onPresentDistrictChange()" [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['presentDistrict'].touched && 
+                                      basicInfoForm.controls['presentDistrict'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['presentDistrict'].touched && 
+                              basicInfoForm.controls['presentDistrict'].hasError('required')">
+                  Please select Present District
+                </small>
               </div>
 
-              <div class="mb-4">
-                <label for="presentThana"
-                  >Present Thana <span class="text-red-400">*</span></label
-                >
-                <p-dropdown
-                  id="presentThana"
-                  formControlName="presentThana"
-                  [options]="presentThanaOptions"
-                  optionLabel="label"
-                  optionValue="value"
-                  (onChange)="onPresentThanaChange()"
-                  placeholder="Select Present Thana"
-                ></p-dropdown>
-                <span
-                  *ngIf="
-                    basicInfoForm.controls['presentThana'].touched &&
-                    basicInfoForm.controls['presentThana'].hasError('required')
-                  "
-                  class="text-red-500 text-sm"
-                  >please select Present Thana</span
-                >
-              </div>
-              <div class="mb-4">
-                <label for="presentPostalcode" class="block font-semibold">
-                  Postal Code <span class="text-red-400">*</span>
+              <!-- Present Thana -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Present Thana <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown
-                  id="presentPostalcode"
-                  formControlName="presentPostalcode"
-                  [options]="presentPostOfficeOptions"
-                  optionLabel="value"
-                  placeholder="Select Postal Code"
-                  [showClear]="true"
-                  class="w-full"
-                ></p-dropdown>
-                <span
-                  *ngIf="
-                    basicInfoForm.controls['presentPostalcode'].touched &&
-                    basicInfoForm.controls['presentPostalcode'].hasError(
-                      'required'
-                    )
-                  "
-                  class="text-red-500 text-sm"
-                  >please select Present PostalCode</span
-                >
+                <p-dropdown [options]="presentThanaOptions" optionLabel="label" optionValue="value"
+                  formControlName="presentThana" [placeholder]="'Select Present Thana'" [showClear]="true"
+                  styleClass="w-full" (onChange)="onPresentThanaChange()" [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['presentThana'].touched && 
+                                      basicInfoForm.controls['presentThana'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['presentThana'].touched && 
+                              basicInfoForm.controls['presentThana'].hasError('required')">
+                  Please select Present Thana
+                </small>
+              </div>
+
+              <!-- Present Postal Code -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Postal Code <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown [options]="presentPostOfficeOptions" optionLabel="value" formControlName="presentPostalcode"
+                  [placeholder]="'Select Postal Code'" [showClear]="true" styleClass="w-full" [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['presentPostalcode'].touched && 
+                                      basicInfoForm.controls['presentPostalcode'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['presentPostalcode'].touched && 
+                              basicInfoForm.controls['presentPostalcode'].hasError('required')">
+                  Please select Present Postal Code
+                </small>
               </div>
             </div>
 
-            <div class="flex items-center justify-center w-1 bg-gray-300"></div>
+            <!-- Permanent Address Column -->
+            <div class="space-y-6">
+              <h4 class="text-xl font-semibold text-gray-800 border-b pb-2">Permanent Address</h4>
 
-            <div class="w-[35%] md:w-[48%]">
-              <h4 class="font-semibold mb-4">Permanent Address</h4>
-              <div class="mb-4">
-                <label for="permanentaddress" class="block font-semibold">
-                  Permanent Address <span class="text-red-400">*</span>
+              <!-- Permanent Address -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Permanent Address <span class="text-red-500">*</span>
                 </label>
-                <input
-                  id="permanentaddress"
-                  formControlName="permanentaddress"
-                  type="text"
-                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                />
-                <span
-                  *ngIf="
-                    basicInfoForm.controls['permanentaddress'].touched &&
-                    basicInfoForm.controls['permanentaddress'].hasError(
-                      'required'
-                    )
-                  "
-                  class="text-red-500 text-sm"
-                  >please enter Permanent Address</span
-                >
-              </div>
-              <div class="mb-4">
-                <label for="permanentDistrict" class="block font-semibold">
-                  Permanent District <span class="text-red-400">*</span>
-                </label>
-                <p-dropdown
-                  [options]="districtOptions"
-                  optionLabel="label"
-                  formControlName="permanentDistrict"
-                  [placeholder]="'Select District'"
-                  [showClear]="true"
-                  (onChange)="onPermanentDistrictChange()"
-                ></p-dropdown>
-                <span
-                  *ngIf="
-                    basicInfoForm.controls['permanentDistrict'].touched &&
-                    basicInfoForm.controls['permanentDistrict'].hasError(
-                      'required'
-                    )
-                  "
-                  class="text-red-500 text-sm"
-                  >please select Permanent District</span
-                >
+                <input pInputText formControlName="permanentaddress" class="w-full"
+                  placeholder="Enter permanent address" [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['permanentaddress'].touched && 
+                                  basicInfoForm.controls['permanentaddress'].invalid}" />
+                <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['permanentaddress'].touched && 
+                              basicInfoForm.controls['permanentaddress'].hasError('required')">
+                  Please enter Permanent Address
+                </small>
               </div>
 
-              <div class="mb-4">
-                <label for="permanentThana" class="block font-semibold">
-                  Permanent Thana <span class="text-red-400">*</span>
+              <!-- Permanent District -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Permanent District <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown
-                  id="permanentThana"
-                  formControlName="permanentThana"
-                  [options]="permanentThanaOptions"
-                  optionLabel="label"
-                  optionValue="value"
-                  (onChange)="onPermanentThanaChange()"
-                  placeholder="Select Permanent Thana"
-                ></p-dropdown>
-                <span
-                  *ngIf="
-                    basicInfoForm.controls['permanentThana'].touched &&
-                    basicInfoForm.controls['permanentThana'].hasError(
-                      'required'
-                    )
-                  "
-                  class="text-red-500 text-sm"
-                  >please select Permanent Thana</span
-                >
+                <p-dropdown [options]="districtOptions" optionLabel="label" formControlName="permanentDistrict"
+                  [placeholder]="'Select District'" [showClear]="true" styleClass="w-full"
+                  (onChange)="onPermanentDistrictChange()" [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['permanentDistrict'].touched && 
+                                      basicInfoForm.controls['permanentDistrict'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['permanentDistrict'].touched && 
+                              basicInfoForm.controls['permanentDistrict'].hasError('required')">
+                  Please select Permanent District
+                </small>
               </div>
-              <div class="mb-4">
-                <label for="permanentPostalcode" class="block font-semibold">
-                  Postal Code <span class="text-red-400">*</span>
+
+              <!-- Permanent Thana -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Permanent Thana <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown
-                  id="permanentPostalcode"
-                  formControlName="permanentPostalcode"
-                  [options]="permanentPostOfficeOptions"
-                  optionLabel="value"
-                  placeholder="Select Postal Code"
-                  [showClear]="true"
-                  class="w-full"
-                ></p-dropdown>
-                <span
-                  *ngIf="
-                    basicInfoForm.controls['permanentPostalcode'].touched &&
-                    basicInfoForm.controls['permanentPostalcode'].hasError(
-                      'required'
-                    )
-                  "
-                  class="text-red-500 text-sm"
-                  >please select Permanent PostalCode</span
-                >
+                <p-dropdown [options]="permanentThanaOptions" optionLabel="label" optionValue="value"
+                  formControlName="permanentThana" [placeholder]="'Select Permanent Thana'" [showClear]="true"
+                  styleClass="w-full" (onChange)="onPermanentThanaChange()" [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['permanentThana'].touched && 
+                                      basicInfoForm.controls['permanentThana'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['permanentThana'].touched && 
+                              basicInfoForm.controls['permanentThana'].hasError('required')">
+                  Please select Permanent Thana
+                </small>
+              </div>
+
+              <!-- Permanent Postal Code -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Postal Code <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown [options]="permanentPostOfficeOptions" optionLabel="value"
+                  formControlName="permanentPostalcode" [placeholder]="'Select Postal Code'" [showClear]="true"
+                  styleClass="w-full" [ngClass]="{'ng-invalid ng-dirty': basicInfoForm.controls['permanentPostalcode'].touched && 
+                                      basicInfoForm.controls['permanentPostalcode'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="basicInfoForm.controls['permanentPostalcode'].touched && 
+                              basicInfoForm.controls['permanentPostalcode'].hasError('required')">
+                  Please select Permanent Postal Code
+                </small>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div *ngIf="currentStep === 1" [formGroup]="businessInfoForm">
-        <div class="bg-white p-4 border rounded shadow-lg mb-4">
-          <h2 class="text-lg font-semibold mb-4">Business Information</h2>
-          <div class="flex flex-wrap gap-4">
-            <div class="w-full md:w-[48%]">
-              <label for="businessName" class="block font-semibold">
-                Business Name <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="businessName"
-                formControlName="businessName"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  businessInfoForm.get('businessName')?.touched &&
-                  businessInfoForm.get('businessName')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Business Name is required
-              </span>
-            </div>
-            <div class="w-full md:w-[48%]">
-              <label for="businessType" class="block font-semibold">
-                Business Tyoe<span class="text-red-400">*</span>
-              </label>
-              <p-dropdown
-                [options]="dropdownOptions.BUSINESS_TYPE"
-                optionLabel="value"
-                optionValue="key"
-                formControlName="businessType"
-                [placeholder]="'Select BusinessType'"
-                [showClear]="true"
-              ></p-dropdown>
-              <span
-                *ngIf="
-                  businessInfoForm.controls['businessType'].touched &&
-                  businessInfoForm.controls['businessType'].hasError('required')
-                "
-                class="text-red-500 text-sm"
-                >please select Business Type</span
-              >
+
+      <!-- Step 2: Business Information -->
+      <div *ngIf="currentStep === 1" [formGroup]="businessInfoForm" class="space-y-6">
+        <h1 class="text-2xl font-bold">Business Information</h1>
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Left Column -->
+            <div class="space-y-6">
+              <!-- Business Name -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Business Name <span class="text-red-500">*</span>
+                </label>
+                <input pInputText formControlName="businessName" type="text" class="w-full"
+                  [ngClass]="{'ng-invalid ng-dirty': businessInfoForm.controls['businessName'].touched && businessInfoForm.controls['businessName'].invalid}" />
+                <small class="text-red-500 mt-1 block" *ngIf="businessInfoForm.controls['businessName'].touched && 
+                              businessInfoForm.controls['businessName'].hasError('required')">
+                  Business Name is required
+                </small>
+              </div>
+
+              <!-- Business Address -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Business Address <span class="text-red-500">*</span>
+                </label>
+                <input pInputText formControlName="businessAddress" type="text" class="w-full"
+                  [ngClass]="{'ng-invalid ng-dirty': businessInfoForm.controls['businessAddress'].touched && businessInfoForm.controls['businessAddress'].invalid}" />
+                <small class="text-red-500 mt-1 block" *ngIf="businessInfoForm.controls['businessAddress'].touched && 
+                              businessInfoForm.controls['businessAddress'].hasError('required')">
+                  Business Address is required
+                </small>
+              </div>
+
+              <!-- Business Type -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Business Type <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown [options]="dropdownOptions.BUSINESS_TYPE" optionLabel="value" optionValue="key"
+                  formControlName="businessType" [placeholder]="'Select Business Type'" [showClear]="true"
+                  styleClass="w-full"
+                  [ngClass]="{'ng-invalid ng-dirty': businessInfoForm.controls['businessType'].touched && businessInfoForm.controls['businessType'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="businessInfoForm.controls['businessType'].touched && 
+                              businessInfoForm.controls['businessType'].hasError('required')">
+                  Please select Business Type
+                </small>
+              </div>
+
+              <!-- Business Service Channel -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Business Service Channel <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown [options]="dropdownOptions.BusinessServiceChannel" optionLabel="value" optionValue="key"
+                  formControlName="businessServiceChannel" [placeholder]="'Select Business Service Channel'"
+                  [showClear]="true" styleClass="w-full"
+                  [ngClass]="{'ng-invalid ng-dirty': businessInfoForm.controls['businessServiceChannel'].touched && businessInfoForm.controls['businessServiceChannel'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="businessInfoForm.controls['businessServiceChannel'].touched && 
+                              businessInfoForm.controls['businessServiceChannel'].hasError('required')">
+                  Please select Business Service Channel
+                </small>
+              </div>
             </div>
 
-            <div class="w-full md:w-[48%]">
-              <label for="businessAddress" class="block font-semibold">
-                Business Address <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="businessAddress"
-                formControlName="businessAddress"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-            </div>
-            <div class="w-full md:w-[48%]">
-              <label for="businessServiceChannel" class="block font-semibold">
-                Business Service Channel <span class="text-red-400">*</span>
-              </label>
-              <p-dropdown
-                [options]="dropdownOptions.BusinessServiceChannel"
-                optionLabel="value"
-                optionValue="key"
-                formControlName="businessServiceChannel"
-                [placeholder]="'Select Business Service Channel'"
-                [showClear]="true"
-              ></p-dropdown>
-            </div>
+            <!-- Right Column -->
+            <div class="space-y-6">
+              <!-- Business Division -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Business Division <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown [options]="divisionOptions" optionLabel="label" formControlName="businessDivision"
+                  [placeholder]="'Select Business Division'" [showClear]="true" styleClass="w-full"
+                  [ngClass]="{'ng-invalid ng-dirty': businessInfoForm.controls['businessDivision'].touched && businessInfoForm.controls['businessDivision'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="businessInfoForm.controls['businessDivision'].touched && 
+                              businessInfoForm.controls['businessDivision'].hasError('required')">
+                  Please select Business Division
+                </small>
+              </div>
 
-            <div class="w-full md:w-[48%]">
-              <label for="businessDivision" class="block font-semibold">
-                Business Division <span class="text-red-400">*</span>
-              </label>
-              <p-dropdown
-                [options]="divisionOptions"
-                optionLabel="label"
-                formControlName="businessDivision"
-                [placeholder]="'Select Business Division'"
-                [showClear]="true"
-              ></p-dropdown>
-            </div>
-            <div class="w-full md:w-[48%]">
-              <label for="businessDistrict" class="block font-semibold">
-                Business District <span class="text-red-400">*</span>
-              </label>
-              <p-dropdown
-                [options]="districtOptions"
-                optionLabel="label"
-                formControlName="businessDistrict"
-                [placeholder]="'Select Business District'"
-                [showClear]="true"
-                (onChange)="onBusinessDistrictChange()"
-              ></p-dropdown>
-            </div>
+              <!-- Business District -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Business District <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown [options]="districtOptions" optionLabel="label" formControlName="businessDistrict"
+                  [placeholder]="'Select Business District'" [showClear]="true" styleClass="w-full"
+                  (onChange)="onBusinessDistrictChange()"
+                  [ngClass]="{'ng-invalid ng-dirty': businessInfoForm.controls['businessDistrict'].touched && businessInfoForm.controls['businessDistrict'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="businessInfoForm.controls['businessDistrict'].touched && 
+                              businessInfoForm.controls['businessDistrict'].hasError('required')">
+                  Please select Business District
+                </small>
+              </div>
 
-            <div class="w-full md:w-[48%] mb-4">
-              <label for="businessThana" class="block font-semibold">
-                Business Thana <span class="text-red-400">*</span>
-              </label>
-              <p-dropdown
-                [options]="businessThanaOptions"
-                optionLabel="label"
-                formControlName="businessThana"
-                [placeholder]="'Select Business Thana'"
-                [showClear]="true"
-              ></p-dropdown>
+              <!-- Business Thana -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Business Thana <span class="text-red-500">*</span>
+                </label>
+                <p-dropdown [options]="businessThanaOptions" optionLabel="label" formControlName="businessThana"
+                  [placeholder]="'Select Business Thana'" [showClear]="true" styleClass="w-full"
+                  [ngClass]="{'ng-invalid ng-dirty': businessInfoForm.controls['businessThana'].touched && businessInfoForm.controls['businessThana'].invalid}">
+                </p-dropdown>
+                <small class="text-red-500 mt-1 block" *ngIf="businessInfoForm.controls['businessThana'].touched && 
+                              businessInfoForm.controls['businessThana'].hasError('required')">
+                  Please select Business Thana
+                </small>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div *ngIf="currentStep === 2" [formGroup]="bankInfoForm">
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex flex-wrap gap-4">
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="accountNumber" class="block font-semibold"
-                >Account No <span class="text-red-400">*</span></label
-              >
-
-              <input
-                id="accountNumber"
-                formControlName="accountNumber"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  bankInfoForm.get('accountNumber')?.touched &&
-                  bankInfoForm.get('accountNumber')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
-            </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="accountName" class="block font-semibold"
-                >Account Name <span class="text-red-400">*</span></label
-              >
-
-              <input
-                id="accountName"
-                formControlName="accountName"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  bankInfoForm.get('accountName')?.touched &&
-                  bankInfoForm.get('accountName')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
-            </div>
-            <!-- <div class="w-full md:w-[48%] mb-1">
-              <label for="bankName" class="block font-semibold"
-                >Bank Name
-                <span class="text-red-400">*</span>
+      <!-- Step 3: Bank Information -->
+      <div *ngIf="currentStep === 2" [formGroup]="bankInfoForm" class="space-y-6">
+        <h1 class="text-2xl font-bold">Bank Information</h1>
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Account Number -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Account No <span class="text-red-500">*</span>
               </label>
-
-              <input
-                id="bankName"
-                formControlName="bankName"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  bankInfoForm.get('taxIdNumber')?.touched &&
-                  bankInfoForm.get('taxIdNumber')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
-            </div> -->
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="bankName" class="block font-semibold">
-                Select Bank <span class="text-red-400">*</span>
-              </label>
-              <p-dropdown
-                id="bank"
-                [options]="bankList"
-                optionLabel="label"
-                optionValue="value"
-                formControlName="bankName"
-                [placeholder]="'Select Bank'"
-                [showClear]="true"
-                (onChange)="onBankNameChange()"
-              ></p-dropdown>
+              <input pInputText formControlName="accountNumber" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': bankInfoForm.controls['accountNumber'].touched && bankInfoForm.controls['accountNumber'].invalid}" />
+              <small class="text-red-500 mt-1 block" *ngIf="bankInfoForm.controls['accountNumber'].touched && 
+                              bankInfoForm.controls['accountNumber'].hasError('required')">
+                Account Number is required
+              </small>
             </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="branchList" class="block font-semibold">
-                Select Bank Branch <span class="text-red-400">*</span>
+
+            <!-- Account Name -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Account Name <span class="text-red-500">*</span>
               </label>
-              <p-dropdown
-                id="bank"
-                [options]="branchList"
-                optionLabel="label"
-                optionValue="value"
-                formControlName="branchName"
-                [placeholder]="'Select Bank'"
-                [showClear]="true"
-              ></p-dropdown>
+              <input pInputText formControlName="accountName" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': bankInfoForm.controls['accountName'].touched && bankInfoForm.controls['accountName'].invalid}" />
+              <small class="text-red-500 mt-1 block" *ngIf="bankInfoForm.controls['accountName'].touched && 
+                              bankInfoForm.controls['accountName'].hasError('required')">
+                Account Name is required
+              </small>
+            </div>
+
+            <!-- Bank Name -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Select Bank <span class="text-red-500">*</span>
+              </label>
+              <p-dropdown [options]="bankList" optionLabel="label" optionValue="value" formControlName="bankName"
+                [placeholder]="'Select Bank'" [showClear]="true" styleClass="w-full" (onChange)="onBankNameChange()"
+                [ngClass]="{'ng-invalid ng-dirty': bankInfoForm.controls['bankName'].touched && bankInfoForm.controls['bankName'].invalid}">
+              </p-dropdown>
+              <small class="text-red-500 mt-1 block" *ngIf="bankInfoForm.controls['bankName'].touched && 
+                              bankInfoForm.controls['bankName'].hasError('required')">
+                Bank Name is required
+              </small>
+            </div>
+
+            <!-- Bank Branch -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Select Bank Branch <span class="text-red-500">*</span>
+              </label>
+              <p-dropdown [options]="branchList" optionLabel="branchName" formControlName="branchName"
+                [placeholder]="'Select Bank Branch'" [showClear]="true" styleClass="w-full"
+                (onChange)="onBranchChange($event)"
+                [ngClass]="{'ng-invalid ng-dirty': bankInfoForm.controls['branchName'].touched && bankInfoForm.controls['branchName'].invalid}">
+              </p-dropdown>
+              <small class="text-red-500 mt-1 block" *ngIf="bankInfoForm.controls['branchName'].touched && 
+                        bankInfoForm.controls['branchName'].hasError('required')">
+                Bank Branch is required
+              </small>
+            </div>
+
+            <!-- Routing Number -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Routing Number <span class="text-red-500">*</span>
+              </label>
+              <input pInputText formControlName="routingNumber" class="w-full" readonly />
+              <small class="text-red-500 mt-1 block" *ngIf="bankInfoForm.controls['routingNumber'].touched && 
+                              bankInfoForm.controls['routingNumber'].hasError('required')">
+                Routing Number is required
+              </small>
             </div>
           </div>
         </div>
       </div>
-      <div *ngIf="currentStep === 3" [formGroup]="introducerInfoForm">
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex flex-wrap gap-4">
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="introducerWallet" class="block font-semibold">
+
+      <!-- Step 4: Introducer Information -->
+      <div *ngIf="currentStep === 3" [formGroup]="introducerInfoForm" class="space-y-6">
+        <h1 class="text-2xl font-bold">Introducer Information</h1>
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Wallet No -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Wallet No
               </label>
-              <input
-                id="introducerWallet"
-                formControlName="introducerWallet"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <input pInputText formControlName="introducerWallet" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': introducerInfoForm.controls['introducerWallet'].touched && introducerInfoForm.controls['introducerWallet'].invalid}" />
             </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="introducerName" class="block font-semibold">
+
+            <!-- Name -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Name
               </label>
-              <input
-                id="introducerName"
-                formControlName="introducerName"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <input pInputText formControlName="introducerName" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': introducerInfoForm.controls['introducerName'].touched && introducerInfoForm.controls['introducerName'].invalid}" />
             </div>
 
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="introducerPhone" class="block font-semibold">
+            <!-- Phone -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Phone
               </label>
-              <input
-                id="introducerPhone"
-                formControlName="introducerPhone"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <input pInputText formControlName="introducerPhone" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': introducerInfoForm.controls['introducerPhone'].touched && introducerInfoForm.controls['introducerPhone'].invalid}" />
             </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="introducerId" class="block font-semibold">
+
+            <!-- Introducer NID -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Introducer NID
               </label>
-              <input
-                id="introducerId"
-                formControlName="introducerId"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <input pInputText formControlName="introducerNID" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': introducerInfoForm.controls['introducerNID'].touched && introducerInfoForm.controls['introducerNID'].invalid}" />
             </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="introducerRelation" class="block font-semibold">
+
+            <!-- Introducer Relation -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Introducer Relation
               </label>
-              <input
-                id="introducerRelation"
-                formControlName="introducerRelation"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <input pInputText formControlName="introducerRelation" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': introducerInfoForm.controls['introducerRelation'].touched && introducerInfoForm.controls['introducerRelation'].invalid}" />
             </div>
           </div>
         </div>
       </div>
 
-      <div *ngIf="currentStep === 4" [formGroup]="licenseInfoForm">
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex flex-wrap gap-4">
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="tradeLicence" class="block font-semibold">
-                Trade Licence <span class="text-red-400">*</span>
+      <!-- Step 5: License Information -->
+      <div *ngIf="currentStep === 4" [formGroup]="licenseInfoForm" class="space-y-6">
+        <h1 class="text-2xl font-bold">License Information</h1>
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Trade License -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Trade License <span class="text-red-500">*</span>
               </label>
-              <input
-                id="tradeLicence"
-                formControlName="tradeLicence"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  licenseInfoForm.get('tradeLicence')?.touched &&
-                  licenseInfoForm.get('tradeLicence')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
+              <input pInputText formControlName="tradeLicence" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': licenseInfoForm.controls['tradeLicence'].touched && licenseInfoForm.controls['tradeLicence'].invalid}" />
+              <small class="text-red-500 mt-1 block" *ngIf="licenseInfoForm.controls['tradeLicence'].touched && 
+                          licenseInfoForm.controls['tradeLicence'].hasError('required')">
+                Trade License is required
+              </small>
             </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="tradeLicenseNumber" class="block font-semibold">
-                Trade License Number <span class="text-red-400">*</span>
+
+            <!-- Trade License Number -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Trade License Number <span class="text-red-500">*</span>
               </label>
-              <input
-                id="tradeLicenseNumber"
-                formControlName="tradeLicenseNumber"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  licenseInfoForm.get('tradeLicenseNumber')?.touched &&
-                  licenseInfoForm
-                    .get('tradeLicenseNumber')
-                    ?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
+              <input pInputText formControlName="tradeLicenseNumber" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': licenseInfoForm.controls['tradeLicenseNumber'].touched && licenseInfoForm.controls['tradeLicenseNumber'].invalid}" />
+              <small class="text-red-500 mt-1 block" *ngIf="licenseInfoForm.controls['tradeLicenseNumber'].touched && 
+                          licenseInfoForm.controls['tradeLicenseNumber'].hasError('required')">
+                Trade License Number is required
+              </small>
             </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="DateofExpire" class="block font-semibold">
-                Date of Exoire of Trade License<span class="text-red-400"
-                  >*</span
-                >
+
+            <!-- Date of Expire -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Date of Expire of Trade License <span class="text-red-500">*</span>
               </label>
-              <input
-                id="DateofExpire"
-                formControlName="DateofExpire"
-                type="date"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  licenseInfoForm.get('DateofExpire')?.touched &&
-                  licenseInfoForm.get('DateofExpire')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
+              <p-calendar formControlName="DateofExpire" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full"
+                [readonlyInput]="true"
+                [ngClass]="{'ng-invalid ng-dirty': licenseInfoForm.controls['DateofExpire'].touched && licenseInfoForm.controls['DateofExpire'].invalid}">
+              </p-calendar>
+              <small class="text-red-500 mt-1 block" *ngIf="licenseInfoForm.controls['DateofExpire'].touched && 
+                            licenseInfoForm.controls['DateofExpire'].hasError('required')">
+                Expiry Date is required
+              </small>
             </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="tradeLicenseAuthority" class="block font-semibold">
-                Trade License Authority <span class="text-red-400">*</span>
+
+            <!-- Trade License Authority -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Trade License Authority <span class="text-red-500">*</span>
               </label>
-              <input
-                id="tradeLicenseAuthority"
-                formControlName="tradeLicenseAuthority"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  licenseInfoForm.get('tradeLicenseAuthority')?.touched &&
-                  licenseInfoForm
-                    .get('tradeLicenseAuthority')
-                    ?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
+              <input pInputText formControlName="tradeLicenseAuthority" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': licenseInfoForm.controls['tradeLicenseAuthority'].touched && licenseInfoForm.controls['tradeLicenseAuthority'].invalid}" />
+              <small class="text-red-500 mt-1 block" *ngIf="licenseInfoForm.controls['tradeLicenseAuthority'].touched && 
+                          licenseInfoForm.controls['tradeLicenseAuthority'].hasError('required')">
+                Trade License Authority is required
+              </small>
             </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="taxIdNumber" class="block font-semibold">
-                Tax ID Number <span class="text-red-400">*</span>
+
+            <!-- Tax ID Number -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Tax ID Number <span class="text-red-500">*</span>
               </label>
-              <input
-                id="taxIdNumber"
-                formControlName="taxIdNumber"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  licenseInfoForm.get('taxIdNumber')?.touched &&
-                  licenseInfoForm.get('taxIdNumber')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Field is required
-              </span>
+              <input pInputText formControlName="taxIdNumber" type="text" class="w-full"
+                [ngClass]="{'ng-invalid ng-dirty': licenseInfoForm.controls['taxIdNumber'].touched && licenseInfoForm.controls['taxIdNumber'].invalid}" />
+              <small class="text-red-500 mt-1 block" *ngIf="licenseInfoForm.controls['taxIdNumber'].touched && 
+                          licenseInfoForm.controls['taxIdNumber'].hasError('required')">
+                Tax ID Number is required
+              </small>
             </div>
           </div>
         </div>
       </div>
-      <div *ngIf="currentStep === 5" [formGroup]="attachmentInfoForm">
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex flex-wrap gap-4">
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="nidFront" class="block font-semibold">
-                NID Front <span class="text-red-400">*</span>
+
+      <!-- Step 6: Attachments -->
+      <div *ngIf="currentStep === 5" [formGroup]="attachmentInfoForm" class="space-y-6">
+        <h1 class="text-2xl font-bold">Attachments</h1>
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- NID Front -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                NID Front <span class="text-red-500">*</span>
               </label>
-              <input
-                id="nidFront"
-                type="file"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                (change)="onAttachmentFileChange($event, 'nidFront')"
-              />
+              <div class="relative">
+                <input id="nidBack" type="file"
+                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                  (change)="onAttachmentFileChange($event, 'nidFront')" />
+              </div>
+              <small class="text-red-500 mt-1 block" *ngIf="attachmentInfoForm.controls['nidFront'].touched && 
+                        attachmentInfoForm.controls['nidFront'].hasError('required')">
+                NID Front is required
+              </small>
             </div>
 
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="nidBack" class="block font-semibold">
-                NID Back <span class="text-red-400">*</span>
+            <!-- NID Back -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                NID Back <span class="text-red-500">*</span>
               </label>
-              <input
-                id="nidBack"
-                type="file"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                (change)="onAttachmentFileChange($event, 'nidBack')"
-              />
-            </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="tradeLicense" class="block font-semibold">
-                Trace License <span class="text-red-400">*</span>
-              </label>
-              <input
-                id="tradeLicense"
-                type="file"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                (change)="onAttachmentFileChange($event, 'tradeLicense')"
-              />
+              <div class="relative">
+                <input id="nidBack" type="file"
+                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                  (change)="onAttachmentFileChange($event, 'nidBack')" />
+              </div>
+              <small class="text-red-500 mt-1 block" *ngIf="attachmentInfoForm.controls['nidBack'].touched && 
+                        attachmentInfoForm.controls['nidBack'].hasError('required')">
+                NID Back is required
+              </small>
             </div>
 
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="picture" class="block font-semibold">
-                Picture <span class="text-red-400">*</span>
+            <!-- Trade License -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Trade License <span class="text-red-500">*</span>
               </label>
-              <input
-                id="picture"
-                type="file"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                (change)="onAttachmentFileChange($event, 'picture')"
-              />
+              <div class="relative">
+                <input id="tradeLicense" type="file"
+                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                  (change)="onAttachmentFileChange($event, 'tradeLicense')" />
+              </div>
+              <small class="text-red-500 mt-1 block" *ngIf="attachmentInfoForm.controls['tradeLicense'].touched && 
+                        attachmentInfoForm.controls['tradeLicense'].hasError('required')">
+                Trade License is required
+              </small>
+            </div>
+
+            <!-- Picture -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Picture <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <input id="picture" type="file"
+                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                  (change)="onAttachmentFileChange($event, 'picture')" />
+              </div>
+              <small class="text-red-500 mt-1 block" *ngIf="attachmentInfoForm.controls['picture'].touched && 
+                        attachmentInfoForm.controls['picture'].hasError('required')">
+                Picture is required
+              </small>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="flex justify-end space-x-4 mt-8">
+        <button *ngIf="currentStep > 0" type="button" (click)="previousStep()"
+          class="px-6 py-2 rounded-lg bg-gray-500 hover:bg-gray-600 text-white transition-colors duration-300">
+          <i class="fas fa-arrow-left mr-2"></i> Previous
+        </button>
+        <button *ngIf="currentStep < steps.length - 1" type="button" (click)="nextStep()"
+          class="px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors duration-300">
+          Next <i class="fas fa-arrow-right ml-2"></i>
+        </button>
+        <button *ngIf="currentStep === steps.length - 1" type="submit"
+          class="px-6 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white transition-colors duration-300">
+          <i class="fas fa-check mr-2"></i> Submit
+        </button>
       </div>
     </form>
-  </div>
-  <div class="mt-4 flex justify-end space-x-4">
-    <button
-      *ngIf="currentStep > 0"
-      type="button"
-      (click)="previousStep()"
-      class="bg-gray-400 text-white py-2 px-4 rounded"
-    >
-      Previous
-    </button>
-    <button
-      *ngIf="currentStep < steps.length - 1"
-      type="button"
-      (click)="nextStep()"
-      class="bg-blue-500 text-white py-2 px-4 rounded"
-    >
-      Next
-    </button>
-    <button
-      *ngIf="currentStep === steps.length - 1"
-      type="submit"
-      (click)="onSubmit()"
-      class="bg-green-500 text-white py-2 px-4 rounded"
-    >
-      Submit
-    </button>
   </div>
 </div>

@@ -21,6 +21,7 @@ export type EntityArrayResponseType = HttpResponse<ICustomer[]>;
 export class CustomerService {
   protected resourceUrl = 'assets/demo/data/customer.json';
   requestUrl: string;
+  protected resourceUrlOnboard: string;
 
   customerOnboardUrl =
     this.applicationConfigService.getEndpointFor('user/onboard');
@@ -33,6 +34,9 @@ export class CustomerService {
   ) {
     this.resourceUrl = this.applicationConfigService.getEndpointFor('user');
     this.requestUrl = this.applicationConfigService.getRequestUrlFor('user');
+    this.resourceUrlOnboard = this.applicationConfigService.getEndpointFor(
+      'user/onboard'
+    );
   }
 
   create(data: any, displayData: any, remarksDetails: any): Observable<any> {
@@ -299,6 +303,6 @@ export class CustomerService {
     );
   }
   onSubmit(data: any): Observable<any> {
-    return this.http.post<any>(this.customerOnboardUrl, data);
+    return this.http.post<any>(this.resourceUrlOnboard, data);
   }
 }

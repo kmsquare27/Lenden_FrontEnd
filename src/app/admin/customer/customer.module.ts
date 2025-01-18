@@ -30,6 +30,8 @@ import { DialogModule } from 'primeng/dialog';
 import { CustomerRegistrationComponent } from './customer-registration/customer-registration.component';
 import { CustomerPendingListComponent } from './customer-pending-list/customer-pending-list.component';
 import { ConfirmationService } from 'primeng/api';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 @NgModule({
   declarations: [
     CustomerListComponent,
@@ -65,7 +67,9 @@ import { ConfirmationService } from 'primeng/api';
     CustomerRegistrationComponent,
     ConfirmDialogModule,
     TableModule,
+    InputTextareaModule,
+    DynamicDialogModule,
   ],
-  providers: [ConfirmationService],
+  providers: [ConfirmationService, DialogService],
 })
 export class CustomerModule {}
