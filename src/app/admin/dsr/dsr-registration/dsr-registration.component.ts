@@ -13,6 +13,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { DsrRegistrationService } from '../dsr-registration.service';
+import { Router } from '@angular/router';
 
 interface DropdownOption {
   label: string;
@@ -68,7 +69,8 @@ export class DSRRegistrationComponent implements OnInit {
     private alertService: AlertService,
     private fileService: FileService,
     private dsrRegistration: DsrRegistrationService,
-    private nidlengthvalidation: NidlengthvalidationService
+    private nidlengthvalidation: NidlengthvalidationService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -319,6 +321,7 @@ export class DSRRegistrationComponent implements OnInit {
           res.responseMessage,
           res.responseCode
         );
+        this.router.navigate(['/admin/dsr/all']);
       },
       error: (err: any) => {
         console.error('Error:', err);

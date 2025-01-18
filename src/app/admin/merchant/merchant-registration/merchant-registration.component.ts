@@ -14,6 +14,7 @@ import { DropDownServiceService } from 'src/app/shared/services/drop-down-servic
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { MerchantService } from '../merchant.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-merchant-registration',
@@ -73,7 +74,8 @@ export class MerchantRegistrationComponent {
     private fileService: FileService,
     private nidlengthValidator: NidlengthvalidationService,
     private dropdownservice: DropDownServiceService,
-    private merchantService: MerchantService
+    private merchantService: MerchantService,
+    private router: Router
   ) {}
   ngOnInit(): void {
     this.basicInfoForm = this.fb.group({
@@ -656,6 +658,7 @@ export class MerchantRegistrationComponent {
           res.responseMessage,
           res.responseCode
         );
+        this.router.navigate(['/admin/merchant/all']);
       },
       error: (err: any) => {
         console.error('Error:', err);
