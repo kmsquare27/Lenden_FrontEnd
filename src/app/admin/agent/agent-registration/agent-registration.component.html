@@ -339,35 +339,59 @@
             </div>
           </div>
         </div>
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex gap-8">
-            <div class="w-[35%] md:w-[48%]">
-              <h4 class="font-semibold mb-4">Present Address</h4>
-              <div class="mb-4">
-                <label for="presentaddress" class="block font-semibold">
-                  Present Address <span class="text-red-400">*</span>
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="flex justify-end">
+            <p-checkbox
+              [binary]="true"
+              (onChange)="copyPresentToPermanent($event)"
+              styleClass="mr-2"
+              [disabled]="!isPresentAddressComplete()"
+            >
+            </p-checkbox>
+            <label class="text-sm text-gray-600">
+              Same as Present Address
+            </label>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Present Address Column -->
+            <div class="space-y-6">
+              <h4 class="text-xl font-semibold text-gray-800 border-b pb-2">
+                Present Address
+              </h4>
+
+              <!-- Present Address -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Present Address <span class="text-red-500">*</span>
                 </label>
                 <input
-                  id="presentaddress"
+                  pInputText
                   formControlName="presentaddress"
-                  type="text"
-                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                  class="w-full"
+                  placeholder="Enter present address"
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      basicInfoForm.controls['presentaddress'].touched &&
+                      basicInfoForm.controls['presentaddress'].invalid
+                  }"
                 />
-                <span
+                <small
+                  class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['presentaddress'].touched &&
                     basicInfoForm.controls['presentaddress'].hasError(
                       'required'
                     )
                   "
-                  class="text-red-500 text-sm"
-                  >Please enter Present Address</span
                 >
+                  Please enter Present Address
+                </small>
               </div>
 
-              <div class="mb-4">
-                <label for="presentDistrict" class="block font-semibold">
-                  Present District <span class="text-red-400">*</span>
+              <!-- Present District -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Present District <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown
                   [options]="districtOptions"
@@ -375,94 +399,132 @@
                   formControlName="presentDistrict"
                   [placeholder]="'Select District'"
                   [showClear]="true"
+                  styleClass="w-full"
                   (onChange)="onPresentDistrictChange()"
-                ></p-dropdown>
-                <span
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      basicInfoForm.controls['presentDistrict'].touched &&
+                      basicInfoForm.controls['presentDistrict'].invalid
+                  }"
+                >
+                </p-dropdown>
+                <small
+                  class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['presentDistrict'].touched &&
                     basicInfoForm.controls['presentDistrict'].hasError(
                       'required'
                     )
                   "
-                  class="text-red-500 text-sm"
-                  >please select Present District</span
                 >
+                  Please select Present District
+                </small>
               </div>
 
-              <div class="mb-4">
-                <label for="presentThana">Present Thana</label>
+              <!-- Present Thana -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Present Thana <span class="text-red-500">*</span>
+                </label>
                 <p-dropdown
-                  id="presentThana"
-                  formControlName="presentThana"
                   [options]="presentThanaOptions"
                   optionLabel="label"
                   optionValue="value"
+                  formControlName="presentThana"
+                  [placeholder]="'Select Present Thana'"
+                  [showClear]="true"
+                  styleClass="w-full"
                   (onChange)="onPresentThanaChange()"
-                  placeholder="Select Present Thana"
-                ></p-dropdown>
-                <span
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      basicInfoForm.controls['presentThana'].touched &&
+                      basicInfoForm.controls['presentThana'].invalid
+                  }"
+                >
+                </p-dropdown>
+                <small
+                  class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['presentThana'].touched &&
                     basicInfoForm.controls['presentThana'].hasError('required')
                   "
-                  class="text-red-500 text-sm"
-                  >please select Present Thana</span
                 >
+                  Please select Present Thana
+                </small>
               </div>
-              <div class="mb-4">
-                <label for="presentPostalcode" class="block font-semibold">
-                  Postal Code <span class="text-red-400">*</span>
+
+              <!-- Present Postal Code -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Postal Code <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown
-                  id="presentPostalcode"
-                  formControlName="presentPostalcode"
                   [options]="presentPostOfficeOptions"
                   optionLabel="value"
-                  placeholder="Select Postal Code"
+                  formControlName="presentPostalcode"
+                  [placeholder]="'Select Postal Code'"
                   [showClear]="true"
-                  class="w-full"
-                ></p-dropdown>
-                <span
+                  styleClass="w-full"
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      basicInfoForm.controls['presentPostalcode'].touched &&
+                      basicInfoForm.controls['presentPostalcode'].invalid
+                  }"
+                >
+                </p-dropdown>
+                <small
+                  class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['presentPostalcode'].touched &&
                     basicInfoForm.controls['presentPostalcode'].hasError(
                       'required'
                     )
                   "
-                  class="text-red-500 text-sm"
-                  >please select Present PostalCode</span
                 >
+                  Please select Present Postal Code
+                </small>
               </div>
             </div>
 
-            <div class="flex items-center justify-center w-1 bg-gray-300"></div>
+            <!-- Permanent Address Column -->
+            <div class="space-y-6">
+              <h4 class="text-xl font-semibold text-gray-800 border-b pb-2">
+                Permanent Address
+              </h4>
 
-            <div class="w-[35%] md:w-[48%]">
-              <h4 class="font-semibold mb-4">Permanent Address</h4>
-              <div class="mb-4">
-                <label for="permanentaddress" class="block font-semibold">
-                  Permanent Address <span class="text-red-400">*</span>
+              <!-- Permanent Address -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Permanent Address <span class="text-red-500">*</span>
                 </label>
                 <input
-                  id="permanentaddress"
+                  pInputText
                   formControlName="permanentaddress"
-                  type="text"
-                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                  class="w-full"
+                  placeholder="Enter permanent address"
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      basicInfoForm.controls['permanentaddress'].touched &&
+                      basicInfoForm.controls['permanentaddress'].invalid
+                  }"
                 />
-                <span
+                <small
+                  class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['permanentaddress'].touched &&
                     basicInfoForm.controls['permanentaddress'].hasError(
                       'required'
                     )
                   "
-                  class="text-red-500 text-sm"
-                  >please enter Permanent Address</span
                 >
+                  Please enter Permanent Address
+                </small>
               </div>
-              <div class="mb-4">
-                <label for="permanentDistrict" class="block font-semibold">
-                  Permanent District <span class="text-red-400">*</span>
+
+              <!-- Permanent District -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Permanent District <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown
                   [options]="districtOptions"
@@ -470,67 +532,92 @@
                   formControlName="permanentDistrict"
                   [placeholder]="'Select District'"
                   [showClear]="true"
+                  styleClass="w-full"
                   (onChange)="onPermanentDistrictChange()"
-                ></p-dropdown>
-                <span
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      basicInfoForm.controls['permanentDistrict'].touched &&
+                      basicInfoForm.controls['permanentDistrict'].invalid
+                  }"
+                >
+                </p-dropdown>
+                <small
+                  class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['permanentDistrict'].touched &&
                     basicInfoForm.controls['permanentDistrict'].hasError(
                       'required'
                     )
                   "
-                  class="text-red-500 text-sm"
-                  >please select Permanent District</span
                 >
+                  Please select Permanent District
+                </small>
               </div>
 
-              <div class="mb-4">
-                <label for="permanentThana" class="block font-semibold">
-                  Permanent Thana <span class="text-red-400">*</span>
+              <!-- Permanent Thana -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Permanent Thana <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown
-                  id="permanentThana"
-                  formControlName="permanentThana"
                   [options]="permanentThanaOptions"
                   optionLabel="label"
                   optionValue="value"
+                  formControlName="permanentThana"
+                  [placeholder]="'Select Permanent Thana'"
+                  [showClear]="true"
+                  styleClass="w-full"
                   (onChange)="onPermanentThanaChange()"
-                  placeholder="Select Permanent Thana"
-                ></p-dropdown>
-                <span
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      basicInfoForm.controls['permanentThana'].touched &&
+                      basicInfoForm.controls['permanentThana'].invalid
+                  }"
+                >
+                </p-dropdown>
+                <small
+                  class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['permanentThana'].touched &&
                     basicInfoForm.controls['permanentThana'].hasError(
                       'required'
                     )
                   "
-                  class="text-red-500 text-sm"
-                  >please select Permanent Thana</span
                 >
+                  Please select Permanent Thana
+                </small>
               </div>
-              <div class="mb-4">
-                <label for="permanentPostalcode" class="block font-semibold">
-                  Postal Code <span class="text-red-400">*</span>
+
+              <!-- Permanent Postal Code -->
+              <div class="field mb-0">
+                <label class="block text-gray-700 text-sm font-semibold mb-2">
+                  Postal Code <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown
-                  id="permanentPostalcode"
-                  formControlName="permanentPostalcode"
                   [options]="permanentPostOfficeOptions"
                   optionLabel="value"
-                  placeholder="Select Postal Code"
+                  formControlName="permanentPostalcode"
+                  [placeholder]="'Select Postal Code'"
                   [showClear]="true"
-                  class="w-full"
-                ></p-dropdown>
-                <span
+                  styleClass="w-full"
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      basicInfoForm.controls['permanentPostalcode'].touched &&
+                      basicInfoForm.controls['permanentPostalcode'].invalid
+                  }"
+                >
+                </p-dropdown>
+                <small
+                  class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['permanentPostalcode'].touched &&
                     basicInfoForm.controls['permanentPostalcode'].hasError(
                       'required'
                     )
                   "
-                  class="text-red-500 text-sm"
-                  >please select Permanent PostalCode</span
                 >
+                  Please select Permanent Postal Code
+                </small>
               </div>
             </div>
           </div>
@@ -799,7 +886,12 @@
               <label for="routingNumber" class="block font-semibold">
                 Routing Number <span class="text-red-400">*</span>
               </label>
-              <input pInputText formControlName="routingNumber" class="w-full" readonly />  
+              <input
+                pInputText
+                formControlName="routingNumber"
+                class="w-full"
+                readonly
+              />
               <span
                 *ngIf="
                   bankInfoForm.get('routingNumber')?.touched &&
@@ -933,7 +1025,9 @@
               <span
                 *ngIf="
                   licenseInfoForm.get('tradeLicenseExpiryDate')?.touched &&
-                  licenseInfoForm.get('tradeLicenseExpiryDate')?.hasError('required')
+                  licenseInfoForm
+                    .get('tradeLicenseExpiryDate')
+                    ?.hasError('required')
                 "
                 class="text-red-500 text-sm"
               >
