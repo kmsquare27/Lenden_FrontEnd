@@ -20,10 +20,9 @@
     </div>
   </div>
   <!-- Export button - only show when month is selected -->
-  <div class="flex justify-end mb-2" *ngIf="selectedMonth">
+  <div class="flex justify-end mb-2" *ngIf="selectedMonth && tcsReportTemp?.length">
     <button
       class="btn btn-primary"
-      [disabled]="tcsReportTemp.length === 0"
       (click)="exportTcsReport()"
     >
       Export

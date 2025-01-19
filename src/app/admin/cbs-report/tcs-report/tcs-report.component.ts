@@ -40,22 +40,22 @@ export class TcsReportComponent {
   }
 
   protected loadTcsReport() {
-    // this.isLoading = true;
-    // this.cbsReportService.getTcsReport(this.filterCriteria).subscribe({
-    //   next: (res: any) => {
-    //     const decoder = new TextDecoder('utf-8');
-    //     const jsonString = decoder.decode(res);
-    //     const data = JSON.parse(jsonString);
-    //     this.tcsReport = data.data || [];
-    //     this.tcsReportTemp = this.tcsReport;
-    //     this.totalRecords = this.tcsReport.length;
-    //     this.isLoading = false;
-    //   },
-    //   error: (error) => {
-    //     this.isLoading = false;
-    //     console.error('Error loading TCS report:', error);
-    //   },
-    // });
+    this.isLoading = true;
+    this.cbsReportService.getTcsReport(this.filterCriteria).subscribe({
+      next: (res: any) => {
+        const decoder = new TextDecoder('utf-8');
+        const jsonString = decoder.decode(res);
+        const data = JSON.parse(jsonString);
+        this.tcsReport = data.data || [];
+        this.tcsReportTemp = this.tcsReport;
+        this.totalRecords = this.tcsReport.length;
+        this.isLoading = false;
+      },
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Error loading TCS report:', error);
+      },
+    });
   }
 
   exportTcsReport() {
@@ -89,16 +89,16 @@ export class TcsReportComponent {
     if (!this.isLoading) {
       this.rows = event.rows;
       this.first = event.first;
-      // this.paginateData();
+      this.paginateData();
     }
   }
 
-  // paginateData(): void {
-  //   const startIndex = this.first;
-  //   const endIndex = startIndex + this.rows;
-  //   this.tcsReportTemp = this.tcsReport.slice(startIndex, endIndex);
-  //   this.totalRecords = this.tcsReport.length;
-  // }
+  paginateData(): void {
+    const startIndex = this.first;
+    const endIndex = startIndex + this.rows;
+    this.tcsReportTemp = this.tcsReport.slice(startIndex, endIndex);
+    this.totalRecords = this.tcsReport.length;
+  }
 
   downloadFile(res: any) {
     const fileName = 'TCS-Report';
