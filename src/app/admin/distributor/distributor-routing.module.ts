@@ -7,12 +7,17 @@ import {EmoneyAllRequestListComponent} from './emoney-all-request-list/emoney-al
 import {
   DistributorEmoneyRequestPendingListComponent
 } from "./distributor-emoney-request-pending-list/emoney-pending-request-list.component";
-import { DistributorDetailsComponent } from './distributor-details/distributor-details.component';
+import {DistributorDetailsComponent} from './distributor-details/distributor-details.component';
+import {CreatePayoutRequestComponent} from "./create-payout-request/create-payout-request.component";
+import {PayoutAllRequestListComponent} from "./payout-all-request-list/payout-all-request-list.component";
+import {
+  DistributorPayoutRequestPendingListComponent
+} from "./distributor-payout-request-pending-list/payout-pending-request-list.component";
 
 const routes: Routes = [
-  { path: 'registration', component: DistributorRegistrationComponent },
-  { path: 'pending-list', component: DistributorListComponent },
-  { path: 'details/:mobile', component: DistributorDetailsComponent },
+  {path: 'registration', component: DistributorRegistrationComponent},
+  {path: 'pending-list', component: DistributorListComponent},
+  {path: 'details/:mobile', component: DistributorDetailsComponent},
   {path: 'registration', component: DistributorRegistrationComponent},
   {path: '', component: DistributorListComponent},
   {
@@ -26,6 +31,19 @@ const routes: Routes = [
   {
     path: 'e-money/request-pending',
     component: DistributorEmoneyRequestPendingListComponent,
+    data: {breadcrumb: null}
+  },
+  {
+    path: 'payout/request', component: CreatePayoutRequestComponent,
+    data: {breadcrumb: null}
+  },
+  {
+    path: 'payout/all-request-list',
+    component: PayoutAllRequestListComponent,
+  },
+  {
+    path: 'payout/request-pending',
+    component: DistributorPayoutRequestPendingListComponent,
     data: {breadcrumb: null}
   }
 ];
