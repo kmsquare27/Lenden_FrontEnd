@@ -484,11 +484,18 @@ export class AgentRegistrationComponent implements OnInit {
     const requestPayload = this.prepareRequestPayload();
     this.agentRegistration.onSubmit(requestPayload).subscribe({
       next: (res: any) => {
-        this.alertService.showCommonAlertMessage(
-          res.responseMessage,
-          res.responseCode
-        );
-        this.router.navigate(['/admin/agent/all']);
+        if (res.responseCode.startsWith('S')) {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+          this.router.navigate(['/admin/agent/all']);
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(

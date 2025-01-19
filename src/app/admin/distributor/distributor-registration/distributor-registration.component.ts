@@ -677,11 +677,18 @@ export class DistributorRegistrationComponent {
     if (this.registrationForm.valid) {
       this.distributorRegistration.onSubmit(requestPayload).subscribe({
         next: (res: any) => {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          this.router.navigate(['/admin/distributor/all']);
+          if (res.responseCode.startsWith('S')) {
+            this.alertService.showCommonAlertMessage(
+              res.responseMessage,
+              res.responseCode
+            );
+            this.router.navigate(['/admin/distributor/all']);
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.responseMessage,
+              res.responseCode
+            );
+          }
         },
         error: (err: any) => {
           this.alertService.showCommonAlertMessage(

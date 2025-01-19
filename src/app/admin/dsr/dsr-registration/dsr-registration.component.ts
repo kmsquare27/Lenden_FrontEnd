@@ -317,11 +317,18 @@ export class DSRRegistrationComponent implements OnInit {
     const requestPayload = this.prepareRequestPayload();
     this.dsrRegistration.onSubmit(requestPayload).subscribe({
       next: (res: any) => {
-        this.alertService.showCommonAlertMessage(
-          res.responseMessage,
-          res.responseCode
-        );
-        this.router.navigate(['/admin/dsr/all']);
+        if (res.responseCode.startsWith('S')) {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+          this.router.navigate(['/admin/dsr/all']);
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
       },
       error: (err: any) => {
         console.error('Error:', err);

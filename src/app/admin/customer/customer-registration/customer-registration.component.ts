@@ -448,11 +448,18 @@ export class CustomerRegistrationComponent implements OnInit {
     const requestPayload = this.prepareRequestPayload();
     this.customerService.onSubmit(requestPayload).subscribe({
       next: (res: any) => {
-        this.alertService.showCommonAlertMessage(
-          res.responseMessage,
-          res.responseCode
-        );
-        this.router.navigate(['/admin/customers/all']);
+        if (res.responseCode.startsWith('S')) {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+          this.router.navigate(['/admin/customers/all']);
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
