@@ -12,6 +12,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AgentRegistrationService } from '../agent-registration.service';
+import { Router } from '@angular/router';
 
 interface DropdownOption {
   label: string;
@@ -82,7 +83,8 @@ export class AgentRegistrationComponent implements OnInit {
     private alertService: AlertService,
     private fileService: FileService,
     private agentRegistration: AgentRegistrationService,
-    private nidlengthvalidation: NidlengthvalidationService
+    private nidlengthvalidation: NidlengthvalidationService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -482,10 +484,18 @@ export class AgentRegistrationComponent implements OnInit {
     const requestPayload = this.prepareRequestPayload();
     this.agentRegistration.onSubmit(requestPayload).subscribe({
       next: (res: any) => {
-        this.alertService.showCommonAlertMessage(
-          res.responseMessage,
-          res.responseCode
-        );
+        if (res.responseCode.startsWith('S')) {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+          this.router.navigate(['/admin/agent/all']);
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(

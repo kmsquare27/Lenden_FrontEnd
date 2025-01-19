@@ -16,6 +16,10 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { StatementComponent } from './statement/statement.component';
 import { EmoneyReportListComponent } from './emoney-report/emoney-report-list/emoney-report-list.component';
 import { RitReportComponent } from './rit-report/rit-report.component';
+import { TcsReportComponent } from './tcs-report/tcs-report.component';
+import { DateWiseTcsaReportFormComponent } from './date-wise-tcsa-report/date-wise-tcsa-report-form/date-wise-tcsa-report-form.component';
+import { DateWiseTcsaReportListComponent } from './date-wise-tcsa-report/date-wise-tcsa-report-list/date-wise-tcsa-report-list.component';
+
 
 
 @NgModule({
@@ -30,7 +34,10 @@ import { RitReportComponent } from './rit-report/rit-report.component';
     TrailBalanceListComponent,
     StatementComponent,
     EmoneyReportListComponent,
-    RitReportComponent
+    RitReportComponent,
+    TcsReportComponent,
+    DateWiseTcsaReportFormComponent,
+    DateWiseTcsaReportListComponent
   ],
   imports: [
     CommonModule,

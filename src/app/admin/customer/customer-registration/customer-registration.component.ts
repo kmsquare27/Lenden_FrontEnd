@@ -13,6 +13,7 @@ import { DropDownServiceService } from 'src/app/shared/services/drop-down-servic
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerService } from '../customer.service';
+import { Router } from '@angular/router';
 
 interface DropdownOption {
   label: string;
@@ -71,7 +72,8 @@ export class CustomerRegistrationComponent implements OnInit {
     private fileService: FileService,
     private customerService: CustomerService,
     private nidlengthvalidator: NidlengthvalidationService,
-    private dropdownservice: DropDownServiceService
+    private dropdownservice: DropDownServiceService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -446,10 +448,18 @@ export class CustomerRegistrationComponent implements OnInit {
     const requestPayload = this.prepareRequestPayload();
     this.customerService.onSubmit(requestPayload).subscribe({
       next: (res: any) => {
-        this.alertService.showCommonAlertMessage(
-          res.responseMessage,
-          res.responseCode
-        );
+        if (res.responseCode.startsWith('S')) {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+          this.router.navigate(['/admin/customers/all']);
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(

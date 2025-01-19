@@ -13,13 +13,14 @@
         </div>
     </div>
     <!-- Export button - only show when month is selected -->
-    <div class="flex justify-end mb-2" *ngIf="selectedMonth">
-        <button class="btn btn-primary" [disabled]="ritReportTemp.length === 0" (click)="exportRitReport()">
+    <div class="flex justify-end mb-2" *ngIf="selectedMonth && ritReportTemp?.length">
+        <button class="btn btn-primary" (click)="exportRitReport()">
             Export
         </button>
     </div>
     <p-table *ngIf="ritReportTemp?.length" [value]="ritReportTemp" [rows]="rows" [totalRecords]="totalRecords"
-        [lazy]="true" (onLazyLoad)="onLazyLoad($event)" [paginator]="true" [first]="first" styleClass="p-datatable-sm">
+        [rowsPerPageOptions]="[5, 10, 20, 50, 100, 200, 300]" [lazy]="true" (onLazyLoad)="onLazyLoad($event)"
+        [paginator]="true" [first]="first" styleClass="p-datatable-sm">
         <ng-template pTemplate="header">
             <tr>
                 <th>SL</th>

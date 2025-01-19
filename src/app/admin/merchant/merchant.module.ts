@@ -1,10 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
 import { MerchantRoutingModule } from './merchant-routing.module';
 import { MerchantRequestListComponent } from './merchant-request/merchant-request-list/merchant-request-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedModule } from 'primeng/api';
+import { ConfirmationService, SharedModule } from 'primeng/api';
 import { ImageModule } from 'primeng/image';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { FileUploadModule } from 'primeng/fileupload';
@@ -32,9 +31,13 @@ import { MerchantActivityLogComponent } from './merchant-activity-log/merchant-a
 import { DialogModule } from 'primeng/dialog';
 import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
 import { MerchantRegistrationComponent } from './merchant-registration/merchant-registration.component';
-import { MerchantPendingListComponent } from './merchant-pending-list/merchant-pending-list.component';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { MerchantDetailsComponent } from './merchant-details/merchant-details.component';
+import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
+import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
+import { AllMerchantComponent } from './all-merchant/all-merchant.component';
+import { MerchantListBaseComponent } from './shared/merchant-list-base/merchant-list-base.component';
+import { DialogService } from 'primeng/dynamicdialog';
 @NgModule({
   declarations: [
     MerchantRequestListComponent,
@@ -55,10 +58,12 @@ import { MerchantDetailsComponent } from './merchant-details/merchant-details.co
     MerchantProfileMakerCheckerComponent,
     ProfileCheckerDetailsComponent,
     MerchantActivityLogComponent,
-
     MerchantBankPendingApprovalComponent,
-    MerchantPendingListComponent,
     MerchantDetailsComponent,
+    ApprovedMerchantComponent,
+    PendingMerchantComponent,
+    AllMerchantComponent,
+    MerchantListBaseComponent,
   ],
   imports: [
     CommonModule,
@@ -77,5 +82,6 @@ import { MerchantDetailsComponent } from './merchant-details/merchant-details.co
     MerchantRegistrationComponent,
     InputTextareaModule,
   ],
+  providers: [ConfirmationService, DialogService],
 })
 export class MerchantModule {}

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-
+import { Location } from '@angular/common';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { MerchantDetailsService } from './merchant-details.service';
@@ -16,7 +16,8 @@ export class MerchantDetailsComponent {
     private merchantDetailsService: MerchantDetailsService,
     private activatedRoute: ActivatedRoute,
     private route: Router,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private location: Location
   ) {}
 
   ngOnInit(): void {
@@ -46,5 +47,8 @@ export class MerchantDetailsComponent {
         this.route.navigate(['/admin', 'merchant/pending-list']);
       },
     });
+  }
+  goBack(): void {
+    this.location.back();
   }
 }

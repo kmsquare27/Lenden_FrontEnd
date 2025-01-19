@@ -2,11 +2,11 @@ import { Component } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Validators } from 'ngx-editor';
+import { catchError, forkJoin, of } from 'rxjs';
 import { AccountService } from 'src/app/auth/account.service';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { MultiWalletService } from '../../multi-wallet.service';
-import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
-import { catchError, forkJoin, of } from 'rxjs';
 
 @Component({
   selector: 'app-multi-wallet-charge-config-create',
@@ -43,8 +43,13 @@ export class MultiWalletChargeConfigCreateComponent {
         .getMultiWalletMappedFeatureList()
         .pipe(catchError((error) => of(error))),
     }).subscribe((res: any) => {
+      console.log('res', res);
       this.walletIdList = [...res.walletInfoResponse?.data];
       this.transactionFeatureCodeList = [...res.featureCodeResponse?.data];
+      console.log(
+        'this.transactionFeatureCodeList',
+        this.transactionFeatureCodeList
+      );
       this.priorityRangeList = Array.from(
         {
           length: this.walletIdList?.length,
@@ -53,7 +58,6 @@ export class MultiWalletChargeConfigCreateComponent {
       );
 
       this.initForm();
-
     });
   }
 
@@ -80,9 +84,17 @@ export class MultiWalletChargeConfigCreateComponent {
 
   onFeatureCodeChange(): void {
     this.multiWalletChargeDetailsInfoList.clear();
+
+    // Get the selected feature's userType
+    const selectedFeature = this.transactionFeatureCodeList.find(
+      (feature: any) =>
+        feature.transactionFeatureCode === this.selectedTransactionFeature
+    );
+    const userType = selectedFeature?.userType;
+    console.log('userType', userType);
+
     this.walletIdList.forEach((elem: any) => {
       const walletTitle = this.getWalletNameById(elem.key);
-      console.log('The Wallet Id are');
 
       this.multiWalletChargeDetailsInfoList.push(
         this.fb.group({
@@ -96,6 +108,7 @@ export class MultiWalletChargeConfigCreateComponent {
             ],
           ],
           priority: ['', Validators.required],
+          userType: [userType], // Add userType to the form group
         })
       );
     });
@@ -191,7 +204,7 @@ export class MultiWalletChargeConfigCreateComponent {
     const formData = this.multiWalletChargeConfigCreationForm?.value;
     formData.multiWalletChargeDetailsInfoList =
       formData.multiWalletChargeDetailsInfoList.map((elem: any) => {
-        console.log("Element Id", elem.walletId);
+        console.log('Element Id', elem.walletId);
         elem.walletId = this.getWalletValueByName(elem.walletId);
         return elem;
       });

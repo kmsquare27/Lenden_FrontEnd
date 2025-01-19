@@ -1,8 +1,10 @@
+import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { DsrDetailsService } from './dsr-details.service';
+
 @Component({
   selector: 'app-dsr-details',
   templateUrl: './dsr-details.component.html',
@@ -15,7 +17,8 @@ export class DsrDetailsComponent {
     private dsrDetailsService: DsrDetailsService,
     private activatedRoute: ActivatedRoute,
     private route: Router,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private location: Location
   ) {}
 
   ngOnInit(): void {
@@ -45,5 +48,9 @@ export class DsrDetailsComponent {
         this.route.navigate(['/admin', 'dsr/pending-list']);
       },
     });
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 }
