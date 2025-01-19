@@ -1,9 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -138,32 +138,32 @@ export class CbsReportService {
   getRitReport(query: any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl =
-      this.applicationConfigService.getEndpointFor('admin/rit');
-    return this.http.get(`${resourceUrl}/report?${options}`, {
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/rit?${options}`, {
       responseType: 'arraybuffer',
     });
   }
   getTcsReport(query: any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl =
-      this.applicationConfigService.getEndpointFor('admin/report/tcs');
-    return this.http.get(`${resourceUrl}${options}`, {
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/tcs?${options}`, {
       responseType: 'arraybuffer',
     });
   }
   exportRitReport(query: any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl =
-      this.applicationConfigService.getEndpointFor('admin/rit');
-    return this.http.get(`${resourceUrl}/report/export?${options}`, {
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/rit/export?${options}`, {
       responseType: 'arraybuffer',
     });
   }
   exportTcsReport(query: any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl =
-      this.applicationConfigService.getEndpointFor('report/tcs/export');
-    return this.http.get(`${resourceUrl}?${options}`, {
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/tcs/export?${options}`, {
       responseType: 'arraybuffer',
     });
   }
