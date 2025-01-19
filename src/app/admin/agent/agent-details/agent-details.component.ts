@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-
+import { Location } from '@angular/common';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { AgentDetailsService } from './agent--details.service';
+import { AgentDetailsService } from './agent-details.service';
 @Component({
   selector: 'app-agent-details',
   templateUrl: './agent-details.component.html',
@@ -16,7 +16,8 @@ export class AgentDetailsComponent {
     private activatedRoute: ActivatedRoute,
     private agentDetailsService: AgentDetailsService,
     private route: Router,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private location: Location
   ) {}
 
   ngOnInit(): void {
@@ -44,7 +45,10 @@ export class AgentDetailsComponent {
           err.error.responseCode
         );
         this.route.navigate(['/admin', 'agent/pending-list']);
-      },  
+      },
     });
+  }
+  goBack(): void {
+    this.location.back();
   }
 }

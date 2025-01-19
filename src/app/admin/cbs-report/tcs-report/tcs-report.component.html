@@ -1,0 +1,66 @@
+<div class="card min-h-screen" *ngIf="tcsReportTemp">
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3>TCS Report</h3>
+    </div>
+  </section>
+  <div class="row mb-4">
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Month<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="month"
+        [(ngModel)]="selectedMonth"
+        optionLabel="name"
+        placeholder="Select Month"
+        [required]="true"
+        styleClass="w-full"
+        (onChange)="onMonthChange($event.value)"
+      >
+      </p-dropdown>
+    </div>
+  </div>
+  <!-- Export button - only show when month is selected -->
+  <div class="flex justify-end mb-2" *ngIf="selectedMonth">
+    <button
+      class="btn btn-primary"
+      [disabled]="tcsReportTemp.length === 0"
+      (click)="exportTcsReport()"
+    >
+      Export
+    </button>
+  </div>
+  <p-table
+    [value]="tcsReportTemp"
+    [lazy]="true"
+    (onLazyLoad)="onLazyLoad($event)"
+    styleClass="p-datatable-sm"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Date</th>
+        <th>TCSA (A)</th>
+        <th>Money In-Transit (B)</th>
+        <th>Invest. in Govt. Securities</th>
+        <th>Invest. in FDR (D)</th>
+        <th>Wallet Balance (E)</th>
+        <th>Differnce</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item let-i="rowIndex">
+      <tr>
+        <td>{{ item.date }}</td>
+        <td>{{ item.tcsa }}</td>
+        <td>{{ item.moneyInTransit }}</td>
+        <td>{{ item.govtSecurities }}</td>
+        <td>{{ item.investFdr }}</td>
+        <td>{{ item.walletBalance }}</td>
+        <td>{{ item.difference }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="text-center p-4">No records found</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

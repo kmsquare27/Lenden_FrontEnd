@@ -37,14 +37,14 @@ export class BankManagementService {
   }
 
   addBank(data: FormData) {
-    // const payload = {
-    //   data,
-    //   url: '/api/v1/admin/financial-institute/bank/upload-bank-branch',
-    //   actionType: ActionTypeEnum.POST,
-    //   featureCode: FeatureCodeEnum.ADD_BANK_BRANCH,
-    //   remarks: 'ADD_BANK_BRANCH'
-    // }
-    // return this.tempRequestService.makeRequest(payload);
+    const payload = {
+      data,
+      url: '/api/v1/admin/financial-institute/bank/upload-bank-branch',
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_BANK_BRANCH,
+      remarks: 'ADD_BANK_BRANCH'
+    }
+    return this.tempRequestService.makeRequest(payload);
     const api = this.configService.getEndpointFor(`${this.url}/bank/upload-bank-branch`);
     return this.http.post(api, data);
   }

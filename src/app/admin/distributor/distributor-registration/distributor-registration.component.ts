@@ -268,24 +268,25 @@ export class DistributorRegistrationComponent {
   loadDistricts() {
     this.addressService.getDistricts().subscribe(
       (response: any) => {
-        console.log('Received districts:', response);
-
         const districts = response.data;
-        console.log('Districts data:', districts);
 
         if (Array.isArray(districts)) {
           this.districtOptions = districts.map((districtObj) => ({
             label: districtObj.district,
             value: districtObj.district,
           }));
-
-          console.log('Mapped district options:', this.districtOptions);
         } else {
-          console.error('Received data is not an array:', districts);
+          this.alertService.showCommonAlertMessage(
+            'Districts data is not an array',
+            'ERROR'
+          );
         }
       },
       (error) => {
-        console.error('Error fetching districts:', error);
+        this.alertService.showCommonAlertMessage(
+          'Error fetching districts:',
+          'ERROR'
+        );
       }
     );
   }
@@ -303,13 +304,18 @@ export class DistributorRegistrationComponent {
               value: divisionObj.division,
             })
           );
-          console.log('Mapped division options:', this.divisionOptions);
         } else {
-          console.error('Invalid response data:', response);
+          this.alertService.showCommonAlertMessage(
+            'Invalid response data:',
+            'ERROR'
+          );
         }
       },
       (error) => {
-        console.error('Error fetching divisions:', error);
+        this.alertService.showCommonAlertMessage(
+          'Error fetching divisions:',
+          'ERROR'
+        );
       }
     );
   }
@@ -319,8 +325,6 @@ export class DistributorRegistrationComponent {
     if (district) {
       this.addressService.getThanas(district.label).subscribe(
         (response: any) => {
-          console.log('Received thanas response:', response);
-
           const thanas = response?.data?.data;
           if (Array.isArray(thanas)) {
             console.log('Received thanas:', thanas);
@@ -329,20 +333,18 @@ export class DistributorRegistrationComponent {
               label: thanaObj.thana,
               value: thanaObj.thana,
             }));
-
-            console.log(
-              'Mapped thanas for dropdown:',
-              this.presentThanaOptions
-            );
           } else {
-            console.error(
+            this.alertService.showCommonAlertMessage(
               'Received thanas data is not an array or is empty:',
-              thanas
+              'ERROR'
             );
           }
         },
         (error) => {
-          console.error('Error fetching thanas:', error);
+          this.alertService.showCommonAlertMessage(
+            'Error fetching thanas:',
+            'ERROR'
+          );
         }
       );
     }
@@ -354,16 +356,16 @@ export class DistributorRegistrationComponent {
     if (bank) {
       this.distributorRegistration.getBranches(bank).subscribe(
         (response: any) => {
-          console.log('Received branches response:', response);
-
           if (response?.data) {
             // Directly assign the data array
             this.branchList = response.data;
-            console.log('Mapped branches for dropdown:', this.branchList);
           }
         },
         (error) => {
-          console.error('Error fetching branches:', error);
+          this.alertService.showCommonAlertMessage(
+            'Error fetching branches:',
+            'ERROR'
+          );
         }
       );
     }
@@ -376,10 +378,7 @@ export class DistributorRegistrationComponent {
     if (thana) {
       this.addressService.getPostOffices(thana).subscribe(
         (response: any) => {
-          console.log('Received post office response:', response);
-
           const postOffices = response.data?.data;
-          console.log('Post offices data:', postOffices);
 
           if (Array.isArray(postOffices)) {
             this.presentPostOfficeOptions = postOffices.map(
@@ -388,17 +387,18 @@ export class DistributorRegistrationComponent {
                 value: postOffice.postCode,
               })
             );
-
-            console.log(
-              'Mapped post office options:',
-              this.presentPostOfficeOptions
-            );
           } else {
-            console.error('Post offices data is not an array:', postOffices);
+            this.alertService.showCommonAlertMessage(
+              'Post offices data is not an array:',
+              'ERROR'
+            );
           }
         },
         (error) => {
-          console.error('Error fetching post offices:', error);
+          this.alertService.showCommonAlertMessage(
+            'Error fetching post offices:',
+            'ERROR'
+          );
         }
       );
     }
@@ -463,7 +463,6 @@ export class DistributorRegistrationComponent {
   }
   onBusinessDistrictChange() {
     const district = this.businessInfoForm.get('businessDistrict')?.value;
-    console.log('Selected business district:', district);
 
     if (district) {
       this.addressService.getThanas(district.label).subscribe(
@@ -472,26 +471,23 @@ export class DistributorRegistrationComponent {
 
           const thanas = response?.data?.data;
           if (Array.isArray(thanas)) {
-            console.log('Received thanas:', thanas);
 
             this.businessThanaOptions = thanas.map((thanaObj: any) => ({
               label: thanaObj.thana,
               value: thanaObj.thana,
             }));
-
-            console.log(
-              'Mapped thanas for business dropdown:',
-              this.businessThanaOptions
-            );
           } else {
-            console.error(
+            this.alertService.showCommonAlertMessage(
               'Received thanas data is not an array or is empty:',
               thanas
             );
           }
         },
         (error) => {
-          console.error('Error fetching thanas:', error);
+          this.alertService.showCommonAlertMessage(
+            'Error fetching thanas:',
+            'ERROR'
+          );
         }
       );
     }
@@ -504,10 +500,11 @@ export class DistributorRegistrationComponent {
             label: bankObj.bankName,
             value: bankObj.bankName,
           }));
-
-          console.log('Bank list loaded:', this.bankList);
         } else {
-          console.error('Error: Failed to fetch bank list');
+          this.alertService.showCommonAlertMessage(
+            'Error: Failed to fetch bank list',
+            'ERROR'
+          );
         }
       },
       (error) => {
@@ -680,15 +677,20 @@ export class DistributorRegistrationComponent {
     if (this.registrationForm.valid) {
       this.distributorRegistration.onSubmit(requestPayload).subscribe({
         next: (res: any) => {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          this.router.navigate(['/admin/distributor/pending-list']);
+          if (res.responseCode.startsWith('S')) {
+            this.alertService.showCommonAlertMessage(
+              res.responseMessage,
+              res.responseCode
+            );
+            this.router.navigate(['/admin/distributor/all']);
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.responseMessage,
+              res.responseCode
+            );
+          }
         },
         error: (err: any) => {
-          console.error('Error:', err);
-          // Show the error message if there's an error
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode
@@ -700,13 +702,10 @@ export class DistributorRegistrationComponent {
 
   copyPresentToPermanent(event: any) {
     if (event.checked) {
-      // First copy the address and district
       this.basicInfoForm.patchValue({
         permanentaddress: this.basicInfoForm.get('presentaddress')?.value,
         permanentDistrict: this.basicInfoForm.get('presentDistrict')?.value,
       });
-
-      // Trigger district change manually
       this.onPermanentDistrictChange();
 
       // Subscribe to thana options changes
