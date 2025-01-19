@@ -9,6 +9,7 @@ import { IMerchantRegisteredFilter } from '../../merchant/merchant-registered/me
 import { FileUpload } from 'primeng/fileupload';
 import { MessageService } from 'primeng/api';
 import { environment } from 'src/environments/environment';
+import {ChargeService} from "../../charges-fees/charge.service";
 const { v4: uuidv4 } = require('uuid');
 
 interface UploadEvent {
@@ -73,6 +74,7 @@ export class EmoneyFormComponent {
     private emoneyService: EmoneyService,
     private merchantService: MerchantService,
     private messageService: MessageService,
+    private chargeService: ChargeService,
   ) {
     this.maxDate = new Date();
   }
@@ -135,14 +137,14 @@ export class EmoneyFormComponent {
       routingNumber: ['', Validators.required],
       fromAccountNumber: [''],
       depositBranchName: [''],
-      depositeDate: ['', Validators.required],
+      depositeDate: [new Date().toISOString().split('T')[0], Validators.required],
       transactionNumber: [uuidv4() as string],
       referenceNo: [''],
       amount: ['', Validators.required],
       remarks: [''],
       uploadedDocumentList: [],
       transactionCode: ['E_MONEY', Validators.required],
-      featureCode: ['EM10', Validators.required],
+      featureCode: ['', Validators.required],
       userIdentity: ['', Validators.required],
       merchantName: ['', Validators.required],
       status: [''],
@@ -179,6 +181,31 @@ export class EmoneyFormComponent {
       merchantName: merchantName.displayName,
     })
   }
+
+  featureCodeOnBankNameChange(bank: any) {
+    const bankId = bank.id
+    const userType = 3
+    console.log('Selected bank:', bankId);
+    if (bankId) {
+      this.chargeService.getFeatureCodeByBankId(userType, bankId, "IN").subscribe(
+        (response: any) => {
+          console.log('Received response:', response);
+
+          if (response?.data) {
+            // Directly assign the data array
+            this.emoneyForm.patchValue({
+              featureCode : response.data.featureCode
+            })
+            console.log('Feature Code:', response.data);
+          }
+        },
+        (error) => {
+          console.error('Error fetching branches:', error);
+        }
+      );
+    }
+  }
+
 
   onFiledSourceChange(event: any) {
     let flag = true;

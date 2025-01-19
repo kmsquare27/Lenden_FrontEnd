@@ -351,7 +351,7 @@ export class CreatePayoutRequestComponent {
         this.eMoneyService.createDistributorPayoutRequest(this.distributorPayoutForm.value).subscribe(
           (res) => {
             if (res.responseCode.startsWith('S')) {
-              this.router.navigate(['/admin/distributor', 'e-money', 'all-request-list']);
+              this.router.navigate(['/admin/distributor', 'payout', 'all-request-list']);
               this.alertService.showSuccessMessage(res.responseMessage);
             } else {
               this.alertService.showAlertMessage(
