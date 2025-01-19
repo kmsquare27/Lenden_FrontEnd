@@ -1104,6 +1104,7 @@
       type="submit"
       (click)="onSubmit()"
       class="bg-green-500 text-white py-2 px-4 rounded"
+      [disabled]="registrationForm.invalid"
     >
       Submit
     </button>

@@ -26,3 +26,7 @@
   //   }
   // }
 }
+button:disabled {
+  background-color: #9ca3af; /* Gray color */
+  cursor: not-allowed;
+}
