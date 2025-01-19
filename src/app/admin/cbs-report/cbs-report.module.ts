@@ -17,6 +17,9 @@ import { StatementComponent } from './statement/statement.component';
 import { EmoneyReportListComponent } from './emoney-report/emoney-report-list/emoney-report-list.component';
 import { RitReportComponent } from './rit-report/rit-report.component';
 import { TcsReportComponent } from './tcs-report/tcs-report.component';
+import { DateWiseTcsaReportFormComponent } from './date-wise-tcsa-report/date-wise-tcsa-report-form/date-wise-tcsa-report-form.component';
+import { DateWiseTcsaReportListComponent } from './date-wise-tcsa-report/date-wise-tcsa-report-list/date-wise-tcsa-report-list.component';
+
 
 
 @NgModule({
@@ -32,7 +35,9 @@ import { TcsReportComponent } from './tcs-report/tcs-report.component';
     StatementComponent,
     EmoneyReportListComponent,
     RitReportComponent,
-    TcsReportComponent
+    TcsReportComponent,
+    DateWiseTcsaReportFormComponent,
+    DateWiseTcsaReportListComponent
   ],
   imports: [
     CommonModule,
