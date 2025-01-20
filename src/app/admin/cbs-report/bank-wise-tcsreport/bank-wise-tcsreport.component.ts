@@ -41,12 +41,13 @@ export class BankWiseTcsreportComponent {
 
   protected loadTcsReport() {
     this.isLoading = true;
-    this.cbsReportService.getTcsReport(this.filterCriteria).subscribe({
+    this.cbsReportService.getTcsbankReport(this.filterCriteria).subscribe({
       next: (res: any) => {
         const decoder = new TextDecoder('utf-8');
         const jsonString = decoder.decode(res);
         const data = JSON.parse(jsonString);
         this.banktcsReport = data.data || [];
+        console.log(this.banktcsReport);
         this.bankReportTemp = this.banktcsReport;
         this.totalRecords = this.banktcsReport.length;
         this.isLoading = false;
@@ -60,28 +61,28 @@ export class BankWiseTcsreportComponent {
 
   exportBankReport() {
     // ?format=xlsx&month=January
-    // this.cbsReportService
-    //   .exportTcsReport({
-    //     ...this.filterCriteria,
-    //     format: this.selectedFormat,
-    //   })
-    //   .subscribe({
-    //     next: (res: any) => {
-    //       this.downloadFile(res);
-    //       if (res.body.responseCode !== 'S100000') {
-    //         this.alertService.showCommonAlertMessage(
-    //           res.body.responseMessage,
-    //           res.body.responseCode
-    //         );
-    //       }
-    //     },
-    //     error: (err: any) => {
-    //       this.alertService.showCommonAlertMessage(
-    //         err.error.responseMessage,
-    //         err.error.responseCode
-    //       );
-    //     },
-    //   });
+    this.cbsReportService
+      .exportTcsbankReport({
+        ...this.filterCriteria,
+        format: this.selectedFormat,
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.downloadFile(res);
+          if (res.body.responseCode !== 'S100000') {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 
   onLazyLoad(event: any): void {
@@ -99,7 +100,7 @@ export class BankWiseTcsreportComponent {
   // }
 
   downloadFile(res: any) {
-    const fileName = 'TCS-Report';
+    const fileName = 'Bank-Wise TCS-Report';
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
     const file = new File([blob], fileName + '.xlsx', {
       type: 'application/vnd.ms.excel',
