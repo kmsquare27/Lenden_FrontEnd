@@ -92,6 +92,13 @@ export class EmoneyService {
     });
   }
 
+  getFeatureCode(id: any): Observable<any> {
+    console.log('URL' + id);
+    return this.http.get<any>(`${this.distributorEMoneyRequest}/request/get/by/${id}`, {
+      observe: 'response',
+    });
+  }
+
   queryAll(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get<any[]>(
