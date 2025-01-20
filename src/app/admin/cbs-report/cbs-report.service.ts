@@ -144,10 +144,22 @@ export class CbsReportService {
     });
   }
   getTcsReport(query: any) {
+    console.log('Raw query object:', query);
     const options: any = this.commonService.toQueryString(query) ?? '';
+    console.log('Query string options:', options);
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('admin/report');
-    return this.http.get(`${resourceUrl}/tcs?${options}`, {
+    return this.http.get(`${resourceUrl}/tcs/daily?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
+  getTcsbankReport(query: any) {
+    console.log('Raw query object:', query);
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    console.log('Query string options:', options);
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/tcs/bank?${options}`, {
       responseType: 'arraybuffer',
     });
   }
@@ -163,7 +175,16 @@ export class CbsReportService {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('admin/report');
-    return this.http.get(`${resourceUrl}/tcs/export?${options}`, {
+    return this.http.get(`${resourceUrl}/tcs/daily/export?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
+
+  exportTcsbankReport(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/tcs/bank/export?${options}`, {
       responseType: 'arraybuffer',
     });
   }

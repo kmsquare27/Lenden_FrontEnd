@@ -101,7 +101,7 @@ export class TcsReportComponent {
   }
 
   downloadFile(res: any) {
-    const fileName = 'TCS-Report';
+    const fileName = 'Date-Wise TCS-Report';
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
     const file = new File([blob], fileName + '.xlsx', {
       type: 'application/vnd.ms.excel',
