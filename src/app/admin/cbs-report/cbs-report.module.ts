@@ -19,6 +19,7 @@ import { RitReportComponent } from './rit-report/rit-report.component';
 import { TcsReportComponent } from './tcs-report/tcs-report.component';
 import { DateWiseTcsaReportFormComponent } from './date-wise-tcsa-report/date-wise-tcsa-report-form/date-wise-tcsa-report-form.component';
 import { DateWiseTcsaReportListComponent } from './date-wise-tcsa-report/date-wise-tcsa-report-list/date-wise-tcsa-report-list.component';
+import { BankWiseTcsreportComponent } from './bank-wise-tcsreport/bank-wise-tcsreport.component';
 
 
 
@@ -37,7 +38,8 @@ import { DateWiseTcsaReportListComponent } from './date-wise-tcsa-report/date-wi
     RitReportComponent,
     TcsReportComponent,
     DateWiseTcsaReportFormComponent,
-    DateWiseTcsaReportListComponent
+    DateWiseTcsaReportListComponent,
+    BankWiseTcsreportComponent
   ],
   imports: [
     CommonModule,
