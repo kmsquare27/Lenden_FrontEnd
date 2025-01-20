@@ -48,6 +48,17 @@
             />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionFeatureCode">Feature Code</label>
+            <input
+              pInputText
+              id="transactionFeatureCode"
+              type="text"
+              [readOnly]="transactionFeature?.id !== null"
+              formControlName="transactionFeatureCode"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionFeatureDescription"
               >Feature Description</label
             >

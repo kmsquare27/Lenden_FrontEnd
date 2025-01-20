@@ -24,6 +24,18 @@
               formControlName="transactionCategoryName"
             />
           </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionCategoryCode">Category Code</label>
+            <input
+              pInputText
+              id="transactionCategoryCode"
+              type="text"
+              formControlName="transactionCategoryCode"
+              [readonly]="transactionCategory?.transactionCategoryCode !== null"
+            />
+          </div>
+
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionCategoryDescription">Description</label>
             <input
