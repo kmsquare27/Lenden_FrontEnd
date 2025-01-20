@@ -13,6 +13,7 @@ import { EmoneyService } from '../../emoney/emoney.service';
 import { MessageService } from 'primeng/api';
 import { IDistributorRegisteredFilter } from '../distributor-registered.model';
 import { DistributorRegistrationService } from '../distributor-registration.service';
+import {ChargeService} from "../../charges-fees/charge.service";
 const { v4: uuidv4 } = require('uuid');
 interface UploadEvent {
   originalEvent: Event;
@@ -73,7 +74,8 @@ export class CreateEMoneyRequestComponent {
     private fileService: FileService,
     private emoneyService: EmoneyService,
     private distributorRegService: DistributorRegistrationService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private chargeService: ChargeService,
   ) {
     this.maxDate = new Date();
   }
@@ -351,6 +353,31 @@ export class CreateEMoneyRequestComponent {
       this.logInvalidFields(this.distributorEMoneyForm);
     }
   }
+
+  featureCodeOnBankNameChange(bank: any) {
+    const bankId = bank.id
+    const userType = 4
+    console.log('Selected bank:', bankId);
+    if (bankId) {
+      this.chargeService.getFeatureCodeByBankId(userType, bankId, "IN").subscribe(
+        (response: any) => {
+          console.log('Received response:', response);
+
+          if (response?.data) {
+            // Directly assign the data array
+            this.distributorEMoneyForm.patchValue({
+              featureCode : response.data.featureCode
+            })
+            console.log('Feature Code:', response.data);
+          }
+        },
+        (error) => {
+          console.error('Error fetching branches:', error);
+        }
+      );
+    }
+  }
+
 
   logInvalidFields(form: any): void {
     Object.keys(form.controls).forEach((controlName) => {
