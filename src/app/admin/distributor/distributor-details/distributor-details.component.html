@@ -105,18 +105,30 @@
         <!-- Documents -->
         <div class="bg-white rounded-lg shadow-lg p-6 md:col-span-2">
             <h2 class="text-xl font-semibold mb-4 text-gray-800">Documents</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div *ngIf="distributor?.ekycData?.nidFrontImageData" class="aspect-w-16 aspect-h-9">
-                    <img [src]="distributor?.ekycData?.nidFrontImageData" alt="NID Front"
-                        class="rounded-lg object-cover w-full h-full">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div *ngIf="distributor?.ekycData?.nidFrontImageData" class="space-y-2">
+                    <h3 class="text-lg font-medium text-gray-700 text-center">NID Front Side</h3>
+                    <div class="relative h-0 pb-[56.25%] bg-gray-50 rounded-lg">
+                        <img [src]="getImageUrl(distributor?.ekycData?.nidFrontImageData)"
+                            alt="NID Front" class="absolute inset-0 w-full h-full rounded-lg object-contain p-2"
+                            loading="lazy" decoding="async">
+                    </div>
                 </div>
-                <div *ngIf="distributor?.ekycData?.nidBackImageData" class="aspect-w-16 aspect-h-9">
-                    <img [src]="distributor?.ekycData?.nidBackImageData" alt="NID Back"
-                        class="rounded-lg object-cover w-full h-full">
+                <div *ngIf="distributor?.ekycData?.nidBackImageData" class="space-y-2">
+                    <h3 class="text-lg font-medium text-gray-700 text-center">NID Back Side</h3>
+                    <div class="relative h-0 pb-[56.25%] bg-gray-50 rounded-lg">
+                        <img [src]="getImageUrl(distributor?.ekycData?.nidBackImageData)"
+                            alt="NID Back" class="absolute inset-0 w-full h-full rounded-lg object-contain p-2"
+                            loading="lazy" decoding="async">
+                    </div>
                 </div>
-                <div *ngIf="distributor?.ekycData?.signatureImageData" class="aspect-w-16 aspect-h-9">
-                    <img [src]="distributor?.ekycData?.signatureImageData" alt="Signature"
-                        class="rounded-lg object-cover w-full h-full">
+                <div *ngIf="distributor?.ekycData?.signatureImageData" class="space-y-2">
+                    <h3 class="text-lg font-medium text-gray-700 text-center">Signature</h3>
+                    <div class="relative h-0 pb-[56.25%] bg-gray-50 rounded-lg">
+                        <img [src]="getImageUrl(distributor?.ekycData?.signatureImageData)"
+                            alt="Signature" class="absolute inset-0 w-full h-full rounded-lg object-contain p-2"
+                            loading="lazy" decoding="async">
+                    </div>
                 </div>
             </div>
         </div>

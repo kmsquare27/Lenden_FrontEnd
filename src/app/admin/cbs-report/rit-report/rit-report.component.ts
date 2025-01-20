@@ -33,10 +33,6 @@ export class RitReportComponent {
     sortOrder: 'asc',
   };
 
-  ngOnInit(): void {
-    this.loadRitReport();
-  }
-
   onMonthChange(event: Month): void {
     this.selectedMonth = event;
     this.filterCriteria.month = event.name;
