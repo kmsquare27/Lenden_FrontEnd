@@ -12,9 +12,9 @@ import { CommonService } from 'src/app/shared/services/common.service';
   providedIn: 'root'
 })
 export class ChargeService {
-  
+
   private url = 'charge-and-fee';
-  
+
   constructor(
     private http: HttpClient,
     private configService: ApplicationConfigService,
@@ -28,7 +28,7 @@ export class ChargeService {
     console.log(api);
     return this.http.get<ICharge[]>(`${api}?${queryStr}`);
   }
- 
+
   create(data: ICharge) : Observable<any> {
     const payload = {
       data,
@@ -65,7 +65,6 @@ export class ChargeService {
     const api = this.configService.getEndpointFor(`${this.url}/transaction-config/transaction-category-list`);
     return this.http.get(api);
   }
-
   getFeatureCodeDropDown() {
     const api = this.configService.getEndpointFor(`${this.url}/transaction-config/transaction-feature-list`);
     return this.http.get(api);
@@ -95,5 +94,9 @@ export class ChargeService {
     return this.http.get(api);
   }
 
+  getFeatureCodeByBankId(userType : any, bankId : any, transactionType : any) : Observable<ICharge> {
+    const api = this.configService.getEndpointFor(`${this.url}/transaction-feature/featureCode/${userType}/${bankId}/${transactionType}`);
+    return this.http.get<ICharge>(api);
+  }
 
 }

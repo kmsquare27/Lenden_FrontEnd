@@ -83,7 +83,7 @@
               [optionLabel]="'displayName'"
               [(ngModel)]="bank"
               [ngModelOptions]="{ standalone: true }"
-              (onChange)="setBankData(bank)"
+              (onChange)="setBankData(bank);featureCodeOnBankNameChange(bank)"
             ></p-dropdown>
           </div>
 
