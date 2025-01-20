@@ -14,6 +14,7 @@ import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthval
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AddressService } from '../address.service';
 import { DistributorRegistrationService } from '../distributor-registration.service';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 // First, define an interface for the branch structure
 interface Branch {
@@ -609,7 +610,7 @@ export class DistributorRegistrationComponent {
     };
 
     return {
-      userType: 4,
+      userType: UserType.DISTRIBUTOR,
       phoneNo: formValue.basicInfo.phone,
       basicInformation: this.cleanObject(basicInformation),
       userDetails: this.cleanObject(userDetails),

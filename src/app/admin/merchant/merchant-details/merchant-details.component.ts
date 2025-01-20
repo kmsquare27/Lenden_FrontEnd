@@ -4,6 +4,7 @@ import { Location } from '@angular/common';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { MerchantDetailsService } from './merchant-details.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 @Component({
   selector: 'app-merchant-details',
   templateUrl: './merchant-details.component.html',
@@ -17,7 +18,8 @@ export class MerchantDetailsComponent {
     private activatedRoute: ActivatedRoute,
     private route: Router,
     private alertService: AlertService,
-    private location: Location
+    private location: Location, 
+    private commonService: CommonService
   ) {}
 
   ngOnInit(): void {
@@ -50,5 +52,9 @@ export class MerchantDetailsComponent {
   }
   goBack(): void {
     this.location.back();
+  }
+
+  getImageUrl(imageUrl: string) {
+    return this.commonService.getImageUrl(imageUrl);
   }
 }

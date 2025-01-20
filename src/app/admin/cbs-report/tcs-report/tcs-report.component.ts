@@ -29,10 +29,6 @@ export class TcsReportComponent {
     month: null,
   };
 
-  ngOnInit(): void {
-    this.loadTcsReport();
-  }
-
   onMonthChange(event: Month): void {
     this.selectedMonth = event;
     this.filterCriteria.month = event.name;

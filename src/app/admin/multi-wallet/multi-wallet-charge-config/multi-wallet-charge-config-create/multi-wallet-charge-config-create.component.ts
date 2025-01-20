@@ -4,9 +4,9 @@ import { Router } from '@angular/router';
 import { Validators } from 'ngx-editor';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AccountService } from 'src/app/auth/account.service';
-import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { MultiWalletService } from '../../multi-wallet.service';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 
 @Component({
   selector: 'app-multi-wallet-charge-config-create',
@@ -85,33 +85,54 @@ export class MultiWalletChargeConfigCreateComponent {
   onFeatureCodeChange(): void {
     this.multiWalletChargeDetailsInfoList.clear();
 
-    // Get the selected feature's userType
     const selectedFeature = this.transactionFeatureCodeList.find(
       (feature: any) =>
         feature.transactionFeatureCode === this.selectedTransactionFeature
     );
     const userType = selectedFeature?.userType;
-    console.log('userType', userType);
 
-    this.walletIdList.forEach((elem: any) => {
-      const walletTitle = this.getWalletNameById(elem.key);
-
-      this.multiWalletChargeDetailsInfoList.push(
-        this.fb.group({
-          walletId: [walletTitle, Validators.required],
-          chargeValueInPercent: [
-            null,
-            [
-              Validators.required,
-              Validators.minLength(0),
-              Validators.maxLength(100),
-            ],
-          ],
-          priority: ['', Validators.required],
-          userType: [userType], // Add userType to the form group
+    this.multiWalletService
+      .getWalletListByUserType(userType)
+      .pipe(
+        catchError((error) => {
+          this.alertService.showCommonAlertMessage(
+            'Failed to fetch wallet list',
+            'ERROR'
+          );
+          return of(error);
         })
-      );
-    });
+      )
+      .subscribe((response: any) => {
+        if (response?.data) {
+          this.walletIdList = [...response.data];
+          this.priorityRangeList = Array.from(
+            { length: this.walletIdList?.length },
+            (_, i) => i + 1
+          );
+
+          // Create form controls for each wallet
+          this.walletIdList.forEach((elem: any) => {
+            const walletTitle = this.getWalletNameById(elem.key);
+
+            this.multiWalletChargeDetailsInfoList.push(
+              this.fb.group({
+                walletId: [elem.key, Validators.required],
+                walletName: [walletTitle],
+                chargeValueInPercent: [
+                  null,
+                  [
+                    Validators.required,
+                    Validators.minLength(0),
+                    Validators.maxLength(100),
+                  ],
+                ],
+                priority: ['', Validators.required],
+                userType: [userType],
+              })
+            );
+          });
+        }
+      });
   }
 
   updateChargeValue(event: any, index: any) {
@@ -161,6 +182,7 @@ export class MultiWalletChargeConfigCreateComponent {
     this.remarksDetails = 'Multi wallet charge configuration has been created';
 
     const isValidPriority = this.checkWalletPriorityValidity();
+   
     if (isValidPriority) {
       this.multiWalletService
         .createMultiWalletChargeConfigMaker(
@@ -195,18 +217,17 @@ export class MultiWalletChargeConfigCreateComponent {
 
   getWalletValueByName(walletName: any) {
     const result = this.walletIdList.filter(
-      (elem: any) => elem.value == walletName
+      (elem: any) => elem.key == walletName
     );
     return result.length > 0 ? result[0].key : null;
   }
-
   updateFormData() {
     const formData = this.multiWalletChargeConfigCreationForm?.value;
     formData.multiWalletChargeDetailsInfoList =
       formData.multiWalletChargeDetailsInfoList.map((elem: any) => {
-        console.log('Element Id', elem.walletId);
-        elem.walletId = this.getWalletValueByName(elem.walletId);
-        return elem;
+        const { walletName, userType, ...rest } = elem; // Destructure to remove unwanted fields
+        rest.walletId = this.getWalletValueByName(rest.walletId);
+        return rest;
       });
     return formData;
   }

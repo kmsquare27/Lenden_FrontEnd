@@ -4,6 +4,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CustomerDetailsService } from './customer-details.service';
 import { Location } from '@angular/common';
+import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
   selector: 'app-customer-details',
@@ -17,7 +18,8 @@ export class CustomerDetailsComponent {
     private activatedRoute: ActivatedRoute,
     private route: Router,
     private alertService: AlertService,
-    private location: Location
+    private location: Location,
+    private commonService: CommonService
   ) {}
 
   ngOnInit(): void {
@@ -50,5 +52,8 @@ export class CustomerDetailsComponent {
   }
   goBack(){
     this.location.back();
+  }
+  getImageUrl(imageData: any) {
+    return this.commonService.getImageUrl(imageData);
   }
 }
