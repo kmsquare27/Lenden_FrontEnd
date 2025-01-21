@@ -33,7 +33,11 @@ export class MultiWalletService {
     );
   }
 
-  // /api/v1/multi-wallet/wallet/get-list-by-user-type/5
+  getWalletListByUserType(userType: number): Observable<any> {
+    const api = `${this.multiWalletServiceRequestUrl}/wallet/get-list-by-user-type/${userType}`;
+    return this.http.get<any>(`${api}`);
+  }
+
 
   getMultiWalletChargeConfigList(
     query?: any

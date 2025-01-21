@@ -16,6 +16,7 @@ import { CustomerService } from '../customer.service';
 import { Router } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { filter } from 'rxjs/operators';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 interface DropdownOption {
   label: string;
@@ -387,7 +388,7 @@ export class CustomerRegistrationComponent implements OnInit {
     const { basicInfo, attachmentInfo } = this.registrationForm.value;
 
     return {
-      userType: 1, // Customer type
+      userType: UserType.CUSTOMER, // Customer type
       phoneNo: basicInfo.phone,
       basicInformation: this.cleanObject({
         fullName: basicInfo.fullName,

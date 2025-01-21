@@ -14,6 +14,7 @@ import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthval
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { DsrRegistrationService } from '../dsr-registration.service';
 import { Router } from '@angular/router';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 interface DropdownOption {
   label: string;
@@ -365,7 +366,7 @@ export class DSRRegistrationComponent implements OnInit {
     const { basicInfo, introducerInfo, attachmentInfo } =
       this.registrationForm.value;
     return {
-      userType: 5,
+      userType: UserType.DSR,
       phoneNo: basicInfo.phone,
       basicInformation: this.cleanObject({
         incomeSource: null,

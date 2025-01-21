@@ -1,12 +1,12 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Validators } from 'ngx-editor';
+import { catchError, forkJoin, of } from 'rxjs';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { MultiWalletService } from '../../multi-wallet.service';
-import { catchError, forkJoin, of } from 'rxjs';
-import { Validators } from 'ngx-editor';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-multi-wallet-charge-config-details',
@@ -22,7 +22,7 @@ export class MultiWalletChargeConfigDetailsComponent {
   multiWalletChargeConfigDetails: any;
   featureCode: string = '';
   priorityRangeList: any;
-  featureName:any;
+  featureName: any;
 
   constructor(
     private route: Router,
@@ -65,8 +65,11 @@ export class MultiWalletChargeConfigDetailsComponent {
               res.responseCode
             );
           }
+          this.featureName = this.transactionFeatureCodeList.find(
+            (elem: any) => elem.transactionFeatureCode === featureCode
+          )?.transactionFeatureName;
+
           this.multiWalletChargeConfigDetails = res?.data;
-          this.featureName = this.multiWalletChargeConfigDetails?.featureName;
           this.featureCode = this.multiWalletChargeConfigDetails?.featureCode;
           this.priorityRangeList = Array.from(
             {
@@ -95,7 +98,7 @@ export class MultiWalletChargeConfigDetailsComponent {
       this.multiWalletChargeConfigUpdateForm = this.fb.group({
         id: [this.multiWalletChargeConfigDetails.id],
         transactionFeatureCode: [
-          this.multiWalletChargeConfigDetails.featureCode,
+          this.activatedRoute.snapshot.params['featureCode'],
           Validators.required,
         ],
         multiWalletChargeDetailsInfoList: this.fb.array([]),
@@ -129,7 +132,7 @@ export class MultiWalletChargeConfigDetailsComponent {
         );
       });
     } catch (e) {
-      console.log('++++++++++ Error', e);
+      // Error handling can remain silent or you could add proper error handling here
     }
   }
 
@@ -168,7 +171,7 @@ export class MultiWalletChargeConfigDetailsComponent {
   checkSubmissionValidity() {
     let isDisable = true;
     const transactionFeatureCode =
-      this.multiWalletChargeConfigUpdateForm?.value?.transactionFeatureCode;
+      this.activatedRoute.snapshot.params['featureCode'];
     const walletCharges =
       this.multiWalletChargeConfigUpdateForm?.value
         ?.multiWalletChargeDetailsInfoList;
@@ -186,19 +189,29 @@ export class MultiWalletChargeConfigDetailsComponent {
 
   submit() {
     delete this.multiWalletChargeConfigUpdateForm?.value.id;
-    this.displayData = JSON.stringify(
-      this.multiWalletChargeConfigUpdateForm?.value
-    );
+
+    const formValue = {
+      ...this.multiWalletChargeConfigUpdateForm?.value,
+      transactionFeatureCode:
+        this.activatedRoute.snapshot.params['featureCode'],
+    };
+
+    this.displayData = JSON.stringify(formValue);
     this.remarksDetails = 'Multi wallet charge configuration has been updated';
     const isValidPriority = this.checkWalletPriorityValidity();
+
     if (isValidPriority) {
+      const updatedFormData = this.updateFormData();
+      updatedFormData.transactionFeatureCode =
+        this.activatedRoute.snapshot.params['featureCode'];
+
       this.multiWalletService
         .updateMultiWalletChargeConfigMaker(
-          this.updateFormData(),
+          updatedFormData,
           this.displayData,
           this.remarksDetails,
           this.featureCode,
-          FeatureCodeEnum.UPDATE_MULTI_WALLET_CONFIGURATION
+          FeatureCodeEnum.UPDATE_MULTI_WALLET_CONFIGURATION,
         )
         .subscribe({
           next: (res: any) => {
@@ -209,18 +222,7 @@ export class MultiWalletChargeConfigDetailsComponent {
             this.multiWalletChargeConfigUpdateForm.reset();
             this.route.navigate(['/admin/multi-wallet/charge-config']);
           },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
         });
-    } else {
-      this.alertService.showCommonAlertMessage(
-        'Priority can not be same',
-        'E0000'
-      );
     }
   }
 

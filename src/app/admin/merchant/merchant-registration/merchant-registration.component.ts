@@ -17,6 +17,7 @@ import { MerchantService } from '../merchant.service';
 import { Router } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { filter } from 'rxjs/operators';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-merchant-registration',
@@ -588,7 +589,7 @@ export class MerchantRegistrationComponent {
     };
 
     return {
-      userType: 2,
+      userType: UserType.MERCHANT,
       phoneNo: formValue.basicInfo.phone,
       basicInformation: this.cleanObject(basicInformation),
       userDetails: this.cleanObject(userDetails),
