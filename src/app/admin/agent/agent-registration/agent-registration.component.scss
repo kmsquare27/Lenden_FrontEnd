@@ -1,25 +1,23 @@
-.text-custom {
-  color: #6c757d;
-  font-size: 24px;
-}
-.account-creation {
-  display: flex;
-  align-items: center;
-}
-.logo-icon {
-  font-size: 16px;
-  color: #6c757d;
-  margin-right: 8px;
-}
+:host ::ng-deep {
+  .p-dropdown {
+    width: 100%;
+  }
 
-.account-text {
-  font-size: 16px;
-  color: #6c757d;
-  font-weight: 500;
-}
-::ng-deep .p-dropdown {
-  width: 100% !important;
-  box-sizing: border-box;
+  .p-calendar {
+    width: 100%;
+
+    .p-inputtext {
+      width: 100%;
+    }
+  }
+
+  .field {
+    margin-bottom: 1.5rem;
+
+    &.mb-0 {
+      margin-bottom: 0;
+    }
+  }
 }
 button:disabled {
   background-color: #9ca3af; /* Gray color */

@@ -155,10 +155,11 @@ export class AgentRegistrationComponent implements OnInit {
     });
 
     this.licenseInfoForm = this.fb.group({
+      tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
-      tradeLicenseExpiryDate: ['', Validators.required],
-      taxIdNumber: [''],
+      taxIdNumber: ['', Validators.required],
+      DateofExpire: ['', Validators.required],
     });
 
     this.attachmentInfoForm = this.fb.group({
