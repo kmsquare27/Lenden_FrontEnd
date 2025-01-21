@@ -572,7 +572,7 @@ export class MerchantRegistrationComponent {
       nidFrontImageData: formValue.attachmentInfo.nidFront || null,
       nidBackImageData: formValue.attachmentInfo.nidBack || null,
 
-      signatureImageData: formValue.attachmentInfo.picture || null,
+      liveSelfieImageData: formValue.attachmentInfo.picture || null,
       fatherName: formValue.basicInfo.fatherName || null,
       motherName: formValue.basicInfo.motherName || null,
       presentDivision: formValue.basicInfo.presentDivision?.value || null,

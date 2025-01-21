@@ -408,7 +408,7 @@ export class DSRRegistrationComponent implements OnInit {
         gender: basicInfo.gender,
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
-        signatureImageData: attachmentInfo.picture,
+        liveSelfieImageData: attachmentInfo.picture,
       }),
     };
   }

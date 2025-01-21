@@ -4,48 +4,105 @@
     <i class="fas fa-user-plus logo-icon"></i>
     <span class="account-text">Account Creation – Agent Registration</span>
   </div>
-
-  <div class="flex items-center p-2 bg-gray-50 mb-4">
-    <div class="w-full">
-      <div class="flex flex-col items-center p-2">
-        <div class="relative w-full">
+  <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+    <!-- Mobile Stepper (Vertical Layout) -->
+    <div class="md:hidden">
+      <div class="flex flex-col space-y-4">
+        <div
+          *ngFor="let step of steps; let i = index"
+          class="flex items-center space-x-4"
+          [ngClass]="{ 'opacity-40': i > currentStep }"
+        >
+          <!-- Step Circle -->
           <div
-            class="w-full border-t border-gray-300 absolute top-1/2 transform -translate-y-1/2"
-          ></div>
-
-          <div class="flex justify-between items-center relative z-10 px-2">
-            <div
-              *ngFor="let step of steps; let i = index"
-              class="flex items-center justify-center"
-            >
-              <div
-                class="w-10 h-10 flex justify-center items-center rounded-full"
-                [ngClass]="{
-                  'bg-blue-500 text-white': i === currentStep,
-                  'bg-gray-300 text-gray-700': i !== currentStep
-                }"
-              >
-                {{ i + 1 }}
-              </div>
-            </div>
+            class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+            [ngClass]="{
+              'bg-blue-300 text-white': i === currentStep,
+              'bg-white border-2 border-gray-300 text-gray-500':
+                i > currentStep,
+              'bg-green-500 text-white': i < currentStep
+            }"
+          >
+            <i *ngIf="i < currentStep" class="fas fa-check text-sm"></i>
+            <span *ngIf="i >= currentStep">{{ i + 1 }}</span>
           </div>
+          <!-- Step Label -->
+          <span
+            class="text-sm"
+            [ngClass]="{
+              'text-blue-300 font-medium': i === currentStep,
+              'text-gray-400': i > currentStep,
+              'text-green-500 font-medium': i < currentStep
+            }"
+          >
+            {{ step }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Stepper (Horizontal Layout) -->
+    <div class="hidden md:block relative">
+      <div class="relative">
+        <!-- Progress Line -->
+        <div class="absolute top-5 left-0 right-0 hidden md:block">
+          <div class="h-0.5 w-full bg-gray-200"></div>
         </div>
 
-        <!-- Step Names Below the Circles -->
-        <div class="flex justify-between w-full mt-1">
+        <!-- Stepper Items -->
+        <div
+          class="relative flex flex-wrap gap-y-4 justify-between items-start"
+        >
           <div
             *ngFor="let step of steps; let i = index"
-            class="flex flex-col items-center p-2"
+            class="flex flex-col items-center min-w-[100px] sm:min-w-[120px] px-1 group relative"
+            [class.flex-grow]="steps.length <= 4"
           >
-            <p
-              class="text-sm"
+            <!-- Connector Line for Mobile -->
+            <div
+              *ngIf="i !== steps.length - 1"
+              class="absolute h-10 w-0.5 bg-gray-200 top-8 left-1/2 md:hidden"
+              [ngClass]="{ 'bg-green-500': i < currentStep }"
+            ></div>
+
+            <!-- Step Circle -->
+            <div
+              class="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 relative z-10"
               [ngClass]="{
-                'text-blue-500': i === currentStep,
-                'text-gray-700': i !== currentStep
+                'bg-blue-300 text-white': i === currentStep,
+                'bg-white border-2 border-gray-300 text-gray-500':
+                  i > currentStep,
+                'bg-green-500 text-white': i < currentStep,
+                'border-2': i >= currentStep
+              }"
+            >
+              <i *ngIf="i < currentStep" class="fas fa-check text-sm"></i>
+              <span *ngIf="i >= currentStep" class="text-sm font-medium">{{
+                i + 1
+              }}</span>
+            </div>
+
+            <!-- Step Label -->
+            <span
+              class="mt-1 text-xs text-center break-words max-w-[100px] sm:max-w-[120px]"
+              [ngClass]="{
+                'text-blue-300 font-medium': i === currentStep,
+                'text-gray-400': i > currentStep,
+                'text-green-500 font-medium': i < currentStep
               }"
             >
               {{ step }}
-            </p>
+            </span>
+
+            <!-- Progress Line Between Steps -->
+            <div
+              *ngIf="i !== steps.length - 1"
+              class="hidden md:block absolute h-0.5 w-[calc(100%-2rem)] top-4 left-[calc(50%+1rem)] -z-10"
+              [ngClass]="{
+                'bg-green-500': i < currentStep,
+                'bg-gray-200': i >= currentStep
+              }"
+            ></div>
           </div>
         </div>
       </div>
@@ -54,9 +111,9 @@
 
   <!-- Card View -->
   <div class="flex flex-col justify-center">
-    <!-- <div class="text-center">
-        <h3 class="text-xl font-bold">{{ steps[currentStep] }}</h3>
-      </div> -->
+    <div class="text-center">
+      <h3 class="text-xl font-bold">{{ steps[currentStep] }}</h3>
+    </div>
     <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
       <div
         *ngIf="currentStep === 0"
