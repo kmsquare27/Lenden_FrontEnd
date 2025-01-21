@@ -580,7 +580,7 @@ export class AgentRegistrationComponent implements OnInit {
         permanentPostalCode: basicInfo.permanentPostalcode?.value,
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
-        signatureImageData: attachmentInfo.picture,
+        liveSelfieImageData: attachmentInfo.picture,
       }),
       bankInformation: this.cleanObject({
         bankAccountNo: bankInfo.accountNumber,

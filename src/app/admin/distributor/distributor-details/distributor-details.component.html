@@ -108,26 +108,30 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div *ngIf="distributor?.ekycData?.nidFrontImageData" class="space-y-2">
                     <h3 class="text-lg font-medium text-gray-700 text-center">NID Front Side</h3>
-                    <div class="relative h-0 pb-[56.25%] bg-gray-50 rounded-lg">
-                        <img [src]="getImageUrl(distributor?.ekycData?.nidFrontImageData)"
-                            alt="NID Front" class="absolute inset-0 w-full h-full rounded-lg object-contain p-2"
-                            loading="lazy" decoding="async">
+                    <div class="flex justify-center">
+                        <p-image [src]="getImageUrl(distributor?.ekycData?.nidFrontImageData)" alt="NID Front"
+                            [preview]="true" imageClass="w-full h-[300px] object-contain rounded-lg"></p-image>
                     </div>
                 </div>
                 <div *ngIf="distributor?.ekycData?.nidBackImageData" class="space-y-2">
                     <h3 class="text-lg font-medium text-gray-700 text-center">NID Back Side</h3>
-                    <div class="relative h-0 pb-[56.25%] bg-gray-50 rounded-lg">
-                        <img [src]="getImageUrl(distributor?.ekycData?.nidBackImageData)"
-                            alt="NID Back" class="absolute inset-0 w-full h-full rounded-lg object-contain p-2"
-                            loading="lazy" decoding="async">
+                    <div class="flex justify-center">
+                        <p-image [src]="getImageUrl(distributor?.ekycData?.nidBackImageData)" alt="NID Back"
+                            [preview]="true" imageClass="w-full h-[300px] object-contain rounded-lg"></p-image>
                     </div>
                 </div>
                 <div *ngIf="distributor?.ekycData?.signatureImageData" class="space-y-2">
                     <h3 class="text-lg font-medium text-gray-700 text-center">Signature</h3>
-                    <div class="relative h-0 pb-[56.25%] bg-gray-50 rounded-lg">
-                        <img [src]="getImageUrl(distributor?.ekycData?.signatureImageData)"
-                            alt="Signature" class="absolute inset-0 w-full h-full rounded-lg object-contain p-2"
-                            loading="lazy" decoding="async">
+                    <div class="flex justify-center">
+                        <p-image [src]="getImageUrl(distributor?.ekycData?.signatureImageData)" alt="Signature"
+                            [preview]="true" imageClass="w-full h-[300px] object-contain rounded-lg"></p-image>
+                    </div>
+                </div>
+                <div *ngIf="distributor?.ekycData?.liveSelfieImageData" class="space-y-2">
+                    <h3 class="text-lg font-medium text-gray-700 text-center">Selfie</h3>
+                    <div class="flex justify-center">
+                        <p-image [src]="getImageUrl(distributor?.ekycData?.liveSelfieImageData)" alt="Selfie"
+                            [preview]="true" imageClass="w-full h-[300px] object-contain rounded-lg"></p-image>
                     </div>
                 </div>
             </div>

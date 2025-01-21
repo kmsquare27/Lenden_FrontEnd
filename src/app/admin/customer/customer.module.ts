@@ -36,6 +36,7 @@ import { CustomerListBaseComponent } from './shared/customer-list-base/customer-
 import { AllCustomerComponent } from './all-customer/all-customer.component';
 import { ApprovedCustomerComponent } from './approved-customer/approved-customer.component';
 import { PendingCustomerComponent } from './pending-customer/pending-customer.component';
+import { FileUploadModule } from 'primeng/fileupload';
 @NgModule({
   declarations: [
     CustomerListComponent,
@@ -58,7 +59,6 @@ import { PendingCustomerComponent } from './pending-customer/pending-customer.co
     AllCustomerComponent,
     ApprovedCustomerComponent,
     PendingCustomerComponent,
-    // CustomerPendingListComponent,
   ],
   imports: [
     CommonModule,
@@ -67,6 +67,7 @@ import { PendingCustomerComponent } from './pending-customer/pending-customer.co
     SharedModule,
     UIComponentModule,
     ImageModule,
+    FileUploadModule,
     StepsModule,
     AccordionModule,
     RatingModule,
