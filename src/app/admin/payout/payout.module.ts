@@ -14,6 +14,7 @@ import { PayoutPendingListComponent } from './pending/payout-pending-list/payout
 import { DialogModule } from 'primeng/dialog';
 import { SharedModule } from "../../shared/shared.module";
 import { CreatePayoutRequestComponent } from './create-payout-request/create-payout-request.component';
+import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-all-request-list.component';
 
 @NgModule({
     declarations: [
@@ -25,6 +26,7 @@ import { CreatePayoutRequestComponent } from './create-payout-request/create-pay
         PayoutMerchantReportComponent,
         PayoutPendingListComponent,
         CreatePayoutRequestComponent,
+        PayoutAllRequestListComponent,
     ],
     imports: [
         CommonModule,

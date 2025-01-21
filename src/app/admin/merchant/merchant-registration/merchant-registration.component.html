@@ -302,25 +302,33 @@
               >
             </div>
 
-            <div>
-              <label for="dob" class="block font-semibold">
-                Date of Birth <span class="text-red-400">*</span>
+            <!-- Date of Birth -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Date of Birth <span class="text-red-500">*</span>
               </label>
-
-              <input
-                id="dob"
+              <p-calendar
                 formControlName="dob"
-                type="date"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                styleClass="w-full"
+                [readonlyInput]="true"
+                [ngClass]="{
+                  'ng-invalid ng-dirty':
+                    basicInfoForm.controls['dob'].touched &&
+                    basicInfoForm.controls['dob'].invalid
+                }"
+              >
+              </p-calendar>
+              <small
+                class="text-red-500 mt-1 block"
                 *ngIf="
                   basicInfoForm.controls['dob'].touched &&
                   basicInfoForm.controls['dob'].hasError('required')
                 "
-                class="text-red-500 text-sm"
-                >please select Date of birth</span
               >
+                Please select Date of Birth
+              </small>
             </div>
           </div>
         </div>
@@ -1019,27 +1027,34 @@
                 Field is required
               </span>
             </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="DateofExpire" class="block font-semibold">
-                Date of Exoire of Trade License<span class="text-red-400"
-                  >*</span
-                >
+            <!-- Date of Expire -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Date of Expire of Trade License
+                <span class="text-red-500">*</span>
               </label>
-              <input
-                id="DateofExpire"
+              <p-calendar
                 formControlName="DateofExpire"
-                type="date"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
-              <span
-                *ngIf="
-                  licenseInfoForm.get('DateofExpire')?.touched &&
-                  licenseInfoForm.get('DateofExpire')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                styleClass="w-full"
+                [readonlyInput]="true"
+                [ngClass]="{
+                  'ng-invalid ng-dirty':
+                    licenseInfoForm.controls['DateofExpire'].touched &&
+                    licenseInfoForm.controls['DateofExpire'].invalid
+                }"
               >
-                Field is required
-              </span>
+              </p-calendar>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  licenseInfoForm.controls['DateofExpire'].touched &&
+                  licenseInfoForm.controls['DateofExpire'].hasError('required')
+                "
+              >
+                Expiry Date is required
+              </small>
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="tradeLicenseAuthority" class="block font-semibold">
