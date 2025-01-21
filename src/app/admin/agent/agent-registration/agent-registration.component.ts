@@ -6,13 +6,16 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { Router } from '@angular/router';
+import moment from 'moment';
+import { filter, take } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AgentRegistrationService } from '../agent-registration.service';
-import { Router } from '@angular/router';
 
 interface DropdownOption {
   label: string;
@@ -77,6 +80,8 @@ export class AgentRegistrationComponent implements OnInit {
     BUSINESS_TYPE: [],
   };
 
+  minDate: Date = new Date();
+
   constructor(
     private fb: FormBuilder,
     private addressService: AddressServiceService,
@@ -113,7 +118,7 @@ export class AgentRegistrationComponent implements OnInit {
         ],
       ],
       email: ['', [Validators.email]],
-      dob: ['', Validators.required],
+      dob: ['', [Validators.required, AgeValidatorService.validate(18)]],
       presentaddress: ['', Validators.required],
       presentPostalcode: ['', Validators.required],
       presentDistrict: ['', Validators.required],
@@ -153,9 +158,10 @@ export class AgentRegistrationComponent implements OnInit {
     });
 
     this.licenseInfoForm = this.fb.group({
+      tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
-      tradeLicenseExpiryDate: ['', Validators.required],
+      tradeLicenseExpiryDate: [null, Validators.required],
       taxIdNumber: [''],
     });
 
@@ -522,6 +528,11 @@ export class AgentRegistrationComponent implements OnInit {
       attachmentInfo,
     } = this.registrationForm.value;
 
+    const licenseExpiryDate = licenseInfo.tradeLicenseExpiryDate;
+    const formattedExpiryDate = licenseExpiryDate
+      ? moment(licenseExpiryDate).format('YYYY-MM-DD')
+      : null;
+
     return {
       userType: 3, // Agent type
       phoneNo: basicInfo.phone,
@@ -557,7 +568,7 @@ export class AgentRegistrationComponent implements OnInit {
         introducerRelation: introducerInfo.introducerRelation,
         tradeLicenseNumber: licenseInfo.tradeLicenseNumber,
         tradeLicenseAuthority: licenseInfo.tradeLicenseAuthority,
-        tradeLicenseExpiryDate: licenseInfo.tradeLicenseExpiryDate,
+        tradeLicenseExpiryDate: formattedExpiryDate,
         taxIdNumber: licenseInfo.taxIdNumber,
         distributorWalletNo: basicInfo.DistributorWalletNo?.value,
         dsrWalletNo: basicInfo.DSRWalletNo?.value,
@@ -565,7 +576,7 @@ export class AgentRegistrationComponent implements OnInit {
       }),
       ekycData: this.cleanObject({
         fullName: basicInfo.fullName,
-        dob: basicInfo.dob,
+        dob: moment(basicInfo.dob).format('YYYY-MM-DD'),
         nid: basicInfo.nid,
         gender: basicInfo.gender,
         presentAddress: basicInfo.presentaddress,
@@ -578,7 +589,7 @@ export class AgentRegistrationComponent implements OnInit {
         permanentPostalCode: basicInfo.permanentPostalcode?.value,
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
-        signatureImageData: attachmentInfo.picture,
+        liveSelfieImageData: attachmentInfo.picture,
       }),
       bankInformation: this.cleanObject({
         bankAccountNo: bankInfo.accountNumber,
@@ -667,5 +678,90 @@ export class AgentRegistrationComponent implements OnInit {
   // Bank Methods
   onBankNameChange(): void {
     this.onBankChange();
+  }
+
+  copyPresentToPermanent(event: any) {
+    if (event.checked) {
+      this.basicInfoForm.patchValue({
+        permanentaddress: this.basicInfoForm.get('presentaddress')?.value,
+        permanentDistrict: this.basicInfoForm.get('presentDistrict')?.value,
+      });
+      this.onPermanentDistrictChange();
+
+      // Subscribe to thana options changes
+      this.addressService
+        .getThanas(this.basicInfoForm.get('permanentDistrict')?.value?.label)
+        .pipe(
+          take(1),
+          filter((response: any) => !!response?.data?.data)
+        )
+        .subscribe(() => {
+          // Once thanas are loaded, set the thana value
+          this.basicInfoForm.patchValue({
+            permanentThana: this.basicInfoForm.get('presentThana')?.value,
+          });
+
+          // Trigger thana change manually
+          this.onPermanentThanaChange();
+
+          // Subscribe to post office options changes
+          this.addressService
+            .getPostOffices(this.basicInfoForm.get('permanentThana')?.value)
+            .pipe(
+              take(1),
+              filter((response: any) => !!response?.data?.data)
+            )
+            .subscribe(() => {
+              // Once post offices are loaded, set the postal code
+              this.basicInfoForm.patchValue({
+                permanentPostalcode:
+                  this.basicInfoForm.get('presentPostalcode')?.value,
+              });
+            });
+        });
+    } else {
+      // Clear all permanent address fields
+      this.basicInfoForm.patchValue({
+        permanentaddress: '',
+        permanentDistrict: '',
+        permanentThana: '',
+        permanentPostalcode: '',
+      });
+
+      // Clear options
+      this.permanentThanaOptions = [];
+      this.permanentPostOfficeOptions = [];
+    }
+  }
+
+  isPresentAddressComplete(): boolean {
+    const presentControls = [
+      'presentaddress',
+      'presentDistrict',
+      'presentThana',
+      'presentPostalcode',
+    ];
+
+    return presentControls.every((controlName) => {
+      const control = this.basicInfoForm.get(controlName);
+      return control?.value && !control.errors;
+    });
+  }
+
+  get dobError(): string {
+    return AgeValidatorService.getErrorMessage(this.basicInfoForm.get('dob'));
+  }
+
+  // Method to handle date selection
+  onTradeLicenseExpiryDateSelect(event: any): void {
+    const date = event;
+    this.licenseInfoForm.patchValue({
+      tradeLicenseExpiryDate: date,
+    });
+  }
+
+  // Method to validate minimum date
+  isValidDate(date: Date): boolean {
+    return date >= new Date();
   }
 }

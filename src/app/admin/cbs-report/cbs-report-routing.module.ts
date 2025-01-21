@@ -15,6 +15,7 @@ import { DateWiseTcsaReportListComponent } from './date-wise-tcsa-report/date-wi
 import { TcsReportComponent } from './tcs-report/tcs-report.component';
 import { TrailBalanceFormComponent } from './trail-balance/trail-balance-form/trail-balance-form.component';
 import { TrailBalanceListComponent } from './trail-balance/trail-balance-list/trail-balance-list.component';
+import { BankWiseTcsreportComponent } from './bank-wise-tcsreport/bank-wise-tcsreport.component';
 
 const routes: Routes = [
   {
@@ -70,6 +71,7 @@ const routes: Routes = [
     path: 'date-wise-tcsa-report/list',
     component: DateWiseTcsaReportListComponent,
   },
+  { path: 'bank-wise-tcs-report', component: BankWiseTcsreportComponent },
 ];
 
 @NgModule({

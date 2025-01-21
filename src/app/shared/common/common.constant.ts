@@ -25,3 +25,18 @@ export const EMONEY_STATUS = [
   { value: '5', label: "Rejected by Approver" },
   { value: '6', label: "Transaction Failed" },
 ]
+
+
+
+export enum UserType {
+  CUSTOMER = 1,
+  MERCHANT = 2,
+  AGENT = 3,
+  DISTRIBUTOR = 4,
+  DSR = 5,
+  SELF = 6,
+  ADMIN = 7,
+}
+
+
+export const IMAGE_BASE_URL = 'https://alpha-api.telecash.finance';

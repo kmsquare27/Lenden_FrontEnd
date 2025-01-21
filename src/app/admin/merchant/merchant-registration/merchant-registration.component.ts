@@ -15,6 +15,9 @@ import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthval
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { MerchantService } from '../merchant.service';
 import { Router } from '@angular/router';
+import { take } from 'rxjs/operators';
+import { filter } from 'rxjs/operators';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-merchant-registration',
@@ -570,7 +573,7 @@ export class MerchantRegistrationComponent {
       nidFrontImageData: formValue.attachmentInfo.nidFront || null,
       nidBackImageData: formValue.attachmentInfo.nidBack || null,
 
-      signatureImageData: formValue.attachmentInfo.picture || null,
+      liveSelfieImageData: formValue.attachmentInfo.picture || null,
       fatherName: formValue.basicInfo.fatherName || null,
       motherName: formValue.basicInfo.motherName || null,
       presentDivision: formValue.basicInfo.presentDivision?.value || null,
@@ -586,7 +589,7 @@ export class MerchantRegistrationComponent {
     };
 
     return {
-      userType: 2,
+      userType: UserType.MERCHANT,
       phoneNo: formValue.basicInfo.phone,
       basicInformation: this.cleanObject(basicInformation),
       userDetails: this.cleanObject(userDetails),
@@ -698,5 +701,72 @@ export class MerchantRegistrationComponent {
         routingNumber: selectedBranch.routingNumber,
       });
     }
+  }
+  copyPresentToPermanent(event: any) {
+    if (event.checked) {
+      this.basicInfoForm.patchValue({
+        permanentaddress: this.basicInfoForm.get('presentaddress')?.value,
+        permanentDistrict: this.basicInfoForm.get('presentDistrict')?.value,
+      });
+      this.onPermanentDistrictChange();
+
+      // Subscribe to thana options changes
+      this.addressService
+        .getThanas(this.basicInfoForm.get('permanentDistrict')?.value?.label)
+        .pipe(
+          take(1),
+          filter((response: any) => !!response?.data?.data)
+        )
+        .subscribe(() => {
+          // Once thanas are loaded, set the thana value
+          this.basicInfoForm.patchValue({
+            permanentThana: this.basicInfoForm.get('presentThana')?.value,
+          });
+
+          // Trigger thana change manually
+          this.onPermanentThanaChange();
+
+          // Subscribe to post office options changes
+          this.addressService
+            .getPostOffices(this.basicInfoForm.get('permanentThana')?.value)
+            .pipe(
+              take(1),
+              filter((response: any) => !!response?.data?.data)
+            )
+            .subscribe(() => {
+              // Once post offices are loaded, set the postal code
+              this.basicInfoForm.patchValue({
+                permanentPostalcode:
+                  this.basicInfoForm.get('presentPostalcode')?.value,
+              });
+            });
+        });
+    } else {
+      // Clear all permanent address fields
+      this.basicInfoForm.patchValue({
+        permanentaddress: '',
+        permanentDistrict: '',
+        permanentThana: '',
+        permanentPostalcode: '',
+      });
+
+      // Clear options
+      this.permanentThanaOptions = [];
+      this.permanentPostOfficeOptions = [];
+    }
+  }
+
+  isPresentAddressComplete(): boolean {
+    const presentControls = [
+      'presentaddress',
+      'presentDistrict',
+      'presentThana',
+      'presentPostalcode',
+    ];
+
+    return presentControls.every((controlName) => {
+      const control = this.basicInfoForm.get(controlName);
+      return control?.value && !control.errors;
+    });
   }
 }

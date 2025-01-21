@@ -1,7 +1,7 @@
 <div class="card min-h-screen" *ngIf="tcsReportTemp">
   <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
     <div class="limit-list-header__title col-6 text-left">
-      <h3>TCS Report</h3>
+      <h3>Day-Wise TCS Report</h3>
     </div>
   </section>
   <div class="row mb-4">
@@ -20,13 +20,11 @@
     </div>
   </div>
   <!-- Export button - only show when month is selected -->
-  <div class="flex justify-end mb-2" *ngIf="selectedMonth && tcsReportTemp?.length">
-    <button
-      class="btn btn-primary"
-      (click)="exportTcsReport()"
-    >
-      Export
-    </button>
+  <div
+    class="flex justify-end mb-2"
+    *ngIf="selectedMonth && tcsReportTemp?.length"
+  >
+    <button class="btn btn-primary" (click)="exportTcsReport()">Export</button>
   </div>
   <p-table
     [value]="tcsReportTemp"

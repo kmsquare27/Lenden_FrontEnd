@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { MultiWalletChargeConfigFilter } from '../multi-wallet-charge-config.model';
 import { LazyLoadEvent } from 'primeng/api';
-import { MultiWalletService } from '../../multi-wallet.service';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { OverlayPanel } from 'primeng/overlaypanel';
 import { catchError, forkJoin, of } from 'rxjs';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { MultiWalletService } from '../../multi-wallet.service';
+import { MultiWalletChargeConfigFilter } from '../multi-wallet-charge-config.model';
 
 @Component({
   selector: 'app-multi-wallet-charge-config-list',
@@ -61,13 +61,11 @@ export class MultiWalletChargeConfigListComponent {
       .getMultiWalletChargeConfigList(this.queryModel)
       .subscribe({
         next: (res: any) => {
-          this.queryModel.pageNumber = res?.data?.currentPage;
-          this.queryModel.pageSize = res?.data?.pageSize;
-          this.totalSize = res?.data?.totalItems;
-          // this.multiWalletChargeConfigList = [...res?.data?.data];
           this.multiWalletChargeConfigList = this.modifyListElem([
             ...res?.data?.data,
           ]);
+          this.queryModel.pageSize = res?.data?.pageSize;
+          this.totalSize = res?.data?.totalItems;
         },
         error: (err: any) => {
           console.log(err);
@@ -76,10 +74,13 @@ export class MultiWalletChargeConfigListComponent {
   }
 
   loadData(event: LazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
-    this.getList();
+    if (this.multiWalletChargeConfigList.length > 0) {
+      this.queryModel = {
+        ...this.commonService.getPaginationQuery(event, this.queryModel),
+        pageNumber: 0,
+      };
+      this.getList();
+    }
   }
 
   getWalletNameById(walletId: any) {
