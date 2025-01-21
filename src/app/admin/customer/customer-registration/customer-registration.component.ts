@@ -440,7 +440,7 @@ export class CustomerRegistrationComponent implements OnInit {
         permanentPostalCode: basicInfo.permanentPostalcode?.value,
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
-        signatureImageData: attachmentInfo.picture,
+        liveSelfieImageData: attachmentInfo.picture,
       }),
     };
   }

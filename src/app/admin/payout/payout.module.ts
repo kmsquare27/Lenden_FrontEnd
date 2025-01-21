@@ -13,6 +13,7 @@ import { PayoutMerchantReportComponent } from './merchant/payout-merchant-report
 import { PayoutPendingListComponent } from './pending/payout-pending-list/payout-pending-list.component';
 import { DialogModule } from 'primeng/dialog';
 import { SharedModule } from "../../shared/shared.module";
+import { CreatePayoutRequestComponent } from './create-payout-request/create-payout-request.component';
 
 @NgModule({
     declarations: [
@@ -23,6 +24,7 @@ import { SharedModule } from "../../shared/shared.module";
         PayoutAggregatorDetailsComponent,
         PayoutMerchantReportComponent,
         PayoutPendingListComponent,
+        CreatePayoutRequestComponent,
     ],
     imports: [
         CommonModule,

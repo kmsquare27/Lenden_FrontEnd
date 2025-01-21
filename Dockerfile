@@ -43,6 +43,7 @@ FROM nginx:alpine
 
 # Copy built Angular app from the build stage
 COPY --from=build /app/dist/bs-wallet-admin /usr/share/nginx/html
+COPY --from=build /app/docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copy custom NGINX configuration if needed (optional)
 # COPY nginx.conf /etc/nginx/nginx.conf

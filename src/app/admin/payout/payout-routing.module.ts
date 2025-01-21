@@ -5,42 +5,47 @@ import { PayoutMerchantDetailsComponent } from './merchant/payout-merchant-detai
 import { PayoutAggregatorListComponent } from './aggregator/payout-aggregator-list/payout-aggregator-list.component';
 import { PayoutAggregatorDetailsComponent } from './aggregator/payout-aggregator-details/payout-aggregator-details.component';
 import { PayoutMerchantReportComponent } from './merchant/payout-merchant-report/payout-merchant-report.component';
-import { PayoutRejectedListComponent } from './rejected/payout-rejected-list/payout-rejected-list.component'
-import { PayoutPendingListComponent} from './pending/payout-pending-list/payout-pending-list.component'
+import { PayoutRejectedListComponent } from './rejected/payout-rejected-list/payout-rejected-list.component';
+import { PayoutPendingListComponent } from './pending/payout-pending-list/payout-pending-list.component';
+import { CreatePayoutRequestComponent } from './create-payout-request/create-payout-request.component';
 
 const routes: Routes = [
   {
     path: 'merchant',
-    component: PayoutMerchantListComponent
+    component: PayoutMerchantListComponent,
   },
   {
     path: 'merchant/report',
-    component: PayoutMerchantReportComponent
+    component: PayoutMerchantReportComponent,
   },
   {
     path: 'merchant/details/:id',
-    component: PayoutMerchantDetailsComponent
+    component: PayoutMerchantDetailsComponent,
   },
   {
     path: 'aggregator',
-    component: PayoutAggregatorListComponent
+    component: PayoutAggregatorListComponent,
   },
   {
     path: 'aggregator/details/:id',
-    component: PayoutAggregatorDetailsComponent
+    component: PayoutAggregatorDetailsComponent,
   },
   {
     path: 'rejected',
-    component: PayoutRejectedListComponent
+    component: PayoutRejectedListComponent,
   },
   {
     path: 'pending',
-    component: PayoutPendingListComponent
+    component: PayoutPendingListComponent,
+  },
+  {
+    path: 'create-merchant-payout-request',
+    component: CreatePayoutRequestComponent,
   },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class PayoutRoutingModule { }
+export class PayoutRoutingModule {}
