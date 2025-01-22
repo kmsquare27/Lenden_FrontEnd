@@ -224,7 +224,7 @@ export class SliderBannerFormComponent implements OnInit {
       isActive: [true],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
-      platformType: ['', Validators.required],
+      userType: ['', Validators.required],
       linkedFeatureCode: [''],
       bannerUrl: [''],
       bannerOrder: ['', [Validators.required, this.bannerOrderValidator()]],
@@ -241,7 +241,7 @@ export class SliderBannerFormComponent implements OnInit {
       schedulerType: details?.schedulerType,
       isActive: details?.isActive,
       endDate: details?.endDate,
-      platformType: details?.platformType,
+      userType: details?.userType,
       linkedFeatureCode: details?.linkedFeatureCode,
       bannerUrl: details?.bannerUrl,
       bannerOrder: details?.bannerOrder,
@@ -321,8 +321,16 @@ export class SliderBannerFormComponent implements OnInit {
         return 'Customer';
       case 2:
         return 'Merchant';
+      case 3:
+        return 'Agent';
       case 4:
-        return 'Both';
+        return 'Distributor';
+      case 5:
+        return 'Dsr';
+      case 6:
+        return 'Self';
+      case 7:
+        return 'Admin';
       default:
         return 'Unknown';
     }
@@ -338,7 +346,7 @@ export class SliderBannerFormComponent implements OnInit {
   loadData() {
     this.previousData = {
       id: this.bannerDetails?.id,
-      platformType: this.getUserTypeLabel(this.bannerDetails?.platformType),
+      userType: this.getUserTypeLabel(this.bannerDetails?.userType),
       linkedFeatureName: this.getlinkedFeatureLabel(
         this.bannerDetails?.linkedFeatureCode
       ),
@@ -356,7 +364,7 @@ export class SliderBannerFormComponent implements OnInit {
 
     this.updatedData = {
       id: this.bannerForm?.value?.id,
-      platformType: this.getUserTypeLabel(this.bannerForm?.value.platformType),
+      userType: this.getUserTypeLabel(this.bannerForm?.value.userType),
       linkedFeatureName: this.getlinkedFeatureLabel(
         this.bannerForm?.value.linkedFeatureCode
       ),

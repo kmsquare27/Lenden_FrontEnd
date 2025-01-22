@@ -1,12 +1,15 @@
 <div class="col-12">
   <div class="card" *ngIf="bannerForm">
     <div class="card-title">
-      <h3>{{ isEditMode ? "Edit Slider Banner" : "Slider Banner Configuration" }}</h3>
+      <h3>
+        {{ isEditMode ? "Edit Slider Banner" : "Slider Banner Configuration" }}
+      </h3>
     </div>
     <div class="col-12 border-red">
       <form [formGroup]="bannerForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
-
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="bannerTitle"
               >Banner Title<span class="required">*</span></label
@@ -21,29 +24,43 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="bannerImage"
-              >Banner Image<span class="required">*</span> (Image aspect ratio must be 3.28 : 1)</label
+              >Banner Image<span class="required">*</span> (Image aspect ratio
+              must be 3.28 : 1)</label
             >
             <div class="p-inputgroup">
               <input
-              id="bannerImage"
-              type="file"
-              accept="image/*"
-              class="form-control"
-              formControlName="fileSource"
-              (change)="onFiledSourceChange($event)"
-            />
+                id="bannerImage"
+                type="file"
+                accept="image/*"
+                class="form-control"
+                formControlName="fileSource"
+                (change)="onFiledSourceChange($event)"
+              />
             </div>
             <div *ngIf="isEditMode">
-              <p-image *ngIf="imageChanged === false" [src]="bannerDetails?.bannerImage" alt="Image" width="393" height="90"
-                  [preview]="true"></p-image>
-              <p-image *ngIf="imageChanged === true" [src]="updatedImage" alt="Image" width="393" height="90"
-                  [preview]="true"></p-image>
+              <p-image
+                *ngIf="imageChanged === false"
+                [src]="bannerDetails?.bannerImage"
+                alt="Image"
+                width="393"
+                height="90"
+                [preview]="true"
+              ></p-image>
+              <p-image
+                *ngIf="imageChanged === true"
+                [src]="updatedImage"
+                alt="Image"
+                width="393"
+                height="90"
+                [preview]="true"
+              ></p-image>
             </div>
           </div>
 
-
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="description">Scheduling <span class="required">*</span></label>
+            <label htmlFor="description"
+              >Scheduling <span class="required">*</span></label
+            >
             <p-dropdown
               [options]="schedulingDropdown"
               [filter]="false"
@@ -54,14 +71,18 @@
               (onChange)="onSchedulingTypeChange($event)"
             ></p-dropdown>
           </div>
-         
 
           <div class="w-100 d-flex justify-content-between">
-            <div  *ngIf="selectedScheduleTypeCode === 1" class="w-40 form-group col-lg-5 col-md-12 col-sm-12">
+            <div
+              *ngIf="selectedScheduleTypeCode === 1"
+              class="w-40 form-group col-lg-5 col-md-12 col-sm-12"
+            >
               <label htmlFor="startDate"
                 >Start Date <span class="required">*</span></label
               >
-              <p-calendar appendTo="body" dataType="string"
+              <p-calendar
+                appendTo="body"
+                dataType="string"
                 formControlName="startDate"
                 (onSelect)="setMinMaxDate()"
                 [minDate]="minDate"
@@ -74,11 +95,16 @@
               ></p-calendar>
             </div>
 
-            <div   *ngIf="selectedScheduleTypeCode != 1" class="w-40 form-group col-lg-5 col-md-12 col-sm-12">
+            <div
+              *ngIf="selectedScheduleTypeCode != 1"
+              class="w-40 form-group col-lg-5 col-md-12 col-sm-12"
+            >
               <label htmlFor="startDate"
                 >Start Date <span class="required">*</span></label
               >
-              <p-calendar appendTo="body" dataType="string"
+              <p-calendar
+                appendTo="body"
+                dataType="string"
                 formControlName="startDate"
                 (onSelect)="setMinMaxDate()"
                 [minDate]="minDate"
@@ -89,12 +115,14 @@
                 [showSeconds]="true"
               ></p-calendar>
             </div>
-  
+
             <div class="w-40 form-group col-lg-5 col-md-12 col-sm-12">
               <label htmlFor="endDate"
                 >End Date <span class="required">*</span></label
               >
-              <p-calendar appendTo="body" dataType="string"
+              <p-calendar
+                appendTo="body"
+                dataType="string"
                 formControlName="endDate"
                 (onSelect)="setMinMaxDate()"
                 [minDate]="minDate"
@@ -104,19 +132,40 @@
                 [showTime]="true"
                 [showSeconds]="true"
               ></p-calendar>
-              <div *ngIf="bannerForm.get('endDate')?.hasError('invalidEndDate')" class="error-message" style="color: red;">End Date cannot be before Start Date</div>
-  
+              <div
+                *ngIf="bannerForm.get('endDate')?.hasError('invalidEndDate')"
+                class="error-message"
+                style="color: red"
+              >
+                End Date cannot be before Start Date
+              </div>
             </div>
           </div>
-          
+
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="linkedFeature">Linked Feature </label>
-            <p-dropdown [options]="linkedFeatures" [filter]="false" [showClear]="true" id="linkedFeature" placeholder="Select linked feature"
-              optionLabel="featureName" optionValue="featureCode"
-              formControlName="linkedFeatureCode" (click)="setRequiredValidator('bannerUrl' , this.bannerForm?.value.linkedFeatureCode === 'URL')"></p-dropdown>
+            <p-dropdown
+              [options]="linkedFeatures"
+              [filter]="false"
+              [showClear]="true"
+              id="linkedFeature"
+              placeholder="Select linked feature"
+              optionLabel="featureName"
+              optionValue="featureCode"
+              formControlName="linkedFeatureCode"
+              (click)="
+                setRequiredValidator(
+                  'bannerUrl',
+                  this.bannerForm?.value.linkedFeatureCode === 'URL'
+                )
+              "
+            ></p-dropdown>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="this.bannerForm?.value.linkedFeatureCode == 'URL'">
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="this.bannerForm?.value.linkedFeatureCode == 'URL'"
+          >
             <label htmlFor="bannerUrl"
               >Linked URL <span class="required">*</span></label
             >
@@ -130,15 +179,24 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="platformType">Platform <span class="required">*</span></label>
-            <p-dropdown [options]="userTypes" [filter]="false" placeholder="Select Platform" optionLabel="name"
-              optionValue="code" formControlName="platformType"></p-dropdown>
+            <label htmlFor="userType"
+              >User Type <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="userTypes"
+              [filter]="false"
+              placeholder="Select User Type"
+              optionLabel="name"
+              optionValue="code"
+              formControlName="userType"
+            ></p-dropdown>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="bannerOrder"
-              >Banner Order <span class="required">*</span></label>
-              <input
+              >Banner Order <span class="required">*</span></label
+            >
+            <input
               pInputText
               id="bannerOrder"
               type="number"
@@ -146,10 +204,20 @@
             />
           </div>
 
-          <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="platformType">Status <span class="required">*</span></label>
-            <p-dropdown [options]="status" [filter]="false" optionLabel="name"
-              optionValue="value" formControlName="isActive"></p-dropdown>
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
+            <label htmlFor="userType"
+              >Status <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="status"
+              [filter]="false"
+              optionLabel="name"
+              optionValue="value"
+              formControlName="isActive"
+            ></p-dropdown>
           </div>
         </div>
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
@@ -161,7 +229,9 @@
             class="btn btn-primary m-1"
             type="button"
             (click)="isEditMode ? update() : create()"
-            >{{ isEditMode ? "Update" : "Create" }}</button>
+          >
+            {{ isEditMode ? "Update" : "Create" }}
+          </button>
         </div>
       </form>
     </div>
