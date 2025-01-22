@@ -216,17 +216,17 @@ export class TransactionCategoryFormComponent {
       //     validators: [Validators.required],
       //   }
       // ),
+
       transactionCategoryCode: new FormControl(
-        transactionCategoryRawValue.transactionCategoryCode
+        transactionCategoryRawValue.transactionCategoryCode,
+        { validators: [Validators.required] }
       ),
       transactionCategoryName: new FormControl(
-        transactionCategoryRawValue.transactionCategoryName ??
-          'Please add a category name',
+        transactionCategoryRawValue.transactionCategoryName,
         { validators: [Validators.required] }
       ),
       transactionCategoryDescription: new FormControl(
-        transactionCategoryRawValue.transactionCategoryDescription ??
-          'Add a description',
+        transactionCategoryRawValue.transactionCategoryDescription,
         { validators: [Validators.required] }
       ),
       transactionAmountDailyMaxLimit: new FormControl(
