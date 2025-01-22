@@ -14,6 +14,7 @@ export class DistributorRegistrationService {
   protected basedropdownUrl: string;
   protected basebankUrl: string;
   protected bankBranchUrl: string;
+  protected userBankUrl: string;
   protected resourceUrlDistributorlist: string;
 
   constructor(
@@ -33,6 +34,8 @@ export class DistributorRegistrationService {
       this.applicationConfigService.getEndpointFor('meta/bank/list');
     this.bankBranchUrl =
       this.applicationConfigService.getEndpointFor('meta/branches/list');
+    this.userBankUrl =
+      this.applicationConfigService.getEndpointFor('user/details/account/bank');
     this.resourceUrlDistributorlist =
       this.applicationConfigService.getEndpointFor('user/list/distributor');
   }
@@ -62,5 +65,10 @@ export class DistributorRegistrationService {
 
   onSubmit(data: any): Observable<any> {
     return this.http.post<any>(this.resourceUrl, data);
+  }
+
+  getUserBank(userIdentity: string): Observable<any> {
+    const fullUrl = `${this.userBankUrl}/${encodeURIComponent(userIdentity)}`;
+    return this.http.get<any>(fullUrl);
   }
 }

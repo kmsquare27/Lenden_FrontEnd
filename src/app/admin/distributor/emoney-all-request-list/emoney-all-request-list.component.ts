@@ -125,6 +125,10 @@ export class EmoneyAllRequestListComponent {
     return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
   }
 
+  getImageUrl(imageUrl: string) {
+    return this.commonService.getImageUrl(imageUrl);
+  }
+
   exportReport() {
     this.emoneyService.exportRequestHistory(this.queryModel).subscribe({
       next: (res: any) => {
