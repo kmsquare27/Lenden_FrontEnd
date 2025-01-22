@@ -18,6 +18,8 @@ import {
 import { TransactionFeatureService } from '../transaction-feature.service';
 import { FileService } from 'src/app/core/services/file.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { UserType } from 'src/app/shared/common/common.constant';
+import { CommonService } from 'src/app/shared/services/common.service';
 
 /**
  * A partial Type with required key is used as form input.
@@ -70,13 +72,6 @@ type TransactionFeatureFormGroupContent = {
 export type TransactionFeatureFormGroup =
   FormGroup<TransactionFeatureFormGroupContent>;
 
-enum UserType {
-  Customer = 1,
-  Merchant = 2,
-  Distributor = 4,
-  Agent = 3,
-  Dsr = 5,
-}
 
 @Component({
   selector: 'app-transaction-feature-form',
@@ -111,7 +106,8 @@ export class TransactionFeatureFormComponent implements OnInit {
     private fileService: FileService,
     protected transactionFeatureService: TransactionFeatureService,
     protected transactionCategoryService: TransactionCategoryService,
-    protected tempRequestService: TempRequestService
+    protected tempRequestService: TempRequestService,
+    protected commonService: CommonService
   ) {}
 
   ngOnInit(): void {
@@ -388,5 +384,9 @@ export class TransactionFeatureFormComponent implements OnInit {
   hasError(controlName: string, errorName: string): boolean {
     const control = this.editForm.get(controlName);
     return (control?.touched && control?.hasError(errorName)) || false;
+  }
+
+  getImageUrl(image: string): string {
+    return this.commonService.getImageUrl(image);
   }
 }
