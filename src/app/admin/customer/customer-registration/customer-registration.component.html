@@ -426,57 +426,52 @@
 
       <div *ngIf="currentStep === 1" [formGroup]="attachmentInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex flex-wrap gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- NID Front -->
-            <div class="w-full md:w-[48%] mb-1">
+            <div class="w-full">
               <label class="block font-semibold mb-2">
                 NID Front <span class="text-red-400">*</span>
               </label>
               <p-fileUpload #nidFront [showUploadButton]="false" [showCancelButton]="false" [maxFileSize]="5000000"
                 [customUpload]="true" (uploadHandler)="onAttachmentFileChange($event, 'nidFront')" accept="image/*"
-                [auto]="true" chooseLabel="Choose NID Front" class="custom-upload">
+                [auto]="true" chooseLabel="Choose NID Front" class="custom-upload w-full">
                 <ng-template pTemplate="content">
-                  <div *ngIf="imagePreview['nidFront']" class="mt-2">
-                    <p-image [src]="imagePreview['nidFront']" [alt]="'NID Front'" [preview]="true" [width]="'200'"
-                      styleClass="shadow-lg">
-                    </p-image>
+                  <div *ngIf="imagePreview['nidFront']" class="mt-4 w-full">
+                    <img [src]="imagePreview['nidFront']" alt="NID Front"
+                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg">
                   </div>
                 </ng-template>
               </p-fileUpload>
             </div>
 
             <!-- NID Back -->
-            <div class="w-full md:w-[48%] mb-1">
+            <div class="w-full">
               <label class="block font-semibold mb-2">
                 NID Back <span class="text-red-400">*</span>
               </label>
               <p-fileUpload #nidBack [showUploadButton]="false" [showCancelButton]="false" [maxFileSize]="5000000"
                 [customUpload]="true" (uploadHandler)="onAttachmentFileChange($event, 'nidBack')" accept="image/*"
-                [auto]="true" chooseLabel="Choose NID Back" class="custom-upload">
+                [auto]="true" chooseLabel="Choose NID Back" class="custom-upload w-full">
                 <ng-template pTemplate="content">
-                  <div *ngIf="imagePreview['nidBack']" class="mt-2">
-                    <p-image [src]="imagePreview['nidBack']" [alt]="'NID Back'" [preview]="true" [width]="'200'"
-                      styleClass="shadow-lg">
-                    </p-image>
+                  <div *ngIf="imagePreview['nidBack']" class="mt-4 w-full">
+                    <img [src]="imagePreview['nidBack']" alt="NID Back"
+                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg">
                   </div>
                 </ng-template>
               </p-fileUpload>
             </div>
-
             <!-- Picture -->
-            <div class="w-full md:w-[48%] mb-1">
+            <div class="w-full">
               <label class="block font-semibold mb-2">
                 Picture <span class="text-red-400">*</span>
               </label>
               <p-fileUpload #picture [showUploadButton]="false" [showCancelButton]="false" [maxFileSize]="5000000"
                 [customUpload]="true" (uploadHandler)="onAttachmentFileChange($event, 'picture')" accept="image/*"
-                [auto]="true" chooseLabel="Choose Picture" class="custom-upload" [style]="{'width': '100%'}"
-                [styleClass]="'p-button-secondary'">
+                [auto]="true" chooseLabel="Choose Picture" class="custom-upload w-full">
                 <ng-template pTemplate="content">
-                  <div *ngIf="imagePreview['picture']" class="mt-2">
-                    <p-image [src]="imagePreview['picture']" [alt]="'User Picture'" [preview]="true" [width]="'200'"
-                      [style]="{'display': 'block'}" styleClass="shadow-lg">
-                    </p-image>
+                  <div *ngIf="imagePreview['picture']" class="mt-4 w-full">
+                    <img [src]="imagePreview['picture']" alt="User Picture"
+                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg">
                   </div>
                 </ng-template>
               </p-fileUpload>
