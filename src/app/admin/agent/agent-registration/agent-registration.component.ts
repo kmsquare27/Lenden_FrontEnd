@@ -1,5 +1,5 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -8,10 +8,13 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import moment from 'moment';
+import { FileUploadModule } from 'primeng/fileupload';
+import { ImageModule } from 'primeng/image';
 import { filter, take } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
@@ -30,7 +33,15 @@ interface Branch {
 @Component({
   selector: 'app-agent-registration',
   standalone: true,
-  imports: [ReactiveFormsModule, NgIf, NgClass, NgFor, UIComponentModule],
+  imports: [
+    ReactiveFormsModule,
+    NgIf,
+    NgClass,
+    NgFor,
+    UIComponentModule,
+    FileUploadModule,
+    ImageModule,
+  ],
   templateUrl: './agent-registration.component.html',
   styleUrls: ['./agent-registration.component.scss'],
 })
@@ -80,7 +91,15 @@ export class AgentRegistrationComponent implements OnInit {
     BUSINESS_TYPE: [],
   };
 
-  minDate: Date = new Date();
+  imagePreview: { [key: string]: string } = {
+    nidFront: '',
+    nidBack: '',
+    picture: '',
+    tradeLicense: '',
+  };
+  // Add ViewChildren to get references to p-fileUpload components
+  @ViewChildren('nidFront, nidBack, picture, tradeLicense')
+  fileUploads!: QueryList<any>;
 
   constructor(
     private fb: FormBuilder,
@@ -89,7 +108,8 @@ export class AgentRegistrationComponent implements OnInit {
     private fileService: FileService,
     private agentRegistration: AgentRegistrationService,
     private nidlengthvalidation: NidlengthvalidationService,
-    private router: Router
+    private router: Router,
+    private commonService: CommonService
   ) {}
 
   ngOnInit(): void {
@@ -285,7 +305,7 @@ export class AgentRegistrationComponent implements OnInit {
       next: (response: any) => {
         if (response.responseCode === 'S100000') {
           this.distributorList = response.data.map((distributor: any) => ({
-            label: distributor.walletNo,
+            label: `${distributor.walletNo} | ${distributor.fullName}`,
             value: distributor.walletNo,
           }));
         }
@@ -305,7 +325,7 @@ export class AgentRegistrationComponent implements OnInit {
       next: (response: any) => {
         if (response.responseCode === 'S100000') {
           this.dsrList = response.data.map((dsr: any) => ({
-            label: dsr.walletNo,
+            label: `${dsr.walletNo} | ${dsr.fullName}`,
             value: dsr.walletNo,
           }));
         }
@@ -435,11 +455,11 @@ export class AgentRegistrationComponent implements OnInit {
   }
 
   onAttachmentFileChange(event: any, fieldName: string): void {
-    const file = event?.target?.files?.[0];
+    const file = event?.files?.[0];
     if (!file) return;
 
     const maxSize = 5 * 1024 * 1024; // 5MB
-    const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+    const allowedTypes = ['image/jpeg', 'image/png'];
 
     if (file.size > maxSize || !allowedTypes.includes(file.type)) {
       this.alertService.showCommonAlertMessage(
@@ -448,17 +468,32 @@ export class AgentRegistrationComponent implements OnInit {
       );
       return;
     }
+    this.imagePreview[fieldName] = '';
+    this.attachmentInfoForm.get(fieldName)?.setValue(null);
 
     const formData = new FormData();
     formData.append('file', file);
 
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
-        this.attachmentInfoForm.patchValue({ [fieldName]: res.body.data });
-        this.alertService.showCommonAlertMessage(
-          res.body.responseMessage,
-          res.body.responseCode
-        );
+        if (res.body?.data) {
+          // Update form control and preview
+          this.attachmentInfoForm.get(fieldName)?.setValue(res.body.data);
+          this.attachmentInfoForm.get(fieldName)?.markAsTouched();
+          this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
+          this.attachmentInfoForm.markAsDirty();
+
+          // Clear the file input
+          const fileUpload = this.getFileUploadComponent(fieldName);
+          if (fileUpload) {
+            fileUpload.clear();
+          }
+
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
@@ -467,6 +502,22 @@ export class AgentRegistrationComponent implements OnInit {
         );
       },
     });
+  }
+
+  private getFileUploadComponent(fieldName: string): any {
+    const components = this.fileUploads.toArray();
+    switch (fieldName) {
+      case 'nidFront':
+        return components[0];
+      case 'nidBack':
+        return components[1];
+      case 'picture':
+        return components[2];
+      case 'tradeLicense':
+        return components[3];
+      default:
+        return null;
+    }
   }
 
   private cleanObject(obj: any): any {
@@ -759,5 +810,7 @@ export class AgentRegistrationComponent implements OnInit {
       tradeLicenseExpiryDate: date,
     });
   }
-
+  getImageUrl(imageData: string): string {
+    return this.commonService.getImageUrl(imageData);
+  }
 }
