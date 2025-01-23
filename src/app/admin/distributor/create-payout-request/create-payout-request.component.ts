@@ -195,10 +195,10 @@ export class CreatePayoutRequestComponent {
       amount: ['', Validators.required],
       remarks: [''],
       transactionCode: ['PAYOUT', Validators.required],
-      featureCode: ['WP_34_01', Validators.required],
+      featureCode: ['PAYOUT_DI', Validators.required],
       userIdentity: [''],
       status: [''],
-      instituteCode: [''],
+      instituteCode: ['INST-001'],
       isEditable: [''],
       requestId: [''],
       isDeleted: [''],
@@ -223,7 +223,7 @@ export class CreatePayoutRequestComponent {
       accountName: bank.accountName,
       toAccountNumber: bank.accountNumber,
       // featureCode: bank.transactionFeatureCode,
-      instituteCode: bank.instituteCode,
+      // instituteCode: bank.instituteCode,
     });
     this.logInvalidFields(this.distributorPayoutForm);
   }
@@ -237,6 +237,30 @@ export class CreatePayoutRequestComponent {
       fromAccountNumber: distributorName?.walletNo || '',
       userIdentity: distributorName?.walletNo || '',
     });
+  }
+
+  onUserChange(){
+    const userIdentity = this.distributorPayoutForm.get('userIdentity')?.value;
+    if (userIdentity) {
+      this.distributorRegService.getUserBank(userIdentity).subscribe(
+        (response: any) => {
+          console.log('Received Bank response:', response);
+
+          if (response?.data) {
+            // Directly assign the data array
+            if(response.data.bankInfo.bankName == null || response.data.bankInfo.bankName == ''){
+              this.alertService.showAlertMessage("E000122R","No bank info found");
+            }else{
+              this.setBankData(response.data.bankInfo);
+              console.log('Mapped branches for dropdown:', this.branchList);
+            }
+          }
+        },
+        (error) => {
+          console.error('Error fetching branches:', error);
+        }
+      );
+    }
   }
 
   onBankNameChange() {
