@@ -11,10 +11,10 @@
       >
         <i class="pi pi-filter"></i> Filter
       </button>
-      <!-- <button class="btn btn-primary" [routerLink]="['create']">
+      <button class="btn btn-primary" [routerLink]="['create']">
         <i class="uil-plus"></i>
         Create
-      </button> -->
+      </button>
     </div>
   </section>
 
@@ -33,7 +33,7 @@
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
-        <th>Name</th>
+        <th>Description</th>
         <th>Category Code</th>
         <th>Daily Max Amount Limit</th>
         <th>Monthly Max Amount Limit</th>
@@ -45,7 +45,7 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-transactionCategory>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td>{{ transactionCategory.transactionCategoryName }}</td>
+        <td>{{ transactionCategory.transactionCategoryDescription }}</td>
         <td>{{ transactionCategory?.transactionCategoryCode }}</td>
         <td>{{ transactionCategory?.transactionAmountDailyMaxLimit }}</td>
         <td>{{ transactionCategory?.transactionAmountMonthlyMaxLimit }}</td>

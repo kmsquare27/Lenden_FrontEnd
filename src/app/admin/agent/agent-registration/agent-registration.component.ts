@@ -6,15 +6,16 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { Router } from '@angular/router';
+import moment from 'moment';
+import { filter, take } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AgentRegistrationService } from '../agent-registration.service';
-import { Router } from '@angular/router';
-import { take } from 'rxjs/operators';
-import { filter } from 'rxjs/operators';
 
 interface DropdownOption {
   label: string;
@@ -79,6 +80,8 @@ export class AgentRegistrationComponent implements OnInit {
     BUSINESS_TYPE: [],
   };
 
+  minDate: Date = new Date();
+
   constructor(
     private fb: FormBuilder,
     private addressService: AddressServiceService,
@@ -115,7 +118,7 @@ export class AgentRegistrationComponent implements OnInit {
         ],
       ],
       email: ['', [Validators.email]],
-      dob: ['', Validators.required],
+      dob: ['', [Validators.required, AgeValidatorService.validate(18)]],
       presentaddress: ['', Validators.required],
       presentPostalcode: ['', Validators.required],
       presentDistrict: ['', Validators.required],
@@ -158,8 +161,8 @@ export class AgentRegistrationComponent implements OnInit {
       tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
-      taxIdNumber: ['', Validators.required],
-      DateofExpire: ['', Validators.required],
+      tradeLicenseExpiryDate: [null, Validators.required],
+      taxIdNumber: [''],
     });
 
     this.attachmentInfoForm = this.fb.group({
@@ -525,6 +528,11 @@ export class AgentRegistrationComponent implements OnInit {
       attachmentInfo,
     } = this.registrationForm.value;
 
+    const licenseExpiryDate = licenseInfo.tradeLicenseExpiryDate;
+    const formattedExpiryDate = licenseExpiryDate
+      ? moment(licenseExpiryDate).format('YYYY-MM-DD')
+      : null;
+
     return {
       userType: 3, // Agent type
       phoneNo: basicInfo.phone,
@@ -560,7 +568,7 @@ export class AgentRegistrationComponent implements OnInit {
         introducerRelation: introducerInfo.introducerRelation,
         tradeLicenseNumber: licenseInfo.tradeLicenseNumber,
         tradeLicenseAuthority: licenseInfo.tradeLicenseAuthority,
-        tradeLicenseExpiryDate: licenseInfo.tradeLicenseExpiryDate,
+        tradeLicenseExpiryDate: formattedExpiryDate,
         taxIdNumber: licenseInfo.taxIdNumber,
         distributorWalletNo: basicInfo.DistributorWalletNo?.value,
         dsrWalletNo: basicInfo.DSRWalletNo?.value,
@@ -568,7 +576,7 @@ export class AgentRegistrationComponent implements OnInit {
       }),
       ekycData: this.cleanObject({
         fullName: basicInfo.fullName,
-        dob: basicInfo.dob,
+        dob: moment(basicInfo.dob).format('YYYY-MM-DD'),
         nid: basicInfo.nid,
         gender: basicInfo.gender,
         presentAddress: basicInfo.presentaddress,
@@ -739,4 +747,17 @@ export class AgentRegistrationComponent implements OnInit {
       return control?.value && !control.errors;
     });
   }
+
+  get dobError(): string {
+    return AgeValidatorService.getErrorMessage(this.basicInfoForm.get('dob'));
+  }
+
+  // Method to handle date selection
+  onTradeLicenseExpiryDateSelect(event: any): void {
+    const date = event;
+    this.licenseInfoForm.patchValue({
+      tradeLicenseExpiryDate: date,
+    });
+  }
+
 }
