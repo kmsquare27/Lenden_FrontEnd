@@ -19,6 +19,7 @@ import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthval
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AgentRegistrationService } from '../agent-registration.service';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 interface DropdownOption {
   label: string;
@@ -585,7 +586,7 @@ export class AgentRegistrationComponent implements OnInit {
       : null;
 
     return {
-      userType: 3, // Agent type
+      userType: UserType.AGENT, // Agent type
       phoneNo: basicInfo.phone,
       basicInformation: this.cleanObject({
         fullName: basicInfo.fullName,
