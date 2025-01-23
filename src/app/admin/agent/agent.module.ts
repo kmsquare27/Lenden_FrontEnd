@@ -19,6 +19,7 @@ import { AllAgentComponent } from './all-agent/all-agent.component';
 import { ApprovedAgentComponent } from './approved-agent/approved-agent.component';
 import { PendingAgentComponent } from './pending-agent/pending-agent.component';
 import { AgentListBaseComponent } from './shared/agent-list-base/agent-list-base.component';
+import { CalendarModule } from 'primeng/calendar';
 
 @NgModule({
   declarations: [
@@ -40,6 +41,7 @@ import { AgentListBaseComponent } from './shared/agent-list-base/agent-list-base
     InputTextareaModule,
     TableModule,
     UIComponentModule,
+    CalendarModule,
   ],
   providers: [ConfirmationService, DialogService],
 })

@@ -1,5 +1,5 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -15,6 +15,11 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { DsrRegistrationService } from '../dsr-registration.service';
 import { Router } from '@angular/router';
 import { UserType } from 'src/app/shared/common/common.constant';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import { FileUploadModule } from 'primeng/fileupload';
+import { ImageModule } from 'primeng/image';
+import { CommonService } from 'src/app/shared/services/common.service';
+import moment from 'moment';
 
 interface DropdownOption {
   label: string;
@@ -28,7 +33,15 @@ interface District {
 @Component({
   selector: 'app-dsr-registration',
   standalone: true,
-  imports: [ReactiveFormsModule, NgIf, NgClass, NgFor, UIComponentModule],
+  imports: [
+    ReactiveFormsModule,
+    NgIf,
+    NgClass,
+    NgFor,
+    UIComponentModule,
+    FileUploadModule,
+    ImageModule,
+  ],
   templateUrl: './dsr-registration.component.html',
   styleUrls: ['./dsr-registration.component.scss'],
 })
@@ -62,7 +75,14 @@ export class DSRRegistrationComponent implements OnInit {
     GENDER: [],
   };
 
-  dateValue: Date | null = null;
+  imagePreview: { [key: string]: string } = {
+    nidFront: '',
+    nidBack: '',
+    picture: '',
+  };
+  // Add ViewChildren to get references to p-fileUpload components
+  @ViewChildren('nidFront, nidBack, picture')
+  fileUploads!: QueryList<any>;
 
   constructor(
     private fb: FormBuilder,
@@ -71,7 +91,8 @@ export class DSRRegistrationComponent implements OnInit {
     private fileService: FileService,
     private dsrRegistration: DsrRegistrationService,
     private nidlengthvalidation: NidlengthvalidationService,
-    private router: Router
+    private router: Router,
+    private commonService: CommonService
   ) {}
 
   ngOnInit(): void {
@@ -96,7 +117,7 @@ export class DSRRegistrationComponent implements OnInit {
         ],
       ],
       email: ['', [Validators.email]],
-      dob: ['', Validators.required],
+      dob: ['', [Validators.required, AgeValidatorService.validate(18)]],
       presentaddress: ['', Validators.required],
       presentPostalcode: ['', Validators.required],
       presentDistrict: ['', Validators.required],
@@ -158,6 +179,20 @@ export class DSRRegistrationComponent implements OnInit {
 
   previousStep(): void {
     if (this.currentStep > 0) this.currentStep--;
+  }
+
+  private getFileUploadComponent(fieldName: string): any {
+    const components = this.fileUploads.toArray();
+    switch (fieldName) {
+      case 'nidFront':
+        return components[0];
+      case 'nidBack':
+        return components[1];
+      case 'picture':
+        return components[2];
+      default:
+        return null;
+    }
   }
 
   onPhoneChange(): void {
@@ -257,7 +292,7 @@ export class DSRRegistrationComponent implements OnInit {
       next: (response: any) => {
         if (response.responseCode === 'S100000') {
           this.distributorList = response.data.map((distributor: any) => ({
-            label: distributor.walletNo,
+            label: `${distributor.walletNo} | ${distributor.fullName}`,
             value: distributor.walletNo,
           }));
         }
@@ -279,11 +314,11 @@ export class DSRRegistrationComponent implements OnInit {
   }
 
   onAttachmentFileChange(event: any, fieldName: string): void {
-    const file = event?.target?.files?.[0];
+    const file = event?.files?.[0];
     if (!file) return;
 
     const maxSize = 5 * 1024 * 1024; // 5MB
-    const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+    const allowedTypes = ['image/jpeg', 'image/png'];
 
     if (file.size > maxSize || !allowedTypes.includes(file.type)) {
       this.alertService.showCommonAlertMessage(
@@ -292,17 +327,32 @@ export class DSRRegistrationComponent implements OnInit {
       );
       return;
     }
+    this.imagePreview[fieldName] = '';
+    this.attachmentInfoForm.get(fieldName)?.setValue(null);
 
     const formData = new FormData();
     formData.append('file', file);
 
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
-        this.attachmentInfoForm.patchValue({ [fieldName]: res.body.data });
-        this.alertService.showCommonAlertMessage(
-          res.body.responseMessage,
-          res.body.responseCode
-        );
+        if (res.body?.data) {
+          // Update form control and preview
+          this.attachmentInfoForm.get(fieldName)?.setValue(res.body.data);
+          this.attachmentInfoForm.get(fieldName)?.markAsTouched();
+          this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
+          this.attachmentInfoForm.markAsDirty();
+
+          // Clear the file input
+          const fileUpload = this.getFileUploadComponent(fieldName);
+          if (fileUpload) {
+            fileUpload.clear();
+          }
+
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
@@ -394,7 +444,7 @@ export class DSRRegistrationComponent implements OnInit {
       }),
       ekycData: this.cleanObject({
         fullName: basicInfo.fullName,
-        dob: basicInfo.dob,
+        dob: moment(basicInfo.dob).format('YYYY-MM-DD'),
         nid: basicInfo.nid,
         fatherName: null,
         motherName: null,
@@ -482,5 +532,8 @@ export class DSRRegistrationComponent implements OnInit {
       const control = this.basicInfoForm.get(controlName);
       return control?.value && !control.errors;
     });
+  }
+  getImageUrl(imageData: string): string {
+    return this.commonService.getImageUrl(imageData);
   }
 }
