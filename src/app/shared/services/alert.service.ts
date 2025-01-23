@@ -28,6 +28,7 @@ export class AlertService {
     E000119: 'INVALID_PASSWORD_PATTERN',
     E000120I: 'INCORRECT_CURRENT_PASSWORD',
     E000121R: 'Please fill Required field',
+    E000122R: 'No Bank Info Found',
   };
 
   constructor(private messageService: MessageService) {}
