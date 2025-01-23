@@ -1,4 +1,9 @@
-import {Component, ViewChild, ElementRef, ChangeDetectorRef} from '@angular/core';
+import {
+  Component,
+  ViewChild,
+  ElementRef,
+  ChangeDetectorRef,
+} from '@angular/core';
 import {
   FormGroup,
   FormBuilder,
@@ -13,7 +18,7 @@ import { EmoneyService } from '../../emoney/emoney.service';
 import { MessageService } from 'primeng/api';
 import { IDistributorRegisteredFilter } from '../distributor-registered.model';
 import { DistributorRegistrationService } from '../distributor-registration.service';
-import {PayoutService} from "../../payout/payout.service";
+import { PayoutService } from '../../payout/payout.service';
 const { v4: uuidv4 } = require('uuid');
 // First, define an interface for the branch structure
 interface Branch {
@@ -26,8 +31,6 @@ interface Branch {
   templateUrl: './create-payout-request.component.html',
   styleUrls: ['./create-payout-request.component.scss'],
 })
-
-
 export class CreatePayoutRequestComponent {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;
   ngAfterViewInit() {
@@ -70,6 +73,8 @@ export class CreatePayoutRequestComponent {
     { label: 'Others', value: 'Others' },
   ];
 
+  bankInfo: string | null = null;
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
@@ -97,7 +102,8 @@ export class CreatePayoutRequestComponent {
   }
 
   onPayoutOtherBankToggle(): void {
-    const isOtherBank = this.distributorPayoutForm.get('payoutOtherBank')?.value;
+    const isOtherBank =
+      this.distributorPayoutForm.get('payoutOtherBank')?.value;
     if (!isOtherBank) {
       this.distributorPayoutForm.patchValue({
         bankName: '',
@@ -210,21 +216,32 @@ export class CreatePayoutRequestComponent {
       fromBankName: [''],
       portalIdentity: [''],
       // purposeList: [[], Validators.required],
-
     });
     this.logInvalidFields(this.distributorPayoutForm);
   }
 
-  setBankData(bank: any) {
-    this.distributorPayoutForm.patchValue({
-      bankName: bank.bankName + " - " + bank.branchName + " - " + bank.accountName + " - " + bank.accountNumber,
-      branchName: bank.branchName,
-      routingNumber: bank.routingNumber,
-      accountName: bank.accountName,
-      toAccountNumber: bank.accountNumber,
-      // featureCode: bank.transactionFeatureCode,
-      // instituteCode: bank.instituteCode,
-    });
+  setBankData(bank: any): void {
+    if (bank) {
+      console.log(bank);
+      this.distributorPayoutForm.patchValue({
+        bankName:
+          bank.bankName +
+          ' - ' +
+          bank.bankBranchName +
+          ' - ' +
+          bank.bankAccountName +
+          ' - ' +
+          bank.bankAccountNo,
+        branchName: bank.bankBranchName,
+        routingNumber: bank.routingNumber,
+        accountName: bank.bankAccountName,
+        toAccountNumber: bank.bankAccountNo,
+        // featureCode: bank.transactionFeatureCode, // Uncomment if needed and the key exists
+        // instituteCode: bank.instituteCode, // Uncomment if needed and the key exists
+      });
+    } else {
+      this.clearBankData();
+    }
     this.logInvalidFields(this.distributorPayoutForm);
   }
 
@@ -239,28 +256,49 @@ export class CreatePayoutRequestComponent {
     });
   }
 
-  onUserChange(){
-    const userIdentity = this.distributorPayoutForm.get('userIdentity')?.value;
-    if (userIdentity) {
-      this.distributorRegService.getUserBank(userIdentity).subscribe(
-        (response: any) => {
+  onUserChange() {
+    this.clearBankData();
+    const selectedUserId =
+      this.distributorPayoutForm.get('userIdentity')?.value;
+    if (selectedUserId) {
+      // Call your service to get bank info
+      this.distributorRegService.getUserBank(selectedUserId).subscribe({
+        next: (response: any) => {
           console.log('Received Bank response:', response);
 
           if (response?.data) {
             // Directly assign the data array
-            if(response.data.bankInfo.bankName == null || response.data.bankInfo.bankName == ''){
-              this.alertService.showAlertMessage("E000122R","No bank info found");
-            }else{
+            if (
+              response.data.bankInfo.bankName == null ||
+              response.data.bankInfo.bankName == ''
+            ) {
+              this.alertService.showAlertMessage(
+                'E000122R',
+                'No bank info found'
+              );
+            } else {
               this.setBankData(response.data.bankInfo);
               console.log('Mapped branches for dropdown:', this.branchList);
             }
           }
         },
-        (error) => {
+        error: (error) => {
           console.error('Error fetching branches:', error);
-        }
-      );
+        },
+      });
     }
+  }
+
+  clearBankData(): void {
+    this.bankInfo = null;
+    this.distributorPayoutForm.patchValue({
+      bankName: '',
+      branchName: '',
+      routingNumber: '',
+      accountName: '',
+      toAccountNumber: '',
+      withdrawalBranchName: '',
+    });
   }
 
   onBankNameChange() {
@@ -345,52 +383,60 @@ export class CreatePayoutRequestComponent {
     this.logInvalidFields(this.distributorPayoutForm);
     if (this.distributorPayoutForm.valid) {
       if (this.isEditMode) {
-        this.eMoneyService.updateRequest(this.distributorPayoutForm.value).subscribe(
-          (res) => {
-            if (res?.responseCode.startsWith('S')) {
-              this.router.navigate(['/admin', 'emoney']);
-              this.alertService.showSuccessMessage(
-                res.responseMessage,
-                res.responseCode
-              );
-            } else {
-              this.router.navigate(['/admin', 'emoney']);
+        this.eMoneyService
+          .updateRequest(this.distributorPayoutForm.value)
+          .subscribe(
+            (res) => {
+              if (res?.responseCode.startsWith('S')) {
+                this.router.navigate(['/admin', 'emoney']);
+                this.alertService.showSuccessMessage(
+                  res.responseMessage,
+                  res.responseCode
+                );
+              } else {
+                this.router.navigate(['/admin', 'emoney']);
+                this.alertService.showAlertMessage(
+                  res?.responseMessage,
+                  res.responseCode
+                );
+              }
+            },
+            (err) => {
               this.alertService.showAlertMessage(
-                res?.responseMessage,
-                res.responseCode
+                err.error.responseMessage,
+                err.error.responseCode
               );
             }
-          },
-          (err) => {
-            this.alertService.showAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          }
-        );
+          );
       } else {
         this.distributorPayoutForm.patchValue({
           uploadedDocumentList: this.payloadDocuments,
         });
-        this.eMoneyService.createDistributorPayoutRequest(this.distributorPayoutForm.value).subscribe(
-          (res) => {
-            if (res.responseCode.startsWith('S')) {
-              this.router.navigate(['/admin/distributor', 'payout', 'all-request-list']);
-              this.alertService.showSuccessMessage(res.responseMessage);
-            } else {
+        this.eMoneyService
+          .createDistributorPayoutRequest(this.distributorPayoutForm.value)
+          .subscribe(
+            (res) => {
+              if (res.responseCode.startsWith('S')) {
+                this.router.navigate([
+                  '/admin/distributor',
+                  'payout',
+                  'all-request-list',
+                ]);
+                this.alertService.showSuccessMessage(res.responseMessage);
+              } else {
+                this.alertService.showAlertMessage(
+                  res.responseMessage,
+                  res.responseCode
+                );
+              }
+            },
+            (err) => {
               this.alertService.showAlertMessage(
-                res.responseMessage,
-                res.responseCode
+                err.error.responseMessage,
+                err.error.responseCode
               );
             }
-          },
-          (err) => {
-            this.alertService.showAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          }
-        );
+          );
       }
     }
   }
@@ -444,7 +490,10 @@ export class CreatePayoutRequestComponent {
     Object.keys(form.controls).forEach((controlName) => {
       const control = form.get(controlName);
       if (control?.invalid) {
-        console.log("Field" + controlName + "is invalid. Errors:", control.errors);
+        console.log(
+          'Field' + controlName + 'is invalid. Errors:',
+          control.errors
+        );
       }
     });
   }
