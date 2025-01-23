@@ -3,8 +3,8 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { DsrDetailsService } from './dsr-details.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { DsrDetailsService } from './dsr-details.service';
 
 @Component({
   selector: 'app-dsr-details',
@@ -47,7 +47,7 @@ export class DsrDetailsComponent {
           err.error.responseMessage,
           err.error.responseCode
         );
-        this.route.navigate(['/admin', 'dsr/pending-list']);
+        this.route.navigate(['/admin', 'dsr/all']);
       },
     });
   }

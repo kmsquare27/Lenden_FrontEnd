@@ -24,7 +24,7 @@
               optionLabel="displayName"
               optionValue="walletNo"
               [filter]="true"
-              (onChange)="setDistributorName(distributorPayoutForm?.value.userIdentity)"
+              (onChange)="setDistributorName(distributorPayoutForm?.value.userIdentity); onUserChange()"
             ></p-dropdown>
           </div>
 

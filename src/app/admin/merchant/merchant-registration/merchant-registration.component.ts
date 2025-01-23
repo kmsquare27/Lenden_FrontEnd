@@ -1,5 +1,5 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
 
 import {
   FormBuilder,
@@ -18,11 +18,24 @@ import { Router } from '@angular/router';
 import { take } from 'rxjs/operators';
 import { filter } from 'rxjs/operators';
 import { UserType } from 'src/app/shared/common/common.constant';
+import { FileUploadModule } from 'primeng/fileupload';
+import { ImageModule } from 'primeng/image';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import moment from 'moment';
 
 @Component({
   selector: 'app-merchant-registration',
   standalone: true,
-  imports: [NgClass, NgIf, NgFor, ReactiveFormsModule, UIComponentModule],
+  imports: [
+    ReactiveFormsModule,
+    NgIf,
+    NgClass,
+    NgFor,
+    UIComponentModule,
+    FileUploadModule,
+    ImageModule,
+  ],
   templateUrl: './merchant-registration.component.html',
   styleUrls: ['./merchant-registration.component.scss'],
 })
@@ -70,6 +83,17 @@ export class MerchantRegistrationComponent {
       }
     });
   }
+
+  imagePreview: { [key: string]: string } = {
+    nidFront: '',
+    nidBack: '',
+    picture: '',
+    tradeLicense: '',
+  };
+  // Add ViewChildren to get references to p-fileUpload components
+  @ViewChildren('nidFront, nidBack, picture, tradeLicense')
+  fileUploads!: QueryList<any>;
+
   constructor(
     private fb: FormBuilder,
     private addressService: AddressServiceService,
@@ -78,7 +102,8 @@ export class MerchantRegistrationComponent {
     private nidlengthValidator: NidlengthvalidationService,
     private dropdownservice: DropDownServiceService,
     private merchantService: MerchantService,
-    private router: Router
+    private router: Router,
+    private commonService: CommonService
   ) {}
   ngOnInit(): void {
     this.basicInfoForm = this.fb.group({
@@ -98,7 +123,7 @@ export class MerchantRegistrationComponent {
         ],
       ],
       email: ['', [Validators.email]],
-      dob: ['', Validators.required],
+      dob: ['', [Validators.required, AgeValidatorService.validate(18)]],
       presentaddress: ['', Validators.required],
       presentPostalcode: ['', Validators.required],
       presentDistrict: ['', Validators.required],
@@ -139,7 +164,7 @@ export class MerchantRegistrationComponent {
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
       taxIdNumber: ['', Validators.required],
-      DateofExpire: ['', Validators.required],
+      tradeLicenseExpiryDate: [null, Validators.required],
     });
     this.attachmentInfoForm = this.fb.group({
       nidFront: [null, Validators.required],
@@ -519,6 +544,11 @@ export class MerchantRegistrationComponent {
       occupation: formValue.basicInfo.occupation || null,
     };
 
+    const licenseExpiryDate = formValue.licenseInfo.tradeLicenseExpiryDate;
+    const formattedExpiryDate = licenseExpiryDate
+      ? moment(licenseExpiryDate).format('YYYY-MM-DD')
+      : null;
+
     const userDetails = {
       organizationName: formValue.businessInfo.businessName || null,
       businessName: formValue.businessInfo.businessName || null,
@@ -542,7 +572,7 @@ export class MerchantRegistrationComponent {
       taxIdNumber: formValue.licenseInfo.taxIdNumber || null,
       TINNumber: formValue.licenseInfo.TINNumber || null,
       BINNumber: formValue.licenseInfo.BINNumber || null,
-      tradeLicenseExpiryDate: formValue.licenseInfo.DateofExpire || null,
+      tradeLicenseExpiryDate: formattedExpiryDate || null,
       distributorWalletNo: formValue.basicInfo.phone,
       businessEmail: formValue.businessInfo.businessEmail || null,
       proposedBusinessArea: formValue.businessInfo.proposedBusinessArea || null,
@@ -555,7 +585,7 @@ export class MerchantRegistrationComponent {
 
     const ekycData = {
       fullName: formValue.basicInfo.fullName || null,
-      dob: formValue.basicInfo.dob || null,
+      dob: moment(formValue.basicInfo.dob).format('YYYY-MM-DD'),
       nid: formValue.basicInfo.nid || null,
       bloodGroup: formValue.basicInfo.bloodGroup || null,
       presentAddress: formValue.basicInfo.presentaddress || null,
@@ -605,46 +635,54 @@ export class MerchantRegistrationComponent {
       )
     );
   }
-  onAttachmentFileChange(event: any, fieldName: string) {
-    if (event?.target?.files?.length > 0) {
-      const file = event.target.files[0]; // Get the first uploaded file
+  onAttachmentFileChange(event: any, fieldName: string): void {
+    const file = event?.files?.[0];
+    if (!file) return;
 
-      // Validate file size or type if needed
-      const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-      const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
-      if (
-        file.size > MAX_FILE_SIZE ||
-        !ALLOWED_FILE_TYPES.includes(file.type)
-      ) {
-        this.alertService.showCommonAlertMessage(
-          'Invalid file type or size',
-          'ERROR'
-        );
-        return;
-      }
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    const allowedTypes = ['image/jpeg', 'image/png'];
 
-      const formData = new FormData();
-      formData.append('file', file);
+    if (file.size > maxSize || !allowedTypes.includes(file.type)) {
+      this.alertService.showCommonAlertMessage(
+        'Invalid file type or size',
+        'ERROR'
+      );
+      return;
+    }
+    this.imagePreview[fieldName] = '';
+    this.attachmentInfoForm.get(fieldName)?.setValue(null);
 
-      this.fileService.public(formData).subscribe({
-        next: (res: any) => {
-          this.attachmentInfoForm.patchValue({
-            [fieldName]: res.body.data,
-          });
+    const formData = new FormData();
+    formData.append('file', file);
+
+    this.fileService.public(formData).subscribe({
+      next: (res: any) => {
+        if (res.body?.data) {
+          // Update form control and preview
+          this.attachmentInfoForm.get(fieldName)?.setValue(res.body.data);
+          this.attachmentInfoForm.get(fieldName)?.markAsTouched();
+          this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
+          this.attachmentInfoForm.markAsDirty();
+
+          // Clear the file input
+          const fileUpload = this.getFileUploadComponent(fieldName);
+          if (fileUpload) {
+            fileUpload.clear();
+          }
 
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
             res.body.responseCode
           );
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
-    }
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
   hasError(controlName: string, errorName: string): boolean {
     const control = this.registrationForm.get(controlName);
@@ -767,6 +805,32 @@ export class MerchantRegistrationComponent {
     return presentControls.every((controlName) => {
       const control = this.basicInfoForm.get(controlName);
       return control?.value && !control.errors;
+    });
+  }
+  getImageUrl(imageData: string): string {
+    return this.commonService.getImageUrl(imageData);
+  }
+  private getFileUploadComponent(fieldName: string): any {
+    const components = this.fileUploads.toArray();
+    switch (fieldName) {
+      case 'nidFront':
+        return components[0];
+      case 'nidBack':
+        return components[1];
+      case 'picture':
+        return components[2];
+      case 'tradeLicense':
+        return components[3];
+      default:
+        return null;
+    }
+  }
+
+  // Method to handle date selection
+  onTradeLicenseExpiryDateSelect(event: any): void {
+    const date = event;
+    this.licenseInfoForm.patchValue({
+      tradeLicenseExpiryDate: date,
     });
   }
 }
