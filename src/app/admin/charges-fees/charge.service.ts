@@ -9,73 +9,81 @@ import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ChargeService {
-
   private url = 'charge-and-fee';
 
   constructor(
     private http: HttpClient,
     private configService: ApplicationConfigService,
     private commonService: CommonService,
-    protected tempRequestService: TempRequestService,
-  ) { }
+    protected tempRequestService: TempRequestService
+  ) {}
 
-  getChargeList(query:ChargeFilter) : Observable<ICharge[]> {
+  getChargeList(query: ChargeFilter): Observable<ICharge[]> {
     const queryStr = this.commonService.toQueryString(query);
     const api = this.configService.getEndpointFor(`${this.url}/config/all`);
     console.log(api);
     return this.http.get<ICharge[]>(`${api}?${queryStr}`);
   }
 
-  create(data: ICharge) : Observable<any> {
+  create(data: ICharge): Observable<any> {
     const payload = {
       data,
       url: '/api/v1/charge-and-fee/config/add',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.ADD_CHARGE_CONFIG,
-      remarks: 'ADD_CHARGE_CONFIG'
-    }
+      remarks: 'ADD_CHARGE_CONFIG',
+    };
     return this.tempRequestService.makeRequest(payload);
     // const api = this.configService.getEndpointFor(`${this.url}/config/add`);
     // return this.http.post<any>(api,payload);
   }
 
-
-  edit(data: ICharge) : Observable<any> {
+  edit(data: ICharge): Observable<any> {
     const payload = {
       data,
       url: '/api/v1/charge-and-fee/config/edit',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.EDIT_CHARGE_CONFIG,
-      remarks: 'EDIT_CHARGE_CONFIG'
-    }
+      remarks: 'EDIT_CHARGE_CONFIG',
+    };
     return this.tempRequestService.makeRequest(payload);
     // const api = this.configService.getEndpointFor(`${this.url}/config/edit`);
     // return this.http.post<ICharge>(api, payload);
   }
 
-  chargeDetails(id:any) : Observable<ICharge> {
-    const api = this.configService.getEndpointFor(`${this.url}/config/details/${id}`);
+  chargeDetails(id: any): Observable<ICharge> {
+    const api = this.configService.getEndpointFor(
+      `${this.url}/config/details/${id}`
+    );
     return this.http.get<ICharge>(api);
   }
 
   getCategoryCodeDropDown() {
-    const api = this.configService.getEndpointFor(`${this.url}/transaction-config/transaction-category-list`);
+    const api = this.configService.getEndpointFor(
+      `${this.url}/transaction-config/transaction-category-list`
+    );
     return this.http.get(api);
   }
   getFeatureCodeDropDown() {
-    const api = this.configService.getEndpointFor(`${this.url}/transaction-config/transaction-feature-list`);
+    const api = this.configService.getEndpointFor(
+      `${this.url}/transaction-config/transaction-feature-list`
+    );
     return this.http.get(api);
   }
   getChargeSelectorList() {
-    const api = this.configService.getEndpointFor(`${this.url}/transaction-amount-charge/charge-selector/list`);
+    const api = this.configService.getEndpointFor(
+      `${this.url}/transaction-amount-charge/charge-selector/list`
+    );
     return this.http.get(api);
   }
 
-  getSelectorFlagDropDown () {
-    const api = this.configService.getEndpointFor(`${this.url}/config/limit-selector-flags`);
+  getSelectorFlagDropDown() {
+    const api = this.configService.getEndpointFor(
+      `${this.url}/config/limit-selector-flags`
+    );
     return this.http.get(api);
   }
 
@@ -85,7 +93,7 @@ export class ChargeService {
   }
 
   getGroupListDrowpDown2() {
-    const api = this.configService.getEndpointFor(`merchant-charge-and-fee/group/list`);
+    const api = this.configService.getEndpointFor(`charge-and-fee/group/list`);
     return this.http.get(api);
   }
 
@@ -94,9 +102,14 @@ export class ChargeService {
     return this.http.get(api);
   }
 
-  getFeatureCodeByBankId(userType : any, bankId : any, transactionType : any) : Observable<ICharge> {
-    const api = this.configService.getEndpointFor(`${this.url}/transaction-feature/featureCode/${userType}/${bankId}/${transactionType}`);
+  getFeatureCodeByBankId(
+    userType: any,
+    bankId: any,
+    transactionType: any
+  ): Observable<ICharge> {
+    const api = this.configService.getEndpointFor(
+      `${this.url}/transaction-feature/featureCode/${userType}/${bankId}/${transactionType}`
+    );
     return this.http.get<ICharge>(api);
   }
-
 }
