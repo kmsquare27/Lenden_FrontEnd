@@ -74,13 +74,21 @@ export class TransactionConfigSelectorFormComponent {
 
   private getDropDowns() {
     forkJoin({
-      categories: this.chargeService.getCategoryCodeDropDown().pipe(catchError(error => of(error))),
+      categories: this.chargeService
+        .getCategoryCodeDropDown()
+        .pipe(catchError((error) => of(error))),
       // features: this.chargeService.getFeatureCodeDropDown().pipe(catchError(error => of(error))),
-      groups: this.chargeService.getGroupListDrowpDown().pipe(catchError(error => of(error))),
-      groups2: this.chargeService.getGroupListDrowpDown2().pipe(catchError(error => of(error))),
-      channelTypes: this.transactionConfigSelectorService.channelTypes().pipe(catchError(error => of(error))),
+      groups: this.chargeService
+        .getGroupListDrowpDown()
+        .pipe(catchError((error) => of(error))),
+      groups2: this.chargeService
+        .getGroupListDrowpDown()
+        .pipe(catchError((error) => of(error))),
+      channelTypes: this.transactionConfigSelectorService
+        .channelTypes()
+        .pipe(catchError((error) => of(error))),
     }).subscribe((res: any) => {
-      this.transactionCategories = [...res.categories.data]
+      this.transactionCategories = [...res.categories.data];
       // this.transactionFeatures = [...res.features.data];
       this.groups = [...res.groups.data];
       this.groupsreceiver = [...res.groups.data, ...res.groups2.data];
@@ -89,9 +97,9 @@ export class TransactionConfigSelectorFormComponent {
         uniqueGroupsMap.set(group.groupCode, group);
       });
       const uniqueGroups: Group[] = Array.from(uniqueGroupsMap.values());
-      this.groupsreceiver=uniqueGroups;
+      this.groupsreceiver = uniqueGroups;
       this.channelTypes = [...res.channelTypes.body.data];
-    })
+    });
   }
 
   getDetails(id: string | any): void {
