@@ -1,0 +1,63 @@
+<div
+  *ngIf="selectedRequest"
+  class="bg-white p-6 rounded-lg shadow-md max-w-3xl mx-auto mt-6"
+>
+  <h2 class="text-3xl font-semibold text-gray-800 mb-4">
+    Details for {{ selectedRequest.merchantName }}
+  </h2>
+
+  <div class="space-y-4">
+    <div class="flex justify-between">
+      <p class="font-medium text-gray-700">Bank:</p>
+      <p class="text-gray-600">{{ selectedRequest.bankName }}</p>
+    </div>
+    <div class="flex justify-between">
+      <p class="font-medium text-gray-700">From Account:</p>
+      <p class="text-gray-600">
+        {{ selectedRequest.fromAccountNumber || "N/A" }}
+      </p>
+    </div>
+    <div class="flex justify-between">
+      <p class="font-medium text-gray-700">To Account:</p>
+      <p class="text-gray-600">{{ selectedRequest.toAccountNumber }}</p>
+    </div>
+    <div class="flex justify-between">
+      <p class="font-medium text-gray-700">Transaction Reference:</p>
+      <p class="text-gray-600">{{ selectedRequest.tnxRefNo }}</p>
+    </div>
+    <div class="flex justify-between">
+      <p class="font-medium text-gray-700">Transaction Amount:</p>
+      <p class="text-gray-600">{{ selectedRequest.amount | currency }}</p>
+    </div>
+    <div class="flex justify-between">
+      <p class="font-medium text-gray-700">Deposit Date:</p>
+      <p class="text-gray-600">{{ selectedRequest.depositeDate | date }}</p>
+    </div>
+    <div class="flex justify-between">
+      <p class="font-medium text-gray-700">Remarks:</p>
+      <p class="text-gray-600">
+        {{ selectedRequest.remarks || "No remarks provided" }}
+      </p>
+    </div>
+    <div class="flex justify-between">
+      <p class="font-medium text-gray-700">User Identity:</p>
+      <p class="text-gray-600">{{ selectedRequest.userIdentity }}</p>
+    </div>
+  </div>
+
+  <div class="mt-6 flex justify-between space-x-4">
+    <button
+      class="px-6 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-all"
+      [routerLink]="['/admin/distributor/e-money/request-pending']"
+    >
+      Back to Pending List
+    </button>
+
+    <button
+      class="px-6 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-all"
+      [routerLink]="['/admin/distributor/e-money/all-request-list']"
+    >
+      Back to All E-Money Request List
+    </button>
+  </div>
+</div>
