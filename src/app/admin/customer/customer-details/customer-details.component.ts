@@ -5,6 +5,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CustomerDetailsService } from './customer-details.service';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-customer-details',
@@ -86,23 +87,14 @@ export class CustomerDetailsComponent implements OnInit {
     });
   }
 
-  getImageUrl(imageData: any): string {
-    if (!imageData) return '';
-
-    const imageKey = imageData.split('/').pop();
-    if (this.imageUrls[imageKey]) {
-      return this.imageUrls[imageKey];
-    }
-
-    const url = this.commonService.getImageUrl(imageData);
-    this.imageUrls[imageKey] = url;
-    return url;
+  getImageUrl(path: string): string {
+    if (!path) return '';
+    return IMAGE_BASE_URL + path;
   }
 
-  isImageLoading(imageData: any): boolean {
-    if (!imageData) return false;
-    const imageKey = imageData.split('/').pop();
-    return this.imageLoadingStates[imageKey] || false;
+  isImageLoading(path: string): boolean {
+    if (!path) return false;
+    return this.imageLoadingStates[path] || false;
   }
 
   goBack() {

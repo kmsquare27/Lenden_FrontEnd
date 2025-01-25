@@ -21,12 +21,12 @@ export class BankManagementService {
 
   getLinkedBankList(query: any) {
     const queryStr = this.commonService.toQueryString(query);
-    const api = this.configService.getEndpointFor('transfer-money/admin/linked/bank');
+    const api = this.configService.getEndpointFor('transfer-money/user/linked/bank');
     return this.http.get(`${api}?${queryStr}`);
   }
   exportLinkedBankList(query: any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
-    const api = this.configService.getEndpointFor('transfer-money/admin/linked/bank/pdf');
+    const api = this.configService.getEndpointFor('transfer-money/user/linked/bank/pdf');
     return this.http.get(`${api}?${options}`, { responseType: 'arraybuffer' });
   }
 

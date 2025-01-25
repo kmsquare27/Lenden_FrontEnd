@@ -5,6 +5,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { AgentDetailsService } from './agent-details.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 @Component({
   selector: 'app-agent-details',
   templateUrl: './agent-details.component.html',
@@ -12,6 +13,9 @@ import { CommonService } from 'src/app/shared/services/common.service';
 })
 export class AgentDetailsComponent {
   agent: any;
+  imageLoadingStates: { [key: string]: boolean } = {};
+  isLoading: boolean = false;
+  imageUrls: { [key: string]: string } = {};
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -50,10 +54,44 @@ export class AgentDetailsComponent {
       },
     });
   }
+
+  preloadImages() {
+    const imageKeys = [
+      'nidFrontImageData',
+      'nidBackImageData',
+      'signatureImageData',
+      'liveSelfieImageData',
+    ];
+
+    imageKeys.forEach((key) => {
+      const imageData = this.agent?.ekycData?.[key];
+      if (imageData) {
+        this.imageLoadingStates[key] = true;
+        const url = this.commonService.getImageUrl(imageData);
+        this.imageUrls[key] = url;
+
+        const img = new Image();
+        img.onload = () => {
+          this.imageLoadingStates[key] = false;
+        };
+        img.onerror = () => {
+          this.imageLoadingStates[key] = false;
+        };
+        img.src = url;
+      }
+    });
+  }
+
+  getImageUrl(path: string): string {
+    if (!path) return '';
+    return IMAGE_BASE_URL + path;
+  }
+
+  isImageLoading(path: string): boolean {
+    if (!path) return false;
+    return this.imageLoadingStates[path] || false;
+  }
   goBack(): void {
     this.location.back();
-  }
-  getImageUrl(imageData: any) {
-    return this.commonService.getImageUrl(imageData);
   }
 }

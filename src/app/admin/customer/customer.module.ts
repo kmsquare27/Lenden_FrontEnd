@@ -37,10 +37,12 @@ import { AllCustomerComponent } from './all-customer/all-customer.component';
 import { ApprovedCustomerComponent } from './approved-customer/approved-customer.component';
 import { PendingCustomerComponent } from './pending-customer/pending-customer.component';
 import { FileUploadModule } from 'primeng/fileupload';
+import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './customer-access-details/customer-details.component';
 @NgModule({
   declarations: [
     CustomerListComponent,
     CustomerDetailsComponent,
+    CustomerAccessDetailsComponent,
     CustomerFilterComponent,
     CustomerPinResetComponent,
     CustomerPinResetStepOneComponent,

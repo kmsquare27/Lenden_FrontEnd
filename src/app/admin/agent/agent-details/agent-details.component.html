@@ -27,6 +27,11 @@
             <h2 class="text-xl font-semibold mb-4 text-gray-800">Basic Information</h2>
             <div class="space-y-4">
                 <div class="grid grid-cols-2 gap-4">
+                    <ng-container *ngIf="agent?.currentBalance !== undefined && agent?.currentBalance !== null">
+                        <div class="text-lg text-gray-600 font-bold">Current Balance</div>
+                        <div class="text-sm text-green-600 font-bold">৳ {{agent?.currentBalance |
+                            number:'1.2-2'}}</div>
+                    </ng-container>
                     <div class="text-sm text-gray-600">Phone Number</div>
                     <div class="text-sm font-medium">{{agent?.basicInformation?.walletNo}}</div>
 
@@ -119,30 +124,57 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div *ngIf="agent?.ekycData?.nidFrontImageData" class="space-y-2">
                     <h3 class="text-lg font-medium text-gray-700 text-center">NID Front Side</h3>
-                    <div class="flex justify-center">
-                        <p-image [src]="getImageUrl(agent?.ekycData?.nidFrontImageData)" alt="NID Front" [preview]="true"
-                            imageClass="w-full h-[300px] object-contain rounded-lg"></p-image>
+                    <div class="flex justify-center relative min-h-[300px]">
+                        <div *ngIf="isImageLoading(agent?.ekycData?.nidFrontImageData)"
+                            class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+                            <i class="pi pi-spin pi-spinner text-2xl"></i>
+                        </div>
+                        <p-image *ngIf="agent?.ekycData?.nidFrontImageData"
+                            [src]="getImageUrl(agent?.ekycData?.nidFrontImageData)" alt="NID Front" [preview]="true"
+                            imageClass="w-full h-[300px] object-contain rounded-lg">
+                        </p-image>
                     </div>
                 </div>
+                <!-- NID Back -->
                 <div *ngIf="agent?.ekycData?.nidBackImageData" class="space-y-2">
                     <h3 class="text-lg font-medium text-gray-700 text-center">NID Back Side</h3>
-                    <div class="flex justify-center">
-                        <p-image [src]="getImageUrl(agent?.ekycData?.nidBackImageData)" alt="NID Back" [preview]="true"
-                            imageClass="w-full h-[300px] object-contain rounded-lg"></p-image>
+                    <div class="flex justify-center relative min-h-[300px]">
+                        <div *ngIf="isImageLoading(agent?.ekycData?.nidBackImageData)"
+                            class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+                            <i class="pi pi-spin pi-spinner text-2xl"></i>
+                        </div>
+                        <p-image *ngIf="agent?.ekycData?.nidBackImageData"
+                            [src]="getImageUrl(agent?.ekycData?.nidBackImageData)" alt="NID Back" [preview]="true"
+                            imageClass="w-full h-[300px] object-contain rounded-lg">
+                        </p-image>
                     </div>
                 </div>
+                <!-- Signature -->
                 <div *ngIf="agent?.ekycData?.signatureImageData" class="space-y-2">
                     <h3 class="text-lg font-medium text-gray-700 text-center">Signature</h3>
-                    <div class="flex justify-center">
-                        <p-image [src]="getImageUrl(agent?.ekycData?.signatureImageData)" alt="Signature" [preview]="true"
-                            imageClass="w-full h-[300px] object-contain rounded-lg"></p-image>
+                    <div class="flex justify-center relative min-h-[300px]">
+                        <div *ngIf="isImageLoading(agent?.ekycData?.signatureImageData)"
+                            class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+                            <i class="pi pi-spin pi-spinner text-2xl"></i>
+                        </div>
+                        <p-image *ngIf="agent?.ekycData?.signatureImageData"
+                            [src]="getImageUrl(agent?.ekycData?.signatureImageData)" alt="Signature" [preview]="true"
+                            imageClass="w-full h-[300px] object-contain rounded-lg">
+                        </p-image>
                     </div>
                 </div>
+                <!-- Selfie -->
                 <div *ngIf="agent?.ekycData?.liveSelfieImageData" class="space-y-2">
                     <h3 class="text-lg font-medium text-gray-700 text-center">Selfie</h3>
-                    <div class="flex justify-center">
-                        <p-image [src]="getImageUrl(agent?.ekycData?.liveSelfieImageData)" alt="Selfie" [preview]="true"
-                            imageClass="w-full h-[300px] object-contain rounded-lg"></p-image>
+                    <div class="flex justify-center relative min-h-[300px]">
+                        <div *ngIf="isImageLoading(agent?.ekycData?.liveSelfieImageData)"
+                            class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+                            <i class="pi pi-spin pi-spinner text-2xl"></i>
+                        </div>
+                        <p-image *ngIf="agent?.ekycData?.liveSelfieImageData"
+                            [src]="getImageUrl(agent?.ekycData?.liveSelfieImageData)" alt="Selfie" [preview]="true"
+                            imageClass="w-full h-[300px] object-contain rounded-lg">
+                        </p-image>
                     </div>
                 </div>
             </div>

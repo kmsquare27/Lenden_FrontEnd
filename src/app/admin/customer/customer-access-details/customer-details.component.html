@@ -15,7 +15,8 @@
           </div>
           <div class="col-sm-4">
             <div class="text-right mt-sm-0 mt-3 text-sm-end" *ngIf="customerInfo !== null">
-              <button type="button" class="btn btn-light" (click)="exportFormPdf(customerInfo?.userIdentity)" *ngIf=" customerInfo.ekycStatus == 3 ">
+              <button type="button" class="btn btn-light" (click)="exportFormPdf(customerInfo?.userIdentity)"
+                *ngIf=" customerInfo.ekycStatus == 3 ">
                 <i class="mdi mdi-account-edit me-1"></i>
                 Download eKYC Profile
               </button>
@@ -94,6 +95,10 @@
                   <p class="text-muted" *ngIf="customerInfo?.dob">
                     <strong>Date of Birth :</strong>
                     <span class="ms-2">{{customerInfo?.dob | date}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.fullName">
+                    <strong>Full Name :</strong>
+                    <span class="ms-2">{{customerInfo?.fullName}}</span>
                   </p>
                 </div>
               </div>
@@ -205,6 +210,21 @@
                   <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.permanentAddressBN">
                     <strong>Permanent Address (Bengali) :</strong>
                     <span class="ms-2">{{customerInfo?.ekycDetails?.permanentAddressBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.profession">
+                    <strong>Profession :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.profession}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.mothersNameEN">
+                    <strong>Mother's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.mothersNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.fathersNameEN">
+                    <strong>Father's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.fathersNameEN}}</span>
                   </p>
                 </div>
               </div>
@@ -324,7 +344,7 @@
                 </ng-template>
               </p-table>
             </p-accordionTab>
-            <p-accordionTab header="Bank Accounts">
+            <!-- <p-accordionTab header="Bank Accounts">
               <p-table [value]="userLinkedBankList">
                 <ng-template pTemplate="header">
                   <tr>
@@ -353,7 +373,7 @@
                   </tr>
                 </ng-template>
               </p-table>
-            </p-accordionTab>
+            </p-accordionTab> -->
             <p-accordionTab header="UNSCRs">
               <div class="col-12">
                 <div class="text-start">

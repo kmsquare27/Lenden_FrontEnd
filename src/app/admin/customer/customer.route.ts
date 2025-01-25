@@ -1,5 +1,6 @@
 import { AllCustomerComponent } from './all-customer/all-customer.component';
 import { ApprovedCustomerComponent } from './approved-customer/approved-customer.component';
+import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './customer-access-details/customer-details.component';
 import { CustomerActivityLogComponent } from './customer-activity-log/customer-activity-log.component';
 import { CustomerDetailsComponent } from './customer-details/customer-details.component';
 import { CustomerFeedbackListComponent } from './customer-feedback-list/customer-feedback-list.component';
@@ -64,6 +65,10 @@ export const CUSTOMER_RESET_PIN_ROUTES = [
 
 export const CUSTOMER_ROUTES = [
   {
+    path: '',
+    component: CustomerListComponent,
+  },
+  {
     path: 'all',
     component: AllCustomerComponent,
   },
@@ -75,21 +80,13 @@ export const CUSTOMER_ROUTES = [
     path: 'approved',
     component: ApprovedCustomerComponent,
   },
-  // {
-  //   path: 'create',
-  //   component: CustomerFormComponent,
-  // },
+  {
+    path: 'create',
+    component: CustomerFormComponent,
+  },
   {
     path: 'registration',
     component: CustomerRegistrationComponent,
-  },
-  {
-    path: 'details/:mobile',
-    component: CustomerDetailsComponent,
-  },
-  {
-    path: ':id/:status/update',
-    component: CustomerStatusFormComponent,
   },
   {
     path: 'feedback/list',
@@ -98,6 +95,18 @@ export const CUSTOMER_ROUTES = [
   {
     path: 'activity-log/list',
     component: CustomerActivityLogComponent,
+  },
+  {
+    path: 'details/:mobile',
+    component: CustomerDetailsComponent,
+  },
+  {
+    path: ':id',
+    component: CustomerAccessDetailsComponent,
+  },
+  {
+    path: ':id/:status/update',
+    component: CustomerStatusFormComponent,
   },
   {
     path: ':userIdentity/reset-pin',
