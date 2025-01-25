@@ -25,6 +25,7 @@ import { DistributorListBaseComponent } from './shared/distributor-list-base/dis
 import { ApprovedDistributorComponent } from './approved-distributor/approved-distributor.component';
 import { PendingDistributorComponent } from './pending-distributor/pending-distributor.component';
 import { EMoneyDetailsComponent } from './e-money-details/e-money-details.component';
+import { PayoutDetailsComponent } from './payout-details/payout-details.component';
 
 @NgModule({
   declarations: [
@@ -43,6 +44,7 @@ import { EMoneyDetailsComponent } from './e-money-details/e-money-details.compon
     ApprovedDistributorComponent,
     PendingDistributorComponent,
     EMoneyDetailsComponent,
+    PayoutDetailsComponent,
   ],
   imports: [
     CommonModule,
