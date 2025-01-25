@@ -96,7 +96,8 @@
             type="button"
             icon="pi pi-info-circle"
             class="p-button-rounded p-button-secondary p-button-text"
-            [routerLink]="['/admin/distributor/payout/request', 'edit', request?.id]"
+            [routerLink]="['/admin/distributor/payout/details']"
+            [state]="{ selectedRequest: request }"
           ></button>
         </td>
       </tr>
