@@ -4,7 +4,8 @@
       <h3>All Customers</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)"><i class="pi pi-filter"></i> Filter</button>
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)"><i
+          class="pi pi-filter"></i> Filter</button>
       <button class="btn btn-primary" [routerLink]="['create']">
         <i class="uil-plus"></i>
         Create
@@ -12,18 +13,10 @@
     </div>
   </section>
 
-  <p-table
-    [value]="customers"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table [value]="customers" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -32,6 +25,7 @@
         <th>NID</th>
         <th>Status</th>
         <th>eKYC</th>
+        <th>Referral Code</th>
         <th>Onboarding Date</th>
         <th>Action</th>
       </tr>
@@ -41,20 +35,32 @@
         <td>{{ i + 1 }}</td>
         <td>{{ customer.userIdentity }}</td>
         <td>{{ customer.fullName }}</td>
-        <td>{{ customer.customerNid }}</td>
-        <td>{{ getAccountStatus(customer?.accountStatus) }}</td>
-        <td>{{ getEkycStatus(customer?.ekycStatus) }}</td>
+        <td>{{ customer.userNid }}</td>
+        <td>
+          <span [ngClass]="{
+              'bg-green-100 text-green-800': customer.accountStatus === 1,
+              'bg-yellow-100 text-yellow-800': customer.accountStatus === 9,
+              'bg-red-100 text-red-800': customer.accountStatus === 3 || customer.accountStatus === 4,
+              'bg-blue-100 text-blue-800': customer.accountStatus === 7
+            }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+            {{ getAccountStatus(customer?.accountStatus) }}
+          </span>
+        </td>
+        <td>
+          <span [ngClass]="{
+              'bg-green-100 text-green-800': customer.ekycStatus === 3,
+              'bg-yellow-100 text-yellow-800': customer.ekycStatus === 1,
+              'bg-blue-100 text-blue-800': customer.ekycStatus === 2
+            }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+            {{ getEkycStatus(customer?.ekycStatus) }}
+          </span>
+        </td>
+        <td>{{ customer.referralCode }}</td>
         <td>{{ customer.onBoardingsDate }}</td>
         <td>
           <div class="btn-wrapper text-left">
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-eye"
-              class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="[customer?.id]"
-            ></button>
+            <button pButton pRipple type="button" icon="pi pi-eye"
+              class="p-button-rounded p-button-secondary p-button-text" [routerLink]="[customer?.id]"></button>
           </div>
         </td>
       </tr>
@@ -70,7 +76,8 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="displayName">Name</label>
-          <input pInputText placeholder="Filter By Name" id="displayName" type="text" [(ngModel)]="queryModel.name" (input)="onInputChange()" (ngModelChange)="queryModel.name= $event.trim()"/>
+          <input pInputText placeholder="Filter By Name" id="displayName" type="text" [(ngModel)]="queryModel.name"
+            (input)="onInputChange()" (ngModelChange)="queryModel.name= $event.trim()" />
         </div>
         <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="userIdentity">User Identity</label>
@@ -79,39 +86,36 @@
         </div> -->
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="phoneNo">Wallet No.</label>
-          <input pInputText placeholder="Filter By Wallet No." id="phoneNo" type="text" [(ngModel)]="queryModel.phoneNo" (input)="onInputChange()" (ngModelChange)="queryModel.phoneNo= $event.trim()"/>
+          <input pInputText placeholder="Filter By Wallet No." id="phoneNo" type="text" [(ngModel)]="queryModel.phoneNo"
+            (input)="onInputChange()" (ngModelChange)="queryModel.phoneNo= $event.trim()" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="customerNid">NID</label>
-          <input pInputText placeholder="Filter By NID Number" id="customerNid" type="text" [(ngModel)]="queryModel.customerNid" (input)="onInputChange()" (ngModelChange)="queryModel.customerNid= $event.trim()"/>
+          <input pInputText placeholder="Filter By NID Number" id="customerNid" type="text"
+            [(ngModel)]="queryModel.customerNid" (input)="onInputChange()"
+            (ngModelChange)="queryModel.customerNid= $event.trim()" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="accountStatus">Account Status</label>
-          <p-dropdown
-            [options]="accountStatus"
-            [(ngModel)]="queryModel.status"
-            placeholder="Select Account Status"
-            [filter]="true"
-            filterBy="name"
-            optionLabel="name"
-            optionValue="value"
-            [showClear]="true"
-            (onChange)="onInputChange()"
-          ></p-dropdown>
+          <p-dropdown [options]="accountStatus" [(ngModel)]="queryModel.status" placeholder="Select Account Status"
+            [filter]="true" filterBy="name" optionLabel="name" optionValue="value" [showClear]="true"
+            (onChange)="onInputChange()"></p-dropdown>
         </div>
 
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
           <div class="row">
             <div class="col">
               <label htmlFor="username">From Date</label>
-              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from" (calendarClick)="onDateSelected()"></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"
+                (calendarClick)="onDateSelected()"></app-custom-calendar>
               <!-- <div class="warning-message" *ngIf="showDateWarning && (!queryModel.fromDate && queryModel.toDate)">
                 From Date is required when To Date is selected.
               </div> -->
             </div>
             <div class="col">
               <label htmlFor="username">To Date</label>
-              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to" (calendarClick)="onDateSelected()"></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"
+                (calendarClick)="onDateSelected()"></app-custom-calendar>
               <!-- <div class="warning-message" *ngIf="showDateWarning && (!queryModel.toDate && queryModel.fromDate)">
                 To Date is required when From Date is selected.
               </div> -->
@@ -120,7 +124,9 @@
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
           <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">Reset</button>
-          <button class="btn btn-primary m-1" [disabled]="(!queryModel.toDate && queryModel.fromDate) || (!queryModel.fromDate && queryModel.toDate)" (click)="onFilter(op, $event)" >Apply</button>
+          <button class="btn btn-primary m-1"
+            [disabled]="(!queryModel.toDate && queryModel.fromDate) || (!queryModel.fromDate && queryModel.toDate)"
+            (click)="onFilter(op, $event)">Apply</button>
         </div>
       </div>
     </div>
