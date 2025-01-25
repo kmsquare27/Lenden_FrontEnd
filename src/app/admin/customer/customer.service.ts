@@ -108,7 +108,7 @@ export class CustomerService {
 
   getAccountStatusOptions(): Observable<any[]> {
     // const url = this.applicationConfigService.getEndpointFor('customer/settings/customer/status'); // Update with your API endpoint
-    const url = `${this.resourceUrl}/settings/customer/status`;
+    const url = `${this.resourceUrl}/settings/user/status`;
     return this.http.get<any[]>(url).pipe(
       map((response: any) => response.data),
       catchError((error: any) => {

@@ -21,7 +21,7 @@ import * as saveAs from 'file-saver';
 export class CustomerDetailsComponent {
 
   eKYCForm: FormGroup | any;
-  customerInfo: ICustomer | any = null;
+  customerInfo: any | null;
   accountStatus = [
     { value: 1, name: 'Active' },
     { value: 2, name: 'Password Need To Reset' },
@@ -153,7 +153,7 @@ export class CustomerDetailsComponent {
             this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
           }
           this.customerInfo = res.data;
-          this.getLinkedBankList();
+          // this.getLinkedBankList();
         },
         error: err => {
           this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
@@ -162,20 +162,20 @@ export class CustomerDetailsComponent {
 
   }
 
-  getLinkedBankList() {
-    const queryModel: ILinkedBankFilter = new ILinkedBankFilter(0, -1);
-    queryModel.userIdentity = this.customerInfo.userIdentity;
-    queryModel.userType = 1;
-    this.bankService.getLinkedBankList(queryModel).subscribe({
-      next: (res: any) => {
-        console.log(res.data);
-        this.userLinkedBankList = [...res.data.data]
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
-  }
+  // getLinkedBankList() {
+  //   const queryModel: ILinkedBankFilter = new ILinkedBankFilter(0, -1);
+  //   queryModel.userIdentity = this.customerInfo.userIdentity;
+  //   queryModel.userType = 1;
+  //   this.bankService.getLinkedBankList(queryModel).subscribe({
+  //     next: (res: any) => {
+  //       console.log(res.data);
+  //       this.userLinkedBankList = [...res.data.data]
+  //     },
+  //     error: (err: any) => {
+  //       this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
+  //     }
+  //   })
+  // }
 
   updateStatus() {
     if (this.eKYCForm.valid) {

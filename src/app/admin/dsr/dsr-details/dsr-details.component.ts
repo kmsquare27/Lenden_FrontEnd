@@ -5,6 +5,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DsrDetailsService } from './dsr-details.service';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-dsr-details',
@@ -13,6 +14,9 @@ import { DsrDetailsService } from './dsr-details.service';
 })
 export class DsrDetailsComponent {
   dsr: any;
+  imageLoadingStates: { [key: string]: boolean } = {};
+  isLoading: boolean = false;
+  imageUrls: { [key: string]: string } = {};
 
   constructor(
     private dsrDetailsService: DsrDetailsService,
@@ -52,11 +56,43 @@ export class DsrDetailsComponent {
     });
   }
 
-  goBack(): void {
-    this.location.back();
+  preloadImages() {
+    const imageKeys = [
+      'nidFrontImageData',
+      'nidBackImageData',
+      'signatureImageData',
+      'liveSelfieImageData',
+    ];
+
+    imageKeys.forEach((key) => {
+      const imageData = this.dsr?.ekycData?.[key];
+      if (imageData) {
+        this.imageLoadingStates[key] = true;
+        const url = this.commonService.getImageUrl(imageData);
+        this.imageUrls[key] = url;
+
+        const img = new Image();
+        img.onload = () => {
+          this.imageLoadingStates[key] = false;
+        };
+        img.onerror = () => {
+          this.imageLoadingStates[key] = false;
+        };
+        img.src = url;
+      }
+    });
   }
 
-  getImageUrl(imageUrl: string) {
-    return this.commonService.getImageUrl(imageUrl);
+  getImageUrl(path: string): string {
+    if (!path) return '';
+    return IMAGE_BASE_URL + path;
+  }
+
+  isImageLoading(path: string): boolean {
+    if (!path) return false;
+    return this.imageLoadingStates[path] || false;
+  }
+  goBack(): void {
+    this.location.back();
   }
 }

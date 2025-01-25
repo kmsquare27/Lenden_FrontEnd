@@ -1,18 +1,23 @@
-import { Component } from '@angular/core';
+import { Location } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { CustomerDetailsService } from './customer-details.service';
-import { Location } from '@angular/common';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { CustomerDetailsService } from './customer-details.service';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-customer-details',
   templateUrl: './customer-details.component.html',
   styleUrls: ['./customer-details.component.scss'],
 })
-export class CustomerDetailsComponent {
+export class CustomerDetailsComponent implements OnInit {
   customer: any;
+  imageLoadingStates: { [key: string]: boolean } = {};
+  isLoading: boolean = false;
+  imageUrls: { [key: string]: string } = {};
+
   constructor(
     private customerDetailsService: CustomerDetailsService,
     private activatedRoute: ActivatedRoute,
@@ -30,10 +35,13 @@ export class CustomerDetailsComponent {
   }
 
   getCustomerDetails(mobile: any) {
+    this.isLoading = true;
     this.customerDetailsService.getCustomerDetails(mobile).subscribe({
       next: (res: any) => {
+        this.isLoading = false;
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.customer = res.body.data;
+          this.preloadImages();
         } else {
           this.alertService.showAlertMessage(
             res.responseCode,
@@ -42,18 +50,54 @@ export class CustomerDetailsComponent {
         }
       },
       error: (err: any) => {
+        this.isLoading = false;
         this.alertService.showAlertMessage(
           err.error.responseCode,
           err.error.responseMessage
         );
-        this.route.navigate(['/admin', 'customer/pending-list']);
+        this.route.navigate(['/admin', 'customers/all']);
       },
     });
   }
-  goBack(){
-    this.location.back();
+
+  preloadImages() {
+    const imageKeys = [
+      'nidFrontImageData',
+      'nidBackImageData',
+      'signatureImageData',
+      'liveSelfieImageData',
+    ];
+
+    imageKeys.forEach((key) => {
+      const imageData = this.customer?.ekycData?.[key];
+      if (imageData) {
+        this.imageLoadingStates[key] = true;
+        const url = this.commonService.getImageUrl(imageData);
+        this.imageUrls[key] = url;
+
+        const img = new Image();
+        img.onload = () => {
+          this.imageLoadingStates[key] = false;
+        };
+        img.onerror = () => {
+          this.imageLoadingStates[key] = false;
+        };
+        img.src = url;
+      }
+    });
   }
-  getImageUrl(imageData: any) {
-    return this.commonService.getImageUrl(imageData);
+
+  getImageUrl(path: string): string {
+    if (!path) return '';
+    return IMAGE_BASE_URL + path;
+  }
+
+  isImageLoading(path: string): boolean {
+    if (!path) return false;
+    return this.imageLoadingStates[path] || false;
+  }
+
+  goBack() {
+    this.location.back();
   }
 }
