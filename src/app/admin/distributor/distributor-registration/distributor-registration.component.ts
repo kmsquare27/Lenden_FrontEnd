@@ -179,6 +179,7 @@ export class DistributorRegistrationComponent {
       nidBack: [null, Validators.required],
       tradeLicense: [null, Validators.required],
       picture: [null, Validators.required],
+      signature: ['', Validators.required],
     });
 
     this.registrationForm = this.fb.group({
@@ -624,6 +625,7 @@ export class DistributorRegistrationComponent {
       presentDivision: formValue.basicInfo.presentDivision?.value || null, // Missing
       permanentDivision: formValue.basicInfo.permanentDivision?.value || null, // Missing
       liveSelfieImageData: formValue.attachmentInfo.picture || null, // Missing
+      signatureImageData: formValue.attachmentInfo.signature || null, // Missing
     };
 
     const bankInformation = {

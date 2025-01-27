@@ -171,6 +171,7 @@ export class MerchantRegistrationComponent {
       nidBack: [null, Validators.required],
       tradeLicense: [null, Validators.required],
       picture: [null, Validators.required],
+      signature: ['', Validators.required],
     });
 
     this.registrationForm = this.fb.group({
@@ -608,6 +609,7 @@ export class MerchantRegistrationComponent {
       motherName: formValue.basicInfo.motherName || null,
       presentDivision: formValue.basicInfo.presentDivision?.value || null,
       permanentDivision: formValue.basicInfo.permanentDivision?.value || null,
+      signatureImageData: formValue.attachmentInfo.signature || null,
     };
 
     const bankInformation = {
