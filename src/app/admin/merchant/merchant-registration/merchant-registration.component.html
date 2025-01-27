@@ -307,23 +307,35 @@
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Date of Birth <span class="text-red-500">*</span>
               </label>
-              <p-calendar formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full" [readonlyInput]="true"
+              <p-calendar
+                formControlName="dob"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                styleClass="w-full"
+                [readonlyInput]="true"
                 [ngClass]="{
-                                                  'ng-invalid ng-dirty':
-                                                    basicInfoForm.controls['dob'].touched &&
-                                                    basicInfoForm.controls['dob'].invalid
-                                                }">
+                  'ng-invalid ng-dirty':
+                    basicInfoForm.controls['dob'].touched &&
+                    basicInfoForm.controls['dob'].invalid
+                }"
+              >
               </p-calendar>
-              <small class="text-red-500 mt-1 block" *ngIf="
-                                                  basicInfoForm.controls['dob'].touched &&
-                                                  basicInfoForm.controls['dob'].hasError('required')
-                                                ">
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  basicInfoForm.controls['dob'].touched &&
+                  basicInfoForm.controls['dob'].hasError('required')
+                "
+              >
                 Please select Date of Birth
               </small>
-              <small class="text-red-500 mt-1 block" *ngIf="
-                                                  basicInfoForm.controls['dob'].touched &&
-                                                  basicInfoForm.controls['dob'].hasError('underage')
-                                                ">
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  basicInfoForm.controls['dob'].touched &&
+                  basicInfoForm.controls['dob'].hasError('underage')
+                "
+              >
                 You must be at least 18 years old to register
               </small>
             </div>
@@ -720,7 +732,7 @@
               <!-- Business Service Channel -->
               <div class="field mb-0">
                 <label class="block text-gray-700 text-sm font-semibold mb-2">
-                  Business Service Channel <span class="text-red-500">*</span>
+                  Business Zone <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown
                   [options]="dropdownOptions.BusinessServiceChannel"
@@ -902,28 +914,7 @@
                 Field is required
               </span>
             </div>
-            <!-- <div class="w-full md:w-[48%] mb-1">
-                <label for="bankName" class="block font-semibold"
-                  >Bank Name
-                  <span class="text-red-400">*</span>
-                </label>
-  
-                <input
-                  id="bankName"
-                  formControlName="bankName"
-                  type="text"
-                  class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                />
-                <span
-                  *ngIf="
-                    bankInfoForm.get('taxIdNumber')?.touched &&
-                    bankInfoForm.get('taxIdNumber')?.hasError('required')
-                  "
-                  class="text-red-500 text-sm"
-                >
-                  Field is required
-                </span>
-              </div> -->
+
             <div class="w-full md:w-[48%] mb-1">
               <label for="bankName" class="block font-semibold">
                 Select Bank <span class="text-red-400">*</span>
@@ -1127,12 +1118,28 @@
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Trade License Expiry Date <span class="text-red-500">*</span>
               </label>
-              <p-calendar formControlName="tradeLicenseExpiryDate" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full block"
-                [readonlyInput]="true" [style]="{'width':'100%'}" [inputStyle]="{'width':'100%'}" appendTo="body"
-                (onSelect)="onTradeLicenseExpiryDateSelect($event)" placeholder="Select Expiry Date">
+              <p-calendar
+                formControlName="tradeLicenseExpiryDate"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                styleClass="w-full block"
+                [readonlyInput]="true"
+                [style]="{ width: '100%' }"
+                [inputStyle]="{ width: '100%' }"
+                appendTo="body"
+                (onSelect)="onTradeLicenseExpiryDateSelect($event)"
+                placeholder="Select Expiry Date"
+              >
               </p-calendar>
-              <small class="text-red-500 mt-1 block" *ngIf="licenseInfoForm.get('tradeLicenseExpiryDate')?.touched && 
-                                   licenseInfoForm.get('tradeLicenseExpiryDate')?.hasError('required')">
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  licenseInfoForm.get('tradeLicenseExpiryDate')?.touched &&
+                  licenseInfoForm
+                    .get('tradeLicenseExpiryDate')
+                    ?.hasError('required')
+                "
+              >
                 Trade License Expiry Date is required
               </small>
             </div>
@@ -1203,64 +1210,139 @@
               <label class="block font-semibold mb-2">
                 NID Front <span class="text-red-400">*</span>
               </label>
-              <p-fileUpload #nidFront [showUploadButton]="false" [showCancelButton]="false" [maxFileSize]="5000000"
-                [customUpload]="true" (uploadHandler)="onAttachmentFileChange($event, 'nidFront')" accept="image/*"
-                [auto]="true" chooseLabel="Choose NID Front" class="custom-upload w-full">
+              <p-fileUpload
+                #nidFront
+                [showUploadButton]="false"
+                [showCancelButton]="false"
+                [maxFileSize]="5000000"
+                [customUpload]="true"
+                (uploadHandler)="onAttachmentFileChange($event, 'nidFront')"
+                accept="image/*"
+                [auto]="true"
+                chooseLabel="Choose NID Front"
+                class="custom-upload w-full"
+              >
                 <ng-template pTemplate="content">
                   <div *ngIf="imagePreview['nidFront']" class="mt-4 w-full">
-                    <img [src]="imagePreview['nidFront']" alt="NID Front"
-                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg">
+                    <img
+                      [src]="imagePreview['nidFront']"
+                      alt="NID Front"
+                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg"
+                    />
                   </div>
                 </ng-template>
               </p-fileUpload>
             </div>
-        
+
             <!-- NID Back -->
             <div class="w-full">
               <label class="block font-semibold mb-2">
                 NID Back <span class="text-red-400">*</span>
               </label>
-              <p-fileUpload #nidBack [showUploadButton]="false" [showCancelButton]="false" [maxFileSize]="5000000"
-                [customUpload]="true" (uploadHandler)="onAttachmentFileChange($event, 'nidBack')" accept="image/*" [auto]="true"
-                chooseLabel="Choose NID Back" class="custom-upload w-full">
+              <p-fileUpload
+                #nidBack
+                [showUploadButton]="false"
+                [showCancelButton]="false"
+                [maxFileSize]="5000000"
+                [customUpload]="true"
+                (uploadHandler)="onAttachmentFileChange($event, 'nidBack')"
+                accept="image/*"
+                [auto]="true"
+                chooseLabel="Choose NID Back"
+                class="custom-upload w-full"
+              >
                 <ng-template pTemplate="content">
                   <div *ngIf="imagePreview['nidBack']" class="mt-4 w-full">
-                    <img [src]="imagePreview['nidBack']" alt="NID Back"
-                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg">
+                    <img
+                      [src]="imagePreview['nidBack']"
+                      alt="NID Back"
+                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg"
+                    />
                   </div>
                 </ng-template>
               </p-fileUpload>
             </div>
-        
+
             <!-- Trade License -->
             <div class="w-full">
               <label class="block font-semibold mb-2">
                 Trade License <span class="text-red-400">*</span>
               </label>
-              <p-fileUpload #tradeLicense [showUploadButton]="false" [showCancelButton]="false" [maxFileSize]="5000000"
-                [customUpload]="true" (uploadHandler)="onAttachmentFileChange($event, 'tradeLicense')" accept="image/*"
-                [auto]="true" chooseLabel="Choose Trade License" class="custom-upload w-full">
+              <p-fileUpload
+                #tradeLicense
+                [showUploadButton]="false"
+                [showCancelButton]="false"
+                [maxFileSize]="5000000"
+                [customUpload]="true"
+                (uploadHandler)="onAttachmentFileChange($event, 'tradeLicense')"
+                accept="image/*"
+                [auto]="true"
+                chooseLabel="Choose Trade License"
+                class="custom-upload w-full"
+              >
                 <ng-template pTemplate="content">
                   <div *ngIf="imagePreview['tradeLicense']" class="mt-4 w-full">
-                    <img [src]="imagePreview['tradeLicense']" alt="Trade License"
-                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg">
+                    <img
+                      [src]="imagePreview['tradeLicense']"
+                      alt="Trade License"
+                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg"
+                    />
                   </div>
                 </ng-template>
               </p-fileUpload>
             </div>
-        
+
             <!-- Picture -->
             <div class="w-full">
               <label class="block font-semibold mb-2">
                 Picture <span class="text-red-400">*</span>
               </label>
-              <p-fileUpload #picture [showUploadButton]="false" [showCancelButton]="false" [maxFileSize]="5000000"
-                [customUpload]="true" (uploadHandler)="onAttachmentFileChange($event, 'picture')" accept="image/*" [auto]="true"
-                chooseLabel="Choose Picture" class="custom-upload w-full">
+              <p-fileUpload
+                #picture
+                [showUploadButton]="false"
+                [showCancelButton]="false"
+                [maxFileSize]="5000000"
+                [customUpload]="true"
+                (uploadHandler)="onAttachmentFileChange($event, 'picture')"
+                accept="image/*"
+                [auto]="true"
+                chooseLabel="Choose Picture"
+                class="custom-upload w-full"
+              >
                 <ng-template pTemplate="content">
                   <div *ngIf="imagePreview['picture']" class="mt-4 w-full">
-                    <img [src]="imagePreview['picture']" alt="User Picture"
-                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg">
+                    <img
+                      [src]="imagePreview['picture']"
+                      alt="User Picture"
+                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg"
+                    />
+                  </div>
+                </ng-template>
+              </p-fileUpload>
+            </div>
+            <div class="w-full">
+              <label class="block font-semibold mb-2">
+                Signature <span class="text-red-400">*</span>
+              </label>
+              <p-fileUpload
+                #signature
+                [showUploadButton]="false"
+                [showCancelButton]="false"
+                [maxFileSize]="5000000"
+                [customUpload]="true"
+                (uploadHandler)="onAttachmentFileChange($event, 'signature')"
+                accept="image/*"
+                [auto]="true"
+                chooseLabel="Choose Signature"
+                class="custom-upload w-full"
+              >
+                <ng-template pTemplate="content">
+                  <div *ngIf="imagePreview['signature']" class="mt-4 w-full">
+                    <img
+                      [src]="imagePreview['signature']"
+                      alt="Signature"
+                      class="w-full h-auto max-h-[300px] object-contain rounded-lg shadow-lg"
+                    />
                   </div>
                 </ng-template>
               </p-fileUpload>

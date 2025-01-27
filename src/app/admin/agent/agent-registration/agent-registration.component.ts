@@ -191,6 +191,7 @@ export class AgentRegistrationComponent implements OnInit {
       nidBack: [null, Validators.required],
       picture: [null, Validators.required],
       tradeLicense: [null, Validators.required],
+      signature: ['', Validators.required],
     });
 
     this.registrationForm = this.fb.group({
@@ -642,6 +643,7 @@ export class AgentRegistrationComponent implements OnInit {
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
         liveSelfieImageData: attachmentInfo.picture,
+        signatureImageData: attachmentInfo.attachmentInfo.signature || null,
       }),
       bankInformation: this.cleanObject({
         bankAccountNo: bankInfo.accountNumber,

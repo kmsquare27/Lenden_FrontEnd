@@ -10,6 +10,10 @@
       <p class="text-gray-600">{{ selectedRequest.bankName }}</p>
     </div>
     <div class="flex justify-between">
+      <p class="font-medium text-gray-700">From Account:</p>
+      <p class="text-gray-600">{{ selectedRequest.fromAccountNumber || "" }}</p>
+    </div>
+    <div class="flex justify-between">
       <p class="font-medium text-gray-700">To Account:</p>
       <p class="text-gray-600">{{ selectedRequest.toAccountNumber }}</p>
     </div>
