@@ -403,7 +403,7 @@ export class AgentRegistrationComponent implements OnInit {
       next: (response: any) => {
         if (response.responseCode === 'S100000') {
           this.dsrList = response.data.map((dsr: any) => ({
-            label: dsr.name,
+            label: `${dsr.walletNo} - ${dsr.fullName}`,
             value: dsr.walletNo,
           }));
         }

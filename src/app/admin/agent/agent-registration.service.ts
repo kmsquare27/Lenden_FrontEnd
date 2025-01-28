@@ -30,7 +30,7 @@ export class AgentRegistrationService {
       'user/list/distributor'
     );
     this.resourceUrlDSR = this.applicationConfigService.getEndpointFor(
-      'user/list/distibutor'
+      'user/list/distributor'
     );
     this.basedropdownUrl =
       this.applicationConfigService.getEndpointFor('meta/dropdown');

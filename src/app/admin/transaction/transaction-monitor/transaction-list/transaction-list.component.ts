@@ -174,7 +174,6 @@ export class TransactionListComponent implements OnInit {
   }
 
   onFilter() {
-    console.log('filter function is calling');
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
