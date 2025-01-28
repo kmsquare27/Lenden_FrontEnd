@@ -142,6 +142,7 @@
               placeholder="Select a Distributor"
               formControlName="DistributorWalletNo"
               class="w-full border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              (onChange)="onDistributorChange($event)"
             ></p-dropdown>
             <span
               *ngIf="
@@ -790,7 +791,7 @@
                   optionLabel="value"
                   optionValue="key"
                   formControlName="businessServiceChannel"
-                  [placeholder]="'Select Business Service Channel'"
+                  [placeholder]="'Select Business Zone'"
                   [showClear]="true"
                   styleClass="w-full"
                   [ngClass]="{
@@ -1100,7 +1101,122 @@
           </div>
         </div>
       </div>
-      <div *ngIf="currentStep === 4" [formGroup]="licenseInfoForm">
+
+      <div *ngIf="currentStep === 4" [formGroup]="nomineeInfoForm">
+        <div class="p-4 bg-white border rounded shadow-lg">
+          <div class="flex flex-wrap gap-4">
+            <!-- Nominee Name -->
+            <div class="mb-1 w-[48%]">
+              <label for="nomineeName" class="block font-semibold">
+                Name <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="nomineeName"
+                formControlName="nomineeName"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [ngClass]="{
+                  'border-red-500':
+                    nomineeInfoForm.get('nomineeName')?.touched &&
+                    nomineeInfoForm.get('nomineeName')?.invalid
+                }"
+              />
+              <span
+                *ngIf="
+                  nomineeInfoForm.get('nomineeName')?.touched &&
+                  nomineeInfoForm.get('nomineeName')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Nominee Name is required
+              </span>
+            </div>
+
+            <!-- Nominee NID -->
+            <div class="mb-1 w-[48%]">
+              <label for="nomineeNID" class="block font-semibold">
+                NID <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="nomineeNID"
+                formControlName="nomineeNID"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [ngClass]="{
+                  'border-red-500':
+                    nomineeInfoForm.get('nomineeNID')?.touched &&
+                    nomineeInfoForm.get('nomineeNID')?.invalid
+                }"
+              />
+              <span
+                *ngIf="
+                  nomineeInfoForm.get('nomineeNID')?.touched &&
+                  nomineeInfoForm.get('nomineeNID')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Nominee NID is required
+              </span>
+            </div>
+
+            <!-- Nominee Phone -->
+            <div class="mb-1 w-[48%]">
+              <label for="nomineePhone" class="block font-semibold">
+                Phone <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="nomineePhone"
+                formControlName="nomineePhone"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [ngClass]="{
+                  'border-red-500':
+                    nomineeInfoForm.get('nomineePhone')?.touched &&
+                    nomineeInfoForm.get('nomineePhone')?.invalid
+                }"
+              />
+              <span
+                *ngIf="
+                  nomineeInfoForm.get('nomineePhone')?.touched &&
+                  nomineeInfoForm.get('nomineePhone')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Nominee Phone is required
+              </span>
+            </div>
+
+            <!-- Nominee Relation -->
+            <div class="mb-1 w-[48%]">
+              <label for="nomineeRelation" class="block font-semibold">
+                Relation <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="nomineeRelation"
+                formControlName="nomineeRelation"
+                type="text"
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [ngClass]="{
+                  'border-red-500':
+                    nomineeInfoForm.get('nomineeRelation')?.touched &&
+                    nomineeInfoForm.get('nomineeRelation')?.invalid
+                }"
+              />
+              <span
+                *ngIf="
+                  nomineeInfoForm.get('nomineeRelation')?.touched &&
+                  nomineeInfoForm.get('nomineeRelation')?.hasError('required')
+                "
+                class="text-red-500 text-sm"
+              >
+                Nominee Relation is required
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="currentStep === 5" [formGroup]="licenseInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Trade License -->
@@ -1235,7 +1351,7 @@
           </div>
         </div>
       </div>
-      <div *ngIf="currentStep === 5" [formGroup]="attachmentInfoForm">
+      <div *ngIf="currentStep === 6" [formGroup]="attachmentInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- NID Front -->

@@ -32,14 +32,13 @@ export class TransactionListComponent implements OnInit {
   transactionCategories: any[] | any = [
     { transactionCategoryName: 'All', transactionCategoryCode: null },
   ];
-  
+
   transactionFeatures: any[] | any;
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();
   minToDate: any;
-  
-  
+
   constructor(
     private transactionService: TransactionService,
     private chargeService: ChargeService,
@@ -48,13 +47,13 @@ export class TransactionListComponent implements OnInit {
     private alertService: AlertService,
     public dialogService: DialogService,
     public ref2: DynamicDialogRef
-    ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getDropDowns();
     this.queryModel.transactionCategoryCode = null;
   }
-  
+
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
     this.minToDate = new Date(this.queryModel.fromDate);
@@ -69,40 +68,50 @@ export class TransactionListComponent implements OnInit {
     }
   }
 
-
   private getDropDowns() {
     forkJoin({
-      categories: this.chargeService.getCategoryCodeDropDown().pipe(catchError(error => of(error))),
+      categories: this.chargeService
+        .getCategoryCodeDropDown()
+        .pipe(catchError((error) => of(error))),
       // features: this.chargeService.getFeatureCodeDropDown().pipe(catchError(error => of(error))),
     }).subscribe((res: any) => {
       console.log(res);
-      this.transactionCategories = [{ transactionCategoryName: 'All', transactionCategoryCode: null }, ...res.categories.data]
+      this.transactionCategories = [
+        { transactionCategoryName: 'All', transactionCategoryCode: null },
+        ...res.categories.data,
+      ];
       // this.transactionFeatures = [...res.features.data];
-    })
+    });
   }
 
   getTransactionFeaturesByCategory(categoryCode: any) {
-    if(categoryCode != null) {
+    if (categoryCode != null) {
       this.transactionFeatureService.queryByCategory(categoryCode).subscribe({
-        next: (res: any) => {    
+        next: (res: any) => {
           if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.transactionFeatures = [...res?.body?.data];
           } else {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
-    }
-    else {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+    } else {
       this.transactionFeatures = [];
     }
   }
 
   getTransactionHistory() {
-    if(this.queryModel.transactionCategoryCode === 'All') this.queryModel.transactionCategoryCode = '';
+    if (this.queryModel.transactionCategoryCode === 'All')
+      this.queryModel.transactionCategoryCode = '';
     this.transactionService.getTransactionList(this.queryModel).subscribe({
       next: (res: any) => {
         console.log(res);
@@ -111,24 +120,35 @@ export class TransactionListComponent implements OnInit {
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.transactionList = [...res.data.data];
-        }
-        else {
-          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   show(content: string, trxRef: string) {
     const dynamicDetailsArray = JSON.parse(content);
-    const grandTotalIndex = dynamicDetailsArray.findIndex((item:any) => item.level === "Grand Total Amount");
+    const grandTotalIndex = dynamicDetailsArray.findIndex(
+      (item: any) => item.level === 'Grand Total Amount'
+    );
 
     if (grandTotalIndex !== -1) {
       const grandTotalItem = dynamicDetailsArray[grandTotalIndex];
-      if (grandTotalItem.value && typeof grandTotalItem.value === 'string' && grandTotalItem.value.includes('E')) {
+      if (
+        grandTotalItem.value &&
+        typeof grandTotalItem.value === 'string' &&
+        grandTotalItem.value.includes('E')
+      ) {
         grandTotalItem.value = parseFloat(grandTotalItem.value).toString();
       }
     }
@@ -136,7 +156,7 @@ export class TransactionListComponent implements OnInit {
     this.ref = this.dialogService.open(DynamicDetailsPopupComponent, {
       data: {
         trxRef,
-        content : dynamicDetailsArray,
+        content: dynamicDetailsArray,
       },
       header: 'Dynamic Details - ' + trxRef,
       width: '60%',
@@ -144,30 +164,47 @@ export class TransactionListComponent implements OnInit {
       baseZIndex: 10000,
       maximizable: true,
     });
-    
   }
 
   loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getTransactionHistory();
   }
 
-
   onFilter() {
+    console.log('filter function is calling');
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel?.fromDate ? this.commonService.getUTCDate(this.queryModel.fromDate).toISOString().split('T')[0] : null;
-      this.queryModel.toDate = this.queryModel?.toDate ? this.commonService.getUTCDate(this.queryModel.toDate).toISOString().split('T')[0] : null;
+      this.queryModel.fromDate = this.queryModel?.fromDate
+        ? this.commonService
+            .getUTCDate(this.queryModel.fromDate)
+            .toISOString()
+            .split('T')[0]
+        : null;
+      this.queryModel.toDate = this.queryModel?.toDate
+        ? this.commonService
+            .getUTCDate(this.queryModel.toDate)
+            .toISOString()
+            .split('T')[0]
+        : null;
     }
-    
-    if (this.queryModel.userIdentity || (this.queryModel.fromDate && this.queryModel.toDate) ||
-      this.queryModel.transactionCategoryCode || !this.queryModel.transactionCategoryCode || this.queryModel.transactionCategoryName ||
-      this.queryModel.senderWalletNo || this.queryModel.receiverWalletNo ||
-      this.queryModel.amount  ||
-      this.queryModel.transactionRefNo || this.queryModel.transactionStatus) {
 
+    if (
+      this.queryModel.userIdentity ||
+      (this.queryModel.fromDate && this.queryModel.toDate) ||
+      this.queryModel.transactionCategoryCode ||
+      !this.queryModel.transactionCategoryCode ||
+      this.queryModel.transactionCategoryName ||
+      this.queryModel.senderWalletNo ||
+      this.queryModel.receiverWalletNo ||
+      this.queryModel.amount ||
+      this.queryModel.transactionRefNo ||
+      this.queryModel.transactionStatus
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getTransactionHistory();
@@ -189,19 +226,22 @@ export class TransactionListComponent implements OnInit {
     this.transactionService.exportTransactionHistory(model).subscribe({
       next: (res: any) => {
         console.log(res);
-        this.downloadFile(res)
+        this.downloadFile(res);
         this.queryModel.pageSize = 10;
       },
       error: (err: any) => {
         console.log(err);
-
-      }
-    })
+      },
+    });
   }
 
   downloadFile(res: any) {
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
-    const file = new File([blob], "Customer Transaction History Report" + '.xlsx', { type: 'application/vnd.ms.excel' });
+    const file = new File(
+      [blob],
+      'Customer Transaction History Report' + '.xlsx',
+      { type: 'application/vnd.ms.excel' }
+    );
     saveAs(file);
   }
 }
