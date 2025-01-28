@@ -657,9 +657,9 @@ export class DistributorRegistrationComponent {
       fatherName: formValue.basicInfo.fatherName || null, // Missing
       motherName: formValue.basicInfo.motherName || null, // Missing
       presentDivision: formValue.basicInfo.presentDivision?.value || null, // Missing
-      permanentDivision: formValue.basicInfo.permanentDivision?.value || null, // Missing
-      liveSelfieImageData: formValue.attachmentInfo.picture || null, // Missing
-      signatureImageData: formValue.attachmentInfo.signature || null, // Missing
+      permanentDivision: formValue.basicInfo.permanentDivision?.value,
+      liveSelfieImageData: formValue.attachmentInfo.picture,
+      signatureImageData: formValue.attachmentInfo.signature,
     };
 
     const bankInformation = {

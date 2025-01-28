@@ -725,7 +725,7 @@ export class AgentRegistrationComponent implements OnInit {
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
         liveSelfieImageData: attachmentInfo.picture,
-        signatureImageData: attachmentInfo.attachmentInfo.signature || null,
+        signatureImageData: attachmentInfo.signature,
       }),
       bankInformation: this.cleanObject({
         bankAccountNo: bankInfo.accountNumber,

@@ -461,7 +461,7 @@ export class DSRRegistrationComponent implements OnInit {
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
         liveSelfieImageData: attachmentInfo.picture,
-        signatureImageData: attachmentInfo.attachmentInfo.signature || null,
+        signatureImageData: attachmentInfo.signature,
       }),
     };
   }
