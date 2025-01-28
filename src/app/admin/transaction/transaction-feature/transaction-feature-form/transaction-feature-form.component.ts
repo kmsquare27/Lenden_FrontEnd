@@ -44,6 +44,9 @@ type TransactionFeatureFormGroupContent = {
   transactionFeatureName: FormControl<
     ITransactionFeature['transactionFeatureName']
   >;
+  transactionFeatureNameBangla: FormControl<
+    ITransactionFeature['transactionFeatureNameBangla']
+  >;
   transactionFeatureCode: FormControl<
     ITransactionFeature['transactionFeatureCode']
   >;
@@ -71,7 +74,6 @@ type TransactionFeatureFormGroupContent = {
 
 export type TransactionFeatureFormGroup =
   FormGroup<TransactionFeatureFormGroupContent>;
-
 
 @Component({
   selector: 'app-transaction-feature-form',
@@ -173,6 +175,8 @@ export class TransactionFeatureFormComponent implements OnInit {
     this.previousData = {
       userType: this.transactionFeature?.userType,
       transactionFeatureName: this.transactionFeature?.transactionFeatureName,
+      transactionFeatureNameBangla:
+        this.transactionFeature?.transactionFeatureNameBangla,
       transactionCategoryName: this.transactionFeature?.transactionCategoryName,
       transactionFeatureDescription:
         this.transactionFeature?.transactionFeatureDescription,
@@ -185,6 +189,8 @@ export class TransactionFeatureFormComponent implements OnInit {
     this.updatedData = {
       userType: this.editForm?.value.userType,
       transactionFeatureName: this.editForm?.value.transactionFeatureName,
+      transactionFeatureNameBangla:
+        this.editForm?.value.transactionFeatureNameBangla,
       section: this.editForm?.value.section,
       transactionFeatureDescription:
         this.editForm?.value.transactionFeatureDescription,
@@ -279,6 +285,15 @@ export class TransactionFeatureFormComponent implements OnInit {
       ),
       transactionFeatureName: new FormControl(
         transactionFeatureRawValue.transactionFeatureName,
+        {
+          validators: [
+            Validators.required,
+            WhiteSpaceValidator.cannotContainOnlySpace,
+          ],
+        }
+      ),
+      transactionFeatureNameBangla: new FormControl(
+        transactionFeatureRawValue.transactionFeatureNameBangla,
         {
           validators: [
             Validators.required,
