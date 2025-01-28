@@ -52,6 +52,7 @@ export class AgentRegistrationComponent implements OnInit {
   businessInfoForm!: FormGroup;
   bankInfoForm!: FormGroup;
   introducerInfoForm!: FormGroup;
+  nomineeInfoForm!: FormGroup;
   licenseInfoForm!: FormGroup;
   attachmentInfoForm!: FormGroup;
   registrationForm!: FormGroup;
@@ -63,6 +64,7 @@ export class AgentRegistrationComponent implements OnInit {
     'Business Information',
     'Bank Information',
     'Introducer Information',
+    'Nominee Information',
     'License Information',
     'Attachment',
   ];
@@ -178,6 +180,23 @@ export class AgentRegistrationComponent implements OnInit {
       introducerRelation: [''],
     });
 
+    this.nomineeInfoForm = this.fb.group({
+      nomineeName: ['', Validators.required],
+      nomineeNID: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthvalidation.nidLengthValidator(),
+        ],
+      ],
+      nomineePhone: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
+      nomineeRelation: ['', Validators.required],
+    });
+
     this.licenseInfoForm = this.fb.group({
       tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
@@ -191,6 +210,7 @@ export class AgentRegistrationComponent implements OnInit {
       nidBack: [null, Validators.required],
       picture: [null, Validators.required],
       tradeLicense: [null, Validators.required],
+      signature: ['', Validators.required],
     });
 
     this.registrationForm = this.fb.group({
@@ -198,6 +218,7 @@ export class AgentRegistrationComponent implements OnInit {
       businessInfo: this.businessInfoForm,
       bankInfo: this.bankInfoForm,
       introducerInfo: this.introducerInfoForm,
+      nomineeInfo: this.nomineeInfoForm,
       licenseInfo: this.licenseInfoForm,
       attachmentInfo: this.attachmentInfoForm,
     });
@@ -206,7 +227,6 @@ export class AgentRegistrationComponent implements OnInit {
   private loadInitialData(): void {
     this.loadDistricts();
     this.getDistributorList();
-    this.getDSRList();
     this.loadDivisions();
     this.fetchDropdownOptions('GENDER');
     this.fetchDropdownOptions('OCCUPATION');
@@ -227,8 +247,10 @@ export class AgentRegistrationComponent implements OnInit {
       case 3:
         return this.introducerInfoForm;
       case 4:
-        return this.licenseInfoForm;
+        return this.nomineeInfoForm;
       case 5:
+        return this.licenseInfoForm;
+      case 6:
         return this.attachmentInfoForm;
       default:
         throw new Error('Invalid step');
@@ -236,16 +258,63 @@ export class AgentRegistrationComponent implements OnInit {
   }
 
   nextStep(): void {
-    const currentForm = this.getCurrentStepForm();
-    if (currentForm.valid) {
-      this.currentStep++;
-    } else {
-      currentForm.markAllAsTouched();
-      this.logInvalidFields(currentForm);
-      this.alertService.showWarningMessage(
-        'Please fill all required fields',
-        `Step ${this.currentStep + 1}: ${this.steps[this.currentStep]}`
-      );
+    switch (this.currentStep) {
+      case 0:
+        if (this.basicInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.basicInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.basicInfoForm);
+        }
+        break;
+      case 1:
+        if (this.businessInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.businessInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.businessInfoForm);
+        }
+        break;
+      case 2:
+        if (this.bankInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.bankInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.bankInfoForm);
+        }
+        break;
+      case 3:
+        if (this.introducerInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.introducerInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.introducerInfoForm);
+        }
+        break;
+      case 4:
+        if (this.nomineeInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.nomineeInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.nomineeInfoForm);
+        }
+        break;
+      case 5:
+        if (this.licenseInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.licenseInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.licenseInfoForm);
+        }
+        break;
+      case 6:
+        if (this.attachmentInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.attachmentInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.attachmentInfoForm);
+        }
+        break;
     }
   }
 
@@ -320,19 +389,27 @@ export class AgentRegistrationComponent implements OnInit {
       },
     });
   }
+  onDistributorChange(event: any): void {
+    const selectedWalletNo = event.value.value;
+    if (selectedWalletNo) {
+      console.log('selected walletno di', selectedWalletNo);
+      this.getDSRList(selectedWalletNo);
+    }
+  }
 
-  private getDSRList(): void {
-    this.agentRegistration.getDSRList().subscribe({
+  private getDSRList(distributorWalletNo: string): void {
+    console.log('dis wallet', distributorWalletNo);
+    this.agentRegistration.getDSRList(distributorWalletNo).subscribe({
       next: (response: any) => {
         if (response.responseCode === 'S100000') {
           this.dsrList = response.data.map((dsr: any) => ({
-            label: `${dsr.walletNo} | ${dsr.fullName}`,
+            label: `${dsr.walletNo} - ${dsr.fullName}`,
             value: dsr.walletNo,
           }));
         }
       },
       error: (error) => {
-        console.error('Error loading DSR list:', error);
+        console.error('Error fetching DSR list:', error);
         this.alertService.showCommonAlertMessage(
           'Failed to load DSR list',
           'ERROR'
@@ -576,6 +653,7 @@ export class AgentRegistrationComponent implements OnInit {
       businessInfo,
       bankInfo,
       introducerInfo,
+      nomineeInfo,
       licenseInfo,
       attachmentInfo,
     } = this.registrationForm.value;
@@ -601,6 +679,10 @@ export class AgentRegistrationComponent implements OnInit {
         permanentThana: basicInfo.permanentThana?.value,
         permanentPostalCode: basicInfo.permanentPostalcode?.value,
         permanentAddress: basicInfo.permanentaddress,
+        nomineeName: nomineeInfo.nomineeName,
+        nomineeNID: nomineeInfo.nomineeNID,
+        nomineePhone: nomineeInfo.nomineePhone,
+        nomineeRelation: nomineeInfo.nomineeRelation,
       }),
       userDetails: this.cleanObject({
         organizationName: businessInfo.businessName,
@@ -618,6 +700,7 @@ export class AgentRegistrationComponent implements OnInit {
         introducerId: introducerInfo.introducerId,
         introducerPhone: introducerInfo.introducerPhone,
         introducerRelation: introducerInfo.introducerRelation,
+
         tradeLicenseNumber: licenseInfo.tradeLicenseNumber,
         tradeLicenseAuthority: licenseInfo.tradeLicenseAuthority,
         tradeLicenseExpiryDate: formattedExpiryDate,
@@ -642,6 +725,7 @@ export class AgentRegistrationComponent implements OnInit {
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
         liveSelfieImageData: attachmentInfo.picture,
+        signatureImageData: attachmentInfo.signature,
       }),
       bankInformation: this.cleanObject({
         bankAccountNo: bankInfo.accountNumber,

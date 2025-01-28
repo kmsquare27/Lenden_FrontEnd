@@ -4,28 +4,16 @@
       <h3>Distributor E-Money Requests Pending Approval</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
     </div>
   </section>
 
-  <p-table
-    [value]="requestList"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table [value]="requestList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -79,66 +67,30 @@
           ></p-image>
         </td> -->
         <td *ngIf="request.uploadedDocumentList.length > 1">
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-file"
-            [pTooltip]="
+          <button pButton pRipple type="button" icon="pi pi-file" [pTooltip]="
               'View ' + request.uploadedDocumentList.length + ' documents'
-            "
-            tooltipPosition="top"
-            class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"
-          ></button>
+            " tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
+            (click)="showDetails(request)"></button>
         </td>
         <td *ngIf="request.uploadedDocumentList.length <= 1">
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-file"
-            [pTooltip]="
+          <button pButton pRipple type="button" icon="pi pi-file" [pTooltip]="
               'View ' + request.uploadedDocumentList.length + ' document'
-            "
-            tooltipPosition="top"
-            class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"
-          ></button>
+            " tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
+            (click)="showDetails(request)"></button>
         </td>
         <td>
           <div class="btn-wrapper">
             <!-- <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details" tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text"></button> -->
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-check"
-              pTooltip="Approve"
-              tooltipPosition="top"
+            <button pButton pRipple type="button" icon="pi pi-check" pTooltip="Approve" tooltipPosition="top"
               class="p-button-rounded p-button-success p-button-text"
-              (click)="approveForm.toggle($event); currentRequestData = request"
-            ></button>
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-times"
-              pTooltip="Reject"
-              tooltipPosition="top"
+              (click)="approveForm.toggle($event); currentRequestData = request"></button>
+            <button pButton pRipple type="button" icon="pi pi-times" pTooltip="Reject" tooltipPosition="top"
               class="p-button-rounded p-button-danger p-button-text p-button-danger"
-              (click)="rejectForm.toggle($event); currentRequestData = request"
-            ></button>
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-eye"
+              (click)="rejectForm.toggle($event); currentRequestData = request"></button>
+            <button pButton pRipple type="button" icon="pi pi-eye"
               class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="['/admin/distributor/e-money/details']"
-              [state]="{ selectedRequest: request }"
-            ></button>
+              [routerLink]="['/admin/distributor/e-money/details']" [state]="{ selectedRequest: request }"></button>
           </div>
         </td>
       </tr>
@@ -148,36 +100,15 @@
   </p-table>
 </div>
 
-<p-overlayPanel
-  #approveForm
-  [showCloseIcon]="false"
-  [style]="{ width: '450px' }"
->
+<p-overlayPanel #approveForm [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="col-12 form-container">
       <div class="p-fluid p-formgrid grid col-12">
-        <div class="col-12">
-          <div class="p-inputgroup">
-            <input
-              type="text"
-              pInputText
-              placeholder="Enter Remarks"
-              [(ngModel)]="comments"
-            />
-          </div>
-        </div>
-
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="closeCommentForm(approveForm, $event)"
-          >
+        <div class="m-1 col-12 text-center">
+          <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(approveForm, $event)">
             Cancel
           </button>
-          <button
-            class="btn btn-primary m-1"
-            (click)="updateStatus(currentRequestData.id, 4)"
-          >
+          <button class="btn btn-primary m-1" (click)="updateStatus(currentRequestData.id, 4)">
             Approve
           </button>
         </div>
@@ -185,36 +116,22 @@
     </div>
   </ng-template>
 </p-overlayPanel>
-<p-overlayPanel
-  #rejectForm
-  [showCloseIcon]="false"
-  [style]="{ width: '450px' }"
->
+<p-overlayPanel #rejectForm [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="col-12 form-container">
       <div class="p-fluid p-formgrid grid col-12">
         <div class="col-12">
           <div class="p-inputgroup">
-            <input
-              type="text"
-              pInputText
-              placeholder="Enter Remarks"
-              [(ngModel)]="comments"
-            />
+            <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" />
           </div>
         </div>
 
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="closeCommentForm(rejectForm, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(rejectForm, $event)">
             Cancel
           </button>
-          <button
-            class="btn btn-danger m-1"
-            (click)="updateStatus(currentRequestData.id, 5)"
-          >
+          <button class="btn btn-danger m-1" [disabled]="!comments?.trim()"
+            (click)="updateStatus(currentRequestData.id, 5)">
             Reject
           </button>
         </div>
@@ -229,47 +146,27 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="bankName">Bank</label>
-          <input
-            pInputText
-            placeholder="Bank Name"
-            id="bankName"
-            type="text"
-            [(ngModel)]="queryModel.bankName"
-          />
+          <input pInputText placeholder="Bank Name" id="bankName" type="text" [(ngModel)]="queryModel.bankName" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="userIdentity">User Identity</label>
-          <input
-            pInputText
-            placeholder="User Identity"
-            id="userIdentity"
-            type="text"
-            [(ngModel)]="queryModel.userIdentity"
-          />
+          <input pInputText placeholder="User Identity" id="userIdentity" type="text"
+            [(ngModel)]="queryModel.userIdentity" />
         </div>
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
           <div class="row">
             <div class="col">
               <label htmlFor="username">From Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="from"
-              ></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
             </div>
             <div class="col">
               <label htmlFor="username">To Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="to"
-              ></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
             </div>
           </div>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
           <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">

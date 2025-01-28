@@ -184,6 +184,7 @@
           </button>
           <button
             class="btn btn-danger m-1"
+            [disabled]="!comments?.trim()"
             (click)="updateStatus(currentRequestData.id, 5)"
           >
             Reject

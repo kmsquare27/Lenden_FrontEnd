@@ -47,6 +47,7 @@ export class DistributorRegistrationComponent {
   businessInfoForm!: FormGroup;
   bankInfoForm!: FormGroup;
   introducerInfoForm!: FormGroup;
+  nomineeInfoForm!: FormGroup;
   licenseInfoForm!: FormGroup;
   attachmentInfoForm!: FormGroup;
 
@@ -57,6 +58,7 @@ export class DistributorRegistrationComponent {
     'Business Information',
     'Bank Information',
     'Intoducer Information',
+    'Nominee Information',
     'License Information',
     'Attachment',
   ];
@@ -167,6 +169,23 @@ export class DistributorRegistrationComponent {
       introducerRelation: [''],
     });
 
+    this.nomineeInfoForm = this.fb.group({
+      nomineeName: ['', Validators.required],
+      nomineeNID: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthvalidation.nidLengthValidator(),
+        ],
+      ],
+      nomineePhone: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
+      nomineeRelation: ['', Validators.required],
+    });
+
     this.licenseInfoForm = this.fb.group({
       tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
@@ -179,6 +198,7 @@ export class DistributorRegistrationComponent {
       nidBack: [null, Validators.required],
       tradeLicense: [null, Validators.required],
       picture: [null, Validators.required],
+      signature: ['', Validators.required],
     });
 
     this.registrationForm = this.fb.group({
@@ -186,6 +206,7 @@ export class DistributorRegistrationComponent {
       businessInfo: this.businessInfoForm,
       bankInfo: this.bankInfoForm,
       introducerInfo: this.introducerInfoForm,
+      nomineeInfo: this.nomineeInfoForm,
       licenseInfo: this.licenseInfoForm,
       attachmentInfo: this.attachmentInfoForm,
     });
@@ -241,6 +262,16 @@ export class DistributorRegistrationComponent {
         break;
 
       case 4:
+        if (this.nomineeInfoForm.valid) {
+          this.currentStep++;
+        } else {
+          this.nomineeInfoForm.markAllAsTouched();
+          this.logInvalidFields(this.nomineeInfoForm);
+          this.markFormGroupTouched(this.nomineeInfoForm);
+        }
+        break;
+
+      case 5:
         if (this.licenseInfoForm.valid) {
           this.currentStep++;
         } else {
@@ -249,7 +280,7 @@ export class DistributorRegistrationComponent {
           this.markFormGroupTouched(this.licenseInfoForm);
         }
         break;
-      case 5:
+      case 6:
         if (this.attachmentInfoForm.valid) {
           this.currentStep++;
         } else {
@@ -559,6 +590,10 @@ export class DistributorRegistrationComponent {
     const basicInformation = {
       incomeSource: formValue.basicInfo.sourceOfIncome || null,
       occupation: formValue.basicInfo.occupation || null,
+      nomineeName: formValue.nomineeInfo.nomineeName,
+      nomineeNID: formValue.nomineeInfo.nomineeNID,
+      nomineePhone: formValue.nomineeInfo.nomineePhone,
+      nomineeRelation: formValue.nomineeInfo.nomineeRelation,
     };
 
     const licenseExpiryDate = formValue.licenseInfo.tradeLicenseExpiryDate;
@@ -622,8 +657,9 @@ export class DistributorRegistrationComponent {
       fatherName: formValue.basicInfo.fatherName || null, // Missing
       motherName: formValue.basicInfo.motherName || null, // Missing
       presentDivision: formValue.basicInfo.presentDivision?.value || null, // Missing
-      permanentDivision: formValue.basicInfo.permanentDivision?.value || null, // Missing
-      liveSelfieImageData: formValue.attachmentInfo.picture || null, // Missing
+      permanentDivision: formValue.basicInfo.permanentDivision?.value,
+      liveSelfieImageData: formValue.attachmentInfo.picture,
+      signatureImageData: formValue.attachmentInfo.signature,
     };
 
     const bankInformation = {

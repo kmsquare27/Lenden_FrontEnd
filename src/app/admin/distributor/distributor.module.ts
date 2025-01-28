@@ -9,6 +9,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { TableModule } from 'primeng/table';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { SharedModule } from '../../shared/shared.module';
+import { ImageModule } from 'primeng/image';
 
 // Components
 import { AllDistributorComponent } from './all-distributor/all-distributor.component';
@@ -59,6 +60,7 @@ import { PayoutDetailsComponent } from './payout-details/payout-details.componen
     FormsModule,
     ReactiveFormsModule,
     SharedModule,
+    ImageModule,
   ],
   providers: [ConfirmationService, DialogService],
 })

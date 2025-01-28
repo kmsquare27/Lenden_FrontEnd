@@ -29,8 +29,9 @@ export class AgentRegistrationService {
     this.resourceUrlDistributor = this.applicationConfigService.getEndpointFor(
       'user/list/distributor'
     );
-    this.resourceUrlDSR =
-      this.applicationConfigService.getEndpointFor('user/list/dsr');
+    this.resourceUrlDSR = this.applicationConfigService.getEndpointFor(
+      'user/list/distributor'
+    );
     this.basedropdownUrl =
       this.applicationConfigService.getEndpointFor('meta/dropdown');
     this.basebankUrl =
@@ -53,9 +54,12 @@ export class AgentRegistrationService {
   getDistributorList(): Observable<any> {
     return this.http.get<any>(this.resourceUrlDistributor);
   }
-  getDSRList(): Observable<any> {
-    return this.http.get<any>(this.resourceUrlDSR);
+  getDSRList(distributorWalletNo: string): Observable<any> {
+    console.log('Selected Distributor Wallet No:', distributorWalletNo);
+    const endpoint = `${this.resourceUrlDSR}/${distributorWalletNo}/dsrs`;
+    return this.http.get<any>(endpoint);
   }
+
   onSubmit(data: any): Observable<any> {
     return this.http.post<any>(this.resourceUrl, data);
   }

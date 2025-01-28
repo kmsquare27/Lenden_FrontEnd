@@ -43,6 +43,7 @@ export class MerchantRegistrationComponent {
   basicInfoForm!: FormGroup;
   businessInfoForm!: FormGroup;
   bankInfoForm!: FormGroup;
+  nomineeInfoForm!: FormGroup;
   introducerInfoForm!: FormGroup;
   licenseInfoForm!: FormGroup;
   attachmentInfoForm!: FormGroup;
@@ -53,6 +54,7 @@ export class MerchantRegistrationComponent {
     'Basic Information',
     'Business Information',
     'Bank Information',
+    'Nominee Information',
     'Intoducer Information',
     'License Information',
     'Attachment',
@@ -158,6 +160,22 @@ export class MerchantRegistrationComponent {
       introducerPhone: [''],
       introducerRelation: [''],
     });
+    this.nomineeInfoForm = this.fb.group({
+      nomineeName: ['', Validators.required],
+      nomineeNID: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthValidator.nidLengthValidator(),
+        ],
+      ],
+      nomineePhone: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
+      nomineeRelation: ['', Validators.required],
+    });
 
     this.licenseInfoForm = this.fb.group({
       tradeLicence: ['', Validators.required],
@@ -171,6 +189,7 @@ export class MerchantRegistrationComponent {
       nidBack: [null, Validators.required],
       tradeLicense: [null, Validators.required],
       picture: [null, Validators.required],
+      signature: ['', Validators.required],
     });
 
     this.registrationForm = this.fb.group({
@@ -178,6 +197,7 @@ export class MerchantRegistrationComponent {
       businessInfo: this.businessInfoForm,
       bankInfo: this.bankInfoForm,
       introducerInfo: this.introducerInfoForm,
+      nomineeInfo: this.nomineeInfoForm,
       licenseInfo: this.licenseInfoForm,
       attachmentInfo: this.attachmentInfoForm,
     });
@@ -216,8 +236,10 @@ export class MerchantRegistrationComponent {
       case 3:
         return this.introducerInfoForm;
       case 4:
-        return this.licenseInfoForm;
+        return this.nomineeInfoForm;
       case 5:
+        return this.licenseInfoForm;
+      case 6:
         return this.attachmentInfoForm;
       default:
         return this.basicInfoForm;
@@ -542,6 +564,10 @@ export class MerchantRegistrationComponent {
     const basicInformation = {
       incomeSource: formValue.basicInfo.sourceOfIncome || null,
       occupation: formValue.basicInfo.occupation || null,
+      nomineeName: formValue.nomineeInfo.nomineeName,
+      nomineeNID: formValue.nomineeInfo.nomineeNID,
+      nomineePhone: formValue.nomineeInfo.nomineePhone,
+      nomineeRelation: formValue.nomineeInfo.nomineeRelation,
     };
 
     const licenseExpiryDate = formValue.licenseInfo.tradeLicenseExpiryDate;
@@ -608,6 +634,7 @@ export class MerchantRegistrationComponent {
       motherName: formValue.basicInfo.motherName || null,
       presentDivision: formValue.basicInfo.presentDivision?.value || null,
       permanentDivision: formValue.basicInfo.permanentDivision?.value || null,
+      signatureImageData: formValue.attachmentInfo.signature || null,
     };
 
     const bankInformation = {

@@ -140,6 +140,7 @@ export class DSRRegistrationComponent implements OnInit {
       nidFront: [null, Validators.required],
       nidBack: [null, Validators.required],
       picture: [null, Validators.required],
+      signature: ['', Validators.required],
     });
 
     this.registrationForm = this.fb.group({
@@ -460,6 +461,7 @@ export class DSRRegistrationComponent implements OnInit {
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
         liveSelfieImageData: attachmentInfo.picture,
+        signatureImageData: attachmentInfo.signature,
       }),
     };
   }
