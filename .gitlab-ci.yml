@@ -183,5 +183,6 @@ deploy_prod:
   variables:
     HELM_KUBECONTEXT: kubernetes-admin@telecash-production
     HELM_NAMESPACE: prod
+  when: manual  
   only:
   - telecash/development/prod
