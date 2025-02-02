@@ -1,9 +1,10 @@
-import { QueryModel } from "src/app/shared/common/query.model";
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 export interface ITransactionCategory {
   id: number | any;
   transactionCategoryCode?: string | null;
   transactionCategoryName?: string | null;
+  transactionCategoryDescription?: string | null;
   transactionCountMonthlyLimit?: string | any;
   transactionAmountMonthlyMaxLimit?: string | any;
   transactionCountDailyLimit?: string | any;
@@ -15,7 +16,9 @@ export interface ITransactionCategory {
   approvedDate?: string | null;
 }
 
-export type NewTransactionCategory = Omit<ITransactionCategory, 'id'> & { id: null };
+export type NewTransactionCategory = Omit<ITransactionCategory, 'id'> & {
+  id: null;
+};
 
 export class ITransactionCategoryFilter extends QueryModel {
   transactionCategoryCode?: string | any;
@@ -24,4 +27,3 @@ export class ITransactionCategoryFilter extends QueryModel {
   fromDate?: any | null;
   toDate?: any | null;
 }
-

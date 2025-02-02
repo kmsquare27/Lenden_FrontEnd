@@ -1,4 +1,4 @@
-import { QueryModel } from "src/app/shared/common/query.model";
+import { QueryModel } from 'src/app/shared/common/query.model';
 export interface CbsColumnHeader {
   columnName: string;
   columnType: string;
@@ -50,5 +50,9 @@ function formatDate(today: any) {
 }
 
 export class IRitReportFilter extends QueryModel {
+  month?: any;
+}
+
+export class ITcsReportFilter {
   month?: any;
 }

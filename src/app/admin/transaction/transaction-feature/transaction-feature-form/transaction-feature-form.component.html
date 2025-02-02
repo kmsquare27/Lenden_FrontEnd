@@ -1,44 +1,101 @@
 <div class="col-12">
   <div class="card" *ngIf="editForm">
     <div class="card-title">
-      <h3>{{ transactionFeature?.id !== null ? 'Edit' : 'Create' }} Feature</h3>
+      <h3>{{ transactionFeature?.id !== null ? "Edit" : "Create" }} Feature</h3>
     </div>
     <div class="col-12">
       <form [formGroup]="editForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionCategory">Transaction Category</label>
-            <p-dropdown [options]="transactionCategories"
-              placeholder="Select Transaction Category" formControlName="transactionCategoryCode" [filter]="true" filterBy="transactionCategoryName"
-              optionLabel="transactionCategoryName" optionValue="transactionCategoryCode" [showClear]="true" (onChange)="onTransactionCategorySelect($event)"></p-dropdown>
+            <p-dropdown
+              [options]="transactionCategories"
+              placeholder="Select Transaction Category"
+              formControlName="transactionCategoryCode"
+              [filter]="true"
+              filterBy="transactionCategoryName"
+              optionLabel="transactionCategoryName"
+              optionValue="transactionCategoryCode"
+              [showClear]="true"
+              (onChange)="onTransactionCategorySelect($event)"
+            ></p-dropdown>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionFeatureCode">Feature Code</label>
-            <input pInputText id="transactionFeatureCode" type="text" [readOnly]="transactionFeature?.id !== null" formControlName="transactionFeatureCode" />
+            <label htmlFor="userType">User Type </label>
+            <p-dropdown
+              [options]="[
+                { label: 'Distributor', value: userTypes.DISTRIBUTOR },
+                { label: 'Agent', value: userTypes.AGENT },
+                { label: 'Customer', value: userTypes.CUSTOMER },
+                { label: 'DSR', value: userTypes.DSR },
+                { label: 'Merchant', value: userTypes.MERCHANT }
+              ]"
+              formControlName="userType"
+              placeholder="Select User Type"
+              [showClear]="true"
+            ></p-dropdown>
           </div>
-
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionFeatureName">Feature Name</label>
-            <input pInputText id="transactionFeatureName" type="text" formControlName="transactionFeatureName" />
+            <input
+              pInputText
+              id="transactionFeatureName"
+              type="text"
+              formControlName="transactionFeatureName"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionFeatureCode">Feature Code</label>
+            <input
+              pInputText
+              id="transactionFeatureCode"
+              type="text"
+              [readOnly]="transactionFeature?.id !== null"
+              formControlName="transactionFeatureCode"
+            />
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="billerFeatureIcon">Feature Icon <span class="required">*</span></label>
+            <label htmlFor="transactionFeatureDescription"
+              >Feature Description</label
+            >
+            <input
+              pInputText
+              id="transactionFeatureDescription"
+              type="text"
+              formControlName="transactionFeatureDescription"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="billerFeatureIcon"
+              >Feature Icon <span class="required">*</span></label
+            >
             <div class="p-inputgroup">
-              <input id="bannerImage" type="file" class="form-control" formControlName="fileSource"
-                (change)="onFiledSourceChange($event)" />
+              <input
+                id="bannerImage"
+                type="file"
+                class="form-control"
+                formControlName="fileSource"
+                (change)="onFiledSourceChange($event)"
+              />
             </div>
             <div *ngIf="transactionFeature">
-              <p-image [src]="transactionFeature.transactionFeatureIcon" alt="Image" width="150" height="100"
-                [preview]="true"></p-image>
+              <p-image
+                [src]="getImageUrl(transactionFeature.transactionFeatureIcon)"
+                alt="Image"
+                width="150"
+                height="100"
+                [preview]="true"
+              ></p-image>
             </div>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="rateValueSystem"
-              >System Rate Card Value</label
-            >
+            <label htmlFor="rateValueSystem">System Rate Card Value</label>
             <textarea
               pInputText
               id="rateValueSystem"
@@ -47,17 +104,31 @@
               formControlName="rateValueSystem"
               placeholder="{ Paste your JSON Here }"
             ></textarea>
-            <button class="btn btn-secondary m-1" ngxClipboard [cbContent]="sampleJson" (cbOnSuccess)="copyJson()" pTooltip="Copy Sample JSON for System Rate Card Value" tooltipPosition="top">
+            <button
+              class="btn btn-secondary m-1"
+              ngxClipboard
+              [cbContent]="sampleJson"
+              (cbOnSuccess)="copyJson()"
+              pTooltip="Copy Sample JSON for System Rate Card Value"
+              tooltipPosition="top"
+            >
               Copy Sample JSON
             </button>
           </div>
 
           <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-            <button class="btn btn-outline-secondary m-1" (click)="previousState()">
+            <button
+              class="btn btn-outline-secondary m-1"
+              (click)="previousState()"
+            >
               Cancel
             </button>
-            <button [disabled]="editForm.invalid || isSaving" class="btn btn-primary m-1" type="button"
-              (click)="submit()">
+            <button
+              [disabled]="editForm.invalid || isSaving"
+              class="btn btn-primary m-1"
+              type="button"
+              (click)="submit()"
+            >
               Submit
             </button>
           </div>

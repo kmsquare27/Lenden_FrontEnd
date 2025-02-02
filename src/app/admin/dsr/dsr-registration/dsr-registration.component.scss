@@ -21,3 +21,22 @@
   width: 100% !important;
   box-sizing: border-box;
 }
+button:disabled {
+  background-color: #9ca3af; /* Gray color */
+  cursor: not-allowed;
+}
+
+::ng-deep .custom-upload .p-fileupload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+::ng-deep .custom-upload .p-button {
+  width: 100%;
+}
+
+::ng-deep .custom-upload .p-fileupload-row {
+  display: none;
+  visibility: hidden;
+}

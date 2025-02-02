@@ -1,0 +1,149 @@
+import { Component, Input, OnInit } from '@angular/core';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import {
+  KycStatus,
+  MerchantFilter,
+  MerchantListConfig,
+} from '../../merchant.model';
+import { MerchantListBaseService } from './merchant-list-base.service';
+@Component({
+  selector: 'app-merchant-list-base',
+  templateUrl: './merchant-list-base.component.html',
+  styleUrls: ['./merchant-list-base.component.scss'],
+})
+export class MerchantListBaseComponent implements OnInit {
+  @Input() config!: MerchantListConfig;
+
+  merchants: any[] = [];
+  totalSize: number = 0;
+  remarks: string = '';
+  queryModel: MerchantFilter = new MerchantFilter(0, 10);
+  displayDialog: boolean = false;
+  selectedMerchant: any;
+  kycStatus = KycStatus;
+  selectedStatus: KycStatus | null = null;
+
+  constructor(
+    protected merchantListBaseService: MerchantListBaseService,
+    protected alertService: AlertService,
+    protected commonService: CommonService
+  ) {}
+
+  ngOnInit(): void {
+    if (!this.config.showStatusFilter && this.config.defaultStatus) {
+      this.selectedStatus = this.config.defaultStatus;
+      this.getList();
+    } else if (this.config.showStatusFilter) {
+      this.getList();
+    }
+  }
+
+  protected getList() {
+    const query: any = {
+      query: {
+        ...this.queryModel,
+      },
+    };
+
+    // Add status for pending/approved pages or if status is selected in all page
+    if (this.selectedStatus) {
+      query.status = this.selectedStatus;
+    }
+
+    this.merchantListBaseService.getMerchantList(query).subscribe({
+      next: (res: any) => {
+        if (res.responseCode === 'S100000') {
+          this.merchants = [...res.data.data];
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+        } else {
+          this.alertService.showErrorMessage('Failed to load merchants');
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage('Failed to load merchants');
+      },
+    });
+  }
+
+  updateMerchantStatus(merchant: any) {
+    this.selectedMerchant = merchant;
+    this.remarks = '';
+    this.displayDialog = true;
+  }
+
+  onApprove() {
+    this.merchantListBaseService
+      .updateMerchantStatus(this.selectedMerchant, this.remarks, true)
+      .subscribe({
+        next: (res) => {
+          if (res.responseCode === 'S100000') {
+            this.alertService.showSuccessMessage(
+              'Merchant approved successfully'
+            );
+            this.getList();
+          } else {
+            this.alertService.showErrorMessage(res.responseMessage);
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage('Failed to approve merchant');
+        },
+        complete: () => {
+          this.displayDialog = false;
+        },
+      });
+  }
+
+  onReject() {
+    this.merchantListBaseService
+      .updateMerchantStatus(this.selectedMerchant, this.remarks, false)
+      .subscribe({
+        next: (res) => {
+          if (res.responseCode === 'S100000') {
+            this.alertService.showSuccessMessage(
+              'Merchant rejected successfully'
+            );
+            this.getList();
+          } else {
+            this.alertService.showErrorMessage('Failed to reject merchant');
+          }
+        },
+        error: () => {
+          this.alertService.showErrorMessage('Failed to reject merchant');
+        },
+        complete: () => {
+          this.displayDialog = false;
+        },
+      });
+  }
+  onFilter(op: OverlayPanel, event: Event) {
+    this.getList();
+    op.toggle(event);
+  }
+
+  onReset(op: OverlayPanel, event: Event) {
+    if (this.config.showStatusFilter) {
+      this.selectedStatus = null;
+      this.queryModel = new MerchantFilter(0, 10);
+      this.getList();
+    } else {
+      this.queryModel = new MerchantFilter(0, 10);
+      this.getList();
+    }
+    op.toggle(event);
+  }
+
+  protected loadData(event: LazyLoadEvent) {
+    if (this.merchants.length > 0) {
+      this.queryModel = {
+        ...this.commonService.getPaginationQuery(event, this.queryModel),
+        pageNumber: 0,
+      };
+      this.getList();
+    }
+  }
+}

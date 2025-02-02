@@ -4,7 +4,11 @@
       <h3>Transaction Amount Charge Slab List</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+      <button
+        class="btn btn-outline-primary mx-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
         <i class="pi pi-filter"></i> Filter
       </button>
       <button class="btn btn-primary" [routerLink]="['create']">
@@ -14,10 +18,18 @@
     </div>
   </section>
 
-  <p-table [value]="transactionAmountChargeSlabs" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+  <p-table
+    [value]="transactionAmountChargeSlabs"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -30,16 +42,21 @@
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-amountChargeSlab>
       <tr>
-        <td>{{i + 1}}</td>
-        <td>{{ amountChargeSlab?.transactionFeatureName}}</td>
-        <td>{{ amountChargeSlab?.minAmount}}</td>
+        <td>{{ i + 1 }}</td>
+        <td>{{ amountChargeSlab?.transactionFeatureDescription }}</td>
+        <td>{{ amountChargeSlab?.minAmount }}</td>
         <td>{{ amountChargeSlab?.maxAmount }}</td>
         <td>{{ amountChargeSlab?.fixedChargeValue }}</td>
         <td>
           <div class="btn-wrapper">
-            <button pButton pRipple type="button" icon="pi pi-pencil"
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-pencil"
               class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="['./', 'edit', amountChargeSlab.id]"></button>
+              [routerLink]="['./', 'edit', amountChargeSlab.id]"
+            ></button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                             class="p-button-rounded p-button-text p-button-danger"
                             (click)="delete(transactionCategory.id)"></button> -->
@@ -58,18 +75,24 @@
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label for="transactionFeatureCode">Feature Name</label>
           <p-dropdown
-                [options]="configSelectors"
-                placeholder="Select Feature"
-                optionLabel="transactionFeatureName"
-                optionValue="transactionFeatureCode"
-                [(ngModel)]="queryModel.transactionFeatureCode"
-                ></p-dropdown>
+            [options]="configSelectors"
+            placeholder="Select Feature"
+            optionLabel="transactionFeatureName"
+            optionValue="transactionFeatureCode"
+            [(ngModel)]="queryModel.transactionFeatureCode"
+          ></p-dropdown>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="onReset(op, $event)"
+          >
             Reset
           </button>
-          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+          <button
+            class="btn btn-outline-primary m-1"
+            (click)="onFilter(op, $event)"
+          >
             Apply
           </button>
         </div>

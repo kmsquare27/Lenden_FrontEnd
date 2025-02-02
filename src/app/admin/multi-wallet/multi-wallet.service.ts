@@ -3,12 +3,12 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
 import {
   IMappedResponseList,
   IMultiWalletChargeConfigList,
 } from './multi-wallet-charge-config/multi-wallet-charge-config.model';
-import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +17,8 @@ export class MultiWalletService {
   protected multiWalletServiceRequestUrl: any;
   protected chargeConfigServiceRequestUrl: any;
 
+  protected featureConfigUrl = 'charge-and-fee'
+  
   private url = 'cobranded-card-money-withdraw/client-feature-config';
   constructor(
     private commonService: CommonService,
@@ -31,6 +33,12 @@ export class MultiWalletService {
     );
   }
 
+  getWalletListByUserType(userType: number): Observable<any> {
+    const api = `${this.multiWalletServiceRequestUrl}/wallet/get-list-by-user-type/${userType}`;
+    return this.http.get<any>(`${api}`);
+  }
+
+
   getMultiWalletChargeConfigList(
     query?: any
   ): Observable<IMultiWalletChargeConfigList[]> {
@@ -42,8 +50,13 @@ export class MultiWalletService {
   getMultiWalletMappedFeatureList(
     query?: any
   ): Observable<IMappedResponseList[]> {
-    const api = `${this.chargeConfigServiceRequestUrl}/feature/config/mapped-list`;
-
+    const api = this.configService.getEndpointFor(
+      `${this.featureConfigUrl}/transaction-config/transaction-feature-list`
+    );
+    const options: any = this.commonService.toQueryString(query);
+    if(options){
+      return this.http.get<any[]>(`${api}?${options}`);
+    }
     return this.http.get<any[]>(`${api}`);
   }
 
@@ -134,7 +147,7 @@ export class MultiWalletService {
     const api = `${this.multiWalletServiceRequestUrl}/wallet/details/${id}`;
     return this.http.get<any[]>(`${api}`);
   }
-  
+
   updateMultiWalletFeatureConfigMaker(
     id: number,
     data: any,

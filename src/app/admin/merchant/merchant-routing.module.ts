@@ -2,17 +2,24 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { MerchantActivityLogComponent } from './merchant-activity-log/merchant-activity-log.component';
 import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
-import { MerchantPendingListComponent } from './merchant-pending-list/merchant-pending-list.component';
 import { MerchantProfileMakerCheckerComponent } from './merchant-profile-maker-checker/merchant-profile-maker-checker.component';
 import { MerchantRegisteredFormComponent } from './merchant-registered/merchant-registered-form/merchant-registered-form.component';
 import { MERCHANT_REGISTERED_ROUTES } from './merchant-registered/merchant-registered.route';
 import { MerchantRegistrationComponent } from './merchant-registration/merchant-registration.component';
 import { MERCHANT_REQUEST_ROUTES } from './merchant-request/merchant-request.route';
 import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
+import { MerchantDetailsComponent } from './merchant-details/merchant-details.component';
+import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
+import { AllMerchantComponent } from './all-merchant/all-merchant.component';
+import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
 
 const routes: Routes | any = [
   ...MERCHANT_REQUEST_ROUTES,
   ...MERCHANT_REGISTERED_ROUTES,
+  {
+    path: 'details/:mobile',
+    component: MerchantDetailsComponent,
+  },
   {
     path: 'details/:userIdentity/edit',
     component: MerchantRegisteredFormComponent,
@@ -38,9 +45,17 @@ const routes: Routes | any = [
     component: MerchantRegistrationComponent,
   },
   {
-    path: '',
-    component: MerchantPendingListComponent,
+    path: 'pending',
+    component: PendingMerchantComponent,
   },
+  {
+    path: 'all',
+    component: AllMerchantComponent,
+  },  
+  {
+    path: 'approved',
+    component: ApprovedMerchantComponent,
+  },  
 ];
 
 @NgModule({

@@ -30,12 +30,8 @@ export class RitReportComponent {
     pageNumber: 1,
     pageSize: 10,
     sortBy: 'id',
-    sortOrder: 'desc',
+    sortOrder: 'asc',
   };
-
-  ngOnInit(): void {
-    this.loadRitReport();
-  }
 
   onMonthChange(event: Month): void {
     this.selectedMonth = event;
@@ -52,8 +48,6 @@ export class RitReportComponent {
         const data = JSON.parse(jsonString);
 
         this.ritReport = data.data || [];
-        this.ritReport.sort((a, b) => a.id - b.id);
-        this.ritReport.reverse();
         this.ritReportTemp = this.ritReport;
         this.totalRecords = this.ritReport.length;
         this.isLoading = false;

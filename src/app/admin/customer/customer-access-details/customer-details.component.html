@@ -1,0 +1,396 @@
+<div class="row">
+  <div class="col-sm-12">
+    <!-- Profile -->
+    <!--end profile/ card -->
+  </div>
+  <!-- end col-->
+</div>
+<div class="row">
+  <div class="col-xl-12">
+    <div class="card">
+      <div class="card-body">.
+        <div class="row">
+          <div class="col">
+            <h3 class="text-muted">Customer Details</h3>
+          </div>
+          <div class="col-sm-4">
+            <div class="text-right mt-sm-0 mt-3 text-sm-end" *ngIf="customerInfo !== null">
+              <button type="button" class="btn btn-light" (click)="exportFormPdf(customerInfo?.userIdentity)"
+                *ngIf=" customerInfo.ekycStatus == 3 ">
+                <i class="mdi mdi-account-edit me-1"></i>
+                Download eKYC Profile
+              </button>
+              <button type="button" class="btn btn-light my-2 ms-2"
+                [routerLink]="['/admin/customers', customerInfo?.userId, customerInfo?.accountStatus, 'update']">
+                <i class="mdi mdi-account-edit me-1"></i>
+                Edit
+              </button>
+              <button type="button" class="btn btn-light ms-2"
+                [routerLink]="['/admin/customers',  customerInfo?.userIdentity, 'reset-pin']">
+                <i class="mdi mdi-account-edit me-1"></i>
+                Reset PIN
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr />
+
+        <div class="row">
+          <p-accordion>
+            <p-accordionTab header="Basic Information" [selected]="true">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted" *ngIf="customerInfo?.userIdentity">
+                    <strong>User Identity :</strong>
+                    <span class="ms-2">{{customerInfo?.userIdentity}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.phone">
+                    <strong>Phone :</strong><span class="ms-2">{{customerInfo?.phone}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.email">
+                    <strong>Email :</strong>
+                    <span class="ms-2">{{customerInfo?.email}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.displayName">
+                    <strong>Display Name :</strong>
+                    <span class="ms-2">{{customerInfo?.displayName}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.firstName">
+                    <strong>First Name :</strong>
+                    <span class="ms-2">{{customerInfo?.firstName}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.lastName">
+                    <strong>Last Name :</strong>
+                    <span class="ms-2">{{customerInfo?.lastName}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.groupId">
+                    <strong>Group :</strong>
+                    <span class="ms-2">{{getGroup(customerInfo?.groupId)}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.accountStatus">
+                    <strong>Account Status :</strong>
+                    <span class="ms-2">{{getAccountStatus(customerInfo?.accountStatus)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycStatus">
+                    <strong>eKYC Status :</strong>
+                    <span class="ms-2">{{getEkycStatus(customerInfo?.ekycStatus)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.customerNid">
+                    <strong>NID :</strong>
+                    <span class="ms-2">{{customerInfo?.customerNid}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.nidName">
+                    <strong>NID Name :</strong>
+                    <span class="ms-2">{{customerInfo?.nidName}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.nidNameBengali">
+                    <strong>NID Name (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.nidNameBengali}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.dob">
+                    <strong>Date of Birth :</strong>
+                    <span class="ms-2">{{customerInfo?.dob | date}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.fullName">
+                    <strong>Full Name :</strong>
+                    <span class="ms-2">{{customerInfo?.fullName}}</span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab header="eKYC Details" *ngIf="customerInfo?.ekycDetails">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.userIdentity">
+                    <strong>User Identity :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.userIdentity}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.dateOfBirth">
+                    <strong>Date of Birth :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.dateOfBirth}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.gender">
+                    <strong>Gender :</strong>
+                    <span class="ms-2">{{getGender(customerInfo?.ekycDetails?.gender)}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.nationalIdNumber">
+                    <strong>NID :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.nationalIdNumber}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.oldNationalIdNumber">
+                    <strong>NID (Old) :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.oldNationalIdNumber}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.dob">
+                    <strong>Date of Birth :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.dob | date}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.fullNameEN">
+                    <strong>Full Name :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.fullNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.fullNameBN">
+                    <strong>Full Name (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.fullNameBN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.fatherName">
+                    <strong>Father's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.fatherName}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.fatherNameBengali">
+                    <strong>Father's Name (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.fatherNameBengali}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.motherName">
+                    <strong>Mother's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.motherName}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.motherNameBengali">
+                    <strong>Mother's Name (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.motherNameBengali}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.spouseNameEN">
+                    <strong>Spouse's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.spouseNameEN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.spouseNameBN">
+                    <strong>Spouse's Name (Bengali):</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.spouseNameBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.incomeSource">
+                    <strong>Income Source :</strong>
+                    <span class="ms-2">{{getSalarySource(customerInfo?.ekycDetails?.incomeSource)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.monthlyIncome">
+                    <strong>Monthly Income :</strong>
+                    <span class="ms-2">{{getApproximateSalary(customerInfo?.ekycDetails?.monthlyIncome)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.occupation">
+                    <strong>Occupation :</strong>
+                    <span class="ms-2">{{getOccupation(customerInfo?.ekycDetails?.occupation)}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.bloodGroup">
+                    <strong>Blood Group :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.bloodGroup}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.postalCode">
+                    <strong>Postal Code :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.postalCode}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.postOffice">
+                    <strong>Post Office :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.postOffice}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.presentAddress">
+                    <strong>Present Address :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.presentAddress}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.presentAddressBN">
+                    <strong>Present Address (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.presentAddressBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.permanentAddress">
+                    <strong>Permanent Address :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.permanentAddress}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.permanentAddressBN">
+                    <strong>Permanent Address (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.permanentAddressBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.profession">
+                    <strong>Profession :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.profession}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.mothersNameEN">
+                    <strong>Mother's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.mothersNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.fathersNameEN">
+                    <strong>Father's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.fathersNameEN}}</span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab header="Porichoy" *ngIf="customerInfo?.porichoyData">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.userIdentity">
+                    <strong>User Identity:</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.userIdentity}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.dateOfBirth">
+                    <strong>Date of Birth :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.dateOfBirth}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.gender">
+                    <strong>Gender :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.gender}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.similarityPercentage">
+                    <strong>Face Similarity :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.similarityPercentage + '%'}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.fullNameEN">
+                    <strong>Full Name :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.fullNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.fullNameBN">
+                    <strong>Full Name (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.fullNameBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.fathersNameEN">
+                    <strong>Father's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.fathersNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.fathersNameBN">
+                    <strong>Father's Name (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.fathersNameBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.mothersNameEN">
+                    <strong>Mother's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.mothersNameEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.mothersNameBN">
+                    <strong>Mother's Name (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.mothersNameBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.spouseNameEN">
+                    <strong>Spouse's Name :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.spouseNameEN}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.spouseNameBN">
+                    <strong>Spouse's Name (Bengali):</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.spouseNameBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.presentAddressEN">
+                    <strong>Present Address :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.presentAddressEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.presentAddressBN">
+                    <strong>Present Address (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.presentAddressBN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.permenantAddressEN">
+                    <strong>Permanent Address :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.permenantAddressEN}}</span>
+                  </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.porichoyData?.permanentAddressBN">
+                    <strong>Permanent Address (Bengali) :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.permanentAddressBN}}</span>
+                  </p>
+
+                  <!-- <p class="text-muted" *ngIf="customerInfo?.">
+                    <strong>profession :</strong>
+                    <span class="ms-2">{{customerInfo?.porichoyData?.profession}}</span>
+                  </p> -->
+
+                  <!-- <p class="text-muted" *ngIf="customerInfo?.">
+                    <strong>Image :</strong>
+                    <span class="ms-2">
+                      <p-image [src]="customerInfo?.porichoyData?.photoUrl" [alt]="customerInfo?.porichoyData?.fullNameEN" width="100" height="50"
+                    [preview]="true"></p-image>
+                    </span>
+                  </p> -->
+
+                </div>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab header="Documents">
+              <p-table [value]="customerInfo?.documentList" [totalRecords]="customerInfo?.documentList.length">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>SL</th>
+                    <th>Type</th>
+                    <th class="text-center"></th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-i="rowIndex" let-document>
+                  <tr>
+                    <td>{{i + 1}}</td>
+                    <td>{{ document.type }}</td>
+                    <td class="text-center">
+                      <p-image [src]="document.path" [alt]="document.type" width="100" height="50"
+                        [preview]="true"></p-image>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </p-accordionTab>
+            <!-- <p-accordionTab header="Bank Accounts">
+              <p-table [value]="userLinkedBankList">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>SL</th>
+                    <th>Logo</th>
+                    <th>Bank Name</th>
+                    <th>A/C Name</th>
+                    <th>A/C No.</th>
+                    <th>Status</th>
+                    <th>Linked Date</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-i="rowIndex" let-bank>
+                  <tr>
+                    <td>{{i + 1}}</td>
+                    <td>
+                      <img [alt]="bank.instituteName"
+                        [src]="bank.instituteLogo ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'"
+                        width="32" style="vertical-align: middle" />
+                    </td>
+                    <td>{{ bank.instituteName }}</td>
+                    <td>{{ bank.bankAccountName }}</td>
+                    <td>{{ bank.bankAccountNumber }}</td>
+                    <td>{{ bank.isActive ? 'Active' : 'Inactive' }}</td>
+                    <td>{{ bank.createdDate || "N/A" }}</td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </p-accordionTab> -->
+            <p-accordionTab header="UNSCRs">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted">
+                    <strong>Check Status :</strong>
+                    <span class="ms-2">{{customerInfo?.isUnscrStatusYes == false ? 'No' : 'Yes'}}</span>
+                  </p>
+                  <p class="text-muted">
+                    <strong>Update Date :</strong>
+                    <span class="ms-2">{{change12hourFormat(customerInfo?.unscrStatusDate)}}</span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
+          </p-accordion>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

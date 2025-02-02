@@ -1,0 +1,127 @@
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>
+        {{ isEditMode ? "Details of " : "Create Distributor" }} Payout Request
+      </h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="distributorPayoutForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column col-lg-6 col-md-12 col-sm-12">
+          <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="distributorIdentity">Distributor Identity <span class="required">*</span></label>
+            <p-dropdown [options]="distributorList" placeholder="Select Distributor" formControlName="userIdentity"
+              optionLabel="displayName" optionValue="walletNo" [filter]="true" (onChange)="
+                setDistributorName(distributorPayoutForm?.value.userIdentity);
+                onUserChange()
+              "></p-dropdown>
+          </div>
+
+          <div *ngIf="isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="userIdentity">Distributor Identity <span class="required">*</span></label>
+            <input pInputText id="userIdentity" type="text" formControlName="userIdentity" readonly />
+          </div>
+
+          <div *ngIf="!isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="amount">Amount <span class="required">*</span></label>
+            <input pInputText id="amount" type="number" formControlName="amount" />
+          </div>
+          <div *ngIf="isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="amount">Amount <span class="required">*</span></label>
+            <input pInputText id="amount" type="number" formControlName="amount" readonly />
+          </div>
+
+          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <p-checkbox [binary]="true" formControlName="payoutOtherBank" label="Do you want to payout to another bank?"
+              (onChange)="onPayoutOtherBankToggle()"></p-checkbox>
+          </div>
+
+          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+            *ngIf="!distributorPayoutForm.get('payoutOtherBank')?.value">
+            <label for="bankInfo">Bank Info <span class="required">*</span></label>
+            <input pInputText id="bankInfo" type="text" formControlName="bankName" readonly />
+          </div>
+          <div *ngIf="distributorPayoutForm.get('payoutOtherBank')?.value" class="w-100">
+            <div *ngIf="!isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+              <label for="bankId">Choose Bank <span class="required">*</span></label>
+              <p-dropdown [options]="bankList" optionLabel="label" optionValue="value" formControlName="bankName"
+                [placeholder]="'Select Bank'" [showClear]="true" styleClass="w-full" (onChange)="onBankNameChange()"
+                [ngClass]="{
+                  'ng-invalid ng-dirty':
+                    distributorPayoutForm.controls['bankName'].touched &&
+                    distributorPayoutForm.controls['bankName'].invalid
+                }">
+              </p-dropdown>
+            </div>
+
+            <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+              <label for="branchName">Select Bank Branch <span class="required">*</span></label>
+              <p-dropdown [options]="branchList" optionLabel="branchName" formControlName="withdrawalBranchName"
+                [placeholder]="'Select Bank Branch'" [showClear]="true" styleClass="w-full"
+                (onChange)="onBranchChange($event)" [ngClass]="{
+                  'ng-invalid ng-dirty':
+                    distributorPayoutForm.controls['branchName'].touched &&
+                    distributorPayoutForm.controls['branchName'].invalid
+                }">
+              </p-dropdown>
+            </div>
+            <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+              <label for="routingNumber">Routing No. <span class="required">*</span></label>
+              <input pInputText id="routingNumber" type="text" formControlName="routingNumber" readonly />
+            </div>
+            <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+              <label for="accountName">Account Name <span class="required">*</span></label>
+              <input pInputText id="accountName" type="text" formControlName="accountName" />
+            </div>
+            <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+              <label for="accountNumber">Account No. <span class="required">*</span></label>
+              <input pInputText id="toBankAccountNumber" type="text" formControlName="accountNumber" />
+            </div>
+          </div>
+          <div *ngIf="!isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="withdrawalDate">Payout Date <span class="required">*</span></label>
+            <p-calendar appendTo="body" dataType="string" formControlName="withdrawalDate" [showButtonBar]="true"
+              inputId="icon" dateFormat="yy-mm-dd" [maxDate]="maxDate"></p-calendar>
+          </div>
+          <div *ngIf="isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="depositDate">Payout Date <span class="required">*</span></label>
+            <input pInputText id="withdrawalDate" type="text" formControlName="withdrawalDate" readonly />
+          </div>
+          <div *ngIf="!isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <input pInputText id="transactionNumber" type="text" formControlName="transactionNumber" readonly
+              hidden="hidden" />
+          </div>
+          <div *ngIf="isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <input pInputText id="transactionNumber" type="text" formControlName="transactionNumber" readonly
+              hidden="hidden" />
+          </div>
+
+          <div *ngIf="!isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="remarks">Remarks</label>
+            <input pInputText id="remarks" type="text" formControlName="remarks" />
+          </div>
+          <div *ngIf="isEditMode" class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+            <label for="remarks">Remarks</label>
+            <input pInputText id="remarks" type="text" formControlName="remarks" readonly />
+          </div>
+        </div>
+        <div class="m-3 col-lg-8 col-md-12 col-sm-12 text-center">
+          <!--          <button-->
+          <!--          class="btn btn-primary m-1"-->
+          <!--          (click)="checkSubmit()">-->
+          <!--            check-->
+
+          <!--          </button>-->
+          <span *ngIf="!isEditMode">
+            <button class="btn btn-primary m-1" [disabled]="distributorPayoutForm.invalid" (click)="submit()">
+              Submit
+            </button>
+          </span>
+          <span *ngIf="isEditMode">
+            <!-- <button class="btn btn-primary m-1" [disabled]="emoneyForm.invalid || this.emoneyDetails?.status !== 1" (click)="submit()">Update</button> -->
+          </span>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

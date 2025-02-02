@@ -6,6 +6,7 @@ import { ApplicationConfigService } from 'src/app/core/config/application-config
 import { QueryModel } from '../common/query.model';
 import { ResponseCodeEnum } from '../Entity/response.enum';
 import { AlertService } from './alert.service';
+import { IMAGE_BASE_URL } from '../common/common.constant';
 
 @Injectable({
   providedIn: 'root'
@@ -144,6 +145,11 @@ export class CommonService {
   accountStatusList(): Observable<any> {
     const api = this.applicationConfigService.getEndpointFor('customer/settings/customer/status');
     return this.http.get<any>(`${api}`, { observe: 'response' });
+  }
+
+
+  getImageUrl(imageUrl: string) {
+    return `${IMAGE_BASE_URL}${imageUrl}`;
   }
 
 }

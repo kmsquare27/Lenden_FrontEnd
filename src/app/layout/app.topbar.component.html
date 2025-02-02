@@ -1,23 +1,47 @@
 <div class="layout-topbar">
-    <a class="layout-topbar-logo py-2" [routerLink]="[homeRoute]">
-        <img src="../../assets/images/logo/Telecash_logo_small.svg">
-    </a>
+  <a class="layout-topbar-logo py-2" [routerLink]="[homeRoute]">
+    <img src="../../assets/images/logo/Telecash_logo_small.svg" />
+  </a>
 
-    <button #menubutton class="p-link layout-menu-button layout-topbar-button" (click)="layoutService.onMenuToggle()">
-        <i class="pi pi-bars"></i>
+  <button
+    #menubutton
+    class="p-link layout-menu-button layout-topbar-button"
+    (click)="layoutService.onMenuToggle()"
+  >
+    <i class="pi pi-bars"></i>
+  </button>
+
+  <!-- <app-breadcrumb></app-breadcrumb> -->
+
+  <button
+    #topbarmenubutton
+    class="p-link layout-topbar-menu-button layout-topbar-button"
+    (click)="layoutService.showProfileSidebar()"
+  >
+    <i class="pi pi-ellipsis-v"></i>
+  </button>
+
+  <div
+    #topbarmenu
+    class="layout-topbar-menu"
+    [ngClass]="{
+      'layout-topbar-menu-mobile-active':
+        layoutService.state.profileSidebarVisible
+    }"
+  >
+    <p-button
+      [label]="user?.username || 'Profile'"
+      styleClass="p-button-sm p-button-secondary p-button-rounded p-button-text"
+      routerLink="/admin/account/me"
+    ></p-button>
+    <button
+      class="p-link layout-topbar-button"
+      pTooltip="Logout"
+      tooltipPosition="bottom"
+      [routerLink]="'/auth/logout'"
+    >
+      <i class="pi pi-power-off"></i>
+      <span>Logout</span>
     </button>
-
-    <!-- <app-breadcrumb></app-breadcrumb> -->
-
-    <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button" (click)="layoutService.showProfileSidebar()">
-        <i class="pi pi-ellipsis-v"></i>
-    </button>
-
-    <div #topbarmenu class="layout-topbar-menu" [ngClass]="{'layout-topbar-menu-mobile-active': layoutService.state.profileSidebarVisible}">
-        <p-button [label]="user?.username || 'Profile'" styleClass="p-button-sm p-button-secondary p-button-rounded p-button-text" routerLink="/admin/account/me"></p-button>
-        <button class="p-link layout-topbar-button" pTooltip="Logout" tooltipPosition="bottom" [routerLink]="'/auth/logout'">
-            <i class="pi pi-power-off"></i>
-            <span>Logout</span>
-        </button>
-    </div>
+  </div>
 </div>

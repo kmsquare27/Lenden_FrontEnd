@@ -9,6 +9,7 @@ import { IMerchantRegisteredFilter } from '../../merchant/merchant-registered/me
 import { FileUpload } from 'primeng/fileupload';
 import { MessageService } from 'primeng/api';
 import { environment } from 'src/environments/environment';
+import {ChargeService} from "../../charges-fees/charge.service";
 const { v4: uuidv4 } = require('uuid');
 
 interface UploadEvent {
@@ -73,7 +74,8 @@ export class EmoneyFormComponent {
     private emoneyService: EmoneyService,
     private merchantService: MerchantService,
     private messageService: MessageService,
-  ) { 
+    private chargeService: ChargeService,
+  ) {
     this.maxDate = new Date();
   }
 
@@ -88,9 +90,9 @@ export class EmoneyFormComponent {
       this.getDetails(this.reqId);
     }
   }
-  
+
   fetchBankList() {
-    this.emoneyService.bankList().subscribe(
+    this.emoneyService.bankList1().subscribe(
       (res: any) => {
         const data = res.body.data;
         this.banklist = data.map((item: any) => ({ ...item, name: item.bankName }));
@@ -117,7 +119,7 @@ export class EmoneyFormComponent {
           this.emoneyDetails = res.body.data;
           this.emoneyForm.patchValue(this.emoneyDetails);
           this.purposeDefaultValue = this.emoneyDetails.purposeList;
-          
+
         },
         error: (err: any) => {
           this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode)
@@ -135,14 +137,14 @@ export class EmoneyFormComponent {
       routingNumber: ['', Validators.required],
       fromAccountNumber: [''],
       depositBranchName: [''],
-      depositeDate: ['', Validators.required],
+      depositeDate: [new Date().toISOString().split('T')[0], Validators.required],
       transactionNumber: [uuidv4() as string],
       referenceNo: [''],
       amount: ['', Validators.required],
       remarks: [''],
       uploadedDocumentList: [],
       transactionCode: ['E_MONEY', Validators.required],
-      featureCode: ['EM10', Validators.required],
+      featureCode: ['', Validators.required],
       userIdentity: ['', Validators.required],
       merchantName: ['', Validators.required],
       status: [''],
@@ -168,7 +170,7 @@ export class EmoneyFormComponent {
       routingNumber: bank.routingNumber,
       accountName: bank.accountName,
       toAccountNumber: bank.accountNumber,
-      featureCode: bank.transactionFeatureCode,
+      // featureCode: bank.transactionFeatureCode,
       instituteCode: bank.instituteCode
     })
   }
@@ -179,6 +181,31 @@ export class EmoneyFormComponent {
       merchantName: merchantName.displayName,
     })
   }
+
+  featureCodeOnBankNameChange(bank: any) {
+    const bankId = bank.id
+    const userType = 3
+    console.log('Selected bank:', bankId);
+    if (bankId) {
+      this.chargeService.getFeatureCodeByBankId(userType, bankId, "IN").subscribe(
+        (response: any) => {
+          console.log('Received response:', response);
+
+          if (response?.data) {
+            // Directly assign the data array
+            this.emoneyForm.patchValue({
+              featureCode : response.data.featureCode
+            })
+            console.log('Feature Code:', response.data);
+          }
+        },
+        (error) => {
+          console.error('Error fetching branches:', error);
+        }
+      );
+    }
+  }
+
 
   onFiledSourceChange(event: any) {
     let flag = true;
@@ -251,7 +278,7 @@ export class EmoneyFormComponent {
               this.alertService.showSuccessMessage(res.responseMessage);
             }
             else{
-              
+
               this.alertService.showAlertMessage(res.responseMessage, res.responseCode);
             }
 
@@ -268,7 +295,7 @@ export class EmoneyFormComponent {
     let ext = '';
     for(let i = document.length - 1; i>=0; i--) {
       if(document[i] == '.') break;
-      ext += document[i]; 
+      ext += document[i];
     }
     ext = ext.split("").reverse().join("");
     if(ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg') return true;

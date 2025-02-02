@@ -1,102 +1,39 @@
-.text-custom {
-  color: #6c757d;
-  font-size: 24px;
-}
-.account-creation {
-  display: flex;
-  align-items: center;
-}
-.logo-icon {
-  font-size: 16px;
-  color: #6c757d;
-  margin-right: 8px;
-}
+:host ::ng-deep {
+  .p-dropdown {
+    width: 100%;
+  }
 
-.account-text {
-  font-size: 16px;
-  color: #6c757d;
-  font-weight: 500;
-}
-.step-card {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-  background-color: #fff; /* White background for the card */
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
+  .p-calendar {
+    width: 100%;
 
-.step-progress {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 30px;
-  position: relative;
-}
+    .p-inputtext {
+      width: 100%;
+    }
+  }
 
-.step-item {
+  .field {
+    margin-bottom: 1.5rem;
+
+    &.mb-0 {
+      margin-bottom: 0;
+    }
+  }
+}
+button:disabled {
+  background-color: #9ca3af; /* Gray color */
+  cursor: not-allowed;
+}
+::ng-deep .custom-upload .p-fileupload-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
 }
 
-.step-circle {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #ccc;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  font-weight: bold;
-  color: white;
-  position: relative;
-  z-index: 2;
-  transition: background-color 0.3s;
+::ng-deep .custom-upload .p-button {
+  width: 100%;
 }
 
-.step-text {
-  margin-top: 10px;
-  font-size: 14px;
-  color: #555;
-}
-
-.step-line {
-  flex: 1;
-  height: 2px;
-  background-color: #ccc;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-}
-
-.step-circle.active {
-  background-color: #4caf50; /* Green color for active step */
-}
-
-.step-line.active {
-  background-color: #4caf50;
-}
-
-@media (max-width: 768px) {
-  .step-progress {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .step-line {
-    width: 50px;
-    margin: 10px 0;
-  }
-
-  .step-item {
-    margin-bottom: 20px;
-  }
-}
-::ng-deep .p-dropdown {
-  width: 100% !important;
-  box-sizing: border-box;
+::ng-deep .custom-upload .p-fileupload-row {
+  display: none;
+  visibility: hidden;
 }
