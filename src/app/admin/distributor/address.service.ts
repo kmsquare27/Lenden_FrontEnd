@@ -64,4 +64,9 @@ export class AddressService {
     //   `http://103.191.179.211:8001/api/v1/meta/all/post-office/${thana}`
     // );
   }
+
+  getDistrictListunderDivision(Division: string) {
+    console.log('from sevice function', Division);
+    return this.http.get<string[]>(`${this.districtUrl}/${Division}`);
+  }
 }

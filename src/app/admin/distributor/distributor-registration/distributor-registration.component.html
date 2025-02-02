@@ -833,6 +833,7 @@
                   [placeholder]="'Select Business Division'"
                   [showClear]="true"
                   styleClass="w-full"
+                  (onChange)="onBusinessDivisionChange($event.value.value)"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       businessInfoForm.controls['businessDivision'].touched &&
@@ -859,7 +860,7 @@
                   Business District <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown
-                  [options]="districtOptions"
+                  [options]="BusinessDistrict"
                   optionLabel="label"
                   formControlName="businessDistrict"
                   [placeholder]="'Select Business District'"

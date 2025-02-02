@@ -77,6 +77,7 @@ export class DistributorRegistrationComponent {
     BusinessServiceChannel: [],
     BUSINESS_TYPE: [],
   };
+  BusinessDistrict: { label: string; value: string }[] = [];
 
   bankList: { label: string; value: string }[] = [];
   branchList: Branch[] = [];
@@ -865,6 +866,32 @@ export class DistributorRegistrationComponent {
         return components[3];
       default:
         return null;
+    }
+  }
+
+  onBusinessDivisionChange(selectedDivision: string) {
+    console.log(selectedDivision);
+    if (selectedDivision) {
+      this.addressService
+        .getDistrictListunderDivision(selectedDivision)
+        .subscribe(
+          (response: any) => {
+            if (response?.data) {
+              this.BusinessDistrict = response.data.map((item: any) => ({
+                label: item.district,
+                value: item.district,
+              }));
+            } else {
+              this.BusinessDistrict = [];
+            }
+            console.log(this.BusinessDistrict);
+          },
+          (error) => {
+            console.error('Error fetching districts:', error);
+          }
+        );
+    } else {
+      this.BusinessDistrict = [];
     }
   }
 }

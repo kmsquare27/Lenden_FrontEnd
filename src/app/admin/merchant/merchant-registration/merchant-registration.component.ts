@@ -92,6 +92,8 @@ export class MerchantRegistrationComponent {
     picture: '',
     tradeLicense: '',
   };
+  BusinessDistrict: { label: string; value: string }[] = [];
+
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture, tradeLicense')
   fileUploads!: QueryList<any>;
@@ -859,5 +861,31 @@ export class MerchantRegistrationComponent {
     this.licenseInfoForm.patchValue({
       tradeLicenseExpiryDate: date,
     });
+  }
+
+  onBusinessDivisionChange(selectedDivision: string) {
+    console.log(selectedDivision);
+    if (selectedDivision) {
+      this.addressService
+        .getDistrictListunderDivision(selectedDivision)
+        .subscribe(
+          (response: any) => {
+            if (response?.data) {
+              this.BusinessDistrict = response.data.map((item: any) => ({
+                label: item.district,
+                value: item.district,
+              }));
+            } else {
+              this.BusinessDistrict = [];
+            }
+            console.log(this.BusinessDistrict);
+          },
+          (error) => {
+            console.error('Error fetching districts:', error);
+          }
+        );
+    } else {
+      this.BusinessDistrict = [];
+    }
   }
 }
