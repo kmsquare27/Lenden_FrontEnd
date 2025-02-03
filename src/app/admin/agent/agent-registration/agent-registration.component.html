@@ -1,8 +1,8 @@
 <div class="flex flex-col">
-  <h1 class="text-custom">Agent Registration</h1>
-  <div class="account-creation">
+  <h1 class="text-2xl text-gray-500">Agent Registration</h1>
+  <div class="account-creation mb-2">
     <i class="fas fa-user-plus logo-icon"></i>
-    <span class="account-text">Account Creation – Agent Registration</span>
+    <span class="text-lg">Account Creation – Agent Registration</span>
   </div>
   <div class="bg-white rounded-lg shadow-md p-4 mb-6">
     <!-- Mobile Stepper (Vertical Layout) -->
@@ -1108,7 +1108,7 @@
             <!-- Nominee Name -->
             <div class="mb-1 w-[48%]">
               <label for="nomineeName" class="block font-semibold">
-                Name <span class="text-red-400">*</span>
+                Name
               </label>
               <input
                 id="nomineeName"
@@ -1121,22 +1121,11 @@
                     nomineeInfoForm.get('nomineeName')?.invalid
                 }"
               />
-              <span
-                *ngIf="
-                  nomineeInfoForm.get('nomineeName')?.touched &&
-                  nomineeInfoForm.get('nomineeName')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Nominee Name is required
-              </span>
             </div>
 
             <!-- Nominee NID -->
             <div class="mb-1 w-[48%]">
-              <label for="nomineeNID" class="block font-semibold">
-                NID <span class="text-red-400">*</span>
-              </label>
+              <label for="nomineeNID" class="block font-semibold"> NID </label>
               <input
                 id="nomineeNID"
                 formControlName="nomineeNID"
@@ -1148,21 +1137,12 @@
                     nomineeInfoForm.get('nomineeNID')?.invalid
                 }"
               />
-              <span
-                *ngIf="
-                  nomineeInfoForm.get('nomineeNID')?.touched &&
-                  nomineeInfoForm.get('nomineeNID')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Nominee NID is required
-              </span>
             </div>
 
             <!-- Nominee Phone -->
             <div class="mb-1 w-[48%]">
               <label for="nomineePhone" class="block font-semibold">
-                Phone <span class="text-red-400">*</span>
+                Phone
               </label>
               <input
                 id="nomineePhone"
@@ -1175,21 +1155,12 @@
                     nomineeInfoForm.get('nomineePhone')?.invalid
                 }"
               />
-              <span
-                *ngIf="
-                  nomineeInfoForm.get('nomineePhone')?.touched &&
-                  nomineeInfoForm.get('nomineePhone')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Nominee Phone is required
-              </span>
             </div>
 
             <!-- Nominee Relation -->
             <div class="mb-1 w-[48%]">
               <label for="nomineeRelation" class="block font-semibold">
-                Relation <span class="text-red-400">*</span>
+                Relation
               </label>
               <input
                 id="nomineeRelation"
@@ -1202,15 +1173,6 @@
                     nomineeInfoForm.get('nomineeRelation')?.invalid
                 }"
               />
-              <span
-                *ngIf="
-                  nomineeInfoForm.get('nomineeRelation')?.touched &&
-                  nomineeInfoForm.get('nomineeRelation')?.hasError('required')
-                "
-                class="text-red-500 text-sm"
-              >
-                Nominee Relation is required
-              </span>
             </div>
           </div>
         </div>
@@ -1219,8 +1181,7 @@
       <div *ngIf="currentStep === 5" [formGroup]="licenseInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Trade License -->
-            <div class="field">
+            <!-- <div class="field">
               <label
                 for="tradeLicence"
                 class="block text-gray-700 text-sm font-semibold mb-2"
@@ -1243,7 +1204,7 @@
               >
                 Trade License is required
               </small>
-            </div>
+            </div> -->
 
             <!-- Trade License Number -->
             <div class="field">
