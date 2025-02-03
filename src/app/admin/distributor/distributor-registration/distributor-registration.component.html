@@ -178,7 +178,7 @@
             <!-- Full Name -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Applicant FullName <span class="text-red-500">*</span>
+                Applicant Full Name <span class="text-red-500">*</span>
               </label>
               <input
                 pInputText
@@ -1228,15 +1228,37 @@
                     nomineeInfoForm.controls['nomineeNID'].invalid
                 }"
               />
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="
-                  nomineeInfoForm.controls['nomineeNID'].touched &&
-                  nomineeInfoForm.controls['nomineeNID'].hasError('required')
-                "
-              >
-                Nominee NID is required
-              </small>
+              <div class="mt-1">
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('required')
+                  "
+                >
+                  NID is required
+                </small>
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('pattern')
+                  "
+                >
+                  Invalid NID
+                </small>
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError(
+                      'invalidLength'
+                    )
+                  "
+                >
+                  NID must be 10, 13, or 17 characters long
+                </small>
+              </div>
             </div>
 
             <!-- Nominee Phone -->
