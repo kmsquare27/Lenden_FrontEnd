@@ -54,8 +54,8 @@ export class MerchantRegistrationComponent {
     'Basic Information',
     'Business Information',
     'Bank Information',
-    'Nominee Information',
     'Intoducer Information',
+    'Nominee Information',
     'License Information',
     'Attachment',
   ];
