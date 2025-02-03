@@ -1232,8 +1232,8 @@
                 <small
                   class="text-red-500 block"
                   *ngIf="
-                    nomineeInfoForm.controls['nid'].touched &&
-                    nomineeInfoForm.controls['nid'].hasError('required')
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('required')
                   "
                 >
                   NID is required
@@ -1241,8 +1241,8 @@
                 <small
                   class="text-red-500 block"
                   *ngIf="
-                    nomineeInfoForm.controls['nid'].touched &&
-                    nomineeInfoForm.controls['nid'].hasError('pattern')
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('pattern')
                   "
                 >
                   Invalid NID
@@ -1250,8 +1250,10 @@
                 <small
                   class="text-red-500 block"
                   *ngIf="
-                    nomineeInfoForm.controls['nid'].touched &&
-                    nomineeInfoForm.controls['nid'].hasError('invalidLength')
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError(
+                      'invalidLength'
+                    )
                   "
                 >
                   NID must be 10, 13, or 17 characters long
