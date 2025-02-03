@@ -170,7 +170,7 @@
 
             <div>
               <label for="fullName" class="block font-semibold">
-                Applicant FullName <span class="text-red-400">*</span>
+                Applicant Full Name <span class="text-red-400">*</span>
               </label>
               <input
                 id="fullName"
@@ -1049,77 +1049,144 @@
           </div>
         </div>
       </div>
-      <div *ngIf="currentStep === 4" [formGroup]="nomineeInfoForm">
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex flex-wrap gap-4">
+      <div
+        *ngIf="currentStep === 4"
+        [formGroup]="nomineeInfoForm"
+        class="space-y-6"
+      >
+        <h1 class="text-2xl font-bold">Nominee Information</h1>
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Nominee Name -->
-            <div class="mb-1 w-[48%]">
-              <label for="nomineeName" class="block font-semibold">
-                Name
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Name <span class="text-red-500">*</span>
               </label>
               <input
-                id="nomineeName"
+                pInputText
                 formControlName="nomineeName"
                 type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                class="w-full"
                 [ngClass]="{
-                  'border-red-500':
-                    nomineeInfoForm.get('nomineeName')?.touched &&
-                    nomineeInfoForm.get('nomineeName')?.invalid
+                  'ng-invalid ng-dirty':
+                    nomineeInfoForm.controls['nomineeName'].touched &&
+                    nomineeInfoForm.controls['nomineeName'].invalid
                 }"
               />
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  nomineeInfoForm.controls['nomineeName'].touched &&
+                  nomineeInfoForm.controls['nomineeName'].hasError('required')
+                "
+              >
+                Nominee Name is required
+              </small>
             </div>
 
             <!-- Nominee NID -->
-            <div class="mb-1 w-[48%]">
-              <label for="nomineeNID" class="block font-semibold"> NID </label>
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                NID <span class="text-red-500">*</span>
+              </label>
               <input
-                id="nomineeNID"
+                pInputText
                 formControlName="nomineeNID"
                 type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                class="w-full"
                 [ngClass]="{
-                  'border-red-500':
-                    nomineeInfoForm.get('nomineeNID')?.touched &&
-                    nomineeInfoForm.get('nomineeNID')?.invalid
+                  'ng-invalid ng-dirty':
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].invalid
                 }"
               />
+              <div class="mt-1">
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('required')
+                  "
+                >
+                  NID is required
+                </small>
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('pattern')
+                  "
+                >
+                  Invalid NID
+                </small>
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError(
+                      'invalidLength'
+                    )
+                  "
+                >
+                  NID must be 10, 13, or 17 characters long
+                </small>
+              </div>
             </div>
 
             <!-- Nominee Phone -->
-            <div class="mb-1 w-[48%]">
-              <label for="nomineePhone" class="block font-semibold">
-                Phone
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Phone <span class="text-red-500">*</span>
               </label>
               <input
-                id="nomineePhone"
+                pInputText
                 formControlName="nomineePhone"
                 type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                class="w-full"
                 [ngClass]="{
-                  'border-red-500':
-                    nomineeInfoForm.get('nomineePhone')?.touched &&
-                    nomineeInfoForm.get('nomineePhone')?.invalid
+                  'ng-invalid ng-dirty':
+                    nomineeInfoForm.controls['nomineePhone'].touched &&
+                    nomineeInfoForm.controls['nomineePhone'].invalid
                 }"
               />
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  nomineeInfoForm.controls['nomineePhone'].touched &&
+                  nomineeInfoForm.controls['nomineePhone'].hasError('required')
+                "
+              >
+                Nominee Phone is required
+              </small>
             </div>
 
             <!-- Nominee Relation -->
-            <div class="mb-1 w-[48%]">
-              <label for="nomineeRelation" class="block font-semibold">
-                Relation
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Relation <span class="text-red-500">*</span>
               </label>
               <input
-                id="nomineeRelation"
+                pInputText
                 formControlName="nomineeRelation"
                 type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                class="w-full"
                 [ngClass]="{
-                  'border-red-500':
-                    nomineeInfoForm.get('nomineeRelation')?.touched &&
-                    nomineeInfoForm.get('nomineeRelation')?.invalid
+                  'ng-invalid ng-dirty':
+                    nomineeInfoForm.controls['nomineeRelation'].touched &&
+                    nomineeInfoForm.controls['nomineeRelation'].invalid
                 }"
               />
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  nomineeInfoForm.controls['nomineeRelation'].touched &&
+                  nomineeInfoForm.controls['nomineeRelation'].hasError(
+                    'required'
+                  )
+                "
+              >
+                Nominee Relation is required
+              </small>
             </div>
           </div>
         </div>
