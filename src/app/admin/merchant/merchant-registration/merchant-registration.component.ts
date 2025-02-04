@@ -54,8 +54,8 @@ export class MerchantRegistrationComponent {
     'Basic Information',
     'Business Information',
     'Bank Information',
-    'Nominee Information',
     'Intoducer Information',
+    'Nominee Information',
     'License Information',
     'Attachment',
   ];
@@ -142,7 +142,7 @@ export class MerchantRegistrationComponent {
       businessName: ['', Validators.required],
       businessType: ['', Validators.required],
       businessAddress: ['', Validators.required],
-      businessServiceChannel: ['', Validators.required],
+      // businessServiceChannel: ['', Validators.required],
       businessDivision: ['', Validators.required],
       businessDistrict: ['', Validators.required],
       businessThana: ['', Validators.required],
@@ -180,7 +180,7 @@ export class MerchantRegistrationComponent {
     });
 
     this.licenseInfoForm = this.fb.group({
-      tradeLicence: ['', Validators.required],
+      // tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
       taxIdNumber: ['', Validators.required],
@@ -581,8 +581,6 @@ export class MerchantRegistrationComponent {
       organizationName: formValue.businessInfo.businessName || null,
       businessName: formValue.businessInfo.businessName || null,
       typeOfBusiness: formValue.businessInfo.businessType || null,
-      businessServiceChannel:
-        Number(formValue.businessInfo.businessServiceChannel) || null,
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,

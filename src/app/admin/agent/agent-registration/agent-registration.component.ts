@@ -160,7 +160,7 @@ export class AgentRegistrationComponent implements OnInit {
       businessName: ['', Validators.required],
       businessType: ['', Validators.required],
       businessAddress: ['', Validators.required],
-      businessServiceChannel: ['', Validators.required], // Changed from BusinessServiceChanel
+      // businessServiceChannel: ['', Validators.required],
       businessDivision: ['', Validators.required],
       businessDistrict: ['', Validators.required],
       businessThana: ['', Validators.required],
@@ -183,24 +183,20 @@ export class AgentRegistrationComponent implements OnInit {
     });
 
     this.nomineeInfoForm = this.fb.group({
-      nomineeName: ['', Validators.required],
+      nomineeName: [''],
       nomineeNID: [
         '',
         [
-          Validators.required,
           Validators.pattern('^[0-9]+$'),
           this.nidlengthvalidation.nidLengthValidator(),
         ],
       ],
-      nomineePhone: [
-        '',
-        [Validators.required, Validators.pattern('^[0-9]{11}$')],
-      ],
-      nomineeRelation: ['', Validators.required],
+      nomineePhone: ['', [Validators.pattern('^[0-9]{11}$')]],
+      nomineeRelation: [''],
     });
 
     this.licenseInfoForm = this.fb.group({
-      tradeLicence: ['', Validators.required],
+      // tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
       tradeLicenseExpiryDate: [null, Validators.required],
@@ -690,8 +686,6 @@ export class AgentRegistrationComponent implements OnInit {
         organizationName: businessInfo.businessName,
         businessName: businessInfo.businessName,
         typeOfBusiness: businessInfo.businessType,
-        businessServiceChannel:
-          Number(businessInfo.businessServiceChannel) || null,
         businessDivision: businessInfo.businessDivision?.value,
         businessDistrict: businessInfo.businessDistrict?.value,
         businessThana: businessInfo.businessThana?.value,

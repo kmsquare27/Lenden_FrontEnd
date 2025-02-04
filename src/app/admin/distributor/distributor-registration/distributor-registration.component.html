@@ -178,7 +178,7 @@
             <!-- Full Name -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Applicant FullName <span class="text-red-500">*</span>
+                Applicant Full Name <span class="text-red-500">*</span>
               </label>
               <input
                 pInputText
@@ -783,7 +783,7 @@
               </div>
 
               <!-- Business Service Channel -->
-              <div class="field mb-0">
+              <!-- <div class="field mb-0">
                 <label class="block text-gray-700 text-sm font-semibold mb-2">
                   Business Zone <span class="text-red-500">*</span>
                 </label>
@@ -816,7 +816,7 @@
                 >
                   Please select Business Zone
                 </small>
-              </div>
+              </div> -->
             </div>
 
             <!-- Right Column -->
@@ -1228,15 +1228,37 @@
                     nomineeInfoForm.controls['nomineeNID'].invalid
                 }"
               />
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="
-                  nomineeInfoForm.controls['nomineeNID'].touched &&
-                  nomineeInfoForm.controls['nomineeNID'].hasError('required')
-                "
-              >
-                Nominee NID is required
-              </small>
+              <div class="mt-1">
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('required')
+                  "
+                >
+                  NID is required
+                </small>
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('pattern')
+                  "
+                >
+                  Invalid NID
+                </small>
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError(
+                      'invalidLength'
+                    )
+                  "
+                >
+                  NID must be 10, 13, or 17 characters long
+                </small>
+              </div>
             </div>
 
             <!-- Nominee Phone -->
@@ -1308,7 +1330,7 @@
         <div class="p-6 bg-white border rounded-lg shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Trade License -->
-            <div class="field mb-0">
+            <!-- <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Trade License <span class="text-red-500">*</span>
               </label>
@@ -1332,7 +1354,7 @@
               >
                 Trade License is required
               </small>
-            </div>
+            </div> -->
 
             <!-- Trade License Number -->
             <div class="field mb-0">
