@@ -34,9 +34,10 @@ RUN npm install --legacy-peer-deps
 
 # Copy the rest of the application files
 COPY . .
+COPY src/environments/environment.${APP_ENV}.ts src/environments/environment.prod.ts
 
 # Build the Angular app
-RUN ng build-${APP_ENV}
+RUN ng build
 
 # Step 2: Use NGINX image to serve the Angular app
 # FROM nginx:alpine
