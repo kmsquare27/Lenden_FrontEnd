@@ -337,7 +337,7 @@
                     <td>{{i + 1}}</td>
                     <td>{{ document.type }}</td>
                     <td class="text-center">
-                      <p-image [src]="document.path" [alt]="document.type" width="100" height="50"
+                      <p-image [src]="getImageUrl(document.path)" [alt]="document.type" width="100" height="50"
                         [preview]="true"></p-image>
                     </td>
                   </tr>
