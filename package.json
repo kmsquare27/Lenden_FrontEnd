@@ -4,9 +4,10 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "start-prod": "ng serve --port 3200 --configuration production",
+    "start-prod": "ng serve --port 3200 --configuration prod",
     "build": "ng build",
-    "build-prod": "ng build --configuration production",
+    "build-prod": "ng build --configuration prod",
+    "build-alpha": "ng build --configuration alpha",
     "build-uat": "ng build --configuration uat",
     "build-preprod": "ng build --configuration preprod",
     "build-qa": "ng build --configuration qa",

@@ -19,6 +19,7 @@
 
 # Step 1: Use Node.js image for building the Angular app
 FROM node:20.17.0 AS build
+ARG APP_ENV=alpha
 RUN apt-get update && apt-get install -y git
 # Set the working directory inside the container
 WORKDIR /app
@@ -35,7 +36,7 @@ RUN npm install --legacy-peer-deps
 COPY . .
 
 # Build the Angular app
-RUN ng build
+RUN ng build-${APP_ENV}
 
 # Step 2: Use NGINX image to serve the Angular app
 # FROM nginx:alpine
