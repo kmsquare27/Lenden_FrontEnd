@@ -34,8 +34,9 @@ RUN npm install --legacy-peer-deps
 
 # Copy the rest of the application files
 COPY . .
-COPY src/environments/environment.${APP_ENV}.ts src/environments/environment.prod.ts
-RUN cat src/environments/environment.prod.ts
+RUN rm -f src/environments/environment.*
+COPY src/environments/env.${APP_ENV} src/environments/environment.ts
+RUN cat src/environments/environment.ts
 
 # Build the Angular app
 RUN ng build
