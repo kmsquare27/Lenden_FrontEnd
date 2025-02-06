@@ -12,10 +12,10 @@ import { StatementComponent } from './statement/statement.component';
 
 import { DateWiseTcsaReportFormComponent } from './date-wise-tcsa-report/date-wise-tcsa-report-form/date-wise-tcsa-report-form.component';
 import { DateWiseTcsaReportListComponent } from './date-wise-tcsa-report/date-wise-tcsa-report-list/date-wise-tcsa-report-list.component';
-import { TcsReportComponent } from './tcs-report/tcs-report.component';
+import { TcsReportComponent } from './date-wise-tcs-report-imtiaz/tcs-report.component';
 import { TrailBalanceFormComponent } from './trail-balance/trail-balance-form/trail-balance-form.component';
 import { TrailBalanceListComponent } from './trail-balance/trail-balance-list/trail-balance-list.component';
-import { BankWiseTcsreportComponent } from './bank-wise-tcsreport/bank-wise-tcsreport.component';
+import { BankWiseTcsreportComponent } from './bank-wise-tcs-report-imtiaz/bank-wise-tcsreport.component';
 import { PsdReportSectionAComponent } from './psd-report-section-a/psd-report-section-a.component';
 import { PsdReportSectionBComponent } from './psd-report-section-b/psd-report-section-b.component';
 import { PsdReportGovernmentPaymentComponent } from './psd-report-government-payment/psd-report-government-payment.component';
