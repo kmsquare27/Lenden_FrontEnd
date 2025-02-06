@@ -131,7 +131,7 @@ export class AgentRegistrationComponent implements OnInit {
       walletNo: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       phone: [
         '',
-        [Validators.required, Validators.pattern('^01[3-9][0-9]{8}$')],
+        [Validators.required, Validators.pattern('^01[2-9][0-9]{8}$')],
       ],
       gender: ['', Validators.required],
       nid: [
