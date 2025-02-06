@@ -16,6 +16,9 @@ import { TcsReportComponent } from './tcs-report/tcs-report.component';
 import { TrailBalanceFormComponent } from './trail-balance/trail-balance-form/trail-balance-form.component';
 import { TrailBalanceListComponent } from './trail-balance/trail-balance-list/trail-balance-list.component';
 import { BankWiseTcsreportComponent } from './bank-wise-tcsreport/bank-wise-tcsreport.component';
+import { PsdReportSectionAComponent } from './psd-report-section-a/psd-report-section-a.component';
+import { PsdReportSectionBComponent } from './psd-report-section-b/psd-report-section-b.component';
+import { PsdReportGovernmentPaymentComponent } from './psd-report-government-payment/psd-report-government-payment.component';
 
 const routes: Routes = [
   {
@@ -72,6 +75,12 @@ const routes: Routes = [
     component: DateWiseTcsaReportListComponent,
   },
   { path: 'bank-wise-tcs-report', component: BankWiseTcsreportComponent },
+  { path: 'psd-report-A', component: PsdReportSectionAComponent },
+  { path: 'psd-report-B', component: PsdReportSectionBComponent },
+  {
+    path: 'psd-report-govt-payment',
+    component: PsdReportGovernmentPaymentComponent,
+  },
 ];
 
 @NgModule({
