@@ -1,22 +1,40 @@
 <div class="card min-h-screen" *ngIf="bankReportTemp">
   <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
     <div class="limit-list-header__title col-6 text-left">
-      <h3>Bank Wise Report</h3>
+      <h3 class="text-2xl">Bank Wise TCS Report</h3>
     </div>
   </section>
   <div class="row mb-4">
     <div class="col-12 col-md-4 mx-auto">
       <label class="block mb-2">Month<span class="text-red-500">*</span></label>
       <p-dropdown
-        [options]="month"
+        [options]="months"
         [(ngModel)]="selectedMonth"
         optionLabel="name"
         placeholder="Select Month"
         [required]="true"
         styleClass="w-full"
-        (onChange)="onMonthChange($event.value)"
+        (onChange)="onMonthChange($event.value.value)"
       >
       </p-dropdown>
+    </div>
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Year<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="years"
+        [(ngModel)]="selectedYear"
+        optionLabel="year"
+        placeholder="Select Year"
+        [required]="true"
+        styleClass="w-full"
+        (onChange)="onYearChange($event.value.value)"
+      >
+      </p-dropdown>
+    </div>
+    <div
+      class="col-12 col-md-2 mx-auto d-flex justify-content-end align-items-center mt-3"
+    >
+      <button class="btn btn-primary" (click)="applyFilter()">Filter</button>
     </div>
   </div>
 
@@ -37,7 +55,6 @@
         <th>SI</th>
         <th>Bank Name</th>
         <th>Bank Account Number</th>
-        <th>Month-End Balance</th>
         <th>TCSA (A)</th>
         <th>Money In-Transit (B)</th>
         <th>Invest. in Govt. Securities (C)</th>
@@ -48,14 +65,13 @@
     <ng-template pTemplate="body" let-item let-i="rowIndex">
       <tr>
         <td>{{ i + 1 }}</td>
-        <td>{{ item.bankName }}</td>
-        <td>{{ item.accountNumber }}</td>
-        <td>{{ item.monthEndBalance }}</td>
-        <td>{{ item.tcsa }}</td>
-        <td>{{ item.moneyInTransit }}</td>
-        <td>{{ item.govtSecurities }}</td>
-        <td>{{ item.investFdr }}</td>
-        <td>{{ item.total }}</td>
+        <td>{{ item?.bankName ?? "" }}</td>
+        <td>{{ item?.bankAccountNumber ?? "" }}</td>
+        <td>{{ item?.tcsaBalance ?? "" }}</td>
+        <td>{{ item?.moneyInTransit ?? "" }}</td>
+        <td>{{ item?.investmentGovtSecurities ?? "" }}</td>
+        <td>{{ item?.investmentFdr ?? "" }}</td>
+        <td>{{ item?.total ?? "" }}</td>
       </tr>
     </ng-template>
     <ng-template pTemplate="emptymessage">

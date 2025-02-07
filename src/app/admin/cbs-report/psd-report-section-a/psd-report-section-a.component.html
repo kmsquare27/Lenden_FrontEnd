@@ -1,0 +1,441 @@
+<div class="card min-h-screen">
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3>PSD Report Section-A</h3>
+    </div>
+  </section>
+  <div class="row mb-4">
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Month<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="month"
+        optionLabel="name"
+        placeholder="Select Month"
+        [required]="true"
+        styleClass="w-full"
+      >
+      </p-dropdown>
+    </div>
+    <div class="flex justify-end mb-2">
+      <button class="btn btn-primary">Export</button>
+    </div>
+  </div>
+
+  <div class="overflow-auto">
+    <p-table [value]="dummyData" [scrollable]="true" scrollHeight="400px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th
+            rowspan="4"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            No of Distributor/ Super agent
+          </th>
+          <th
+            rowspan="4"
+            class="text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            No of Agents
+          </th>
+          <th
+            colspan="24"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Registered Customer Account
+          </th>
+          <th
+            rowspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Total (Registered Customer)
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="12"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Regular
+          </th>
+          <th
+            colspan="12"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Youth (14-18 yrs)
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+        </tr>
+        <tr>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body">
+        <tr>
+          <td class="text-center border border-gray-900">677</td>
+          <td class="text-center border border-gray-900">788</td>
+
+          <!-- Regular Active -->
+          <td class="text-center border border-gray-900">788</td>
+          <td class="text-center border border-gray-900">788</td>
+          <td class="text-center border border-gray-900">788</td>
+          <td class="text-center border border-gray-900">789</td>
+
+          <!-- Regular Inactive -->
+          <td class="text-center border border-gray-900">98888</td>
+          <td class="text-center border border-gray-900">8999</td>
+          <td class="text-center border border-gray-900">7899</td>
+          <td class="text-center border border-gray-900">4443</td>
+
+          <!-- Regular Dormant -->
+          <td class="text-center border border-gray-900">123</td>
+          <td class="text-center border border-gray-900">7884323</td>
+          <td class="text-center border border-gray-900">677</td>
+          <td class="text-center border border-gray-900">672</td>
+
+          <!-- Youth Active -->
+          <td class="text-center border border-gray-900">78834</td>
+          <td class="text-center border border-gray-900">78344</td>
+          <td class="text-center border border-gray-900">78843</td>
+          <td class="text-center border border-gray-900">78843</td>
+
+          <!-- Youth Inactive -->
+          <td class="text-center border border-gray-900">67743</td>
+          <td class="text-center border border-gray-900">788345</td>
+          <td class="text-center border border-gray-900">788834</td>
+          <td class="text-center border border-gray-900">778</td>
+
+          <!-- Youth Dormant -->
+          <td class="text-center border border-gray-900">767834</td>
+          <td class="text-center border border-gray-900">767744</td>
+          <td class="text-center border border-gray-900">NEW_TD1</td>
+          <td class="text-center border border-gray-900">NEW_TD2</td>
+
+          <!-- Total -->
+          <td class="text-center border border-gray-900">NEW_TD3</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="overflow-auto mt-8">
+    <p-table [value]="dummyData" [scrollable]="true" scrollHeight="400px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th
+            colspan="24"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Merchant Account
+          </th>
+          <th
+            rowspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Total (Merchant Account)
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="12"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            No of Personal Retail MFS Account
+          </th>
+          <th
+            colspan="12"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            No of Regular Merchant Account
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+        </tr>
+        <tr>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body">
+        <tr>
+          <!-- Regular Active -->
+          <td class="text-center border border-gray-900">788</td>
+          <td class="text-center border border-gray-900">788</td>
+          <td class="text-center border border-gray-900">788</td>
+          <td class="text-center border border-gray-900">789</td>
+
+          <!-- Regular Inactive -->
+          <td class="text-center border border-gray-900">98888</td>
+          <td class="text-center border border-gray-900">8999</td>
+          <td class="text-center border border-gray-900">7899</td>
+          <td class="text-center border border-gray-900">4443</td>
+
+          <!-- Regular Dormant -->
+          <td class="text-center border border-gray-900">123</td>
+          <td class="text-center border border-gray-900">7884323</td>
+          <td class="text-center border border-gray-900">677</td>
+          <td class="text-center border border-gray-900">672</td>
+
+          <!-- Youth Active -->
+          <td class="text-center border border-gray-900">78834</td>
+          <td class="text-center border border-gray-900">78344</td>
+          <td class="text-center border border-gray-900">78843</td>
+          <td class="text-center border border-gray-900">78843</td>
+
+          <!-- Youth Inactive -->
+          <td class="text-center border border-gray-900">67743</td>
+          <td class="text-center border border-gray-900">788345</td>
+          <td class="text-center border border-gray-900">788834</td>
+          <td class="text-center border border-gray-900">778</td>
+
+          <!-- Youth Dormant -->
+          <td class="text-center border border-gray-900">767834</td>
+          <td class="text-center border border-gray-900">767744</td>
+          <td class="text-center border border-gray-900">NEW_TD1</td>
+          <td class="text-center border border-gray-900">NEW_TD2</td>
+
+          <!-- Total -->
+          <td class="text-center border border-gray-900">NEW_TD3</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="overflow-auto mt-10 mb-10">
+    <p-table [value]="dummyData" [scrollable]="true" scrollHeight="400px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th
+            colspan="16"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Total number of Registered Customer Account & Merchant Account
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Total Account
+          </th>
+        </tr>
+        <tr>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body">
+        <tr>
+          <td class="text-center border border-gray-900">-</td>
+          <td class="text-center border border-gray-900">-</td>
+          <td class="text-center border border-gray-900">15</td>
+          <td class="text-center border border-gray-900">15</td>
+
+          <td class="text-center border border-gray-900">-</td>
+          <td class="text-center border border-gray-900">-</td>
+          <td class="text-center border border-gray-900">15</td>
+          <td class="text-center border border-gray-900">15</td>
+
+          <td class="text-center border border-gray-900">-</td>
+          <td class="text-center border border-gray-900">-</td>
+          <td class="text-center border border-gray-900">15</td>
+          <td class="text-center border border-gray-900">15</td>
+
+          <td class="text-center border border-gray-900">-</td>
+          <td class="text-center border border-gray-900">-</td>
+          <td class="text-center border border-gray-900">15</td>
+          <td class="text-center border border-gray-900">15</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

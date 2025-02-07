@@ -1,0 +1,229 @@
+<div class="card min-h-screen">
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3 class="text-3xl text-gray-500">
+        PSD Report Section-Government-Payment
+      </h3>
+    </div>
+  </section>
+  <div class="row mb-4">
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Month<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="month"
+        optionLabel="name"
+        placeholder="Select Month"
+        [required]="true"
+        styleClass="w-full"
+      >
+      </p-dropdown>
+    </div>
+    <div class="flex justify-end mb-2">
+      <button class="btn btn-primary">Export</button>
+    </div>
+  </div>
+
+  <div class="overflow-auto">
+    <p-table [value]="dummyData" [scrollable]="true">
+      <ng-template pTemplate="header">
+        <tr>
+          <th
+            rowspan="4"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Goverment Payment Purpose
+          </th>
+          <th
+            colspan="6"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Current Month
+          </th>
+          <th
+            colspan="6"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Total (Upto last day of current Month)
+          </th>
+        </tr>
+
+        <tr>
+          <th
+            colspan="4"
+            rowspan="3"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Number of Account opened
+          </th>
+          <th
+            colspan="2"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Disbursed
+          </th>
+          <th
+            colspan="2"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Undisbursed
+          </th>
+
+          <th
+            colspan="2"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Disbursed
+          </th>
+          <th
+            colspan="2"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Undisbursed
+          </th>
+        </tr>
+        <tr>
+          <th class="text-center border border-gray-900">
+            Number of Transactions
+          </th>
+          <th class="text-center border border-gray-900">Amount (BDT)</th>
+          <th class="text-center border border-gray-900">
+            Number of Transactions
+          </th>
+          <th class="text-center border border-gray-900">Amount (BDT)</th>
+          <th class="text-center border border-gray-900">
+            Number of Transactions
+          </th>
+          <th class="text-center border border-gray-900">Amount (BDT)</th>
+          <th class="text-center border border-gray-900">
+            Number of Transactions
+          </th>
+          <th class="text-center border border-gray-900">Amount (BDT)</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body">
+        <tr>
+          <td class="text-center border border-gray-900">
+            b) educational Stopend(Primary)
+          </td>
+          <td colspan="4" class="text-center border border-gray-900">
+            7884323
+          </td>
+
+          <td class="text-center border border-gray-900">672</td>
+
+          <!-- Youth Active -->
+          <td class="text-center border border-gray-900">78834</td>
+          <td class="text-center border border-gray-900">78344</td>
+          <td class="text-center border border-gray-900">78843</td>
+          <td class="text-center border border-gray-900">78843</td>
+
+          <!-- Youth Inactive -->
+          <td class="text-center border border-gray-900">67743</td>
+          <td class="text-center border border-gray-900">788345</td>
+          <td class="text-center border border-gray-900">788834</td>
+        </tr>
+
+        <tr>
+          <td class="text-center border border-gray-900">c) Widow Allowance</td>
+          <td colspan="4" class="text-center border border-gray-900">
+            7884323
+          </td>
+
+          <td class="text-center border border-gray-900">672</td>
+
+          <!-- Youth Active -->
+          <td class="text-center border border-gray-900">78834</td>
+          <td class="text-center border border-gray-900">78344</td>
+          <td class="text-center border border-gray-900">78843</td>
+          <td class="text-center border border-gray-900">78843</td>
+
+          <!-- Youth Inactive -->
+          <td class="text-center border border-gray-900">67743</td>
+          <td class="text-center border border-gray-900">788345</td>
+          <td class="text-center border border-gray-900">788834</td>
+        </tr>
+        <tr>
+          <td class="text-center border border-gray-900">
+            c) FreeDom Fighter Allowance
+          </td>
+          <td colspan="4" class="text-center border border-gray-900">
+            7884323
+          </td>
+
+          <td class="text-center border border-gray-900">672</td>
+
+          <!-- Youth Active -->
+          <td class="text-center border border-gray-900">78834</td>
+          <td class="text-center border border-gray-900">78344</td>
+          <td class="text-center border border-gray-900">78843</td>
+          <td class="text-center border border-gray-900">78843</td>
+
+          <!-- Youth Inactive -->
+          <td class="text-center border border-gray-900">67743</td>
+          <td class="text-center border border-gray-900">788345</td>
+          <td class="text-center border border-gray-900">788834</td>
+        </tr>
+        <tr>
+          <td class="text-center border border-gray-900">a) socail safety</td>
+          <td colspan="4" class="text-center border border-gray-900">
+            7884323
+          </td>
+
+          <td class="text-center border border-gray-900">672</td>
+
+          <!-- Youth Active -->
+          <td class="text-center border border-gray-900">78834</td>
+          <td class="text-center border border-gray-900">78344</td>
+          <td class="text-center border border-gray-900">78843</td>
+          <td class="text-center border border-gray-900">78843</td>
+
+          <!-- Youth Inactive -->
+          <td class="text-center border border-gray-900">67743</td>
+          <td class="text-center border border-gray-900">788345</td>
+          <td class="text-center border border-gray-900">788834</td>
+        </tr>
+        <tr>
+          <td class="text-center border border-gray-900">
+            e) Covid-19 Specail Allowance
+          </td>
+          <td colspan="4" class="text-center border border-gray-900">
+            7884323
+          </td>
+
+          <td class="text-center border border-gray-900">672</td>
+
+          <!-- Youth Active -->
+          <td class="text-center border border-gray-900">78834</td>
+          <td class="text-center border border-gray-900">78344</td>
+          <td class="text-center border border-gray-900">78843</td>
+          <td class="text-center border border-gray-900">78843</td>
+
+          <!-- Youth Inactive -->
+          <td class="text-center border border-gray-900">67743</td>
+          <td class="text-center border border-gray-900">788345</td>
+          <td class="text-center border border-gray-900">788834</td>
+        </tr>
+        <tr>
+          <td class="text-center border border-gray-900">f) others</td>
+          <td colspan="4" class="text-center border border-gray-900">
+            7884323
+          </td>
+
+          <td class="text-center border border-gray-900">672</td>
+
+          <!-- Youth Active -->
+          <td class="text-center border border-gray-900">78834</td>
+          <td class="text-center border border-gray-900">78344</td>
+          <td class="text-center border border-gray-900">78843</td>
+          <td class="text-center border border-gray-900">78843</td>
+
+          <!-- Youth Inactive -->
+          <td class="text-center border border-gray-900">67743</td>
+          <td class="text-center border border-gray-900">788345</td>
+          <td class="text-center border border-gray-900">788834</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
