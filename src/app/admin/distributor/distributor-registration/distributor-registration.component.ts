@@ -73,7 +73,7 @@ export class DistributorRegistrationComponent {
   dropdownOptions: any = {
     GENDER: [],
     OCCUPATION: [],
-    SOURCE_OF_INCOME: [],
+    // SOURCE_OF_INCOME: [],
     BusinessServiceChannel: [],
     BUSINESS_TYPE: [],
   };
@@ -118,7 +118,7 @@ export class DistributorRegistrationComponent {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
-      sourceOfIncome: ['', Validators.required],
+      // sourceOfIncome: ['', Validators.required],
       nid: [
         '',
         [
@@ -215,7 +215,7 @@ export class DistributorRegistrationComponent {
     this.loadDivisions();
     this.fetchDropdownOptions('GENDER');
     this.fetchDropdownOptions('OCCUPATION');
-    this.fetchDropdownOptions('SOURCE_OF_INCOME');
+    // this.fetchDropdownOptions('SOURCE_OF_INCOME');
     this.fetchDropdownOptions('BusinessServiceChannel');
     this.fetchDropdownOptions('BUSINESS_TYPE');
     this.loadBankList();
@@ -589,7 +589,7 @@ export class DistributorRegistrationComponent {
   prepareRequestPayload(): any {
     const formValue = this.registrationForm.value;
     const basicInformation = {
-      incomeSource: formValue.basicInfo.sourceOfIncome || null,
+      // incomeSource: formValue.basicInfo.sourceOfIncome || null,
       occupation: formValue.basicInfo.occupation || null,
       nomineeName: formValue.nomineeInfo.nomineeName,
       nomineeNID: formValue.nomineeInfo.nomineeNID,
