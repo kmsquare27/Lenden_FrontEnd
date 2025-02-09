@@ -57,8 +57,9 @@ export class MerchantListBaseComponent implements OnInit {
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.merchants = [...res.data.data];
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
+           this.queryModel.pageNumber = res.data.currentPage;
+           this.queryModel.pageSize = res.data.pageSize;
+           this.totalSize = res.data.totalItems;
         } else {
           this.alertService.showErrorMessage('Failed to load merchants');
         }
@@ -141,7 +142,6 @@ export class MerchantListBaseComponent implements OnInit {
     if (this.merchants.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),
-        pageNumber: 0,
       };
       this.getList();
     }
