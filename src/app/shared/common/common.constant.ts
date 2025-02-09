@@ -3,30 +3,27 @@ export const EMAIL_PATTERN = new RegExp(
   /^(?:[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+\.)*[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+@(?:(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!\.)){0,61}[a-zA-Z0-9]?\.)+[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!$)){0,61}[a-zA-Z0-9]?)|(?:\[(?:(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\.){3}(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\]))$/
 );
 
-
 export const BANK_OPERATION_TYPE = [
   // {code: 101, name:"Add Money"},
   // {code: 102, name: "Send Money"},
-  { code: 103, name: "Add & send money from bank" },
-]
+  { code: 103, name: 'Add & send money from bank' },
+];
 
 export const TRANSACTION_STATUS = [
-  { value: 'Transaction Initiated', label: "Transaction Initiated" },
-  { value: 'Transaction Successful', label: "Transaction Successful" },
-  { value: 'Transaction Pending', label: "Transaction Pending" },
-  { value: 'Transaction Failed', label: "Transaction Failed" },
+  { value: 'Transaction Initiated', label: 'Transaction Initiated' },
+  { value: 'Transaction Successful', label: 'Transaction Successful' },
+  { value: 'Transaction Pending', label: 'Transaction Pending' },
+  { value: 'Transaction Failed', label: 'Transaction Failed' },
 ];
 
 export const EMONEY_STATUS = [
-  { value: '1', label: "Pending" },
-  { value: '2', label: "Approved by Checker" },
-  { value: '3', label: "Rejected by Checker" },
-  { value: '4', label: "Approved by Approver" },
-  { value: '5', label: "Rejected by Approver" },
-  { value: '6', label: "Transaction Failed" },
-]
-
-
+  { value: '1', label: 'Pending' },
+  { value: '2', label: 'Approved by Checker' },
+  { value: '3', label: 'Rejected by Checker' },
+  { value: '4', label: 'Approved by Approver' },
+  { value: '5', label: 'Rejected by Approver' },
+  { value: '6', label: 'Transaction Failed' },
+];
 
 export enum UserType {
   CUSTOMER = 1,
@@ -38,5 +35,41 @@ export enum UserType {
   ADMIN = 7,
 }
 
-
 export const IMAGE_BASE_URL = 'https://alpha-api.telecash.finance';
+
+
+export const USER_STATUS = [
+  { value: 1, label: 'ACTIVE' },
+  { value: 2, label: 'PASSWORD NEED TO RESET' },
+  { value: 3, label: 'ACCOUNT RESTRICTED' },
+  { value: 4, label: 'ACCOUNT TEMPORARY BLOCKED' },
+  { value: 5, label: 'ACCOUNT CLOSED' },
+  { value: 6, label: 'PASSWORD EXPIRED' },
+  { value: 7, label: 'BASIC CUSTOMER' },
+  { value: 8, label: 'UNAUTHORIZED CUSTOMER' },
+  { value: 9, label: 'CUSTOMER PIN Customer' },
+  { value: 10, label: 'Unauthorized customer force password change' },
+  { value: 11, label: 'Device binding needed' },
+  { value: 12, label: 'Customer Password Pin Reset' },
+];
+
+
+
+
+export enum AccountStatus {
+  ACTIVE = 1,
+  FORCE_PASSWORD_CHANGED = 2,
+  ACCOUNT_RESTRICTED = 3,
+  ACCOUNT_TEMPORARY_BLOCK = 4,
+  ACCOUNT_CLOSED = 5,
+  PASSWORD_EXPIRED = 6,
+  BASIC_USER = 7,
+  UNAUTHORIZED_USER = 8,
+  USER_PIN_NOT_SET = 9,
+  UNAUTHORIZED_USER_FORCE_PASSWORD_CHANGE = 10,
+  DEVICE_BINDING = 11,
+  FORGOT_PASSWORD = 12,
+  ACCOUNT_LOCKED_FOR_PASSWORD_CHANGE = 13,
+  PIN_CHANGE_REQUIRED = 14,
+}
+

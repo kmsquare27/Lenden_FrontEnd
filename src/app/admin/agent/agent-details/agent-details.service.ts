@@ -9,6 +9,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 })
 export class AgentDetailsService {
   resourceUrl: any;
+  resourceUrlBankList: any;
   constructor(
     protected http: HttpClient,
     protected commonService: CommonService,
@@ -17,10 +18,17 @@ export class AgentDetailsService {
     this.resourceUrl = this.applicationConfigService.getEndpointFor(
       'user/onboarding-details'
     );
+    this.resourceUrlBankList =
+      this.applicationConfigService.getEndpointFor('user/bank/list');
   }
 
   getAgentDetails(mobile: any): Observable<any> {
     return this.http.get<any>(`${this.resourceUrl}/${mobile}`, {
+      observe: 'response',
+    });
+  }
+  getAgentBankList(mobile: any): Observable<any> {
+    return this.http.get<any>(`${this.resourceUrlBankList}/${mobile}`, {
       observe: 'response',
     });
   }

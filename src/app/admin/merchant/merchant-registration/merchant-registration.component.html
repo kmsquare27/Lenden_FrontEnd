@@ -170,7 +170,7 @@
 
             <div>
               <label for="fullName" class="block font-semibold">
-                Applicant FullName <span class="text-red-400">*</span>
+                Applicant Full Name <span class="text-red-400">*</span>
               </label>
               <input
                 id="fullName"
@@ -258,7 +258,7 @@
               />
             </div>
 
-            <div class="mb-4">
+            <!-- <div class="mb-4">
               <label for="sourceOfIncome" class="block font-semibold">
                 Source of Income <span class="text-red-400">*</span>
               </label>
@@ -278,7 +278,7 @@
                 class="text-red-500 text-sm"
                 >please select a Source of Income</span
               >
-            </div>
+            </div> -->
             <div class="mb-4">
               <label for="occupation"
                 >Occupation <span class="text-red-400">*</span></label
@@ -730,7 +730,7 @@
               </div>
 
               <!-- Business Service Channel -->
-              <div class="field mb-0">
+              <!-- <div class="field mb-0">
                 <label class="block text-gray-700 text-sm font-semibold mb-2">
                   Business Zone <span class="text-red-500">*</span>
                 </label>
@@ -763,7 +763,7 @@
                 >
                   Please select Business Zone
                 </small>
-              </div>
+              </div> -->
             </div>
 
             <!-- Right Column -->
@@ -780,6 +780,7 @@
                   [placeholder]="'Select Business Division'"
                   [showClear]="true"
                   styleClass="w-full"
+                  (onChange)="onBusinessDivisionChange($event.value.value)"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       businessInfoForm.controls['businessDivision'].touched &&
@@ -806,7 +807,7 @@
                   Business District <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown
-                  [options]="districtOptions"
+                  [options]="BusinessDistrict"
                   optionLabel="label"
                   formControlName="businessDistrict"
                   [placeholder]="'Select Business District'"
@@ -1099,15 +1100,37 @@
                     nomineeInfoForm.controls['nomineeNID'].invalid
                 }"
               />
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="
-                  nomineeInfoForm.controls['nomineeNID'].touched &&
-                  nomineeInfoForm.controls['nomineeNID'].hasError('required')
-                "
-              >
-                Nominee NID is required
-              </small>
+              <div class="mt-1">
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('required')
+                  "
+                >
+                  NID is required
+                </small>
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError('pattern')
+                  "
+                >
+                  Invalid NID
+                </small>
+                <small
+                  class="text-red-500 block"
+                  *ngIf="
+                    nomineeInfoForm.controls['nomineeNID'].touched &&
+                    nomineeInfoForm.controls['nomineeNID'].hasError(
+                      'invalidLength'
+                    )
+                  "
+                >
+                  NID must be 10, 13, or 17 characters long
+                </small>
+              </div>
             </div>
 
             <!-- Nominee Phone -->
@@ -1177,8 +1200,7 @@
         <h1 class="text-2xl font-bold">License Information</h1>
         <div class="p-6 bg-white border rounded-lg shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Trade License -->
-            <div class="field mb-0">
+            <!-- <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Trade License <span class="text-red-500">*</span>
               </label>
@@ -1202,7 +1224,7 @@
               >
                 Trade License is required
               </small>
-            </div>
+            </div>  -->
 
             <!-- Trade License Number -->
             <div class="field mb-0">

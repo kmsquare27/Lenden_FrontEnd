@@ -31,10 +31,11 @@ export class CustomerPinResetStepThreeComponent {
   }
 
   getCustomerData() {
-    this.customerService.customerInfoForPinReset(this.userIdentity, this.customerLevel)
+    this.customerService.customerInfoForPinReset(this.userIdentity, this.sessionId)
         .subscribe({
           next: (res: any) => {
             if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+
               this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
             }
             this.customerData = res.body.data;

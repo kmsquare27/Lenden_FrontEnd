@@ -73,10 +73,11 @@ export class DistributorRegistrationComponent {
   dropdownOptions: any = {
     GENDER: [],
     OCCUPATION: [],
-    SOURCE_OF_INCOME: [],
+    // SOURCE_OF_INCOME: [],
     BusinessServiceChannel: [],
     BUSINESS_TYPE: [],
   };
+  BusinessDistrict: { label: string; value: string }[] = [];
 
   bankList: { label: string; value: string }[] = [];
   branchList: Branch[] = [];
@@ -117,7 +118,7 @@ export class DistributorRegistrationComponent {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
-      sourceOfIncome: ['', Validators.required],
+      // sourceOfIncome: ['', Validators.required],
       nid: [
         '',
         [
@@ -142,7 +143,7 @@ export class DistributorRegistrationComponent {
       businessName: ['', Validators.required],
       businessType: ['', Validators.required],
       businessAddress: ['', Validators.required],
-      businessServiceChannel: ['', Validators.required],
+      // businessServiceChannel: ['', Validators.required],
       businessDivision: ['', Validators.required],
       businessDistrict: ['', Validators.required],
       businessThana: ['', Validators.required],
@@ -187,7 +188,7 @@ export class DistributorRegistrationComponent {
     });
 
     this.licenseInfoForm = this.fb.group({
-      tradeLicence: ['', Validators.required],
+      // tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
       taxIdNumber: ['', Validators.required],
@@ -214,7 +215,7 @@ export class DistributorRegistrationComponent {
     this.loadDivisions();
     this.fetchDropdownOptions('GENDER');
     this.fetchDropdownOptions('OCCUPATION');
-    this.fetchDropdownOptions('SOURCE_OF_INCOME');
+    // this.fetchDropdownOptions('SOURCE_OF_INCOME');
     this.fetchDropdownOptions('BusinessServiceChannel');
     this.fetchDropdownOptions('BUSINESS_TYPE');
     this.loadBankList();
@@ -588,7 +589,7 @@ export class DistributorRegistrationComponent {
   prepareRequestPayload(): any {
     const formValue = this.registrationForm.value;
     const basicInformation = {
-      incomeSource: formValue.basicInfo.sourceOfIncome || null,
+      // incomeSource: formValue.basicInfo.sourceOfIncome || null,
       occupation: formValue.basicInfo.occupation || null,
       nomineeName: formValue.nomineeInfo.nomineeName,
       nomineeNID: formValue.nomineeInfo.nomineeNID,
@@ -605,8 +606,6 @@ export class DistributorRegistrationComponent {
       organizationName: formValue.businessInfo.businessName || null,
       businessName: formValue.businessInfo.businessName || null,
       typeOfBusiness: formValue.businessInfo.businessType || null,
-      businessServiceChannel:
-        Number(formValue.businessInfo.businessServiceChannel) || null,
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,
@@ -865,6 +864,32 @@ export class DistributorRegistrationComponent {
         return components[3];
       default:
         return null;
+    }
+  }
+
+  onBusinessDivisionChange(selectedDivision: string) {
+    console.log(selectedDivision);
+    if (selectedDivision) {
+      this.addressService
+        .getDistrictListunderDivision(selectedDivision)
+        .subscribe(
+          (response: any) => {
+            if (response?.data) {
+              this.BusinessDistrict = response.data.map((item: any) => ({
+                label: item.district,
+                value: item.district,
+              }));
+            } else {
+              this.BusinessDistrict = [];
+            }
+            console.log(this.BusinessDistrict);
+          },
+          (error) => {
+            console.error('Error fetching districts:', error);
+          }
+        );
+    } else {
+      this.BusinessDistrict = [];
     }
   }
 }

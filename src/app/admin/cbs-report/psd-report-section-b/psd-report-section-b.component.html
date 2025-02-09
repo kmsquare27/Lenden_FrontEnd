@@ -1,0 +1,474 @@
+<div class="card min-h-screen">
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3 class="text-3xl text-gray-700">PSD Report Section-B</h3>
+    </div>
+  </section>
+  <div class="row mb-4">
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Month<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="month"
+        optionLabel="name"
+        placeholder="Select Month"
+        [required]="true"
+        styleClass="w-full"
+      >
+      </p-dropdown>
+    </div>
+    <div class="flex justify-end mb-2">
+      <button class="btn btn-primary">Export</button>
+    </div>
+  </div>
+
+  <p-table
+    [value]="dummyData"
+    class="p-datatable-sm overflow-auto"
+    [scrollable]="true"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th colspan="10" class="border border-r text-center">Product Name</th>
+        <th colspan="5" class="border border-r text-center">
+          Number of Transactions
+        </th>
+        <th colspan="5" class="border border-r text-center">Amount (BDT)</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body">
+      <!-- First Data Row: Inward Foreign Remittance -->
+      <tr>
+        <th rowspan="23" class="border border-r text-center">Personal MFS</th>
+        <td colspan="9" class="border border-r text-left">
+          Inward Foreign Remittance
+        </td>
+        <td colspan="5" class="border border-r">200</td>
+        <td colspan="5" class="border border-r">300</td>
+      </tr>
+      <!-- Second Data Row: Cash In -->
+      <tr>
+        <td
+          colspan="19"
+          class="border border-r text-left font-bold bg-gray-800 text-white"
+        >
+          Cash In
+        </td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          a)Cash In from Agent point
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          b)Add Money from Bank
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          c) Add Money from Card
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="9"
+          class="border border-r text-right bg-gray-500 text-white"
+        >
+          Sub Total (Cash_IN)
+        </td>
+        <td colspan="5" class="border border-r bg-gray-500">...</td>
+        <td colspan="5" class="border border-r bg-gray-500">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="19"
+          class="border border-r text-left font-bold bg-gray-800 text-white"
+        >
+          Cash out
+        </td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          a) Cash-Out from Agent point
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          b) Cash-Out to Bank (MFS to Bank Transfer)
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          c) Cash-Out through Card
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">d) ATM Cash-Out</td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="9"
+          class="border border-r text-right bg-gray-500 text-white"
+        >
+          Sub Total (Cash_Out)
+        </td>
+        <td colspan="5" class="border border-r bg-gray-500">...</td>
+        <td colspan="5" class="border border-r bg-gray-500">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">P2P</td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          Salary Disbursement
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          Utility Bill Payment <span class="text-red-500">(Only Personal)</span>
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="19"
+          class="border border-r text-left font-bold bg-gray-800 text-white"
+        >
+          Government Payment
+        </td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">a)Social Safety</td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          b)Educational stipend (primary)
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          c) Widow Allowance
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          d) Freedom Fighter Allowance
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">
+          e) Covid-19 Special Allowance
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="9" class="border border-r text-left">f) Others</td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="9"
+          class="border border-r text-right bg-gray-500 text-white"
+        >
+          Sub Total (Government Payment)
+        </td>
+        <td colspan="5" class="border border-r bg-gray-500">...</td>
+        <td colspan="5" class="border border-r bg-gray-500">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="10"
+          class="border border-r text-right bg-green-100 text-black font-bold"
+        >
+          Sub Total (Personal MFS)
+        </td>
+        <td colspan="5" class="border border-r bg-green-100">...</td>
+        <td colspan="5" class="border border-r bg-green-100">...</td>
+      </tr>
+
+      <tr>
+        <th rowspan="15" class="border border-r text-center">Merchant</th>
+        <td colspan="9" class="border border-r text-left"></td>
+        <td colspan="2" class="border">With Bangla QR</td>
+        <td colspan="2" class="border">Without Bangla QR</td>
+        <td [ariaColSpan]="2" class="border border-r text-center">Total</td>
+        <td colspan="2" class="border">With Bangla QR</td>
+        <td colspan="2" class="border">Without Bangla QR</td>
+        <td colspan="2" colspan="2" class="border border-r text-center">
+          Total
+        </td>
+      </tr>
+      <tr>
+        <td
+          rowspan="2"
+          class="border border-r text-right bg-green-100 text-black font-bold"
+        >
+          A1) Utility Provider
+        </td>
+        <td colspan="8" class="border border-r">
+          Payment Received (Person/Agent to Merchant)
+        </td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td rowspan="2" class="border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td rowspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">
+          Cash Out to Bank (MFS to Bank Transfer)
+        </td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td
+          rowspan="4"
+          class="border border-r text-right bg-green-100 text-black font-bold"
+        >
+          A2) Regular Merchant
+        </td>
+        <td colspan="8" class="border border-r">
+          Payment Received (Personto Merchant)
+        </td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td rowspan="4" class="border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td rowspan="4" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">Cash Out from Agent point</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">
+          Cash Out to Bank (MFS to Bank Transfer)
+        </td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">ATM Cash-OUt</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td
+          rowspan="8"
+          class="border border-r text-right bg-green-100 text-black font-bold"
+        >
+          B) PRA
+        </td>
+        <td colspan="8" class="border border-r">
+          Payment Received (Person to Retail)
+        </td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td rowspan="8" class="border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td rowspan="8" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">
+          Payment Received (Retail to Retail & Merchant to Retail)
+        </td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">
+          Payment Made (Retail to Retail & Retail to Merchant)
+        </td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">
+          Send Money (Retail to Person)
+        </td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">Cash Out from Agent point</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">
+          Cash Out to Bank (MFS to Bank Transfer)
+        </td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">ATM Cash-OUt</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td colspan="8" class="border border-r">Retail to Bank Account</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+        <td colspan="2" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="10"
+          class="border border-black text-right bg-purple-200 text-black font-bold"
+        >
+          Sub Total (Personal MFS)
+        </td>
+        <td colspan="2" class="border border-black bg-purple-200">...</td>
+        <td colspan="2" class="border border-black bg-purple-200">...</td>
+        <td class="border border-black bg-purple-200">...</td>
+        <td colspan="2" class="border border-black bg-purple-200">...</td>
+        <td colspan="2" class="border border-black bg-purple-200">...</td>
+        <td class="border border-black bg-purple-200">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="23"
+          class="border border-black text-left bg-gray-200 font-bold"
+        >
+          othres
+        </td>
+      </tr>
+      <tr>
+        <td class="border">a)</td>
+        <td colspan="9" class="border">somthing</td>
+        <td colspan="5" class="border">...</td>
+        <td colspan="5" class="border">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="10"
+          class="border border-r text-right text-black font-bold"
+        >
+          Sub Total (Others)
+        </td>
+        <td colspan="5" class="border border-r">...</td>
+        <td colspan="5" class="border border-r">...</td>
+      </tr>
+      <tr>
+        <td
+          colspan="10"
+          class="border border-r text-right text-black font-bold"
+        >
+          Grand Total
+        </td>
+        <td colspan="5" class="border border-r">697977.00</td>
+        <td colspan="5" class="border border-r">7887788833</td>
+      </tr>
+      <tr>
+        <td
+          colspan="10"
+          class="border border-r text-left text-black bg-purple-100 font-semibold"
+        >
+          Emoney
+        </td>
+        <td colspan="10" class="border border-r text-right bg-purple-100">
+          697977.00
+        </td>
+      </tr>
+      <tr>
+        <td colspan="23" class="border text-left font-bold">
+          Trust Cum Settlement Account (TCSA)
+        </td>
+      </tr>
+      <tr>
+        <td class="border">a)</td>
+        <td colspan="9" class="border font-semibold">
+          Current/ SDN/ Others Account Balance
+        </td>
+        <td colspan="10" class="border text-right">...</td>
+      </tr>
+      <tr>
+        <td rowspan="3" class="border">b)</td>
+        <td rowspan="3" class="font-semibold">Investment</td>
+        <td colspan="7" class="border">a) Government Securties</td>
+        <td colspan="12" class="border text-right">...</td>
+      </tr>
+      <tr>
+        <td colspan="7" class="border">b)FDR</td>
+        <td colspan="12" class="border text-right">...</td>
+      </tr>
+      <tr>
+        <td colspan="7" class="border">c)Others</td>
+        <td colspan="12" class="border text-right">...</td>
+      </tr>
+      <tr>
+        <td class="border">c)</td>
+        <td colspan="9" class="border font-semibold">Money in Transit</td>
+        <td colspan="10" class="border text-right">78887666555</td>
+      </tr>
+
+      <tr>
+        <td
+          colspan="10"
+          class="border border-r text-right text-black bg-[#cee1a3] font-semibold"
+        >
+          Total Trust Cum Settlement Accunt (TCSA) Balance:
+        </td>
+        <td colspan="10" class="border border-r text-right bg-[#cee1a3]">
+          697977.00
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

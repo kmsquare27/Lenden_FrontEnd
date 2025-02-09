@@ -7,7 +7,7 @@ import { CustomerService } from '../../customer.service';
 @Component({
   selector: 'app-customer-pin-reset-step-one',
   templateUrl: './customer-pin-reset-step-one.component.html',
-  styleUrls: ['./customer-pin-reset-step-one.component.scss']
+  styleUrls: ['./customer-pin-reset-step-one.component.scss'],
 })
 export class CustomerPinResetStepOneComponent {
   userIdentity: any;
@@ -17,26 +17,41 @@ export class CustomerPinResetStepOneComponent {
     private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private customerService: CustomerService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
-    this.userIdentity = this.activatedRoute.snapshot.parent?.params['userIdentity'];
+    this.userIdentity =
+      this.activatedRoute.snapshot.parent?.params['userIdentity'];
     console.log(this.userIdentity);
   }
 
   sendOtp() {
-    this.customerService.sendOtp(this.userIdentity)
-      .subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            const stepOne = res.body.data;
-            this.router.navigate(['/admin/customers', this.userIdentity, 'reset-pin', 'step-2'], { queryParams: { sessionId: stepOne.tokenSessionId, level: stepOne.customerLevel } });
-          }
-        },
-        error: (err) => {
-          this.alertService.showCommonAlertMessage(err.error.resMessage, err.error.responseCode);
+    this.customerService.sendOtp(this.userIdentity).subscribe({
+      next: (res: any) => {
+        this.alertService.showCommonAlertMessage(
+          res.body.responseMessage,
+          res.body.responseCode
+        );
+        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          const stepOne = res.body.data;
+          console.log(stepOne);
+          this.router.navigate(
+            ['/admin/customers', this.userIdentity, 'reset-pin', 'step-2'],
+            {
+              queryParams: {
+                sessionId: stepOne.tokenSessionId,
+                level: stepOne.customerLevel,
+              },
+            }
+          );
         }
-      })
+      },
+      error: (err) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.resMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 }

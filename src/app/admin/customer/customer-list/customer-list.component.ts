@@ -1,15 +1,13 @@
-import { HttpHeaders } from '@angular/common/http';
-import { Component, Output, EventEmitter} from '@angular/core';
-import { ActivatedRoute, Router, ParamMap, Data } from '@angular/router';
+import { Component } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { Observable, combineLatest, tap, switchMap } from 'rxjs';
-import { SORT, DEFAULT_SORT_DATA, ASC, DESC } from 'src/app/config/navigation.constants';
-import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'src/app/config/pagination.constants';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { AccountStatus } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICustomer, ICustomerFilter } from '../customer.model';
-import { CustomerService, EntityArrayResponseType } from '../customer.service';
+import { CustomerService } from '../customer.service';
 
 @Component({
   selector: 'app-customer-list',
@@ -17,6 +15,7 @@ import { CustomerService, EntityArrayResponseType } from '../customer.service';
   styleUrls: ['./customer-list.component.scss'],
 })
 export class CustomerListComponent {
+  protected AccountStatus = AccountStatus;
   customers: ICustomer[] | any[] = [];
   queryModel: ICustomerFilter = new ICustomerFilter(0, 10);
   isLoading = false;
@@ -24,7 +23,6 @@ export class CustomerListComponent {
   predicate = 'id';
   ascending = true;
   isValid = true;
-
 
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
@@ -35,18 +33,35 @@ export class CustomerListComponent {
     { value: 3, name: 'Graduate' },
   ];
   accountStatus = [
-    { value: 1, name: 'Active' },
-    { value: 2, name: 'Password Need To Reset' },
-    { value: 3, name: 'Account Restricted' },
-    { value: 4, name: 'Account Temporary Blocked' },
-    { value: 5, name: 'Account Closed' },
-    { value: 6, name: 'Password Expired' },
-    { value: 7, name: 'Basic Customer' },
-    { value: 8, name: 'Unauthorized Customer' },
-    { value: 9, name: 'Customer Pin Not Set' },
-    { value: 10, name: 'Unauthorized Customer Force Password Change' },
-    { value: 11, name: 'Device Binding Needed' },
-    { value: 12, name: 'Password Need To Reset' },
+    { value: AccountStatus.ACTIVE, name: 'ACTIVE' },
+    {
+      value: AccountStatus.FORCE_PASSWORD_CHANGED,
+      name: 'PASSWORD NEED TO RESET',
+    },
+    { value: AccountStatus.ACCOUNT_RESTRICTED, name: 'ACCOUNT RESTRICTED' },
+    {
+      value: AccountStatus.ACCOUNT_TEMPORARY_BLOCK,
+      name: 'ACCOUNT TEMPORARY BLOCKED',
+    },
+    { value: AccountStatus.ACCOUNT_CLOSED, name: 'ACCOUNT CLOSED' },
+    { value: AccountStatus.PASSWORD_EXPIRED, name: 'PASSWORD EXPIRED' },
+    { value: AccountStatus.BASIC_USER, name: 'BASIC CUSTOMER' },
+    { value: AccountStatus.UNAUTHORIZED_USER, name: 'UNAUTHORIZED CUSTOMER' },
+    { value: AccountStatus.USER_PIN_NOT_SET, name: 'CUSTOMER PIN Customer' },
+    {
+      value: AccountStatus.UNAUTHORIZED_USER_FORCE_PASSWORD_CHANGE,
+      name: 'Unauthorized customer force password change',
+    },
+    { value: AccountStatus.DEVICE_BINDING, name: 'Device binding needed' },
+    {
+      value: AccountStatus.FORGOT_PASSWORD,
+      name: 'Customer Password Pin Reset',
+    },
+    {
+      value: AccountStatus.ACCOUNT_LOCKED_FOR_PASSWORD_CHANGE,
+      name: 'Account Locked For Password Change',
+    },
+    { value: AccountStatus.PIN_CHANGE_REQUIRED, name: 'PIN Change Required' },
   ];
   maxFromDate: any = new Date();
   minFromDate: any;
@@ -57,7 +72,6 @@ export class CustomerListComponent {
   toDate: string | null = null;
   applyButtonDisabled: boolean = false;
   showDateWarning: boolean = false;
-
 
   constructor(
     public router: Router,
@@ -86,7 +100,10 @@ export class CustomerListComponent {
       },
       error: (err: any) => {
         console.log(err);
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }
@@ -100,7 +117,9 @@ export class CustomerListComponent {
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) };
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -116,11 +135,11 @@ export class CustomerListComponent {
 
   //     // Disable the "Apply" button if either "From Date" or "To Date" is selected but not both
   //     // this.applyButtonDisabled = true;
-  //     this.showToDateWarning = true; 
+  //     this.showToDateWarning = true;
   //   } else {
   //     // Both "From Date" and "To Date" are selected, enable the "Apply" button
   //     // this.applyButtonDisabled = false;
-  //     this.showToDateWarning = false; 
+  //     this.showToDateWarning = false;
   //   }
   // }
   onDateSelected() {
@@ -136,8 +155,12 @@ export class CustomerListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
     // else if((this.queryModel.fromDate && !this.queryModel.toDate)){
     //   this.showDateWarning = true;
@@ -153,7 +176,7 @@ export class CustomerListComponent {
       this.queryModel.userIdentity ||
       this.queryModel.name ||
       this.queryModel.phoneNo ||
-      this.queryModel.customerNid||
+      this.queryModel.customerNid ||
       this.queryModel.status ||
       (this.queryModel.fromDate && this.queryModel.toDate)
     ) {

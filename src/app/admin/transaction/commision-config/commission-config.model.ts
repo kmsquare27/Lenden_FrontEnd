@@ -27,8 +27,8 @@ export enum UserType {
 }
 
 export enum CommissionSelector {
-  Fixed = 101,
-  Percentage = 102,
+  Percentage = 101,
+  Fixed = 102,
   Lower = 103,
   Higher = 104,
 }

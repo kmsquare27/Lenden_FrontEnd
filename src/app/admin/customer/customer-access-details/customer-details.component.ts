@@ -1,25 +1,22 @@
 import { Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { CustomerService } from '../customer.service';
-import { ICustomer } from '../customer.model';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MessageService } from 'primeng/api';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { ChargeService } from '../../charges-fees/charge.service';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { GenderEnum } from 'src/app/shared/Entity/gender.enum';
-import { BankManagementService } from '../../bank-management/bank-management.service';
-import { ILinkedBankFilter } from '../../bank-management/bank-management.models';
+import { ActivatedRoute } from '@angular/router';
 import * as saveAs from 'file-saver';
+import { MessageService } from 'primeng/api';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { BankManagementService } from '../../bank-management/bank-management.service';
+import { ChargeService } from '../../charges-fees/charge.service';
+import { CustomerService } from '../customer.service';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-customer-details',
   templateUrl: './customer-details.component.html',
-  styleUrls: ['./customer-details.component.scss']
+  styleUrls: ['./customer-details.component.scss'],
 })
 export class CustomerDetailsComponent {
-
   eKYCForm: FormGroup | any;
   customerInfo: any | null;
   accountStatus = [
@@ -47,7 +44,7 @@ export class CustomerDetailsComponent {
   currentImgLabel: string = '';
   occupations = [];
   salarySources = [];
-  genders: any //= GenderEnum;
+  genders: any; //= GenderEnum;
   approximateSalaries = [];
   userLinkedBankList: any[] = [];
   searchingForm: FormGroup = this.fb.group({
@@ -62,9 +59,7 @@ export class CustomerDetailsComponent {
     protected customerService: CustomerService,
     protected chargeService: ChargeService,
     private bankService: BankManagementService
-  ) {
-
-  }
+  ) {}
 
   ngOnInit(): void {
     this.eKYCForm = this.fb.group({
@@ -76,27 +71,30 @@ export class CustomerDetailsComponent {
     this.getGroupList();
   }
 
-
   getPersonalInfo() {
-    this.commonService.personalInfo()
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-          const personalInfo = res.body.data;
-          this.occupations = personalInfo.occupations;
-          this.salarySources = personalInfo.salarySources;
-          this.genders = personalInfo.gender;
+    this.commonService.personalInfo().subscribe({
+      next: (res: any) => {
+        const personalInfo = res.body.data;
+        this.occupations = personalInfo.occupations;
+        this.salarySources = personalInfo.salarySources;
+        this.genders = personalInfo.gender;
 
-          this.approximateSalaries = personalInfo.approximateSalary;
-          if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
+        this.approximateSalaries = personalInfo.approximateSalary;
+        if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   getOccupation(val: any) {
@@ -112,31 +110,30 @@ export class CustomerDetailsComponent {
     return arr.find((el: any) => el.value === value)?.key ?? '';
   }
   getGender(value: any) {
-    const arr = this.genders as any[];
-    console.log(arr);
-
-    return arr.find((el: any) => el.value === value)?.key ?? '';
+    if (!value) return '';
+    return this.genders.find((el: any) => el.value === value)?.key ?? value;
   }
 
   getAccountStatus(value: any) {
-    return this.accountStatus.find(el => el.value === value)?.name ?? '';
+    return this.accountStatus.find((el) => el.value === value)?.name ?? '';
   }
 
   getEkycStatus(value: any) {
-    return this.eKYCStatus.find(el => el.value === value)?.name ?? '';
+    return this.eKYCStatus.find((el) => el.value === value)?.name ?? '';
   }
   getGroup(code: any) {
-    return this.groupList.find((el: any) => el.groupCode === code)?.groupName ?? '';
+    return (
+      this.groupList.find((el: any) => el.groupCode === code)?.groupName ?? ''
+    );
   }
 
   getGroupList() {
-    this.chargeService.getGroupListDrowpDown()
-      .subscribe({
-        next: (res: any) => {
-          this.groupList = res.data;
-        },
-        error: (err: any) => console.error(err),
-      })
+    this.chargeService.getGroupListDrowpDown().subscribe({
+      next: (res: any) => {
+        this.groupList = res.data;
+      },
+      error: (err: any) => console.error(err),
+    });
   }
 
   updateImgPath(value: any, label: string) {
@@ -146,20 +143,24 @@ export class CustomerDetailsComponent {
 
   getCustomerInfo() {
     const id = this.activatedRoute.snapshot.params['id'];
-    this.customerService.find(id)
-      .subscribe({
-        next: (res: any) => {
-          if (res.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
-          }
-          this.customerInfo = res.data;
-          // this.getLinkedBankList();
-        },
-        error: err => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      })
-
+    this.customerService.find(id).subscribe({
+      next: (res: any) => {
+        if (res.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
+        this.customerInfo = res.data;
+        // this.getLinkedBankList();
+      },
+      error: (err) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   // getLinkedBankList() {
@@ -179,57 +180,77 @@ export class CustomerDetailsComponent {
 
   updateStatus() {
     if (this.eKYCForm.valid) {
-      this.customerService.updateStatus(this.eKYCForm.value, this.customerInfo.userId)
+      this.customerService
+        .updateStatus(this.eKYCForm.value, this.customerInfo.userId)
         .subscribe({
           next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
           },
           error: () => {
-            this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Something went wrong' });
-          }
-        })
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Something went wrong',
+            });
+          },
+        });
     }
   }
 
   exportFormPdf(userIdentity: string) {
-    this.customerService.generateFormPDF(userIdentity)
-      .subscribe({
-        next: (res: any) => {
-
-          if (res.body.responseCode == ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.downloadFile(res);
-          }
-          else {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
+    this.customerService.generateFormPDF(userIdentity).subscribe({
+      next: (res: any) => {
+        if (res.body.responseCode == ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.downloadFile(res);
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
-  
+
   downloadFile(res: any) {
-    const fileName = 'ekyc_profile_'+this.customerInfo?.userIdentity;
+    const fileName = 'ekyc_profile_' + this.customerInfo?.userIdentity;
     const blob = new Blob([res], { type: 'application/pdf' });
-    const file = new File([blob], fileName + '.pdf', { type: 'application/pdf' });
+    const file = new File([blob], fileName + '.pdf', {
+      type: 'application/pdf',
+    });
     saveAs(file);
   }
 
   change12hourFormat(date: string) {
-  
-    if(!date || date.split(' ').length != 2)return null;
-    
+    if (!date || date.split(' ').length != 2) return null;
+
     const [datePart, timePart] = date.split(' ');
-    const [hours, minutes] = timePart.split(':').map(part => parseInt(part, 10));
+    const [hours, minutes] = timePart
+      .split(':')
+      .map((part) => parseInt(part, 10));
     const meridiem = hours >= 12 ? 'PM' : 'AM';
 
     let hours12 = hours % 12;
     hours12 = hours12 === 0 ? 12 : hours12;
 
-    const formattedTime = `${hours12}:${minutes.toString().padStart(2, '0')} ${meridiem}`;
+    const formattedTime = `${hours12}:${minutes
+      .toString()
+      .padStart(2, '0')} ${meridiem}`;
 
-    const finalDate = `${datePart} ${formattedTime}`
+    const finalDate = `${datePart} ${formattedTime}`;
     return finalDate;
+  }
+  getImageUrl(path: string): string {
+    if (!path) return '';
+    return IMAGE_BASE_URL + path;
   }
 }
