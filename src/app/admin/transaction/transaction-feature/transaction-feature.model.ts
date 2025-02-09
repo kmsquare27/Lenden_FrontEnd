@@ -4,6 +4,7 @@ export interface ITransactionFeature {
   id: number;
   userType?: number | null;
   transactionFeatureName?: string | null;
+  transactionFeatureNameBangla?: string | null;
   transactionFeatureCode?: string | null;
   transactionCategoryCode?: string | null;
   transactionCategoryName?: string | null;
