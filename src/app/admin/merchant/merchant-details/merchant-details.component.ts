@@ -1,11 +1,11 @@
+import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Location } from '@angular/common';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { MerchantDetailsService } from './merchant-details.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
+import { MerchantDetailsService } from './merchant-details.service';
 @Component({
   selector: 'app-merchant-details',
   templateUrl: './merchant-details.component.html',
@@ -16,6 +16,7 @@ export class MerchantDetailsComponent {
   imageLoadingStates: { [key: string]: boolean } = {};
   isLoading: boolean = false;
   imageUrls: { [key: string]: string } = {};
+  bankInfo: any;
 
   constructor(
     private merchantDetailsService: MerchantDetailsService,
@@ -30,7 +31,29 @@ export class MerchantDetailsComponent {
     const mobile = this.activatedRoute?.snapshot?.params['mobile'];
     if (mobile) {
       this.getMerchantDetails(mobile);
+      this.getMerchantBankList(mobile);
     }
+  }
+
+  getMerchantBankList(mobile: any) {
+    this.merchantDetailsService.getMerchantBankList(mobile).subscribe({
+      next: (res: any) => {
+        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankInfo = res.body.data?.data[0];
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   getMerchantDetails(mobile: any) {
@@ -60,6 +83,7 @@ export class MerchantDetailsComponent {
       'nidBackImageData',
       'signatureImageData',
       'liveSelfieImageData',
+      'tradeLicenseAttachment',
     ];
 
     imageKeys.forEach((key) => {

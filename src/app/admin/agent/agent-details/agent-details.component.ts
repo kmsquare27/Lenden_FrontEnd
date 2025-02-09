@@ -16,6 +16,7 @@ export class AgentDetailsComponent {
   imageLoadingStates: { [key: string]: boolean } = {};
   isLoading: boolean = false;
   imageUrls: { [key: string]: string } = {};
+  bankInfo: any;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -30,7 +31,30 @@ export class AgentDetailsComponent {
     const mobile = this.activatedRoute?.snapshot?.params['mobile'];
     if (mobile) {
       this.getAgentDetails(mobile);
+      this.getAgentBankList(mobile);
     }
+  }
+  getAgentBankList(mobile: any) {
+    this.agentDetailsService.getAgentBankList(mobile).subscribe({
+
+      next: (res: any) => {
+        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankInfo = res.body.data?.data[0];
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
+        }
+      },
+
+      error: (err: any) => {
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   getAgentDetails(mobile: any) {

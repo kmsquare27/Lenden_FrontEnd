@@ -1,0 +1,21 @@
+:host ::ng-deep .p-datatable {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+:host ::ng-deep .p-datatable th,
+:host ::ng-deep .p-datatable td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+.header-row {
+  background-color: #d1d1d1;
+  font-weight: bold;
+}
+
+.subtotal-row {
+  background-color: #e0e0e0;
+  font-weight: bold;
+}

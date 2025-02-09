@@ -54,8 +54,8 @@ export class MerchantRegistrationComponent {
     'Basic Information',
     'Business Information',
     'Bank Information',
-    'Nominee Information',
     'Intoducer Information',
+    'Nominee Information',
     'License Information',
     'Attachment',
   ];
@@ -70,7 +70,7 @@ export class MerchantRegistrationComponent {
   dropdownOptions: any = {
     GENDER: [],
     OCCUPATION: [],
-    SOURCE_OF_INCOME: [],
+    // SOURCE_OF_INCOME: [],
     BusinessServiceChannel: [],
     BUSINESS_TYPE: [],
   };
@@ -92,6 +92,8 @@ export class MerchantRegistrationComponent {
     picture: '',
     tradeLicense: '',
   };
+  BusinessDistrict: { label: string; value: string }[] = [];
+
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture, tradeLicense')
   fileUploads!: QueryList<any>;
@@ -115,7 +117,7 @@ export class MerchantRegistrationComponent {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
-      sourceOfIncome: ['', Validators.required],
+      // sourceOfIncome: ['', Validators.required],
       nid: [
         '',
         [
@@ -140,7 +142,7 @@ export class MerchantRegistrationComponent {
       businessName: ['', Validators.required],
       businessType: ['', Validators.required],
       businessAddress: ['', Validators.required],
-      businessServiceChannel: ['', Validators.required],
+      // businessServiceChannel: ['', Validators.required],
       businessDivision: ['', Validators.required],
       businessDistrict: ['', Validators.required],
       businessThana: ['', Validators.required],
@@ -178,7 +180,7 @@ export class MerchantRegistrationComponent {
     });
 
     this.licenseInfoForm = this.fb.group({
-      tradeLicence: ['', Validators.required],
+      // tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
       taxIdNumber: ['', Validators.required],
@@ -562,7 +564,7 @@ export class MerchantRegistrationComponent {
     const formValue = this.registrationForm.value;
 
     const basicInformation = {
-      incomeSource: formValue.basicInfo.sourceOfIncome || null,
+      // incomeSource: formValue.basicInfo.sourceOfIncome || null,
       occupation: formValue.basicInfo.occupation || null,
       nomineeName: formValue.nomineeInfo.nomineeName,
       nomineeNID: formValue.nomineeInfo.nomineeNID,
@@ -579,8 +581,6 @@ export class MerchantRegistrationComponent {
       organizationName: formValue.businessInfo.businessName || null,
       businessName: formValue.businessInfo.businessName || null,
       typeOfBusiness: formValue.businessInfo.businessType || null,
-      businessServiceChannel:
-        Number(formValue.businessInfo.businessServiceChannel) || null,
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,
@@ -859,5 +859,31 @@ export class MerchantRegistrationComponent {
     this.licenseInfoForm.patchValue({
       tradeLicenseExpiryDate: date,
     });
+  }
+
+  onBusinessDivisionChange(selectedDivision: string) {
+    console.log(selectedDivision);
+    if (selectedDivision) {
+      this.addressService
+        .getDistrictListunderDivision(selectedDivision)
+        .subscribe(
+          (response: any) => {
+            if (response?.data) {
+              this.BusinessDistrict = response.data.map((item: any) => ({
+                label: item.district,
+                value: item.district,
+              }));
+            } else {
+              this.BusinessDistrict = [];
+            }
+            console.log(this.BusinessDistrict);
+          },
+          (error) => {
+            console.error('Error fetching districts:', error);
+          }
+        );
+    } else {
+      this.BusinessDistrict = [];
+    }
   }
 }

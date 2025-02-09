@@ -73,7 +73,7 @@ export class CustomerRegistrationComponent implements OnInit {
   dropdownOptions: any = {
     GENDER: [],
     OCCUPATION: [],
-    SOURCE_OF_INCOME: [],
+    // SOURCE_OF_INCOME: [],
   };
 
   imagePreview: { [key: string]: string } = {
@@ -126,7 +126,7 @@ export class CustomerRegistrationComponent implements OnInit {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
-      sourceOfIncome: ['', Validators.required],
+      // sourceOfIncome: ['', Validators.required],
       nid: [
         '',
         [
@@ -455,7 +455,7 @@ export class CustomerRegistrationComponent implements OnInit {
       basicInformation: this.cleanObject({
         fullName: basicInfo.fullName,
         occupation: basicInfo.occupation,
-        incomeSource: basicInfo.sourceOfIncome,
+        // incomeSource: basicInfo.sourceOfIncome,
         presentDistrict: basicInfo.presentDistrict?.value,
         presentThana: basicInfo.presentThana,
         presentPostalCode: basicInfo.presentPostalcode?.value,

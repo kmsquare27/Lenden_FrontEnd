@@ -94,6 +94,8 @@ export class AgentRegistrationComponent implements OnInit {
     BUSINESS_TYPE: [],
   };
 
+  BusinessDistrict: { label: string; value: string }[] = [];
+
   imagePreview: { [key: string]: string } = {
     nidFront: '',
     nidBack: '',
@@ -129,7 +131,7 @@ export class AgentRegistrationComponent implements OnInit {
       walletNo: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       phone: [
         '',
-        [Validators.required, Validators.pattern('^01[3-9][0-9]{8}$')],
+        [Validators.required, Validators.pattern('^01[2-9][0-9]{8}$')],
       ],
       gender: ['', Validators.required],
       nid: [
@@ -151,14 +153,14 @@ export class AgentRegistrationComponent implements OnInit {
       permanentDistrict: ['', Validators.required],
       permanentThana: ['', Validators.required],
       occupation: ['', Validators.required],
-      sourceOfIncome: ['', Validators.required],
+      // sourceOfIncome: ['', Validators.required],
     });
 
     this.businessInfoForm = this.fb.group({
       businessName: ['', Validators.required],
       businessType: ['', Validators.required],
       businessAddress: ['', Validators.required],
-      businessServiceChannel: ['', Validators.required], // Changed from BusinessServiceChanel
+      // businessServiceChannel: ['', Validators.required],
       businessDivision: ['', Validators.required],
       businessDistrict: ['', Validators.required],
       businessThana: ['', Validators.required],
@@ -181,24 +183,20 @@ export class AgentRegistrationComponent implements OnInit {
     });
 
     this.nomineeInfoForm = this.fb.group({
-      nomineeName: ['', Validators.required],
+      nomineeName: [''],
       nomineeNID: [
         '',
         [
-          Validators.required,
           Validators.pattern('^[0-9]+$'),
           this.nidlengthvalidation.nidLengthValidator(),
         ],
       ],
-      nomineePhone: [
-        '',
-        [Validators.required, Validators.pattern('^[0-9]{11}$')],
-      ],
-      nomineeRelation: ['', Validators.required],
+      nomineePhone: ['', [Validators.pattern('^[0-9]{11}$')]],
+      nomineeRelation: [''],
     });
 
     this.licenseInfoForm = this.fb.group({
-      tradeLicence: ['', Validators.required],
+      // tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
       tradeLicenseExpiryDate: [null, Validators.required],
@@ -230,7 +228,7 @@ export class AgentRegistrationComponent implements OnInit {
     this.loadDivisions();
     this.fetchDropdownOptions('GENDER');
     this.fetchDropdownOptions('OCCUPATION');
-    this.fetchDropdownOptions('SOURCE_OF_INCOME');
+    // this.fetchDropdownOptions('SOURCE_OF_INCOME');
     this.fetchDropdownOptions('BusinessServiceChannel');
     this.fetchDropdownOptions('BUSINESS_TYPE');
     this.loadBankList();
@@ -670,7 +668,7 @@ export class AgentRegistrationComponent implements OnInit {
         fullName: basicInfo.fullName,
         email: basicInfo.email,
         occupation: basicInfo.occupation,
-        incomeSource: basicInfo.sourceOfIncome,
+        // incomeSource: basicInfo.sourceOfIncome,
         presentDistrict: basicInfo.presentDistrict?.value,
         presentThana: basicInfo.presentThana?.value,
         presentPostalCode: basicInfo.presentPostalcode?.value,
@@ -688,8 +686,6 @@ export class AgentRegistrationComponent implements OnInit {
         organizationName: businessInfo.businessName,
         businessName: businessInfo.businessName,
         typeOfBusiness: businessInfo.businessType,
-        businessServiceChannel:
-          Number(businessInfo.businessServiceChannel) || null,
         businessDivision: businessInfo.businessDivision?.value,
         businessDistrict: businessInfo.businessDistrict?.value,
         businessThana: businessInfo.businessThana?.value,
@@ -897,5 +893,31 @@ export class AgentRegistrationComponent implements OnInit {
   }
   getImageUrl(imageData: string): string {
     return this.commonService.getImageUrl(imageData);
+  }
+
+  onBusinessDivisionChange(selectedDivision: string) {
+    console.log(selectedDivision);
+    if (selectedDivision) {
+      this.addressService
+        .getDistrictListunderDivision(selectedDivision)
+        .subscribe(
+          (response: any) => {
+            if (response?.data) {
+              this.BusinessDistrict = response.data.map((item: any) => ({
+                label: item.district,
+                value: item.district,
+              }));
+            } else {
+              this.BusinessDistrict = [];
+            }
+            console.log(this.BusinessDistrict);
+          },
+          (error) => {
+            console.error('Error fetching districts:', error);
+          }
+        );
+    } else {
+      this.BusinessDistrict = [];
+    }
   }
 }
