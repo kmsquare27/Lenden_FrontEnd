@@ -1,11 +1,11 @@
+import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Location } from '@angular/common';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { DistributorDetailsService } from './distributor-details.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
+import { DistributorDetailsService } from './distributor-details.service';
 
 @Component({
   selector: 'app-distributor-details',
@@ -17,6 +17,7 @@ export class DistributorDetailsComponent {
   imageLoadingStates: { [key: string]: boolean } = {};
   isLoading: boolean = false;
   imageUrls: { [key: string]: string } = {};
+  bankInfo: any;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -31,7 +32,29 @@ export class DistributorDetailsComponent {
     const mobile = this.activatedRoute?.snapshot?.params['mobile'];
     if (mobile) {
       this.getDistributorDetails(mobile);
+      this.getDistributorBankList(mobile);
     }
+  }
+
+  getDistributorBankList(mobile: any) {
+    this.distributorDetailsService.getDistributorBankList(mobile).subscribe({
+      next: (res: any) => {
+        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankInfo = res.body.data?.data[0];
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   getDistributorDetails(mobile: any) {
