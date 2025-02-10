@@ -15,6 +15,7 @@ import { CookieModule } from 'ngx-cookie';
 import { JwtInterceptor } from './core/interceptors/jwt.interceptor';
 import { ToastModule } from 'primeng/toast';
 import { GlobalErrorHandler } from './core/util/global-error-handler';
+import { NoCacheInterceptor } from './core/interceptors/no-cache.interceptor';
 
 @NgModule({
   declarations: [AppComponent],
@@ -40,6 +41,7 @@ import { GlobalErrorHandler } from './core/util/global-error-handler';
     { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
+    { provide: HTTP_INTERCEPTORS, useClass: NoCacheInterceptor,multi: true},
   ],
   bootstrap: [AppComponent],
 })

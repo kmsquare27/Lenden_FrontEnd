@@ -171,7 +171,12 @@
               "browserTarget": "bs-wallet-admin:build:production"
             },
             "development": {
-              "browserTarget": "bs-wallet-admin:build:development"
+              "browserTarget": "bs-wallet-admin:build:development",
+              "headers": {
+                "Cache-Control": "no-cache, no-store, must-revalidate",
+                "Pragma": "no-cache",
+                "Expires": "0"
+              }
             }
           },
           "defaultConfiguration": "development"
