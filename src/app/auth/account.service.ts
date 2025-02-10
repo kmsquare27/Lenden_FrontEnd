@@ -98,6 +98,4 @@ export class AccountService {
     const resourceUrl = this.applicationConfigService.getEndpointFor(`admin/get/emoney/message/${username}`);
     return this.http.get(resourceUrl);
   }
-
-
 }
