@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { Month, MONTHS } from '../rit-report/rit-report.modal';
 import * as saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { ITcsReportFilter } from '../cbs-report-response.model';
+import { ITcsReportFilterDate } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
 
 @Component({
@@ -16,7 +16,7 @@ export class TcsReportComponent {
     private alertService: AlertService
   ) {}
   month: Month[] = MONTHS;
-  selectedMonth: Month | null = null;
+  // selectedMonth: Month | null = null;
   selectedFormat: string = 'xlsx';
   tcsReport: any[] = [];
   rows: number = 10;
@@ -25,14 +25,47 @@ export class TcsReportComponent {
   first: number = 0;
   tcsReportTemp: any[] = [];
 
-  filterCriteria: ITcsReportFilter = {
-    month: null,
+  months = [
+    { name: 'January', value: '1' },
+    { name: 'February', value: '2' },
+    { name: 'March', value: '3' },
+    { name: 'April', value: '4' },
+    { name: 'May', value: '5' },
+    { name: 'June', value: '6' },
+    { name: 'July', value: '7' },
+    { name: 'August', value: '8' },
+    { name: 'September', value: '9' },
+    { name: 'October', value: '10' },
+    { name: 'November', value: '11' },
+    { name: 'December', value: '12' },
+  ];
+
+  filterCriteria: ITcsReportFilterDate = {
+    year: new Date().getFullYear(),
+    month: '01',
   };
 
-  onMonthChange(event: Month): void {
-    this.selectedMonth = event;
-    this.filterCriteria.month = event.name;
-    this.loadTcsReport();
+  years = this.getYears();
+  selectedMonth: any = this.months[0];
+
+  selectedYear: any = this.years[0];
+
+  onMonthChange(value: any) {
+    this.selectedMonth = this.months.find((month) => month.value === value);
+    this.updateFilterCriteria();
+  }
+
+  onYearChange(value: any) {
+    this.selectedYear = this.years.find((year) => year.value === value);
+    this.updateFilterCriteria();
+  }
+
+  updateFilterCriteria() {
+    if (this.selectedMonth && this.selectedYear) {
+      this.filterCriteria.year = this.selectedYear.value;
+      this.filterCriteria.month = this.selectedMonth.value;
+      console.log('Updated filter criteria:', this.filterCriteria);
+    }
   }
 
   protected loadTcsReport() {
@@ -52,6 +85,17 @@ export class TcsReportComponent {
         console.error('Error loading TCS report:', error);
       },
     });
+  }
+  getYears() {
+    const currentYear = new Date().getFullYear();
+    return Array.from({ length: 10 }, (_, i) => ({
+      year: currentYear - i,
+      value: currentYear - i,
+    }));
+  }
+  applyFilter() {
+    this.updateFilterCriteria();
+    this.loadTcsReport();
   }
 
   exportTcsReport() {
