@@ -13,6 +13,7 @@
         placeholder="Select Month"
         [required]="true"
         styleClass="w-full"
+        (onChange)="onMonthChange($event.value)"
       >
       </p-dropdown>
     </div>
@@ -22,7 +23,7 @@
   </div>
 
   <div class="overflow-auto">
-    <p-table [value]="dummyData" [scrollable]="true" scrollHeight="400px">
+    <p-table [value]="psdReport" [scrollable]="true" scrollHeight="400px">
       <ng-template pTemplate="header">
         <tr>
           <th
@@ -130,56 +131,137 @@
         </tr>
       </ng-template>
 
-      <ng-template pTemplate="body">
+      <ng-template pTemplate="body" let-item>
         <tr>
-          <td class="text-center border border-gray-900">677</td>
-          <td class="text-center border border-gray-900">788</td>
+          <!-- Distributors -->
+          <td class="text-center border border-gray-900">
+            {{ item.distributorAgentInfo.noOfDistributors }}
+          </td>
+
+          <!-- Agents -->
+          <td class="text-center border border-gray-900">
+            {{ item.distributorAgentInfo.noOfAgents }}
+          </td>
 
           <!-- Regular Active -->
-          <td class="text-center border border-gray-900">788</td>
-          <td class="text-center border border-gray-900">788</td>
-          <td class="text-center border border-gray-900">788</td>
-          <td class="text-center border border-gray-900">789</td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.activeMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.activeFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.activeOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.activeMale +
+                item.customerDetails.activeFemale +
+                item.customerDetails.activeOthers
+            }}
+          </td>
 
           <!-- Regular Inactive -->
-          <td class="text-center border border-gray-900">98888</td>
-          <td class="text-center border border-gray-900">8999</td>
-          <td class="text-center border border-gray-900">7899</td>
-          <td class="text-center border border-gray-900">4443</td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.inactiveMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.inactiveFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.inactiveOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.inactiveMale +
+                item.customerDetails.inactiveFemale +
+                item.customerDetails.inactiveOthers
+            }}
+          </td>
 
           <!-- Regular Dormant -->
-          <td class="text-center border border-gray-900">123</td>
-          <td class="text-center border border-gray-900">7884323</td>
-          <td class="text-center border border-gray-900">677</td>
-          <td class="text-center border border-gray-900">672</td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.dormantMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.dormantFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.dormantOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.dormantMale +
+                item.customerDetails.dormantFemale +
+                item.customerDetails.dormantOthers
+            }}
+          </td>
 
           <!-- Youth Active -->
-          <td class="text-center border border-gray-900">78834</td>
-          <td class="text-center border border-gray-900">78344</td>
-          <td class="text-center border border-gray-900">78843</td>
-          <td class="text-center border border-gray-900">78843</td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthActiveMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthActiveFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthActiveOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.youthActiveMale +
+                item.customerDetails.youthActiveFemale +
+                item.customerDetails.youthActiveOthers
+            }}
+          </td>
 
           <!-- Youth Inactive -->
-          <td class="text-center border border-gray-900">67743</td>
-          <td class="text-center border border-gray-900">788345</td>
-          <td class="text-center border border-gray-900">788834</td>
-          <td class="text-center border border-gray-900">778</td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthInactiveMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthInactiveFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthInactiveOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.youthInactiveMale +
+                item.customerDetails.youthInactiveFemale +
+                item.customerDetails.youthInactiveOthers
+            }}
+          </td>
 
           <!-- Youth Dormant -->
-          <td class="text-center border border-gray-900">767834</td>
-          <td class="text-center border border-gray-900">767744</td>
-          <td class="text-center border border-gray-900">NEW_TD1</td>
-          <td class="text-center border border-gray-900">NEW_TD2</td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthDormantMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthDormantFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthDormantOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.youthDormantMale +
+                item.customerDetails.youthDormantFemale +
+                item.customerDetails.youthDormantOthers
+            }}
+          </td>
 
-          <!-- Total -->
-          <td class="text-center border border-gray-900">NEW_TD3</td>
+          <!-- Total Customers -->
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.totalCustomer }}
+          </td>
         </tr>
       </ng-template>
     </p-table>
   </div>
 
   <div class="overflow-auto mt-8">
-    <p-table [value]="dummyData" [scrollable]="true" scrollHeight="400px">
+    <p-table [value]="psdReport" [scrollable]="true" scrollHeight="400px">
       <ng-template pTemplate="header">
         <tr>
           <th
@@ -311,53 +393,127 @@
         </tr>
       </ng-template>
 
-      <ng-template pTemplate="body">
+      <ng-template pTemplate="body" let-item>
         <tr>
-          <!-- Regular Active -->
-          <td class="text-center border border-gray-900">788</td>
-          <td class="text-center border border-gray-900">788</td>
-          <td class="text-center border border-gray-900">788</td>
-          <td class="text-center border border-gray-900">789</td>
+          <!-- Retail Active -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailActiveCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailActiveCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailActiveCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.retailActiveCountMale || 0) +
+                (item.merchantAccountStats.retailActiveCountFemale || 0) +
+                (item.merchantAccountStats.retailActiveCountOthers || 0)
+            }}
+          </td>
 
-          <!-- Regular Inactive -->
-          <td class="text-center border border-gray-900">98888</td>
-          <td class="text-center border border-gray-900">8999</td>
-          <td class="text-center border border-gray-900">7899</td>
-          <td class="text-center border border-gray-900">4443</td>
+          <!-- Retail Inactive -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailInactiveCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailInactiveCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailInactiveCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.retailInactiveCountMale || 0) +
+                (item.merchantAccountStats.retailInactiveCountFemale || 0) +
+                (item.merchantAccountStats.retailInactiveCountOthers || 0)
+            }}
+          </td>
 
-          <!-- Regular Dormant -->
-          <td class="text-center border border-gray-900">123</td>
-          <td class="text-center border border-gray-900">7884323</td>
-          <td class="text-center border border-gray-900">677</td>
-          <td class="text-center border border-gray-900">672</td>
+          <!-- Retail Dormant -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailDormantCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailDormantCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailDormantCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.retailDormantCountMale || 0) +
+                (item.merchantAccountStats.retailDormantCountFemale || 0) +
+                (item.merchantAccountStats.retailDormantCountOthers || 0)
+            }}
+          </td>
 
-          <!-- Youth Active -->
-          <td class="text-center border border-gray-900">78834</td>
-          <td class="text-center border border-gray-900">78344</td>
-          <td class="text-center border border-gray-900">78843</td>
-          <td class="text-center border border-gray-900">78843</td>
+          <!-- Merchant Active -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantActiveCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantActiveCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantActiveCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.merchantActiveCountMale || 0) +
+                (item.merchantAccountStats.merchantActiveCountFemale || 0) +
+                (item.merchantAccountStats.merchantActiveCountOthers || 0)
+            }}
+          </td>
 
-          <!-- Youth Inactive -->
-          <td class="text-center border border-gray-900">67743</td>
-          <td class="text-center border border-gray-900">788345</td>
-          <td class="text-center border border-gray-900">788834</td>
-          <td class="text-center border border-gray-900">778</td>
+          <!-- Merchant Inactive -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantInactiveCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantInactiveCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantInactiveCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.merchantInactiveCountMale || 0) +
+                (item.merchantAccountStats.merchantInactiveCountFemale || 0) +
+                (item.merchantAccountStats.merchantInactiveCountOthers || 0)
+            }}
+          </td>
 
-          <!-- Youth Dormant -->
-          <td class="text-center border border-gray-900">767834</td>
-          <td class="text-center border border-gray-900">767744</td>
-          <td class="text-center border border-gray-900">NEW_TD1</td>
-          <td class="text-center border border-gray-900">NEW_TD2</td>
+          <!-- Merchant Dormant -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantDormantCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantDormantCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantDormantCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.merchantDormantCountMale || 0) +
+                (item.merchantAccountStats.merchantDormantCountFemale || 0) +
+                (item.merchantAccountStats.merchantDormantCountOthers || 0)
+            }}
+          </td>
 
-          <!-- Total -->
-          <td class="text-center border border-gray-900">NEW_TD3</td>
+          <!-- Total Merchant Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.totalMerchantAccounts }}
+          </td>
         </tr>
       </ng-template>
     </p-table>
   </div>
 
   <div class="overflow-auto mt-10 mb-10">
-    <p-table [value]="dummyData" [scrollable]="true" scrollHeight="400px">
+    <p-table [value]="psdReport" [scrollable]="true" scrollHeight="400px">
       <ng-template pTemplate="header">
         <tr>
           <th
@@ -413,27 +569,63 @@
         </tr>
       </ng-template>
 
-      <ng-template pTemplate="body">
+      <ng-template pTemplate="body" let-item>
         <tr>
-          <td class="text-center border border-gray-900">-</td>
-          <td class="text-center border border-gray-900">-</td>
-          <td class="text-center border border-gray-900">15</td>
-          <td class="text-center border border-gray-900">15</td>
+          <!-- Active Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.activeAccountsMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.activeAccountsFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.activeAccountsOther }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalActiveAccounts }}
+          </td>
 
-          <td class="text-center border border-gray-900">-</td>
-          <td class="text-center border border-gray-900">-</td>
-          <td class="text-center border border-gray-900">15</td>
-          <td class="text-center border border-gray-900">15</td>
+          <!-- Inactive Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.inactiveAccountsMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.inactiveAccountsFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.inactiveAccountsOther }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalInactiveAccounts }}
+          </td>
 
-          <td class="text-center border border-gray-900">-</td>
-          <td class="text-center border border-gray-900">-</td>
-          <td class="text-center border border-gray-900">15</td>
-          <td class="text-center border border-gray-900">15</td>
+          <!-- Dormant Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.dormantAccountsMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.dormantAccountsFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.dormantAccountsOther }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalDormantAccounts }}
+          </td>
 
-          <td class="text-center border border-gray-900">-</td>
-          <td class="text-center border border-gray-900">-</td>
-          <td class="text-center border border-gray-900">15</td>
-          <td class="text-center border border-gray-900">15</td>
+          <!-- Total Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalAccountsMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalAccountsFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalAccountsOther }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.grandTotalAccounts }}
+          </td>
         </tr>
       </ng-template>
     </p-table>
