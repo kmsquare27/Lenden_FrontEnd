@@ -144,7 +144,6 @@ export class CbsReportService {
     });
   }
   getTcsReport(query: any) {
-    console.log('Raw query object:', query);
     const options: any = this.commonService.toQueryString(query) ?? '';
     console.log('Query string options:', options);
     const resourceUrl =
@@ -154,7 +153,6 @@ export class CbsReportService {
     });
   }
   getTcsbankReport(query: any) {
-    console.log('Raw query object:', query);
     const options: any = this.commonService.toQueryString(query) ?? '';
     console.log('Query string options:', options);
     const resourceUrl =
@@ -181,6 +179,20 @@ export class CbsReportService {
   }
 
   exportTcsbankReport(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/tcs/bank/export?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
+  getPSDsectionA() {
+    const resourseUrl =
+      this.applicationConfigService.getEndpointFor('admin/report/psd');
+    return this.http.get(`${resourseUrl}/section-1`);
+  }
+
+  exportPSDsectionA(query: any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('admin/report');
