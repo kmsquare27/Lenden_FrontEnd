@@ -186,10 +186,12 @@ export class CbsReportService {
       responseType: 'arraybuffer',
     });
   }
-  getPSDsectionA() {
-    const resourseUrl =
+  getPSDsectionA(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    console.log('Query string options:', options);
+    const resourceUrl =
       this.applicationConfigService.getEndpointFor('admin/report/psd');
-    return this.http.get(`${resourseUrl}/section-1`);
+    return this.http.get(`${resourceUrl}/section-1?${options}`);
   }
 
   exportPSDsectionA(query: any) {

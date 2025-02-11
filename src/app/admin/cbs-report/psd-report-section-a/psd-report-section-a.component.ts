@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { IRitReportFilter } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
 import { MONTHS, Month } from '../rit-report/rit-report.modal';
 
@@ -19,24 +18,21 @@ export class PsdReportSectionAComponent {
   month: Month[] = MONTHS;
   selectedMonth: Month | null = null;
   selectedFormat: string = 'xlsx';
+  isLoading = false;
   psdReport: any[] = [];
-  psdReportTemp: any[] = [];
-  rows: number = 10;
-  totalRecords: number = 0;
-  isLoading: boolean = false;
-  first: number = 0;
+  distributorAgentInfo: { noOfDistributors: number; noOfAgents: number } = {
+    noOfDistributors: 0,
+    noOfAgents: 0,
+  };
+  customerDetails: any = {};
+  merchantAccountStats: any = {};
+  combinedAccountStats: any = {};
 
-  filterCriteria: IRitReportFilter = {
+  filterCriteria: { month: string | null } = {
     month: null,
-    pageNumber: 1,
-    pageSize: 10,
-    sortBy: 'id',
-    sortOrder: 'asc',
   };
 
-  ngOnInit(): void {
-    this.loadPsdSectionAData();
-  }
+  ngOnInit(): void {}
 
   onMonthChange(event: Month): void {
     this.selectedMonth = event;
@@ -47,25 +43,40 @@ export class PsdReportSectionAComponent {
   loadPsdSectionAData(): void {
     this.isLoading = true;
     this.cbsReportService.getPSDsectionA(this.filterCriteria).subscribe({
-      next: (res: any) => {
-        const decoder = new TextDecoder('utf-8');
-        const jsonString = decoder.decode(res);
-        const data = JSON.parse(jsonString);
+      next: (data: any) => {
+        console.log('Raw Response:', data); // Log the response directly
 
-        this.psdReport = data.data || [];
-        this.psdReportTemp = this.psdReport;
-        this.totalRecords = this.psdReport.length;
-        this.isLoading = false;
+        if (data.responseCode === 'S100000') {
+          const reportData = data.data || {};
+          console.log('Report Data:', reportData); // Ensure structure is correct
 
-        if (data.body?.responseCode !== 'S100000') {
+          this.psdReport = [
+            {
+              distributorAgentInfo: {
+                noOfDistributors: reportData.noOfDistributors || 0,
+                noOfAgents: reportData.noOfAgents || 0,
+              },
+              customerDetails: reportData.customerDetails || {},
+              merchantAccountStats: reportData.merchantAccountStats || {},
+              combinedAccountStats: reportData.combinedAccountStats || {},
+            },
+          ];
+
+          console.log('PSD Report:', this.psdReport);
+
+          console.log('Merchant Stats:', this.merchantAccountStats);
+          console.log('Combined Stats:', this.combinedAccountStats);
+        } else {
           this.alertService.showCommonAlertMessage(
-            data.body?.responseMessage || 'Unexpected response',
-            data.body?.responseCode || 'Error'
+            data.responseMessage || 'Unexpected response',
+            data.responseCode || 'Error'
           );
         }
+        this.isLoading = false;
       },
       error: (err: any) => {
         this.isLoading = false;
+        console.error('API Request Failed:', err); // Log full error
         this.alertService.showCommonAlertMessage(
           err.error?.responseMessage || 'Failed to fetch data',
           err.error?.responseCode || 'Error'
@@ -75,7 +86,6 @@ export class PsdReportSectionAComponent {
   }
 
   exportPsdReport() {
-    this.filterCriteria.pageSize = -1;
     this.cbsReportService
       .exportPSDsectionA({
         ...this.filterCriteria,
@@ -84,7 +94,7 @@ export class PsdReportSectionAComponent {
       .subscribe({
         next: (res: any) => {
           this.downloadFile(res);
-          this.filterCriteria.pageSize = 10;
+
           if (res.body?.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body?.responseMessage || 'Export failed',
@@ -99,21 +109,6 @@ export class PsdReportSectionAComponent {
           );
         },
       });
-  }
-
-  onLazyLoad(event: any): void {
-    if (!this.isLoading) {
-      this.rows = event.rows;
-      this.first = event.first;
-      this.paginateData();
-    }
-  }
-
-  paginateData(): void {
-    const startIndex = this.first;
-    const endIndex = startIndex + this.rows;
-    this.psdReportTemp = this.psdReport.slice(startIndex, endIndex);
-    this.totalRecords = this.psdReport.length;
   }
 
   downloadFile(res: any) {
