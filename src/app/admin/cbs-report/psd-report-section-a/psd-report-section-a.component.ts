@@ -95,18 +95,18 @@ export class PsdReportSectionAComponent {
         next: (res: any) => {
           this.downloadFile(res);
 
-          if (res.body?.responseCode !== 'S100000') {
+          if (!res.body || !res.body.responseMessage) {
             this.alertService.showCommonAlertMessage(
-              res.body?.responseMessage || 'Export failed',
-              res.body?.responseCode || 'Error'
+              'Export completed',
+              'Warning'
             );
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error?.responseMessage || 'Export failed',
-            err.error?.responseCode || 'Error'
-          );
+          const errorMessage =
+            err.error?.responseMessage ||
+            'Export failed due to an unknown error.';
+          this.alertService.showCommonAlertMessage(errorMessage, 'Error');
         },
       });
   }
