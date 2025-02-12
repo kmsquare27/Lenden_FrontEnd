@@ -11,12 +11,14 @@ import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MakerCheckerRequestDetailsComponent } from './maker-checker-request-details/maker-checker-request-details.component';
 import { SharedModule } from "../../shared/shared.module";
 import { MakerCheckerRejectListComponent } from './maker-checker-reject-list/maker-checker-reject-list.component';
+import { MakerCheckerApprovedListComponent } from './maker-checker-approved-list/maker-checker-approved-list.component';
 
 @NgModule({
     declarations: [
         MakerCheckerRequestListComponent,
         MakerCheckerRequestDetailsComponent,
-        MakerCheckerRejectListComponent
+        MakerCheckerRejectListComponent,
+        MakerCheckerApprovedListComponent
     ],
     providers: [ConfirmationService, TempRequestService, DatePipe],
     entryComponents: [
