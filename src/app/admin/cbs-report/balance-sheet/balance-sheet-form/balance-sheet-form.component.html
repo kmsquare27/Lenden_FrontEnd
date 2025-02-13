@@ -57,8 +57,9 @@
           </th>
         </tr>
       </ng-template>
+
       <ng-template pTemplate="body" let-rowData>
-        <tr>
+        <tr [ngClass]="{ 'total-row': isTotalRow(rowData) }">
           <ng-container *ngFor="let cell of rowData.row; let j = index">
             <td
               *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'"

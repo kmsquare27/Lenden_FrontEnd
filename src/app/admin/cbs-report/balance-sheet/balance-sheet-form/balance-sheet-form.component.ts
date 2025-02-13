@@ -17,6 +17,12 @@ import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { IBalanceSheet } from '../../cbs-report-response.model';
 import * as XLSX from 'xlsx';
 
+interface BalanceEntry {
+  glcode: string;
+  name: string;
+  balance: number;
+}
+
 @Component({
   selector: 'app-general-ledger-form',
   templateUrl: './balance-sheet-form.component.html',
@@ -59,44 +65,129 @@ export class BalanceSheetFormComponent implements OnInit {
 
   ngOnInit() {
     this.initiateForm();
+    this.setTodayDateAndSearch();
+  }
+  setTodayDateAndSearch() {
+    const today = new Date();
+    this.selecteddate = today;
+    this.formattedDate = this.formatDate(today);
+
+    this.searchBalanceSheet();
   }
 
   downloadXlsx() {
-    const data = document.getElementById('balanceSheetTable')!;
-    if (data) {
-      const ws: XLSX.WorkSheet = XLSX.utils.table_to_sheet(data);
-
-      const columnIndex = 3;
-      const lastRow = XLSX.utils.decode_range(ws['!ref'] || 'A1').e.r;
-
-      for (let rowIndex = 1; rowIndex <= lastRow; rowIndex++) {
-        const cellRef = XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex });
-        ws[cellRef].z = '0.00';
-      }
-
-      ws['!cols'] = [] as XLSX.ColInfo[];
-
-      const rangeEnd = ws['!ref']
-        ? ws['!ref'].split(':')[1].charCodeAt(0) - 65 + 1
-        : 0;
-      for (let colIndex = 0; colIndex < rangeEnd; colIndex++) {
-        const contentWidths: number[] = [];
-        for (let rowIndex = 0; rowIndex <= lastRow; rowIndex++) {
-          const cellRef = XLSX.utils.encode_cell({ r: rowIndex, c: colIndex });
-          const cellContent = ws[cellRef]?.v?.toString() || '';
-          const cellWidth = cellContent.length || 0;
-          contentWidths.push(cellWidth);
-        }
-        const maxWidth = Math.max(...contentWidths, 12);
-        ws['!cols'][colIndex] = { wch: maxWidth } as XLSX.ColInfo;
-      }
-
-      const wb: XLSX.WorkBook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'BalanceSheetData');
-      XLSX.writeFile(wb, 'balance-sheet.xlsx');
-    } else {
-      console.error('Table element not found.');
+    if (!this.data || !this.data.data) {
+      this.alertService.showCommonAlertMessage('No data to export.');
+      return;
     }
+
+    const assetData = this.data.data.asset.data;
+    const liabilityData = this.data.data.liability.data;
+
+    const excelData = [];
+
+    excelData.push([
+      'Balance Type',
+      'GL Code',
+      'Name',
+      'Balance',
+      '',
+      'Balance Type',
+      'GL Code',
+      'Name',
+      'Balance',
+    ]);
+
+    const maxRows = Math.max(assetData.length, liabilityData.length);
+
+    for (let i = 0; i < maxRows; i++) {
+      const assetRow =
+        i < assetData.length ? assetData[i].row : ['', '', '', ''];
+      const liabilityRow =
+        i < liabilityData.length ? liabilityData[i].row : ['', '', '', ''];
+
+      const assetBalance = assetRow[3] ? Number(assetRow[3]) : null;
+      const liabilityBalance = liabilityRow[3] ? Number(liabilityRow[3]) : null;
+
+      excelData.push([
+        assetRow[2] || '',
+        assetRow[0] || '',
+        assetRow[1] || '',
+        assetBalance,
+        '||', // Separator
+        liabilityRow[2] || '',
+        liabilityRow[0] || '',
+        liabilityRow[1] || '',
+        liabilityBalance,
+      ]);
+    }
+
+    const totalAsset = assetData.reduce(
+      (sum: number, row: any) => sum + Number(row.row[3]),
+      0
+    );
+    const totalLiability = liabilityData.reduce(
+      (sum: number, row: any) => sum + Number(row.row[3]),
+      0
+    );
+
+    excelData.push([
+      'Asset Total',
+      '',
+      '',
+      totalAsset,
+      '',
+      'Liability Total',
+      '',
+      '',
+      totalLiability,
+    ]);
+
+    excelData.push([
+      '',
+      '',
+      '',
+      '',
+      '',
+      "Liability & Owner's equity",
+      '',
+      '',
+      totalLiability + totalAsset,
+    ]);
+
+    const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
+
+    const colWidths = [
+      { wch: 20 },
+      { wch: 15 },
+      { wch: 30 },
+      { wch: 15 },
+      { wch: 5 },
+      { wch: 20 },
+      { wch: 15 },
+      { wch: 30 },
+      { wch: 15 },
+    ];
+    ws['!cols'] = colWidths;
+
+    const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+    for (let rowIdx = 1; rowIdx <= range.e.r; rowIdx++) {
+      const leftBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 3 });
+      if (ws[leftBalanceCell]) {
+        ws[leftBalanceCell].z = '#,##0.00';
+        ws[leftBalanceCell].t = 'n';
+      }
+
+      const rightBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 8 });
+      if (ws[rightBalanceCell]) {
+        ws[rightBalanceCell].z = '#,##0.00';
+        ws[rightBalanceCell].t = 'n';
+      }
+    }
+
+    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Balance Sheet');
+    XLSX.writeFile(wb, 'balance-sheet.xlsx');
   }
 
   initiateForm() {
@@ -246,5 +337,13 @@ export class BalanceSheetFormComponent implements OnInit {
         });
         break;
     }
+  }
+  isTotalRow(rowData: any): boolean {
+    const firstCell = rowData.row[0];
+    return (
+      firstCell === 'Asset Total' ||
+      firstCell === 'Liability Total' ||
+      firstCell === 'Equity Total'
+    );
   }
 }
