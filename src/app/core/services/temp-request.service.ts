@@ -36,6 +36,15 @@ export class TempRequestService {
       )}?${options}`
     );
   }
+  queryApprovedList(q: any): Observable<any> {
+    console.log('call coming upto service function');
+    const options: any = this.commonService.toQueryString(q);
+    return this.http.get<any>(
+      `${this.applicationConfigService.getEndpointFor(
+        'admin/temp/approved/request'
+      )}?${options}`
+    );
+  }
 
   makeRequest(payload: any): Observable<any> {
     return this.http.post<any>(`${this.resourceUrl}/make`, payload, {

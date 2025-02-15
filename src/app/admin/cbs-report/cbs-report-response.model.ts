@@ -56,3 +56,7 @@ export class IRitReportFilter extends QueryModel {
 export class ITcsReportFilter {
   month?: any;
 }
+export interface ITcsReportFilterDate {
+  year: number | null;
+  month: string | null;
+}

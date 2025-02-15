@@ -7,6 +7,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { AccountService } from '../account.service';
 import { AuthTokenService } from '../auth-token.service';
 import { AuthService } from '../auth.service';
+import { EncryptionService } from '../encryption.service';
 
 @Component({
   selector: 'app-login',
@@ -16,7 +17,6 @@ import { AuthService } from '../auth.service';
 export class LoginComponent implements OnInit {
   @ViewChild('username', { static: false })
   username!: ElementRef;
-
 
   authenticationError = false;
 
@@ -44,7 +44,8 @@ export class LoginComponent implements OnInit {
     private alertService: AlertService,
     private dynamicMenuService: DynamicMenuService,
     private router: Router,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private encryptionService: EncryptionService
   ) {}
 
   ngOnInit(): void {
@@ -94,9 +95,13 @@ export class LoginComponent implements OnInit {
   }
 
   login(): void {
-    this.authService.login(this.loginForm.getRawValue()).subscribe({
+    const loginData = this.loginForm.getRawValue();
+    loginData.password = this.encryptionService.encrypt(loginData.password);
+    console.log(loginData);
+    this.authService.login(loginData).subscribe({
       next: () => {
         this.authenticationError = false;
+
         const username = this.loginForm.get('userIdentity')?.value;
         if (this.loginForm.get('rememberMe')?.value) {
           localStorage.setItem(

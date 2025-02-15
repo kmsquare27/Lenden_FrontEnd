@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AccountService } from 'src/app/auth/account.service';
 import { MessageService } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { EncryptionService } from 'src/app/auth/encryption.service';
 
 @Component({
   selector: 'app-user-change-passsword',
@@ -21,7 +22,9 @@ export class UserChangePassswordComponent {
     private fb: FormBuilder,
     private alertService: AlertService,
     private accountService: AccountService,
+    private encryptionService: EncryptionService
   ) { }
+
 
   ngOnInit() {
     this.changePasswordForm = this.fb.group({
@@ -58,18 +61,30 @@ export class UserChangePassswordComponent {
       const confirmPassword = this.changePasswordForm.get('confirmPassword')?.value;
 
       if (currentPassword != newPassword && newPassword === confirmPassword) {
-        this.accountService.changePassword(this.changePasswordForm.value)
-        .subscribe({
-          next: (res: any) => {
-            console.log(res);
-            if (res) {
-              this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
-            }
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          }
-        });
+        const { currentPassword, newPassword, confirmPassword } = this.changePasswordForm.value;
+        this.accountService
+          .changePassword({
+            currentPassword: this.encryptionService.encrypt(currentPassword),
+            newPassword: this.encryptionService.encrypt(newPassword),
+            confirmPassword: this.encryptionService.encrypt(confirmPassword),
+          })
+          .subscribe({
+            next: (res: any) => {
+              console.log(res);
+              if (res) {
+                this.alertService.showCommonAlertMessage(
+                  res.responseMessage,
+                  res.responseCode
+                );
+              }
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
         // this.alertService.showCommonAlertMessage("Current password and new password should not be the same.", 'error');
       } else {
         // this.alertService.showCommonAlertMessage("Password changed successfully.", 'success');

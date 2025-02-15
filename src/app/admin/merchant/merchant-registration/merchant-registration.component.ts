@@ -70,7 +70,7 @@ export class MerchantRegistrationComponent {
   dropdownOptions: any = {
     GENDER: [],
     OCCUPATION: [],
-    SOURCE_OF_INCOME: [],
+    // SOURCE_OF_INCOME: [],
     BusinessServiceChannel: [],
     BUSINESS_TYPE: [],
   };
@@ -117,7 +117,7 @@ export class MerchantRegistrationComponent {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
-      sourceOfIncome: ['', Validators.required],
+      // sourceOfIncome: ['', Validators.required],
       nid: [
         '',
         [
@@ -564,7 +564,7 @@ export class MerchantRegistrationComponent {
     const formValue = this.registrationForm.value;
 
     const basicInformation = {
-      incomeSource: formValue.basicInfo.sourceOfIncome || null,
+      // incomeSource: formValue.basicInfo.sourceOfIncome || null,
       occupation: formValue.basicInfo.occupation || null,
       nomineeName: formValue.nomineeInfo.nomineeName,
       nomineeNID: formValue.nomineeInfo.nomineeNID,

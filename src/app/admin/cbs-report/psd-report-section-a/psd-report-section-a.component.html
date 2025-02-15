@@ -1,0 +1,635 @@
+<div class="card min-h-screen">
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3>PSD Report Section-A</h3>
+    </div>
+  </section>
+  <div class="row mb-4">
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Month<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="month"
+        optionLabel="name"
+        placeholder="Select Month"
+        [required]="true"
+        styleClass="w-full"
+        (onChange)="onMonthChange($event.value)"
+      >
+      </p-dropdown>
+    </div>
+    <div class="flex justify-end mb-2">
+      <button class="btn btn-primary" (click)="exportPsdReport()">
+        Export
+      </button>
+    </div>
+  </div>
+
+  <div class="overflow-auto">
+    <p-table [value]="psdReport" [scrollable]="true" scrollHeight="400px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th
+            rowspan="4"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            No of Distributor/ Super agent
+          </th>
+          <th
+            rowspan="4"
+            class="text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            No of Agents
+          </th>
+          <th
+            colspan="24"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Registered Customer Account
+          </th>
+          <th
+            rowspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Total (Registered Customer)
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="12"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Regular
+          </th>
+          <th
+            colspan="12"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Youth (14-18 yrs)
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+        </tr>
+        <tr>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <!-- Distributors -->
+          <td class="text-center border border-gray-900">
+            {{ item.distributorAgentInfo.noOfDistributors }}
+          </td>
+
+          <!-- Agents -->
+          <td class="text-center border border-gray-900">
+            {{ item.distributorAgentInfo.noOfAgents }}
+          </td>
+
+          <!-- Regular Active -->
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.activeMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.activeFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.activeOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.activeMale +
+                item.customerDetails.activeFemale +
+                item.customerDetails.activeOthers
+            }}
+          </td>
+
+          <!-- Regular Inactive -->
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.inactiveMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.inactiveFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.inactiveOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.inactiveMale +
+                item.customerDetails.inactiveFemale +
+                item.customerDetails.inactiveOthers
+            }}
+          </td>
+
+          <!-- Regular Dormant -->
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.dormantMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.dormantFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.dormantOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.dormantMale +
+                item.customerDetails.dormantFemale +
+                item.customerDetails.dormantOthers
+            }}
+          </td>
+
+          <!-- Youth Active -->
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthActiveMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthActiveFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthActiveOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.youthActiveMale +
+                item.customerDetails.youthActiveFemale +
+                item.customerDetails.youthActiveOthers
+            }}
+          </td>
+
+          <!-- Youth Inactive -->
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthInactiveMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthInactiveFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthInactiveOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.youthInactiveMale +
+                item.customerDetails.youthInactiveFemale +
+                item.customerDetails.youthInactiveOthers
+            }}
+          </td>
+
+          <!-- Youth Dormant -->
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthDormantMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthDormantFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.youthDormantOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              item.customerDetails.youthDormantMale +
+                item.customerDetails.youthDormantFemale +
+                item.customerDetails.youthDormantOthers
+            }}
+          </td>
+
+          <!-- Total Customers -->
+          <td class="text-center border border-gray-900">
+            {{ item.customerDetails.totalCustomer }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="overflow-auto mt-8">
+    <p-table [value]="psdReport" [scrollable]="true" scrollHeight="400px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th
+            colspan="24"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Merchant Account
+          </th>
+          <th
+            rowspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Total (Merchant Account)
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="12"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            No of Personal Retail MFS Account
+          </th>
+          <th
+            colspan="12"
+            class="bg-orange-300 text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            No of Regular Merchant Account
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+        </tr>
+        <tr>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">
+            Male (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Female (solo Proprietorship)
+          </th>
+          <th class="text-center border border-gray-900">
+            Other (Business Entities)
+          </th>
+          <th class="text-center border border-gray-900">Total</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <!-- Retail Active -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailActiveCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailActiveCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailActiveCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.retailActiveCountMale || 0) +
+                (item.merchantAccountStats.retailActiveCountFemale || 0) +
+                (item.merchantAccountStats.retailActiveCountOthers || 0)
+            }}
+          </td>
+
+          <!-- Retail Inactive -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailInactiveCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailInactiveCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailInactiveCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.retailInactiveCountMale || 0) +
+                (item.merchantAccountStats.retailInactiveCountFemale || 0) +
+                (item.merchantAccountStats.retailInactiveCountOthers || 0)
+            }}
+          </td>
+
+          <!-- Retail Dormant -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailDormantCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailDormantCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.retailDormantCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.retailDormantCountMale || 0) +
+                (item.merchantAccountStats.retailDormantCountFemale || 0) +
+                (item.merchantAccountStats.retailDormantCountOthers || 0)
+            }}
+          </td>
+
+          <!-- Merchant Active -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantActiveCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantActiveCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantActiveCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.merchantActiveCountMale || 0) +
+                (item.merchantAccountStats.merchantActiveCountFemale || 0) +
+                (item.merchantAccountStats.merchantActiveCountOthers || 0)
+            }}
+          </td>
+
+          <!-- Merchant Inactive -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantInactiveCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantInactiveCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantInactiveCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.merchantInactiveCountMale || 0) +
+                (item.merchantAccountStats.merchantInactiveCountFemale || 0) +
+                (item.merchantAccountStats.merchantInactiveCountOthers || 0)
+            }}
+          </td>
+
+          <!-- Merchant Dormant -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantDormantCountMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantDormantCountFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.merchantDormantCountOthers }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{
+              (item.merchantAccountStats.merchantDormantCountMale || 0) +
+                (item.merchantAccountStats.merchantDormantCountFemale || 0) +
+                (item.merchantAccountStats.merchantDormantCountOthers || 0)
+            }}
+          </td>
+
+          <!-- Total Merchant Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.merchantAccountStats.totalMerchantAccounts }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="overflow-auto mt-10 mb-10">
+    <p-table [value]="psdReport" [scrollable]="true" scrollHeight="400px">
+      <ng-template pTemplate="header">
+        <tr>
+          <th
+            colspan="16"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Total number of Registered Customer Account & Merchant Account
+          </th>
+        </tr>
+        <tr>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Active
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Inactive
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Dormant
+          </th>
+          <th
+            colspan="4"
+            class="text-center text-black font-bold px-2 py-2 border border-gray-900"
+          >
+            Total Account
+          </th>
+        </tr>
+        <tr>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+          <th class="text-center border border-gray-900">Male</th>
+          <th class="text-center border border-gray-900">Female</th>
+          <th class="text-center border border-gray-900">Other</th>
+          <th class="text-center border border-gray-900">Total</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <!-- Active Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.activeAccountsMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.activeAccountsFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.activeAccountsOther }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalActiveAccounts }}
+          </td>
+
+          <!-- Inactive Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.inactiveAccountsMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.inactiveAccountsFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.inactiveAccountsOther }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalInactiveAccounts }}
+          </td>
+
+          <!-- Dormant Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.dormantAccountsMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.dormantAccountsFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.dormantAccountsOther }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalDormantAccounts }}
+          </td>
+
+          <!-- Total Accounts -->
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalAccountsMale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalAccountsFemale }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.totalAccountsOther }}
+          </td>
+          <td class="text-center border border-gray-900">
+            {{ item.combinedAccountStats.grandTotalAccounts }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

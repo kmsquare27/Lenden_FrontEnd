@@ -131,7 +131,7 @@ export class AgentRegistrationComponent implements OnInit {
       walletNo: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       phone: [
         '',
-        [Validators.required, Validators.pattern('^01[3-9][0-9]{8}$')],
+        [Validators.required, Validators.pattern('^01[2-9][0-9]{8}$')],
       ],
       gender: ['', Validators.required],
       nid: [
@@ -153,7 +153,7 @@ export class AgentRegistrationComponent implements OnInit {
       permanentDistrict: ['', Validators.required],
       permanentThana: ['', Validators.required],
       occupation: ['', Validators.required],
-      sourceOfIncome: ['', Validators.required],
+      // sourceOfIncome: ['', Validators.required],
     });
 
     this.businessInfoForm = this.fb.group({
@@ -228,7 +228,7 @@ export class AgentRegistrationComponent implements OnInit {
     this.loadDivisions();
     this.fetchDropdownOptions('GENDER');
     this.fetchDropdownOptions('OCCUPATION');
-    this.fetchDropdownOptions('SOURCE_OF_INCOME');
+    // this.fetchDropdownOptions('SOURCE_OF_INCOME');
     this.fetchDropdownOptions('BusinessServiceChannel');
     this.fetchDropdownOptions('BUSINESS_TYPE');
     this.loadBankList();
@@ -668,7 +668,7 @@ export class AgentRegistrationComponent implements OnInit {
         fullName: basicInfo.fullName,
         email: basicInfo.email,
         occupation: basicInfo.occupation,
-        incomeSource: basicInfo.sourceOfIncome,
+        // incomeSource: basicInfo.sourceOfIncome,
         presentDistrict: basicInfo.presentDistrict?.value,
         presentThana: basicInfo.presentThana?.value,
         presentPostalCode: basicInfo.presentPostalcode?.value,
