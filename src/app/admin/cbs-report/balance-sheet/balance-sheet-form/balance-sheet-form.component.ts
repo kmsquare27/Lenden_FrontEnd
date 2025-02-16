@@ -1,21 +1,13 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  FormControl,
-} from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import * as saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { CbsReportService } from '../../cbs-report.service';
-import { DatePipe } from '@angular/common';
-import { LazyLoadEvent } from 'primeng/api';
-import { ALL_ITEMS, ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import * as XLSX from 'xlsx';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { IBalanceSheet } from '../../cbs-report-response.model';
-import * as XLSX from 'xlsx';
+import { CbsReportService } from '../../cbs-report.service';
 
 interface BalanceEntry {
   glcode: string;
@@ -213,10 +205,6 @@ export class BalanceSheetFormComponent implements OnInit {
               endDate: this.selecteddate,
             });
           }
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
         },
         error: (err: any) => {
           this.alertService.showCommonAlertMessage(
