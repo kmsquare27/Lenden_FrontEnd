@@ -42,40 +42,83 @@
     <div class="user-list-header__action col-12 text-right">
       <button
         class="btn btn-primary m-1"
-        [disabled]="!listLength"
+        [disabled]="!isExportable"
         (click)="downloadXlsx()"
       >
         Export
       </button>
     </div>
 
-    <p-table [value]="dataList.data.data" id="balanceSheetTable">
-      <ng-template pTemplate="header">
-        <tr>
-          <th *ngFor="let column of dataList.data.columnHeaders">
-            {{ column.columnName | keyToLabel }}
-          </th>
-        </tr>
-      </ng-template>
+    <div class="row">
+      <!-- Assets Table -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body">
+            <p-table [value]="assets" styleClass="p-datatable-striped">
+              <ng-template pTemplate="caption">
+                <div class="text-center font-weight-bold">Assets</div>
+              </ng-template>
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>GL Code</th>
+                  <th>Name</th>
+                  <th>Balance</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-asset>
+                <tr>
+                  <td>{{ asset.row[0] }}</td>
+                  <td>{{ asset.row[1] }}</td>
+                  <td>{{ asset.row[3] | number : "1.2-2" }}</td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="footer">
+                <tr class="total-row">
+                  <td colspan="2">Total Assets</td>
+                  <td>{{ totalAsset | number : "1.2-2" }}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </div>
+      </div>
 
-      <ng-template pTemplate="body" let-rowData>
-        <tr [ngClass]="{ 'total-row': isTotalRow(rowData) }">
-          <ng-container *ngFor="let cell of rowData.row; let j = index">
-            <td
-              *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'"
-              [ngClass]="{ 'fw-bold': j == 0 }"
-            >
-              {{ cell | number : "1.2-2" }}
-            </td>
-            <td
-              *ngIf="dataList.data.columnHeaders[j].columnType !== 'numeric'"
-              [ngClass]="{ 'fw-bold': j == 0 }"
-            >
-              {{ cell }}
-            </td>
-          </ng-container>
-        </tr>
-      </ng-template>
-    </p-table>
+      <!-- Liabilities Table -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body">
+            <p-table [value]="liabilities" styleClass="p-datatable-striped">
+              <ng-template pTemplate="caption">
+                <div class="text-center font-weight-bold">Liabilities</div>
+              </ng-template>
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>GL Code</th>
+                  <th>Name</th>
+                  <th>Balance</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-liability>
+                <tr>
+                  <td>{{ liability.row[0] }}</td>
+                  <td>{{ liability.row[1] }}</td>
+                  <td>{{ liability.row[3] | number : "1.2-2" }}</td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="footer">
+                <tr class="total-row">
+                  <td colspan="2">Total Liabilities</td>
+                  <td>{{ totalLiability | number : "1.2-2" }}</td>
+                </tr>
+                <tr class="total-row">
+                  <td colspan="2">Liability & Owner's Equity</td>
+                  <td>{{ totalLiability | number : "1.2-2" }}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

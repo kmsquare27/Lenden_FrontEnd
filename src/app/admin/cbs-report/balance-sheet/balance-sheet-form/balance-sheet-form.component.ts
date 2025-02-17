@@ -43,6 +43,9 @@ export class BalanceSheetFormComponent implements OnInit {
   totalEquity: number = 0;
   listLength = 0;
 
+  assets: any[] = [];
+  liabilities: any[] = [];
+
   dataList: any = {};
   maxFromDate = new Date();
 
@@ -144,7 +147,7 @@ export class BalanceSheetFormComponent implements OnInit {
       "Liability & Owner's equity",
       '',
       '',
-      totalLiability + totalAsset,
+      totalLiability,
     ]);
 
     const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
@@ -241,42 +244,18 @@ export class BalanceSheetFormComponent implements OnInit {
   }
 
   getDataList() {
-    this.makeDataListEmpty();
+    this.assets = this.data.data.asset.data;
+    this.liabilities = this.data.data.liability.data;
 
-    const assetColumns = this.data.data.asset.columnHeaders;
-    let balanceTypeColumn;
-
-    // Reorder columns to place 'balancetype' first
-    for (let i = 0; i < assetColumns.length; i++) {
-      if (assetColumns[i].columnName !== 'balancetype') {
-        this.dataList.data.columnHeaders.push(assetColumns[i]);
-      } else {
-        balanceTypeColumn = assetColumns[i];
-      }
-    }
-    if (balanceTypeColumn) {
-      this.dataList.data.columnHeaders.unshift(balanceTypeColumn);
-    }
-
-    this.processSection('asset', 'Assets');
-    this.processSection('liability', 'Liability');
-    this.processSection('equity', 'Equity');
-
-    this.listLength =
-      this.data.data.asset.data.length +
-      this.data.data.liability.data.length +
-      this.data.data.equity.data.length;
-
-    if (this.listLength) {
-      this.dataList.data.data.push({
-        row: [
-          "Liability & Owner's equity",
-          null,
-          null,
-          this.totalLiability + this.totalAsset + this.totalEquity,
-        ],
-      });
-    }
+    this.totalAsset = this.assets.reduce(
+      (sum, item) => sum + Number(item.row[3]),
+      0
+    );
+    this.totalLiability = this.liabilities.reduce(
+      (sum, item) => sum + Number(item.row[3]),
+      0
+    );
+    this.isExportable = this.assets.length > 0 || this.liabilities.length > 0;
   }
 
   processSection(sectionKey: string, balanceType: string) {
