@@ -9,22 +9,33 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MerchantUserService {
+  private url = 'user/kyc-list';
+  constructor(
+    private http: HttpClient,
+    protected tempRequestService: TempRequestService,
+    private commonService: CommonService,
+    private configService: ApplicationConfigService
+  ) {}
 
-  private url = "merchant/bulk-disbursement-portal/account";
-  constructor(private http: HttpClient, protected tempRequestService: TempRequestService, private commonService: CommonService, private configService: ApplicationConfigService) { }
-
+  //need to change the api end poit of list view, the below function
   getList(query: MerchantFilter) {
     const queryStr = this.commonService.toQueryString(query);
-    const api = this.configService.getEndpointFor(`${this.url}/all`, '/api/', 'v1/');
+    const api = this.configService.getEndpointFor(
+      `${this.url}/all`,
+      '/api/',
+      'v1/'
+    );
 
-    return this.http.get(`${api}?${queryStr}`);
+    return this.http.get(`${api}?userType=2&${queryStr}`);
   }
 
   validateUserCreation(payload: any) {
-    const api = this.configService.getEndpointFor(`${this.url}/validate/create/request`);
+    const api = this.configService.getEndpointFor(
+      `${this.url}/validate/create/request`
+    );
     return this.http.post(`${api}`, payload);
   }
 
@@ -37,13 +48,15 @@ export class MerchantUserService {
       url,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.CREATE_MERCHANT_ADMIN,
-      remarks: FeatureCodeEnum.CREATE_MERCHANT_ADMIN
-    }
+      remarks: FeatureCodeEnum.CREATE_MERCHANT_ADMIN,
+    };
     return this.tempRequestService.makeRequest(payload);
   }
 
   validateEditMerchant(data: any): Observable<any> {
-    const url = this.configService.getEndpointFor(`${this.url}/validate/update/request`);
+    const url = this.configService.getEndpointFor(
+      `${this.url}/validate/update/request`
+    );
     return this.http.post(url, data);
   }
 
@@ -56,46 +69,62 @@ export class MerchantUserService {
       url,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.EDIT_MERCHANT_ADMIN,
-      remarks: FeatureCodeEnum.EDIT_MERCHANT_ADMIN
-    }
+      remarks: FeatureCodeEnum.EDIT_MERCHANT_ADMIN,
+    };
     return this.tempRequestService.makeRequest(payload);
   }
 
   getMerchantDetails(id: any) {
-    const api = this.configService.getEndpointFor(`${this.url}/details/id/${id}`, '/api/', 'v1/');
+    const api = this.configService.getEndpointFor(
+      `${this.url}/details/id/${id}`,
+      '/api/',
+      'v1/'
+    );
     return this.http.get(api);
   }
 
   getMarchantUserRole() {
-    const api = this.configService.getEndpointFor(`${this.url}/roles`, '/api/', 'v1/');
+    const api = this.configService.getEndpointFor(
+      `${this.url}/roles`,
+      '/api/',
+      'v1/'
+    );
     return this.http.get(api);
   }
 
-  sendResetEmail(merchantIdentity:string) {
-    const api = this.configService.getEndpointFor(`merchant/user/request/reset/password/${merchantIdentity}`);
-    return this.http.get(api, { observe: 'response'});
+  sendResetEmail(merchantIdentity: string) {
+    const api = this.configService.getEndpointFor(
+      `merchant/user/request/reset/password/${merchantIdentity}`
+    );
+    return this.http.get(api, { observe: 'response' });
   }
 
   merchantAllMenus() {
-    const api = this.configService.getEndpointFor(`merchant-bulk-disbursement/menu-permission/all/menu`);
+    const api = this.configService.getEndpointFor(
+      `merchant-bulk-disbursement/menu-permission/all/menu`
+    );
     return this.http.get(api, { observe: 'response' });
   }
-  
+
   merchantUserMenus(username: any) {
-    const api = this.configService.getEndpointFor(`merchant-bulk-disbursement/menu-permission/accessible/${username}`);
+    const api = this.configService.getEndpointFor(
+      `merchant-bulk-disbursement/menu-permission/accessible/${username}`
+    );
     return this.http.get(api, { observe: 'response' });
   }
-  updateMerchantUserMenus(data: any, displayData: any, remarksDetails: any) { 
-    const url = this.configService.getRequestUrlFor(`merchant-bulk-disbursement/menu-permission/create`);
+  updateMerchantUserMenus(data: any, displayData: any, remarksDetails: any) {
+    const url = this.configService.getRequestUrlFor(
+      `merchant-bulk-disbursement/menu-permission/create`
+    );
     const payload = {
       data,
       url,
-      displayData,		
+      displayData,
       remarksDetails,
       actionType: ActionTypeEnum.POST,
       featureCode: 'UPDATE_MERCHANT_MENU',
-      remarks: 'UPDATE_MERCHANT_MENU'
-    }
+      remarks: 'UPDATE_MERCHANT_MENU',
+    };
     return this.tempRequestService.makeRequest(payload);
     // const api = this.configService.getEndpointFor(`merchant-bulk-disbursement/menu-permission/create`);
     // return this.http.post(api, payload, { observe: 'response' });
@@ -107,13 +136,19 @@ export class MerchantUserService {
     return resultArray;
   }
 
-  private getMenuLinkCodesWithAccessRecursive(menuItems: any[], resultArray: string[]): void {
-    menuItems.forEach(item => {
+  private getMenuLinkCodesWithAccessRecursive(
+    menuItems: any[],
+    resultArray: string[]
+  ): void {
+    menuItems.forEach((item) => {
       if (item.hasAccess === 'Y') {
         resultArray.push(item.menuLinkCode);
       }
       if (item.menuResponses && item.menuResponses.length > 0) {
-        this.getMenuLinkCodesWithAccessRecursive(item.menuResponses, resultArray);
+        this.getMenuLinkCodesWithAccessRecursive(
+          item.menuResponses,
+          resultArray
+        );
       }
     });
   }
