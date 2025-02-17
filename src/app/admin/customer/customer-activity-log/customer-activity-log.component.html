@@ -1,7 +1,7 @@
 <div class="card">
   <section class="user-list-header col-12 d-flex justify-content-space mb-2">
     <div class="user-list-header__title col-6 text-left">
-      <h3>Customers' Activity Log</h3>
+      <h3>User' Activity Log</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
       <button
@@ -44,8 +44,16 @@
         <td>{{ activityLog?.activityStatus }}</td>
         <td>{{ activityLog?.activityDate }}</td>
         <td>
-          <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details Information" tooltipPosition="top"
-              class="p-button-rounded p-button-secondary p-button-text" (click)="showRequest(activityLog)"></button>
+          <button
+            pButton
+            pRipple
+            type="button"
+            icon="pi pi-info-circle"
+            pTooltip="Details Information"
+            tooltipPosition="top"
+            class="p-button-rounded p-button-secondary p-button-text"
+            (click)="showRequest(activityLog)"
+          ></button>
         </td>
       </tr>
     </ng-template>
@@ -67,9 +75,8 @@
               id="userIdentity"
               type="text"
               [(ngModel)]="queryModel.userIdentity"
-              (ngModelChange)="queryModel.userIdentity= $event.trim()"
+              (ngModelChange)="queryModel.userIdentity = $event.trim()"
             />
-            
           </div>
           <div class="col">
             <label htmlFor="accountStatus">Activity Type</label>
@@ -130,57 +137,64 @@
   </ng-template>
 </p-overlayPanel>
 
-
-<p-dialog header="Request Details" [modal]="true" [(visible)]="visible" (onHide)="toggleReq()" [style]="{ width: '35rem' }">
+<p-dialog
+  header="Request Details"
+  [modal]="true"
+  [(visible)]="visible"
+  (onHide)="toggleReq()"
+  [style]="{ width: '35rem' }"
+>
   <span><strong>Request</strong></span>
   <div *ngIf="stringRequest" class="btn-detail">
-    <p>{{request}}</p>
+    <p>{{ request }}</p>
   </div>
   <div *ngIf="!stringRequest">
     <div class="btn-detail">
       <button class="btn btn-link" type="button" (click)="toggleViewReq()">
-        {{isRawDataReq ? 'Table View' : 'Raw View'}}
+        {{ isRawDataReq ? "Table View" : "Raw View" }}
       </button>
     </div>
-    <pre *ngIf="isRawDataReq">{{request | json}}</pre>
+    <pre *ngIf="isRawDataReq">{{ request | json }}</pre>
     <table *ngIf="!isRawDataReq" class="table table-bordered">
       <tbody>
-          <tr *ngFor="let detail of requestTableData">
+        <tr *ngFor="let detail of requestTableData">
           <td>{{ detail.key }}</td>
-          <td style="max-width: 300px; word-wrap: break-word;">{{ detail.value }}</td>
-          </tr>
+          <td style="max-width: 300px; word-wrap: break-word">
+            {{ detail.value }}
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>
 
   <span><strong>Response</strong></span>
   <div *ngIf="stringResponse" class="btn-detail">
-    <p>{{response}}</p>
+    <p>{{ response }}</p>
   </div>
   <div *ngIf="!stringResponse">
     <div class="btn-detail">
       <button class="btn btn-link" type="button" (click)="toggleViewRes()">
-        {{isRawDataRes ? 'Table View' : 'Raw View'}}
+        {{ isRawDataRes ? "Table View" : "Raw View" }}
       </button>
     </div>
-    <pre *ngIf="isRawDataRes">{{response | json}}</pre>
+    <pre *ngIf="isRawDataRes">{{ response | json }}</pre>
     <table *ngIf="!isRawDataRes" class="table table-bordered">
       <tbody>
-          <tr *ngFor="let res of responseTableData">
+        <tr *ngFor="let res of responseTableData">
           <td>{{ res.key }}</td>
-          <td style="max-width: 300px; word-wrap: break-word;">{{ res.value }}</td>
-          </tr>
+          <td style="max-width: 300px; word-wrap: break-word">
+            {{ res.value }}
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>
 
   <span><strong>Error</strong></span>
   <div class="btn-detail">
-    <p>{{error}}</p>
+    <p>{{ error }}</p>
   </div>
-
 </p-dialog>
-
 
 <!-- <p-dialog header="Response Data" [modal]="true" [(visible)]="responseVisible" (onHide)="toggleRes()" [style]="{ width: '35rem' }">
   <div class="btn-detail">
