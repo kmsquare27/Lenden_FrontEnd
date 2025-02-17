@@ -25,13 +25,21 @@ export class MerchantFormComponent {
   merchantForm: FormGroup | null = null;
   merchantValidateForm: FormGroup | null = null;
   merchantDetails: IMerchant | null = null;
-  roleDropDown: IRole[] = [];
+  // roleDropDown: IRole[] = [];
   merChantDropDown: any[] = [];
   merchantList: any[] = [];
   previousData: any;
   updatedData: any;
   displayData: any;
   remarksDetails: any;
+
+  roleDropDown = [
+    { code: 1001, name: 'Admin' },
+    { code: 1002, name: 'User' },
+    { code: 1004, name: 'Counter' },
+    { code: 1003, name: 'Scanner' },
+    { code: 1005, name: 'Merchant' },
+  ];
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -142,10 +150,10 @@ export class MerchantFormComponent {
     }
   }
 
-  getRoleName(roleCode: any) {
-    return this.roleDropDown.find((el: any) => el.roleCode === roleCode)
-      ?.roleName;
-  }
+  // getRoleName(roleCode: any) {
+  //   return this.roleDropDown.find((el: any) => el.roleCode === roleCode)
+  //     ?.roleName;
+  // }
 
   loadData() {
     this.previousData = {
@@ -154,7 +162,7 @@ export class MerchantFormComponent {
       mobileNo: this.merchantDetails?.mobileNo,
       email: this.merchantDetails?.email,
       isActive: this.merchantDetails?.isActive,
-      role: this.getRoleName(this.merchantDetails?.role),
+      // role: this.getRoleName(this.merchantDetails?.role),
     };
 
     this.updatedData = {
@@ -163,7 +171,7 @@ export class MerchantFormComponent {
       mobileNo: this.merchantForm?.value.mobileNo,
       email: this.merchantForm?.value.email,
       isActive: this.merchantForm?.value.isActive,
-      role: this.getRoleName(this.merchantForm?.value.role),
+      // role: this.getRoleName(this.merchantForm?.value.role),
     };
 
     this.displayData = JSON.stringify(this.updatedData);
