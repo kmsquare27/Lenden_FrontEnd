@@ -8,16 +8,17 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 @Component({
   selector: 'app-maker-checker-request-details',
   templateUrl: './maker-checker-request-details.component.html',
-  styleUrls: ['./maker-checker-request-details.component.scss']
+  styleUrls: ['./maker-checker-request-details.component.scss'],
 })
 export class MakerCheckerRequestDetailsComponent {
-
   requestDetails: any;
   payload: any;
   dataKeys: any;
   isRawData = false;
   remarks: any = '';
-  monthend_process=false;
+  monthend_process = false;
+
+  hideButtons: boolean = false;
 
   constructor(
     public dialogRef: DynamicDialogRef,
@@ -26,22 +27,27 @@ export class MakerCheckerRequestDetailsComponent {
     private alertService: AlertService,
     private confirmationService: ConfirmationService,
     private tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.requestDetails = this.dialogConfig.data;
     this.payload = JSON.parse(this.requestDetails?.displayData);
+    if (this.dialogConfig.data?.fromShowDetails) {
+      this.hideButtons = true;
+    }
+
     if (this.payload && Array.isArray(this.payload)) {
       for (const item of this.payload) {
         if (item.menuResponses && Array.isArray(item.menuResponses)) {
-          console.log("menuResponses found:", item.menuResponses);
+          console.log('menuResponses found:', item.menuResponses);
           this.payload = this.flattenArray(this.payload);
         }
       }
     }
 
     this.dataKeys = Object.keys(this.payload);
-    if(this.payload[0].name && this.payload[0].amount && this.payload[0].type) this.monthend_process = true;
+    if (this.payload[0].name && this.payload[0].amount && this.payload[0].type)
+      this.monthend_process = true;
   }
 
   toggleView() {
@@ -59,15 +65,17 @@ export class MakerCheckerRequestDetailsComponent {
     return Object.keys(obj);
   }
   isArrayOfObjects(data: any[]): boolean {
-    return data.length > 0 && typeof data[0] === 'object' && !Array.isArray(data[0]);
+    return (
+      data.length > 0 && typeof data[0] === 'object' && !Array.isArray(data[0])
+    );
   }
 
   booleanToString(value: any): string | undefined {
     if (typeof value === 'boolean') {
-        return value.toString();
+      return value.toString();
     }
     return value;
-}
+  }
 
   flattenArray(data: any[]): any[] {
     return data.reduce((acc, item) => {
@@ -80,7 +88,6 @@ export class MakerCheckerRequestDetailsComponent {
     }, []);
   }
 
-
   updateStatus(id: any, status: any) {
     const type = status === 1 ? 'Approve' : 'Reject';
     const remarks = this.remarks;
@@ -88,23 +95,30 @@ export class MakerCheckerRequestDetailsComponent {
       message: `Are you sure that you want to ${type}?`,
       header: 'Update Status',
       icon: 'pi pi-exclamation-circle',
-      rejectButtonStyleClass: status === 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      acceptButtonStyleClass: status !== 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      rejectButtonStyleClass:
+        status === 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      acceptButtonStyleClass:
+        status !== 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
       accept: () => {
-        this.tempRequestService.checkRequest(id, status, remarks)
-          .subscribe({
-            next: (res: any) => {
-              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-              this.dialogRef.close();
-            },
-            error: (err: any) => {
-              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-            }
-          })
+        this.tempRequestService.checkRequest(id, status, remarks).subscribe({
+          next: (res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.dialogRef.close();
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
       },
       reject: () => {
         this.alertService.showWarningMessage();
-      }
+      },
     });
   }
 }

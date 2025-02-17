@@ -60,8 +60,9 @@ export class DistributorListBaseComponent implements OnInit {
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.distributors = [...res.data.data];
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
+           this.queryModel.pageNumber = res.data.currentPage;
+           this.queryModel.pageSize = res.data.pageSize;
+           this.totalSize = res.data.totalItems;
         } else {
           this.alertService.showErrorMessage('Failed to load distributors');
         }
@@ -148,7 +149,6 @@ export class DistributorListBaseComponent implements OnInit {
     if (this.distributors.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),
-        pageNumber: 0,
       };
       this.getList();
     }

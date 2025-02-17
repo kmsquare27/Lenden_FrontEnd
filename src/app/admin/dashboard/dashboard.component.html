@@ -1,30 +1,32 @@
 <div class="content">
   <!-- Start Content-->
-  <h2>Dashboard</h2>
+  <h2 class="ml-1 mb-1">Dashboard</h2>
   <!-- container -->
 
   <div [class.row]="isLarge" [class.col-10]="screenSize>=1850" style="margin-bottom: 20px">
     <div class="col-4" [class.col-12]="!isLarge">
       <div *ngIf="screenSize>=1850" class="card header-style">
-        <div class="row">
-          <div class="col-3">
-            <p-image src="../../../assets/images/customerBalance.png" alt="asdf" width="75" height="75"></p-image>
-          </div>
-          <div class="col-9 my-auto">
-            <H3 class="header-section">User Balance</H3>
-            <H3><span style="margin-right: 5px">৳</span>{{ balanceData[0].balanceValue | number }}</H3>
-          </div>
+        <div class="flex justify-content-center items-center" style="margin-bottom:5px">
+          <p-image src="../../../assets/images/customerBalance.png" alt="asdf" width="70" height="70"></p-image>
+        </div>
+        <div class="text-center">
+          <H4 class="header-section mb-1">User Balance</H4>
+          <H3><span style="margin-right: 5px">৳</span>
+            <!-- <span>{{ balanceData[0].balanceValue | number }}</span> -->
+            <span>{{ 112000 | number }}</span>
+          </H3>
         </div>
       </div>
 
       <div *ngIf="screenSize<1850" class="card header-style">
-        <div class="text-center" style="margin-bottom:5px">
+        <div class="flex justify-content-center items-center" style="margin-bottom:5px">
           <p-image src="../../../assets/images/customerBalance.png" alt="asdf" width="70" height="70"></p-image>
         </div>
         <div class="text-center">
-          <H4 class="header-section">User Balance</H4>
+          <H4 class="header-section mb-1">User Balance</H4>
           <H3><span style="margin-right: 5px">৳</span>
-            <span>{{ balanceData[0].balanceValue}}</span>
+            <!-- <span>{{ balanceData[0].balanceValue | number }}</span> -->
+            <span>{{ 112000 | number }}</span>
           </H3>
         </div>
       </div>
@@ -32,55 +34,57 @@
     </div>
     <div class="col-4" [class.col-12]="!isLarge">
       <div *ngIf="screenSize>=1850" class="card header-style">
-        <div class="row">
-          <div class="col-3">
-            <p-image src="../../../assets/images/merchantBalance.png" alt="asdf" width="75" height="75"></p-image>
-          </div>
-          <div class="col-9 my-auto">
-            <H3 class="header-section">{{ balanceData[1].balanceName }}</H3>
-            <H3><span style="margin-right: 5px">৳</span>{{ balanceData[1].balanceValue | number }}</H3>
-          </div>
+        <div class="flex justify-content-center items-center" style="margin-bottom: 5px;">
+          <p-image src="../../../assets/images/merchantBalance.png" alt="asdf" width="70" height="70"></p-image>
+        </div>
+        <div class="text-center">
+          <H4 class="header-section mb-1">{{ balanceData[1].balanceName }}</H4>
+          <H3>
+            <span style="margin-right: 5px">৳</span>
+            <!-- <span>{{ balanceData[1].balanceValue | number }}</span> -->
+            <span>{{ 178070 | number }}</span>
+          </H3>
         </div>
       </div>
       <div *ngIf="screenSize<1850" class="card header-style">
-        <div class="row">
-          <div class="text-center" style="margin-bottom: 5px;">
-            <p-image src="../../../assets/images/merchantBalance.png" alt="asdf" width="70" height="70"></p-image>
-          </div>
-          <div class="text-center">
-            <H4 class="header-section">{{ balanceData[1].balanceName }}</H4>
-            <H3>
-              <span style="margin-right: 5px">৳</span>
-              <span>{{ balanceData[1].balanceValue | number }}</span>
-            </H3>
-          </div>
+        <div class="flex justify-content-center items-center" style="margin-bottom: 5px;">
+          <p-image src="../../../assets/images/merchantBalance.png" alt="asdf" width="70" height="70"></p-image>
+        </div>
+        <div class="text-center">
+          <H4 class="header-section mb-1">{{ balanceData[1].balanceName }}</H4>
+          <H3>
+            <span style="margin-right: 5px">৳</span>
+            <!-- <span>{{ balanceData[1].balanceValue | number }}</span> -->
+            <span>{{ 178070 | number }}</span>
+          </H3>
         </div>
       </div>
     </div>
     <div class="col-4" [class.col-12]="!isLarge">
       <div *ngIf="screenSize>=1850" class="card header-style">
-        <div class="row">
-          <div class="col-3">
-            <p-image src="../../../assets/images/tcsaBalance.png" alt="asdf" width="75" height="75"></p-image>
-          </div>
-          <div class="col-9 my-auto">
-            <H3 class="header-section">{{ balanceData[2].balanceName }}</H3>
-            <H3><span style="margin-right: 5px">৳</span>{{ balanceData[2].balanceValue | number }}</H3>
-          </div>
+        <div class="flex justify-content-center items-center" style="margin-bottom: 5px;">
+          <p-image src="../../../assets/images/tcsaBalance.png" alt="asdf" width="70" height="70"></p-image>
+        </div>
+        <div class="text-center">
+          <H4 class="header-section mb-1">{{ balanceData[2].balanceName }}</H4>
+          <H3>
+            <span style="margin-right: 5px">৳</span>
+            <!-- <span>{{ balanceData[2].balanceValue | number }}</span> -->
+            <span>{{ 5037035 | number }}</span>
+          </H3>
         </div>
       </div>
       <div *ngIf="screenSize<1850" class="card header-style">
-        <div class="row">
-          <div class="text-center" style="margin-bottom: 5px;">
-            <p-image src="../../../assets/images/tcsaBalance.png" alt="asdf" width="70" height="70"></p-image>
-          </div>
-          <div class="text-center">
-            <H4 class="header-section">{{ balanceData[2].balanceName }}</H4>
-            <H3>
-              <span style="margin-right: 5px">৳</span>
-              <span>{{ balanceData[2].balanceValue | number }}</span>
-            </H3>
-          </div>
+        <div class="flex justify-content-center items-center" style="margin-bottom: 5px;">
+          <p-image src="../../../assets/images/tcsaBalance.png" alt="asdf" width="70" height="70"></p-image>
+        </div>
+        <div class="text-center">
+          <H4 class="header-section mb-1">{{ balanceData[2].balanceName }}</H4>
+          <H3>
+            <span style="margin-right: 5px">৳</span>
+            <!-- <span>{{ balanceData[2].balanceValue | number }}</span> -->
+            <span>{{ 5037035 | number }}</span>
+          </H3>
         </div>
       </div>
     </div>
@@ -322,7 +326,8 @@
               </span>
             </div>
             <h5 *ngIf="transactionCountTotal" [style.color]="maxTransactionCountColor">
-              {{maxTransactionCountType + ' ' + formatNumber(maxTransactionCount || 0) + ' ' + '(' + maxTransactionCountPercentage + '%)'}}
+              {{maxTransactionCountType + ' ' + formatNumber(maxTransactionCount || 0) + ' ' + '(' +
+              maxTransactionCountPercentage + '%)'}}
             </h5>
           </div>
         </div>

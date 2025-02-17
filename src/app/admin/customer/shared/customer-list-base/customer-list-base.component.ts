@@ -57,8 +57,9 @@ export class CustomerListBaseComponent implements OnInit {
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.customers = [...res.data.data];
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
+           this.queryModel.pageNumber = res.data.currentPage;
+           this.queryModel.pageSize = res.data.pageSize;
+           this.totalSize = res.data.totalItems;
         } else {
           this.alertService.showErrorMessage('Failed to load customers');
         }
@@ -142,7 +143,6 @@ export class CustomerListBaseComponent implements OnInit {
     if (this.customers.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),
-        pageNumber: 0,
       };
       this.getList();
     }

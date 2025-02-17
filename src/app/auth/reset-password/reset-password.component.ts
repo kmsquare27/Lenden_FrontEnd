@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { AccountService } from '../account.service';
 import { IResetPassword } from './reset-password.model';
+import { EncryptionService } from '../encryption.service';
 
 @Component({
   selector: 'app-reset-password',
@@ -19,7 +20,8 @@ export class ResetPasswordComponent implements OnInit {
     private router: Router,
     private activatedRoute: ActivatedRoute,
     private accountService: AccountService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private encryptionService: EncryptionService
   ) {
 
   }
@@ -45,7 +47,7 @@ export class ResetPasswordComponent implements OnInit {
     if (this.newPassword === this.confirmPassword) {
       const payload: IResetPassword = {
         key: this.key,
-        newPassword: this.newPassword
+        newPassword: this.encryptionService.encrypt(this.newPassword)
       }
       this.accountService.resetPassword(payload)
         .subscribe({

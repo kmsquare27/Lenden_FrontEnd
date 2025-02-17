@@ -8,15 +8,33 @@
     <div class="col-12 col-md-4 mx-auto">
       <label class="block mb-2">Month<span class="text-red-500">*</span></label>
       <p-dropdown
-        [options]="month"
+        [options]="months"
         [(ngModel)]="selectedMonth"
         optionLabel="name"
         placeholder="Select Month"
         [required]="true"
         styleClass="w-full"
-        (onChange)="onMonthChange($event.value)"
+        (onChange)="onMonthChange($event.value.value)"
       >
       </p-dropdown>
+    </div>
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Year<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="years"
+        [(ngModel)]="selectedYear"
+        optionLabel="year"
+        placeholder="Select Year"
+        [required]="true"
+        styleClass="w-full"
+        (onChange)="onYearChange($event.value.value)"
+      >
+      </p-dropdown>
+    </div>
+    <div
+      class="col-12 col-md-2 mx-auto d-flex justify-content-end align-items-center mt-3"
+    >
+      <button class="btn btn-primary" (click)="applyFilter()">Filter</button>
     </div>
   </div>
   <!-- Export button - only show when month is selected -->
@@ -40,18 +58,18 @@
         <th>Invest. in Govt. Securities</th>
         <th>Invest. in FDR (D)</th>
         <th>Wallet Balance (E)</th>
-        <th>Differnce</th>
+        <th>Difference</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-item let-i="rowIndex">
       <tr>
-        <td>{{ item.date }}</td>
-        <td>{{ item.tcsa }}</td>
-        <td>{{ item.moneyInTransit }}</td>
-        <td>{{ item.govtSecurities }}</td>
-        <td>{{ item.investFdr }}</td>
+        <td>{{ item.eodDate }}</td>
+        <td>{{ item.totalTCSACurrentBalance }}</td>
+        <td>{{ item.totalMoneyInTransitCurrentBalance }}</td>
+        <td>{{ item.totalInvestmentGovtSecuritiesCurrentBalance }}</td>
+        <td>{{ item.totalInvestmentFdrCurrentBalance }}</td>
         <td>{{ item.walletBalance }}</td>
-        <td>{{ item.difference }}</td>
+        <td>{{ item.balanceDifference }}</td>
       </tr>
     </ng-template>
     <ng-template pTemplate="emptymessage">

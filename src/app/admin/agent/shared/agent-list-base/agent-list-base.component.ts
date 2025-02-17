@@ -56,6 +56,7 @@ export class AgentListBaseComponent {
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.agents = [...res.data.data];
+          this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
         } else {
@@ -140,7 +141,6 @@ export class AgentListBaseComponent {
     if (this.agents.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),
-        pageNumber: 0,
       };
       this.getList();
     }
