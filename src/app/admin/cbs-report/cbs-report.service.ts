@@ -110,7 +110,7 @@ export class CbsReportService {
     }
 
     this.resourceUrl = this.applicationConfigService.getEndpointFor(
-      `${data.userType}/transaction-history/statement/${data.userIdentity}/export`
+      `user/transaction-history/statement/${data.userIdentity}/export`
     );
     const api = `${this.resourceUrl}?${params}`;
 
