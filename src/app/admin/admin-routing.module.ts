@@ -621,6 +621,11 @@ const routes: Routes = [
           ),
         data: { breadcrumb: 'Commission Config' },
       },
+      {
+        path: 'password-policy',
+        loadChildren: () =>
+          import('./password/password.module').then((m) => m.PasswordModule),
+      },
     ],
   },
 ];

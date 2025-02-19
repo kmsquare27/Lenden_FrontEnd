@@ -1,0 +1,25 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { PasswordRoutingModule } from './password-routing.module';
+import { PasswordPolicyComponent } from './password-policy/password-policy.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { PasswordRestrictionComponent } from './password-restriction/password-restriction.component';
+import { RestrictedPasswordListComponent } from './restricted-password-list/restricted-password-list.component';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+
+@NgModule({
+  declarations: [
+    PasswordPolicyComponent,
+    PasswordRestrictionComponent,
+    RestrictedPasswordListComponent,
+  ],
+  imports: [
+    CommonModule,
+    PasswordRoutingModule,
+    FormsModule,
+    ReactiveFormsModule,
+    UIComponentModule,
+  ],
+})
+export class PasswordModule {}
