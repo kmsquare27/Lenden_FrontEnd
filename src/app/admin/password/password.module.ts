@@ -8,6 +8,8 @@ import { PasswordRestrictionComponent } from './password-restriction/password-re
 import { RestrictedPasswordListComponent } from './restricted-password-list/restricted-password-list.component';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 
+import { DialogModule } from 'primeng/dialog';
+
 @NgModule({
   declarations: [
     PasswordPolicyComponent,
@@ -20,6 +22,7 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
     FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
+    DialogModule,
   ],
 })
 export class PasswordModule {}

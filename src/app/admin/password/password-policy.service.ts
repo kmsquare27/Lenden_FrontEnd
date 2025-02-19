@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { PasswordPolicy } from './password-policy.model';
 import { PasswordRestriction } from './password-policy.model';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
@@ -62,7 +62,7 @@ export class PasswordPolicyService {
     };
     const payload = {
       data: prepareData,
-      url: '/api/v1/admin/restricted-password/create',
+      url: '/api/v1/user/restricted-password/create',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION,
       remarks: 'SET_PASSWORD_RESTRICTION',
@@ -72,5 +72,25 @@ export class PasswordPolicyService {
 
   getRestrictedPasswords(): Observable<RestrictedPassword[]> {
     return this.http.get<RestrictedPassword[]>(this.restrictpasswordlist);
+  }
+  updatePasswordRestriction(data: {
+    password: string;
+    platformType: number;
+    active: boolean;
+  }) {
+    const prepareData = {
+      ...data,
+      platformType: Number(data?.platformType),
+    };
+
+    const payload = {
+      data: prepareData,
+      url: '/api/v1/user/restricted-password/update',
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION_UPDATE,
+      remarks: 'UPDATE_PASSWORD_RESTRICTION',
+    };
+
+    return this.tempRequestService.makeRequest(payload);
   }
 }

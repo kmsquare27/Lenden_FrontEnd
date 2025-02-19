@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { RestrictedPassword } from '../password-policy.model';
 import { PasswordPolicyService } from '../password-policy.service';
 import { LazyLoadEvent } from 'primeng/api';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-restricted-password-list',
@@ -16,7 +18,20 @@ export class RestrictedPasswordListComponent implements OnInit {
     pageSize: 10,
     page: 1,
   };
-  constructor(private passwordRestrictionService: PasswordPolicyService) {}
+
+  selectedPassword: any = null;
+  displayDialog: boolean = false;
+  updateForm: FormGroup;
+  constructor(
+    private passwordRestrictionService: PasswordPolicyService,
+    private fb: FormBuilder,
+    private alertService: AlertService
+  ) {
+    this.updateForm = this.fb.group({
+      platformType: [null],
+      active: [false],
+    });
+  }
 
   ngOnInit() {
     this.fetchRestrictedPasswords();
@@ -40,8 +55,47 @@ export class RestrictedPasswordListComponent implements OnInit {
     this.fetchRestrictedPasswords();
   }
 
-  editRestriction(password: RestrictedPassword) {
-    console.log('Edit restriction:', password);
-    alert(`Editing restriction for: ${password.password}`);
+  editRestriction(password: any): void {
+    this.selectedPassword = password;
+    this.updateForm.setValue({
+      platformType: password.platformType,
+      active: password.active,
+    });
+    this.displayDialog = true;
+  }
+  onSubmit(): void {
+    if (this.updateForm.valid) {
+      this.isLoading = true; // Set loading state
+      const payload = {
+        password: this.selectedPassword.password, // Keep original password
+        platformType: Number(this.updateForm.value.platformType), // Ensure it's a number
+        active: this.updateForm.value.active, // Boolean
+      };
+
+      console.log('Updating Password Restriction:', payload);
+
+      setTimeout(() => {
+        this.passwordRestrictionService
+          .updatePasswordRestriction(payload)
+          .subscribe({
+            next: (response: any) => {
+              this.alertService.showCommonAlertMessage(
+                response.responseMessage,
+                response.responseCode
+              );
+              this.isLoading = false;
+              this.displayDialog = false; // Close the dialog
+            },
+            error: (err: any) => {
+              console.error('Error updating password restriction', err);
+              this.alertService.showCommonAlertMessage(
+                'Failed to update password restriction.',
+                'ERROR'
+              );
+              this.isLoading = false;
+            },
+          });
+      }, 1500);
+    }
   }
 }
