@@ -8,16 +8,13 @@
         <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="customerStatus">Account Status</label>
-            <p-dropdown
-              [options]="accountStatusOptions"
-              placeholder="Select Account Status"
-              formControlName="customerStatus"
-              optionLabel="name"
-              optionValue="code"
-            ></p-dropdown>
+            <p-dropdown [options]="accountStatusOptions" placeholder="Select Account Status"
+              formControlName="customerStatus" optionLabel="name" optionValue="code"></p-dropdown>
           </div>
 
-          <div *ngIf="customerInfo?.accountStatus !== 1 && customerInfo?.accountStatus !== 3 && customerInfo?.accountStatus !== 5" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <div
+            *ngIf="customerInfo?.accountStatus !== 1 && customerInfo?.accountStatus !== 3 && customerInfo?.accountStatus !== 5"
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="customerStatus">Account Status</label>
             <br>
             <h4>{{getAccountStatus(customerInfo?.accountStatus)}}</h4>
@@ -28,9 +25,9 @@
                     optionLabel="name" optionValue="value"></p-dropdown>
           </div> -->
 
-          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center" *ngIf="customerInfo?.accountStatus === 1 || customerInfo?.accountStatus === 3 || customerInfo?.accountStatus === 5">
-            <button [disabled]="statusForm.invalid" class="btn btn-primary m-1" type="button"
-              (click)="updateStatus()">
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center"
+            *ngIf="customerInfo?.accountStatus === 1 || customerInfo?.accountStatus === 3 || customerInfo?.accountStatus === 5">
+            <button [disabled]="statusForm.invalid" class="btn btn-primary m-1" type="button" (click)="updateStatus()">
               Update Status
             </button>
           </div>
@@ -43,12 +40,11 @@
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="ekycStatus">Group</label>
             <p-dropdown [options]="groupList" placeholder="Select Group" formControlName="groupId"
-                    optionLabel="groupName" optionValue="groupCode" [filter]="true"></p-dropdown>
+              optionLabel="groupName" optionValue="groupCode" [filter]="true"></p-dropdown>
           </div>
 
           <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-            <button [disabled]="groupForm.invalid" class="btn btn-primary m-1" type="button"
-              (click)="updateGroup()">
+            <button [disabled]="groupForm.invalid" class="btn btn-primary m-1" type="button" (click)="updateGroup()">
               Update Group
             </button>
           </div>
@@ -63,10 +59,28 @@
             <p-dropdown [options]="unscrsStatusList" placeholder="Select status" formControlName="isUnscrStatusYes"
               optionLabel="name" optionValue="value" [disabled]="isUnscrsDropdownDisabled"></p-dropdown>
           </div>
-    
+
           <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
             <button [disabled]="unscrsForm.invalid" class="btn btn-primary m-1" type="button"
               (click)="updateUnscrsStatus()">
+              Update Status
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="col-12" *ngIf="isDeviceBinded">
+      <form [formGroup]="deviceBlacklistForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isBlacklisted">Blacklist Device</label>
+            <p-dropdown [options]="deviceBlacklistStatusList" placeholder="Select status"
+              formControlName="isBlacklisted" optionLabel="name" optionValue="value"></p-dropdown>
+          </div>
+
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button [disabled]="deviceBlacklistForm.invalid" class="btn btn-primary m-1" type="button"
+              (click)="updateDeviceBlacklistStatus()">
               Update Status
             </button>
           </div>

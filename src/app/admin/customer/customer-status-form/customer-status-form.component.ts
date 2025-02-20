@@ -11,12 +11,13 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 @Component({
   selector: 'app-customer-status-form',
   templateUrl: './customer-status-form.component.html',
-  styleUrls: ['./customer-status-form.component.scss']
+  styleUrls: ['./customer-status-form.component.scss'],
 })
 export class CustomerStatusFormComponent {
   statusForm: FormGroup | any;
   groupForm: FormGroup | any;
   unscrsForm: FormGroup | any;
+  deviceBlacklistForm: FormGroup | any;
   customerInfo: ICustomer | any = null;
   accountStatusOptions: any[] = [];
   userId: any;
@@ -25,6 +26,12 @@ export class CustomerStatusFormComponent {
     { value: false, name: 'No' },
     { value: true, name: 'Yes' }
   ];
+
+  deviceBlacklistStatusList = [
+    { value: false, name: 'No' },
+    { value: true, name: 'Yes' }
+  ];
+
   accountStatusList = [
     { value: 1, name: 'Active' },
     { value: 2, name: 'Password Need To Reset' },
@@ -57,6 +64,8 @@ export class CustomerStatusFormComponent {
   remarksDetails: any;
   displayData: any;
   isUnscrsDropdownDisabled: boolean = false;
+  isDeviceBlacklistFormDisabled: boolean = false;
+  isDeviceBinded: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -81,14 +90,17 @@ export class CustomerStatusFormComponent {
     this.unscrsForm = this.fb.group({
       isUnscrStatusYes: ['']
     });
+    this.deviceBlacklistForm = this.fb.group({
+      isBlacklisted: ['']
+    });
     this.getGroupList();
     this.fetchAccountStatusOptions();
 
   }
 
   fetchAccountStatusOptions() {
-    this.currentStatus= this.activatedRoute.snapshot.params['status'];
-        // console.log(`fjkdsjg: ${this.currentStatus}`);
+    this.currentStatus = this.activatedRoute.snapshot.params['status'];
+    // console.log(`fjkdsjg: ${this.currentStatus}`);
     this.customerService.getAccountStatusOptions().subscribe(
       (data: any[]) => {
 
@@ -155,6 +167,13 @@ export class CustomerStatusFormComponent {
             isUnscrStatusYes: this.customerInfo.isUnscrStatusYes
           });
           this.isUnscrsDropdownDisabled = this.customerInfo.isUnscrStatusYes == true;
+
+          if (this.customerInfo.deviceDetails != null) {
+            this.isDeviceBinded = true;
+            this.deviceBlacklistForm.patchValue({
+              isBlacklisted: false
+            });
+          }
         },
         error: (err) => {
           this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
@@ -162,40 +181,40 @@ export class CustomerStatusFormComponent {
       })
   }
 
- updateStatus() {
-  this.updatedData = {
-    userIdentity: this.customerInfo?.userIdentity,
-    customerStatus: this.getAccountStatus(this.statusForm.value.customerStatus),
-    ekycStatus: this.getEkycStatus(this.statusForm.value.ekycStatus),
-  }
-
-  this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-  this.displayData = JSON.stringify(this.updatedData);
-  if(this.remarksDetails.startsWith('F')) {
-    const userId = this.customerInfo.userId;
-  this.customerService.checkEligibilityAndUpdateStatus(userId).subscribe({
-    next: (res: any) => {
-      if(res.responseCode.startsWith('S')) {
-        this.customerService.updateStatus(this.statusForm.value, userId,this.displayData, this.remarksDetails).subscribe({
-          next: (resp: any) => {
-            this.alertService.showCommonAlertMessage(resp.body.responseMessage, resp.body.responseCode);
-          },
-          error: (err) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          }
-        });
-      } else {
-        this.alertService.showCommonAlertMessage(res.responseMessage);
-      }
-    },
-    error: (err) => {
-      this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+  updateStatus() {
+    this.updatedData = {
+      userIdentity: this.customerInfo?.userIdentity,
+      customerStatus: this.getAccountStatus(this.statusForm.value.customerStatus),
+      ekycStatus: this.getEkycStatus(this.statusForm.value.ekycStatus),
     }
-  });
-  } else {
-    this.alertService.showCommonAlertMessage("You haven't made any changes");
+
+    this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
+    this.displayData = JSON.stringify(this.updatedData);
+    if (this.remarksDetails.startsWith('F')) {
+      const userId = this.customerInfo.userId;
+      this.customerService.checkEligibilityAndUpdateStatus(userId).subscribe({
+        next: (res: any) => {
+          if (res.responseCode.startsWith('S')) {
+            this.customerService.updateStatus(this.statusForm.value, userId, this.displayData, this.remarksDetails).subscribe({
+              next: (resp: any) => {
+                this.alertService.showCommonAlertMessage(resp.body.responseMessage, resp.body.responseCode);
+              },
+              error: (err) => {
+                this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+              }
+            });
+          } else {
+            this.alertService.showCommonAlertMessage(res.responseMessage);
+          }
+        },
+        error: (err) => {
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        }
+      });
+    } else {
+      this.alertService.showCommonAlertMessage("You haven't made any changes");
+    }
   }
- }
 
 
   updateGroup() {
@@ -227,6 +246,22 @@ export class CustomerStatusFormComponent {
     };
 
     this.customerService.updateUnscrsStatus(this.customerInfo?.userIdentity, payload)
+      .subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+        },
+        error: (err) => {
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        }
+      });
+  }
+
+  updateDeviceBlacklistStatus() {
+    const payload = {
+      isBlacklisted: this.deviceBlacklistForm.value.isBlacklisted
+    };
+
+    this.customerService.updateDeviceBlacklistStatus(this.customerInfo?.userIdentity, payload)
       .subscribe({
         next: (res: any) => {
           this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);

@@ -12,6 +12,7 @@ import { UserType } from 'src/app/shared/common/common.constant';
 export class DsrListBaseService {
   protected resourceUrl: string;
   protected approveUrl: string;
+  protected exportUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -23,6 +24,9 @@ export class DsrListBaseService {
     );
     this.approveUrl = this.applicationConfigService.getEndpointFor(
       'user/paper-kyc/check'
+    );
+    this.exportUrl = this.applicationConfigService.getEndpointFor(
+      'user/kyc-list/export'
     );
   }
 
@@ -64,5 +68,16 @@ export class DsrListBaseService {
         remarks: remarks,
       }
     );
+  }
+  exportDsrList(params: { status?: KycStatus }): Observable<any> {
+    const { status } = params;
+    let url = this.exportUrl;
+    if (status) {
+      const userLevel = KYC_STATUS_MAP[status].code;
+      url += `?userType=${UserType.DSR}&userLevel=${userLevel}`;
+    } else {
+      url += `?userType=${UserType.DSR}`;
+    }
+    return this.http.get(url, { responseType: 'arraybuffer' });
   }
 }
