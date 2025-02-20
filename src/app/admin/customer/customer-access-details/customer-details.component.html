@@ -344,6 +344,44 @@
                 </ng-template>
               </p-table>
             </p-accordionTab>
+            <p-accordionTab header="Device Details" *ngIf="isShowDeviceDetails">
+              <div class="col-12">
+                <div class="text-start">
+                  <p class="text-muted" *ngIf="customerInfo?.deviceDetails?.deviceUniqueId">
+                    <strong>Device Unique ID :</strong>
+                    <span class="ms-2">{{customerInfo?.deviceDetails?.deviceUniqueId}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.deviceDetails?.deviceType">
+                    <strong>Device Type :</strong>
+                    <span class="ms-2">{{customerInfo?.deviceDetails?.deviceType}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.deviceDetails?.deviceName">
+                    <strong>Device Name :</strong>
+                    <span class="ms-2">{{customerInfo?.deviceDetails?.deviceName}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.deviceDetails?.deviceModel">
+                    <strong>Device Model :</strong>
+                    <span class="ms-2">{{customerInfo?.deviceDetails?.deviceModel}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.deviceDetails?.appVersion">
+                    <strong>Device App Version :</strong>
+                    <span class="ms-2">{{customerInfo?.deviceDetails?.appVersion}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.deviceDetails?.deviceIp">
+                    <strong>Device IP :</strong>
+                    <span class="ms-2">{{customerInfo?.deviceDetails?.deviceIp}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.deviceDetails?.deviceOS">
+                    <strong>Device OS :</strong>
+                    <span class="ms-2">{{customerInfo?.deviceDetails?.deviceOS}}</span>
+                  </p>
+                  <p class="text-muted" *ngIf="customerInfo?.deviceDetails?.deviceOsVersion">
+                    <strong>Device OS Version :</strong>
+                    <span class="ms-2">{{customerInfo?.deviceDetails?.deviceOsVersion}}</span>
+                  </p>
+                </div>
+              </div>
+            </p-accordionTab>
             <!-- <p-accordionTab header="Bank Accounts">
               <p-table [value]="userLinkedBankList">
                 <ng-template pTemplate="header">

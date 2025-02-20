@@ -165,7 +165,7 @@ export class TransactionFeatureFormComponent implements OnInit {
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode
-          );
+          )
         },
       });
     }

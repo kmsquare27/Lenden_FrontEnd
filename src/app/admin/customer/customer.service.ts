@@ -94,6 +94,14 @@ export class CustomerService {
     );
   }
 
+  updateDeviceBlacklistStatus(identity: any, payload: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(payload);
+    return this.http.post<any>(
+      `${this.resourceUrl}/blacklist-device/${identity}?${options}`,
+      { observe: 'response' }
+    );
+  }
+
   checkEligibilityAndUpdateStatus(userId: any) {
     const url = `${this.resourceUrl}/settings/reactivation/eligibility/check/user/${userId}`;
     // return this.http.get<any[]>(url).pipe(
