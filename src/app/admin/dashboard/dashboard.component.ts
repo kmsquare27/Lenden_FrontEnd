@@ -73,6 +73,7 @@ export class DashboardComponent implements OnInit {
   transactionAmount: any;
   transactionAmountFlag: any;
   color: any;
+  color1: any;
   colorLength: any;
 
   array: any;
@@ -127,10 +128,10 @@ export class DashboardComponent implements OnInit {
     this.queryModel.startDate = this.formatDate(thirtyDays);
 
     this.color = [
-      '#3cb44b',
-      '#000075',
-      '#808000',
-      '#dcbeff',
+      '#52DC8F',
+      '#FE6238',
+      '#E7B732',
+      '#00B1EB',
       '#800000',
       '#000000',
       '#e6194B',
@@ -161,6 +162,7 @@ export class DashboardComponent implements OnInit {
       '#2E294E',
     ];
     this.colorLength = this.color.length;
+    this.color1 = ['#52DC8F', '#FE6238', '#E7B732', '#E7E7E7'];
 
     this.getDashBoardData();
 
@@ -172,11 +174,9 @@ export class DashboardComponent implements OnInit {
       datasets: [
         {
           data: [300, 50, 100],
-          backgroundColor: [
-            documentStyle.getPropertyValue('--blue-500'),
-            documentStyle.getPropertyValue('--yellow-500'),
-            documentStyle.getPropertyValue('--green-500'),
-          ],
+
+          backgroundColor: ['#52DC8F', '#FE6238', '#E7B732'],
+
           hoverBackgroundColor: [
             documentStyle.getPropertyValue('--blue-400'),
             documentStyle.getPropertyValue('--yellow-400'),
@@ -219,12 +219,7 @@ export class DashboardComponent implements OnInit {
       datasets: [
         {
           data: [540, 325, 702, 620],
-          backgroundColor: [
-            'rgba(255, 159, 64, 0.2)',
-            'rgba(75, 192, 192, 0.2)',
-            'rgba(54, 162, 235, 0.2)',
-            'rgba(153, 102, 255, 0.2)',
-          ],
+          backgroundColor: ['#52DC8F', '#FE6238', '#E7B732', '#00B1EB'],
           borderColor: [
             'rgb(255, 159, 64)',
             'rgb(75, 192, 192)',
@@ -604,7 +599,12 @@ export class DashboardComponent implements OnInit {
                   datasets: [
                     {
                       data: [...this.transactionAmount],
-                      backgroundColor: this.color,
+                      backgroundColor: [
+                        '#52DC8F',
+                        '#FE6238',
+                        '#E7B732',
+                        '#00B1EB',
+                      ],
                       borderColor: this.color,
                       borderWidth: 1,
                     },
@@ -646,7 +646,7 @@ export class DashboardComponent implements OnInit {
       datasets: [
         {
           data: [...this.transactionCount],
-          backgroundColor: this.color,
+          backgroundColor: ['#52DC8F', '#FE6238', '#E7B732', '#00B1EB'],
           hoverBackgroundColor: this.color,
         },
       ],
@@ -667,13 +667,13 @@ export class DashboardComponent implements OnInit {
       percentage[i] = `${this.transactionType[i]} (${percentage[i]}%)`;
     }
     this.maxTransactionAmountType = this.transactionType[maxPosition];
-    this.maxTransactionAmountColor = this.color[maxPosition];
+    this.maxTransactionAmountColor = this.color1[maxPosition];
     this.dataOfAmount = {
       labels: [...percentage],
       datasets: [
         {
           data: [...this.transactionAmount],
-          backgroundColor: this.color,
+          backgroundColor: ['#52DC8F', '#FE6238', '#E7B732', '#E7E7E7'],
           hoverBackgroundColor: this.color,
         },
       ],

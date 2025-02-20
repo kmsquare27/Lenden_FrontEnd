@@ -16,7 +16,7 @@ import { RestrictedPassword } from './password-policy.model';
 })
 export class PasswordPolicyService {
   protected restrictpasswordlist: string;
-  protected restrictpassword: string;
+  protected passwordpolicylist: string;
 
   constructor(
     private http: HttpClient,
@@ -27,8 +27,8 @@ export class PasswordPolicyService {
     this.restrictpasswordlist = this.applicationConfigService.getEndpointFor(
       'user/restricted-password/list'
     );
-    this.restrictpassword = this.applicationConfigService.getEndpointFor(
-      'user/restricted-password/create'
+    this.passwordpolicylist = this.applicationConfigService.getEndpointFor(
+      'user/password-policy/list'
     );
   }
 
@@ -44,17 +44,13 @@ export class PasswordPolicyService {
   }
 
   getPasswordPolicy(): Observable<PasswordPolicy> {
-    return this.http.get<PasswordPolicy>(this.restrictpassword);
-  }
-
-  savePasswordPolicy(policy: PasswordPolicy): Observable<PasswordPolicy> {
-    return this.http.post<PasswordPolicy>(this.restrictpassword, policy);
+    return this.http.get<PasswordPolicy>(this.passwordpolicylist);
   }
 
   submitPasswordRestriction(data: {
     password: string;
     platformType: number;
-    active: boolean;
+    isActive: boolean;
   }) {
     const prepareData = {
       ...data,
@@ -73,10 +69,11 @@ export class PasswordPolicyService {
   getRestrictedPasswords(): Observable<RestrictedPassword[]> {
     return this.http.get<RestrictedPassword[]>(this.restrictpasswordlist);
   }
+
   updatePasswordRestriction(data: {
     password: string;
     platformType: number;
-    active: boolean;
+    isActive: boolean;
   }) {
     const prepareData = {
       ...data,
@@ -89,6 +86,54 @@ export class PasswordPolicyService {
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION_UPDATE,
       remarks: 'UPDATE_PASSWORD_RESTRICTION',
+    };
+
+    return this.tempRequestService.makeRequest(payload);
+  }
+  submitPasswordPolicy(data: {
+    platformType: number;
+    maxRepeatedPasswords: number;
+    minPasswordChangePeriod: number;
+    maxFailedAttempts: number;
+    isActive: boolean;
+  }) {
+    const prepareData = {
+      ...data,
+      platformType: Number(data?.platformType),
+      isActive: Boolean(data?.isActive),
+    };
+
+    const payload = {
+      data: prepareData,
+      url: '/api/v1/user/password-policy/create',
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.PASSWORD_POLICY,
+      remarks: 'PASSWORD_POLICY',
+    };
+
+    return this.tempRequestService.makeRequest(payload);
+  }
+  updatePasswordPolicy(data: {
+    platformType: number;
+    maxRepeatPasswords: number;
+    minPasswordChangePeriod: number;
+    maxFailedAttempts: number;
+    isActive: boolean;
+  }) {
+    const prepareData = {
+      ...data,
+      platformType: Number(data?.platformType),
+      maxRepeatPasswords: Number(data?.maxRepeatPasswords),
+      minPasswordChangePeriod: Number(data?.minPasswordChangePeriod),
+      maxFailedAttempts: Number(data?.maxFailedAttempts),
+    };
+
+    const payload = {
+      data: prepareData,
+      url: '/api/v1/user/password-policy/update',
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.PASSWORD_POLICY_UPDATE,
+      remarks: 'UPDATE_PASSWORD_POLICY',
     };
 
     return this.tempRequestService.makeRequest(payload);

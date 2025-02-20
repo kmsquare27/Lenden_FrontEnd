@@ -9,12 +9,14 @@ import { RestrictedPasswordListComponent } from './restricted-password-list/rest
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 
 import { DialogModule } from 'primeng/dialog';
+import { PasswordPolicyListComponent } from './password-policy-list/password-policy-list.component';
 
 @NgModule({
   declarations: [
     PasswordPolicyComponent,
     PasswordRestrictionComponent,
     RestrictedPasswordListComponent,
+    PasswordPolicyListComponent,
   ],
   imports: [
     CommonModule,

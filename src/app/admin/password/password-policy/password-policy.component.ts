@@ -1,65 +1,85 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PasswordPolicyService } from '../password-policy.service';
-import { PasswordPolicy } from '../password-policy.model';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-password-policy',
   templateUrl: './password-policy.component.html',
   styleUrls: ['./password-policy.component.scss'],
 })
-export class PasswordPolicyComponent {
-  policyForm: FormGroup;
-  isLoading = true;
+export class PasswordPolicyComponent implements OnInit {
+  passwordPolicyForm!: FormGroup;
+  isLoading = false;
+
+  platformTypes = [
+    { label: 'App', value: 1 },
+    { label: 'Web', value: 2 },
+  ];
+
+  activeOptions = [
+    { label: 'Active', value: true },
+    { label: 'Inactive', value: false },
+  ];
 
   constructor(
     private fb: FormBuilder,
-    private policyService: PasswordPolicyService
-  ) {
-    this.policyForm = this.fb.group({
-      minLength: [
-        8,
-        [Validators.required, Validators.min(8), Validators.max(128)],
-      ],
-      requireUppercase: [true],
-      requireLowercase: [true],
-      requireNumber: [true],
-      requireSpecialChar: [true],
-      passwordHistoryLimit: [3, [Validators.min(0), Validators.max(24)]],
+    private passwordRestrictionService: PasswordPolicyService,
+
+    private alertService: AlertService
+  ) {}
+
+  ngOnInit(): void {
+    this.passwordPolicyForm = this.fb.group({
+      platformType: [null, Validators.required],
+      maxRepeatedPasswords: ['', [Validators.required, Validators.min(1)]],
+      minPasswordChangePeriod: ['', [Validators.required, Validators.min(1)]],
+      maxFailedAttempts: ['', [Validators.required, Validators.min(1)]],
+      isActive: [null, Validators.required],
     });
   }
 
-  ngOnInit(): void {
-    // this.loadCurrentPolicy();
-  }
+  onSubmit(): void {
+    if (this.passwordPolicyForm.valid) {
+      this.isLoading = true;
 
-  // loadCurrentPolicy(): void {
-  //   this.policyService.getPasswordPolicy().subscribe({
-  //     next: (policy) => {
-  //       this.policyForm.patchValue(policy);
-  //       this.isLoading = false;
-  //     },
-  //     error: (err) => {
-  //       console.error('Failed to load policy:', err);
-  //       this.isLoading = false;
-  //     },
-  //   });
-  // }
+      const {
+        platformType,
+        maxRepeatedPasswords,
+        minPasswordChangePeriod,
+        maxFailedAttempts,
+        isActive,
+      } = this.passwordPolicyForm.value;
 
-  // onSave(): void {
-  //   if (this.policyForm.invalid) return;
+      const formData = {
+        platformType: platformType === 'App' ? 1 : 2,
+        maxRepeatedPasswords,
+        minPasswordChangePeriod,
+        maxFailedAttempts,
+        isActive: isActive === 'Active' ? true : false,
+      };
 
-  //   const formData: PasswordPolicy = this.policyForm.value;
-  //   this.policyService.savePasswordPolicy(formData).subscribe({
-  //     next: () => alert('Password policy saved successfully!'),
-  //     error: (err) => alert('Error saving policy: ' + err.message),
-  //   });
-  // }
+      console.log('Submitting Data:', formData);
 
-  get minLength() {
-    return this.policyForm.get('minLength');
-  }
-  get passwordHistoryLimit() {
-    return this.policyForm.get('passwordHistoryLimit');
+      setTimeout(() => {
+        this.passwordRestrictionService
+          .submitPasswordPolicy(formData)
+          .subscribe({
+            next: (response: any) => {
+              this.alertService.showCommonAlertMessage(
+                response.responseMessage,
+                response.responseCode
+              );
+              this.isLoading = false;
+              this.passwordPolicyForm.reset();
+            },
+            error: (error: any) => {
+              console.error('Error:', error);
+              alert('Failed to save password policy.');
+              this.isLoading = false;
+            },
+          });
+      }, 1500);
+    }
   }
 }

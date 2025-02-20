@@ -1,11 +1,11 @@
 export interface PasswordPolicy {
-  minLength: number;
-  requireUppercase: boolean;
-  requireLowercase: boolean;
-  requireNumber: boolean;
-  requireSpecialChar: boolean;
-  passwordHistoryLimit: number;
+  platformType: number;
+  maxRepeatPasswords: number;
+  minPasswordChangePeriod: number;
+  maxFailedAttempts: number;
+  active: boolean;
 }
+
 export interface PasswordRestriction {
   minLength: number;
   maxLength: number;

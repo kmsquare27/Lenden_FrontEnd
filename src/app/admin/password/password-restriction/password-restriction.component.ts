@@ -85,7 +85,7 @@ export class PasswordRestrictionComponent implements OnInit {
       const formData = {
         password,
         platformType,
-        active: true,
+        isActive: true,
       };
 
       console.log('Submitting Data:', formData);
