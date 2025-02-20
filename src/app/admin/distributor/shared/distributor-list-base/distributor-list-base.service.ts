@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
+import { UserType } from 'src/app/shared/common/common.constant';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { KYC_STATUS_MAP, KycStatus } from '../../distributor.model';
-import { UserType } from 'src/app/shared/common/common.constant';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +12,7 @@ import { UserType } from 'src/app/shared/common/common.constant';
 export class DistributorListBaseService {
   protected resourceUrl: string;
   protected approveUrl: string;
+  protected exportUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -23,6 +24,9 @@ export class DistributorListBaseService {
     );
     this.approveUrl = this.applicationConfigService.getEndpointFor(
       'user/paper-kyc/check'
+    );
+    this.exportUrl = this.applicationConfigService.getEndpointFor(
+      'user/kyc-list/export'
     );
   }
 
@@ -69,5 +73,17 @@ export class DistributorListBaseService {
         remarks: remarks,
       }
     );
+  }
+
+  exportDistributorList(params: { status?: KycStatus }): Observable<any> {
+    const { status } = params;
+    let url = this.exportUrl;
+    if (status) {
+      const userLevel = KYC_STATUS_MAP[status].code;
+      url += `?userType=${UserType.DISTRIBUTOR}&userLevel=${userLevel}`;
+    } else {
+      url += `?userType=${UserType.DISTRIBUTOR}`;
+    }
+    return this.http.get(url, { responseType: 'arraybuffer' });
   }
 }

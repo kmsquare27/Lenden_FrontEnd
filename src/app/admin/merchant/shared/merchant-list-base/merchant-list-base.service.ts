@@ -12,7 +12,7 @@ import { UserType } from 'src/app/shared/common/common.constant';
 export class MerchantListBaseService {
   protected resourceUrl: string;
   protected approveUrl: string;
-
+  protected exportUrl: string;
   constructor(
     protected http: HttpClient,
     protected applicationConfigService: ApplicationConfigService,
@@ -23,6 +23,9 @@ export class MerchantListBaseService {
     );
     this.approveUrl = this.applicationConfigService.getEndpointFor(
       'user/paper-kyc/check'
+    );
+    this.exportUrl = this.applicationConfigService.getEndpointFor(
+      'user/kyc-list/export'
     );
   }
 
@@ -65,5 +68,16 @@ export class MerchantListBaseService {
         remarks: remarks,
       }
     );
+  }
+  exportMerchantList(params: { status?: KycStatus }): Observable<any> {
+    const { status } = params;
+    let url = this.exportUrl;
+    if (status) {
+      const userLevel = KYC_STATUS_MAP[status].code;
+      url += `?userType=${UserType.MERCHANT}&userLevel=${userLevel}`;
+    } else {
+      url += `?userType=${UserType.MERCHANT}`;
+    }
+    return this.http.get(url, { responseType: 'arraybuffer' });
   }
 }

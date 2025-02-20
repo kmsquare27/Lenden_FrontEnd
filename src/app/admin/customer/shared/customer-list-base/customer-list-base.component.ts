@@ -1,4 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
+import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -57,9 +58,9 @@ export class CustomerListBaseComponent implements OnInit {
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.customers = [...res.data.data];
-           this.queryModel.pageNumber = res.data.currentPage;
-           this.queryModel.pageSize = res.data.pageSize;
-           this.totalSize = res.data.totalItems;
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
         } else {
           this.alertService.showErrorMessage('Failed to load customers');
         }
@@ -146,5 +147,58 @@ export class CustomerListBaseComponent implements OnInit {
       };
       this.getList();
     }
+  }
+
+  exportCustomerList() {
+    if (this.selectedStatus) {
+      this.customerListService
+        .exportCustomerList({ status: this.selectedStatus })
+        .subscribe({
+          next: (res: any) => {
+            this.downloadFile(res);
+            if (res.body.responseCode !== 'S100000') {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+            }
+          },
+          error: (err: any) => {
+            console.log(err);
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
+    } else {
+      this.customerListService.exportCustomerList({}).subscribe({
+        next: (res: any) => {
+          this.downloadFile(res);
+          if (res.body.responseCode !== 'S100000') {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+    }
+  }
+
+  downloadFile(res: any) {
+    const fileName = `${this.selectedStatus ? this.selectedStatus : this.config.title} List ${new Date().toISOString().split('T')[0]}`;
+    const blob = new Blob([res], { type: 'application/xlsx' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/xlsx',
+    });
+    saveAs(file);
   }
 }
