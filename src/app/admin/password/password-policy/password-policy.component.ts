@@ -66,16 +66,18 @@ export class PasswordPolicyComponent implements OnInit {
           .submitPasswordPolicy(formData)
           .subscribe({
             next: (response: any) => {
-              this.alertService.showCommonAlertMessage(
-                response.responseMessage,
-                response.responseCode
+              this.alertService.showResponseAlert(
+                response.body.responseCode,
+                response.body.responseMessage
               );
               this.isLoading = false;
               this.passwordPolicyForm.reset();
             },
             error: (error: any) => {
-              console.error('Error:', error);
-              alert('Failed to save password policy.');
+              this.alertService.showErrorMessage(
+                'Failed to set password restriction.',
+                'ERROR'
+              );
               this.isLoading = false;
             },
           });

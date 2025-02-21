@@ -85,26 +85,26 @@ export class PasswordRestrictionComponent implements OnInit {
       const formData = {
         password,
         platformType,
-        isActive: true,
+        active: true,
       };
-
-      console.log('Submitting Data:', formData);
 
       setTimeout(() => {
         this.passwordRestrictionService
           .submitPasswordRestriction(formData)
           .subscribe({
             next: (response: any) => {
-              this.alertService.showCommonAlertMessage(
-                response.responseMessage,
-                response.responseCode
+              this.alertService.showResponseAlert(
+                response.body.responseCode,
+                response.body.responseMessage
               );
               this.isLoading = false;
               this.restrictionForm.reset();
             },
             error: (error: any) => {
-              console.error('Error:', error);
-              alert('Failed to set password restriction.');
+              this.alertService.showErrorMessage(
+                'Failed to set password restriction.',
+                'ERROR'
+              );
               this.isLoading = false;
             },
           });

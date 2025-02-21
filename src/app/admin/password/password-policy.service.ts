@@ -50,19 +50,23 @@ export class PasswordPolicyService {
   submitPasswordRestriction(data: {
     password: string;
     platformType: number;
-    isActive: boolean;
+    active: boolean;
   }) {
     const prepareData = {
       ...data,
       platformType: Number(data?.platformType),
     };
+    console.log(prepareData);
     const payload = {
       data: prepareData,
+      displayData: prepareData,
+      details: prepareData,
       url: '/api/v1/user/restricted-password/create',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION,
       remarks: 'SET_PASSWORD_RESTRICTION',
     };
+    console.log(payload);
     return this.tempRequestService.makeRequest(payload);
   }
 
@@ -73,7 +77,7 @@ export class PasswordPolicyService {
   updatePasswordRestriction(data: {
     password: string;
     platformType: number;
-    isActive: boolean;
+    active: boolean;
   }) {
     const prepareData = {
       ...data,
@@ -102,14 +106,17 @@ export class PasswordPolicyService {
       platformType: Number(data?.platformType),
       isActive: Boolean(data?.isActive),
     };
+    console.log(prepareData);
 
     const payload = {
       data: prepareData,
+      displayData: prepareData,
       url: '/api/v1/user/password-policy/create',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.PASSWORD_POLICY,
       remarks: 'PASSWORD_POLICY',
     };
+    console.log(payload);
 
     return this.tempRequestService.makeRequest(payload);
   }
@@ -127,6 +134,7 @@ export class PasswordPolicyService {
       minPasswordChangePeriod: Number(data?.minPasswordChangePeriod),
       maxFailedAttempts: Number(data?.maxFailedAttempts),
     };
+    console.log(prepareData);
 
     const payload = {
       data: prepareData,
@@ -135,6 +143,7 @@ export class PasswordPolicyService {
       featureCode: FeatureCodeEnum.PASSWORD_POLICY_UPDATE,
       remarks: 'UPDATE_PASSWORD_POLICY',
     };
+    console.log(payload);
 
     return this.tempRequestService.makeRequest(payload);
   }

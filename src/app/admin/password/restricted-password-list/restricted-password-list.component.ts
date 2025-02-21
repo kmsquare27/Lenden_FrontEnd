@@ -69,7 +69,7 @@ export class RestrictedPasswordListComponent implements OnInit {
       const payload = {
         password: this.selectedPassword.password, // Keep original password
         platformType: Number(this.updateForm.value.platformType), // Ensure it's a number
-        isActive: this.updateForm.value.active, // Boolean
+        active: this.updateForm.value.active, // Boolean
       };
 
       console.log('Updating Password Restriction:', payload);
