@@ -76,6 +76,7 @@ export class PasswordRestrictionComponent implements OnInit {
       }
     }
   }
+  //helll checking
 
   submitForm() {
     if (this.restrictionForm.valid) {
