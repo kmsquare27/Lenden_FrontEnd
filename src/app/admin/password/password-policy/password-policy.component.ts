@@ -32,9 +32,9 @@ export class PasswordPolicyComponent implements OnInit {
   ngOnInit(): void {
     this.passwordPolicyForm = this.fb.group({
       platformType: [null, Validators.required],
-      maxRepeatedPasswords: ['', [Validators.required, Validators.min(1)]],
+      maxRepeatPasswords: ['', [Validators.required, Validators.min(1)]],
       minPasswordChangePeriod: ['', [Validators.required, Validators.min(1)]],
-      maxFailedAttempts: ['', [Validators.required, Validators.min(1)]],
+      failedAttemptsAllowed: ['', [Validators.required, Validators.min(1)]],
       isActive: [null, Validators.required],
     });
   }
@@ -45,37 +45,38 @@ export class PasswordPolicyComponent implements OnInit {
 
       const {
         platformType,
-        maxRepeatedPasswords,
+        maxRepeatPasswords,
         minPasswordChangePeriod,
-        maxFailedAttempts,
+        failedAttemptsAllowed,
         isActive,
       } = this.passwordPolicyForm.value;
+      console.log(isActive);
 
       const formData = {
-        platformType: platformType === 'App' ? 1 : 2,
-        maxRepeatedPasswords,
+        platformType: platformType,
+        maxRepeatPasswords,
         minPasswordChangePeriod,
-        maxFailedAttempts,
-        isActive: isActive === 'Active' ? true : false,
+        failedAttemptsAllowed,
+        isActive: isActive,
       };
-
-      console.log('Submitting Data:', formData);
 
       setTimeout(() => {
         this.passwordRestrictionService
           .submitPasswordPolicy(formData)
           .subscribe({
             next: (response: any) => {
-              this.alertService.showCommonAlertMessage(
-                response.responseMessage,
-                response.responseCode
+              this.alertService.showResponseAlert(
+                response.body.responseCode,
+                response.body.responseMessage
               );
               this.isLoading = false;
               this.passwordPolicyForm.reset();
             },
             error: (error: any) => {
-              console.error('Error:', error);
-              alert('Failed to save password policy.');
+              this.alertService.showErrorMessage(
+                'Failed to set password restriction.',
+                'ERROR'
+              );
               this.isLoading = false;
             },
           });
