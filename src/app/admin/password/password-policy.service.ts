@@ -66,7 +66,7 @@ export class PasswordPolicyService {
       featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION,
       remarks: 'SET_PASSWORD_RESTRICTION',
     };
-    console.log(payload, 'payload of password restriction');
+
     return this.tempRequestService.makeRequest(payload);
   }
 
@@ -108,7 +108,6 @@ export class PasswordPolicyService {
       platformType: Number(data?.platformType),
       isActive: Boolean(data?.isActive),
     };
-    console.log(prepareData);
 
     const payload = {
       data: prepareData,
@@ -119,7 +118,6 @@ export class PasswordPolicyService {
       featureCode: FeatureCodeEnum.PASSWORD_POLICY,
       remarks: 'PASSWORD_POLICY',
     };
-    console.log(payload);
 
     return this.tempRequestService.makeRequest(payload);
   }
@@ -137,7 +135,6 @@ export class PasswordPolicyService {
       minPasswordChangePeriod: Number(data?.minPasswordChangePeriod),
       maxFailedAttempts: Number(data?.maxFailedAttempts),
     };
-    console.log(prepareData);
 
     const payload = {
       data: prepareData,
@@ -148,7 +145,6 @@ export class PasswordPolicyService {
       featureCode: FeatureCodeEnum.PASSWORD_POLICY_UPDATE,
       remarks: 'UPDATE_PASSWORD_POLICY',
     };
-    console.log(payload);
 
     return this.tempRequestService.makeRequest(payload);
   }

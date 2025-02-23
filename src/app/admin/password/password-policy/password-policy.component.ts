@@ -50,16 +50,15 @@ export class PasswordPolicyComponent implements OnInit {
         maxFailedAttempts,
         isActive,
       } = this.passwordPolicyForm.value;
+      console.log(isActive);
 
       const formData = {
-        platformType: platformType === 'App' ? 1 : 2,
+        platformType: platformType,
         maxRepeatedPasswords,
         minPasswordChangePeriod,
         maxFailedAttempts,
-        isActive: isActive === 'Active' ? true : false,
+        isActive: isActive,
       };
-
-      console.log('Submitting Data:', formData);
 
       setTimeout(() => {
         this.passwordRestrictionService
