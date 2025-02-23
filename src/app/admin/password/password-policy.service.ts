@@ -66,7 +66,7 @@ export class PasswordPolicyService {
       featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION,
       remarks: 'SET_PASSWORD_RESTRICTION',
     };
-    console.log(payload);
+    console.log(payload, 'payload of password restriction');
     return this.tempRequestService.makeRequest(payload);
   }
 
