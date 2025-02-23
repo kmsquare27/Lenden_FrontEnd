@@ -59,8 +59,8 @@ export class PasswordPolicyService {
     console.log(prepareData);
     const payload = {
       data: prepareData,
-      displayData: prepareData,
-      details: prepareData,
+      displayData: JSON.stringify(prepareData),
+      remarksDetails: JSON.stringify(prepareData),
       url: '/api/v1/user/restricted-password/create',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION,
@@ -86,6 +86,8 @@ export class PasswordPolicyService {
 
     const payload = {
       data: prepareData,
+      displayData: JSON.stringify(prepareData),
+      remarksDetails: JSON.stringify(prepareData),
       url: '/api/v1/user/restricted-password/update',
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION_UPDATE,
@@ -110,7 +112,8 @@ export class PasswordPolicyService {
 
     const payload = {
       data: prepareData,
-      displayData: prepareData,
+      displayData: JSON.stringify(prepareData),
+      remarksDetails: JSON.stringify(prepareData),
       url: '/api/v1/user/password-policy/create',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.PASSWORD_POLICY,
@@ -138,6 +141,8 @@ export class PasswordPolicyService {
 
     const payload = {
       data: prepareData,
+      displayData: JSON.stringify(prepareData),
+      remarksDetails: JSON.stringify(prepareData),
       url: '/api/v1/user/password-policy/update',
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.PASSWORD_POLICY_UPDATE,
