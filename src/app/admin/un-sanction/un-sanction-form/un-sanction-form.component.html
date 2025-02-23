@@ -1,0 +1,118 @@
+<div class="container-fluid p-3">
+  <div class="row mb-3">
+    <div class="col-12">
+      <p-button
+        icon="pi pi-arrow-left"
+        styleClass="p-button-text"
+        [routerLink]="['../']"
+      ></p-button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h2 class="mb-4">UN Sanctioned User Enrollment</h2>
+      <div class="mb-5">
+        <form>
+          <div class="row mb-3">
+            <!-- Title -->
+            <div class="col-12 mb-3">
+              <label for="nid" class="form-label">NID Number</label>
+              <input
+                pInputText
+                id="nid"
+                class="form-control"
+                placeholder="Enter NID Number"
+                [(ngModel)]="unsanction.nid"
+                name="nid"
+              />
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <!-- Description -->
+            <div class="col-12 mb-3">
+              <label for="phoneNumber" class="form-label">Phone Number</label>
+              <input
+                pInputText
+                id="phoneNumber"
+                class="form-control"
+                placeholder="Enter Phone Number"
+                [(ngModel)]="unsanction.phoneNumber"
+                name="phoneNumber"
+              />
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-6 mb-3">
+              <label for="unscrStartDate" class="form-label"
+                >UNSCR Start Date</label
+              >
+              <p-calendar
+                id="unscrStartDate"
+                [(ngModel)]="unsanction.unscrStartDate"
+                dateFormat="yy-mm-dd"
+                [showIcon]="true"
+                appendTo="body"
+                styleClass="w-100"
+              ></p-calendar>
+            </div>
+
+            <div class="col-6 mb-3">
+              <label for="unscrEndDate" class="form-label"
+                >UNSCR End Date</label
+              >
+              <p-calendar
+                id="unscrEndDate"
+                [(ngModel)]="unsanction.unscrEndDate"
+                dateFormat="yy-mm-dd"
+                [showIcon]="true"
+                appendTo="body"
+                styleClass="w-100"
+              ></p-calendar>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <!-- Status -->
+            <div class="col-12 mb-3">
+              <label class="form-label">Status</label>
+              <div class="d-flex align-items-center">
+                <!-- Active Radio Button (True) -->
+                <p-radioButton
+                  name="status"
+                  [value]="true"
+                  [(ngModel)]="unsanction.status"
+                  inputId="activeStatus"
+                ></p-radioButton>
+                <label for="activeStatus" class="ms-2">Active</label>
+
+                <!-- Inactive Radio Button (False) -->
+                <p-radioButton
+                  name="status"
+                  [value]="false"
+                  [(ngModel)]="unsanction.status"
+                  inputId="inactiveStatus"
+                  class="ms-3"
+                ></p-radioButton>
+                <label for="inactiveStatus" class="ms-2">Inactive</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Button -->
+          <div class="row">
+            <div class="col-2">
+              <p-button
+                label="Save"
+                styleClass="p-button-danger w-100 p-1"
+                (onClick)="saveFormData()"
+              ></p-button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
