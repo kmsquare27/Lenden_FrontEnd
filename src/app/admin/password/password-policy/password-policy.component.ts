@@ -32,9 +32,9 @@ export class PasswordPolicyComponent implements OnInit {
   ngOnInit(): void {
     this.passwordPolicyForm = this.fb.group({
       platformType: [null, Validators.required],
-      maxRepeatedPasswords: ['', [Validators.required, Validators.min(1)]],
+      maxRepeatPasswords: ['', [Validators.required, Validators.min(1)]],
       minPasswordChangePeriod: ['', [Validators.required, Validators.min(1)]],
-      maxFailedAttempts: ['', [Validators.required, Validators.min(1)]],
+      failedAttemptsAllowed: ['', [Validators.required, Validators.min(1)]],
       isActive: [null, Validators.required],
     });
   }
@@ -45,18 +45,18 @@ export class PasswordPolicyComponent implements OnInit {
 
       const {
         platformType,
-        maxRepeatedPasswords,
+        maxRepeatPasswords,
         minPasswordChangePeriod,
-        maxFailedAttempts,
+        failedAttemptsAllowed,
         isActive,
       } = this.passwordPolicyForm.value;
       console.log(isActive);
 
       const formData = {
         platformType: platformType,
-        maxRepeatedPasswords,
+        maxRepeatPasswords,
         minPasswordChangePeriod,
-        maxFailedAttempts,
+        failedAttemptsAllowed,
         isActive: isActive,
       };
 

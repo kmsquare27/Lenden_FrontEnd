@@ -98,9 +98,9 @@ export class PasswordPolicyService {
   }
   submitPasswordPolicy(data: {
     platformType: number;
-    maxRepeatedPasswords: number;
+    maxRepeatPasswords: number;
     minPasswordChangePeriod: number;
-    maxFailedAttempts: number;
+    failedAttemptsAllowed: number;
     isActive: boolean;
   }) {
     const prepareData = {
@@ -125,7 +125,7 @@ export class PasswordPolicyService {
     platformType: number;
     maxRepeatPasswords: number;
     minPasswordChangePeriod: number;
-    maxFailedAttempts: number;
+    failedAttemptsAllowed: number;
     isActive: boolean;
   }) {
     const prepareData = {
@@ -133,7 +133,7 @@ export class PasswordPolicyService {
       platformType: Number(data?.platformType),
       maxRepeatPasswords: Number(data?.maxRepeatPasswords),
       minPasswordChangePeriod: Number(data?.minPasswordChangePeriod),
-      maxFailedAttempts: Number(data?.maxFailedAttempts),
+      failedAttemptsAllowed: Number(data?.failedAttemptsAllowed),
     };
 
     const payload = {

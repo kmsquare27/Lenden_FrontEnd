@@ -2,7 +2,7 @@ export interface PasswordPolicy {
   platformType: number;
   maxRepeatPasswords: number;
   minPasswordChangePeriod: number;
-  maxFailedAttempts: number;
+  failedAttemptsAllowed: number;
   active: boolean;
 }
 
