@@ -94,7 +94,7 @@ export class MerchantUserService {
 
   sendResetEmail(merchantIdentity: string) {
     const api = this.configService.getEndpointFor(
-      `merchant/user/request/reset/password/${merchantIdentity}`
+      `user/user/request/reset/password/${merchantIdentity}`
     );
     return this.http.get(api, { observe: 'response' });
   }
