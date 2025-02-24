@@ -343,14 +343,14 @@ export class CustomerStatusFormComponent {
       .subscribe({
         next: (res: any) => {
           this.alertService.showAlertMessage(
-            res.responseMessage,
-            res.responseCode
+            res.responseCode,
+            res.responseMessage
           );
         },
         error: (err) => {
           this.alertService.showErrorMessage(
-            err.error.responseMessage,
-            err.error.responseCode
+            err.error.responseCode,
+            err.error.responseMessage
           );
         },
       });
