@@ -1,1 +1,152 @@
-<p>un-sanction-list works!</p>
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>UN Sanctioned Users</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button
+        class="btn btn-outline-primary mx-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
+        <i class="pi pi-filter"></i>
+        Filter
+      </button>
+      <button class="btn btn-primary" [routerLink]="['create']">
+        <i class="uil-plus"></i>
+        Create
+      </button>
+    </div>
+  </section>
+
+  <p-table
+    [value]="unSanctions"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [rowsPerPageOptions]="[10, 25, 50]"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>NID</th>
+        <th>Mobile Number</th>
+        <th>Sanction Start Date</th>
+        <th>Sanction End Date</th>
+        <th>Status</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-unSanction>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ unSanction.nid }}</td>
+        <td>{{ unSanction.phoneNumber }}</td>
+        <td>{{ unSanction.unscrStartDate | date }}</td>
+        <td>{{ unSanction.unscrEndDate | date }}</td>
+        <td>{{ "Active" }}</td>
+        <td>
+          <div class="btn-wrapper">
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-pencil"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [routerLink]="['./', 'edit', unSanction.status]"
+            ></button>
+            <!-- <button pButton pRipple type="button" icon="pi pi-trash"
+                class="p-button-rounded p-button-text p-button-danger" (click)="delete(transactionFeature.id)"></button> -->
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="paginatorleft"> </ng-template>
+    <ng-template pTemplate="paginatorright"> </ng-template>
+  </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="nid">NID</label>
+          <input
+            pInputText
+            placeholder="NID"
+            id="nid"
+            type="text"
+            [(ngModel)]="queryModel.nid"
+            (ngModelChange)="queryModel.nid = $event.trim()"
+          />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="phoneNumber">Mobile Number</label>
+          <input
+            pInputText
+            placeholder="Mobile Number"
+            id="phoneNumber"
+            type="text"
+            [(ngModel)]="queryModel.phoneNumber"
+            (ngModelChange)="queryModel.phoneNumber = $event.trim()"
+          />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="transactionCategoryCode">Status</label>
+          <p-dropdown
+            [options]="[
+              { label: 'Active', value: 'active' },
+              { label: 'Inactive', value: 'inactive' }
+            ]"
+            [(ngModel)]="queryModel.status"
+            placeholder="Select Status"
+            [filter]="true"
+            [showClear]="true"
+          ></p-dropdown>
+        </div>
+
+        <!-- <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox [(ngModel)]="queryModel.status" inputId="isActive" [binary]="true"></p-checkbox>
+            <label for="isActive" class="mx-2">Is Active</label>
+          </div> -->
+
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <div class="row">
+            <div class="col">
+              <label htmlFor="username">From Date</label>
+              <app-custom-calendar
+                [queryModel]="this.queryModel"
+                calendarType="from"
+              ></app-custom-calendar>
+            </div>
+            <div class="col">
+              <label htmlFor="username">To Date</label>
+              <app-custom-calendar
+                [queryModel]="this.queryModel"
+                calendarType="to"
+              ></app-custom-calendar>
+            </div>
+          </div>
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="onReset(op, $event)"
+          >
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

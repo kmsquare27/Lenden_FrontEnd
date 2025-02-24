@@ -1,118 +1,101 @@
-<div class="container-fluid p-3">
-  <div class="row mb-3">
-    <div class="col-12">
-      <p-button
-        icon="pi pi-arrow-left"
-        styleClass="p-button-text"
-        [routerLink]="['../']"
-      ></p-button>
+<div class="col-12">
+  <div class="card" *ngIf="editForm">
+    <div class="card-title">
+      <h3>
+        {{ unSanction?.id !== null ? "Edit" : "Create" }} UN Sanctioned User
+      </h3>
     </div>
-  </div>
+    <div class="col-12">
+      <form [formGroup]="editForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="nid">NID Number</label>
+            <input
+              pInputText
+              id="nid"
+              type="text"
+              placeholder="Enter NID Number"
+              formControlName="nid"
+            />
+          </div>
 
-  <div class="card">
-    <div class="card-body">
-      <h2 class="mb-4">UN Sanctioned User Enrollment</h2>
-      <div class="mb-5">
-        <form>
-          <div class="row mb-3">
-            <!-- Title -->
-            <div class="col-12 mb-3">
-              <label for="nid" class="form-label">NID Number</label>
-              <input
-                pInputText
-                id="nid"
-                class="form-control"
-                placeholder="Enter NID Number"
-                [(ngModel)]="unsanction.nid"
-                name="nid"
-              />
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="phoneNumber">Phone Number</label>
+            <input
+              pInputText
+              id="phoneNumber"
+              type="text"
+              placeholder="Enter Phone Number"
+              formControlName="phoneNumber"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="unscrStartDate">UNSCR Start Date</label>
+            <p-calendar
+              id="unscrStartDate"
+              formControlName="unscrStartDate"
+              dateFormat="yy-mm-dd"
+              [showIcon]="true"
+              appendTo="body"
+              styleClass="w-100"
+            ></p-calendar>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="unscrEndDate">UNSCR End Date</label>
+            <p-calendar
+              id="unscrEndDate"
+              formControlName="unscrEndDate"
+              dateFormat="yy-mm-dd"
+              [showIcon]="true"
+              appendTo="body"
+              styleClass="w-100"
+            ></p-calendar>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label>Status</label>
+            <div class="d-flex align-items-center">
+              <p-radioButton
+                name="status"
+                [value]="true"
+                formControlName="status"
+                inputId="activeStatus"
+              ></p-radioButton>
+              <label for="activeStatus" class="ms-2">Active</label>
+
+              <p-radioButton
+                name="status"
+                [value]="false"
+                formControlName="status"
+                inputId="inactiveStatus"
+                class="ms-3"
+              ></p-radioButton>
+              <label for="inactiveStatus" class="ms-2">Inactive</label>
             </div>
           </div>
 
-          <div class="row mb-3">
-            <!-- Description -->
-            <div class="col-12 mb-3">
-              <label for="phoneNumber" class="form-label">Phone Number</label>
-              <input
-                pInputText
-                id="phoneNumber"
-                class="form-control"
-                placeholder="Enter Phone Number"
-                [(ngModel)]="unsanction.phoneNumber"
-                name="phoneNumber"
-              />
-            </div>
+          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+            <button
+              class="btn btn-outline-secondary m-1"
+              (click)="previousState()"
+            >
+              Cancel
+            </button>
+            <button
+              [disabled]="editForm.invalid || isSaving"
+              class="btn btn-primary m-1"
+              type="button"
+              (click)="saveFormData()"
+            >
+              Submit
+            </button>
           </div>
-
-          <div class="row mb-3">
-            <div class="col-6 mb-3">
-              <label for="unscrStartDate" class="form-label"
-                >UNSCR Start Date</label
-              >
-              <p-calendar
-                id="unscrStartDate"
-                [(ngModel)]="unsanction.unscrStartDate"
-                dateFormat="yy-mm-dd"
-                [showIcon]="true"
-                appendTo="body"
-                styleClass="w-100"
-              ></p-calendar>
-            </div>
-
-            <div class="col-6 mb-3">
-              <label for="unscrEndDate" class="form-label"
-                >UNSCR End Date</label
-              >
-              <p-calendar
-                id="unscrEndDate"
-                [(ngModel)]="unsanction.unscrEndDate"
-                dateFormat="yy-mm-dd"
-                [showIcon]="true"
-                appendTo="body"
-                styleClass="w-100"
-              ></p-calendar>
-            </div>
-          </div>
-
-          <div class="row mb-3">
-            <!-- Status -->
-            <div class="col-12 mb-3">
-              <label class="form-label">Status</label>
-              <div class="d-flex align-items-center">
-                <!-- Active Radio Button (True) -->
-                <p-radioButton
-                  name="status"
-                  [value]="true"
-                  [(ngModel)]="unsanction.status"
-                  inputId="activeStatus"
-                ></p-radioButton>
-                <label for="activeStatus" class="ms-2">Active</label>
-
-                <!-- Inactive Radio Button (False) -->
-                <p-radioButton
-                  name="status"
-                  [value]="false"
-                  [(ngModel)]="unsanction.status"
-                  inputId="inactiveStatus"
-                  class="ms-3"
-                ></p-radioButton>
-                <label for="inactiveStatus" class="ms-2">Inactive</label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Save Button -->
-          <div class="row">
-            <div class="col-2">
-              <p-button
-                label="Save"
-                styleClass="p-button-danger w-100 p-1"
-                (onClick)="saveFormData()"
-              ></p-button>
-            </div>
-          </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   </div>
 </div>

@@ -1,26 +1,5 @@
-.custom-dropdown {
-  height: 34px; /* Set this height to match the calendar */
-  line-height: 34px; /* Center the text vertically */
-}
-
-.p-selectbutton .p-button.p-highlight {
-  background-color: green !important; /* Change background color to green */
-  border-color: green !important; /* Change border color to green */
-}
-
-.custom-radio .p-radiobutton .p-radiobutton-box {
-  border: 1px solid #007bff; /* Default border color */
-  width: 14px; /* Adjust size as needed */
-  height: 14px; /* Adjust size as needed */
-  background-color: white; /* Default background color */
-  border-radius: 50%; /* Make it circular */
-}
-
-.custom-radio .p-radiobutton.p-highlight .p-radiobutton-box {
-  background-color: green; /* Fill color when selected */
-  border-color: green; /* Border color when selected */
-}
-
-.custom-radio .p-radiobutton.p-highlight .p-radiobutton-icon {
-  display: none; /* Hide the default check icon */
+.form-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }

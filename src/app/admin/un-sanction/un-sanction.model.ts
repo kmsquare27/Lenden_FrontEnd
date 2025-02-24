@@ -1,11 +1,15 @@
 import { QueryModel } from 'src/app/shared/common/query.model';
 
 export interface IUNSanctionedUser {
-  nid: string;
-  phoneNumber: string;
-  unscrStartDate: Date;
-  unscrEndDate: Date;
-  status: boolean;
+  id: number;
+  nid: string | null;
+  phoneNumber: string | null;
+  unscrStartDate: string | null;
+  unscrEndDate: string | null;
+  status: boolean | null;
+  createDate?: string | null;
+  updateDate?: string | null;
+  approvedDate?: string | null;
 }
 
 export type NewUNSanctionedUser = Omit<IUNSanctionedUser, 'id'> & {
@@ -15,7 +19,7 @@ export type NewUNSanctionedUser = Omit<IUNSanctionedUser, 'id'> & {
 export class IUNSanctionedUserFilter extends QueryModel {
   nid?: string | null;
   phoneNumber?: string | null;
-  fromDate?: Date | null;
-  toDate?: Date | null;
+  fromDate?: any | null;
+  toDate?: any | null;
   status?: boolean | null;
 }
