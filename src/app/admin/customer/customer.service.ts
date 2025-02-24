@@ -317,12 +317,8 @@ export class CustomerService {
     isWalletLock: boolean
   ): Observable<any> {
     const payload = {
-      data: isWalletLock
-        ? { lockStatus: true, reason: 'User requested lock' }
-        : { lockStatus: false, reason: 'User requested unlock' },
-
+      data: {},
       remarksDetails: isWalletLock ? 'Lock request' : 'Unblock request',
-
       url: `/api/v1/user/unblock/account/${userIdentity}`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.WALLET_BLOCK_UPDATE,

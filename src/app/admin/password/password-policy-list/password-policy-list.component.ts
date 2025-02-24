@@ -100,8 +100,8 @@ export class PasswordPolicyListComponent implements OnInit {
       this.passwordPolicyService.updatePasswordPolicy(payload).subscribe({
         next: (response: any) => {
           this.alertService.showResponseAlert(
-            response.responseMessage,
-            response.responseCode
+            response.body.responseCode,
+            response.body.responseMessage
           );
           this.isLoading = false;
           this.displayDialog = false;
