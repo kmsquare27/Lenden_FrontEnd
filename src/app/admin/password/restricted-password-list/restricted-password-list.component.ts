@@ -65,11 +65,11 @@ export class RestrictedPasswordListComponent implements OnInit {
   }
   onSubmit(): void {
     if (this.updateForm.valid) {
-      this.isLoading = true; // Set loading state
+      this.isLoading = true;
       const payload = {
-        password: this.selectedPassword.password, // Keep original password
-        platformType: Number(this.updateForm.value.platformType), // Ensure it's a number
-        active: this.updateForm.value.active, // Boolean
+        password: this.selectedPassword.password,
+        platformType: Number(this.updateForm.value.platformType),
+        active: this.updateForm.value.active,
       };
 
       console.log('Updating Password Restriction:', payload);
@@ -79,16 +79,16 @@ export class RestrictedPasswordListComponent implements OnInit {
           .updatePasswordRestriction(payload)
           .subscribe({
             next: (response: any) => {
-              this.alertService.showCommonAlertMessage(
-                response.responseMessage,
-                response.responseCode
+              this.alertService.showResponseAlert(
+                response.body.responseCode,
+                response.body.responseMessage
               );
               this.isLoading = false;
-              this.displayDialog = false; // Close the dialog
+              this.displayDialog = false;
             },
             error: (err: any) => {
               console.error('Error updating password restriction', err);
-              this.alertService.showCommonAlertMessage(
+              this.alertService.showErrorMessage(
                 'Failed to update password restriction.',
                 'ERROR'
               );

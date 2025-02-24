@@ -18,18 +18,23 @@ export class CustomerStatusFormComponent {
   groupForm: FormGroup | any;
   unscrsForm: FormGroup | any;
   deviceBlacklistForm: FormGroup | any;
+  walletLock: FormGroup | any;
   customerInfo: ICustomer | any = null;
   accountStatusOptions: any[] = [];
   userId: any;
   currentStatus: any;
   unscrsStatusList = [
     { value: false, name: 'No' },
-    { value: true, name: 'Yes' }
+    { value: true, name: 'Yes' },
   ];
 
   deviceBlacklistStatusList = [
     { value: false, name: 'No' },
-    { value: true, name: 'Yes' }
+    { value: true, name: 'Yes' },
+  ];
+  walletLockdrop = [
+    { value: false, name: 'Blocked' },
+    { value: true, name: 'Unblocked' },
   ];
 
   accountStatusList = [
@@ -74,7 +79,7 @@ export class CustomerStatusFormComponent {
     protected chargeService: ChargeService,
     protected customerService: CustomerService,
     protected tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.statusForm = this.fb.group({
@@ -88,14 +93,14 @@ export class CustomerStatusFormComponent {
       groupId: ['', Validators.required],
     });
     this.unscrsForm = this.fb.group({
-      isUnscrStatusYes: ['']
+      isUnscrStatusYes: [''],
     });
     this.deviceBlacklistForm = this.fb.group({
-      isBlacklisted: ['']
+      isBlacklisted: [''],
     });
+    this.walletLock = this.fb.group({ isWalletLock: [''] });
     this.getGroupList();
     this.fetchAccountStatusOptions();
-
   }
 
   fetchAccountStatusOptions() {
@@ -103,7 +108,6 @@ export class CustomerStatusFormComponent {
     // console.log(`fjkdsjg: ${this.currentStatus}`);
     this.customerService.getAccountStatusOptions().subscribe(
       (data: any[]) => {
-
         const currentAccountStatus = this.customerInfo?.accountStatus;
         // console.log(data[0].code);
         // this.accountStatusOptions = data.filter(option => option.code != this.currentStatus);
@@ -117,124 +121,168 @@ export class CustomerStatusFormComponent {
   }
 
   getAccountStatus(value: any) {
-    return this.accountStatusList.find(el => el.value === value)?.name;
+    return this.accountStatusList.find((el) => el.value === value)?.name;
   }
 
   getEkycStatus(value: any) {
-    return this.ekycStatusList.find(el => el.value === value)?.name;
+    return this.ekycStatusList.find((el) => el.value === value)?.name;
   }
 
   getGroupName(groupCode: any) {
-    return this.groupList.find((el: any) => el.groupCode === groupCode)?.groupName;
+    return this.groupList.find((el: any) => el.groupCode === groupCode)
+      ?.groupName;
   }
 
   getGroupList() {
-
-    this.chargeService.getGroupListDrowpDown()
-      .subscribe({
-        next: (res: any) => {
-          this.groupList = res.data;
-          this.getCustomerInfo();
-        },
-        error: (err: any) => console.error(err),
-      })
+    this.chargeService.getGroupListDrowpDown().subscribe({
+      next: (res: any) => {
+        this.groupList = res.data;
+        this.getCustomerInfo();
+      },
+      error: (err: any) => console.error(err),
+    });
   }
   getCustomerInfo() {
     const id = this.activatedRoute.snapshot.params['id'];
-    this.customerService.find(id)
-      .subscribe({
-        next: (customerInfo: any) => {
-          this.customerInfo = customerInfo.data;
+    this.customerService.find(id).subscribe({
+      next: (customerInfo: any) => {
+        this.customerInfo = customerInfo.data;
 
-          this.statusForm.patchValue({
-            userIdentity: this.customerInfo?.userIdentity,
-            customerStatus: this.customerInfo.accountStatus,
-            ekycStatus: this.customerInfo.ekycStatus,
+        this.statusForm.patchValue({
+          userIdentity: this.customerInfo?.userIdentity,
+          customerStatus: this.customerInfo.accountStatus,
+          ekycStatus: this.customerInfo.ekycStatus,
+        });
+
+        this.previousData = {
+          userIdentity: this.customerInfo?.userIdentity,
+          customerStatus: this.getAccountStatus(
+            this.customerInfo.accountStatus
+          ),
+          ekycStatus: this.getEkycStatus(this.customerInfo.ekycStatus),
+          groupName: this.getGroupName(this.customerInfo.groupId),
+        };
+
+        // const isGroupExist = this.groupList.find((group: any) => group.groupCode == this.customerInfo.groupId);
+        // const groupId = !isGroupExist ? this.customerInfo.groupId : null;
+        const groupId = this.customerInfo.groupId || null;
+        this.groupForm.patchValue({ id, groupId });
+        this.unscrsForm.patchValue({
+          isUnscrStatusYes: this.customerInfo.isUnscrStatusYes,
+        });
+        this.isUnscrsDropdownDisabled =
+          this.customerInfo.isUnscrStatusYes == true;
+
+        if (this.customerInfo.deviceDetails != null) {
+          this.isDeviceBinded = true;
+          this.deviceBlacklistForm.patchValue({
+            isBlacklisted: false,
           });
-
-          this.previousData = {
-            userIdentity: this.customerInfo?.userIdentity,
-            customerStatus: this.getAccountStatus(this.customerInfo.accountStatus),
-            ekycStatus: this.getEkycStatus(this.customerInfo.ekycStatus),
-            groupName: this.getGroupName(this.customerInfo.groupId)
-          }
-
-          // const isGroupExist = this.groupList.find((group: any) => group.groupCode == this.customerInfo.groupId);
-          // const groupId = !isGroupExist ? this.customerInfo.groupId : null;
-          const groupId = this.customerInfo.groupId || null;
-          this.groupForm.patchValue({ id, groupId });
-          this.unscrsForm.patchValue({
-            isUnscrStatusYes: this.customerInfo.isUnscrStatusYes
-          });
-          this.isUnscrsDropdownDisabled = this.customerInfo.isUnscrStatusYes == true;
-
-          if (this.customerInfo.deviceDetails != null) {
-            this.isDeviceBinded = true;
-            this.deviceBlacklistForm.patchValue({
-              isBlacklisted: false
-            });
-          }
-        },
-        error: (err) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         }
-      })
+      },
+
+      error: (err) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+    if (this.customerInfo.accountStatus === 4) {
+      this.walletLock.patchValue({
+        isWalletLock: this.customerInfo.isWalletLock ?? true,
+      });
+    }
   }
 
   updateStatus() {
     this.updatedData = {
       userIdentity: this.customerInfo?.userIdentity,
-      customerStatus: this.getAccountStatus(this.statusForm.value.customerStatus),
+      customerStatus: this.getAccountStatus(
+        this.statusForm.value.customerStatus
+      ),
       ekycStatus: this.getEkycStatus(this.statusForm.value.ekycStatus),
-    }
+    };
 
-    this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
+    this.remarksDetails = this.tempRequestService.compareChanges(
+      this.previousData,
+      this.updatedData
+    );
     this.displayData = JSON.stringify(this.updatedData);
     if (this.remarksDetails.startsWith('F')) {
       const userId = this.customerInfo.userId;
       this.customerService.checkEligibilityAndUpdateStatus(userId).subscribe({
         next: (res: any) => {
           if (res.responseCode.startsWith('S')) {
-            this.customerService.updateStatus(this.statusForm.value, userId, this.displayData, this.remarksDetails).subscribe({
-              next: (resp: any) => {
-                this.alertService.showCommonAlertMessage(resp.body.responseMessage, resp.body.responseCode);
-              },
-              error: (err) => {
-                this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-              }
-            });
+            this.customerService
+              .updateStatus(
+                this.statusForm.value,
+                userId,
+                this.displayData,
+                this.remarksDetails
+              )
+              .subscribe({
+                next: (resp: any) => {
+                  this.alertService.showCommonAlertMessage(
+                    resp.body.responseMessage,
+                    resp.body.responseCode
+                  );
+                },
+                error: (err) => {
+                  this.alertService.showCommonAlertMessage(
+                    err.error.responseMessage,
+                    err.error.responseCode
+                  );
+                },
+              });
           } else {
             this.alertService.showCommonAlertMessage(res.responseMessage);
           }
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
       });
     } else {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
   }
 
-
   updateGroup() {
     this.updatedData = {
       userIdentity: this.customerInfo?.userIdentity,
-      groupName: this.getGroupName(this.groupForm.value.groupId)
-    }
-    this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
+      groupName: this.getGroupName(this.groupForm.value.groupId),
+    };
+    this.remarksDetails = this.tempRequestService.compareChanges(
+      this.previousData,
+      this.updatedData
+    );
     this.displayData = JSON.stringify(this.updatedData);
 
     if (this.remarksDetails.startsWith('F')) {
-      this.customerService.updateGroup(this.groupForm.value, this.displayData, this.remarksDetails)
+      this.customerService
+        .updateGroup(
+          this.groupForm.value,
+          this.displayData,
+          this.remarksDetails
+        )
         .subscribe({
           next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
           },
           error: (err) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          }
-        })
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     } else {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
@@ -242,33 +290,69 @@ export class CustomerStatusFormComponent {
 
   updateUnscrsStatus() {
     const payload = {
-      isYes: this.unscrsForm.value.isUnscrStatusYes
+      isYes: this.unscrsForm.value.isUnscrStatusYes,
     };
 
-    this.customerService.updateUnscrsStatus(this.customerInfo?.userIdentity, payload)
+    this.customerService
+      .updateUnscrsStatus(this.customerInfo?.userIdentity, payload)
       .subscribe({
         next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
       });
   }
 
   updateDeviceBlacklistStatus() {
     const payload = {
-      isBlacklisted: this.deviceBlacklistForm.value.isBlacklisted
+      isBlacklisted: this.deviceBlacklistForm.value.isBlacklisted,
     };
 
-    this.customerService.updateDeviceBlacklistStatus(this.customerInfo?.userIdentity, payload)
+    this.customerService
+      .updateDeviceBlacklistStatus(this.customerInfo?.userIdentity, payload)
       .subscribe({
         next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+  }
+
+  updateWalletLockStatus() {
+    const userIdentity = this.customerInfo.userIdentity;
+    const isWalletLock = this.walletLock.value.isWalletLock;
+
+    this.customerService
+      .updateWalletLockStatus(userIdentity, isWalletLock)
+      .subscribe({
+        next: (res: any) => {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
+        },
+        error: (err) => {
+          this.alertService.showErrorMessage(
+            err.error.responseCode,
+            err.error.responseMessage
+          );
+        },
       });
   }
 }

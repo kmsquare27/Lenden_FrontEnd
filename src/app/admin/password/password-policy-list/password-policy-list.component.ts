@@ -99,9 +99,9 @@ export class PasswordPolicyListComponent implements OnInit {
 
       this.passwordPolicyService.updatePasswordPolicy(payload).subscribe({
         next: (response: any) => {
-          this.alertService.showCommonAlertMessage(
-            response.responseMessage,
-            response.responseCode
+          this.alertService.showResponseAlert(
+            response.body.responseCode,
+            response.body.responseMessage
           );
           this.isLoading = false;
           this.displayDialog = false;
@@ -109,7 +109,7 @@ export class PasswordPolicyListComponent implements OnInit {
         },
         error: (err: any) => {
           console.error('Error updating password policy', err);
-          this.alertService.showCommonAlertMessage(
+          this.alertService.showErrorMessage(
             'Failed to update password policy.',
             'ERROR'
           );
