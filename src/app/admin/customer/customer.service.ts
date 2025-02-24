@@ -34,9 +34,8 @@ export class CustomerService {
   ) {
     this.resourceUrl = this.applicationConfigService.getEndpointFor('user');
     this.requestUrl = this.applicationConfigService.getRequestUrlFor('user');
-    this.resourceUrlOnboard = this.applicationConfigService.getEndpointFor(
-      'user/onboard'
-    );
+    this.resourceUrlOnboard =
+      this.applicationConfigService.getEndpointFor('user/onboard');
   }
 
   create(data: any, displayData: any, remarksDetails: any): Observable<any> {
@@ -312,5 +311,24 @@ export class CustomerService {
   }
   onSubmit(data: any): Observable<any> {
     return this.http.post<any>(this.resourceUrlOnboard, data);
+  }
+  updateWalletLockStatus(
+    userIdentity: string,
+    isWalletLock: boolean
+  ): Observable<any> {
+    const payload = {
+      data: isWalletLock
+        ? { lockStatus: true, reason: 'User requested lock' }
+        : { lockStatus: false, reason: 'User requested unlock' },
+
+      remarksDetails: isWalletLock ? 'Lock request' : 'Unblock request',
+
+      url: `/api/v1/user/unblock/account/${userIdentity}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.WALLET_BLOCK_UPDATE,
+      remarks: FeatureCodeEnum.WALLET_BLOCK_UPDATE,
+    };
+
+    return this.tempRequestService.makeRequest(payload);
   }
 }

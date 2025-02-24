@@ -79,7 +79,7 @@ export class RestrictedPasswordListComponent implements OnInit {
           .updatePasswordRestriction(payload)
           .subscribe({
             next: (response: any) => {
-              this.alertService.showCommonAlertMessage(
+              this.alertService.showResponseAlert(
                 response.responseMessage,
                 response.responseCode
               );
@@ -88,7 +88,7 @@ export class RestrictedPasswordListComponent implements OnInit {
             },
             error: (err: any) => {
               console.error('Error updating password restriction', err);
-              this.alertService.showCommonAlertMessage(
+              this.alertService.showErrorMessage(
                 'Failed to update password restriction.',
                 'ERROR'
               );
