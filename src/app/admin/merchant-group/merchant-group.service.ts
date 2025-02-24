@@ -22,8 +22,8 @@ export class MerchantGroupService {
     protected applicationConfigService: ApplicationConfigService,
     protected tempRequestService: TempRequestService,
   ) {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('merchant-charge-and-fee/group');
-    this.requestUrl = this.applicationConfigService.getRequestUrlFor('merchant-charge-and-fee/group');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor('charge-and-fee/group');
+    this.requestUrl = this.applicationConfigService.getRequestUrlFor('charge-and-fee/group');
     this.menuUrl = this.applicationConfigService.getEndpointFor('merchant-bulk-disbursement/menu-permission/group-wise');
   }
 

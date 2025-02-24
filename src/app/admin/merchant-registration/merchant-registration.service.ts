@@ -23,9 +23,9 @@ export class MerchantRegistrationService {
     protected applicationConfigService: ApplicationConfigService,
     protected tempRequestService: TempRequestService,
   ) {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('merchant/business-type');
-    this.requestUrl = this.applicationConfigService.getRequestUrlFor('merchant/business-type/create');
-    this.requestUrlforUpdate = this.applicationConfigService.getRequestUrlFor('merchant/business-type');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor('user/business-type');
+    this.requestUrl = this.applicationConfigService.getRequestUrlFor('user/business-type/create');
+    this.requestUrlforUpdate = this.applicationConfigService.getRequestUrlFor('user/business-type');
   }
 
   getMerchantRegistrationList(query?: MerchantRegistrationFilter) {

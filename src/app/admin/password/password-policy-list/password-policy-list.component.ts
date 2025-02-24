@@ -29,9 +29,10 @@ export class PasswordPolicyListComponent implements OnInit {
     private alertService: AlertService
   ) {
     this.updateForm = this.fb.group({
+      platformType: [{ value: null, disabled: true }],
       maxRepeatPasswords: [null],
       minPasswordChangePeriod: [null],
-      maxFailedAttempts: [null],
+      failedAttemptsAllowed: [null],
       active: [false],
     });
   }
@@ -65,33 +66,34 @@ export class PasswordPolicyListComponent implements OnInit {
   }
 
   editPolicy(policy: PasswordPolicy): void {
-    console.log('update button clicked');
     this.selectedPolicy = policy;
     try {
       this.updateForm.setValue({
+        platformType: policy.platformType, // Set platformType
         maxRepeatPasswords: policy.maxRepeatPasswords,
         minPasswordChangePeriod: policy.minPasswordChangePeriod,
-        maxFailedAttempts: policy.maxFailedAttempts,
+        failedAttemptsAllowed: policy.failedAttemptsAllowed,
         active: policy.active,
       });
       console.log('Form values set successfully');
+      this.displayDialog = true; // Open the dialog after form values are set
     } catch (error) {
       console.error('Error setting form values:', error);
     }
-    this.displayDialog = true;
-    console.log('displayDialog:', this.displayDialog);
   }
 
   onSubmit(): void {
     if (this.updateForm.valid && this.selectedPolicy) {
       this.isLoading = true;
       const payload = {
-        platformType: this.selectedPolicy.platformType, // Cannot be changed
+        platformType: this.selectedPolicy.platformType,
         maxRepeatPasswords: Number(this.updateForm.value.maxRepeatPasswords),
         minPasswordChangePeriod: Number(
           this.updateForm.value.minPasswordChangePeriod
         ),
-        maxFailedAttempts: Number(this.updateForm.value.maxFailedAttempts),
+        failedAttemptsAllowed: Number(
+          this.updateForm.value.failedAttemptsAllowed
+        ),
         isActive: this.updateForm.value.active,
       };
 

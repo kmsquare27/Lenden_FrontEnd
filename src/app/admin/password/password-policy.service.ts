@@ -50,19 +50,23 @@ export class PasswordPolicyService {
   submitPasswordRestriction(data: {
     password: string;
     platformType: number;
-    isActive: boolean;
+    active: boolean;
   }) {
     const prepareData = {
       ...data,
       platformType: Number(data?.platformType),
     };
+    console.log(prepareData);
     const payload = {
       data: prepareData,
+      displayData: JSON.stringify(prepareData),
+      remarksDetails: JSON.stringify(prepareData),
       url: '/api/v1/user/restricted-password/create',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION,
       remarks: 'SET_PASSWORD_RESTRICTION',
     };
+
     return this.tempRequestService.makeRequest(payload);
   }
 
@@ -73,7 +77,7 @@ export class PasswordPolicyService {
   updatePasswordRestriction(data: {
     password: string;
     platformType: number;
-    isActive: boolean;
+    active: boolean;
   }) {
     const prepareData = {
       ...data,
@@ -82,6 +86,8 @@ export class PasswordPolicyService {
 
     const payload = {
       data: prepareData,
+      displayData: JSON.stringify(prepareData),
+      remarksDetails: JSON.stringify(prepareData),
       url: '/api/v1/user/restricted-password/update',
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.PASSWORD_RESTRICTION_UPDATE,
@@ -92,9 +98,9 @@ export class PasswordPolicyService {
   }
   submitPasswordPolicy(data: {
     platformType: number;
-    maxRepeatedPasswords: number;
+    maxRepeatPasswords: number;
     minPasswordChangePeriod: number;
-    maxFailedAttempts: number;
+    failedAttemptsAllowed: number;
     isActive: boolean;
   }) {
     const prepareData = {
@@ -105,6 +111,8 @@ export class PasswordPolicyService {
 
     const payload = {
       data: prepareData,
+      displayData: JSON.stringify(prepareData),
+      remarksDetails: JSON.stringify(prepareData),
       url: '/api/v1/user/password-policy/create',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.PASSWORD_POLICY,
@@ -117,7 +125,7 @@ export class PasswordPolicyService {
     platformType: number;
     maxRepeatPasswords: number;
     minPasswordChangePeriod: number;
-    maxFailedAttempts: number;
+    failedAttemptsAllowed: number;
     isActive: boolean;
   }) {
     const prepareData = {
@@ -125,11 +133,13 @@ export class PasswordPolicyService {
       platformType: Number(data?.platformType),
       maxRepeatPasswords: Number(data?.maxRepeatPasswords),
       minPasswordChangePeriod: Number(data?.minPasswordChangePeriod),
-      maxFailedAttempts: Number(data?.maxFailedAttempts),
+      failedAttemptsAllowed: Number(data?.failedAttemptsAllowed),
     };
 
     const payload = {
       data: prepareData,
+      displayData: JSON.stringify(prepareData),
+      remarksDetails: JSON.stringify(prepareData),
       url: '/api/v1/user/password-policy/update',
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.PASSWORD_POLICY_UPDATE,
