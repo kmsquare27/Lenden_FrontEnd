@@ -98,6 +98,10 @@ export class DashboardComponent implements OnInit {
   maxCustomerByGenderDataColor: any;
   maxMerchantEkycStatusData: string = '';
   maxMerchantEkycStatusDataColor: any;
+  userStatus: { activeUsers: number; inactiveUsers: number } = {
+    activeUsers: 0,
+    inactiveUsers: 0,
+  };
 
   isLarge = window.innerWidth >= 700;
   screenSize = window.innerWidth;
@@ -365,6 +369,7 @@ export class DashboardComponent implements OnInit {
     this.getMerchantEkycStatusData();
     this.getTotalCustomerTransactionHistoryData();
     this.getCustomerHourlyTransactionHistoryData();
+    this.getUserStatus();
   }
 
   getLedgerBalanceData() {
@@ -678,6 +683,21 @@ export class DashboardComponent implements OnInit {
         },
       ],
     };
+  }
+  getUserStatus(): void {
+    this.dashboardService.getUserStatus().subscribe({
+      next: (response: any) => {
+        if (response.responseCode === 'S100000') {
+          this.userStatus = response.data;
+          console.log('User Status:', this.userStatus);
+        } else {
+          console.error('Error: Unexpected response', response);
+        }
+      },
+      error: (err: any) => {
+        this.router.navigate(['/admin/error/' + err.status]);
+      },
+    });
   }
 
   getCustomerHourlyTransactionHistoryData() {
