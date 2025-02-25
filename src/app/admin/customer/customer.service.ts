@@ -319,7 +319,7 @@ export class CustomerService {
     const payload = {
       data: {},
       remarksDetails: isWalletLock ? 'Lock request' : 'Unblock request',
-      url: `/api/v1/user/unblock/account/${userIdentity}`,
+      url: `/api/v1/user/settings/unblock/account/${userIdentity}`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.WALLET_BLOCK_UPDATE,
       remarks: FeatureCodeEnum.WALLET_BLOCK_UPDATE,
