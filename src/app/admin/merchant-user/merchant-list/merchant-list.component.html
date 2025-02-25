@@ -36,7 +36,7 @@
         <th>Wallet No.</th>
         <th>Username</th>
         <th>Phone Number</th>
-        <th>Email</th>
+
         <th>Role</th>
         <th>Status</th>
         <th class="text-center">Action</th>
@@ -45,12 +45,17 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-merchantInfo>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td>{{ merchantInfo.merchantIdentity }}</td>
+        <!-- <td>{{ merchantInfo.merchantIdentity }}</td>
         <td>{{ merchantInfo.userName }}</td>
         <td>{{ merchantInfo.mobileNo }}</td>
         <td>{{ merchantInfo.email }}</td>
-        <td>{{ getRoleLabel(merchantInfo.role) }}</td>
+        <td>{{ getRoleLabel(merchantInfo.role) }}</td> -->
         <!-- <td>{{ merchantInfo.isActive ? "Active" : "Inactive" }}</td> -->
+
+        <td>{{ merchantInfo.phoneNumber }}</td>
+        <td>{{ merchantInfo.fullName }}</td>
+        <td>{{ merchantInfo.phoneNumber }}</td>
+        <td>{{ merchantInfo.userType }}</td>
         <td>
           <button
             [ngClass]="

@@ -20,7 +20,7 @@ import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AgentRegistrationService } from '../agent-registration.service';
 import { UserType } from 'src/app/shared/common/common.constant';
-
+import * as saveAs from 'file-saver';
 interface DropdownOption {
   label: string;
   value: string;
@@ -919,5 +919,63 @@ export class AgentRegistrationComponent implements OnInit {
     } else {
       this.BusinessDistrict = [];
     }
+  }
+
+  exportAgentOnboardingTemplate() {
+    this.agentRegistration.exportAgentOnboardingTemplate().subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+  downloadFile(res: any) {
+    const fileName = 'Agent-Onboarding-Template';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
+  onBulkUpload(event: any): void {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+      this.alertService.showWarningMessage(
+        'Please upload only Excel files (.xlsx or .xls)',
+        'ERROR'
+      );
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    this.agentRegistration.bulkAgentOnboarding(formData).subscribe({
+      next: (res: any) => {
+        if (res.responseCode.startsWith('S')) {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+          event.target.value = '';
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
+      },
+    });
   }
 }

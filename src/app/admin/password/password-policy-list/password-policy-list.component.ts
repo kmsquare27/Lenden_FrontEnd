@@ -1,0 +1,121 @@
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { LazyLoadEvent } from 'primeng/api';
+import { PasswordPolicyService } from '../password-policy.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { PasswordPolicy } from '../password-policy.model';
+
+@Component({
+  selector: 'app-password-policy-list',
+  templateUrl: './password-policy-list.component.html',
+  styleUrls: ['./password-policy-list.component.scss'],
+})
+export class PasswordPolicyListComponent implements OnInit {
+  passwordPolicies: PasswordPolicy[] = [];
+  isLoading: boolean = false;
+  totalRecords: number = 0;
+  queryModel = {
+    pageSize: 10,
+    page: 1,
+  };
+
+  selectedPolicy: PasswordPolicy | null = null;
+  displayDialog: boolean = false;
+  updateForm: FormGroup;
+
+  constructor(
+    private passwordPolicyService: PasswordPolicyService,
+    private fb: FormBuilder,
+    private alertService: AlertService
+  ) {
+    this.updateForm = this.fb.group({
+      platformType: [{ value: null, disabled: true }],
+      maxRepeatPasswords: [null],
+      minPasswordChangePeriod: [null],
+      failedAttemptsAllowed: [null],
+      active: [false],
+    });
+  }
+
+  ngOnInit(): void {
+    this.fetchPasswordPolicies();
+  }
+
+  fetchPasswordPolicies(): void {
+    this.isLoading = true;
+    this.passwordPolicyService.getPasswordPolicy().subscribe({
+      next: (response: any) => {
+        this.passwordPolicies = response.data || [];
+        this.totalRecords = response.totalRecords || 0;
+        this.isLoading = false;
+      },
+      error: (error) => {
+        this.isLoading = false;
+        this.alertService.showCommonAlertMessage(
+          'Failed to fetch password policies.',
+          'ERROR'
+        );
+      },
+    });
+  }
+
+  loadData(event: LazyLoadEvent): void {
+    this.queryModel.page = event.first! / event.rows! + 1;
+    this.queryModel.pageSize = event.rows!;
+    this.fetchPasswordPolicies();
+  }
+
+  editPolicy(policy: PasswordPolicy): void {
+    this.selectedPolicy = policy;
+    try {
+      this.updateForm.setValue({
+        platformType: policy.platformType, // Set platformType
+        maxRepeatPasswords: policy.maxRepeatPasswords,
+        minPasswordChangePeriod: policy.minPasswordChangePeriod,
+        failedAttemptsAllowed: policy.failedAttemptsAllowed,
+        active: policy.active,
+      });
+      console.log('Form values set successfully');
+      this.displayDialog = true; // Open the dialog after form values are set
+    } catch (error) {
+      console.error('Error setting form values:', error);
+    }
+  }
+
+  onSubmit(): void {
+    if (this.updateForm.valid && this.selectedPolicy) {
+      this.isLoading = true;
+      const payload = {
+        platformType: this.selectedPolicy.platformType,
+        maxRepeatPasswords: Number(this.updateForm.value.maxRepeatPasswords),
+        minPasswordChangePeriod: Number(
+          this.updateForm.value.minPasswordChangePeriod
+        ),
+        failedAttemptsAllowed: Number(
+          this.updateForm.value.failedAttemptsAllowed
+        ),
+        isActive: this.updateForm.value.active,
+      };
+
+      this.passwordPolicyService.updatePasswordPolicy(payload).subscribe({
+        next: (response: any) => {
+          this.alertService.showResponseAlert(
+            response.body.responseCode,
+            response.body.responseMessage
+          );
+          this.isLoading = false;
+          this.displayDialog = false;
+          this.fetchPasswordPolicies(); // Refresh the list
+        },
+        error: (err: any) => {
+          console.error('Error updating password policy', err);
+          this.alertService.showErrorMessage(
+            'Failed to update password policy.',
+            'ERROR'
+          );
+          this.isLoading = false;
+        },
+      });
+    }
+  }
+}

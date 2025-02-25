@@ -34,6 +34,8 @@ export class CustomerDetailsComponent {
     { value: 12, name: 'Customer PIN Reset' },
   ];
 
+  isShowDeviceDetails: boolean = false;
+
   eKYCStatus = [
     { value: 1, name: 'Basic' },
     { value: 2, name: 'Intermediate' },
@@ -59,7 +61,7 @@ export class CustomerDetailsComponent {
     protected customerService: CustomerService,
     protected chargeService: ChargeService,
     private bankService: BankManagementService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.eKYCForm = this.fb.group({
@@ -152,6 +154,9 @@ export class CustomerDetailsComponent {
           );
         }
         this.customerInfo = res.data;
+        if (this.customerInfo?.deviceDetails != null) {
+          this.isShowDeviceDetails = true;
+        }
         // this.getLinkedBankList();
       },
       error: (err) => {

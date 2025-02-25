@@ -1,0 +1,22 @@
+.row {
+  display: flex;
+  gap: 20px;
+  margin-top: 20px;
+
+  .col-md-6 {
+    flex: 1;
+  }
+}
+
+.total-row {
+  font-weight: bold;
+  background-color: #f8f9fa;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.font-weight-bold {
+  font-weight: 600;
+}

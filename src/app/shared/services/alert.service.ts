@@ -47,6 +47,40 @@ export class AlertService {
     return summary;
   }
 
+  showResponseAlert(responseCode: string, responseMessage: string) {
+    const codePrefix = responseCode.charAt(0).toUpperCase();
+    let severity: string;
+    let summary: string;
+
+    switch (codePrefix) {
+      case 'S':
+        severity = 'success';
+        summary = 'Success';
+        break;
+      case 'E':
+        severity = 'error';
+        summary = 'Error';
+        break;
+      case 'W':
+        severity = 'warn';
+        summary = 'Warning';
+        break;
+      case 'I':
+        severity = 'info';
+        summary = 'Information';
+        break;
+      default:
+        severity = 'info';
+        summary = 'Notice';
+    }
+
+    this.messageService.add({
+      severity,
+      summary,
+      detail: responseMessage,
+    });
+  }
+
   showCommonAlertMessage(responseMessage: string, responseCode?: string) {
     if (responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
       this.messageService.add({

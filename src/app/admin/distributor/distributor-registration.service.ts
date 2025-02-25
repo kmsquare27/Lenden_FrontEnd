@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 @Injectable({
   providedIn: 'root',
@@ -34,8 +35,9 @@ export class DistributorRegistrationService {
       this.applicationConfigService.getEndpointFor('meta/bank/list');
     this.bankBranchUrl =
       this.applicationConfigService.getEndpointFor('meta/branches/list');
-    this.userBankUrl =
-      this.applicationConfigService.getEndpointFor('user/details/account/bank');
+    this.userBankUrl = this.applicationConfigService.getEndpointFor(
+      'user/details/account/bank'
+    );
     this.resourceUrlDistributorlist =
       this.applicationConfigService.getEndpointFor('user/list/distributor');
   }
@@ -70,5 +72,19 @@ export class DistributorRegistrationService {
   getUserBank(userIdentity: string): Observable<any> {
     const fullUrl = `${this.userBankUrl}/${encodeURIComponent(userIdentity)}`;
     return this.http.get<any>(fullUrl);
+  }
+
+  exportDistributorOnboardingTemplate(): Observable<any> {
+    return this.http.get(
+      `${this.resourceUrl}/bulk/demo/export?userType=${UserType.DISTRIBUTOR}`,
+      { responseType: 'arraybuffer' }
+    );
+  }
+
+  bulkDistributorOnboarding(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.resourceUrl}/bulk?userType=${UserType.DISTRIBUTOR}`,
+      payload
+    );
   }
 }

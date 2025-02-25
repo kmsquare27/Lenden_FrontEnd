@@ -1,0 +1,87 @@
+import { Component } from '@angular/core';
+import {
+  IUNSanctionedUser,
+  IUNSanctionedUserFilter,
+} from '../un-sanction.model';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { UnSanctionService } from '../un-sanction.service';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+
+@Component({
+  selector: 'app-un-sanction-list',
+  templateUrl: './un-sanction-list.component.html',
+  styleUrls: ['./un-sanction-list.component.scss'],
+})
+export class UnSanctionListComponent {
+  unSanctions: IUNSanctionedUser[] | any[] = [];
+  queryModel: IUNSanctionedUserFilter = new IUNSanctionedUserFilter(0, 10);
+
+  totalSize = 0;
+
+  maxFromDate: any = new Date();
+  minFromDate: any;
+  maxToDate: any = new Date();
+  minToDate: any;
+
+  constructor(
+    protected commonService: CommonService,
+    protected unSanctionService: UnSanctionService
+  ) {}
+
+  protected getList() {
+    this.unSanctionService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.data.currentPage;
+        this.queryModel.pageSize = res.data.pageSize;
+        this.totalSize = res.data.totalItems;
+        this.unSanctions = [...res.data.data];
+        console.log('Get List', this.unSanctions);
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
+  }
+
+  protected loadData(event: LazyLoadEvent) {
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+    this.getList();
+  }
+
+  protected onFilter(op: OverlayPanel, event: Event) {
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
+      this.queryModel.toDate = new Date(this.queryModel.toDate);
+
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
+    }
+
+    if (
+      this.queryModel.nid ||
+      this.queryModel.phoneNumber ||
+      this.queryModel.status ||
+      (this.queryModel.fromDate && this.queryModel.toDate)
+    ) {
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+      this.getList();
+      op.toggle(event);
+    }
+  }
+
+  protected onReset(op: OverlayPanel, event: Event) {
+    this.maxFromDate = new Date();
+    this.maxToDate = new Date();
+    this.queryModel = new IUNSanctionedUserFilter(0, 10);
+    this.getList();
+    op.toggle(event);
+  }
+}

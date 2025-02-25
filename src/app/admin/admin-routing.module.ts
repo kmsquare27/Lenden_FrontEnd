@@ -621,6 +621,18 @@ const routes: Routes = [
           ),
         data: { breadcrumb: 'Commission Config' },
       },
+      {
+        path: 'password-policy',
+        loadChildren: () =>
+          import('./password/password.module').then((m) => m.PasswordModule),
+      },
+      {
+        path: 'un-sanction',
+        loadChildren: () =>
+          import('./un-sanction/un-sanction.module').then(
+            (m) => m.UnSanctionModule
+          ),
+      },
     ],
   },
 ];
