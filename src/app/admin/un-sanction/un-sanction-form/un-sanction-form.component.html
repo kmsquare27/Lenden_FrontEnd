@@ -2,7 +2,7 @@
   <div class="card" *ngIf="editForm">
     <div class="card-title">
       <h3>
-        {{ unSanction?.id !== null ? "Edit" : "Create" }} UN Sanctioned User
+        {{ unSanction?.nid !== null ? "Edit" : "Create" }} UN Sanctioned User
       </h3>
     </div>
     <div class="col-12">
@@ -22,7 +22,7 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="phoneNumber">Phone Number</label>
+            <label htmlFor="phoneNumber">Mobile Number</label>
             <input
               pInputText
               id="phoneNumber"
@@ -34,26 +34,20 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="unscrStartDate">UNSCR Start Date</label>
-            <p-calendar
-              id="unscrStartDate"
+            <app-custom-calendar
               formControlName="unscrStartDate"
-              dateFormat="yy-mm-dd"
-              [showIcon]="true"
-              appendTo="body"
-              styleClass="w-100"
-            ></p-calendar>
+              [queryModel]="editForm.get('unscrStartDate')!.value"
+              calendarType="from"
+            ></app-custom-calendar>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="unscrEndDate">UNSCR End Date</label>
-            <p-calendar
-              id="unscrEndDate"
+            <app-custom-calendar
               formControlName="unscrEndDate"
-              dateFormat="yy-mm-dd"
-              [showIcon]="true"
-              appendTo="body"
-              styleClass="w-100"
-            ></p-calendar>
+              [queryModel]="editForm.get('unscrEndDate')!.value"
+              calendarType="to"
+            ></app-custom-calendar>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">

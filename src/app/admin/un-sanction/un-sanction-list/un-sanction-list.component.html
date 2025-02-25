@@ -50,7 +50,7 @@
         <td>{{ unSanction.phoneNumber }}</td>
         <td>{{ unSanction.unscrStartDate | date }}</td>
         <td>{{ unSanction.unscrEndDate | date }}</td>
-        <td>{{ "Active" }}</td>
+        <td>{{ unSanction.status ? "Active" : "Inactive" }}</td>
         <td>
           <div class="btn-wrapper">
             <button
@@ -59,7 +59,7 @@
               type="button"
               icon="pi pi-pencil"
               class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="['./', 'edit', unSanction.status]"
+              [routerLink]="['./', 'edit', unSanction.nid]"
             ></button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                 class="p-button-rounded p-button-text p-button-danger" (click)="delete(transactionFeature.id)"></button> -->
@@ -102,8 +102,8 @@
           <label htmlFor="transactionCategoryCode">Status</label>
           <p-dropdown
             [options]="[
-              { label: 'Active', value: 'active' },
-              { label: 'Inactive', value: 'inactive' }
+              { label: 'Active', value: true },
+              { label: 'Inactive', value: false }
             ]"
             [(ngModel)]="queryModel.status"
             placeholder="Select Status"

@@ -1,13 +1,16 @@
-import { Status } from './../../campaign/campaign.model';
-import { Subject } from 'rxjs';
-import { UnSanctionService } from './../un-sanction.service';
-import { Component, OnInit } from '@angular/core';
-import { IUNSanctionedUser, NewUNSanctionedUser } from '../un-sanction.model';
+import { TempRequestService } from './../../../core/services/temp-request.service';
 import { Location } from '@angular/common';
-import { AlertService } from 'src/app/shared/services/alert.service';
+import { Component, OnInit } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { WhiteSpaceValidator } from 'src/app/shared/validators/white-space.validator';
+import { IUNSanctionedUser, NewUNSanctionedUser } from '../un-sanction.model';
+import { UnSanctionService } from './../un-sanction.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { MessageService } from 'primeng/api';
+import { finalize, Observable } from 'rxjs';
+import { HttpResponse } from '@angular/common/http';
 
 /**
  * A partial Type with required key is used as form input.
@@ -52,18 +55,23 @@ export class UnSanctionFormComponent implements OnInit {
 
   previousData: any;
   updatedData: any;
+  remarksDetails: any;
   nid: string | any;
   isEditMode = false;
   isSaving = false;
 
   unSanctionUser: IUNSanctionedUser | any;
   editForm: UnSanctionFormGroup = this.createUnSanctionFormGroup();
+  displayData: any;
 
   constructor(
     private unSanctionService: UnSanctionService,
     private location: Location,
     private alertService: AlertService,
-    protected activatedRoute: ActivatedRoute
+    protected activatedRoute: ActivatedRoute,
+    protected tempRequestService: TempRequestService,
+    protected commonService: CommonService,
+    protected messageService: MessageService
   ) {}
 
   ngOnInit(): void {
@@ -193,29 +201,74 @@ export class UnSanctionFormComponent implements OnInit {
     console.log('Updated data', this.updatedData);
   }
 
+  getUnSanction(form: UnSanctionFormGroup): IUNSanctionedUser {
+    return form.getRawValue() as IUNSanctionedUser;
+  }
+
   saveFormData(): void {
-    this.unSanctionService.saveUnSanctionInfo(this.unSanction).subscribe({
-      next: (res) => {
-        if (res.responseCode.startsWith('S')) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          this.location.back();
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
-      },
-      error: (err) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
+    this.loadData();
+    this.displayData = JSON.stringify(this.updatedData);
+    this.isSaving = true;
+    const unsanction = this.getUnSanction(this.editForm);
+    console.log('UN Sanctioned Data--->>>', unsanction);
+
+    // If you need to add a name property like in the transaction feature example
+    // unsanction['someName'] = this.selectedCategory?.someName;
+
+    if (this.isEditMode) {
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
+
+      if (this.remarksDetails.startsWith('F')) {
+        this.subscribeToSaveResponse(
+          this.unSanctionService.update(
+            unsanction,
+            this.displayData,
+            this.remarksDetails
+          )
         );
-      },
+      } else {
+        this.isSaving = false;
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
+      }
+    } else {
+      this.remarksDetails = 'New data has been created';
+      this.subscribeToSaveResponse(
+        this.unSanctionService.create(
+          unsanction,
+          this.displayData,
+          this.remarksDetails
+        )
+      );
+    }
+  }
+
+  protected onSaveFinalize(): void {
+    this.isSaving = false;
+  }
+
+  protected subscribeToSaveResponse(
+    result: Observable<HttpResponse<any>>
+  ): void {
+    result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
+      next: (res: any) =>
+        this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
+      error: (err) =>
+        this.onSaveError(err.error.responseMessage, err.error.responseCode),
     });
+  }
+
+  protected onSaveSuccess(message: string, code: string): void {
+    this.alertService.showCommonAlertMessage(message, code);
+    this.previousState();
+  }
+
+  protected onSaveError(message: string, code: string): void {
+    this.alertService.showCommonAlertMessage(message, code);
   }
 
   previousState(): void {
