@@ -76,6 +76,7 @@ export class UnSanctionFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.nid = this.activatedRoute.snapshot.params['nid'] || null;
+    console.log('-----params------', this.nid);
     if (this.nid !== null) {
       this.isEditMode = true;
       this.getDetails(this.nid);
@@ -92,6 +93,7 @@ export class UnSanctionFormComponent implements OnInit {
     this.unSanctionService.find(nid).subscribe({
       next: (res: any) => {
         this.unSanction = res.body.data;
+        console.log('---------details-------', this.unSanction);
         this.updateForm(this.unSanction as any);
       },
       error: (err: any) => console.log(err),
@@ -165,16 +167,16 @@ export class UnSanctionFormComponent implements OnInit {
 
   resetForm(
     form: UnSanctionFormGroup,
-    transactionFeature: UnSanctionFormGroupInput
+    unsanction: UnSanctionFormGroupInput
   ): void {
-    const transactionFeatureRawValue = {
+    const unSanctionRawValue = {
       ...this.getFormDefaults(),
-      ...transactionFeature,
+      ...unsanction,
     };
     form.reset(
       {
-        ...transactionFeatureRawValue,
-        id: { value: transactionFeatureRawValue.id, disabled: true },
+        ...unSanctionRawValue,
+        id: { value: unSanctionRawValue.id, disabled: true },
       } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
     );
   }

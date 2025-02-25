@@ -1,9 +1,7 @@
 <div class="col-12">
   <div class="card" *ngIf="editForm">
     <div class="card-title">
-      <h3>
-        {{ unSanction?.nid !== null ? "Edit" : "Create" }} UN Sanctioned User
-      </h3>
+      <h3>{{ isEditMode ? "Edit" : "Create" }} UN Sanctioned User</h3>
     </div>
     <div class="col-12">
       <form [formGroup]="editForm" class="form-container">
@@ -32,22 +30,28 @@
             />
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="unscrStartDate">UNSCR Start Date</label>
-            <app-custom-calendar
-              formControlName="unscrStartDate"
-              [queryModel]="editForm.get('unscrStartDate')!.value"
-              calendarType="from"
-            ></app-custom-calendar>
-          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex">
+            <div class="w-50 me-2">
+              <label htmlFor="unscrStartDate">UNSCR Start Date</label>
+              <p-calendar
+                formControlName="unscrStartDate"
+                [showButtonBar]="true"
+                dateFormat="yy-mm-dd"
+                [showTime]="true"
+                [showSeconds]="true"
+              ></p-calendar>
+            </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="unscrEndDate">UNSCR End Date</label>
-            <app-custom-calendar
-              formControlName="unscrEndDate"
-              [queryModel]="editForm.get('unscrEndDate')!.value"
-              calendarType="to"
-            ></app-custom-calendar>
+            <div class="w-50">
+              <label htmlFor="unscrEndDate">UNSCR End Date</label>
+              <p-calendar
+                formControlName="unscrEndDate"
+                [showButtonBar]="true"
+                dateFormat="yy-mm-dd"
+                [showTime]="true"
+                [showSeconds]="true"
+              ></p-calendar>
+            </div>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
