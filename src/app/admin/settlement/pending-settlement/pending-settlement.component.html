@@ -1,0 +1,17 @@
+<div class="transaction-container">
+  <form
+    class="search-form"
+    [formGroup]="searchForm"
+    (ngSubmit)="searchTransaction()"
+  >
+    <div class="form-group">
+      <input
+        type="text"
+        formControlName="transactionRefNo"
+        placeholder="Search by Transaction Reference"
+        class="search-input"
+      />
+      <button type="submit" class="search-button">Search</button>
+    </div>
+  </form>
+</div>

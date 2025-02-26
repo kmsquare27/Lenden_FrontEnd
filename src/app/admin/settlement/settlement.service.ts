@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
@@ -9,7 +9,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { ISettlementAggregatorFilter } from './settlement.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SettlementService {
   merchantReconciliationResourceUrl: string;
@@ -20,35 +20,69 @@ export class SettlementService {
   merchantSettlementRequestUrl: string;
   // aggregatorSettlementResourceUrl: string;
   aggregatorSettlementRequestUrl: string;
+  refundableListUrl: string;
+  refundableProcessUrl: string;
+  settlementUrl: string;
 
   constructor(
     protected http: HttpClient,
     protected commonService: CommonService,
     protected applicationConfigService: ApplicationConfigService,
     protected tempRequestService: TempRequestService,
-    protected configService: ApplicationConfigService,
+    protected configService: ApplicationConfigService
   ) {
-    this.merchantReconciliationResourceUrl = this.applicationConfigService.getEndpointFor('payment/settlement/merchant-reconciliation');
+    this.merchantReconciliationResourceUrl =
+      this.applicationConfigService.getEndpointFor(
+        'payment/settlement/merchant-reconciliation'
+      );
     // this.merchantReconciliationRequestUrl = this.applicationConfigService.getRequestUrlFor('payment/settlement/merchant-reconciliation');
-    this.aggregatorReconciliationResourceUrl = this.applicationConfigService.getEndpointFor('payment/settlement/aggregator-reconciliation');
+    this.aggregatorReconciliationResourceUrl =
+      this.applicationConfigService.getEndpointFor(
+        'payment/settlement/aggregator-reconciliation'
+      );
     // this.aggregatorReconciliationRequestUrl = this.applicationConfigService.getRequestUrlFor('payment/settlement/aggregator-reconciliation');
     // this.merchantSettlementResourceUrl = this.applicationConfigService.getEndpointFor('payment/settlement/merchant-settlement');
-    this.merchantSettlementRequestUrl = this.applicationConfigService.getRequestUrlFor('payment/settlement/merchant-settlement');
+    this.merchantSettlementRequestUrl =
+      this.applicationConfigService.getRequestUrlFor(
+        'payment/settlement/merchant-settlement'
+      );
     // this.aggregatorSettlementResourceUrl = this.applicationConfigService.getEndpointFor('payment/settlement/aggregator-settlement');
-    this.aggregatorSettlementRequestUrl = this.applicationConfigService.getRequestUrlFor('payment/settlement/aggregator-settlement');
+    this.aggregatorSettlementRequestUrl =
+      this.applicationConfigService.getRequestUrlFor(
+        'payment/settlement/aggregator-settlement'
+      );
+    this.refundableListUrl = this.applicationConfigService.getEndpointFor(
+      'user/transaction/refundable'
+    );
+    this.refundableProcessUrl = this.applicationConfigService.getEndpointFor(
+      'user/incomplete-transaction/process'
+    );
+    this.settlementUrl = this.applicationConfigService.getEndpointFor(
+      '/api/v1/user/dispute/transaction/history'
+    );
   }
 
   merchantSettlementPending(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
-    return this.http.get<any[]>(`${this.merchantReconciliationResourceUrl}/approved/all?${options}`, { observe: 'response' });
+    return this.http.get<any[]>(
+      `${this.merchantReconciliationResourceUrl}/approved/all?${options}`,
+      { observe: 'response' }
+    );
   }
 
   aggregatorSettlementPending(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
-    return this.http.get<any[]>(`${this.aggregatorReconciliationResourceUrl}/approved/all?${options}`, { observe: 'response' });
+    return this.http.get<any[]>(
+      `${this.aggregatorReconciliationResourceUrl}/approved/all?${options}`,
+      { observe: 'response' }
+    );
   }
 
-  merchantSettlementApprove(data: any, displayData: any, remarksDetails: any): Observable<any> {
+  merchantSettlementApprove(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -56,11 +90,15 @@ export class SettlementService {
       url: `${this.merchantSettlementRequestUrl}/request`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.SETTLEMENT_APPROVE_REQUEST_MERCHANT,
-      remarks: FeatureCodeEnum.SETTLEMENT_APPROVE_REQUEST_MERCHANT
-    }
+      remarks: FeatureCodeEnum.SETTLEMENT_APPROVE_REQUEST_MERCHANT,
+    };
     return this.tempRequestService.makeRequest(payload);
   }
-  aggregatorSettlementApprove(data: any, displayData: any, remarksDetails: any): Observable<any> {
+  aggregatorSettlementApprove(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -68,13 +106,40 @@ export class SettlementService {
       url: `${this.aggregatorSettlementRequestUrl}/request`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.SETTLEMENT_APPROVE_REQUEST_AGGREGATOR,
-      remarks: FeatureCodeEnum.SETTLEMENT_APPROVE_REQUEST_AGGREGATOR
-    }
+      remarks: FeatureCodeEnum.SETTLEMENT_APPROVE_REQUEST_AGGREGATOR,
+    };
     return this.tempRequestService.makeRequest(payload);
   }
-  exportMerchantSettlementPendingRequests(queryModel?:ISettlementAggregatorFilter) {
+  exportMerchantSettlementPendingRequests(
+    queryModel?: ISettlementAggregatorFilter
+  ) {
     const queryStr = this.commonService.toQueryString(queryModel);
-    const api = this.configService.getEndpointFor(`payment/reconciliation/merchant-reconciliation/report`, '/api/', 'v1/');
-    return this.http.get(`${api}?${queryStr}`, {responseType:'arraybuffer'});
+    const api = this.configService.getEndpointFor(
+      `payment/reconciliation/merchant-reconciliation/report`,
+      '/api/',
+      'v1/'
+    );
+    return this.http.get(`${api}?${queryStr}`, { responseType: 'arraybuffer' });
+  }
+
+  getRefundableTransactions(
+    transactionRefNo: string,
+    pageNumber: number,
+    pageSize: number
+  ): Observable<any> {
+    let params = new HttpParams()
+      .set('transactionRefNo', transactionRefNo || '')
+      .set('pageNumber', pageNumber.toString())
+      .set('pageSize', pageSize.toString());
+
+    return this.http.get<any>(this.refundableListUrl, { params });
+  }
+  refundProcess(transactionRefNo: string): Observable<any> {
+    const payload = { transactionRefNo };
+
+    return this.http.post<any>(this.refundableProcessUrl, payload);
+  }
+  getTransactionByReference(refNo: string): Observable<any> {
+    return this.http.get(`${this.settlementUrl}/${refNo}`);
   }
 }

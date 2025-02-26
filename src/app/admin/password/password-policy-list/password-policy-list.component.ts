@@ -110,7 +110,7 @@ export class PasswordPolicyListComponent implements OnInit {
         error: (err: any) => {
           console.error('Error updating password policy', err);
           this.alertService.showErrorMessage(
-            'Failed to update password policy.',
+            'Failed to update password Restriction.',
             'ERROR'
           );
           this.isLoading = false;
