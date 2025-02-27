@@ -32,24 +32,26 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex">
             <div class="w-50 me-2">
-              <label htmlFor="unscrStartDate">UNSCR Start Date</label>
+              <label for="unscrStartDate">UNSCR Start Date</label>
               <p-calendar
                 formControlName="unscrStartDate"
                 [showButtonBar]="true"
-                dateFormat="yy-mm-dd"
-                [showTime]="true"
-                [showSeconds]="true"
+                [hideOnDateTimeSelect]="true"
+                [touchUI]="false"
+                [showIcon]="true"
+                class="custom-calendar"
               ></p-calendar>
             </div>
 
             <div class="w-50">
-              <label htmlFor="unscrEndDate">UNSCR End Date</label>
+              <label for="unscrEndDate">UNSCR End Date</label>
               <p-calendar
                 formControlName="unscrEndDate"
                 [showButtonBar]="true"
-                dateFormat="yy-mm-dd"
-                [showTime]="true"
-                [showSeconds]="true"
+                [hideOnDateTimeSelect]="true"
+                [touchUI]="false"
+                [showIcon]="true"
+                class="custom-calendar"
               ></p-calendar>
             </div>
           </div>

@@ -4,8 +4,8 @@ export interface IUNSanctionedUser {
   id: number;
   nid: string | null;
   phoneNumber: string | null;
-  unscrStartDate: string | null;
-  unscrEndDate: string | null;
+  unscrStartDate: Date | null;
+  unscrEndDate: Date | null;
   status: boolean | null;
   createDate?: string | null;
   updateDate?: string | null;

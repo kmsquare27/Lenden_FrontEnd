@@ -165,7 +165,7 @@ export class TransactionFeatureFormComponent implements OnInit {
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode
-          )
+          );
         },
       });
     }
@@ -268,7 +268,7 @@ export class TransactionFeatureFormComponent implements OnInit {
     this.isSaving = false;
   }
 
-  createTransactionFeatureFormGroup( 
+  createTransactionFeatureFormGroup(
     transactionFeature: TransactionFeatureFormGroupInput = { id: null }
   ): TransactionFeatureFormGroup {
     const transactionFeatureRawValue = {
