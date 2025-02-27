@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { isPresent } from 'src/app/core/util/operator';
+import { UserType } from 'src/app/shared/common/common.constant';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -326,5 +327,15 @@ export class CustomerService {
     };
 
     return this.tempRequestService.makeRequest(payload);
+  }
+  exportCustomerOnboardingTemplate() {
+    return this.http.get(
+      `${this.resourceUrl}/onboard/bulk/demo/export?userType=${UserType.CUSTOMER}`,
+      { responseType: 'arraybuffer' }
+    );
+  }
+  
+  bulkCustomerOnboarding(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.resourceUrl}/onboard/bulk?userType=${UserType.CUSTOMER}`, payload);
   }
 }
