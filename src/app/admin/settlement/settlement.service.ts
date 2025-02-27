@@ -23,6 +23,7 @@ export class SettlementService {
   refundableListUrl: string;
   refundableProcessUrl: string;
   settlementUrl: string;
+  settlementReverseUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -58,7 +59,11 @@ export class SettlementService {
       'user/incomplete-transaction/process'
     );
     this.settlementUrl = this.applicationConfigService.getEndpointFor(
-      '/api/v1/user/dispute/transaction/history'
+      'user/dispute/transaction/history'
+    );
+
+    this.settlementReverseUrl = this.applicationConfigService.getEndpointFor(
+      'user/successful-transaction/process'
     );
   }
 
@@ -141,5 +146,9 @@ export class SettlementService {
   }
   getTransactionByReference(refNo: string): Observable<any> {
     return this.http.get(`${this.settlementUrl}/${refNo}`);
+  }
+  processTransaction(transactionRef: string): Observable<any> {
+    const payload = { transactionRefNo: transactionRef };
+    return this.http.post(`${this.settlementReverseUrl}`, payload);
   }
 }

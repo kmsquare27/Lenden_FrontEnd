@@ -69,11 +69,13 @@ export class RefundableComponent {
 
     this.settlementService.refundProcess(transactionRefNo).subscribe(
       (response) => {
-        console.log('Refund processed successfully:', response);
         this.alertService.showResponseAlert(
           response.responseCode,
           response.responseMessage
         );
+        setTimeout(() => {
+          this.fetchRefundableTransactions();
+        }, 2000);
       },
       (error) => {
         console.error('Error processing refund:', error);
