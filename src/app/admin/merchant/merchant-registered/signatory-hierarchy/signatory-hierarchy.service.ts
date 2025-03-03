@@ -11,6 +11,7 @@ export class SignatoryHierarchyService {
 
   private url = this.applicationConfigService.getEndpointFor('merchant-bulk-disbursement/hierarchy');
   private requestUrl = this.applicationConfigService.getRequestUrlFor('merchant-bulk-disbursement/hierarchy');
+  private requestUrlNew = this.applicationConfigService.getRequestUrlFor('merchant-bulk-disbursement');
 
   constructor(private http: HttpClient,
     private applicationConfigService: ApplicationConfigService,
@@ -35,6 +36,20 @@ export class SignatoryHierarchyService {
       actionType: ActionTypeEnum.POST,
       featureCode: 'UPDATE_SIGNATORY_HIERARCHY',
       remarks: 'UPDATE_SIGNATORY_HIERARCHY'
+    }
+    return this.tempRequestService.makeRequest(payload);
+    // return this.http.post(`${this.url}/update`, payload);
+  }
+
+  setHierarchyConfig(data: any, displayData: any, remarksDetails: any) {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${this.requestUrlNew}/update/hierarchy-count`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: 'ADD_SIGNATORY_HIERARCHY',
+      remarks: 'ADD_SIGNATORY_HIERARCHY'
     }
     return this.tempRequestService.makeRequest(payload);
     // return this.http.post(`${this.url}/update`, payload);

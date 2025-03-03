@@ -6,17 +6,17 @@
   </section>
 
   <p-accordion>
-    <p-accordionTab *ngFor="let menu of menus" [header]="menu.menuTitle">
+    <p-accordionTab *ngFor="let menu of menus" [header]="menu.menuName">
       <span class="text-mute" *ngIf="menu.menuLink !== '#'">
         <p-checkbox type="checkbox"  [value]="menu.menuLinkCode" trueValue="Y" falseValue="N" [(ngModel)]="menu.hasAccess"
         [inputId]="menu.menuLinkCode" [binary]="true"></p-checkbox>
         {{menu.menuLink}}
       </span>
       <div class="p-3">
-        <div *ngFor="let subMenu of menu.menuResponses">
+        <div *ngFor="let subMenu of menu.subMenus">
           <p-checkbox type="checkbox"  [value]="subMenu.menuLinkCode" trueValue="Y" falseValue="N" [(ngModel)]="subMenu.hasAccess"
             [inputId]="subMenu.menuLinkCode" [binary]="true"></p-checkbox>
-          <label class="mx-2" [for]="subMenu.menuLinkCode">{{ subMenu.menuTitle }}</label> <br>
+          <label class="mx-2" [for]="subMenu.menuLinkCode">{{ subMenu.menuName }}</label> <br>
           <span class="text-mute">
             <small>{{subMenu.menuLink}}</small>
           </span>
