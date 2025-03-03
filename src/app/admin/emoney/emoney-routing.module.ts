@@ -6,36 +6,36 @@ import { EmoneyRequestAllListComponent } from './emoney-request-all-list/emoney-
 import { EmoneyFormComponent } from './emoney-form/emoney-form.component';
 
 const routes: Routes = [
-  { path: '', redirectTo: 'request/all', pathMatch: 'full'},
-  {
-    path: 'request/create',
-    component: EmoneyFormComponent,
-    data: { breadcrumb: null }
-  },
+  { path: '', redirectTo: 'request/all', pathMatch: 'full' },
+  // {
+  //   path: 'request/create',
+  //   component: EmoneyFormComponent,
+  //   data: { breadcrumb: null },
+  // },
   {
     path: 'request/edit/:id',
     component: EmoneyFormComponent,
-    data: { breadcrumb: null }
+    data: { breadcrumb: null },
   },
   {
     path: 'request/all',
     component: EmoneyRequestAllListComponent,
-    data: { breadcrumb: null }
+    data: { breadcrumb: null },
   },
-  {
-    path: 'request',
-    component: EmoneyRequestListComponent,
-    data: { breadcrumb: null }
-  },
+  // {
+  //   path: 'request',
+  //   component: EmoneyRequestListComponent,
+  //   data: { breadcrumb: null },
+  // },
   {
     path: 'request-pending',
     component: EmoneyRequestPendingListComponent,
-    data: { breadcrumb: null }
-  }
+    data: { breadcrumb: null },
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class EmoneyRoutingModule { }
+export class EmoneyRoutingModule {}
