@@ -38,6 +38,9 @@ import { PendingMerchantComponent } from './pending-merchant/pending-merchant.co
 import { AllMerchantComponent } from './all-merchant/all-merchant.component';
 import { MerchantListBaseComponent } from './shared/merchant-list-base/merchant-list-base.component';
 import { DialogService } from 'primeng/dynamicdialog';
+import {
+  SignatoryHierarchySetComponent
+} from "./merchant-registered/signatory-hierarchy/signatory-hierarchy-add/signatory-hierarcy-set.component";
 @NgModule({
   declarations: [
     MerchantRequestListComponent,
@@ -64,6 +67,7 @@ import { DialogService } from 'primeng/dynamicdialog';
     PendingMerchantComponent,
     AllMerchantComponent,
     MerchantListBaseComponent,
+    SignatoryHierarchySetComponent,
   ],
   imports: [
     CommonModule,

@@ -8,6 +8,9 @@ import { MerchantRegisteredFormComponent } from "./merchant-registered-form/merc
 import { MerchantRegisteredListComponent } from "./merchant-registered-list/merchant-registered-list.component";
 import { SignatoryHierarchyComponent } from "./signatory-hierarchy/signatory-hierarchy/signatory-hierarchy.component";
 import { MerchantRegisteredBankFormComponent } from "../merchant-registered/merchant-registered-bank-form/merchant-registered-bank-form.component";
+import {
+  SignatoryHierarchySetComponent
+} from "./signatory-hierarchy/signatory-hierarchy-add/signatory-hierarcy-set.component";
 
 export const MERCHANT_RESET_PIN_ROUTES = [
   {path: '', redirectTo: 'step-1', pathMatch: 'full'},
@@ -62,5 +65,9 @@ export const MERCHANT_REGISTERED_ROUTES = [
   {
     path: 'registered/:userIdentity/docs',
     component: MerchantFileComponent
+  },
+  {
+    path: 'set-signatory-hierarchy',
+    component: SignatoryHierarchySetComponent
   }
 ];
