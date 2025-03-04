@@ -25,6 +25,14 @@ export const EMONEY_STATUS = [
   { value: '6', label: 'Transaction Failed' },
 ];
 
+export const USER_TYPE_LIST = [
+  { value: '1', label: 'Customer' },
+  { value: '2', label: 'Merchant' },
+  { value: '3', label: 'Agent' },
+  { value: '4', label: 'Distributor' },
+  { value: '5', label: 'Dsr' },
+];
+
 export enum UserType {
   CUSTOMER = 1,
   MERCHANT = 2,
