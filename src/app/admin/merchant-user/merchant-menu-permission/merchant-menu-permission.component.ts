@@ -15,11 +15,11 @@ export class MerchantMenuPermissionComponent {
   merchantMenus: any[] = [];
   username: any;
   menuLinkCodeList: any[] = [];
-  displayData: any;		
-  remarksDetails: any;		
-  previousMenu: any;		
-  previousData: any;		
-  updatedData: any;		
+  displayData: any;
+  remarksDetails: any;
+  previousMenu: any;
+  previousData: any;
+  updatedData: any;
   menusCopy: any[] = [];
 
   constructor(
@@ -36,19 +36,19 @@ export class MerchantMenuPermissionComponent {
   }
 
   getMenuByUser(username: any) {
-    this.merchantUserService.merchantUserMenus(username).subscribe({
+    this.merchantUserService.merchantUserMenusByUser(username).subscribe({
       next: (res: any) => {
-        
+
         // const sortedMenus = res.body.data.sort((a: any, b: any) => {
         //   return a.position - b.position;
         // });
         // this.merchantMenus = res.body.data;
         this.menus = res.body.data;
-        this.previousMenu = res.body.data.map((menu :any)=> menu);		
-        console.log(this.previousMenu);		
+        this.previousMenu = res.body.data.map((menu :any)=> menu);
+        console.log(this.previousMenu);
         this.menusCopy = JSON.parse(JSON.stringify(this.previousMenu));
 
-        
+
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
@@ -78,28 +78,28 @@ export class MerchantMenuPermissionComponent {
   }
 
   findAllByKeySubMenus(): any {
-    const subMenuLinkCode= this.menus.map(menu => this.findAllByKey(menu.menuResponses, 'menuLinkCode'));
+    const subMenuLinkCode= this.menus.map(menu => this.findAllByKey(menu.subMenus, 'menuLinkCode'));
     return subMenuLinkCode.flat();
-    
+
   }
-  
-  
+
+
 
   loadData() {
     this.previousData = this.menusCopy.map((data:any) => ({
       menuLink: data.menuLink,
       menuLinkCode: data.menuLinkCode,
-      menuTitle: data.menuTitle,
+      menuTitle: data.menuName,
       hasAccess: data.hasAccess,
-      menuResponses: data.menuResponses,
+      menuResponses: data.subMenus,
     }));
 
     this.updatedData = this.menus.map(menu => ({
       menuLink: menu.menuLink,
       menuLinkCode: menu.menuLinkCode,
-      menuTitle: menu.menuTitle,
+      menuTitle: menu.menuName,
       hasAccess: menu.hasAccess,
-      menuResponses: menu.menuResponses,
+      menuResponses: menu.subMenus,
     }));
     this.displayData = this.updatedData;
     this.displayData = this.updatedData.map((menu:any) => {
@@ -123,8 +123,8 @@ export class MerchantMenuPermissionComponent {
       menuLinkCode,
       userName: this.username,
     }
-    
-  
+
+
     this.remarksDetails = this.tempRequestService.compareChangesInArrayForMenuPermission('','menuTitle',this.previousData, this.updatedData,false);
     console.log(payload);
     console.log(this.findAllByKey(this.menus, 'menuLinkCode'));

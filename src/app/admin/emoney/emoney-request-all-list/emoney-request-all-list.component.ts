@@ -60,17 +60,16 @@ export class EmoneyRequestAllListComponent {
   }
 
   protected getList() {
-    // this.emoneyService.queryAll(this.queryModel)
-    //   .subscribe({
-    //     next: (res: any) => {
-    //       this.queryModel.pageNumber = res.body.data.currentPage;
-    //       this.queryModel.pageSize = res.body.data.pageSize;
-    //       this.totalSize = res.body.data.totalItems;
-    //       this.requestList = [...res.body.data.data];
-    //     },
-    //     error: (err: any) => {
-    //     }
-    //   });
+    this.queryModel.userType = 2;
+    this.emoneyService.queryAll(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.requestList = [...res.body.data.data];
+      },
+      error: (err: any) => {},
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {

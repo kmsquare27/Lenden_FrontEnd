@@ -1,8 +1,14 @@
 import { TempRequestService } from './../../../core/services/temp-request.service';
 import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { WhiteSpaceValidator } from 'src/app/shared/validators/white-space.validator';
 import { IUNSanctionedUser, NewUNSanctionedUser } from '../un-sanction.model';
@@ -31,16 +37,15 @@ type UnSanctionFormDefaults = Pick<NewUNSanctionedUser, 'id'>;
 
 type UnSanctionFormGroupContent = {
   id: FormControl<IUNSanctionedUser['id'] | NewUNSanctionedUser['id']>;
+  nid: FormControl<string | null>;
+  phoneNumber: FormControl<string | null>;
+  unscrStartDate: FormControl<Date | null>;
+  unscrEndDate: FormControl<Date | null>;
 
-  nid: FormControl<IUNSanctionedUser['nid']>;
-  phoneNumber: FormControl<IUNSanctionedUser['phoneNumber']>;
-  unscrStartDate: FormControl<IUNSanctionedUser['unscrStartDate']>;
-
-  unscrEndDate: FormControl<IUNSanctionedUser['unscrEndDate']>;
-  status: FormControl<IUNSanctionedUser['status']>;
-  createDate: FormControl<IUNSanctionedUser['createDate']>;
-  updateDate: FormControl<IUNSanctionedUser['updateDate']>;
-  approvedDate: FormControl<IUNSanctionedUser['approvedDate']>;
+  status: FormControl<boolean | null>;
+  createDate: FormControl<Date | null>;
+  updateDate: FormControl<Date | null>;
+  approvedDate: FormControl<Date | null>;
 };
 
 export type UnSanctionFormGroup = FormGroup<UnSanctionFormGroupContent>;
@@ -93,7 +98,6 @@ export class UnSanctionFormComponent implements OnInit {
     this.unSanctionService.find(nid).subscribe({
       next: (res: any) => {
         this.unSanction = res.body.data;
-        console.log('---------details-------', this.unSanction);
         this.updateForm(this.unSanction as any);
       },
       error: (err: any) => console.log(err),
@@ -106,9 +110,18 @@ export class UnSanctionFormComponent implements OnInit {
     };
   }
 
-  protected updateForm(unSanctionUser: IUNSanctionedUser): void {
-    this.unSanctionUser = unSanctionUser;
-    this.resetForm(this.editForm, unSanctionUser);
+  protected updateForm(userData: IUNSanctionedUser): void {
+    this.unSanctionUser = userData;
+
+    if (userData.unscrStartDate) {
+      this.unSanctionUser.unscrStartDate = new Date(userData.unscrStartDate);
+    }
+
+    if (userData.unscrEndDate) {
+      this.unSanctionUser.unscrEndDate = new Date(userData.unscrEndDate);
+    }
+
+    this.resetForm(this.editForm, this.unSanctionUser);
   }
 
   createUnSanctionFormGroup(
@@ -118,6 +131,7 @@ export class UnSanctionFormComponent implements OnInit {
       ...this.getFormDefaults(),
       ...unSanction,
     };
+
     return new FormGroup<UnSanctionFormGroupContent>({
       id: new FormControl(
         { value: unSanctionRawValue.id, disabled: true },
@@ -141,27 +155,34 @@ export class UnSanctionFormComponent implements OnInit {
           ],
         }
       ),
-      unscrStartDate: new FormControl<string | null>(
-        unSanctionRawValue.unscrStartDate ?? null,
-        {
-          validators: [WhiteSpaceValidator.cannotContainOnlySpace],
-        }
+      unscrStartDate: new FormControl<Date | null>(
+        unSanctionRawValue.unscrStartDate
+          ? new Date(unSanctionRawValue.unscrStartDate)
+          : null
       ),
-      unscrEndDate: new FormControl<string | null>(
-        unSanctionRawValue.unscrEndDate ?? null,
-        {
-          validators: [Validators.required],
-        }
+      unscrEndDate: new FormControl<Date | null>(
+        unSanctionRawValue.unscrEndDate
+          ? new Date(unSanctionRawValue.unscrEndDate)
+          : null
       ),
       status: new FormControl<boolean | null>(
-        unSanctionRawValue.status ?? null,
-        {
-          validators: [Validators.required],
-        }
+        unSanctionRawValue.status ?? null
       ),
-      createDate: new FormControl(unSanctionRawValue.createDate),
-      updateDate: new FormControl(unSanctionRawValue.updateDate),
-      approvedDate: new FormControl(unSanctionRawValue.approvedDate),
+      createDate: new FormControl<Date | null>(
+        unSanctionRawValue.createDate
+          ? new Date(unSanctionRawValue.createDate)
+          : null
+      ),
+      updateDate: new FormControl<Date | null>(
+        unSanctionRawValue.updateDate
+          ? new Date(unSanctionRawValue.updateDate)
+          : null
+      ),
+      approvedDate: new FormControl<Date | null>(
+        unSanctionRawValue.approvedDate
+          ? new Date(unSanctionRawValue.approvedDate)
+          : null
+      ),
     });
   }
 
@@ -199,8 +220,6 @@ export class UnSanctionFormComponent implements OnInit {
       status: this.editForm?.value.status,
       createDate: this.editForm?.value.createDate,
     };
-
-    console.log('Updated data', this.updatedData);
   }
 
   getUnSanction(form: UnSanctionFormGroup): IUNSanctionedUser {
