@@ -33,7 +33,9 @@ export class PasswordPolicyListComponent implements OnInit {
       maxRepeatPasswords: [null],
       minPasswordChangePeriod: [null],
       failedAttemptsAllowed: [null],
-      active: [false],
+      isActive: [false],
+      maxPasswordLength: [null],
+      minPasswordLength: [null],
     });
   }
 
@@ -69,14 +71,16 @@ export class PasswordPolicyListComponent implements OnInit {
     this.selectedPolicy = policy;
     try {
       this.updateForm.setValue({
-        platformType: policy.platformType, // Set platformType
+        platformType: policy.platformType,
         maxRepeatPasswords: policy.maxRepeatPasswords,
         minPasswordChangePeriod: policy.minPasswordChangePeriod,
         failedAttemptsAllowed: policy.failedAttemptsAllowed,
-        active: policy.active,
+        isActive: policy.isActive,
+        maxPasswordLength: policy.maxPasswordLength,
+        minPasswordLength: policy.minPasswordLength,
       });
       console.log('Form values set successfully');
-      this.displayDialog = true; // Open the dialog after form values are set
+      this.displayDialog = true;
     } catch (error) {
       console.error('Error setting form values:', error);
     }
@@ -94,7 +98,9 @@ export class PasswordPolicyListComponent implements OnInit {
         failedAttemptsAllowed: Number(
           this.updateForm.value.failedAttemptsAllowed
         ),
-        isActive: this.updateForm.value.active,
+        isActive: this.updateForm.value.isActive,
+        maxPasswordLength: Number(this.updateForm.value.maxPasswordLength),
+        minPasswordLength: Number(this.updateForm.value.minPasswordLength),
       };
 
       this.passwordPolicyService.updatePasswordPolicy(payload).subscribe({
@@ -105,7 +111,7 @@ export class PasswordPolicyListComponent implements OnInit {
           );
           this.isLoading = false;
           this.displayDialog = false;
-          this.fetchPasswordPolicies(); // Refresh the list
+          this.fetchPasswordPolicies();
         },
         error: (err: any) => {
           console.error('Error updating password policy', err);
