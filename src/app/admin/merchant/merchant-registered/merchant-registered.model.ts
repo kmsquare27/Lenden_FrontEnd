@@ -38,6 +38,7 @@ export interface IMerchantRegistered {
   monthlyIncome?: string;
   tin?: string;
 }
+
 export interface IMerchantRequest {
   merchantId?: number;
   userIdentity?: string;
@@ -74,9 +75,38 @@ export class IMerchantRegisteredFilter extends QueryModel {
   accountSource?: any | null;
 }
 
+// API Response Interface
+export interface IMerchantApiResponse {
+  responseCode: string;
+  responseMessage: string;
+  data: {
+    currentPage: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+    data: INewMerchantRegistered[];
+  };
+}
+
+export interface INewMerchantRegistered {
+  phoneNumber: string;
+  fullName: string;
+  onboarderIdentity: string;
+  onboarderUserType: string;
+  accountSourceType: string;
+  occupation: string;
+  nid: string;
+  userLevel: string;
+  gender: string;
+  presentAddress: string;
+  requstedAt: string;
+  userType: string;
+  userId: number;
+}
+
 export class IMerchantBankAccount extends QueryModel {
-  id?:'';
-  userIdentity?: any ;
+  id?: '';
+  userIdentity?: any;
   bankAccountName?: string | null;
   bankName?: string | null;
   bankBranchName?: string | null;

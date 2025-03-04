@@ -1,22 +1,27 @@
 import { Component } from '@angular/core';
-import { PayoutService } from '../../payout.service';
-import { Router, ActivatedRoute } from '@angular/router';
-import * as saveAs from 'file-saver';
-import { ConfirmEventType, ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api';
+import { Router } from '@angular/router';
+import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { ALL_ITEMS, ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IPayoutPendingFilter } from '../../payout.model';
+import { EMONEY_STATUS } from 'src/app/shared/common/common.constant';
+
+import { IEmoneyRequestFilter } from 'src/app/admin/emoney/emoney.model';
+import { EmoneyService } from 'src/app/admin/emoney/emoney.service';
+
+import { EmoneyUploadedDocumentDetailsComponent } from 'src/app/admin/emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 
 @Component({
   selector: 'app-payout-pending-list',
   templateUrl: './payout-pending-list.component.html',
-  styleUrls: ['./payout-pending-list.component.scss']
+  styleUrls: ['./payout-pending-list.component.scss'],
+  providers: [DialogService],
 })
 export class PayoutPendingListComponent {
-  queryModel: IPayoutPendingFilter = new IPayoutPendingFilter(0, 10);
-  payoutList: any[] = [];
+  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
+  requestList: any[] = [];
   isLoading = false;
 
   predicate = 'id';
@@ -24,213 +29,148 @@ export class PayoutPendingListComponent {
 
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
-  page = 1;
-
+  // page = 1;
   totalSize = 0;
-  selectedItems: any = [];
-  glAccountList: any = [];
-
-  showDialog: boolean = false;
-  showRemarksButton: boolean = true;
-  requestPayload = {
-    status: 5,
-    settlementGroupId: null,
-    remarks: null
-  };
-
-  showApproveButton: boolean = true;
-  showRejectButton: boolean = true;
-  dialogIndex: any;
-  exportId: any;
-  payoutStatusCheck: boolean = false;
-  totalTransaction: number = 0;
-
+  status = [
+    { name: 'Active', value: 'true' },
+    { name: 'Inactive', value: 'false' },
+  ];
+  ref: DynamicDialogRef | any;
+  maxFromDate: any = new Date();
+  minFromDate: any;
+  maxToDate: any = new Date();
+  minToDate: any;
+  emoneyStatus = EMONEY_STATUS;
   comments: any;
-
-  payoutStatus = [
-    { value: 1, name: 'Pending'},
-    { value: 2, name: 'Initiated'},
-    { value: 3, name: 'Rejected'},
-    { value: 4, name: 'Approved'},
-  ]
+  currentRequestData: any;
 
   constructor(
     public router: Router,
-    private activatedRoute: ActivatedRoute,
+    public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
     private confirmationService: ConfirmationService,
-    private messageService: MessageService,
-    private payoutService: PayoutService
-  ) { }
+    private emoneyService: EmoneyService
+  ) {}
 
+  ngOnInit(): void {}
 
-  ngOnInit() {
-    this.getGlAccounts();
-    this.getList();
-  }
-
-  getGlAccounts() {
-    this.payoutService.queryGlAccountList()
-      .subscribe({
-        next: (res: any) => {
-          this.glAccountList = [...res.body.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
-  }
-
-  getGlAccountName(id: any) {
-    return this.glAccountList.find((el: any) => el.id === id)?.name ?? '';
+  setMinMaxDate() {
+    this.maxFromDate = new Date(this.queryModel.toDate);
+    this.minToDate = new Date(this.queryModel.fromDate);
+    this.minFromDate = new Date(this.queryModel.fromDate);
   }
 
   protected getList() {
-    this.payoutService.queryPending(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.payoutList = [...res.body.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
-  }
-
-  showDetails(id: any, index: any, status: any) {
-    if(status == 1) this.showRemarksButton = false;
-    else this.showRemarksButton = true;
-    this.comments = '';
-    this.showDialog = true;
-    this.requestPayload.settlementGroupId = id;
-    this.dialogIndex = index;
-    this.exportId = id;
-    this.payoutStatusCheck = this.payoutList[this.dialogIndex]?.status == 2 ? false : true;
-
-    this.totalTransaction = 0;
-    for(let x of this.payoutList[this.dialogIndex]?.merchantPayoutProcessResponseList) {
-      this.totalTransaction += x.numberOfTransaction;
-    }
-  }
-
-  merchantWalletDetails(index: any, id:any) {
-    this.dialogIndex = index;
-    this.showDialog = true;
-    this.showApproveButton = false;
-    this.showRejectButton = false;
-    this.exportId = id;
+    this.queryModel.userType = 2;
+    this.emoneyService.queryCheckerPayout(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.requestList = [...res.body.data.data];
+      },
+      error: (err: any) => {},
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if ( this.queryModel.glAccountId ||
-      this.queryModel.merchantWallet ||
-      this.queryModel.fromDate ||
-      this.queryModel.toDate) {
-      this.queryModel.updatedFromDate = this.queryModel.fromDate;
-      this.queryModel.updatedToDate = this.queryModel.toDate;
+    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
+      this.queryModel.toDate = new Date(this.queryModel.toDate);
+
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
+    }
+
+    if (
+      this.queryModel.bankName ||
+      this.queryModel.userIdentity ||
+      (this.queryModel.fromDate && this.queryModel.toDate)
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
+      op.toggle(event);
     }
-    op.toggle(event);
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
-    this.queryModel = new IPayoutPendingFilter(0, 10);
+    this.maxFromDate = new Date();
+    this.maxToDate = new Date();
+    this.queryModel = new IEmoneyRequestFilter(0, 10);
     this.getList();
     op.toggle(event);
   }
 
-  exportReport() {
-    const model = this.queryModel;
-    model.pageNumber = 0;
-    model.pageSize = -1;
-    model.settlementGroupId = this.exportId;
-    model.status = 2;
-    model.settlementStatus = false;
-    model.sortBy = 'updatedDate'
-    model.sortOrder = 'asc'
-    this.payoutService.reportMerchant(model)
-      .subscribe({
-        next: (res: any) => {
-          this.downloadFile(res);
-          this.queryModel.pageSize = 10;
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
-          }
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.responseMessage, err.responseCode);
-        },
-      });
+  closeCommentForm(op: OverlayPanel, event: any) {
+    op.toggle(event);
+    this.comments = '';
   }
 
-  downloadFile(res: any) {
-    const fileName = 'Merchant-Payout-Pending';
-    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
-    const file = new File([blob], fileName + '.xlsx', { type: 'application/vnd.ms.excel' });
-    saveAs(file);
-  }
-
-  approve() {
-    this.requestPayload.status = 4;
-    this.requestPayload.remarks = this.comments;
-    this.payoutService.pendingPayoutApprove(this.requestPayload).subscribe({
-      next: (res: any) => {
-        this.queryModel = new IPayoutPendingFilter(0, 10);
-        this.getList();
-        this.showDialog = false;
-        this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+  updateStatus(id: any, status: any) {
+    const payload = {
+      id,
+      status,
+      comments: this.comments,
+    };
+    const type = status === 4 ? 'Approve' : 'Reject';
+    this.confirmationService.confirm({
+      message: `Are you sure that you want to ${type}?`,
+      header: 'Update Status',
+      icon: 'pi pi-exclamation-triangle',
+      rejectButtonStyleClass:
+        status === 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      acceptButtonStyleClass:
+        status !== 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      accept: () => {
+        this.emoneyService.updatePayoutStatus(payload).subscribe({
+          next: (res) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = 10;
+            this.getList();
+          },
+          error: (err) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
       },
-      error: (err: any) => {
-        this.queryModel = new IPayoutPendingFilter(0, 10);
-        this.getList();
-        this.showDialog = false;
-        this.alertService.showCommonAlertMessage(err.responseMessage, err.responseCode);
-      }
-    })
-  }
-
-  reject() {
-    this.requestPayload.status = 3;
-    this.requestPayload.remarks = this.comments;
-    this.payoutService.pendingPayoutApprove(this.requestPayload).subscribe({
-      next: (res: any) => {
-        this.queryModel = new IPayoutPendingFilter(0, 10);
-        this.getList();
-        this.showDialog = false;
-        this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+      reject: () => {
+        this.alertService.showWarningMessage();
       },
-      error: (err: any) => {
-        this.queryModel = new IPayoutPendingFilter(0, 10);
-        this.getList();
-        this.showDialog = false;
-        this.alertService.showCommonAlertMessage(err.responseMessage, err.responseCode);
-      }
-    })
+    });
+
+    this.comments = '';
   }
 
-  cancel() {
-    this.showApproveButton = true;
-    this.showRejectButton = true;
-    this.showDialog = false;
-    this.requestPayload = {
-        status: 5,
-        settlementGroupId: null,
-        remarks: null
-      };
+  getEmoneyStatus(value: any) {
+    return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
   }
 
-  getPayoutStatus(value: any) {
-    return this.payoutStatus.find((el) => el.value === value)?.name;
+  protected showDetails(data: any) {
+    this.ref = this.dialogService.open(EmoneyUploadedDocumentDetailsComponent, {
+      data,
+      header: 'Uploaded Documents',
+      width: '70%',
+      maximizable: true,
+    });
   }
 }

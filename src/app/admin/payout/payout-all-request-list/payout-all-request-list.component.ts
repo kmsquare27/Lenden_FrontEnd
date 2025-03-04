@@ -17,6 +17,7 @@ import * as saveAs from 'file-saver';
   selector: 'app-payout-all-request-list',
   templateUrl: './payout-all-request-list.component.html',
   styleUrls: ['./payout-all-request-list.component.scss'],
+  providers: [DialogService],
 })
 export class PayoutAllRequestListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
@@ -60,7 +61,7 @@ export class PayoutAllRequestListComponent {
   }
 
   protected getList() {
-    this.queryModel.userType = 4;
+    this.queryModel.userType = 2;
     this.emoneyService.queryPayoutAll(this.queryModel).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
