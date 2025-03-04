@@ -10,7 +10,7 @@ export const BANK_OPERATION_TYPE = [
 ];
 
 export const TRANSACTION_STATUS = [
-  { value: 'Transaction Initiated', label: 'Transaction Initiated' },
+
   { value: 'Transaction Successful', label: 'Transaction Successful' },
   { value: 'Transaction Pending', label: 'Transaction Pending' },
   { value: 'Transaction Failed', label: 'Transaction Failed' },
