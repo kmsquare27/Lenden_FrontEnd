@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
-import { TRANSACTION_STATUS } from 'src/app/shared/common/common.constant';
+import { TRANSACTION_STATUS,USER_TYPE_LIST} from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -29,6 +29,7 @@ export class TransactionListComponent implements OnInit {
   totalSize: number = 0;
   transactionList: ITransaction[] = [];
   dropdownItems: any[] = [...TRANSACTION_STATUS];
+  userTypeList: any[] = [...USER_TYPE_LIST];
   transactionCategories: any[] | any = [
     { transactionCategoryName: 'All', transactionCategoryCode: null },
   ];
@@ -51,6 +52,7 @@ export class TransactionListComponent implements OnInit {
 
   ngOnInit(): void {
     this.getDropDowns();
+    this.userTypeList = [...USER_TYPE_LIST];
     this.queryModel.transactionCategoryCode = null;
   }
 
@@ -201,6 +203,7 @@ export class TransactionListComponent implements OnInit {
       this.queryModel.senderWalletNo ||
       this.queryModel.receiverWalletNo ||
       this.queryModel.amount ||
+      this.queryModel.userType ||
       this.queryModel.transactionRefNo ||
       this.queryModel.transactionStatus
     ) {
