@@ -19,6 +19,9 @@ import { MessageService } from 'primeng/api';
 import { IMerchantRegisteredFilter } from '../payout.model';
 import { MerchantService } from '../../merchant/merchant.service';
 import { PayoutService } from '../payout.service';
+import { INewMerchantRegistered } from '../../merchant/merchant-registered/merchant-registered.model';
+import { IMerchantApiResponse } from '../../merchant/merchant-registered/merchant-registered.model';
+import { HttpErrorResponse } from '@angular/common/http';
 const { v4: uuidv4 } = require('uuid');
 // First, define an interface for the branch structure
 interface Branch {
@@ -72,6 +75,7 @@ export class CreatePayoutRequestComponent {
     // { label: 'Mobile Recharge', value: 'Mobile Recharge' },
     { label: 'Others', value: 'Others' },
   ];
+  bankInfo: string | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -124,8 +128,6 @@ export class CreatePayoutRequestComponent {
             label: bankObj.bankName,
             value: bankObj.bankName,
           }));
-
-          console.log('Bank list loaded:', this.bankList);
         } else {
           console.error('Error: Failed to fetch bank list');
         }
@@ -137,27 +139,26 @@ export class CreatePayoutRequestComponent {
   }
 
   protected getRegisteredMerchantList() {
+    console.log('inside get List of merchant function');
     const merchantQueryModel = new IMerchantRegisteredFilter(0, -1);
     this.merchantService.merchantRegQuery(merchantQueryModel).subscribe({
-      next: (res: any) => {
-        if (res && res.data) {
-          this.merchantList = res.data;
-          this.merchantList = res.data.map((item: any) => ({
-            ...item,
-            displayName: `${item.walletNo} (${item.fullName})`, // Combine name and wallet number
-          }));
-          console.log('Distributor List:', this.merchantList);
+      next: (res: IMerchantApiResponse) => {
+        if (res?.data?.data) {
+          this.merchantList = res.data.data.map(
+            (item: INewMerchantRegistered) => ({
+              ...item,
+              displayName: `${item.phoneNumber} (${item.fullName})`, // Example transformation
+            })
+          );
+
+          console.log('Merchant List:', this.merchantList);
         } else {
-          console.error('Unexpected response structure:', res);
           this.merchantList = [];
+          console.log('No merchant data found');
         }
       },
       error: (err: any) => {
-        console.error('Error fetching distributor list:', err);
-        this.alertService.showCommonAlertMessage(
-          err.error?.responseMessage || 'An error occurred',
-          err.error?.responseCode || 'Error'
-        );
+        console.error('Error fetching merchant list:', err);
       },
     });
   }
@@ -197,7 +198,7 @@ export class CreatePayoutRequestComponent {
       amount: ['', Validators.required],
       remarks: [''],
       transactionCode: ['PAYOUT', Validators.required],
-      featureCode: ['WP_34_01', Validators.required],
+      featureCode: ['PAYOUT_M', Validators.required],
       userIdentity: [''],
       status: [''],
       instituteCode: [''],
@@ -213,37 +214,69 @@ export class CreatePayoutRequestComponent {
       portalIdentity: [''],
       // purposeList: [[], Validators.required],
     });
-    this.logInvalidFields(this.merchantPayoutForm);
   }
 
   setBankData(bank: any) {
     this.merchantPayoutForm.patchValue({
-      bankName:
-        bank.bankName +
-        ' - ' +
-        bank.branchName +
-        ' - ' +
-        bank.accountName +
-        ' - ' +
-        bank.accountNumber,
-      branchName: bank.branchName,
+      bankName: `${bank.bankName} - ${bank.bankBranchName} - ${bank.routingNumber} - ${bank.bankAccountNo}`,
+      branchName: bank.bankBranchName,
       routingNumber: bank.routingNumber,
-      accountName: bank.accountName,
-      toAccountNumber: bank.accountNumber,
-      // featureCode: bank.transactionFeatureCode,
-      instituteCode: bank.instituteCode,
+      accountName: bank.bankAccountName,
+      accountNumber: bank.bankAccountNo,
     });
     this.logInvalidFields(this.merchantPayoutForm);
   }
-
   setMerchantName(userIdentity: any) {
-    const distributorName = this.merchantList.find(
-      (el: any) => el.walletNo == userIdentity
+    const merchant = this.merchantList.find(
+      (el: any) => el.phoneNumber === userIdentity
     );
     this.merchantPayoutForm.patchValue({
-      distributorName: distributorName?.fullName || '',
-      fromAccountNumber: distributorName?.walletNo || '',
-      userIdentity: distributorName?.walletNo || '',
+      distributorName: merchant?.fullName || '',
+      fromAccountNumber: merchant?.phoneNumber || '',
+      userIdentity: merchant?.phoneNumber || '',
+    });
+  }
+
+  onUserChange() {
+    this.clearBankData();
+    const selectedUserId = this.merchantPayoutForm.get('userIdentity')?.value;
+    if (selectedUserId) {
+      this.merchantService.getUserBank(selectedUserId).subscribe({
+        next: (response: any) => {
+          console.log('Received Bank response:', response);
+
+          if (response?.data) {
+            // Directly assign the data array
+            if (
+              response.data.bankInfo.bankName == null ||
+              response.data.bankInfo.bankName == ''
+            ) {
+              this.alertService.showAlertMessage(
+                'E000122R',
+                'No bank info found'
+              );
+            } else {
+              this.setBankData(response.data.bankInfo);
+              console.log('Mapped branches for dropdown:', this.branchList);
+            }
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          console.error('Error fetching branches:', error);
+        },
+      });
+    }
+  }
+
+  clearBankData(): void {
+    this.bankInfo = null;
+    this.merchantPayoutForm.patchValue({
+      bankName: '',
+      branchName: '',
+      routingNumber: '',
+      accountName: '',
+      toAccountNumber: '',
+      withdrawalBranchName: '',
     });
   }
 
@@ -255,7 +288,6 @@ export class CreatePayoutRequestComponent {
         (response: any) => {
           console.log('Received branches response:', response);
           if (response?.data) {
-            // Directly assign the data array
             this.branchList = response.data;
             console.log('Mapped branches for dropdown:', this.branchList);
           }
@@ -324,65 +356,64 @@ export class CreatePayoutRequestComponent {
   }
 
   submit() {
-    // this.logInvalidFields(this.distributorPayoutForm);
-    // if (this.distributorPayoutForm.valid) {
-    //   if (this.isEditMode) {
-    //     this.eMoneyService
-    //       .updateRequest(this.distributorPayoutForm.value)
-    //       .subscribe(
-    //         (res) => {
-    //           if (res?.responseCode.startsWith('S')) {
-    //             this.router.navigate(['/admin', 'emoney']);
-    //             this.alertService.showSuccessMessage(
-    //               res.responseMessage,
-    //               res.responseCode
-    //             );
-    //           } else {
-    //             this.router.navigate(['/admin', 'emoney']);
-    //             this.alertService.showAlertMessage(
-    //               res?.responseMessage,
-    //               res.responseCode
-    //             );
-    //           }
-    //         },
-    //         (err) => {
-    //           this.alertService.showAlertMessage(
-    //             err.error.responseMessage,
-    //             err.error.responseCode
-    //           );
-    //         }
-    //       );
-    //   } else {
-    //     this.distributorPayoutForm.patchValue({
-    //       uploadedDocumentList: this.payloadDocuments,
-    //     });
-    //     this.eMoneyService
-    //       .createDistributorPayoutRequest(this.distributorPayoutForm.value)
-    //       .subscribe(
-    //         (res) => {
-    //           if (res.responseCode.startsWith('S')) {
-    //             this.router.navigate([
-    //               '/admin/distributor',
-    //               'payout',
-    //               'all-request-list',
-    //             ]);
-    //             this.alertService.showSuccessMessage(res.responseMessage);
-    //           } else {
-    //             this.alertService.showAlertMessage(
-    //               res.responseMessage,
-    //               res.responseCode
-    //             );
-    //           }
-    //         },
-    //         (err) => {
-    //           this.alertService.showAlertMessage(
-    //             err.error.responseMessage,
-    //             err.error.responseCode
-    //           );
-    //         }
-    //       );
-    //   }
-    // }
+    this.logInvalidFields(this.merchantPayoutForm);
+    if (this.merchantPayoutForm.valid) {
+      if (this.isEditMode) {
+        this.eMoneyService
+          .updateRequest(this.merchantPayoutForm.value)
+          .subscribe(
+            (res) => {
+              if (res?.responseCode.startsWith('S')) {
+                this.router.navigate(['/admin', 'emoney']);
+                this.alertService.showSuccessMessage(
+                  res.responseMessage,
+                  res.responseCode
+                );
+              } else {
+                this.router.navigate(['/admin', 'emoney']);
+                this.alertService.showAlertMessage(
+                  res?.responseMessage,
+                  res.responseCode
+                );
+              }
+            },
+            (err) => {
+              this.alertService.showAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            }
+          );
+      } else {
+        this.merchantPayoutForm.patchValue({
+          uploadedDocumentList: this.payloadDocuments,
+        });
+        this.eMoneyService
+          .createDistributorPayoutRequest(this.merchantPayoutForm.value)
+          .subscribe(
+            (res) => {
+              if (res.responseCode.startsWith('S')) {
+                this.router.navigate([
+                  '/admin/payout',
+                  'merchant-all-payout-request',
+                ]);
+                this.alertService.showSuccessMessage(res.responseMessage);
+              } else {
+                this.alertService.showAlertMessage(
+                  res.responseMessage,
+                  res.responseCode
+                );
+              }
+            },
+            (err) => {
+              this.alertService.showAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            }
+          );
+      }
+    }
   }
 
   isImage(document: any): boolean {
