@@ -22,10 +22,11 @@
               placeholder="Select Merchant"
               formControlName="userIdentity"
               optionLabel="displayName"
-              optionValue="walletNo"
+              optionValue="phoneNumber"
               [filter]="true"
               (onChange)="
-                setMerchantName(merchantPayoutForm?.value.userIdentity)
+                setMerchantName(merchantPayoutForm?.value.userIdentity);
+                onUserChange()
               "
             ></p-dropdown>
           </div>

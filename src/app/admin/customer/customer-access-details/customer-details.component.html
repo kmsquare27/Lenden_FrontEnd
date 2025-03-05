@@ -96,10 +96,17 @@
                     <strong>Date of Birth :</strong>
                     <span class="ms-2">{{customerInfo?.dob | date}}</span>
                   </p>
+
                   <p class="text-muted" *ngIf="customerInfo?.fullName">
                     <strong>Full Name :</strong>
                     <span class="ms-2">{{customerInfo?.fullName}}</span>
                   </p>
+
+                  <p class="text-muted" *ngIf="customerInfo?.fullName">
+                    <strong>Account Balance :</strong>
+                    <span class="ms-2">৳ {{customerInfo?.accountBalance}}</span>
+                  </p>
+
                 </div>
               </div>
             </p-accordionTab>
