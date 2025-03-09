@@ -87,10 +87,20 @@ export class DynamicMenuService {
     return this.tempRequestService.makeRequest(payload);
   }
   batchUpdate(updates: any[]): Observable<any> {
+    const displayData = updates.map((item) => ({
+      menuName: item.menuName,
+      subMenuName: item.subMenuName,
+      role: item.role,
+      browsePermission: item.browsePermission,
+      createPermission: item.createPermission,
+      deletePermission: item.deletePermission,
+      modifyPermission: item.modifyPermission,
+    }));
     const payload = {
       data: updates,
-      url: `${this.requestUrl}/batch-update`,
+      url: `${this.requestUrl}/update`,
       actionType: ActionTypeEnum.POST,
+      displayData: JSON.stringify(displayData),
       featureCode: FeatureCodeEnum.EDIT_BATCH_UPDATE_MENU_PERMISSION,
       remarks: FeatureCodeEnum.EDIT_BATCH_UPDATE_MENU_PERMISSION,
     };

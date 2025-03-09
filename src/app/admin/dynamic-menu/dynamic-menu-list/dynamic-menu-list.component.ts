@@ -202,49 +202,42 @@ export class DynamicMenuListComponent {
     }
   }
   submitAll() {
-    const updates: any = [];
+    const updates: any[] = [];
 
-    this.menus.forEach((menu, menuIndex) => {
+    this.menus.forEach((menu) => {
       menu.subMenus.forEach((subMenu: any) => {
-        const original = this.menusCopy[menuIndex]?.subMenus.find(
+        const originalMenuIndex = this.menusCopy.findIndex(
+          (m) => m.menuLinkId === menu.menuLinkId
+        );
+        const original = this.menusCopy[originalMenuIndex]?.subMenus.find(
           (sm: any) => sm.menuLinkId === subMenu.menuLinkId
         );
 
         if (original) {
-          const previousData = {
-            browse: original.browsePermission,
-            create: original.createPermission,
-            modify: original.modifyPermission,
-          };
+          const hasChanges =
+            subMenu.browsePermission !== original.browsePermission ||
+            subMenu.createPermission !== original.createPermission ||
+            subMenu.modifyPermission !== original.modifyPermission ||
+            subMenu.deletePermission !== original.deletePermission;
 
-          const currentData = {
-            browse: subMenu.browsePermission,
-            create: subMenu.createPermission,
-            modify: subMenu.modifyPermission,
-          };
-
-          const remarksDetails = this.tempRequestService.compareChanges(
-            previousData,
-            currentData
-          );
-
-          if (remarksDetails.startsWith('F')) {
-            updates.push({
-              menuLinkId: subMenu.menuLinkId,
+          if (hasChanges) {
+            const updateData = {
+              ...subMenu,
+              menuName: menu.menuName,
+              subMenuName: subMenu.menuName,
+              parentMenuLinkId: menu.menuLinkId,
               roleId: this.roleId,
-              browsePermission: subMenu.browsePermission,
-              createPermission: subMenu.createPermission,
-              modifyPermission: subMenu.modifyPermission,
-              displayData: JSON.stringify(currentData),
-              remarksDetails: remarksDetails,
-            });
+              role: this.role?.name,
+            };
+
+            updates.push(updateData);
           }
         }
       });
     });
 
     if (updates.length === 0) {
-      this.alertService.showCommonAlertMessage('No changes detected');
+      this.alertService.showCommonAlertMessage("You haven't made any changes");
       return;
     }
 
@@ -254,8 +247,8 @@ export class DynamicMenuListComponent {
           res.body?.responseMessage || 'Batch update successful',
           res.body?.responseCode || 200
         );
-        this.getMenuByRole(this.roleId); // Refresh data
-        this.menusCopy = JSON.parse(JSON.stringify(this.menus)); // Update copy
+        this.getMenuByRole(this.roleId);
+        this.menusCopy = JSON.parse(JSON.stringify(this.menus));
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
@@ -264,5 +257,6 @@ export class DynamicMenuListComponent {
         );
       },
     });
+    this.getMenuByRole(this.roleId);
   }
 }
