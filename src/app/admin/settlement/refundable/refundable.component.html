@@ -1,183 +1,119 @@
-<div class="col-12">
-  <div class="card">
-    <div class="card-title">
-      <h3>Refundable Transactions</h3>
+<div class="w-full">
+  <div class="bg-white shadow-md rounded-lg">
+    <div class="px-6 py-4 border-b">
+      <h3 class="text-lg font-semibold">Refundable Transactions</h3>
     </div>
-    <div class="col-12">
+
+    <div class="p-6">
       <form [formGroup]="searchForm" (ngSubmit)="fetchRefundableTransactions()">
-        <div class="form-group row space-y-2 md:space-y-0">
-          <div class="col-12 col-md-8">
-            <input type="text" formControlName="transactionRefNo" placeholder="Search by Transaction Reference"
-              class="form-control search-input w-100" />
+        <div class="grid grid-cols-1 md:grid-cols-8 gap-4 mb-4">
+          <div class="md:col-span-6">
+            <input
+              type="text"
+              formControlName="transactionRefNo"
+              placeholder="Search by Transaction Reference"
+              class="w-full px-2 py-1 rounded-md focus:ring-blue-200 focus:ring focus:border-blue-200"
+            />
           </div>
-          <div class="col-12 col-md-2">
-            <button type="submit" class="btn btn-primary w-100">Search</button>
-          </div>
-          <div class="col-12 col-md-2">
-            <button type="button" class="btn btn-outline-secondary w-100" (click)="resetSearch()">
-              Reset
-            </button>
+          <div class="flex flex-row gap-2">
+            <div class="md:col-span-1">
+              <button type="submit" class="btn btn-primary px-2 py-1">
+                Search
+              </button>
+            </div>
+            <div class="md:col-span-1">
+              <button
+                type="button"
+                class="w-full border border-gray-400 text-gray-600 px-2 py-1 rounded-md hover:bg-gray-100"
+                (click)="resetSearch()"
+              >
+                Reset
+              </button>
+            </div>
           </div>
         </div>
       </form>
 
-      <div *ngIf="!refundableTransactions?.data?.content?.length" class="no-results">
+      <div
+        *ngIf="!refundableTransactions?.data?.content?.length"
+        class="text-center text-gray-500 py-3"
+      >
         No transactions found
       </div>
 
-      <div class="transaction-item" *ngFor="let transaction of refundableTransactions?.data?.content">
-        <div class="transaction-header">
-          <div class="transaction-meta">
-            <div class="ref-no">
-              <span class="text-[0.9rem] text-gray-500"> Transaction Rf.No:</span>
+      <div class="space-y-2">
+        <div
+          class="flex flex-col p-4 border rounded-lg bg-gray-50 gap-3 md:flex-row md:items-center md:justify-between"
+          *ngFor="let transaction of refundableTransactions?.data?.content"
+        >
+          <div class="flex-1 min-w-[50%] md:min-w-0">
+            <div class="flex flex-wrap gap-2 mb-2">
+              <!-- Status badges -->
+              <ng-container *ngIf="transaction.transactionRefundStatus">
+                <div
+                  class="inline-flex text-xs p-1 text-center rounded-full border border-[#C9A101] bg-[#FBF3DC] text-[#C9A101] whitespace-nowrap"
+                  [ngClass]="transaction.transactionRefundStatus | lowercase"
+                >
+                  Refund {{ transaction.transactionRefundStatus }}
+                </div>
+              </ng-container>
+              <ng-container *ngIf="transaction.settlementStatus">
+                <div
+                  class="inline-flex text-xs p-1 text-center rounded-full border border-[#FF462E] bg-[#FFE8E5] text-[#FF462E] whitespace-nowrap"
+                >
+                  Settlement {{ transaction.settlementStatus }}
+                </div>
+              </ng-container>
+            </div>
+            <div class="text-gray-500 text-sm">Transaction RF. No:</div>
+            <div class="font-bold text-[#4E555F] truncate">
               {{ transaction.transactionRefNo }}
             </div>
-            <div class="meta-details">
-              <div class="detail-row">
-                <span class="label">User:</span>
-                <span class="value">{{ transaction.userIdentity }}</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-2 flex-grow">
+            <div class="flex flex-col">
+              <div class="text-gray-500 text-sm">User:</div>
+              <div class="font-bold text-[#4E555F] truncate">
+                {{ transaction.userIdentity }}
               </div>
-              <div class="detail-row">
-                <span class="label">Date:</span>
-                <span class="value">{{
-                  transaction.transactionDate | date : "medium"
-                  }}</span>
+            </div>
+
+            <div class="flex flex-col">
+              <div class="text-gray-500 text-sm">Date:</div>
+              <div class="font-bold text-[#4E555F]">
+                {{ transaction.transactionDate | date : "short" }}
               </div>
-              <div class="detail-row">
-                <span class="label">Feature:</span>
-                <span class="value">{{
-                  transaction.transactionFeatureName
-                  }}</span>
+            </div>
+
+            <div class="flex flex-col">
+              <div class="text-gray-500 text-sm">Feature:</div>
+              <div class="font-bold text-[#4E555F] truncate">
+                {{ transaction.transactionFeatureName || "N/A" }}
               </div>
             </div>
           </div>
 
-          <div class="status-section">
-            <div class="status-container">
-              <ng-container *ngIf="transaction.transactionRefundStatus">
-                <div class="status-badge refund-status" [ngClass]="transaction.transactionRefundStatus | lowercase">
-                  Refund: {{ transaction.transactionRefundStatus }}
-                </div>
-              </ng-container>
-              <ng-container *ngIf="transaction.settlementStatus">
-                <div class="status-badge settlement-status">
-                  Settlement: {{ transaction.settlementStatus }}
-                </div>
-              </ng-container>
+          <div class="flex flex-col items-stretch gap-2 md:items-end">
+            <div class="font-bold text-[#1E293B] md:mr-2">
+              &#2547; {{ transaction.grandTotal }}
             </div>
-            <div class="amount">
-              <span class="text-[1.2rem] text-gray-500">Amount:</span>
-              {{ transaction.grandTotal }}
-            </div>
-
-            <button class="process-button mt-2" (click)="onProcess(transaction.transactionRefNo)">
+            <button
+              class="w-full md:w-auto bg-[#0083CB] text-white px-3 py-1 rounded-md hover:bg-[#62a5cb]"
+              (click)="onProcess(transaction.transactionRefNo)"
+            >
               Process
             </button>
           </div>
         </div>
       </div>
 
-      <p-paginator [rows]="pageSize" [totalRecords]="totalElements" [rowsPerPageOptions]="[10, 20, 30]"
-        (onPageChange)="onPageChange($event)"></p-paginator>
+      <p-paginator
+        [rows]="pageSize"
+        [totalRecords]="totalElements"
+        [rowsPerPageOptions]="[10, 20, 30]"
+        (onPageChange)="onPageChange($event)"
+      ></p-paginator>
     </div>
   </div>
 </div>
-
-
-<!-- <div class="transaction-container">
-  <h1 class="text-2xl font-bold">Refundable Transactions</h1>
-  <form
-    class="search-form"
-    [formGroup]="searchForm"
-    (ngSubmit)="fetchRefundableTransactions()"
-  >
-    <div class="form-group">
-      <input
-        type="text"
-        formControlName="transactionRefNo"
-        placeholder="Search by Transaction Reference"
-        class="search-input"
-      />
-      <button type="submit" class="btn btn-primary">Search</button>
-      <button type="button" class="reset-button" (click)="resetSearch()">
-        Reset
-      </button>
-    </div>
-  </form>
-
-  <div class="transaction-list">
-    <div
-      *ngIf="!refundableTransactions?.data?.content?.length"
-      class="no-results"
-    >
-      No transactions found
-    </div>
-
-    <div
-      class="transaction-item"
-      *ngFor="let transaction of refundableTransactions?.data?.content"
-    >
-      <div class="transaction-header">
-        <div class="transaction-meta">
-          <div class="ref-no">
-            <span class="text-[0.9rem] text-gray-500"> Transaction Rf.No:</span>
-            {{ transaction.transactionRefNo }}
-          </div>
-          <div class="meta-details">
-            <div class="detail-row">
-              <span class="label">User:</span>
-              <span class="value">{{ transaction.userIdentity }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="label">Date:</span>
-              <span class="value">{{
-                transaction.transactionDate | date : "medium"
-              }}</span>
-            </div>
-            <div class="detail-row">
-              <span class="label">Type:</span>
-              <span class="value">{{
-                transaction.transactionCategoryCode
-              }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="status-section">
-          <div class="status-container">
-            <ng-container *ngIf="transaction.transactionRefundStatus">
-              <div
-                class="status-badge refund-status"
-                [ngClass]="transaction.transactionRefundStatus | lowercase"
-              >
-                Refund: {{ transaction.transactionRefundStatus }}
-              </div>
-            </ng-container>
-            <ng-container *ngIf="transaction.settlementStatus">
-              <div class="status-badge settlement-status">
-                Settlement: {{ transaction.settlementStatus }}
-              </div>
-            </ng-container>
-          </div>
-          <div class="amount">
-            <span class="text-[1.2rem] text-gray-500">Amount:</span>
-            {{ transaction.grandTotal }}
-          </div>
-
-          <button
-            class="process-button mt-2"
-            (click)="onProcess(transaction.transactionRefNo)"
-          >
-            Process
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <p-paginator
-    [rows]="pageSize"
-    [totalRecords]="totalElements"
-    [rowsPerPageOptions]="[10, 20, 30]"
-    (onPageChange)="onPageChange($event)"
-  ></p-paginator>
-</div> -->
