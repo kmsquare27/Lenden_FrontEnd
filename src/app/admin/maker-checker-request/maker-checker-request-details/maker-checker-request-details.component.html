@@ -100,7 +100,10 @@
           </ng-container>
         </tbody>
       </table> -->
-      <table class="table table-striped" *ngIf="isPermissionData(payload)">
+      <table
+        class="table table-striped"
+        *ngIf="isPermissionData(payload) && !isRawData"
+      >
         <thead>
           <tr>
             <th>Menu Name</th>
