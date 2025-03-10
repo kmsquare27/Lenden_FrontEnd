@@ -164,6 +164,7 @@ export class RoleFormComponent {
         const { roleId, ...filteredSubMenu } = subMenu;
         permissions.push({
           ...filteredSubMenu,
+          roleId: null,
           menuLinkId: subMenu.menuLinkId,
           browsePermission: subMenu.browsePermission === true ? 'Y' : 'N',
           createPermission: subMenu.createPermission === true ? 'Y' : 'N',
