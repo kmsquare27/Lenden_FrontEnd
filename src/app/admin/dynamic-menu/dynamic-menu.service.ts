@@ -55,6 +55,9 @@ export class DynamicMenuService {
       observe: 'response',
     });
   }
+  all(): Observable<any> {
+    return this.http.get<any>(`${this.resourceUrl}/getTreeData/1`);
+  }
 
   availableSubMenus(parentId: any, roleId: any) {
     return this.http.get<any>(
