@@ -5,92 +5,59 @@
     </div>
     <div class="col-12">
       <form [formGroup]="editForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="nid">NID Number</label>
-            <input
-              pInputText
-              id="nid"
-              type="text"
-              placeholder="Enter NID Number"
-              formControlName="nid"
-            />
+            <input pInputText id="nid" type="text" placeholder="Enter NID Number" formControlName="nid" />
+            <small
+              *ngIf="editForm.hasError('atLeastOneRequired') && (editForm.get('nid')?.touched || editForm.get('phoneNumber')?.touched)"
+              class="p-error">
+              Either NID Number or Mobile Number is required
+            </small>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="phoneNumber">Mobile Number</label>
-            <input
-              pInputText
-              id="phoneNumber"
-              type="text"
-              placeholder="Enter Phone Number"
-              formControlName="phoneNumber"
-            />
+            <input pInputText id="phoneNumber" type="text" placeholder="Enter Phone Number"
+              formControlName="phoneNumber" />
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex">
             <div class="w-50 me-2">
               <label for="unscrStartDate">UNSCR Start Date</label>
-              <p-calendar
-                formControlName="unscrStartDate"
-                [showButtonBar]="true"
-                [hideOnDateTimeSelect]="true"
-                [touchUI]="false"
-                [showIcon]="true"
-                class="custom-calendar"
-              ></p-calendar>
+              <p-calendar formControlName="unscrStartDate" [showButtonBar]="true" [hideOnDateTimeSelect]="true"
+                [touchUI]="false" [showIcon]="true" class="custom-calendar"></p-calendar>
             </div>
 
             <div class="w-50">
               <label for="unscrEndDate">UNSCR End Date</label>
-              <p-calendar
-                formControlName="unscrEndDate"
-                [showButtonBar]="true"
-                [hideOnDateTimeSelect]="true"
-                [touchUI]="false"
-                [showIcon]="true"
-                class="custom-calendar"
-              ></p-calendar>
+              <p-calendar formControlName="unscrEndDate" [showButtonBar]="true" [hideOnDateTimeSelect]="true"
+                [touchUI]="false" [showIcon]="true" class="custom-calendar"></p-calendar>
             </div>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label>Status</label>
+            <label>Status <span class="text-danger">*</span></label>
             <div class="d-flex align-items-center">
-              <p-radioButton
-                name="status"
-                [value]="true"
-                formControlName="status"
-                inputId="activeStatus"
-              ></p-radioButton>
+              <p-radioButton name="status" [value]="true" formControlName="status"
+                inputId="activeStatus"></p-radioButton>
               <label for="activeStatus" class="ms-2">Active</label>
 
-              <p-radioButton
-                name="status"
-                [value]="false"
-                formControlName="status"
-                inputId="inactiveStatus"
-                class="ms-3"
-              ></p-radioButton>
+              <p-radioButton name="status" [value]="false" formControlName="status" inputId="inactiveStatus"
+                class="ms-3"></p-radioButton>
               <label for="inactiveStatus" class="ms-2">Inactive</label>
             </div>
+            <small *ngIf="editForm.get('status')?.invalid && editForm.get('status')?.touched" class="p-error">
+              Status is required
+            </small>
           </div>
 
           <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-            <button
-              class="btn btn-outline-secondary m-1"
-              (click)="previousState()"
-            >
+            <button class="btn btn-outline-secondary m-1" (click)="previousState()">
               Cancel
             </button>
-            <button
-              [disabled]="editForm.invalid || isSaving"
-              class="btn btn-primary m-1"
-              type="button"
-              (click)="saveFormData()"
-            >
+            <button [disabled]="!isFormValidForSubmission() || isSaving" class="btn btn-primary m-1" type="button"
+              (click)="saveFormData()">
               Submit
             </button>
           </div>

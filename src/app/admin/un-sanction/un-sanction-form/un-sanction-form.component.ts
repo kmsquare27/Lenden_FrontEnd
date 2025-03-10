@@ -1,22 +1,22 @@
-import { TempRequestService } from './../../../core/services/temp-request.service';
 import { Location } from '@angular/common';
+import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import {
   AbstractControl,
-  FormBuilder,
   FormControl,
   FormGroup,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { WhiteSpaceValidator } from 'src/app/shared/validators/white-space.validator';
-import { IUNSanctionedUser, NewUNSanctionedUser } from '../un-sanction.model';
-import { UnSanctionService } from './../un-sanction.service';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { ActivatedRoute } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { finalize, Observable } from 'rxjs';
-import { HttpResponse } from '@angular/common/http';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { WhiteSpaceValidator } from 'src/app/shared/validators/white-space.validator';
+import { IUNSanctionedUser, NewUNSanctionedUser } from '../un-sanction.model';
+import { TempRequestService } from './../../../core/services/temp-request.service';
+import { UnSanctionService } from './../un-sanction.service';
 
 /**
  * A partial Type with required key is used as form input.
@@ -41,7 +41,6 @@ type UnSanctionFormGroupContent = {
   phoneNumber: FormControl<string | null>;
   unscrStartDate: FormControl<Date | null>;
   unscrEndDate: FormControl<Date | null>;
-
   status: FormControl<boolean | null>;
   createDate: FormControl<Date | null>;
   updateDate: FormControl<Date | null>;
@@ -49,6 +48,27 @@ type UnSanctionFormGroupContent = {
 };
 
 export type UnSanctionFormGroup = FormGroup<UnSanctionFormGroupContent>;
+
+// First, create a custom validator function to ensure at least one field is filled
+export function atLeastOneFieldValidator(controlNames: string[]): ValidatorFn {
+  return (formGroup: AbstractControl): { [key: string]: any } | null => {
+    const controls = controlNames.map((controlName) =>
+      formGroup.get(controlName)
+    );
+
+    // Check if at least one of the fields has a value
+    const hasValue = controls.some(
+      (control) =>
+        control &&
+        control.value &&
+        control.value.trim &&
+        control.value.trim() !== ''
+    );
+
+    // If none of the fields has a value, return an error
+    return hasValue ? null : { atLeastOneRequired: true };
+  };
+}
 
 @Component({
   selector: 'app-un-sanction-form',
@@ -80,17 +100,39 @@ export class UnSanctionFormComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // Create the form first
+    this.editForm = this.createUnSanctionFormGroup();
+
+    // Apply the validator to the form
+    this.editForm.setValidators([
+      atLeastOneFieldValidator(['nid', 'phoneNumber']),
+    ]);
+    this.editForm.updateValueAndValidity();
+
+    // Get the NID from route params
     this.nid = this.activatedRoute.snapshot.params['nid'] || null;
-    console.log('-----params------', this.nid);
+
+    // Handle edit mode if NID is present
     if (this.nid !== null) {
       this.isEditMode = true;
       this.getDetails(this.nid);
     }
+
+    // Handle data from route resolver
     this.activatedRoute.data.subscribe(({ unSanctionUser }) => {
       this.unSanctionUser = unSanctionUser;
       if (unSanctionUser) {
         this.updateForm(unSanctionUser);
       }
+    });
+
+    // Subscribe to field changes to update validation
+    this.editForm.get('nid')?.valueChanges.subscribe(() => {
+      this.editForm.updateValueAndValidity();
+    });
+
+    this.editForm.get('phoneNumber')?.valueChanges.subscribe(() => {
+      this.editForm.updateValueAndValidity();
     });
   }
 
@@ -122,6 +164,9 @@ export class UnSanctionFormComponent implements OnInit {
     }
 
     this.resetForm(this.editForm, this.unSanctionUser);
+
+    // Update form validity
+    this.editForm.updateValueAndValidity();
   }
 
   createUnSanctionFormGroup(
@@ -140,45 +185,37 @@ export class UnSanctionFormComponent implements OnInit {
           validators: [Validators.required],
         }
       ),
-      nid: new FormControl<string>(unSanctionRawValue.nid ?? '', {
-        validators: [
-          Validators.required,
-          WhiteSpaceValidator.cannotContainOnlySpace,
-        ],
+      // Remove Validators.required from nid and phoneNumber
+      nid: new FormControl(unSanctionRawValue.nid ?? '', {
+        validators: [WhiteSpaceValidator.cannotContainOnlySpace],
       }),
-      phoneNumber: new FormControl<string>(
-        unSanctionRawValue.phoneNumber ?? '',
-        {
-          validators: [
-            Validators.required,
-            WhiteSpaceValidator.cannotContainOnlySpace,
-          ],
-        }
-      ),
-      unscrStartDate: new FormControl<Date | null>(
+      phoneNumber: new FormControl(unSanctionRawValue.phoneNumber ?? '', {
+        validators: [WhiteSpaceValidator.cannotContainOnlySpace],
+      }),
+      unscrStartDate: new FormControl(
         unSanctionRawValue.unscrStartDate
           ? new Date(unSanctionRawValue.unscrStartDate)
           : null
       ),
-      unscrEndDate: new FormControl<Date | null>(
+      unscrEndDate: new FormControl(
         unSanctionRawValue.unscrEndDate
           ? new Date(unSanctionRawValue.unscrEndDate)
           : null
       ),
-      status: new FormControl<boolean | null>(
-        unSanctionRawValue.status ?? null
-      ),
-      createDate: new FormControl<Date | null>(
+      status: new FormControl(unSanctionRawValue.status ?? null, {
+        validators: [Validators.required], // Keep status as required
+      }),
+      createDate: new FormControl(
         unSanctionRawValue.createDate
           ? new Date(unSanctionRawValue.createDate)
           : null
       ),
-      updateDate: new FormControl<Date | null>(
+      updateDate: new FormControl(
         unSanctionRawValue.updateDate
           ? new Date(unSanctionRawValue.updateDate)
           : null
       ),
-      approvedDate: new FormControl<Date | null>(
+      approvedDate: new FormControl(
         unSanctionRawValue.approvedDate
           ? new Date(unSanctionRawValue.approvedDate)
           : null
@@ -198,7 +235,7 @@ export class UnSanctionFormComponent implements OnInit {
       {
         ...unSanctionRawValue,
         id: { value: unSanctionRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
+      } as any 
     );
   }
 
@@ -222,19 +259,40 @@ export class UnSanctionFormComponent implements OnInit {
     };
   }
 
+  // Helper method to check if form is valid for submission
+  isFormValidForSubmission(): boolean {
+    const nidValue = this.editForm.get('nid')?.value || '';
+    const phoneValue = this.editForm.get('phoneNumber')?.value || '';
+    const statusValue = this.editForm.get('status')?.value;
+
+    // Check if at least one of NID or phone number is provided and status is selected
+    const hasValidInput =
+      (nidValue && typeof nidValue === 'string' && nidValue.trim() !== '') ||
+      (phoneValue &&
+        typeof phoneValue === 'string' &&
+        phoneValue.trim() !== '');
+
+    return Boolean(hasValidInput && statusValue !== null);
+  }
+
   getUnSanction(form: UnSanctionFormGroup): IUNSanctionedUser {
     return form.getRawValue() as IUNSanctionedUser;
   }
 
   saveFormData(): void {
+    // Check if form is valid for submission
+    if (!this.isFormValidForSubmission()) {
+      this.alertService.showCommonAlertMessage(
+        'Please provide either NID Number or Mobile Number, and select a Status'
+      );
+      return;
+    }
+
     this.loadData();
     this.displayData = JSON.stringify(this.updatedData);
     this.isSaving = true;
     const unsanction = this.getUnSanction(this.editForm);
     console.log('UN Sanctioned Data--->>>', unsanction);
-
-    // If you need to add a name property like in the transaction feature example
-    // unsanction['someName'] = this.selectedCategory?.someName;
 
     if (this.isEditMode) {
       this.remarksDetails = this.tempRequestService.compareChanges(
