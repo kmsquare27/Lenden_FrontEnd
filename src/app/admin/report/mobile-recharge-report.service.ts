@@ -52,6 +52,7 @@ export class MobileRechargeReportService {
   getTransactions(
     pageNumber: number = 0,
     pageSize: number = 10,
+
     transactionStatus?: number,
     settlementStatus?: number,
     transactionRefundStatus?: number,

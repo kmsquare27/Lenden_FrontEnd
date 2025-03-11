@@ -28,6 +28,12 @@
 
       <div class="p-col-12 flex flex-row gap-3 mb-4">
         <div class="flex-1">
+          <label
+            for="transactionStatusDropdown"
+            class="block text-sm font-medium text-gray-700"
+          >
+            Transaction Status
+          </label>
           <p-dropdown
             [options]="statusOptions"
             formControlName="transactionStatus"
@@ -37,6 +43,12 @@
           ></p-dropdown>
         </div>
         <div class="flex-1">
+          <label
+            for="settlementStatusDropdown"
+            class="block text-sm font-medium text-gray-700"
+          >
+            Settlement Status
+          </label>
           <p-dropdown
             [options]="statusOptions"
             formControlName="settlementStatus"
@@ -46,6 +58,12 @@
           ></p-dropdown>
         </div>
         <div class="flex-1">
+          <label
+            for="transactionRefundStatusDropdown"
+            class="block text-sm font-medium text-gray-700"
+          >
+            Refund Status
+          </label>
           <p-dropdown
             [options]="statusOptions"
             formControlName="transactionRefundStatus"
@@ -79,7 +97,14 @@
 </div>
 
 <div class="transaction-table">
-  <p-table [value]="transactions">
+  <p-table
+    [value]="transactions"
+    [paginator]="true"
+    [rows]="rows"
+    [totalRecords]="totalRecords"
+    (onPage)="onPageChange($event)"
+    [first]="first"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>Date</th>
@@ -97,7 +122,7 @@
         <td>{{ transaction.transactionRefNo }}</td>
         <td>{{ transaction.walletAccount }}</td>
         <td>{{ transaction.mobileRechargeNumber }}</td>
-        <td>{{ transaction.amount | currency }}</td>
+        <td>{{ transaction.amount }}</td>
         <td>{{ transaction.transactionStatus }}</td>
         <td>{{ transaction.settlementStatus }}</td>
       </tr>

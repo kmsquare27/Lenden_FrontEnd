@@ -33,14 +33,12 @@ export class EncryptionService {
       const key = this.generateKey();
       const iv = this.generateIv();
 
-      // Use CBC mode with Pkcs7 padding
       const encrypted = CryptoJS.AES.encrypt(data, key, {
         iv: iv,
         mode: CryptoJS.mode.CBC,
         padding: CryptoJS.pad.Pkcs7,
       });
 
-      // Prepend IV to the encrypted data
       const combined = iv.concat(encrypted.ciphertext);
       return combined.toString(CryptoJS.enc.Base64);
     } catch (error) {
@@ -57,14 +55,11 @@ export class EncryptionService {
 
       const key = this.generateKey();
 
-      // Decode from Base64
       const combined = CryptoJS.enc.Base64.parse(encryptedData);
 
-      // Extract IV (first 16 bytes)
-      const iv = CryptoJS.lib.WordArray.create(combined.words.slice(0, 4)); // 4 words = 16 bytes
+      const iv = CryptoJS.lib.WordArray.create(combined.words.slice(0, 4));
       const ciphertext = CryptoJS.lib.WordArray.create(combined.words.slice(4));
 
-      // Use CBC mode with Pkcs7 padding
       const decrypted = CryptoJS.AES.decrypt(
         { ciphertext: ciphertext } as CryptoJS.lib.CipherParams,
         key,
