@@ -1,12 +1,16 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { DatePipe } from '@angular/common';
+import { saveAs } from 'file-saver';
+import { LazyLoadEvent } from 'primeng/api';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 import {
   MobileRechargeReportService,
   Transaction,
-  ApiResponse,
 } from '../mobile-recharge-report.service';
-import { saveAs } from 'file-saver';
+import { TransactionFilter } from './mobile-recharge-transaction-history-list.model';
 
 enum Status {
   INITIATED = 0,
@@ -30,15 +34,15 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
     .map(([key, value]) => ({ label: key, value: value }));
   private initialFormValues: any;
 
-  totalRecords: number = 0;
-  rows: number = 5;
-  first: number = 0;
-  currentPage: number = 1;
+  queryModel: TransactionFilter = new TransactionFilter(0, 10);
+  totalSize: number = 0;
 
   constructor(
     private fb: FormBuilder,
     private transactionService: MobileRechargeReportService,
-    private datePipe: DatePipe
+    private datePipe: DatePipe,
+    private alertService: AlertService,
+    private commonService: CommonService
   ) {
     this.searchForm = this.fb.group({
       transactionRefNo: [''],
@@ -56,34 +60,66 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
   }
 
   private loadInitialTransactions() {
-    const params = this.getParamsBasedOnFormState();
-    this.transactionService.getTransactions().subscribe((response) => {
-      this.transactions = response.data.data;
-      this.totalRecords = response.data.totalItems;
-      this.rows = response.data.pageSize;
-      this.currentPage = response.data.currentPage;
+    this.transactionService.getTransactions(this.queryModel).subscribe({
+      next: (res: any) => {
+        console.log(res);
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.transactions = [...res.data.data];
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
     });
   }
-
+  // .subscribe((response) => {
+  //   this.transactions = response.data.data;
+  //   this.totalRecords = response.data.totalItems;
+  //   this.rows = response.data.pageSize;
+  //   this.currentPage = response.data.currentPage;
+  // });
   search() {
-    const params = this.getParamsBasedOnFormState();
-    this.transactionService
-      .getTransactions(
-        this.currentPage,
-        this.rows,
-        params.transactionStatus,
-        params.settlementStatus,
-        params.transactionRefundStatus,
-        params.transactionRefNo,
-        params.fromDate,
-        params.toDate
-      )
-      .subscribe((response) => {
-        this.transactions = response.data.data;
-        this.totalRecords = response.data.totalItems;
-        this.rows = response.data.pageSize;
-        this.currentPage = response.data.currentPage;
-      });
+    // Get values from the form and update queryModel
+    const formValues = this.searchForm.value;
+    this.queryModel.transactionRefNo = formValues.transactionRefNo;
+    this.queryModel.transactionStatus = formValues.transactionStatus;
+    this.queryModel.settlementStatus = formValues.settlementStatus;
+    this.queryModel.transactionRefundStatus =
+      formValues.transactionRefundStatus;
+    this.queryModel.fromDate = formValues.fromDate;
+    this.queryModel.toDate = formValues.toDate;
+
+    // Format dates if they exist
+    this.queryModel.fromDate = this.queryModel.fromDate
+      ? this.commonService
+          .getUTCDate(this.queryModel.fromDate)
+          .toISOString()
+          .split('T')[0]
+      : null;
+    this.queryModel.toDate = this.queryModel.toDate
+      ? this.commonService
+          .getUTCDate(this.queryModel.toDate)
+          .toISOString()
+          .split('T')[0]
+      : null;
+
+    // Reset pagination when searching
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = 10;
+
+    // Load transactions with updated query model
+    this.loadInitialTransactions();
   }
 
   export() {
@@ -119,10 +155,10 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
     return params;
   }
 
-  onPageChange(event: any) {
-    this.first = event.first;
-    this.rows = event.rows;
-    this.currentPage = event.page + 1;
-    this.search();
+  loadData(event: LazyLoadEvent) {
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+    this.loadInitialTransactions();
   }
 }
