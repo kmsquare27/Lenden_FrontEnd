@@ -41,6 +41,7 @@ export enum UserType {
   DSR = 5,
   SELF = 6,
   ADMIN = 7,
+  RETAIL_MERCHANT = 8,
 }
 
 export const IMAGE_BASE_URL = 'https://alpha-api.telecash.finance';
@@ -80,4 +81,3 @@ export enum AccountStatus {
   ACCOUNT_LOCKED_FOR_PASSWORD_CHANGE = 13,
   PIN_CHANGE_REQUIRED = 14,
 }
-

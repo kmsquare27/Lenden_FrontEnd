@@ -67,15 +67,16 @@ export class PasswordPolicyListComponent implements OnInit {
     this.fetchPasswordPolicies();
   }
 
-  editPolicy(policy: PasswordPolicy): void {
+  editPolicy(policy: any): void {
     this.selectedPolicy = policy;
+    console.log(this.selectedPolicy);
     try {
       this.updateForm.setValue({
         platformType: policy.platformType,
         maxRepeatPasswords: policy.maxRepeatPasswords,
         minPasswordChangePeriod: policy.minPasswordChangePeriod,
         failedAttemptsAllowed: policy.failedAttemptsAllowed,
-        isActive: policy.isActive,
+        isActive: policy.active,
         maxPasswordLength: policy.maxPasswordLength,
         minPasswordLength: policy.minPasswordLength,
       });

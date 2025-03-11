@@ -1,28 +1,36 @@
 <div class="card">
   <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
     <div class="limit-list-header__title col-6 text-left">
-      <h3>Manage Menus - {{role?.name}}</h3>
+      <h3>Manage Menus - {{ role?.name }}</h3>
     </div>
-    <div class="limit-list-header__action col-6 text-right btn-wrapper">
-      <!-- <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
+    <!-- <div class="limit-list-header__action col-6 text-right btn-wrapper">
+      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
-      </button> -->
+      </button>
 
-      <!-- <button class="btn btn-primary" [routerLink]="['./create']">
+      <button class="btn btn-primary" [routerLink]="['./create']">
         <i class="uil-plus"></i> Create
-      </button> -->
+      </button>
+    </div> -->
+    <div
+      class="limit-list-header__action col-6 text-right btn-wrapper d-flex justify-content-end gap-2"
+    >
+      <button class="btn btn-primary" (click)="submitAll()">
+        Submit All Changes
+      </button>
     </div>
   </section>
 
-  <p-accordion>
+  <p-accordion [(activeIndex)]="activeIndex" [multiple]="true">
     <p-accordionTab *ngFor="let menu of menus" [header]="menu.menuName">
       <div class="p-3">
         <p-table [value]="menu.subMenus" dataKey="id">
           <ng-template pTemplate="body" let-i="rowIndex" let-subMenu>
             <tr>
-              <td>{{subMenu.menuName}} <br>
+              <td>
+                {{ subMenu.menuName }} <br />
                 <span class="text-mute">
-                  <small>{{subMenu.menuUrl}}</small>
+                  <small>{{ subMenu.menuUrl }}</small>
                 </span>
               </td>
               <!-- <td>{{subMenu.menuUrl}}</td> -->
@@ -35,46 +43,75 @@
               </td> -->
               <td>
                 <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                  <p-checkbox type="checkbox" trueValue="Y" falseValue="N" [(ngModel)]="subMenu.browsePermission"
-                    [binary]="true"></p-checkbox>
-                  <label for="isActive" class="mx-2">Browse</label>
+                  <p-checkbox
+                    type="checkbox"
+                    trueValue="Y"
+                    falseValue="N"
+                    [(ngModel)]="subMenu.browsePermission"
+                    [binary]="true"
+                  ></p-checkbox>
+                  <label for="isActive" class="mx-2">View</label>
                 </div>
               </td>
               <td>
                 <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                  <p-checkbox type="checkbox" trueValue="Y" falseValue="N" [(ngModel)]="subMenu.modifyPermission"
-                    [binary]="true"></p-checkbox>
-                  <label for="isActive" class="mx-2">Modify</label>
+                  <p-checkbox
+                    type="checkbox"
+                    trueValue="Y"
+                    falseValue="N"
+                    [(ngModel)]="subMenu.modifyPermission"
+                    [binary]="true"
+                  ></p-checkbox>
+                  <label for="isActive" class="mx-2">Edit</label>
                 </div>
               </td>
               <td>
                 <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                  <p-checkbox type="checkbox" trueValue="Y" falseValue="N" [(ngModel)]="subMenu.createPermission"
-                    [binary]="true"></p-checkbox>
+                  <p-checkbox
+                    type="checkbox"
+                    trueValue="Y"
+                    falseValue="N"
+                    [(ngModel)]="subMenu.createPermission"
+                    [binary]="true"
+                  ></p-checkbox>
                   <label for="isActive" class="mx-2">Create</label>
                 </div>
               </td>
-              <td>
+              <!-- <td>
                 <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                  <p-checkbox type="checkbox" trueValue="Y" falseValue="N" [(ngModel)]="subMenu.deletePermission"
-                    [binary]="true" [disabled]="true"></p-checkbox>
-                  <label for="isActive" class="mx-2" style="opacity: 0.7;">Delete</label>
+                  <p-checkbox
+                    type="checkbox"
+                    trueValue="Y"
+                    falseValue="N"
+                    [(ngModel)]="subMenu.deletePermission"
+                    [binary]="true"
+                    [disabled]="true"
+                  ></p-checkbox>
+                  <label for="isActive" class="mx-2" style="opacity: 0.7"
+                    >Delete</label
+                  >
                 </div>
-              </td>
-              <td>
+              </td> -->
+              <!-- <td>
                 <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                  <!-- <button [routerLink]="['./', 'edit', subMenu.id]" [disabled]="subMenu.id === null" pButton pRipple
-                    type="button" icon="pi pi-pencil"
-                    class="p-button-rounded p-button-secondary p-button-text"></button> -->
-                  <button (click)="update(subMenu)" [disabled]="subMenu.menuLinkId === null" pButton pRipple type="button" pTooltip="Update" tooltipPosition="top"
-                    icon="pi pi-check" class="p-button-rounded bt p-button-raised p-button-outlined p-button-text"></button>
+                 
+                  <button
+                    (click)="update(subMenu)"
+                    [disabled]="subMenu.menuLinkId === null"
+                    pButton
+                    pRipple
+                    type="button"
+                    pTooltip="Update"
+                    tooltipPosition="top"
+                    icon="pi pi-check"
+                    class="p-button-rounded bt p-button-raised p-button-outlined p-button-text"
+                  ></button>
                 </div>
-              </td>
+              </td> -->
             </tr>
           </ng-template>
         </p-table>
       </div>
     </p-accordionTab>
   </p-accordion>
-
 </div>

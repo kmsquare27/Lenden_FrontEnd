@@ -9,8 +9,11 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 
 import { IRole, NewRole } from '../role.model';
 import { RoleService } from '../role.service';
+import { DynamicMenuService } from '../../dynamic-menu/dynamic-menu.service';
 
-type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>> & { id: T['id'] };
+type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<
+  Omit<T, 'id'>
+> & { id: T['id'] };
 
 /**
  * Type for createFormGroup and resetForm argument.
@@ -21,21 +24,18 @@ type RoleFormGroupInput = IRole | PartialWithRequiredKeyOf<NewRole>;
 type RoleFormDefaults = Pick<NewRole, 'id'>;
 
 type RoleFormGroupContent = {
-  id: FormControl<IRole['id'] | NewRole['id']>;
-  name: FormControl<IRole['name']>;
+  roleName: FormControl<IRole['roleName']>;
   isActive: FormControl<IRole['isActive']>;
 };
 
 export type RoleFormGroup = FormGroup<RoleFormGroupContent>;
 
-
 @Component({
   selector: 'app-role-form',
   templateUrl: './role-form.component.html',
-  styleUrls: ['./role-form.component.scss']
+  styleUrls: ['./role-form.component.scss'],
 })
 export class RoleFormComponent {
-
   editForm: RoleFormGroup = this.createRoleFormGroup();
 
   roleForm: FormGroup | null = null;
@@ -46,6 +46,8 @@ export class RoleFormComponent {
   updatedData: any;
   displayData: any;
   remarksDetails: any;
+  menus: any[] = [];
+  originalMenus: any[] = [];
 
   constructor(
     private router: Router,
@@ -53,46 +55,88 @@ export class RoleFormComponent {
     protected messageService: MessageService,
     protected alertService: AlertService,
     private roleService: RoleService,
-    private tempRequestService: TempRequestService
-  ) { }
+    private tempRequestService: TempRequestService,
+    private dynamicMenuService: DynamicMenuService
+  ) {}
 
   ngOnInit(): void {
     const roleId = this.activatedRoute.snapshot.params['id'] || null;
+    console.log(roleId);
     if (roleId !== null) {
       this.getDetails(roleId);
       this.isEditMode = true;
     }
+
+    this.loadAllMenus();
+  }
+  loadMenuPermissions(roleId: string): void {
+    this.dynamicMenuService.menuByRole(roleId).subscribe({
+      next: (res) => {
+        this.menus = res.body.data.sort(
+          (a: any, b: any) => a.position - b.position
+        );
+        this.originalMenus = JSON.parse(JSON.stringify(this.menus));
+      },
+      error: (err) => {},
+    });
+  }
+
+  loadAllMenus(): void {
+    this.dynamicMenuService.all().subscribe({
+      next: (res) => {
+        this.menus = res.data.map((menu: any) => ({
+          ...menu,
+          subMenus: menu.subMenus.map((sub: any) => ({
+            ...sub,
+            browsePermission: 'N',
+            createPermission: 'N',
+            modifyPermission: 'N',
+            deletePermission: 'N',
+          })),
+        }));
+
+        this.originalMenus = JSON.parse(JSON.stringify(this.menus));
+      },
+      error: (err) => {
+        this.alertService.showCommonAlertMessage(
+          'Failed to load menus. Please try again later.',
+          'E100000'
+        );
+        console.error('Error loading menus:', err);
+      },
+    });
   }
 
   getDetails(id: string | any): void {
-    this.roleService.find(id)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
+    this.roleService.find(id).subscribe({
+      next: (res: any) => {
+        console.log(res);
 
-          this.role = res.body.data;
-          console.log(this.role);
+        this.role = res.body.data;
+        console.log(this.role);
 
-          this.updateForm(this.role as any);
-        },
-        error: (err: any) => console.log(err)
-      })
+        this.updateForm(this.role as any);
+      },
+      error: (err: any) => console.log(err),
+    });
   }
 
-  createRoleFormGroup(role: RoleFormGroupInput = { id: null, isActive: true }): RoleFormGroup {
+  createRoleFormGroup(
+    role: RoleFormGroupInput = { id: null, isActive: true }
+  ): RoleFormGroup {
     const roleRawValue = {
       ...this.getFormDefaults(),
       ...role,
     };
     return new FormGroup<RoleFormGroupContent>({
-      id: new FormControl(
-        { value: roleRawValue.id, disabled: true },
-        {
-          nonNullable: true,
-          validators: [Validators.required],
-        }
-      ),
-      name: new FormControl(roleRawValue.name || '', { validators: [Validators.required, Validators.pattern(/^(\s+\S+\s*)*(?!\s).*$/), Validators.maxLength(50), Validators.minLength(3)] }),
+      roleName: new FormControl(roleRawValue.roleName || '', {
+        validators: [
+          Validators.required,
+          Validators.pattern(/^(\s+\S+\s*)*(?!\s).*$/),
+          Validators.maxLength(50),
+          Validators.minLength(3),
+        ],
+      }),
       isActive: new FormControl(roleRawValue.isActive),
     });
   }
@@ -103,33 +147,72 @@ export class RoleFormComponent {
 
   loadData() {
     this.previousData = {
-      roleName: this.role?.name,
+      name: this.role?.name,
       isActive: this.role?.isActive,
     };
 
     this.updatedData = {
-      roleName: this.editForm?.value.name,
-      isActive: this.editForm?.value.isActive,
+      roleName: this.editForm?.value.roleName,
     };
 
     this.displayData = JSON.stringify(this.updatedData);
   }
+  collectMenuPermissions(): any[] {
+    const permissions: any[] = [];
+    this.menus.forEach((menu) => {
+      menu.subMenus.forEach((subMenu: any) => {
+        const { roleId, ...filteredSubMenu } = subMenu;
+        permissions.push({
+          ...filteredSubMenu,
+          roleId: null,
+          menuLinkId: subMenu.menuLinkId,
+          browsePermission: subMenu.browsePermission === true ? 'Y' : 'N',
+          createPermission: subMenu.createPermission === true ? 'Y' : 'N',
+          modifyPermission: subMenu.modifyPermission === true ? 'Y' : 'N',
+          deletePermission: subMenu.deletePermission === true ? 'Y' : 'N',
+        });
+      });
+    });
+    return permissions;
+  }
 
   submit(): void {
     this.loadData();
-    this.isSaving = true;
+
     const role = this.getRole(this.editForm);
+    const menuPermissions = this.collectMenuPermissions();
+
+    const payload = {
+      ...role,
+      menuPermissions,
+    };
+    console.log(payload);
+
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-      
-      if(this.remarksDetails.startsWith('F')) {
-        this.subscribeToSaveResponse(this.roleService.update(role, this.displayData, this.remarksDetails));
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
+
+      if (this.remarksDetails.startsWith('F')) {
+        this.subscribeToSaveResponse(
+          this.roleService.update(
+            payload,
+            this.displayData,
+            this.remarksDetails
+          )
+        );
       } else {
-        this.alertService.showCommonAlertMessage("You haven't made any changes");
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
       }
     } else {
-      this.remarksDetails = "New data has been created";
-      this.subscribeToSaveResponse(this.roleService.create(role, this.displayData, this.remarksDetails));
+      this.remarksDetails = 'New data has been created';
+      this.displayData = JSON.stringify(payload);
+      this.subscribeToSaveResponse(
+        this.roleService.create(payload, this.displayData, this.remarksDetails)
+      );
     }
   }
 
@@ -137,10 +220,14 @@ export class RoleFormComponent {
     return form.getRawValue() as IRole | NewRole;
   }
 
-  protected subscribeToSaveResponse(result: Observable<HttpResponse<any>>): void {
+  protected subscribeToSaveResponse(
+    result: Observable<HttpResponse<any>>
+  ): void {
     result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
-      next: (res: any) => this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
-      error: (err) => this.onSaveError(err.error.responseMessage, err.error.responseCode),
+      next: (res: any) =>
+        this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
+      error: (err) =>
+        this.onSaveError(err.error.responseMessage, err.error.responseCode),
     });
   }
 
@@ -167,13 +254,11 @@ export class RoleFormComponent {
     );
   }
 
-
   private getFormDefaults(): RoleFormDefaults {
     return {
       id: null,
     };
   }
-
 
   protected updateForm(role: IRole): void {
     this.role = role;
@@ -183,5 +268,4 @@ export class RoleFormComponent {
   previousState(): void {
     window.history.back();
   }
-
 }
