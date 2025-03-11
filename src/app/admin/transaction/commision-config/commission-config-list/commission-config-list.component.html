@@ -28,6 +28,8 @@
         <th>Feature Name</th>
         <th>Feature Code</th>
         <th>User Type</th>
+        <th>Slab Min Amount</th>
+        <th>Slab Max Amount</th>
         <th>Fixed Commission</th>
         <th>Percentage (%)</th>
         <th>Commission Selector</th>
@@ -44,18 +46,13 @@
         <td>{{ config.transactionFeatureName }}</td>
         <td>{{ config.transactionFeatureCode }}</td>
         <td>{{ getUserType(config.userType) }}</td>
+        <td>{{ config.slabMinimumAmount | number : "1.2-2" }}</td>
+        <td>{{ config.slabMaximumAmount | number : "1.2-2" }}</td>
         <td>{{ config.fixedCommissionValue | number : "1.2-2" }}</td>
         <td>{{ config.percentageCommission | number : "1.2-2" }}</td>
         <td>{{ getCommissionSelector(config.commissionSelector) }}</td>
         <td>{{ getPaymentType(config.paymentType) }}</td>
         <td>{{ config.paymentDays }}</td>
-        <!-- <td>
-          <p-tag
-            [severity]="config.isActive ? 'success' : 'danger'"
-            [value]="config.isActive ? 'Active' : 'Inactive'"
-          >
-          </p-tag>
-        </td> -->
         <td>
           <button
             [ngClass]="config.isActive ? 'custom-button' : 'inactive-button'"
@@ -63,7 +60,6 @@
             {{ config.isActive ? "Active" : "Inactive" }}
           </button>
         </td>
-
         <td>
           <button
             pButton
@@ -79,7 +75,7 @@
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="11" class="text-center">No commission configs found.</td>
+        <td colspan="13" class="text-center">No commission configs found.</td>
       </tr>
     </ng-template>
   </p-table>

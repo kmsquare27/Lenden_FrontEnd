@@ -6,6 +6,7 @@ import {
   Transaction,
   ApiResponse,
 } from '../mobile-recharge-report.service';
+import { saveAs } from 'file-saver';
 
 enum Status {
   INITIATED = 0,
@@ -42,6 +43,14 @@ export class MobileRechargeTransactionHistoryListComponent {
       toDate: [null],
     });
   }
+  ngOnInit() {
+    this.loadInitialTransactions();
+  }
+  private loadInitialTransactions() {
+    this.transactionService.getTransactions().subscribe((response) => {
+      this.transactions = response.data.data;
+    });
+  }
   search() {
     const formValue = this.searchForm.value;
     const params = {
@@ -49,14 +58,16 @@ export class MobileRechargeTransactionHistoryListComponent {
       transactionStatus: formValue.transactionStatus,
       settlementStatus: formValue.settlementStatus,
       transactionRefundStatus: formValue.transactionRefundStatus,
-      fromDate: this.datePipe.transform(formValue.fromDate, 'yyyy-MM-dd'),
-      toDate: this.datePipe.transform(formValue.toDate, 'yyyy-MM-dd'),
+      fromDate:
+        this.datePipe.transform(formValue.fromDate, 'yyyy-MM-dd') ?? undefined,
+      toDate:
+        this.datePipe.transform(formValue.toDate, 'yyyy-MM-dd') ?? undefined,
     };
 
     this.transactionService
       .getTransactions(
         0,
-        5,
+        10,
         params.transactionStatus,
         params.settlementStatus,
         params.transactionRefundStatus,
@@ -67,5 +78,22 @@ export class MobileRechargeTransactionHistoryListComponent {
       .subscribe((response) => {
         this.transactions = response.data.data;
       });
+  }
+  export() {
+    const formValue = this.searchForm.value;
+    const params = {
+      transactionRefNo: formValue.transactionRefNo,
+      transactionStatus: formValue.transactionStatus,
+      settlementStatus: formValue.settlementStatus,
+      transactionRefundStatus: formValue.transactionRefundStatus,
+      fromDate:
+        this.datePipe.transform(formValue.fromDate, 'yyyy-MM-dd') ?? undefined,
+      toDate:
+        this.datePipe.transform(formValue.toDate, 'yyyy-MM-dd') ?? undefined,
+    };
+
+    this.transactionService.exportTransactions(params).subscribe((blob) => {
+      saveAs(blob, 'Mobile Recharge Settlement Report.xlsx');
+    });
   }
 }

@@ -17,7 +17,7 @@ export interface Transaction {
   sslApiResponse: string;
 }
 
-export interface ApiResponse {
+export interface PaginatedResponse {
   currentPage: number;
   pageSize: number;
   totalItems: number;
@@ -25,17 +25,27 @@ export interface ApiResponse {
   data: Transaction[];
 }
 
+export interface ApiResponse {
+  responseCode: string;
+  responseMessage: string;
+  data: PaginatedResponse;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class MobileRechargeReportService {
   protected listUrl: string;
+  protected excelDownload: string;
   constructor(
     private http: HttpClient,
     protected applicationConfigService: ApplicationConfigService
   ) {
     this.listUrl = this.applicationConfigService.getEndpointFor(
       'payment/mobile-recharge/list/all'
+    );
+    this.excelDownload = this.applicationConfigService.getEndpointFor(
+      'payment/mobile-recharge/list/export'
     );
   }
 
@@ -68,5 +78,11 @@ export class MobileRechargeReportService {
     if (toDate) params = params.set('toDate', toDate);
 
     return this.http.get<ApiResponse>(this.listUrl, { params });
+  }
+  exportTransactions(params: any): Observable<Blob> {
+    return this.http.get(this.excelDownload, {
+      params,
+      responseType: 'blob',
+    });
   }
 }

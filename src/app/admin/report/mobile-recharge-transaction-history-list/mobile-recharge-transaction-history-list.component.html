@@ -1,76 +1,78 @@
-<!-- transaction-list.component.html -->
-<div class="search-container">
+<div class="search-container mt-6 mb-8">
   <form [formGroup]="searchForm" (ngSubmit)="search()">
     <div class="p-grid p-fluid">
-      <div class="p-col-12">
-        <div class="p-inputgroup">
-          <span class="p-inputgroup-addon">
-            <i class="pi pi-search"></i>
-          </span>
-          <input
-            type="text"
-            pInputText
-            formControlName="transactionRefNo"
-            placeholder="Transaction Reference No"
-          />
+      <div class="p-col-12 flex flex-row align-items-center gap-3 mb-4">
+        <div class="flex-1">
+          <div class="p-inputgroup">
+            <span class="p-inputgroup-addon">
+              <i class="pi pi-search"></i>
+            </span>
+            <input
+              type="text"
+              pInputText
+              formControlName="transactionRefNo"
+              placeholder="Transaction Reference No"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-row gap-2">
+          <button type="submit" class="btn btn-outline-primary mx-2">
+            <i class="pi pi-filter"></i> Filter
+          </button>
+          <button type="button" class="btn btn-primary mx-1" (click)="export()">
+            Export
+          </button>
         </div>
       </div>
 
-      <div class="p-col-4">
-        <p-dropdown
-          [options]="statusOptions"
-          formControlName="transactionStatus"
-          optionLabel="label"
-          optionValue="value"
-          placeholder="Transaction Status"
-        ></p-dropdown>
+      <div class="p-col-12 flex flex-row gap-3 mb-4">
+        <div class="flex-1">
+          <p-dropdown
+            [options]="statusOptions"
+            formControlName="transactionStatus"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Transaction Status"
+          ></p-dropdown>
+        </div>
+        <div class="flex-1">
+          <p-dropdown
+            [options]="statusOptions"
+            formControlName="settlementStatus"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Settlement Status"
+          ></p-dropdown>
+        </div>
+        <div class="flex-1">
+          <p-dropdown
+            [options]="statusOptions"
+            formControlName="transactionRefundStatus"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Refund Status"
+          ></p-dropdown>
+        </div>
       </div>
 
-      <div class="p-col-4">
-        <p-dropdown
-          [options]="statusOptions"
-          formControlName="settlementStatus"
-          optionLabel="label"
-          optionValue="value"
-          placeholder="Settlement Status"
-        ></p-dropdown>
-      </div>
-
-      <div class="p-col-4">
-        <p-dropdown
-          [options]="statusOptions"
-          formControlName="transactionRefundStatus"
-          optionLabel="label"
-          optionValue="value"
-          placeholder="Refund Status"
-        ></p-dropdown>
-      </div>
-
-      <div class="p-col-6">
-        <p-calendar
-          formControlName="fromDate"
-          [showIcon]="true"
-          placeholder="From Date"
-          dateFormat="yy-mm-dd"
-        ></p-calendar>
-      </div>
-
-      <div class="p-col-6">
-        <p-calendar
-          formControlName="toDate"
-          [showIcon]="true"
-          placeholder="To Date"
-          dateFormat="yy-mm-dd"
-        ></p-calendar>
-      </div>
-
-      <div class="p-col-12">
-        <button
-          pButton
-          type="submit"
-          label="Search"
-          class="p-button-primary"
-        ></button>
+      <div class="p-col-12 flex flex-row gap-3">
+        <div class="flex-1">
+          <p-calendar
+            formControlName="fromDate"
+            [showIcon]="true"
+            placeholder="From Date"
+            dateFormat="yy-mm-dd"
+          ></p-calendar>
+        </div>
+        <div class="flex-1">
+          <p-calendar
+            formControlName="toDate"
+            [showIcon]="true"
+            placeholder="To Date"
+            dateFormat="yy-mm-dd"
+          ></p-calendar>
+        </div>
       </div>
     </div>
   </form>
