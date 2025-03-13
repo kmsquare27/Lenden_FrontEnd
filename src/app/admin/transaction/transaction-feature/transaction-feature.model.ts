@@ -12,6 +12,10 @@ export interface ITransactionFeature {
   transactionFeatureDescription?: string | any;
   section?: number | any;
   sequence?: number | any;
+  isVisibleInApp?: Boolean;
+  isVisibleInWeb?: Boolean;
+  isVisibleInUssd?: Boolean;
+  isActive?: Boolean;
   createDate?: string | null;
   updateDate?: string | null;
   approvedDate?: string | null;
