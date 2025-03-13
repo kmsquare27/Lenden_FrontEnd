@@ -33,4 +33,7 @@ export class ITransactionFeatureFilter extends QueryModel {
   featureName?: string | null;
   fromDate?: any | null;
   toDate?: any | null;
+  isActive?: boolean | null;
+  userType?: number | null;
 }
+
