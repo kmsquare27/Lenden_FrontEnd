@@ -13,7 +13,8 @@ import { EmoneyService } from '../../emoney/emoney.service';
 import { MessageService } from 'primeng/api';
 import { IDistributorRegisteredFilter } from '../distributor-registered.model';
 import { DistributorRegistrationService } from '../distributor-registration.service';
-import {ChargeService} from "../../charges-fees/charge.service";
+import { ChargeService } from '../../charges-fees/charge.service';
+import { Observable } from 'rxjs';
 const { v4: uuidv4 } = require('uuid');
 interface UploadEvent {
   originalEvent: Event;
@@ -75,7 +76,7 @@ export class CreateEMoneyRequestComponent {
     private emoneyService: EmoneyService,
     private distributorRegService: DistributorRegistrationService,
     private messageService: MessageService,
-    private chargeService: ChargeService,
+    private chargeService: ChargeService
   ) {
     this.maxDate = new Date();
   }
@@ -157,7 +158,10 @@ export class CreateEMoneyRequestComponent {
       routingNumber: ['', Validators.required],
       fromAccountNumber: [''],
       depositBranchName: [''],
-      depositeDate: [new Date().toISOString().split('T')[0], Validators.required],
+      depositeDate: [
+        new Date().toISOString().split('T')[0],
+        Validators.required,
+      ],
       requestedChannel: ['WEB', Validators.required],
       transactionNumber: [uuidv4() as string],
       referenceNo: [''],
@@ -180,14 +184,20 @@ export class CreateEMoneyRequestComponent {
       fromBankName: [''],
       portalIdentity: [''],
       // purposeList: [[], Validators.required],
-
     });
     this.logInvalidFields(this.distributorEMoneyForm);
   }
 
   setBankData(bank: any) {
     this.distributorEMoneyForm.patchValue({
-      bankName: bank.bankName + " - " + bank.branchName + " - " + bank.accountName + " - " + bank.accountNumber,
+      bankName:
+        bank.bankName +
+        ' - ' +
+        bank.branchName +
+        ' - ' +
+        bank.accountName +
+        ' - ' +
+        bank.accountNumber,
       branchName: bank.branchName,
       routingNumber: bank.routingNumber,
       accountName: bank.accountName,
@@ -195,7 +205,6 @@ export class CreateEMoneyRequestComponent {
       // featureCode: bank.transactionFeatureCode,
       instituteCode: bank.instituteCode,
     });
-    this.logInvalidFields(this.distributorEMoneyForm);
   }
 
   setDistributorName(userIdentity: any) {
@@ -259,52 +268,60 @@ export class CreateEMoneyRequestComponent {
     this.logInvalidFields(this.distributorEMoneyForm);
     if (this.distributorEMoneyForm.valid) {
       if (this.isEditMode) {
-        this.emoneyService.updateRequest(this.distributorEMoneyForm.value).subscribe(
-          (res) => {
-            if (res?.responseCode.startsWith('S')) {
-              this.router.navigate(['/admin', 'emoney']);
-              this.alertService.showSuccessMessage(
-                res.responseMessage,
-                res.responseCode
-              );
-            } else {
-              this.router.navigate(['/admin', 'emoney']);
+        this.emoneyService
+          .updateRequest(this.distributorEMoneyForm.value)
+          .subscribe(
+            (res) => {
+              if (res?.responseCode.startsWith('S')) {
+                this.router.navigate(['/admin', 'emoney']);
+                this.alertService.showSuccessMessage(
+                  res.responseMessage,
+                  res.responseCode
+                );
+              } else {
+                this.router.navigate(['/admin', 'emoney']);
+                this.alertService.showAlertMessage(
+                  res?.responseMessage,
+                  res.responseCode
+                );
+              }
+            },
+            (err) => {
               this.alertService.showAlertMessage(
-                res?.responseMessage,
-                res.responseCode
+                err.error.responseMessage,
+                err.error.responseCode
               );
             }
-          },
-          (err) => {
-            this.alertService.showAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          }
-        );
+          );
       } else {
         this.distributorEMoneyForm.patchValue({
           uploadedDocumentList: this.payloadDocuments,
         });
-        this.emoneyService.createDistributorEMoneyRequest(this.distributorEMoneyForm.value).subscribe(
-          (res) => {
-            if (res.responseCode.startsWith('S')) {
-              this.router.navigate(['/admin/distributor', 'e-money', 'all-request-list']);
-              this.alertService.showSuccessMessage(res.responseMessage);
-            } else {
+        this.emoneyService
+          .createDistributorEMoneyRequest(this.distributorEMoneyForm.value)
+          .subscribe(
+            (res) => {
+              if (res.responseCode.startsWith('S')) {
+                this.router.navigate([
+                  '/admin/distributor',
+                  'e-money',
+                  'all-request-list',
+                ]);
+                this.alertService.showSuccessMessage(res.responseMessage);
+              } else {
+                this.alertService.showAlertMessage(
+                  res.responseMessage,
+                  res.responseCode
+                );
+              }
+            },
+            (err) => {
               this.alertService.showAlertMessage(
-                res.responseMessage,
-                res.responseCode
+                err.error.responseMessage,
+                err.error.responseCode
               );
             }
-          },
-          (err) => {
-            this.alertService.showAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          }
-        );
+          );
       }
     }
   }
@@ -355,35 +372,39 @@ export class CreateEMoneyRequestComponent {
   }
 
   featureCodeOnBankNameChange(bank: any) {
-    const bankId = bank.id
-    const userType = 4
+    const bankId = bank.id;
+    const userType = 4;
     console.log('Selected bank:', bankId);
     if (bankId) {
-      this.chargeService.getFeatureCodeByBankId(userType, bankId, "IN").subscribe(
-        (response: any) => {
-          console.log('Received response:', response);
+      this.chargeService
+        .getFeatureCodeByBankId(userType, bankId, 'IN')
+        .subscribe(
+          (response: any) => {
+            console.log('Received response:', response);
 
-          if (response?.data) {
-            // Directly assign the data array
-            this.distributorEMoneyForm.patchValue({
-              featureCode : response.data.featureCode
-            })
-            console.log('Feature Code:', response.data);
+            if (response?.data) {
+              // Directly assign the data array
+              this.distributorEMoneyForm.patchValue({
+                featureCode: response.data.featureCode,
+              });
+              console.log('Feature Code:', response.data);
+            }
+          },
+          (error) => {
+            console.error('Error fetching branches:', error);
           }
-        },
-        (error) => {
-          console.error('Error fetching branches:', error);
-        }
-      );
+        );
     }
   }
-
 
   logInvalidFields(form: any): void {
     Object.keys(form.controls).forEach((controlName) => {
       const control = form.get(controlName);
       if (control?.invalid) {
-        console.log("Field" + controlName + "is invalid. Errors:", control.errors);
+        console.log(
+          'Field' + controlName + 'is invalid. Errors:',
+          control.errors
+        );
       }
     });
   }

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 
 import { ReportRoutingModule } from './report-routing.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CustomerReportListComponent } from './customer/customer-report-list/customer-report-list.component';
 import { MerchantReportListComponent } from './merchant/merchant-report-list/merchant-report-list.component';
 import { CustomerReportDetailsComponent } from './customer/customer-report-details/customer-report-details.component';
@@ -11,6 +11,7 @@ import { MerchantReportDetailsComponent } from './merchant/merchant-report-detai
 import { WalletBalanceListComponent } from './wallet-balance/wallet-balance-list/wallet-balance-list.component';
 import { WalletBalanceDetailsComponent } from './wallet-balance/wallet-balance-details/wallet-balance-details.component';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge-transaction-history-list/mobile-recharge-transaction-history-list.component';
 
 @NgModule({
   declarations: [
@@ -20,6 +21,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
     MerchantReportDetailsComponent,
     WalletBalanceListComponent,
     WalletBalanceDetailsComponent,
+    MobileRechargeTransactionHistoryListComponent,
   ],
   imports: [
     CommonModule,
@@ -27,6 +29,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
     UIComponentModule,
     ReportRoutingModule,
     SharedModule,
+    ReactiveFormsModule,
   ],
 })
 export class ReportModule {}

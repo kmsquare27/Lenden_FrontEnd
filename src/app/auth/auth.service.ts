@@ -11,14 +11,15 @@ import { ApplicationConfigService } from '../core/config/application-config.serv
 
 import { IAuthenticatedUserInfo } from './auth.model';
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
-
   private currentUserSource = new ReplaySubject<AdminUser | null>(1);
   currentUser$ = this.currentUserSource.asObservable();
 
-  private currentUserSourceForSignatory = new BehaviorSubject<IAuthenticatedUserInfo | any>(null);
+  private currentUserSourceForSignatory = new BehaviorSubject<
+    IAuthenticatedUserInfo | any
+  >(null);
   currentUserForSignatory$ = this.currentUserSourceForSignatory.asObservable();
   private resourceUrl = '';
 
@@ -28,13 +29,19 @@ export class AuthService {
     private router: Router,
     private accountService: AccountService,
     private authTokenService: AuthTokenService
-  ) { 
-    this.currentUserSourceForSignatory.next(JSON.parse(localStorage.getItem("userInfo")!));
-    this.resourceUrl = this.appConfigService.getEndpointFor('merchant-bulk-disbursement');
+  ) {
+    this.currentUserSourceForSignatory.next(
+      JSON.parse(localStorage.getItem('userInfo')!)
+    );
+    this.resourceUrl = this.appConfigService.getEndpointFor(
+      'merchant-bulk-disbursement'
+    );
   }
 
   login(credentials: Login): Observable<Account | null> {
-    return this.authTokenService.login(credentials).pipe(mergeMap(() => this.accountService.identity(true)));
+    return this.authTokenService
+      .login(credentials)
+      .pipe(mergeMap(() => this.accountService.identity(true)));
   }
 
   logout(): void {
@@ -43,32 +50,63 @@ export class AuthService {
         localStorage.removeItem('userAssignedMenus');
         this.accountService.authenticate(null);
         this.router.navigate(['/auth/login']);
-      }
+      },
     });
+  }
+
+  // logout(): void {
+  //   this.callLogout().subscribe({
+  //     next: () => {
+  //       console.log('User logged out from API');
+  //       this.authTokenService.logout().subscribe({
+  //         complete: () => {
+  //           localStorage.removeItem('userAssignedMenus');
+  //           this.accountService.authenticate(null);
+  //           this.router.navigate(['/auth/login']);
+  //         },
+  //       });
+  //     },
+  //     error: (error) => {
+  //       console.error('Logout API error:', error);
+
+  //       this.authTokenService.logout().subscribe({
+  //         complete: () => {
+  //           localStorage.removeItem('userAssignedMenus');
+  //           this.accountService.authenticate(null);
+  //           this.router.navigate(['/auth/login']);
+  //         },
+  //       });
+  //     },
+  //   });
+  // }
+
+  callLogout(): Observable<any> {
+    const resourceUrl =
+      this.appConfigService.getEndpointFor(`user/user/logout`);
+    console.log('RESOURCE', resourceUrl);
+    return this.http.get(resourceUrl);
   }
 
   // For Signaroty-Hierarchy
   getAuthenticatedUserInfo() {
-    return this.http.get(`${this.resourceUrl}/user/details`)
+    return this.http.get(`${this.resourceUrl}/user/details`);
   }
 
   isAuthenticated(): boolean {
-    return !!localStorage.getItem("token");
+    return !!localStorage.getItem('token');
   }
 
   get getLoggedInuserInfo(): IAuthenticatedUserInfo {
-    return this.currentUserSourceForSignatory.value!
+    return this.currentUserSourceForSignatory.value!;
   }
 
   hasPermission(permission: number[] | null) {
     console.log(this.getLoggedInuserInfo);
-    
+
     if (this.getLoggedInuserInfo.role === 1001) {
       return true;
-    }
-    else {
+    } else {
       return permission?.includes(this.getLoggedInuserInfo?.userLevel);
     }
   }
-  
 }

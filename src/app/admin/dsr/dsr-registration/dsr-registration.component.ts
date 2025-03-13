@@ -20,6 +20,8 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
 import { CommonService } from 'src/app/shared/services/common.service';
 import moment from 'moment';
+import * as saveAs from 'file-saver';
+
 
 interface DropdownOption {
   label: string;
@@ -537,5 +539,62 @@ export class DSRRegistrationComponent implements OnInit {
   }
   getImageUrl(imageData: string): string {
     return this.commonService.getImageUrl(imageData);
+  }
+  exportDSROnboardingTemplate() {
+    this.dsrRegistration.exportDSROnboardingTemplate().subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+  downloadFile(res: any) {
+    const fileName = 'DSR-Onboarding-Template';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
+  onBulkUpload(event: any): void {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+      this.alertService.showWarningMessage(
+        'Please upload only Excel files (.xlsx or .xls)',
+        'ERROR'
+      );
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    this.dsrRegistration.bulkDSROnboarding(formData).subscribe({
+      next: (res: any) => {
+        if (res.responseCode.startsWith('S')) {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+          event.target.value = '';
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
+      },
+    });
   }
 }

@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 @Injectable({
   providedIn: 'root',
@@ -62,5 +63,19 @@ export class AgentRegistrationService {
 
   onSubmit(data: any): Observable<any> {
     return this.http.post<any>(this.resourceUrl, data);
+  }
+
+  exportAgentOnboardingTemplate(): Observable<any> {
+    return this.http.get(
+      `${this.resourceUrl}/bulk/demo/export?userType=${UserType.AGENT}`,
+      { responseType: 'arraybuffer' }
+    );
+  }
+
+  bulkAgentOnboarding(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.resourceUrl}/bulk?userType=${UserType.AGENT}`,
+      payload
+    );
   }
 }

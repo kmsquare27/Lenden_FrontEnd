@@ -9,7 +9,6 @@ export class EncryptionService {
   private readonly KEY_ALGORITHM = environment.keyAlgorithm;
   private readonly secretKey: string = environment.secretKey;
 
-
   constructor() {}
 
   private generateKey(): CryptoJS.lib.WordArray {
@@ -21,16 +20,8 @@ export class EncryptionService {
     return CryptoJS.enc.Hex.parse(keyHex);
   }
 
-  private getCipherConfig(): {
-    mode: typeof CryptoJS.mode.ECB;
-    padding: typeof CryptoJS.pad.Pkcs7;
-    encoding: typeof CryptoJS.enc.Utf8;
-  } {
-    return {
-      mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.Pkcs7,
-      encoding: CryptoJS.enc.Utf8,
-    };
+  private generateIv(): CryptoJS.lib.WordArray {
+    return CryptoJS.lib.WordArray.random(16);
   }
 
   encrypt(data: string): string {
@@ -40,14 +31,16 @@ export class EncryptionService {
       }
 
       const key = this.generateKey();
-      const config = this.getCipherConfig();
+      const iv = this.generateIv();
 
-      if (this.KEY_ALGORITHM !== 'AES') {
-        throw new Error('Unsupported algorithm');
-      }
+      const encrypted = CryptoJS.AES.encrypt(data, key, {
+        iv: iv,
+        mode: CryptoJS.mode.CBC,
+        padding: CryptoJS.pad.Pkcs7,
+      });
 
-      const encrypted = CryptoJS.AES.encrypt(data, key, config);
-      return encrypted.toString();
+      const combined = iv.concat(encrypted.ciphertext);
+      return combined.toString(CryptoJS.enc.Base64);
     } catch (error) {
       console.error('Encryption failed:', error);
       throw new Error('Encryption failed');
@@ -61,13 +54,22 @@ export class EncryptionService {
       }
 
       const key = this.generateKey();
-      const config = this.getCipherConfig();
 
-      if (this.KEY_ALGORITHM !== 'AES') {
-        throw new Error('Unsupported algorithm');
-      }
+      const combined = CryptoJS.enc.Base64.parse(encryptedData);
 
-      const decrypted = CryptoJS.AES.decrypt(encryptedData, key, config);
+      const iv = CryptoJS.lib.WordArray.create(combined.words.slice(0, 4));
+      const ciphertext = CryptoJS.lib.WordArray.create(combined.words.slice(4));
+
+      const decrypted = CryptoJS.AES.decrypt(
+        { ciphertext: ciphertext } as CryptoJS.lib.CipherParams,
+        key,
+        {
+          iv: iv,
+          mode: CryptoJS.mode.CBC,
+          padding: CryptoJS.pad.Pkcs7,
+        }
+      );
+
       const result = decrypted.toString(CryptoJS.enc.Utf8);
 
       if (!result) {

@@ -76,6 +76,18 @@ export class MakerCheckerRequestDetailsComponent {
     }
     return value;
   }
+  isPermissionData(data: any): boolean {
+    return (
+      Array.isArray(data) &&
+      data.length > 0 &&
+      data.every(
+        (item) =>
+          'menuName' in item &&
+          'subMenuName' in item &&
+          'browsePermission' in item
+      )
+    );
+  }
 
   flattenArray(data: any[]): any[] {
     return data.reduce((acc, item) => {

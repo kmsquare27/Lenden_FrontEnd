@@ -93,6 +93,46 @@
           </div>
         </div>
       </div>
+      <div
+        class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md"
+      >
+        <div class="flex items-center justify-center">
+          <p-image
+            src="../../../assets/images/users/userCard.svg"
+            alt="balance-icon"
+            width="36"
+            height="36"
+          ></p-image>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-gray-500 text-sm"> Active User </span>
+          <div class="flex flex-row gap-2">
+            <span class="text-slate-800 text-xl font-semibold">{{
+              userStatus.activeUsers | number
+            }}</span>
+          </div>
+        </div>
+      </div>
+      <div
+        class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md"
+      >
+        <div class="flex items-center justify-center">
+          <p-image
+            src="../../../assets/images/users/userCard.svg"
+            alt="balance-icon"
+            width="36"
+            height="36"
+          ></p-image>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-gray-500 text-sm">Inactive User </span>
+          <div class="flex flex-row gap-2">
+            <span class="text-slate-800 text-xl font-semibold">{{
+              userStatus.inactiveUsers | number
+            }}</span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- <div class="card flex justify-content-space-between border-style">

@@ -7,11 +7,16 @@ import { SettlementMerchantListComponent } from './merchant/settlement-merchant-
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { RefundableComponent } from './refundable/refundable.component';
+import { PendingSettlementComponent } from './pending-settlement/pending-settlement.component';
+import { PaginatorModule } from 'primeng/paginator';
 
 @NgModule({
   declarations: [
     SettlementMerchantListComponent,
     SettlementAggregatorListComponent,
+    RefundableComponent,
+    PendingSettlementComponent,
   ],
   imports: [
     CommonModule,
@@ -20,6 +25,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
     UIComponentModule,
     SettlementRoutingModule,
     SharedModule,
+    PaginatorModule,
   ],
 })
 export class SettlementModule {}

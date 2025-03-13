@@ -12,7 +12,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class MerchantUserService {
-  private url = 'user/kyc-list';
+  private url = 'user/bulk-disbursement-portal/account';
   constructor(
     private http: HttpClient,
     protected tempRequestService: TempRequestService,
@@ -94,7 +94,7 @@ export class MerchantUserService {
 
   sendResetEmail(merchantIdentity: string) {
     const api = this.configService.getEndpointFor(
-      `merchant/user/request/reset/password/${merchantIdentity}`
+      `user/user/request/reset/password/${merchantIdentity}`
     );
     return this.http.get(api, { observe: 'response' });
   }
@@ -112,6 +112,14 @@ export class MerchantUserService {
     );
     return this.http.get(api, { observe: 'response' });
   }
+
+  merchantUserMenusByUser(username: any) {
+    const api = this.configService.getEndpointFor(
+      `merchant-bulk-disbursement/menu-permission/assigned/menus/${username}`
+    );
+    return this.http.get(api, { observe: 'response' });
+  }
+
   updateMerchantUserMenus(data: any, displayData: any, remarksDetails: any) {
     const url = this.configService.getRequestUrlFor(
       `merchant-bulk-disbursement/menu-permission/create`

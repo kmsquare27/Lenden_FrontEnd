@@ -65,6 +65,12 @@
                   [(ngModel)]="queryModel.transactionStatus" placeholder="Select transaction status"></p-dropdown>
               </div>
 
+              <div class="field col-6 md:col-12 p-2">
+                <label htmlFor="state">User Type</label>
+                <p-dropdown [options]="userTypeList" optionLabel="label" optionValue="value"
+                  [(ngModel)]="queryModel.userType" placeholder="Select User Type"></p-dropdown>
+              </div>
+
             </div>
           </p-fieldset>
         </div>

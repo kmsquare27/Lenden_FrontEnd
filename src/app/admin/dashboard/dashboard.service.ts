@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { Observable } from 'rxjs';
 export class ITransactionDashboardFilter {
   startDate?: any | null;
   endDate?: any | null;
@@ -88,5 +89,13 @@ export class DashboardService {
       'v1/'
     );
     return this.http.get(`${api}?${options}&userType=2`);
+  }
+  getUserStatus(): Observable<any> {
+    const api = this.configService.getEndpointFor(
+      'user/user-stats',
+      '/api/',
+      'v1/'
+    );
+    return this.http.get(api);
   }
 }

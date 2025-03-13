@@ -1,0 +1,136 @@
+<div class="transaction-container">
+  <form
+    class="search-form"
+    [formGroup]="searchForm"
+    (ngSubmit)="searchTransaction()"
+  >
+    <div class="form-group">
+      <input
+        type="text"
+        formControlName="transactionRefNo"
+        placeholder="Search by Transaction Reference"
+        class="search-input"
+      />
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+  <div
+    *ngIf="searchAttempted && !transactionDetail"
+    class="no-transaction-message"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="feather feather-alert-circle"
+    >
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12" y2="16"></line>
+    </svg>
+    <p>No transaction found for the given reference number</p>
+  </div>
+
+  <div *ngIf="transactionDetail" class="transaction-card">
+    <div class="transaction-header">
+      <h3>Transaction Details</h3>
+      <span
+        class="transaction-status"
+        [ngClass]="{
+          success: transactionDetail.transactionStatus === 'Success',
+          pending: transactionDetail.transactionStatus === 'Pending',
+          error: transactionDetail.transactionStatus === 'Transaction Failed'
+        }"
+      >
+        {{ transactionDetail.transactionStatus }}
+      </span>
+    </div>
+
+    <div class="transaction-body">
+      <div class="transaction-column">
+        <div class="detail-item">
+          <span class="label">Reference No:</span>
+          <span class="value">{{ transactionDetail.transactionRefNo }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Current Balance:</span>
+          <span class="value">{{
+            transactionDetail.currentBalance | number : "1.2-2"
+          }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Previous Balance:</span>
+          <span class="value">{{
+            transactionDetail.previousBalance | number : "1.2-2"
+          }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Transaction Type:</span>
+          <span class="value">{{
+            transactionDetail.transactionFeatureName
+          }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Category:</span>
+          <span class="value">{{
+            transactionDetail.transactionCategoryName
+          }}</span>
+        </div>
+      </div>
+
+      <div class="transaction-column">
+        <div class="detail-item">
+          <span class="label">From Account:</span>
+          <span class="value"
+            >{{ transactionDetail.fromWalletAccount }} ({{
+              transactionDetail.fromAccountName
+            }})</span
+          >
+        </div>
+        <div class="detail-item">
+          <span class="label">To Account:</span>
+          <span class="value"
+            >{{ transactionDetail.toAccount }} ({{
+              transactionDetail.toAccountName
+            }})</span
+          >
+        </div>
+        <div class="detail-item">
+          <span class="label">Amount:</span>
+          <span class="value">{{
+            transactionDetail.transactionAmount | number : "1.2-2"
+          }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Refund Status:</span>
+          <span
+            class="refund-status"
+            [ngClass]="{
+              pending: transactionDetail.transactionRefundStatus === 'PENDING'
+            }"
+          >
+            {{ transactionDetail.transactionRefundStatus }}
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Description:</span>
+          <span class="value">{{
+            transactionDetail.transactionDescription
+          }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="transaction-footer">
+      <button class="process-button" (click)="processTransaction()">
+        Process Transaction
+      </button>
+    </div>
+  </div>
+</div>

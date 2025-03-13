@@ -101,6 +101,8 @@ export class CommissionConfigFormComponent implements OnInit {
       userType: this.commissionConfigDetails?.userType,
       transactionFeatureCode:
         this.commissionConfigDetails?.transactionFeatureCode,
+      slabMinimumAmount: this.commissionConfigDetails?.slabMinimumAmount, // New field
+      slabMaximumAmount: this.commissionConfigDetails?.slabMaximumAmount, // New field
       fixedCommissionValue: this.commissionConfigDetails?.fixedCommissionValue,
       commissionSelector: this.commissionConfigDetails?.commissionSelector,
       paymentType: this.commissionConfigDetails?.paymentType,
@@ -112,6 +114,8 @@ export class CommissionConfigFormComponent implements OnInit {
       userType: this.commissionConfigForm?.value?.userType,
       transactionFeatureCode:
         this.commissionConfigForm?.value?.transactionFeatureCode,
+      slabMinimumAmount: this.commissionConfigForm?.value?.slabMinimumAmount, // New field
+      slabMaximumAmount: this.commissionConfigForm?.value?.slabMaximumAmount, // New field
       fixedCommissionValue:
         this.commissionConfigForm?.value?.fixedCommissionValue,
       commissionSelector: this.commissionConfigForm?.value?.commissionSelector,
@@ -127,6 +131,8 @@ export class CommissionConfigFormComponent implements OnInit {
     this.commissionConfigForm = this.fb.group({
       userType: [UserType.Distributor, [Validators.required]],
       transactionFeatureCode: ['', [Validators.required]],
+      slabMinimumAmount: [null, [Validators.required, Validators.min(0)]], // New field
+      slabMaximumAmount: [null, [Validators.required, Validators.min(0)]], // New field
       fixedCommissionValue: [null, [Validators.required, Validators.min(0)]],
       commissionSelector: [CommissionSelector.Fixed, [Validators.required]],
       paymentType: [PaymentType.Instant, [Validators.required]],

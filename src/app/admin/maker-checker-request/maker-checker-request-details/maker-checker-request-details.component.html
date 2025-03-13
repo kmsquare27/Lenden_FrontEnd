@@ -100,10 +100,42 @@
           </ng-container>
         </tbody>
       </table> -->
+      <table
+        class="table table-striped"
+        *ngIf="isPermissionData(payload) && !isRawData"
+      >
+        <thead>
+          <tr>
+            <th>Menu Name</th>
+            <th>Sub Menu</th>
+            <th>Role</th>
+            <th>Browse</th>
+            <th>Create</th>
+            <th>Delete</th>
+            <th>Modify</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of payload">
+            <td>{{ item.menuName }}</td>
+            <td>{{ item.subMenuName }}</td>
+            <td>{{ item.role }}</td>
+            <td>{{ item.browsePermission }}</td>
+            <td>{{ item.createPermission }}</td>
+            <td>{{ item.deletePermission }}</td>
+            <td>{{ item.modifyPermission }}</td>
+          </tr>
+        </tbody>
+      </table>
 
       <table
         class="table table-sm table-responsive table-bordered my-3"
-        *ngIf="payload && !isRawData && !monthend_process"
+        *ngIf="
+          payload &&
+          !isRawData &&
+          !monthend_process &&
+          !isPermissionData(payload)
+        "
       >
         <!-- <thead>
           <tr>

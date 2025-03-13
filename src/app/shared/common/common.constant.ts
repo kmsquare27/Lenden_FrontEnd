@@ -10,7 +10,7 @@ export const BANK_OPERATION_TYPE = [
 ];
 
 export const TRANSACTION_STATUS = [
-  { value: 'Transaction Initiated', label: 'Transaction Initiated' },
+
   { value: 'Transaction Successful', label: 'Transaction Successful' },
   { value: 'Transaction Pending', label: 'Transaction Pending' },
   { value: 'Transaction Failed', label: 'Transaction Failed' },
@@ -25,6 +25,14 @@ export const EMONEY_STATUS = [
   { value: '6', label: 'Transaction Failed' },
 ];
 
+export const USER_TYPE_LIST = [
+  { value: '1', label: 'Customer' },
+  { value: '2', label: 'Merchant' },
+  { value: '3', label: 'Agent' },
+  { value: '4', label: 'Distributor' },
+  { value: '5', label: 'Dsr' },
+];
+
 export enum UserType {
   CUSTOMER = 1,
   MERCHANT = 2,
@@ -33,6 +41,7 @@ export enum UserType {
   DSR = 5,
   SELF = 6,
   ADMIN = 7,
+  RETAIL_MERCHANT = 8,
 }
 
 export const IMAGE_BASE_URL = 'https://alpha-api.telecash.finance';
@@ -72,4 +81,3 @@ export enum AccountStatus {
   ACCOUNT_LOCKED_FOR_PASSWORD_CHANGE = 13,
   PIN_CHANGE_REQUIRED = 14,
 }
-

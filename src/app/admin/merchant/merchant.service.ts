@@ -9,6 +9,8 @@ import { IMerchantRegistered } from './merchant-registered/merchant-registered.m
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { UserType } from 'src/app/shared/common/common.constant';
+import { IMerchantApiResponse } from './merchant-registered/merchant-registered.model';
 
 // export type PartialUpdateRole = Partial<IRole> & Pick<IRole, 'id'>;
 
@@ -25,6 +27,7 @@ export class MerchantService {
   protected requestUrl: any;
   protected resourceUrl2: any;
   protected resourceUrlOnboard: any;
+  protected userBankUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -40,6 +43,10 @@ export class MerchantService {
       this.applicationConfigService.getEndpointFor('customer');
     this.resourceUrlOnboard =
       this.applicationConfigService.getEndpointFor('user/onboard');
+
+    this.userBankUrl = this.applicationConfigService.getEndpointFor(
+      'user/details/account/bank'
+    );
   }
 
   findMerchantRequest(
@@ -56,6 +63,11 @@ export class MerchantService {
       `${this.resourceUrl}/documents/type`,
       { observe: 'response' }
     );
+  }
+
+  getUserBank(userIdentity: string): Observable<any> {
+    const fullUrl = `${this.userBankUrl}/${encodeURIComponent(userIdentity)}`;
+    return this.http.get<any>(fullUrl);
   }
 
   merchantReqQuery(req?: any): Observable<any[]> {
@@ -97,9 +109,9 @@ export class MerchantService {
     );
   }
 
-  merchantRegQuery(req?: any): Observable<any[]> {
+  merchantRegQuery(req?: any): Observable<IMerchantApiResponse> {
     const options: any = this.commonService.toQueryString(req);
-    return this.http.get<IMerchantRegistered[]>(
+    return this.http.get<IMerchantApiResponse>(
       `${this.resourceUrl}/all?userType=2&${options}`
     );
   }
@@ -338,5 +350,18 @@ export class MerchantService {
   }
   onSubmit(data: any): Observable<any> {
     return this.http.post<any>(this.resourceUrlOnboard, data);
+  }
+  exportMerchantOnboardingTemplate() {
+    return this.http.get(
+      `${this.resourceUrlOnboard}/bulk/demo/export?userType=${UserType.MERCHANT}`,
+      { responseType: 'arraybuffer' }
+    );
+  }
+
+  bulkMerchantOnboarding(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.resourceUrlOnboard}/bulk?userType=${UserType.MERCHANT}`,
+      payload
+    );
   }
 }

@@ -32,6 +32,7 @@ export class TransactionFilter extends QueryModel {
     senderWalletNo?: string | null;
     receiverWalletNo?: string | null;
     userIdentity?: string | null;
+    userType?: string | null;
     receiverWalletAccount?: string | null;
 
 

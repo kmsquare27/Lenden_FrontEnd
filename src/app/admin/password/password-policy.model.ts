@@ -3,9 +3,10 @@ export interface PasswordPolicy {
   maxRepeatPasswords: number;
   minPasswordChangePeriod: number;
   failedAttemptsAllowed: number;
-  active: boolean;
+  isActive: boolean;
+  maxPasswordLength: number;
+  minPasswordLength: number;
 }
-
 export interface PasswordRestriction {
   minLength: number;
   maxLength: number;

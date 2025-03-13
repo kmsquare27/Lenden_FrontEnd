@@ -52,10 +52,10 @@
         <td>{{ getRoleLabel(merchantInfo.role) }}</td> -->
         <!-- <td>{{ merchantInfo.isActive ? "Active" : "Inactive" }}</td> -->
 
-        <td>{{ merchantInfo.phoneNumber }}</td>
-        <td>{{ merchantInfo.fullName }}</td>
-        <td>{{ merchantInfo.phoneNumber }}</td>
-        <td>{{ merchantInfo.userType }}</td>
+        <td>{{ merchantInfo.merchantIdentity }}</td>
+        <td>{{ merchantInfo.userName }}</td>
+        <td>{{ merchantInfo.mobileNo }}</td>
+        <td>{{ getRoleLabel(merchantInfo.role) }}</td>
         <td>
           <button
             [ngClass]="

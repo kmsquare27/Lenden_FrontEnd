@@ -5,6 +5,8 @@ import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { UserType } from 'src/app/shared/common/common.constant';
+
 
 @Injectable({
   providedIn: 'root',
@@ -42,5 +44,16 @@ export class DsrRegistrationService {
   }
   onSubmit(data: any): Observable<any> {
     return this.http.post<any>(this.resourceUrl, data);
+  }
+
+  exportDSROnboardingTemplate(): Observable<any> {
+    return this.http.get(
+      `${this.resourceUrl}/bulk/demo/export?userType=${UserType.DSR}`,
+      { responseType: 'arraybuffer' }
+    );
+  }
+
+  bulkDSROnboarding(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.resourceUrl}/bulk?userType=${UserType.DSR}`, payload);
   }
 }

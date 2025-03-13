@@ -35,6 +35,8 @@ export class PasswordPolicyComponent implements OnInit {
       maxRepeatPasswords: ['', [Validators.required, Validators.min(1)]],
       minPasswordChangePeriod: ['', [Validators.required, Validators.min(1)]],
       failedAttemptsAllowed: ['', [Validators.required, Validators.min(1)]],
+      maxPasswordLength: ['', [Validators.required, Validators.min(1)]],
+      minPasswordLength: ['', [Validators.required, Validators.min(1)]],
       isActive: [null, Validators.required],
     });
   }
@@ -49,8 +51,9 @@ export class PasswordPolicyComponent implements OnInit {
         minPasswordChangePeriod,
         failedAttemptsAllowed,
         isActive,
+        maxPasswordLength,
+        minPasswordLength,
       } = this.passwordPolicyForm.value;
-      console.log(isActive);
 
       const formData = {
         platformType: platformType,
@@ -58,6 +61,8 @@ export class PasswordPolicyComponent implements OnInit {
         minPasswordChangePeriod,
         failedAttemptsAllowed,
         isActive: isActive,
+        maxPasswordLength, // New
+        minPasswordLength,
       };
 
       setTimeout(() => {
