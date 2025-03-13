@@ -65,6 +65,31 @@ $background-color: #f9f9f9;
     }
   }
 }
+.transaction-container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  min-height: calc(100vh - 4rem); 
+  display: flex;
+  flex-direction: column;
+}
+
+.no-transaction-found {
+  flex: 1; 
+  display: flex;
+  flex-direction: column;
+  justify-content: center; 
+  align-items: center; 
+  text-align: center;
+  padding: 0 1rem;
+
+  p {
+    color: lighten($primary-color, 30%);
+    font-size: 1.1rem;
+    margin: 0;
+  }
+}
+
 .transaction-card {
   background: white;
   border-radius: 8px;
@@ -149,7 +174,7 @@ $background-color: #f9f9f9;
     text-align: right;
 
     .process-button {
-      background-color: $success-color;
+      background-color: #0083cb;
       color: white;
       padding: 0.8rem 2rem;
       border: none;
