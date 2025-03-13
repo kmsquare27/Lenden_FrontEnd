@@ -1,126 +1,208 @@
-<div class="transaction-container">
+<div class="flex flex-col p-4">
   <form
-    class="search-form"
     [formGroup]="searchForm"
     (ngSubmit)="searchTransaction()"
+    class="w-full max-w-md"
   >
-    <div class="form-group">
+    <div class="w-full flex flex-row space-x-2">
       <input
         type="text"
         formControlName="transactionRefNo"
         placeholder="Search by Transaction Reference"
-        class="search-input"
+        class="w-full border p-1 rounded-md"
       />
       <button type="submit" class="btn btn-primary">Search</button>
     </div>
   </form>
-  <div class="no-transaction-found">
-    <p-image
+
+  <div *ngIf="!transactionDetail" class="flex flex-col items-center mt-10">
+    <img
       src="../../../../assets/images/Search for Interface 1.svg"
       alt="search icon"
-      height="350"
-    ></p-image>
-    <p>Search with Transaction Reference Number</p>
+      class="w-64 h-64 object-contain"
+    />
+    <p class="text-gray-600 text-lg mt-4">
+      Search with Transaction Reference Number
+    </p>
   </div>
-  <ng-template #noTransaction>
-    <div class="no-transaction-found">
-      <p-image ...></p-image>
-      <p>Search with Transaction Reference Number</p>
-    </div>
-  </ng-template>
+  <div
+    *ngIf="transactionDetail"
+    class="w-full bg-[#f9f9fa] rounded-[14px] border-2 border-[#edeff2] mt-4"
+  >
+    <!-- Top Gradient Section -->
+    <div
+      class="w-full bg-gradient-to-r from-[#00b1eb]/20 to-[#9e73fa]/20 rounded-tl-[14px] rounded-tr-[14px] p-4 md:p-6"
+    >
+      <div class="flex flex-col md:flex-row justify-between gap-4">
+        <!-- Transaction Title and Reference -->
+        <div class="flex items-start gap-3">
+          <img
+            src="../../../../assets/images/users/Vector.svg"
+            alt="details"
+            class="w-6 h-6 mt-1"
+          />
+          <div>
+            <h2 class="text-lg md:text-xl font-bold text-[#1E293B]">
+              Transaction Details
+            </h2>
+            <p class="text-sm text-[#4E555F] mt-1">
+              {{ transactionDetail.transactionRefNo }}
+            </p>
+          </div>
+        </div>
 
-  <div *ngIf="transactionDetail" class="transaction-card">
-    <div class="transaction-header">
-      <h3>Transaction Details</h3>
-      <span
-        class="transaction-status"
-        [ngClass]="{
-          success: transactionDetail.transactionStatus === 'Success',
-          pending: transactionDetail.transactionStatus === 'Pending',
-          error: transactionDetail.transactionStatus === 'Transaction Failed'
-        }"
+        <!-- Status and Date -->
+        <div class="flex flex-col gap-2 items-start md:items-end">
+          <div class="px-4 py-1.5 bg-[#fbf3dc] rounded-full">
+            <span class="text-sm text-yellow-700">
+              {{ transactionDetail.transactionStatus }}
+            </span>
+          </div>
+          <p class="text-sm text-[#4e555f]">
+            Created Date: {{ transactionDetail.createdDate }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Amount Section -->
+      <div class="flex flex-row justify-between">
+        <div>
+          <p class="text-sm text-[#4e555f] mb-1">Amount</p>
+          <div class="flex flex-col md:flex-row md:items-center gap-4">
+            <h3 class="text-2xl md:text-3xl font-bold text-slate-800">
+              ৳ {{ transactionDetail.transactionAmount | number : "1.2-2" }}
+            </h3>
+          </div>
+        </div>
+        <div class="flex flex-col mt-2">
+          <span class="text-sm text-[#4e555f]"> FeatureName </span>
+          <h3 class="text-2xl md:text-3xl font-bold text-slate-800">
+            {{ transactionDetail.transactionFeatureName }}
+          </h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Balance and Accounts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 md:p-6">
+      <!-- Balance Card -->
+      <div class="bg-white rounded-[10px] border border-[#edeff2] p-4">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <img
+              src="../../../../assets/images/users/arrow-up-right 6.svg"
+              alt="previous balance"
+              class="w-5 h-5"
+            />
+            <div>
+              <p class="text-sm text-[#6f7683]">Previous Balance</p>
+              <p class="text-sm font-medium text-slate-800">
+                ৳ {{ transactionDetail.previousBalance | number : "1.2-2" }}
+              </p>
+            </div>
+          </div>
+
+          <img
+            src="../../../../assets/images/users/arrow-middle.svg"
+            alt="arrow"
+            class="w-6 h-6 mx-2"
+          />
+
+          <div class="flex items-center gap-2">
+            <img
+              src="../../../../assets/images/users/arrow-up-right 1.svg"
+              alt="current balance"
+              class="w-5 h-5"
+            />
+            <div>
+              <p class="text-sm text-[#6f7683]">Current Balance</p>
+              <p class="text-sm font-medium text-slate-800">
+                ৳ {{ transactionDetail.currentBalance | number : "1.2-2" }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accounts Card -->
+      <div class="bg-white rounded-[10px] border border-[#edeff2] p-4">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex-1">
+            <p class="text-sm text-[#89919e] mb-1">From</p>
+            <p class="text-sm text-slate-800 font-medium">
+              {{ transactionDetail.fromAccountName }}
+            </p>
+            <p class="text-sm text-[#6f7683] truncate">
+              {{ transactionDetail.fromWalletAccount }}
+            </p>
+          </div>
+
+          <img
+            src="../../../../assets/images/users/arrow-middle.svg"
+            alt="arrow"
+            class="w-6 h-6 mx-2"
+          />
+
+          <div class="flex-1">
+            <p class="text-sm text-[#89919e] mb-1">To</p>
+            <p class="text-sm text-slate-800 font-medium">
+              {{ transactionDetail.toAccountName }}
+            </p>
+            <p class="text-sm text-[#89919e] truncate">
+              {{ transactionDetail.toAccount }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Details Section -->
+    <div class="p-4 md:p-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <!-- Settlement Status -->
+        <div>
+          <p class="text-sm text-[#89919e] mb-1">Settlement Status</p>
+          <div class="flex items-center gap-2">
+            <img
+              src="../../../../assets/images/users/dot-pending 1.svg"
+              alt="status"
+              class="w-5 h-5"
+            />
+            <span class="text-[#ca8a03] text-base">
+              {{ transactionDetail.settlementStatus }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Transaction Category -->
+        <div>
+          <p class="text-sm text-[#89919e] mb-1">Transaction Category</p>
+          <div class="flex items-center gap-2">
+            <img
+              src="../../../../assets/images/users/fi_10164395.svg"
+              alt="category"
+              class="w-5 h-5"
+            />
+            <span class="text-slate-800 text-base">
+              {{ transactionDetail.transactionCategoryName }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <p class="text-sm text-[#89919e] mb-1">Description</p>
+          <p class="text-slate-800 text-base line-clamp-2">
+            {{ transactionDetail.transactionDescription }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Process Button -->
+      <button
+        class="w-full bg-[#0083cb] text-white py-2 rounded-md hover:bg-[#0069a4] transition-colors"
+        (click)="processTransaction()"
       >
-        {{ transactionDetail.transactionStatus }}
-      </span>
-    </div>
-
-    <div class="transaction-body">
-      <div class="transaction-column">
-        <div class="detail-item">
-          <span class="label">Reference No:</span>
-          <span class="value">{{ transactionDetail.transactionRefNo }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">Current Balance:</span>
-          <span class="value">{{
-            transactionDetail.currentBalance | number : "1.2-2"
-          }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">Previous Balance:</span>
-          <span class="value">{{
-            transactionDetail.previousBalance | number : "1.2-2"
-          }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">Transaction Type:</span>
-          <span class="value">{{
-            transactionDetail.transactionFeatureName
-          }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">Category:</span>
-          <span class="value">{{
-            transactionDetail.transactionCategoryName
-          }}</span>
-        </div>
-      </div>
-
-      <div class="transaction-column">
-        <div class="detail-item">
-          <span class="label">From Account:</span>
-          <span class="value"
-            >{{ transactionDetail.fromWalletAccount }} ({{
-              transactionDetail.fromAccountName
-            }})</span
-          >
-        </div>
-        <div class="detail-item">
-          <span class="label">To Account:</span>
-          <span class="value"
-            >{{ transactionDetail.toAccount }} ({{
-              transactionDetail.toAccountName
-            }})</span
-          >
-        </div>
-        <div class="detail-item">
-          <span class="label">Amount:</span>
-          <span class="value">{{
-            transactionDetail.transactionAmount | number : "1.2-2"
-          }}</span>
-        </div>
-        <div class="detail-item">
-          <span class="label">Refund Status:</span>
-          <span
-            class="refund-status"
-            [ngClass]="{
-              pending: transactionDetail.transactionRefundStatus === 'PENDING'
-            }"
-          >
-            {{ transactionDetail.transactionRefundStatus }}
-          </span>
-        </div>
-        <div class="detail-item">
-          <span class="label">Description:</span>
-          <span class="value">{{
-            transactionDetail.transactionDescription
-          }}</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="transaction-footer">
-      <button class="process-button" (click)="processTransaction()">
         Process Transaction
       </button>
     </div>
