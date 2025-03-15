@@ -181,15 +181,18 @@ export class TransactionFeatureFormComponent implements OnInit {
     this.previousData = {
       userType: this.transactionFeature?.userType,
       transactionFeatureName: this.transactionFeature?.transactionFeatureName,
-      transactionFeatureNameBangla:
-        this.transactionFeature?.transactionFeatureNameBangla,
+      transactionFeatureNameBangla: this.transactionFeature?.transactionFeatureNameBangla,
       transactionCategoryName: this.transactionFeature?.transactionCategoryName,
-      transactionFeatureDescription:
-        this.transactionFeature?.transactionFeatureDescription,
+      transactionFeatureDescription: this.transactionFeature?.transactionFeatureDescription,
       section: this.transactionFeature?.section,
+      sequence: this.transactionFeature?.sequence,
       transactionFeatureIcon: this.transactionFeature?.transactionFeatureIcon,
       rateValueSystem: this.transactionFeature?.rateValueSystem,
       createDate: this.transactionFeature?.createDate,
+      isVisibleInApp: this.transactionFeature?.isVisibleInApp,
+      isVisibleInWeb: this.transactionFeature?.isVisibleInWeb,
+      isVisibleInUssd: this.transactionFeature?.isVisibleInUssd,
+      isActive: this.transactionFeature?.isActive
     };
 
     this.updatedData = {
