@@ -1,27 +1,16 @@
-import { NgClass, NgFor, NgIf } from '@angular/common';
 import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
-import * as saveAs from 'file-saver';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import moment from 'moment';
+import { filter, take } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
+import { UserType } from 'src/app/shared/common/common.constant';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { Router } from '@angular/router';
-import { take } from 'rxjs/operators';
-import { filter } from 'rxjs/operators';
-import { FileUploadModule } from 'primeng/fileupload';
-import { ImageModule } from 'primeng/image';
-import { UserType } from 'src/app/shared/common/common.constant';
-import { CommonService } from 'src/app/shared/services/common.service';
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
-import moment from 'moment';
 import { PraService } from '../pra.service';
 @Component({
   selector: 'app-onboarding',
@@ -587,14 +576,24 @@ export class OnboardingComponent implements OnInit {
       routingNumber: formValue.bankInfo.routingNumber || null,
     };
 
-    return {
-      userType: UserType.RETAIL_MERCHANT,
-      phoneNo: formValue.basicInfo.phone,
-      basicInformation: this.cleanObject(basicInformation),
-      userDetails: this.cleanObject(userDetails),
-      ekycData: this.cleanObject(ekycData),
-      bankInformation: this.cleanObject(bankInformation),
-    };
+    if (this.cleanObject(bankInformation)) {
+      return {
+        userType: UserType.RETAIL_MERCHANT,
+        phoneNo: formValue.basicInfo.phone,
+        basicInformation: this.cleanObject(basicInformation),
+        userDetails: this.cleanObject(userDetails),
+        ekycData: this.cleanObject(ekycData),
+        bankInformation: this.cleanObject(bankInformation),
+      };
+    } else {
+      return {
+        userType: UserType.RETAIL_MERCHANT,
+        phoneNo: formValue.basicInfo.phone,
+        basicInformation: this.cleanObject(basicInformation),
+        userDetails: this.cleanObject(userDetails),
+        ekycData: this.cleanObject(ekycData),
+      };
+    }
   }
 
   cleanObject(obj: any): any {
