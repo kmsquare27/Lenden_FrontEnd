@@ -1,0 +1,39 @@
+:host ::ng-deep {
+  .p-dropdown {
+    width: 100%;
+  }
+
+  .p-calendar {
+    width: 100%;
+
+    .p-inputtext {
+      width: 100%;
+    }
+  }
+
+  .field {
+    margin-bottom: 1.5rem;
+
+    &.mb-0 {
+      margin-bottom: 0;
+    }
+  }
+}
+button:disabled {
+  background-color: #9ca3af; /* Gray color */
+  cursor: not-allowed;
+}
+::ng-deep .custom-upload .p-fileupload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+::ng-deep .custom-upload .p-button {
+  width: 100%;
+}
+
+::ng-deep .custom-upload .p-fileupload-row {
+  display: none;
+  visibility: hidden;
+}
