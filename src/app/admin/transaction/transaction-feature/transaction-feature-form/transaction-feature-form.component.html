@@ -47,6 +47,64 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="section">Section</label>
+            <input pInputText id="section" type="number" formControlName="section" />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="sequence">Sequence</label>
+            <input pInputText id="sequence" type="number" formControlName="sequence" />
+          </div>
+
+          <!-- Visible in App Dropdown -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isVisibleInApp">Visible in App</label>
+            <p-dropdown 
+              [options]="yesNoOptions" 
+              formControlName="isVisibleInApp" 
+              placeholder="Select Option" 
+              [showClear]="true">
+            </p-dropdown>
+          </div>
+
+          <!-- Visible in Web Dropdown -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isVisibleInWeb">Visible in Web</label>
+            <p-dropdown 
+              [options]="yesNoOptions" 
+              formControlName="isVisibleInWeb" 
+              placeholder="Select Option" 
+              [showClear]="true">
+            </p-dropdown>
+          </div>
+
+          <!-- Visible in USSD Dropdown -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isVisibleInUssd">Visible in USSD</label>
+            <p-dropdown 
+              [options]="yesNoOptions" 
+              formControlName="isVisibleInUssd" 
+              placeholder="Select Option" 
+              [showClear]="true">
+            </p-dropdown>
+          </div>
+
+          <!-- Status Dropdown -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isActive">Status</label>
+            <p-dropdown 
+              [options]="[
+                { label: 'Active', value: true },
+                { label: 'Inactive', value: false }
+              ]" 
+              formControlName="isActive" 
+              placeholder="Select Status" 
+              [showClear]="true">
+            </p-dropdown>
+          </div>
+                    
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="billerFeatureIcon">Feature Icon <span class="required">*</span></label>
             <div class="p-inputgroup">
               <input id="bannerImage" type="file" class="form-control" formControlName="fileSource"
