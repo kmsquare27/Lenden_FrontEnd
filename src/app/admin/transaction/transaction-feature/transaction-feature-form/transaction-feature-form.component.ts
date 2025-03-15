@@ -105,6 +105,11 @@ export class TransactionFeatureFormComponent implements OnInit {
   remarksDetails: any;
   displayData: any;
 
+  yesNoOptions = [
+    { label: 'Yes', value: true },
+    { label: 'No', value: false }
+  ];
+
   readonly userTypes = UserType;
 
   constructor(
