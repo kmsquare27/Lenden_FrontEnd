@@ -20,6 +20,7 @@ import { FileService } from 'src/app/core/services/file.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { sequence } from '@angular/animations';
 
 /**
  * A partial Type with required key is used as form input.
@@ -70,6 +71,11 @@ type TransactionFeatureFormGroupContent = {
     ITransactionFeature['transactionFeatureDescription']
   >;
   section: FormControl<ITransactionFeature['section']>;
+  sequence: FormControl<ITransactionFeature['sequence']>;
+  isVisibleInApp: FormControl<ITransactionFeature['isVisibleInApp']>;
+  isVisibleInWeb: FormControl<ITransactionFeature['isVisibleInWeb']>;
+  isVisibleInUssd: FormControl<ITransactionFeature['isVisibleInUssd']>;
+  isActive: FormControl<ITransactionFeature['isActive']>;
 };
 
 export type TransactionFeatureFormGroup =
@@ -98,6 +104,11 @@ export class TransactionFeatureFormComponent implements OnInit {
   updatedData: any;
   remarksDetails: any;
   displayData: any;
+
+  yesNoOptions = [
+    { label: 'Yes', value: true },
+    { label: 'No', value: false }
+  ];
 
   readonly userTypes = UserType;
 
@@ -175,15 +186,18 @@ export class TransactionFeatureFormComponent implements OnInit {
     this.previousData = {
       userType: this.transactionFeature?.userType,
       transactionFeatureName: this.transactionFeature?.transactionFeatureName,
-      transactionFeatureNameBangla:
-        this.transactionFeature?.transactionFeatureNameBangla,
+      transactionFeatureNameBangla: this.transactionFeature?.transactionFeatureNameBangla,
       transactionCategoryName: this.transactionFeature?.transactionCategoryName,
-      transactionFeatureDescription:
-        this.transactionFeature?.transactionFeatureDescription,
+      transactionFeatureDescription: this.transactionFeature?.transactionFeatureDescription,
       section: this.transactionFeature?.section,
+      sequence: this.transactionFeature?.sequence,
       transactionFeatureIcon: this.transactionFeature?.transactionFeatureIcon,
       rateValueSystem: this.transactionFeature?.rateValueSystem,
       createDate: this.transactionFeature?.createDate,
+      isVisibleInApp: this.transactionFeature?.isVisibleInApp,
+      isVisibleInWeb: this.transactionFeature?.isVisibleInWeb,
+      isVisibleInUssd: this.transactionFeature?.isVisibleInUssd,
+      isActive: this.transactionFeature?.isActive
     };
 
     this.updatedData = {
@@ -192,6 +206,7 @@ export class TransactionFeatureFormComponent implements OnInit {
       transactionFeatureNameBangla:
         this.editForm?.value.transactionFeatureNameBangla,
       section: this.editForm?.value.section,
+      sequence: this.editForm?.value.sequence,
       transactionFeatureDescription:
         this.editForm?.value.transactionFeatureDescription,
       transactionCategoryName: this.getTransactionCategoryName(
@@ -200,6 +215,10 @@ export class TransactionFeatureFormComponent implements OnInit {
       transactionFeatureIcon: this.editForm?.value.transactionFeatureIcon,
       rateValueSystem: this.editForm?.value.rateValueSystem,
       createDate: this.editForm?.value.createDate,
+      isVisibleInApp: this.editForm?.value.isVisibleInApp,
+      isVisibleInWeb: this.editForm?.value.isVisibleInWeb,
+      isVisibleInUssd: this.editForm?.value.isVisibleInUssd,
+      isActive: this.editForm?.value.isActive,
     };
 
     console.log('Updated data', this.updatedData);
@@ -267,6 +286,7 @@ export class TransactionFeatureFormComponent implements OnInit {
   protected onSaveFinalize(): void {
     this.isSaving = false;
   }
+  
 
   createTransactionFeatureFormGroup(
     transactionFeature: TransactionFeatureFormGroupInput = { id: null }
@@ -325,6 +345,8 @@ export class TransactionFeatureFormComponent implements OnInit {
       rateValueSystem: new FormControl(
         transactionFeatureRawValue.rateValueSystem ?? null
       ),
+      section: new FormControl<number | null | undefined>(transactionFeatureRawValue.section),
+      sequence: new FormControl<number | null | undefined>(transactionFeatureRawValue.sequence),
       userType: new FormControl<number | null>(
         transactionFeatureRawValue.userType ?? null
       ),
@@ -332,7 +354,11 @@ export class TransactionFeatureFormComponent implements OnInit {
         transactionFeatureRawValue.transactionFeatureDescription,
         { validators: [Validators.required] }
       ),
-      section: new FormControl(transactionFeatureRawValue.section, {}),
+      isVisibleInApp: new FormControl(transactionFeatureRawValue.isVisibleInApp ?? false, { nonNullable: true }),
+      isVisibleInWeb: new FormControl(transactionFeatureRawValue.isVisibleInWeb ?? false, { nonNullable: true }),
+      isVisibleInUssd: new FormControl(transactionFeatureRawValue.isVisibleInUssd ?? false, { nonNullable: true }),
+      isActive: new FormControl(transactionFeatureRawValue.isActive ?? false, { nonNullable: true })
+
     });
   }
 
