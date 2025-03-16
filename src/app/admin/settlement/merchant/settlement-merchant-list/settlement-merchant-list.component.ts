@@ -106,14 +106,14 @@ export class SettlementMerchantListComponent {
       this.isExportable = this.settlementList.length > 0 && this.queryModel.merchantIdentity && this.queryModel.settlementStatus;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ISettlementMerchantFilter(0, 10);
     this.isExportable = false;
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   showAll() {

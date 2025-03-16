@@ -119,7 +119,7 @@ export class EmoneyReportListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = -1;
       this.getEmoneyReportList();
-      op.toggle(event);
+      op.hide();
       if(this.dataTable2) {
         this.dataTable2.reset();
       }
@@ -170,7 +170,7 @@ export class EmoneyReportListComponent {
     if(this.dataTable2) {
       this.dataTable2.reset();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   getStatus(value: any) {

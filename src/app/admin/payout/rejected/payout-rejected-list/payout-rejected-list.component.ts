@@ -96,13 +96,13 @@ export class PayoutRejectedListComponent {
       this.queryModel.toDate = null;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new IPayoutRejectedFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
 }

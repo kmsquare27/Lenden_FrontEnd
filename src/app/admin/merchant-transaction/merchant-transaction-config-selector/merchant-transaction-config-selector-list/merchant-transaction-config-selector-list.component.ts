@@ -93,7 +93,7 @@ export class MerchantTransactionConfigSelectorListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -102,7 +102,7 @@ export class MerchantTransactionConfigSelectorListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IMerchantTransactionConfigSelectorFilter(0, -1);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
 }

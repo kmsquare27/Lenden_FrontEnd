@@ -109,7 +109,7 @@ export class EmoneyRequestAllListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -118,7 +118,7 @@ export class EmoneyRequestAllListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   getEmoneyStatus(value: any) {

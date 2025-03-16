@@ -79,13 +79,13 @@ export class TopupHeadtitleListComponent  {
       this.queryModel.pageNumber = 0;
       this.getAllList();
     }
-    op.toggle(event);
+    op.hide();
   }
   
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ITopupHeadTitleFilter(0, 10);
     this.getAllList();
-    op.toggle(event);
+    op.hide();
   }
 
   getOperatorName(value: any) {

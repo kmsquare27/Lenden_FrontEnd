@@ -75,13 +75,13 @@ export class TfaConfigListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ITfaConfigFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

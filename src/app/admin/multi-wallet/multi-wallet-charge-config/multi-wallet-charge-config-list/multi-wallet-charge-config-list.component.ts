@@ -121,7 +121,7 @@ export class MultiWalletChargeConfigListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -129,6 +129,6 @@ export class MultiWalletChargeConfigListComponent {
     this.maxToDate = new Date();
     this.queryModel = new MultiWalletChargeConfigFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

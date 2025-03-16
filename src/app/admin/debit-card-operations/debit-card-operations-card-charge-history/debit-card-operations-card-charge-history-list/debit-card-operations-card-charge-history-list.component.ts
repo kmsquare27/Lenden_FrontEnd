@@ -85,7 +85,7 @@ export class DebitCardOperationsCardChargeHistoryListComponent
       this.getCardChargeFeeHistoryList();
       this.isExportButtonEnable = false;
     }
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -94,7 +94,7 @@ export class DebitCardOperationsCardChargeHistoryListComponent
     this.queryModel = new CardChargeFeeHistoryFilter(0, 10);
     this.getCardChargeFeeHistoryList();
     this.isExportButtonEnable = true;
-    op.toggle(event);
+    op.hide();
   }
 
   onExport() {

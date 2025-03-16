@@ -119,13 +119,13 @@ export class PayoutMerchantReportComponent {
       this.queryModel.toDate = null;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new IPayoutReportFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   showAll() {

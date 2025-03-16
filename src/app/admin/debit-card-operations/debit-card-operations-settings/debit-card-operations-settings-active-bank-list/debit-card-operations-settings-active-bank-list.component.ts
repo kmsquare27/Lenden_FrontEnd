@@ -115,7 +115,7 @@ export class DebitCardOperationsSettingsActiveBankListComponent
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -123,7 +123,7 @@ export class DebitCardOperationsSettingsActiveBankListComponent
     this.maxToDate = new Date();
     this.queryModel = new RequestHistoryFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   onExport() {

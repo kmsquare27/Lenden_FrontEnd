@@ -100,12 +100,12 @@ export class MerchantReportListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new IMerchantReportFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

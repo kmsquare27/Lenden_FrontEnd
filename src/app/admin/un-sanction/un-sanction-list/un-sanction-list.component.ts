@@ -73,7 +73,7 @@ export class UnSanctionListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -82,6 +82,6 @@ export class UnSanctionListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IUNSanctionedUserFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

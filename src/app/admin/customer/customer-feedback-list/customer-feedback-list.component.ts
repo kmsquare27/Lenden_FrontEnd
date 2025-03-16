@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
@@ -11,14 +11,14 @@ import { CustomerService } from '../customer.service';
 @Component({
   selector: 'app-customer-feedback-list',
   templateUrl: './customer-feedback-list.component.html',
-  styleUrls: ['./customer-feedback-list.component.scss']
+  styleUrls: ['./customer-feedback-list.component.scss'],
 })
 export class CustomerFeedbackListComponent {
   queryModel: ICustomerFeedbackFilter = new ICustomerFeedbackFilter(0, 10);
   feedbackList: any[] = [];
   isLoading = false;
   rating?: any | null;
-  
+
   predicate = 'id';
   ascending = true;
 
@@ -37,10 +37,10 @@ export class CustomerFeedbackListComponent {
     private customerService: CustomerService,
     private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
-    private commonService: CommonService,
-  ) { }
+    private commonService: CommonService
+  ) {}
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -49,26 +49,27 @@ export class CustomerFeedbackListComponent {
   }
 
   protected getList() {
-    this.customerService.queryFeedback(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-          console.log(res);
-          
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.feedbackList = [...res.body.data.data];
-          console.log(this.feedbackList);
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.customerService.queryFeedback(this.queryModel).subscribe({
+      next: (res: any) => {
+        console.log(res);
+        console.log(res);
+
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.feedbackList = [...res.body.data.data];
+        console.log(this.feedbackList);
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -77,20 +78,24 @@ export class CustomerFeedbackListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
-
 
     if (
       this.queryModel.fromDate ||
-      this.queryModel.toDate || this.queryModel.rating) {
+      this.queryModel.toDate ||
+      this.queryModel.rating
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
-
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
@@ -98,7 +103,6 @@ export class CustomerFeedbackListComponent {
     this.maxToDate = new Date();
     this.queryModel = new ICustomerFeedbackFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
-
 }
