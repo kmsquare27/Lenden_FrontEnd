@@ -26,4 +26,14 @@ export class PraService {
     console.log('submitting in service');
     return this.http.post<any>(this.onBoardRequestUrl, data);
   }
+   
+  exportPRAOnboardingTemplate(): Observable<any> {
+    return this.http.get(
+      `${this.onBoardRequestUrl}/bulk/demo/export?userType=${UserType.RETAIL_MERCHANT}`,
+      { responseType: 'arraybuffer' }
+    );
+  }
+  bulkPRAOnboarding(payload: any): Observable<any> {
+    return this.http.post<any>(`${this.onBoardRequestUrl}/bulk?userType=${UserType.RETAIL_MERCHANT}`, payload);
+  }
 }
