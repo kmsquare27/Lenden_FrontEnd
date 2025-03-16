@@ -1,0 +1,207 @@
+import { Component, Input, OnInit } from '@angular/core';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { KycStatus, PRAFilter, PRAListConfig } from '../../pra.model';
+import { PraListBaseService } from '../../pra-list-base.service';
+import * as saveas from 'file-saver';
+import { saveAs } from 'file-saver';
+
+@Component({
+  selector: 'app-pra-list-base',
+  templateUrl: './pra-list-base.component.html',
+  styleUrls: ['./pra-list-base.component.scss'],
+})
+export class PraListBaseComponent implements OnInit {
+  @Input() config!: PRAListConfig;
+
+  PRAs: any[] = [];
+  totalSize: number = 0;
+  remarks: string = '';
+  queryModel: PRAFilter = new PRAFilter(0, 10);
+  displayDialog: boolean = false;
+  selectedMerchant: any;
+  kycStatus = KycStatus;
+  selectedStatus: KycStatus | null = null;
+
+  constructor(
+    protected PRAListBaseService: PraListBaseService,
+    protected alertService: AlertService,
+    protected commonService: CommonService
+  ) {}
+
+  ngOnInit(): void {
+    if (!this.config.showStatusFilter && this.config.defaultStatus) {
+      this.selectedStatus = this.config.defaultStatus;
+      this.getList();
+    } else if (this.config.showStatusFilter) {
+      this.getList();
+    }
+  }
+
+  protected getList() {
+    const query: any = {
+      query: {
+        ...this.queryModel,
+      },
+    };
+
+    // Add status for pending/approved pages or if status is selected in all page
+    if (this.selectedStatus) {
+      query.status = this.selectedStatus;
+    }
+
+    this.PRAListBaseService.getPRAList(query).subscribe({
+      next: (res: any) => {
+        if (res.responseCode === 'S100000') {
+          this.PRAs = [...res.data.data];
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+        } else {
+          this.alertService.showErrorMessage('Failed to load merchants');
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage('Failed to load merchants');
+      },
+    });
+  }
+
+  updateMerchantStatus(merchant: any) {
+    this.selectedMerchant = merchant;
+    this.remarks = '';
+    this.displayDialog = true;
+  }
+
+  onApprove() {
+    this.PRAListBaseService.updatePRAStatus(
+      this.selectedMerchant,
+      this.remarks,
+      true
+    ).subscribe({
+      next: (res) => {
+        if (res.responseCode === 'S100000') {
+          this.alertService.showSuccessMessage(
+            'Merchant approved successfully'
+          );
+          this.getList();
+        } else {
+          this.alertService.showErrorMessage(res.responseMessage);
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage('Failed to approve merchant');
+      },
+      complete: () => {
+        this.displayDialog = false;
+      },
+    });
+  }
+
+  onReject() {
+    this.PRAListBaseService.updatePRAStatus(
+      this.selectedMerchant,
+      this.remarks,
+      false
+    ).subscribe({
+      next: (res) => {
+        if (res.responseCode === 'S100000') {
+          this.alertService.showSuccessMessage(
+            'Merchant rejected successfully'
+          );
+          this.getList();
+        } else {
+          this.alertService.showErrorMessage('Failed to reject merchant');
+        }
+      },
+      error: () => {
+        this.alertService.showErrorMessage('Failed to reject merchant');
+      },
+      complete: () => {
+        this.displayDialog = false;
+      },
+    });
+  }
+  onFilter(op: OverlayPanel, event: Event) {
+    this.getList();
+    op.toggle(event);
+  }
+
+  onReset(op: OverlayPanel, event: Event) {
+    if (this.config.showStatusFilter) {
+      this.selectedStatus = null;
+      this.queryModel = new PRAFilter(0, 10);
+      this.getList();
+    } else {
+      this.queryModel = new PRAFilter(0, 10);
+      this.getList();
+    }
+    op.toggle(event);
+  }
+
+  protected loadData(event: LazyLoadEvent) {
+    if (this.PRAs.length > 0) {
+      this.queryModel = {
+        ...this.commonService.getPaginationQuery(event, this.queryModel),
+      };
+      this.getList();
+    }
+  }
+
+  exportMerchantList() {
+    if (this.selectedStatus) {
+      this.PRAListBaseService.exportPRAList({
+        status: this.selectedStatus,
+      }).subscribe({
+        next: (res: any) => {
+          this.downloadFile(res);
+          if (res.body.responseCode !== 'S100000') {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+    } else {
+      this.PRAListBaseService.exportPRAList({}).subscribe({
+        next: (res: any) => {
+          this.downloadFile(res);
+          if (res.body.responseCode !== 'S100000') {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+        },
+        error: (err: any) => {
+          console.log(err);
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+    }
+  }
+
+  downloadFile(res: any) {
+    const fileName = `${
+      this.selectedStatus ? this.selectedStatus : this.config.title
+    } List ${new Date().toISOString().split('T')[0]}`;
+    const blob = new Blob([res], { type: 'application/xlsx' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/xlsx',
+    });
+    saveAs(file);
+  }
+}

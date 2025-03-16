@@ -6,41 +6,46 @@ import { MerchantReportDetailsComponent } from './merchant/merchant-report-detai
 import { CustomerReportDetailsComponent } from './customer/customer-report-details/customer-report-details.component';
 import { WalletBalanceListComponent } from './wallet-balance/wallet-balance-list/wallet-balance-list.component';
 import { WalletBalanceDetailsComponent } from './wallet-balance/wallet-balance-details/wallet-balance-details.component';
+import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge-transaction-history-list/mobile-recharge-transaction-history-list.component';
 
 const routes: Routes = [
   {
     path: 'balance/:userType',
-    component: WalletBalanceListComponent
+    component: WalletBalanceListComponent,
   },
   {
     path: 'balance/:userType/details/:userIdentity',
-    component: WalletBalanceDetailsComponent
+    component: WalletBalanceDetailsComponent,
   },
   {
     path: 'status/customer',
-    component: CustomerReportListComponent
+    component: CustomerReportListComponent,
   },
   {
     path: 'status/customer/details/:userIdentity',
-    component: CustomerReportDetailsComponent
+    component: CustomerReportDetailsComponent,
   },
   {
     path: 'status/merchant',
-    component: MerchantReportListComponent
+    component: MerchantReportListComponent,
   },
   {
     path: 'status/merchant/details/:userIdentity',
-    component: MerchantReportDetailsComponent
+    component: MerchantReportDetailsComponent,
   },
   {
     path: '',
     redirectTo: 'customer',
-    pathMatch: 'full'
-  }
+    pathMatch: 'full',
+  },
+  {
+    path: 'mobile-recharge/histroy',
+    component: MobileRechargeTransactionHistoryListComponent,
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class ReportRoutingModule { }
+export class ReportRoutingModule {}

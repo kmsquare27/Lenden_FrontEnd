@@ -50,8 +50,6 @@ export class LoginComponent implements OnInit {
 
   ngOnInit(): void {
     const rememberedUsername = localStorage.getItem('rememberedUsername');
-    console.log(rememberedUsername);
-    console.log(localStorage);
     if (rememberedUsername) {
       this.loginForm.get('userIdentity')?.setValue(rememberedUsername);
     }

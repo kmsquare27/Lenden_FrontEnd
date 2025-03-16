@@ -39,7 +39,7 @@ import moment from 'moment';
   templateUrl: './merchant-registration.component.html',
   styleUrls: ['./merchant-registration.component.scss'],
 })
-export class MerchantRegistrationComponent {
+export class MerchantRegistrationComponent implements OnInit {
   basicInfoForm!: FormGroup;
   businessInfoForm!: FormGroup;
   bankInfoForm!: FormGroup;

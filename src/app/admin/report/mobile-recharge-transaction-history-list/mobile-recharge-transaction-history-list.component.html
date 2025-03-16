@@ -1,0 +1,89 @@
+<div class="search-container mt-6 mb-8">
+  <form [formGroup]="searchForm" (ngSubmit)="search()">
+    <div class="p-grid p-fluid">
+      <div class="p-col-12 flex flex-row align-items-center gap-3 mb-4">
+        <div class="flex-1">
+          <div class="p-inputgroup">
+            <span class="p-inputgroup-addon">
+              <i class="pi pi-search"></i>
+            </span>
+            <input type="text" pInputText formControlName="transactionRefNo" placeholder="Transaction Reference No" />
+          </div>
+        </div>
+
+        <div class="flex flex-row gap-2">
+          <button type="submit" class="btn btn-outline-primary mx-2">
+            <i class="pi pi-filter"></i> Filter
+          </button>
+          <button type="button" class="btn btn-primary mx-1" (click)="export()">
+            Export
+          </button>
+        </div>
+      </div>
+
+      <div class="p-col-12 flex flex-row gap-3 mb-4">
+        <div class="flex-1">
+          <label for="transactionStatusDropdown" class="block text-sm font-medium text-gray-700">
+            Transaction Status
+          </label>
+          <p-dropdown [options]="statusOptions" formControlName="transactionStatus" optionLabel="label"
+            optionValue="value" placeholder="Transaction Status"></p-dropdown>
+        </div>
+        <div class="flex-1">
+          <label for="settlementStatusDropdown" class="block text-sm font-medium text-gray-700">
+            Settlement Status
+          </label>
+          <p-dropdown [options]="statusOptions" formControlName="settlementStatus" optionLabel="label"
+            optionValue="value" placeholder="Settlement Status"></p-dropdown>
+        </div>
+        <div class="flex-1">
+          <label for="transactionRefundStatusDropdown" class="block text-sm font-medium text-gray-700">
+            Refund Status
+          </label>
+          <p-dropdown [options]="statusOptions" formControlName="transactionRefundStatus" optionLabel="label"
+            optionValue="value" placeholder="Refund Status"></p-dropdown>
+        </div>
+      </div>
+
+      <div class="p-col-12 flex flex-row gap-3">
+        <div class="flex-1">
+          <p-calendar formControlName="fromDate" [showIcon]="true" placeholder="From Date"
+            dateFormat="yy-mm-dd"></p-calendar>
+        </div>
+        <div class="flex-1">
+          <p-calendar formControlName="toDate" [showIcon]="true" placeholder="To Date"
+            dateFormat="yy-mm-dd"></p-calendar>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="transaction-table">
+  <p-table [value]="transactions" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Date</th>
+        <th>Reference No</th>
+        <th>Wallet Account</th>
+        <th>Mobile Number</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Settlement Status</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-transaction>
+      <tr>
+        <td>{{ transaction.transactionDate }}</td>
+        <td>{{ transaction.transactionRefNo }}</td>
+        <td>{{ transaction.walletAccount }}</td>
+        <td>{{ transaction.mobileRechargeNumber }}</td>
+        <td>{{ transaction.amount }}</td>
+        <td>{{ transaction.transactionStatus }}</td>
+        <td>{{ transaction.settlementStatus }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
