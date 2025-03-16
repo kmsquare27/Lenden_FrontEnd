@@ -59,7 +59,7 @@ export class TransactionMonitorDashboardComponent implements OnInit{
       this.queryModel.toDate
     ) {
       this.getDashBoardData();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -68,7 +68,7 @@ export class TransactionMonitorDashboardComponent implements OnInit{
     this.maxToDate = new Date();
     this.queryModel = new ITransactionDashboardFilter();
     this.getDashBoardData();
-    op.toggle(event);
+    op.hide();
   }
 
 }

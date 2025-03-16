@@ -84,7 +84,7 @@ export class TransactionAmountChargeSlabListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -92,6 +92,6 @@ export class TransactionAmountChargeSlabListComponent {
     this.queryModel = new ITransactionAmountChargeSlabFilter(0, 10);
 
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

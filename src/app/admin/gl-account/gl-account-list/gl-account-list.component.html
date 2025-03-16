@@ -14,18 +14,9 @@
     </div>
   </section>
 
-  <p-table
-    #dataTable
-    [value]="glAccountListTemp"
-    [lazy]="true"
-    (onLazyLoad)="onLazyLoad($event)"
-    [rows]="rows"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalRecords"
-    [paginator]="true"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table #dataTable [value]="glAccountListTemp" [lazy]="true" (onLazyLoad)="onLazyLoad($event)" [rows]="rows"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalRecords" [paginator]="true"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -69,31 +60,18 @@
           {{group?.description | slice: 0:20}}
           <span *ngIf="group?.description?.length > 20">...</span>
           <span>
-              <button *ngIf="group?.description?.length > 20" pButton pRipple type="button" icon="pi pi-arrow-up-right"
-                    class="p-button-rounded p-button-secondary p-button-text"
-                    (click)="show(group?.description)"></button>
+            <button *ngIf="group?.description?.length > 20" pButton pRipple type="button" icon="pi pi-arrow-up-right"
+              class="p-button-rounded p-button-secondary p-button-text" (click)="show(group?.description)"></button>
           </span>
-                <p-toast></p-toast>
+          <p-toast></p-toast>
         </td>
         <td>
           <div class="btn-wrapper">
-            <button
-              [routerLink]="['./', 'details', group.id]"
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-info-circle"
-              class="p-button-rounded p-button-success p-button-text"
-            ></button>
+            <button [routerLink]="['./', 'details', group.id]" pButton pRipple type="button" icon="pi pi-info-circle"
+              class="p-button-rounded p-button-success p-button-text"></button>
 
-            <button
-              [routerLink]="['./', 'edit', group.id]"
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-pencil"
-              class="p-button-rounded p-button-warning p-button-text"
-            ></button>
+            <button [routerLink]="['./', 'edit', group.id]" pButton pRipple type="button" icon="pi pi-pencil"
+              class="p-button-rounded p-button-warning p-button-text"></button>
           </div>
         </td>
       </tr>
@@ -107,37 +85,21 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="name">Account</label>
-          <input
-            pInputText
-            placeholder="Filter By Account Name"
-            id="name"
-            type="text"
-            [(ngModel)]="filterCriteria.name"
-          />
+          <input pInputText placeholder="Filter By Account Name" id="name" type="text"
+            [(ngModel)]="filterCriteria.name" />
         </div>
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="name">GL Code</label>
-          <input
-            pInputText
-            placeholder="Filter By GL Code"
-            id="glCode"
-            type="number"
-            [(ngModel)]="filterCriteria.glCode"
-          />
+          <input pInputText placeholder="Filter By GL Code" id="glCode" type="number"
+            [(ngModel)]="filterCriteria.glCode" />
         </div>
 
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
-          <button
-            class="btn btn-outline-primary m-1"
-            (click)="onFilter(op, $event)"
-          >
+          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
             Apply
           </button>
         </div>

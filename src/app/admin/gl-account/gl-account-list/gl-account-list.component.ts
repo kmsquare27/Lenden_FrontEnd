@@ -1,15 +1,11 @@
 import { Component, ViewChild } from '@angular/core';
-import { GlAccountFilter } from '../gl-account.model';
 import { Router } from '@angular/router';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { GlAccountService } from '../gl-account.service';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import {
-  DynamicDialogModule,
-  DialogService,
-  DynamicDialogRef,
-} from 'primeng/dynamicdialog';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { GlAccountDescriptionComponenet } from '../gl-account-description/gl-account-description.component';
+import { GlAccountFilter } from '../gl-account.model';
+import { GlAccountService } from '../gl-account.service';
 
 @Component({
   selector: 'app-gl-account-list',
@@ -85,8 +81,8 @@ export class GlAccountListComponent {
   onLazyLoad(event: any) {
     if (!this.isLoading) {
       this.rows = event.rows;
-      this.first = event.first; 
-      this.paginateData(); 
+      this.first = event.first;
+      this.paginateData();
     }
   }
 
@@ -112,19 +108,19 @@ export class GlAccountListComponent {
   onFilter(op: OverlayPanel, event: any) {
     this.first = 0;
     this.loadGlAccountList();
-    if(this.dataTable) {
+    if (this.dataTable) {
       this.dataTable.reset();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: any) {
-    op.toggle(event);
     this.filterCriteria = {};
     this.first = 0;
     this.loadGlAccountList();
-    if(this.dataTable) {
+    if (this.dataTable) {
       this.dataTable.reset();
     }
+    op.hide();
   }
 }

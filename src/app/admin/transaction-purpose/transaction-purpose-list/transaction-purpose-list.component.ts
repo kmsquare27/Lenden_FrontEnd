@@ -94,7 +94,7 @@ export class TransactionPurposeListComponent implements OnInit {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.transactionPurposefetchList();
-      op.toggle(event);
+      op.hide();
     }
 
   }
@@ -104,7 +104,7 @@ export class TransactionPurposeListComponent implements OnInit {
     this.toDate = null;
     this.queryModel = new TransactionPurposeFilter(0, 10);
     this.transactionPurposefetchList();
-    op.toggle(event);
+    op.hide();
   }
 
   getDropDowns() {

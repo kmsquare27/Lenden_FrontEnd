@@ -92,7 +92,7 @@ export class MakerCheckerRejectListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -101,6 +101,6 @@ export class MakerCheckerRejectListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }
