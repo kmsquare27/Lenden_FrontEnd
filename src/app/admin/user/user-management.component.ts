@@ -79,13 +79,14 @@ export class UserManagementComponent implements OnInit {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getUserList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
   onReset(op: OverlayPanel, event: any) {
     this.queryModel = new UserFilter(0, 10);
     this.getUserList();
+    op.hide();
   }
 
   sendResetEmail(id: any) {

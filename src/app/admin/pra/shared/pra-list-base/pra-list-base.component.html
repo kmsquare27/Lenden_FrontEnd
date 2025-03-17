@@ -109,17 +109,14 @@
           <td>{{ merchant.fullName }}</td>
           <td>{{ merchant.nid }}</td>
           <td>
-            <span
-              [ngClass]="{
-                'bg-green-100 text-green-800':
-                  merchant.userLevel === 'GRADUATE',
-                'bg-yellow-100 text-yellow-800': merchant.userLevel === 'BASIC',
-                'bg-blue-100 text-blue-800':
-                  merchant.userLevel === 'INTERMEDIATE',
-                'bg-red-100 text-red-800': merchant.userLevel === 'REJECTED'
-              }"
-              class="px-3 py-1 text-xs font-medium rounded-full inline-block"
-            >
+            <span [ngClass]="{
+                            'bg-green-100 text-green-800':
+                              merchant.userLevel === 'KYC_APPROVED',
+                            'bg-yellow-100 text-yellow-800': merchant.userLevel === 'KYC_NOT_SUBMITTED',
+                            'bg-blue-100 text-blue-800':
+                              merchant.userLevel === 'KYC_SUBMITTED',
+                            'bg-red-100 text-red-800': merchant.userLevel === 'KYC_REJECTED'
+                          }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
               {{ merchant.userLevel }}
             </span>
           </td>
@@ -148,8 +145,8 @@
                 icon="pi pi-clock"
                 class="p-button-rounded p-button-warning p-button-text"
                 [disabled]="
-                  merchant.userLevel === 'GRADUATE' ||
-                  merchant.userLevel === 'REJECTED'
+                  merchant.userLevel === 'KYC_REJECTED' ||
+                  merchant.userLevel === 'KYC_APPROVED'
                 "
                 (click)="updateMerchantStatus(merchant)"
               ></button>
