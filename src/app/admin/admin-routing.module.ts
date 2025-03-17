@@ -633,6 +633,10 @@ const routes: Routes = [
             (m) => m.UnSanctionModule
           ),
       },
+      {
+        path: 'pra',
+        loadChildren: () => import('./pra/pra.module').then((m) => m.PRAModule),
+      },
     ],
   },
 ];

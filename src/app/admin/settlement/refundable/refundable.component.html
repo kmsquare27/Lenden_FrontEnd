@@ -12,7 +12,7 @@
               type="text"
               formControlName="transactionRefNo"
               placeholder="Search by Transaction Reference"
-              class="w-full px-2 py-1 rounded-md focus:ring-blue-200 focus:ring focus:border-blue-200"
+              class="w-full px-2 py-1 border rounded-md focus:ring-blue-200 focus:ring focus:border-blue-200"
             />
           </div>
           <div class="flex flex-row gap-2">
@@ -89,7 +89,7 @@
             <div class="flex flex-col">
               <div class="text-gray-500 text-sm">Feature:</div>
               <div class="font-bold text-[#4E555F] truncate">
-                {{ transaction.transactionFeatureName || "N/A" }}
+                {{ transaction.transactionFeatureName || " " }}
               </div>
             </div>
           </div>

@@ -101,7 +101,7 @@ export class JournalListComponent {
       if (this.dataTable) {
         this.dataTable.reset();
       }
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -111,7 +111,7 @@ export class JournalListComponent {
     if (this.dataTable) {
       this.dataTable.reset();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   setMinMaxDate() {

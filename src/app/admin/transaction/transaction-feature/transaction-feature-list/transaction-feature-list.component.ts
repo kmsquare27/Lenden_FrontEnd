@@ -12,6 +12,7 @@ import { ITransactionCategory, ITransactionCategoryFilter } from '../../transact
 import { TransactionCategoryService } from '../../transaction-category/transaction-category.service';
 import { ITransactionFeature, ITransactionFeatureFilter } from '../transaction-feature.model';
 import { TransactionFeatureService, EntityArrayResponseType } from '../transaction-feature.service';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-transaction-feature-list',
@@ -38,6 +39,8 @@ export class TransactionFeatureListComponent {
   minFromDate: any;
   maxToDate: any = new Date();
   minToDate: any;
+
+  readonly userTypes = UserType;
 
   constructor(
     public router: Router,
@@ -107,12 +110,14 @@ export class TransactionFeatureListComponent {
       this.queryModel.featureName || 
       this.queryModel.featureCode || 
       this.queryModel.transactionCategoryCode || 
+      this.queryModel.userType ||
+      this.queryModel.isActive  ||
       (this.queryModel.fromDate && this.queryModel.toDate)
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -121,7 +126,7 @@ export class TransactionFeatureListComponent {
     this.maxToDate = new Date();
     this.queryModel = new ITransactionFeatureFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
 

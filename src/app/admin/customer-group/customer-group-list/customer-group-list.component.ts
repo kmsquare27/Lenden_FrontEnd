@@ -67,12 +67,12 @@ export class CustomerGroupListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ICustomerGroupFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

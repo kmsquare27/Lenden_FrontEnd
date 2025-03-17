@@ -1,13 +1,13 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { mergeMap, Observable, ReplaySubject, BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, mergeMap, Observable, ReplaySubject } from 'rxjs';
 import { AdminUser } from '../admin/user/user.model';
+import { ApplicationConfigService } from '../core/config/application-config.service';
 import { Account } from './account.model';
 import { AccountService } from './account.service';
 import { AuthTokenService } from './auth-token.service';
 import { Login } from './login/login.model';
-import { ApplicationConfigService } from '../core/config/application-config.service';
 
 import { IAuthenticatedUserInfo } from './auth.model';
 @Injectable({
@@ -49,6 +49,7 @@ export class AuthService {
       complete: () => {
         localStorage.removeItem('userAssignedMenus');
         this.accountService.authenticate(null);
+        sessionStorage.clear();
         this.router.navigate(['/auth/login']);
       },
     });
