@@ -194,7 +194,7 @@ export class CounterManagementComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.fetchCounterList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -203,6 +203,6 @@ export class CounterManagementComponent {
     this.maxToDate = new Date();
     this.queryModel = new ICounterFilter(0, 10);
     this.fetchCounterList();
-    op.toggle(event);
+    op.hide();
   }
 }

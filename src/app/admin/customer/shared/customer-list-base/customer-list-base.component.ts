@@ -125,7 +125,7 @@ export class CustomerListBaseComponent implements OnInit {
 
   onFilter(op: OverlayPanel, event: Event) {
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -137,7 +137,7 @@ export class CustomerListBaseComponent implements OnInit {
       this.queryModel = new CustomerFilter(0, 10);
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected loadData(event: LazyLoadEvent) {
@@ -194,7 +194,9 @@ export class CustomerListBaseComponent implements OnInit {
   }
 
   downloadFile(res: any) {
-    const fileName = `${this.selectedStatus ? this.selectedStatus : this.config.title} List ${new Date().toISOString().split('T')[0]}`;
+    const fileName = `${
+      this.selectedStatus ? this.selectedStatus : this.config.title
+    } List ${new Date().toISOString().split('T')[0]}`;
     const blob = new Blob([res], { type: 'application/xlsx' });
     const file = new File([blob], fileName + '.xlsx', {
       type: 'application/xlsx',

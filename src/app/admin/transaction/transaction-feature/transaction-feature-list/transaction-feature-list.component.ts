@@ -117,7 +117,7 @@ export class TransactionFeatureListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -126,7 +126,7 @@ export class TransactionFeatureListComponent {
     this.maxToDate = new Date();
     this.queryModel = new ITransactionFeatureFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
 

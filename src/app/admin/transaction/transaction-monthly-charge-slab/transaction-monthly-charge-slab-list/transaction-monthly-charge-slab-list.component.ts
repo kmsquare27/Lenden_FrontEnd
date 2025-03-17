@@ -1,25 +1,28 @@
 import { Component } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TransactionConfigSelectorService } from '../../transaction-config-selector/transaction-config-selector.service';
-import { ITransactionMonthlyChargeSlabFilter, ITransactionMonthlyChargeSlab } from '../transaction-monthly-charge-slab.model';
+import {
+  ITransactionMonthlyChargeSlab,
+  ITransactionMonthlyChargeSlabFilter,
+} from '../transaction-monthly-charge-slab.model';
 import { TransactionMonthlyChargeSlabService } from '../transaction-monthly-charge-slab.service';
 
 @Component({
   selector: 'app-transaction-monthly-charge-slab-list',
   templateUrl: './transaction-monthly-charge-slab-list.component.html',
-  styleUrls: ['./transaction-monthly-charge-slab-list.component.scss']
+  styleUrls: ['./transaction-monthly-charge-slab-list.component.scss'],
 })
 export class TransactionMonthlyChargeSlabListComponent {
-  queryModel: ITransactionMonthlyChargeSlabFilter = new ITransactionMonthlyChargeSlabFilter(0, 10);
+  queryModel: ITransactionMonthlyChargeSlabFilter =
+    new ITransactionMonthlyChargeSlabFilter(0, 10);
   transactionMonthlyChargeSlabs: ITransactionMonthlyChargeSlab[] | any[] = [];
   isLoading = false;
   configSelectors: any = [];
-
 
   predicate = 'id';
   ascending = true;
@@ -35,7 +38,7 @@ export class TransactionMonthlyChargeSlabListComponent {
   status = [
     { name: 'Active', value: 'true' },
     { name: 'Inactive', value: 'false' },
-  ]
+  ];
 
   constructor(
     public router: Router,
@@ -44,60 +47,57 @@ export class TransactionMonthlyChargeSlabListComponent {
     protected commonService: CommonService,
     private transactionConfigSelectorService: TransactionConfigSelectorService,
     protected transactionMonthlyChargeSlabService: TransactionMonthlyChargeSlabService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getConfigSelectors();
-   }
+  }
 
   protected getList() {
-    this.transactionMonthlyChargeSlabService.query(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.transactionMonthlyChargeSlabs = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.transactionMonthlyChargeSlabService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.data.currentPage;
+        this.queryModel.pageSize = res.data.pageSize;
+        this.totalSize = res.data.totalItems;
+        this.transactionMonthlyChargeSlabs = [...res.data.data];
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
   getConfigSelectors() {
     const model = new ITransactionMonthlyChargeSlabFilter(0, -1);
-    this.transactionConfigSelectorService.query(model)
-      .subscribe({
-        next: (res: any) => {
-          this.configSelectors = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.transactionConfigSelectorService.query(model).subscribe({
+      next: (res: any) => {
+        this.configSelectors = [...res.data.data];
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-      
     if (this.queryModel.selectorCode) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ITransactionMonthlyChargeSlabFilter(0, 10);
-
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
-
 }

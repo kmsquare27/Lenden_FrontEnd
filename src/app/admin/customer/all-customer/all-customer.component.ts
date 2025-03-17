@@ -50,6 +50,6 @@ export class AllCustomerComponent extends CustomerListBaseComponent {
     this.queryModel.userIdentity = null;
     this.queryModel = new CustomerFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

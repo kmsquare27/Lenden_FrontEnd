@@ -87,14 +87,14 @@ export class LanguageListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ILanguageFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
 }

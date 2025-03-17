@@ -106,7 +106,7 @@ export class WalletBalanceListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
@@ -114,7 +114,7 @@ export class WalletBalanceListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IWalletBalanceFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   export() {

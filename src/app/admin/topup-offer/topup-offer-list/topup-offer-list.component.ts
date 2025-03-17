@@ -130,12 +130,12 @@ export class TopupOfferListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ITopupOfferFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

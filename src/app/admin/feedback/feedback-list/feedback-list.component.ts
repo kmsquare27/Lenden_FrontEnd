@@ -131,7 +131,7 @@ export class FeedbackListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -140,6 +140,6 @@ export class FeedbackListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IFeedbackFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

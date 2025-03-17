@@ -120,7 +120,7 @@ export class DsrListBaseComponent implements OnInit {
 
   onFilter(op: OverlayPanel, event: Event) {
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -135,7 +135,7 @@ export class DsrListBaseComponent implements OnInit {
       this.queryModel = new DsrFilter(0, 10);
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected loadData(event: LazyLoadEvent) {

@@ -107,7 +107,7 @@ export class DebitCardOperationsRequestHistoryListComponent implements OnInit {
       this.getRequestHistoryList();
       this.isExportButtonEnable = false;
     }
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -116,7 +116,7 @@ export class DebitCardOperationsRequestHistoryListComponent implements OnInit {
     this.queryModel = new RequestHistoryFilter(0, 10);
     this.getRequestHistoryList();
     this.isExportButtonEnable = true;
-    op.toggle(event);
+    op.hide();
   }
 
   onExport() {

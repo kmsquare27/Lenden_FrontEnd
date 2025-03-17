@@ -183,7 +183,7 @@ export class CustomerListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -195,6 +195,6 @@ export class CustomerListComponent {
     // this.showDateWarning = false;
 
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

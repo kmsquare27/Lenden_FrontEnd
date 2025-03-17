@@ -103,14 +103,14 @@ export class ReconciliationAggregatorListComponent {
       this.isExportable = this.reconciliationList.length > 0 && this.queryModel.aggregatorCode && this.queryModel.reconcileApprovedStatus;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new IReconciliationAggregatorFilter(0, 10);
     this.isExportable = false;
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   showAll() {

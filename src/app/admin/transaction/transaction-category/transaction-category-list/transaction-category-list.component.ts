@@ -95,7 +95,7 @@ export class TransactionCategoryListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide()
     }
   }
 
@@ -104,7 +104,7 @@ export class TransactionCategoryListComponent {
     this.maxToDate = new Date();
     this.queryModel = new ITransactionCategoryFilter(0, -1);
     this.getList();
-    op.toggle(event);
+    op.hide()
   }
 
   protected delete(id: any) {

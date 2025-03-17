@@ -109,15 +109,14 @@
           <td>{{ agent.fullName }}</td>
           <td>{{ agent.nid }}</td>
           <td>
-            <span
-              [ngClass]="{
-                'bg-green-100 text-green-800': agent.userLevel === 'GRADUATE',
-                'bg-yellow-100 text-yellow-800': agent.userLevel === 'BASIC',
-                'bg-blue-100 text-blue-800': agent.userLevel === 'INTERMEDIATE',
-                'bg-red-100 text-red-800': agent.userLevel === 'REJECTED'
-              }"
-              class="px-3 py-1 text-xs font-medium rounded-full inline-block"
-            >
+            <span [ngClass]="{
+                            'bg-green-100 text-green-800':
+                              agent.userLevel === 'KYC_APPROVED',
+                            'bg-yellow-100 text-yellow-800': agent.userLevel === 'KYC_NOT_SUBMITTED',
+                            'bg-blue-100 text-blue-800':
+                              agent.userLevel === 'KYC_SUBMITTED',
+                            'bg-red-100 text-red-800': agent.userLevel === 'KYC_REJECTED'
+                          }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
               {{ agent.userLevel }}
             </span>
           </td>
@@ -146,8 +145,8 @@
                 icon="pi pi-clock"
                 class="p-button-rounded p-button-warning p-button-text"
                 [disabled]="
-                  agent.userLevel === 'GRADUATE' ||
-                  agent.userLevel === 'REJECTED'
+                  agent.userLevel === 'KYC_APPROVED' ||
+                  agent.userLevel === 'KYC_REJECTED'
                 "
                 (click)="updateAgentStatus(agent)"
               ></button>

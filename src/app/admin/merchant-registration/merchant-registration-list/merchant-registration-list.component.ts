@@ -65,14 +65,14 @@ export class MerchantRegistrationListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getMerchantRegistrationList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new MerchantRegistrationFilter(0, 10);
     this.getMerchantRegistrationList();
-    op.toggle(event);
+    op.hide();
   }
 
 }
