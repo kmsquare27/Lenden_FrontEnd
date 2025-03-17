@@ -156,7 +156,7 @@ export class MerchantRequestListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();  
     }
   }
 
@@ -165,6 +165,6 @@ export class MerchantRequestListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IMerchantRequestFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

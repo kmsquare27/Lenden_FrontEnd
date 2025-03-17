@@ -124,7 +124,7 @@ export class MerchantListBaseComponent implements OnInit {
   }
   onFilter(op: OverlayPanel, event: Event) {
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -136,7 +136,7 @@ export class MerchantListBaseComponent implements OnInit {
       this.queryModel = new MerchantFilter(0, 10);
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected loadData(event: LazyLoadEvent) {

@@ -119,7 +119,7 @@ export class AgentListBaseComponent {
 
   onFilter(op: OverlayPanel, event: Event) {
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -134,7 +134,7 @@ export class AgentListBaseComponent {
       this.queryModel = new AgentFilter(0, 10);
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected loadData(event: LazyLoadEvent) {

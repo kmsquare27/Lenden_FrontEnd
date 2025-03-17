@@ -82,7 +82,7 @@ export class DebitCardOperationsTransactionHistoryListComponent
       this.getTransactionHistoryList();
       this.isExportButtonEnable = false;
     }
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -91,7 +91,7 @@ export class DebitCardOperationsTransactionHistoryListComponent
     this.queryModel = new TransactionHistoryFilter(0, 10);
     this.getTransactionHistoryList();
     this.isExportButtonEnable = true;
-    op.toggle(event);
+    op.hide();
   }
 
   onExport() {

@@ -102,14 +102,14 @@ export class SettlementAggregatorListComponent {
       this.isExportable = this.settlementList.length > 0 && this.queryModel.aggregatorCode && this.queryModel.settlementStatus;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ISettlementAggregatorFilter(0, 10);
     this.isExportable = false;
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   showAll() {

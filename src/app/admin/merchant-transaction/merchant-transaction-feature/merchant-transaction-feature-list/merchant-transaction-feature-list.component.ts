@@ -112,7 +112,7 @@ export class MerchantTransactionFeatureListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -121,7 +121,7 @@ export class MerchantTransactionFeatureListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IMerchantTransactionFeatureFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
 

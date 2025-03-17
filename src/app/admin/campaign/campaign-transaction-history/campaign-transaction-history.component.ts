@@ -83,7 +83,7 @@ export class CampaignTransactionHistoryComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     // }
   }
 
@@ -92,7 +92,7 @@ export class CampaignTransactionHistoryComponent {
     this.maxToDate = new Date();
     this.queryModel = new CampaignFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   getDropDowns() {
