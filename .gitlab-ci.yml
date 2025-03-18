@@ -2,11 +2,12 @@ variables:
   CHARTREPO: oci://registry.telecash.finance/telecash-helm
   GIT_STRATEGY: clone
   DOCKER_BUILDKIT: 1  
+  GIT_DEPTH: 0
 
 workflow:
   rules:
-  - if: $CI_COMMIT_BRANCH == "containerized"
   - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+  - if: $CI_COMMIT_BRANCH == "telecash/development/prod"
 
 stages:
 - build
@@ -22,29 +23,14 @@ build_alpha:
     - stage-builder
   script:
     - echo "Building for devops-$APP_ENV branch"
-    - docker build . -t $REGISTRY/telecash-alpha/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
-    - docker tag $REGISTRY/telecash-alpha/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-alpha/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
+    - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
     - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
-    - docker push $REGISTRY/telecash-alpha/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    - docker push $REGISTRY/telecash-alpha/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
   only:
     - telecash/development/alpha
 
-build_stage:
-  variables:
-    APP_ENV: stage
-  stage: build
-  tags:
-    - stage-builder
-  script:
-    - echo "Building for devops-$APP_ENV branch"
-    - docker build . -t $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
-    - docker tag $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-latest
-    - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
-    - docker push $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    - docker push $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-latest
-  only:
-    - telecash/deployment/devops-stage
 
 build_prod:
   variables:
@@ -54,13 +40,13 @@ build_prod:
     - prod-builder
   script:
     - echo "Building for devops-$APP_ENV branch"
-    - docker build . -t $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
-    - docker tag $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
+    - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
     - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
-    - docker push $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    - docker push $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
   only:
-    - telecash/deployment/devops-prod
+    - telecash/development/prod
 
 # Scan alpha
 scan-sonar_alpha:
@@ -73,7 +59,7 @@ scan-sonar_alpha:
   script:
     - curl -s -u "$SONAR_TOKEN:" $SONAR_HOST_URL/api/projects/create -d project=$CI_PROJECT_NAME -d name=$CI_PROJECT_NAME    
     - export SONAR_SCANNER_OPTS="-Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=1000 -Dsonar.sources=src -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts -Dsonar.typescript.lcov.reportPaths=coverage/lcov.info -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info -Dsonar.sourceEncoding=UTF-8 -Dsonar.exclusions=**/node_modules/**,**/*.spec.ts,**/test.ts,**/polyfills.ts,**/main.ts -Dsonar.coverage.jacoco.reportPaths=target/jacoco.exec -Dsonar.coverage.exclusions=**/node_modules/**,**/*.spec.ts,**/test.ts,**/polyfills.ts,**/main.ts"    
-    - docker run --entrypoint /bin/sh --name $CI_PROJECT_NAME $REGISTRY/telecash-alpha/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA   
+    - docker run --entrypoint /bin/sh --name $CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA   
     - sonar-scanner  
   allow_failure: true
   only:
@@ -84,40 +70,10 @@ remove-scan-container-alpha:
   tags:
     - stage-builder
   script:    
-    - docker rm $CI_PROJECT_NAME  
+    - docker rm $CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA
   allow_failure: true  
   only:
     - telecash/development/alpha
-# Scan
-
-# Scan stage
-scan-sonar_stage:
-  variables:
-    APP_ENV: stage 
-    GIT_STRATEGY: none      
-  stage: scan
-  tags: 
-  - stage-builder
-  script:
-    - curl -s -u "$SONAR_TOKEN:" $SONAR_HOST_URL/api/projects/create -d project=$CI_PROJECT_NAME -d name=$CI_PROJECT_NAME    
-    - export SONAR_SCANNER_OPTS="-Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=1000 -Dsonar.java.binaries=classes"    
-    - docker run --entrypoint /bin/sh --name $CI_PROJECT_NAME $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    #- docker cp $CI_PROJECT_NAME:/app/classes classes    
-    - sonar-scanner  
-  allow_failure: true
-  only:
-    - telecash/development/devops-stage
-
-remove-scan-container:  
-  stage: clean-scan
-  tags:
-    - stage-builder
-  script:    
-    - docker rm $CI_PROJECT_NAME  
-  allow_failure: true  
-  only:
-    - telecash/deployment/devops-stage
-
 
 # Scan prod
 scan-sonar_prod:
@@ -126,26 +82,25 @@ scan-sonar_prod:
     GIT_STRATEGY: none      
   stage: scan
   tags: 
-  - stage-builder
+  - prod-builder
   script:
     - curl -s -u "$SONAR_TOKEN:" $SONAR_HOST_URL/api/projects/create -d project=$CI_PROJECT_NAME -d name=$CI_PROJECT_NAME    
-    - export SONAR_SCANNER_OPTS="-Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=1000 -Dsonar.java.binaries=classes"    
-    - docker run --entrypoint /bin/sh --name $CI_PROJECT_NAME $REGISTRY/telecash/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    - docker cp $CI_PROJECT_NAME:/app/classes classes    
-    - sonar-scanner  
+    - export SONAR_SCANNER_OPTS="-Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=1000 -Dsonar.sources=src -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts -Dsonar.typescript.lcov.reportPaths=coverage/lcov.info -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info -Dsonar.sourceEncoding=UTF-8 -Dsonar.exclusions=**/node_modules/**,**/*.spec.ts,**/test.ts,**/polyfills.ts,**/main.ts -Dsonar.coverage.jacoco.reportPaths=target/jacoco.exec -Dsonar.coverage.exclusions=**/node_modules/**,**/*.spec.ts,**/test.ts,**/polyfills.ts,**/main.ts"    
+    - docker run --entrypoint /bin/sh --name $CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA   
+    - sonar-scanner 
   allow_failure: true
   only:
-    - telecash/development/devops-prod
+    - telecash/development/prod
 
-remove-scan-container:  
+remove-scan-container_prod:  
   stage: clean-scan
   tags:
-    - stage-builder
+    - prod-builder
   script:    
-    - docker rm $CI_PROJECT_NAME  
+    - docker rm $CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA
   allow_failure: true  
   only:
-    - telecash/deployment/devops-prod
+    - telecash/development/prod
 
 deploy_alpha:
   stage: deploy
@@ -159,29 +114,18 @@ deploy_alpha:
     HELM_NAMESPACE: alpha
   only:
   - telecash/development/alpha
-
-deploy_stage:
-  stage: deploy
-  tags: 
-  - stage-builder
-  script:
-  - helm upgrade --install telecash $CHARTREPO/telecash-chart-stage --set images.admin-service=alpha-$CI_COMMIT_SHA --reuse-values
-  - kubectl --context $HELM_KUBECONTEXT --namespace $HELM_NAMESPACE rollout status deploy admin-service -w
-  variables:
-    HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
-    HELM_NAMESPACE: stage
-  only:
-  - telecash/deployment/devops-stage    
+  
 
 deploy_prod:
   stage: deploy
   tags: 
   - prod-builder
   script:
-  - helm upgrade --install telecash $CHARTREPO/telecash-chart-prod --set images.admin-service=alpha-$CI_COMMIT_SHA --reuse-values
-  - kubectl --context $HELM_KUBECONTEXT --namespace $HELM_NAMESPACE rollout status deploy admin-service -w
+  - helm upgrade --install telecash $CHARTREPO/telecash-chart-prod --set images.admin-frontend=prod-$CI_COMMIT_SHA --reuse-values
+  - kubectl --context $HELM_KUBECONTEXT --namespace $HELM_NAMESPACE rollout status deploy admin-frontend -w
   variables:
     HELM_KUBECONTEXT: kubernetes-admin@telecash-production
     HELM_NAMESPACE: prod
+  when: manual  
   only:
-  - telecash/deployment/devops-prod
+  - telecash/development/prod
