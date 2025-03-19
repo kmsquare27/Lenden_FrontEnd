@@ -122,6 +122,7 @@ deploy_prod:
   - prod-builder
   script:
   - helm upgrade --install telecash $CHARTREPO/telecash-chart-prod --set images.admin-frontend=prod-$CI_COMMIT_SHA --reuse-values
+  - echo "$CI_COMMIT_SHA"
   - kubectl --context $HELM_KUBECONTEXT --namespace $HELM_NAMESPACE rollout status deploy admin-frontend -w
   variables:
     HELM_KUBECONTEXT: kubernetes-admin@telecash-production
