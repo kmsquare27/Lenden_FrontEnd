@@ -19,7 +19,7 @@
 
 # Step 1: Use Node.js image for building the Angular app
 FROM node:20.17.0 AS build
-ARG APP_ENV=alpha
+ARG APP_ENV=prod
 RUN apt-get update && apt-get install -y git
 # Set the working directory inside the container
 WORKDIR /app
