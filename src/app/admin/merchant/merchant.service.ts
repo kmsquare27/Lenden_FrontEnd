@@ -13,6 +13,7 @@ import {
   IMerchantRegistered,
 } from './merchant-registered/merchant-registered.model';
 import { IMerchantRequest } from './merchant-request/merchant-request.model';
+import { BulkUploadResponse } from './merchant.model';
 
 // export type PartialUpdateRole = Partial<IRole> & Pick<IRole, 'id'>;
 
@@ -374,5 +375,13 @@ export class MerchantService {
     return this.http.get(`${api}`, {
       responseType: 'arraybuffer',
     });
+  }
+
+  bulkUpload(payload: FormData): Observable<BulkUploadResponse> {
+    const api = this.applicationConfigService.getEndpointFor(
+      `user/bangla-qr/bulk/generate/excel`
+    );
+    // const api = `http://localhost:8044/api/v1/user/bangla-qr/bulk/generate/excel`;
+    return this.http.post<BulkUploadResponse>(api, payload);
   }
 }
