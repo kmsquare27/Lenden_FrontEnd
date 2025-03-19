@@ -12,6 +12,7 @@ import { MerchantDetailsComponent } from './merchant-details/merchant-details.co
 import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
 import { AllMerchantComponent } from './all-merchant/all-merchant.component';
 import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
+import { BulkQrListComponent } from './bulk-qr/bulk-qr-list/bulk-qr-list.component';
 
 const routes: Routes | any = [
   ...MERCHANT_REQUEST_ROUTES,
@@ -51,11 +52,15 @@ const routes: Routes | any = [
   {
     path: 'all',
     component: AllMerchantComponent,
-  },  
+  },
   {
     path: 'approved',
     component: ApprovedMerchantComponent,
-  },  
+  },
+  {
+    path: 'bangla-qr',
+    component: BulkQrListComponent,
+  },
 ];
 
 @NgModule({

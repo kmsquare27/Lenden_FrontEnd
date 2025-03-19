@@ -41,6 +41,7 @@ import { DialogService } from 'primeng/dynamicdialog';
 import {
   SignatoryHierarchySetComponent
 } from "./merchant-registered/signatory-hierarchy/signatory-hierarchy-add/signatory-hierarcy-set.component";
+import { BulkQrListComponent } from './bulk-qr/bulk-qr-list/bulk-qr-list.component';
 @NgModule({
   declarations: [
     MerchantRequestListComponent,
@@ -68,6 +69,7 @@ import {
     AllMerchantComponent,
     MerchantListBaseComponent,
     SignatoryHierarchySetComponent,
+    BulkQrListComponent,
   ],
   imports: [
     CommonModule,
