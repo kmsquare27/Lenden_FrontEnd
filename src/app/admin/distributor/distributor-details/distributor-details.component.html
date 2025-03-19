@@ -51,6 +51,12 @@
                     <div class="text-sm text-gray-600">Full Name</div>
                     <div class="text-sm font-medium">{{distributor?.ekycData?.fullName}}</div>
 
+                    <div class="text-sm text-gray-600">Father Name</div>
+                    <div class="text-sm font-medium">{{distributor?.ekycData?.fatherName}}</div>
+
+                    <div class="text-sm text-gray-600">Mother Name</div>
+                    <div class="text-sm font-medium">{{distributor?.ekycData?.motherName}}</div>
+
                     <div class="text-sm text-gray-600">Occupation</div>
                     <div class="text-sm font-medium">{{distributor?.basicInformation?.occupation}}</div>
 
@@ -166,6 +172,29 @@
 
                     <div class="text-sm text-gray-600">Routing Number</div>
                     <div class="text-sm font-medium">{{bankInfo?.routingNumber}}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Introducer Information -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Introducer Information</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-sm text-gray-600">Introducer Wallet No</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.introducerWallet}}</div>
+
+                    <div class="text-sm text-gray-600">Introducer Name</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.introducerName}}</div>
+
+                    <div class="text-sm text-gray-600">Introducer ID</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.introducerId}}</div>
+
+                    <div class="text-sm text-gray-600">Introducer Phone</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.introducerPhone}}</div>
+
+                    <div class="text-sm text-gray-600">Introducer Relation</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.introducerRelation}}</div>
                 </div>
             </div>
         </div>
