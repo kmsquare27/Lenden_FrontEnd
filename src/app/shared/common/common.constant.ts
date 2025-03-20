@@ -47,7 +47,7 @@ export enum UserType {
   RETAIL_MERCHANT = 8,
 }
 
-export const IMAGE_BASE_URL = 'https://alpha-api.telecash.finance';
+export const IMAGE_BASE_URL = 'https://admin-api.telecash.finance';
 
 
 export const USER_STATUS = [
