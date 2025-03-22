@@ -158,6 +158,9 @@ export class BalanceSheetFormComponent implements OnInit {
       0
     );
 
+    const totalLiabilityIncome = totalLiability + totalIncome;
+    const totalAssetsExpense = totalAsset + totalExpense;
+
     excelData.push([
       'Asset Total',
       '',
@@ -186,10 +189,22 @@ export class BalanceSheetFormComponent implements OnInit {
       '',
       '',
       '',
-      "Liability & Owner's equity",
+      "Assets & Expense",
       '',
       '',
-      totalLiability,
+      totalAssetsExpense,
+    ]);
+
+    excelData.push([
+      '',
+      '',
+      '',
+      '',
+      '',
+      "Liability & Income",
+      '',
+      '',
+      totalLiabilityIncome,
     ]);
 
     const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
