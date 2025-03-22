@@ -41,13 +41,19 @@ export class BalanceSheetFormComponent implements OnInit {
   totalAsset: number = 0;
   totalLiability: number = 0;
   totalEquity: number = 0;
+  totalIncome: number = 0;
+  totalExpense: number = 0;
   listLength = 0;
 
   assets: any[] = [];
+  expense: any[] = [];
   liabilities: any[] = [];
 
   dataList: any = {};
   maxFromDate = new Date();
+  totalAssetExpense :number = 0;
+  income: any[] = [];
+  totalLiabilityIncome :number = 0;
 
   constructor(
     public router: Router,
@@ -78,6 +84,8 @@ export class BalanceSheetFormComponent implements OnInit {
 
     const assetData = this.data.data.asset.data;
     const liabilityData = this.data.data.liability.data;
+    const expenseData = this.data.data.expense.data;
+    const incomeData = this.data.data.income.data;
 
     const excelData = [];
 
@@ -93,16 +101,22 @@ export class BalanceSheetFormComponent implements OnInit {
       'Balance',
     ]);
 
-    const maxRows = Math.max(assetData.length, liabilityData.length);
+    const maxRows = Math.max(assetData.length, liabilityData.length, expenseData.length, incomeData.length);
 
     for (let i = 0; i < maxRows; i++) {
       const assetRow =
         i < assetData.length ? assetData[i].row : ['', '', '', ''];
+      const expenseRow =
+        i < expenseData.length ? expenseData[i].row : ['', '', '', ''];
       const liabilityRow =
         i < liabilityData.length ? liabilityData[i].row : ['', '', '', ''];
+      const incomeRow =
+        i < incomeData.length ? incomeData[i].row : ['', '', '', ''];
 
       const assetBalance = assetRow[3] ? Number(assetRow[3]) : null;
+      const expenseBalance = expenseRow[3] ? Number(expenseRow[3]) : null;
       const liabilityBalance = liabilityRow[3] ? Number(liabilityRow[3]) : null;
+      const incomeBalance = incomeRow[3] ? Number(incomeRow[3]) : null;
 
       excelData.push([
         assetRow[2] || '',
@@ -110,10 +124,20 @@ export class BalanceSheetFormComponent implements OnInit {
         assetRow[1] || '',
         assetBalance,
         '||', // Separator
+        expenseRow[2] || '',
+        expenseRow[0] || '',
+        expenseRow[1] || '',
+        expenseBalance,
+        '||', // Separator
         liabilityRow[2] || '',
         liabilityRow[0] || '',
         liabilityRow[1] || '',
         liabilityBalance,
+        '||', // Separator
+        incomeRow[2] || '',
+        incomeRow[0] || '',
+        incomeRow[1] || '',
+        incomeBalance
       ]);
     }
 
@@ -121,10 +145,21 @@ export class BalanceSheetFormComponent implements OnInit {
       (sum: number, row: any) => sum + Number(row.row[3]),
       0
     );
+    const totalExpense = expenseData.reduce(
+      (sum: number, row: any) => sum + Number(row.row[3]),
+      0
+    );
     const totalLiability = liabilityData.reduce(
       (sum: number, row: any) => sum + Number(row.row[3]),
       0
     );
+    const totalIncome = incomeData.reduce(
+      (sum: number, row: any) => sum + Number(row.row[3]),
+      0
+    );
+
+    const totalLiabilityIncome = totalLiability + totalIncome;
+    const totalAssetsExpense = totalAsset + totalExpense;
 
     excelData.push([
       'Asset Total',
@@ -132,10 +167,20 @@ export class BalanceSheetFormComponent implements OnInit {
       '',
       totalAsset,
       '',
+      'Expense Total',
+      '',
+      '',
+      totalExpense,
+      '',
       'Liability Total',
       '',
       '',
       totalLiability,
+      '',
+      'Income Total',
+      '',
+      '',
+      totalIncome,
     ]);
 
     excelData.push([
@@ -144,10 +189,22 @@ export class BalanceSheetFormComponent implements OnInit {
       '',
       '',
       '',
-      "Liability & Owner's equity",
+      "Assets & Expense",
       '',
       '',
-      totalLiability,
+      totalAssetsExpense,
+    ]);
+
+    excelData.push([
+      '',
+      '',
+      '',
+      '',
+      '',
+      "Liability & Income",
+      '',
+      '',
+      totalLiabilityIncome,
     ]);
 
     const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
@@ -245,9 +302,15 @@ export class BalanceSheetFormComponent implements OnInit {
 
   getDataList() {
     this.assets = this.data.data.asset.data;
+    this.expense = this.data.data.expense.data;
     this.liabilities = this.data.data.liability.data;
+    this.income = this.data.data.income.data;
 
     this.totalAsset = this.assets.reduce(
+      (sum, item) => sum + Number(item.row[3]),
+      0
+    );
+    this.totalExpense = this.expense.reduce(
       (sum, item) => sum + Number(item.row[3]),
       0
     );
@@ -255,7 +318,13 @@ export class BalanceSheetFormComponent implements OnInit {
       (sum, item) => sum + Number(item.row[3]),
       0
     );
-    this.isExportable = this.assets.length > 0 || this.liabilities.length > 0;
+    this.totalIncome= this.income.reduce(
+      (sum, item) => sum + Number(item.row[3]),
+      0
+    );
+    this.totalAssetExpense = this.totalAsset + this.totalExpense;
+    this.totalLiabilityIncome = this.totalLiability + this.totalIncome;
+    this.isExportable = this.assets.length > 0 || this.liabilities.length > 0 || this.expense.length > 0 || this.income.length > 0;
   }
 
   processSection(sectionKey: string, balanceType: string) {
@@ -278,8 +347,14 @@ export class BalanceSheetFormComponent implements OnInit {
         case 'Assets':
           this.totalAsset += Number(row[3]);
           break;
+        case 'Expense':
+          this.totalExpense += Number(row[3]);
+          break;
         case 'Liability':
           this.totalLiability += Number(row[3]);
+          break;
+        case 'Income':
+          this.totalIncome += Number(row[3]);
           break;
         case 'Equity':
           this.totalEquity += Number(row[3]);
@@ -293,7 +368,17 @@ export class BalanceSheetFormComponent implements OnInit {
           row: ['Asset Total', null, null, this.totalAsset],
         });
         break;
+      case 'Expense':
+        this.dataList.data.data.push({
+          row: ['Expense Total', null, null, this.totalExpense],
+        });
+        break;
       case 'Liability':
+        this.dataList.data.data.push({
+          row: ['Liability Total', null, null, this.totalLiability],
+        });
+        break;
+      case 'Income':
         this.dataList.data.data.push({
           row: ['Liability Total', null, null, this.totalLiability],
         });
@@ -309,6 +394,8 @@ export class BalanceSheetFormComponent implements OnInit {
     const firstCell = rowData.row[0];
     return (
       firstCell === 'Asset Total' ||
+      firstCell === 'Income Total' ||
+      firstCell === 'Expense Total' ||
       firstCell === 'Liability Total' ||
       firstCell === 'Equity Total'
     );
