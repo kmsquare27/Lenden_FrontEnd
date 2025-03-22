@@ -307,6 +307,8 @@ export class BalanceSheetFormComponent implements OnInit {
       (sum, item) => sum + Number(item.row[3]),
       0
     );
+    this.totalAssetExpense = this.totalAsset + this.totalExpense;
+    this.totalLiabilityIncome = this.totalLiability + this.totalIncome;
     this.isExportable = this.assets.length > 0 || this.liabilities.length > 0 || this.expense.length > 0 || this.income.length > 0;
   }
 
