@@ -11,7 +11,7 @@
           <div class="field col-6 md:col-12 p-2">
             <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
               <label htmlFor="endDate"
-                >End Date<span class="required">*</span></label
+              >End Date<span class="required">*</span></label
               >
               <p-calendar
                 [showIcon]="true"
@@ -79,6 +79,37 @@
                 </tr>
               </ng-template>
             </p-table>
+            <p-table [value]="expense" styleClass="p-datatable-striped">
+              <ng-template pTemplate="caption">
+                <div class="text-center font-weight-bold">Expense</div>
+              </ng-template>
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>GL Code</th>
+                  <th>Name</th>
+                  <th>Balance</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-expense>
+                <tr>
+                  <td>{{ expense.row[0] }}</td>
+                  <td>{{ expense.row[1] }}</td>
+                  <td>{{ expense.row[3] | number : "1.2-2" }}</td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="footer">
+                <tr class="total-row">
+                  <td colspan="2">Total Expense</td>
+                  <td>{{ totalExpense | number : "1.2-2" }}</td>
+                </tr>
+
+                <tr class="total-row">
+                  <td colspan="2">Total Assets and Expense</td>
+                  <td>{{ totalAssetExpense | number : "1.2-2" }}</td>
+                </tr>
+
+              </ng-template>
+            </p-table>
           </div>
         </div>
       </div>
@@ -110,9 +141,38 @@
                   <td colspan="2">Total Liabilities</td>
                   <td>{{ totalLiability | number : "1.2-2" }}</td>
                 </tr>
+                <!--                <tr class="total-row">-->
+                <!--                  <td colspan="2">Liability & Owner's Equity</td>-->
+                <!--                  <td>{{ totalLiability | number : "1.2-2" }}</td>-->
+                <!--                </tr>-->
+              </ng-template>
+            </p-table>
+            <p-table [value]="income" styleClass="p-datatable-striped">
+              <ng-template pTemplate="caption">
+                <div class="text-center font-weight-bold">Income</div>
+              </ng-template>
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>GL Code</th>
+                  <th>Name</th>
+                  <th>Balance</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-income>
+                <tr>
+                  <td>{{ income.row[0] }}</td>
+                  <td>{{ income.row[1] }}</td>
+                  <td>{{ income.row[3] | number : "1.2-2" }}</td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="footer">
                 <tr class="total-row">
-                  <td colspan="2">Liability & Owner's Equity</td>
-                  <td>{{ totalLiability | number : "1.2-2" }}</td>
+                  <td colspan="2">Total Income</td>
+                  <td>{{ totalIncome | number : "1.2-2" }}</td>
+                </tr>
+                <tr class="total-row">
+                  <td colspan="2">Total Liability & Income</td>
+                  <td>{{ totalLiabilityIncome | number : "1.2-2" }}</td>
                 </tr>
               </ng-template>
             </p-table>
