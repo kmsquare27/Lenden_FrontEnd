@@ -24,6 +24,7 @@ import { PsdReportSectionAComponent } from './psd-report-section-a/psd-report-se
 import { TableModule } from 'primeng/table';
 import { PsdReportSectionBComponent } from './psd-report-section-b/psd-report-section-b.component';
 import { PsdReportGovernmentPaymentComponent } from './psd-report-government-payment/psd-report-government-payment.component';
+import { EODComponent } from './eod/eod.component';
 
 @NgModule({
   declarations: [
@@ -45,6 +46,7 @@ import { PsdReportGovernmentPaymentComponent } from './psd-report-government-pay
     PsdReportSectionAComponent,
     PsdReportSectionBComponent,
     PsdReportGovernmentPaymentComponent,
+    EODComponent,
   ],
   imports: [
     CommonModule,

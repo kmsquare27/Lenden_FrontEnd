@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { IEodReportFilter } from './cbs-report-response.model';
 
 @Injectable({
   providedIn: 'root',
@@ -201,5 +202,14 @@ export class CbsReportService {
     return this.http.get(`${resourceUrl}/section-1/export?${options}`, {
       responseType: 'arraybuffer',
     });
+  }
+  // Add this method to CbsReportService
+  getEodReport(filter: IEodReportFilter): Observable<any> {
+    const params = new HttpParams()
+      .set('year', filter.year || '')
+      .set('month', filter.month || '');
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('send-money');
+    return this.http.get(`${resourceUrl}/eod/summary`, { params });
   }
 }

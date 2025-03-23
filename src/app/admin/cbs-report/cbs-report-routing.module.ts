@@ -19,6 +19,7 @@ import { BankWiseTcsreportComponent } from './bank-wise-tcs-report-imtiaz/bank-w
 import { PsdReportSectionAComponent } from './psd-report-section-a/psd-report-section-a.component';
 import { PsdReportSectionBComponent } from './psd-report-section-b/psd-report-section-b.component';
 import { PsdReportGovernmentPaymentComponent } from './psd-report-government-payment/psd-report-government-payment.component';
+import { EODComponent } from './eod/eod.component';
 
 const routes: Routes = [
   {
@@ -80,6 +81,10 @@ const routes: Routes = [
   {
     path: 'psd-report-govt-payment',
     component: PsdReportGovernmentPaymentComponent,
+  },
+  {
+    path: 'eod',
+    component: EODComponent,
   },
 ];
 
