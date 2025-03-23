@@ -87,7 +87,9 @@ export class UserManagementService {
     return this.http.get(`${api}?${queryStr}`);
   }
 
-  toggleBlacklist(identity: any, payload: any): Observable<any> {
+  toggleBlacklist({identity, payload}: {identity: any, payload: any}): Observable<any> {
+    console.log('payload', payload);
+    console.log('identity', identity);
     const options: any = this.commonService.toQueryString(payload);
     return this.http.post<any>(
       `${this.blacklistUrl}/blacklist-device/${identity}?${options}`,

@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { LazyLoadEvent } from 'primeng/api';
-import { UserManagementService } from '../user-management.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { UserManagementService } from '../user-management.service';
 import { IDevice, IDeviceFilter } from './devicelist.model';
 
 @Component({
@@ -62,31 +62,39 @@ export class DevicelistComponent implements OnInit {
   }
 
   toggleBlacklist(device: IDevice) {
-    console.log('blacklist toggle clicked');
-    // const payload = {
-    //   deviceUniqueId: device.deviceUniqueId,
-    //   isBlacklisted: !device.isDeviceBlacklist,
-    // };
+    const payload = {
+      deviceUniqueId: device.deviceUniqueId,
+      isBlacklisted: !device.isDeviceBlacklist,
+    };
 
-    // this.deviceService.toggleBlacklist(payload).subscribe({
-    //   next: (res: any) => {
-    //     if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-    //       device.isDeviceBlacklist = payload.isBlacklisted; // Update local state
-    //       this.alertService.showSuccessMessage(res.responseMessage);
-    //     } else {
-    //       this.alertService.showAlertMessage(
-    //         res.responseCode,
-    //         res.responseMessage
-    //       );
-    //     }
-    //   },
-    //   error: (err: any) => {
-    //     this.alertService.showErrorMessage(
-    //       err.error.responseMessage,
-    //       err.error.responseCode
-    //     );
-    //   },
-    // });
+    if (device.lastActiveUser !== null) {
+      this.deviceService
+        .toggleBlacklist({ identity: device.lastActiveUser, payload })
+        .subscribe({
+          next: (res: any) => {
+            if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+              device.isDeviceBlacklist = payload.isBlacklisted; // Update local state
+              this.alertService.showSuccessMessage(res.responseMessage);
+            } else {
+              this.alertService.showAlertMessage(
+                res.responseCode,
+                res.responseMessage
+              );
+            }
+          },
+          error: (err: any) => {
+            this.alertService.showErrorMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
+    } else {
+      this.alertService.showErrorMessage(
+        'No active user found for this device',
+        ResponseCodeEnum.DB_OPERATION_FAILED
+      );
+    }
   }
 
   loadData(event: LazyLoadEvent) {
