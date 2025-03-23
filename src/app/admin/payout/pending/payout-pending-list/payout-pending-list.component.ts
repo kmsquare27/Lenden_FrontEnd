@@ -102,7 +102,7 @@ export class PayoutPendingListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -111,7 +111,7 @@ export class PayoutPendingListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   closeCommentForm(op: OverlayPanel, event: any) {

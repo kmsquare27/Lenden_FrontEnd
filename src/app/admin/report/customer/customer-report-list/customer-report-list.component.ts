@@ -102,12 +102,12 @@ export class CustomerReportListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ICustomerReportFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

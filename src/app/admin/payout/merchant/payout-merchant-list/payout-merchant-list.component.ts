@@ -126,14 +126,14 @@ export class PayoutMerchantListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new IPayoutMerchantFilter(0, 10);
     this.queryModel.settlementStatus = false;
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   protected showAll() {

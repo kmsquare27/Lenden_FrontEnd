@@ -108,7 +108,7 @@ export class PendingCounterListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -117,7 +117,7 @@ export class PendingCounterListComponent {
     this.maxToDate = new Date();
     this.queryModel = new ICounterFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   closeCommentForm(op:OverlayPanel, event:any) {

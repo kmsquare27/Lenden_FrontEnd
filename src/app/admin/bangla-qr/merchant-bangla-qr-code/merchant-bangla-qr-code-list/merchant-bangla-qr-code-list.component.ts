@@ -62,13 +62,13 @@ export class MerchantBanglaQrCodeListComponent implements OnInit {
       this.queryModel.pageSize = 10;
       this.getBanglaQRList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ICustomerGroupFilter(0, 10);
     this.getBanglaQRList();
-    op.toggle(event);
+    op.hide();
   }
 
   getBanglaQRList() {

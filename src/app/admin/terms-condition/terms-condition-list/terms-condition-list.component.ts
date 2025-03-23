@@ -70,13 +70,13 @@ export class TermsConditionListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ITermsConditionFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
 }

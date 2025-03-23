@@ -2,14 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ChargeService } from '../../charges-fees/charge.service';
-import { TransactionCategoryService } from '../../transaction/transaction-category/transaction-category.service';
 import { TransactionFeatureService } from '../../transaction/transaction-feature/transaction-feature.service';
 import { LimitConfigModel } from '../limit-config.model';
 import { LimitConfigService } from '../limit-config.service';
-import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
 @Component({
   selector: 'app-limit-config-form',
@@ -176,7 +175,10 @@ export class LimitConfigFormComponent implements OnInit {
         this.limitConfigDetails?.chargeDeductionFlag ?? null,
         Validators.required
       ),
-      isActive: new FormControl(true, Validators.required),
+      status: new FormControl(
+        this.limitConfigDetails?.isActive ?? true,
+        Validators.required
+      ),
       // rateValueSystem: new FormControl(this.limitConfigDetails?.rateValueSystem ?? null, Validators.required),
       // userType: new FormControl(this.limitConfigDetails?.userType ?? 0, [Validators.required]),
       groupCode: new FormControl(this.limitConfigDetails?.groupCode ?? 0, [
@@ -223,7 +225,6 @@ export class LimitConfigFormComponent implements OnInit {
       ),
       userGroupName: this.getUserGroupName(this.limitConfigDetails?.groupCode),
       isActive: this.limitConfigDetails?.isActive,
-      // rateValueSystem: this.limitConfigDetails?.rateValueSystem,
     };
 
     this.updatedData = {
@@ -254,7 +255,7 @@ export class LimitConfigFormComponent implements OnInit {
       userGroupName: this.getUserGroupName(
         this.limitConfigForm?.value.groupCode
       ),
-      isActive: this.limitConfigForm?.value.isActive,
+      isActive: this.limitConfigForm?.value.status,
       // rateValueSystem: this.limitConfigForm?.value.rateValueSystem,
     };
   }
@@ -294,7 +295,6 @@ export class LimitConfigFormComponent implements OnInit {
       this.updatedData
     );
     this.displayData = JSON.stringify(this.updatedData);
-
     if (this.remarksDetails.startsWith('F')) {
       this.limitService
         .edit(

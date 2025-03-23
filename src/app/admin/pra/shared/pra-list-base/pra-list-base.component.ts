@@ -126,7 +126,7 @@ export class PraListBaseComponent implements OnInit {
   }
   onFilter(op: OverlayPanel, event: Event) {
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -138,7 +138,7 @@ export class PraListBaseComponent implements OnInit {
       this.queryModel = new PRAFilter(0, 10);
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected loadData(event: LazyLoadEvent) {

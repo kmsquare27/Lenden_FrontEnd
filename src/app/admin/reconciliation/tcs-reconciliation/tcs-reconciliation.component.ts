@@ -81,14 +81,14 @@ export class TcsReconciliationComponent {
       // this.isExportable = this.reconciliationList.length > 0;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ITcsReconciliationFilter(0, 10);
     this.isExportable = false;
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   submit() {

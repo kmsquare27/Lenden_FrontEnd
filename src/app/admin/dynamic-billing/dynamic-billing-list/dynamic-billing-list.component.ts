@@ -106,14 +106,14 @@ export class DynamicBillingListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new IDynamicBillingFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
   
   protected delete(id: any) {

@@ -1,16 +1,19 @@
-import { Injectable } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { IMerchantRequest } from './merchant-request/merchant-request.model';
-import { map, catchError } from 'rxjs/operators';
-import { IMerchantRegistered } from './merchant-registered/merchant-registered.model';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { UserType } from 'src/app/shared/common/common.constant';
-import { IMerchantApiResponse } from './merchant-registered/merchant-registered.model';
+import { CommonService } from 'src/app/shared/services/common.service';
+import {
+  IMerchantApiResponse,
+  IMerchantRegistered,
+} from './merchant-registered/merchant-registered.model';
+import { IMerchantRequest } from './merchant-request/merchant-request.model';
+import { BulkUploadResponse } from './merchant.model';
 
 // export type PartialUpdateRole = Partial<IRole> & Pick<IRole, 'id'>;
 

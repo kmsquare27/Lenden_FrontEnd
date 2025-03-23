@@ -128,7 +128,7 @@ export class DistributorListBaseComponent implements OnInit {
 
   onFilter(op: OverlayPanel, event: Event) {
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -143,8 +143,8 @@ export class DistributorListBaseComponent implements OnInit {
       this.queryModel = new DistributorFilter(0, 10);
       this.getList();
     }
-    op.toggle(event);
-  }
+    op.hide();
+  } 
 
   protected loadData(event: LazyLoadEvent) {
     if (this.distributors.length > 0) {

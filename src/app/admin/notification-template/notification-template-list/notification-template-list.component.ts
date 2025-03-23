@@ -119,7 +119,7 @@ export class NotificationTemplateListComponent {
     this.queryModel.templateCode = null;
     this.queryModel1.templateName = null;
     this.queryModel1.templateCode = null;
-    op.toggle(event);
+    op.hide();
 
   }
 
@@ -129,6 +129,6 @@ export class NotificationTemplateListComponent {
     this.ngOnInit();
     // this.getList();
     // this.getListFilter();
-    op.toggle(event);
+    op.hide();
   }
 }

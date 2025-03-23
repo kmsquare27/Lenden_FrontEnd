@@ -89,12 +89,12 @@ export class MonthendProcessListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new IMonthendProcessFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

@@ -133,7 +133,7 @@ export class CustomerActivityLogComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.toggle(event);
+      op.hide();
     }
   }
 
@@ -142,7 +142,7 @@ export class CustomerActivityLogComponent {
     this.maxToDate = new Date();
     this.queryModel = new ICustomerActivityLogFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 
   showRequest(activityLog: any) {

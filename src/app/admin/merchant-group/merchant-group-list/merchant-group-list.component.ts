@@ -66,12 +66,12 @@ export class MerchantGroupListComponent {
       this.queryModel.pageSize = 10;
       this.getList();
     }
-    op.toggle(event);
+    op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new IMerchantGroupFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }
