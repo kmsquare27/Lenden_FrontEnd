@@ -60,3 +60,7 @@ export interface ITcsReportFilterDate {
   year: number | null;
   month: string | null;
 }
+export class IEodReportFilter {
+  year?: any;
+  month?: any;
+}
