@@ -1,1 +1,80 @@
-<p>eod works!</p>
+<div class="card min-h-screen">
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3 class="text-2xl">EOD Report</h3>
+    </div>
+  </section>
+  <div class="row mb-4">
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Month<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="months"
+        optionLabel="name"
+        optionValue="value"
+        [(ngModel)]="filterCriteria.month"
+        placeholder="Select Month"
+        [required]="true"
+        styleClass="w-full"
+      >
+      </p-dropdown>
+    </div>
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Year<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="years"
+        optionLabel="year"
+        optionValue="value"
+        [(ngModel)]="filterCriteria.year"
+        placeholder="Select Year"
+        [required]="true"
+        styleClass="w-full"
+      >
+      </p-dropdown>
+    </div>
+    <div
+      class="col-12 col-md-2 mx-auto d-flex justify-content-end align-items-center mt-3"
+    >
+      <button class="btn btn-primary" (click)="applyFilter()">Filter</button>
+    </div>
+  </div>
+
+  <!-- <div class="flex justify-end mb-2">
+    <button class="btn btn-primary" (click)="exportBankReport()">Export</button>
+  </div> -->
+  <p-table [value]="eodReport" [lazy]="true" styleClass="p-datatable-sm">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SI</th>
+        <th>Date</th>
+        <th>Total Savings</th>
+        <th>Total GL Balance</th>
+        <th>Discrepancy</th>
+        <th>Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item let-i="rowIndex">
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ item.checkDate | date }}</td>
+        <td>{{ item.totalSavingsBalance }}</td>
+        <td>{{ item.totalGlBalance }}</td>
+        <td>{{ item.discrepancyAmount }}</td>
+        <td>
+          <button
+            *ngIf="item.discrepancyAmount !== 0"
+            [routerLink]="['/admin/settlement/refundable']"
+            pTooltip="Go to Settlement page"
+            tooltipPosition="top"
+          >
+            <i class="pi pi-clock"></i>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6" class="text-center p-4">No records found</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
