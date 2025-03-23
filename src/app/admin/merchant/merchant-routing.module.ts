@@ -1,18 +1,18 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+// import { BulkQrListComponent } from '../bangla-qr/bulk-bangla-qr-code/bulk-qr-list/bulk-qr-list.component';
+import { AllMerchantComponent } from './all-merchant/all-merchant.component';
+import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
 import { MerchantActivityLogComponent } from './merchant-activity-log/merchant-activity-log.component';
 import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
+import { MerchantDetailsComponent } from './merchant-details/merchant-details.component';
 import { MerchantProfileMakerCheckerComponent } from './merchant-profile-maker-checker/merchant-profile-maker-checker.component';
 import { MerchantRegisteredFormComponent } from './merchant-registered/merchant-registered-form/merchant-registered-form.component';
 import { MERCHANT_REGISTERED_ROUTES } from './merchant-registered/merchant-registered.route';
 import { MerchantRegistrationComponent } from './merchant-registration/merchant-registration.component';
 import { MERCHANT_REQUEST_ROUTES } from './merchant-request/merchant-request.route';
 import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
-import { MerchantDetailsComponent } from './merchant-details/merchant-details.component';
 import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
-import { AllMerchantComponent } from './all-merchant/all-merchant.component';
-import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
-import { BulkQrListComponent } from './bulk-qr/bulk-qr-list/bulk-qr-list.component';
 
 const routes: Routes | any = [
   ...MERCHANT_REQUEST_ROUTES,
@@ -57,10 +57,10 @@ const routes: Routes | any = [
     path: 'approved',
     component: ApprovedMerchantComponent,
   },
-  {
-    path: 'bangla-qr',
-    component: BulkQrListComponent,
-  },
+  // {
+  //   path: 'bangla-qr',
+  //   component: BulkQrListComponent,
+  // },
 ];
 
 @NgModule({

@@ -1,0 +1,115 @@
+<div class="col-12">
+  <div class="card bg-white rounded-lg shadow-lg p-6">
+    <div class="card-title border-b pb-4 mb-6">
+      <h3 class="text-2xl font-semibold text-gray-800">Generate Single QR Code</h3>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="qrForm" class="space-y-6" (ngSubmit)="onSingleQRSubmit()">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="form-group">
+            <label for="merchantNumber" class="text-sm font-medium text-gray-700 block mb-2">
+              Merchant Number <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <input type="text" id="merchantNumber" formControlName="merchantNumber"
+                class="form-control w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                [ngClass]="{'border-red-500': isFieldInvalid('merchantNumber')}"
+                placeholder="Enter 11-digit merchant number">
+              <div *ngIf="isFieldInvalid('merchantNumber')" class="text-red-500 text-sm mt-1">
+                <div *ngIf="qrForm.get('merchantNumber')?.errors?.['required']">
+                  Merchant Number is required
+                </div>
+                <div *ngIf="qrForm.get('merchantNumber')?.errors?.['pattern']">
+                  Must be exactly 11 digits
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="amount" class="text-sm font-medium text-gray-700 block mb-2">
+              Amount
+            </label>
+            <input type="number" id="amount" formControlName="amount"
+              class="form-control w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+              placeholder="Enter amount">
+          </div>
+        </div>
+
+        <div class="flex justify-center mt-8">
+          <button type="submit"
+            class="btn bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-all duration-200 flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            [disabled]="qrForm.invalid">
+            <i class="fas fa-qrcode mr-2"></i>
+            <span>Generate QR Code</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="card bg-white rounded-lg shadow-lg p-6 mb-8">
+    <div class="card-title flex justify-between items-center border-b pb-4 mb-6">
+      <h3 class="text-2xl font-semibold text-gray-800">Generate QR Codes</h3>
+      <div class="flex space-x-4">
+        <button class="btn btn-primary text-white px-4 py-2 rounded-lg transition-all duration-200 flex items-center"
+          (click)="exportBulkBanglaQRCode()">
+          <i class="fas fa-file-download mr-2"></i>
+          <span>Download Template</span>
+        </button>
+        <button class="btn btn-success text-white px-4 py-2 rounded-lg transition-all duration-200 flex items-center"
+          (click)="fileInput.click()">
+          <i class="fas fa-upload mr-2"></i>
+          <span>Bulk Upload</span>
+        </button>
+        <input #fileInput type="file" (change)="onBulkUpload($event)" accept=".xlsx,.xls" class="hidden" />
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end space-x-4 mb-6" *ngIf="qrDataList.length > 0">
+      <button class="btn btn-warning text-white px-6 py-3 rounded-md flex items-center gap-2 font-medium shadow-sm"
+        (click)="downloadPaymentCards()">
+        <i class="fas fa-credit-card"></i>
+        <span>Download Photocard</span>
+      </button>
+      <button class="btn btn-info text-white px-6 py-3 rounded-md flex items-center gap-2 font-medium shadow-sm"
+        (click)="downloadBulkQRCode()">
+        <i class="fas fa-qrcode"></i>
+        <span>Download Bulk QR</span>
+      </button>
+    </div>
+
+    <!-- Simplified PrimeNG Table -->
+    <p-table [value]="qrDataList" [paginator]="true" [rows]="10" styleClass="p-datatable-striped">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-left">Merchant Number</th>
+          <th class="text-center">QR Code</th>
+          <th class="text-center">Card Image</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-qrData>
+        <tr>
+          <td>{{ qrData.wallet }}</td>
+          <td class="text-center">
+            <button *ngIf="qrData.qrImage" class="btn btn-sm btn-primary" (click)="downloadQRCode(qrData)">
+              <i class="fas fa-download"></i>
+            </button>
+          </td>
+          <td class="text-center">
+            <button *ngIf="qrData.qrImageBase64" class="btn btn-sm btn-secondary" (click)="downloadPaymentCard(qrData)">
+              <i class="fas fa-download"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="3" class="text-center">
+            No QR codes available
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

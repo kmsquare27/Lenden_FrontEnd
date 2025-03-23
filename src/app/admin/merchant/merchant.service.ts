@@ -367,21 +367,4 @@ export class MerchantService {
       payload
     );
   }
-
-  exportBulkBanglaQRCode() {
-    const api = this.applicationConfigService.getEndpointFor(
-      `user/bangla-qr/bulk/demo/export`
-    );
-    return this.http.get(`${api}`, {
-      responseType: 'arraybuffer',
-    });
-  }
-
-  bulkUpload(payload: FormData): Observable<BulkUploadResponse> {
-    const api = this.applicationConfigService.getEndpointFor(
-      `user/bangla-qr/bulk/generate/excel`
-    );
-    // const api = `http://localhost:8044/api/v1/user/bangla-qr/bulk/generate/excel`;
-    return this.http.post<BulkUploadResponse>(api, payload);
-  }
 }
