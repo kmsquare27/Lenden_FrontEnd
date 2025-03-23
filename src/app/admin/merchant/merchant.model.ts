@@ -79,3 +79,16 @@ export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {
     status: KycStatus.KYC_REJECTED,
   },
 };
+
+export interface QrData {
+  wallet: string;
+  qrImageBase64: string | null;
+  qrPaymentBase64: string | null;
+  qrImage: string; // Base64 encoded byte[]
+}
+
+export interface BulkUploadResponse {
+  responseCode: string;
+  responseMessage: string;
+  data: QrData[];
+}

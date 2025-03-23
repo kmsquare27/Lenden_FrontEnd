@@ -7,13 +7,15 @@ import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {SharedModule} from "../../../shared/shared.module";
 import {BulkBanglaQrCodeListComponent} from "./bulk-bangla-qr-code-list/bulk-bangla-qr-code-list.component";
 import {BulkBanglaQrCodeFormComponent} from "./bulk-bangla-qr-code-form/bulk-bangla-qr-code-form.component";
+import { BulkQrListComponent } from './bulk-qr-list/bulk-qr-list.component';
 
 
 
 @NgModule({
   declarations: [
     BulkBanglaQrCodeListComponent,
-    BulkBanglaQrCodeFormComponent
+    BulkBanglaQrCodeFormComponent,
+    BulkQrListComponent,
   ],
   imports: [
     CommonModule,
@@ -23,6 +25,6 @@ import {BulkBanglaQrCodeFormComponent} from "./bulk-bangla-qr-code-form/bulk-ban
     ReactiveFormsModule,
     FormsModule,
     SharedModule,
-  ]
+  ],
 })
-export class BulkBanglaQrCodeModule { }
+export class BulkBanglaQrCodeModule {}
