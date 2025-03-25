@@ -9,6 +9,7 @@ import { UserDetailsComponent } from './user-details/user-details.component';
 import { UserRoleFormComponent } from './user-role-form/user-role-form.component';
 import { ConfirmationService } from 'primeng/api';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { DevicelistComponent } from './devicelist/devicelist.component';
 
 @NgModule({
   declarations: [
@@ -16,6 +17,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
     UserFormComponent,
     UserDetailsComponent,
     UserRoleFormComponent,
+    DevicelistComponent,
   ],
   imports: [
     CommonModule,

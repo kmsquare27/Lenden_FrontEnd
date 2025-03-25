@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { EODComponent } from './eod.component';
+import { DevicelistComponent } from './devicelist.component';
 
-describe('EODComponent', () => {
-  let component: EODComponent;
-  let fixture: ComponentFixture<EODComponent>;
+describe('DevicelistComponent', () => {
+  let component: DevicelistComponent;
+  let fixture: ComponentFixture<DevicelistComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ EODComponent ]
+      declarations: [ DevicelistComponent ]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(EODComponent);
+    fixture = TestBed.createComponent(DevicelistComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

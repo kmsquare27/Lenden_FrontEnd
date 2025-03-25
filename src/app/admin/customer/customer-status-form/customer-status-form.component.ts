@@ -313,7 +313,8 @@ export class CustomerStatusFormComponent {
 
   updateDeviceBlacklistStatus() {
     const payload = {
-      isBlacklisted: this.deviceBlacklistForm.value.isBlacklisted,
+      deviceUniqueId: this.customerInfo?.deviceDetails?.deviceUniqueId,
+      isBlacklisted: this.deviceBlacklistForm.value.isBlacklisted
     };
 
     this.customerService
