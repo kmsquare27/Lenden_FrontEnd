@@ -4,6 +4,7 @@ import * as saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ITcsReportFilterDate } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
+import {DatePipe} from "@angular/common";
 
 @Component({
   selector: 'app-tcs-report',
@@ -13,7 +14,8 @@ import { CbsReportService } from '../cbs-report.service';
 export class TcsReportComponent {
   constructor(
     private cbsReportService: CbsReportService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private datePipe: DatePipe
   ) {}
   month: Month[] = MONTHS;
   // selectedMonth: Month | null = null;
@@ -24,7 +26,12 @@ export class TcsReportComponent {
   isLoading: boolean = false;
   first: number = 0;
   tcsReportTemp: any[] = [];
-
+  showDateInputs = false;
+  fromDate: Date | null = null;
+  toDate: Date | null = null;
+  maxFromDate = new Date();
+  selecteddate: any;
+  formattedDate: string = '';
   months = [
     { name: 'January', value: '1' },
     { name: 'February', value: '2' },
@@ -66,6 +73,19 @@ export class TcsReportComponent {
       this.filterCriteria.month = this.selectedMonth.value;
       console.log('Updated filter criteria:', this.filterCriteria);
     }
+  }
+
+  onDateSelect($event: any) {
+    const selectedDateTime = new Date($event);
+    this.selecteddate = selectedDateTime;
+
+    if (!isNaN(selectedDateTime.getTime())) {
+      this.formattedDate = this.formatDate(selectedDateTime);
+    }
+  }
+
+  private formatDate(date: Date): string {
+    return this.datePipe.transform(date, 'yyyy-MM-dd') || '';
   }
 
   protected loadTcsReport() {
