@@ -29,25 +29,57 @@ export class MakerCheckerRequestDetailsComponent {
     private tempRequestService: TempRequestService
   ) {}
 
+  // ngOnInit() {
+  //   this.requestDetails = this.dialogConfig.data;
+  //   this.payload = JSON.parse(this.requestDetails?.displayData);
+  //   if (this.dialogConfig.data?.fromShowDetails) {
+  //     this.hideButtons = true;
+  //   }
+
+  //   if (this.payload && Array.isArray(this.payload)) {
+  //     for (const item of this.payload) {
+  //       if (item.menuResponses && Array.isArray(item.menuResponses)) {
+  //         this.payload = this.flattenArray(this.payload);
+  //       }
+  //     }
+  //   }
+
+  //   this.dataKeys = Object.keys(this.payload);
+  //   if (this.payload[0].name && this.payload[0].amount && this.payload[0].type)
+  //     this.monthend_process = true;
+  // }
+
   ngOnInit() {
     this.requestDetails = this.dialogConfig.data;
+
+    // Parse the displayData which contains our payload
     this.payload = JSON.parse(this.requestDetails?.displayData);
+
+    // Check if we have the new role permission structure
+    if (this.payload && this.payload.menuPermissions) {
+      this.dataKeys = Object.keys(this.payload);
+    }
+    // Old structure handling
+    else if (this.payload && Array.isArray(this.payload)) {
+      for (const item of this.payload) {
+        if (item.menuResponses && Array.isArray(item.menuResponses)) {
+          this.payload = this.flattenArray(this.payload);
+        }
+      }
+      this.dataKeys = Object.keys(this.payload);
+    }
+
     if (this.dialogConfig.data?.fromShowDetails) {
       this.hideButtons = true;
     }
 
-    if (this.payload && Array.isArray(this.payload)) {
-      for (const item of this.payload) {
-        if (item.menuResponses && Array.isArray(item.menuResponses)) {
-          console.log('menuResponses found:', item.menuResponses);
-          this.payload = this.flattenArray(this.payload);
-        }
-      }
-    }
-
-    this.dataKeys = Object.keys(this.payload);
-    if (this.payload[0].name && this.payload[0].amount && this.payload[0].type)
+    if (
+      this.payload[0]?.name &&
+      this.payload[0]?.amount &&
+      this.payload[0]?.type
+    ) {
       this.monthend_process = true;
+    }
   }
 
   toggleView() {
@@ -76,17 +108,41 @@ export class MakerCheckerRequestDetailsComponent {
     }
     return value;
   }
+  // isPermissionData(data: any): boolean {
+  //   return (
+  //     Array.isArray(data) &&
+  //     data.length > 0 &&
+  //     data.every(
+  //       (item) =>
+  //         'menuName' in item &&
+  //         'subMenuName' in item &&
+  //         'browsePermission' in item
+  //     )
+  //   );
+  // }
   isPermissionData(data: any): boolean {
-    return (
-      Array.isArray(data) &&
-      data.length > 0 &&
-      data.every(
-        (item) =>
-          'menuName' in item &&
-          'subMenuName' in item &&
-          'browsePermission' in item
-      )
-    );
+    // Check for both old and new permission data structures
+    if (Array.isArray(data)) {
+      return (
+        data.length > 0 &&
+        data.every(
+          (item) =>
+            'menuName' in item &&
+            'subMenuName' in item &&
+            'browsePermission' in item
+        )
+      );
+    } else if (data && typeof data === 'object') {
+      return (
+        data.menuPermissions &&
+        Array.isArray(data.menuPermissions) &&
+        data.menuPermissions.length > 0 &&
+        data.menuPermissions.every(
+          (item: any) => 'menuName' in item && 'browsePermission' in item
+        )
+      );
+    }
+    return false;
   }
 
   flattenArray(data: any[]): any[] {
@@ -132,5 +188,33 @@ export class MakerCheckerRequestDetailsComponent {
         this.alertService.showWarningMessage();
       },
     });
+  }
+
+  isNewRoleStructure(): boolean {
+    return (
+      this.payload &&
+      typeof this.payload === 'object' &&
+      !Array.isArray(this.payload) &&
+      this.payload.menuPermissions
+    );
+  }
+
+  // Helper method to check if payload is old role structure
+  isOldRoleStructure(): boolean {
+    return (
+      Array.isArray(this.payload) &&
+      this.payload.length > 0 &&
+      'menuName' in this.payload[0]
+    );
+  }
+
+  // Check if any permission item has subMenuName
+  hasSubMenuName(): boolean {
+    if (this.isNewRoleStructure()) {
+      return this.payload.menuPermissions.some((item: any) => item.subMenuName);
+    } else if (this.isOldRoleStructure()) {
+      return this.payload.some((item: any) => item.subMenuName);
+    }
+    return false;
   }
 }
