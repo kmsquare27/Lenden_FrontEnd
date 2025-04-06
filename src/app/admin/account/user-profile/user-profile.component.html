@@ -1,61 +1,47 @@
-<div class="row">
-  <div class="col-sm-12">
-    <!-- Profile -->
-    <!--end profile/ card -->
+<div class="card h-screen">
+  <div class="flex justify-between items-center mb-4">
+    <h4 class="text-dark-50 mb-0">My Profile</h4>
+    <button type="button" routerLink="/admin/account/change-password" class="btn btn-primary">
+      <i class="pi pi-key mr-2"></i>
+      Change Password
+    </button>
   </div>
-  <!-- end col-->
-</div>
-<div class="row">
-  <div class="col-xl-12">
-    <!-- Personal-Information -->
-    <div class="card">
-      <div class="card-body">.
-        <div class="row">
-          <div class="col">
-            <h3 class="text-muted">My Profile</h3>
-          </div>
-          <div class="col-sm-4">
-            <div class="text-right mt-sm-0 mt-3 text-sm-end">
-              <button type="button" class="btn btn-light" routerLink="/admin/account/change-password">
-                <i class="mdi mdi-account-edit me-1"></i>
-                Change Password
-              </button>
-            </div>
+
+
+  <div class="flex justify-center items-center">
+    <div class="card p-0 max-w-lg">
+      <div class="card-header bg-light">
+        <div class="flex justify-start items-center space-x-3">
+          <p-avatar [label]="account?.fullName?.charAt(0)" shape="circle" size="xlarge"></p-avatar>
+          <div class="flex flex-col items-start justify-center">
+            <h3 class="text-xl text-gray-600 font-medium">{{account?.fullName}}</h3>
+            <p class="text-gray-500"><ng-container *ngFor="let role of account?.roleList; let last = last">
+                {{role?.roleName}}{{!last ? ', ' : ''}}
+              </ng-container></p>
           </div>
         </div>
-        <!-- <p class="text-muted font-13">
-          Hye, I’m Michael Franklin residing in this beautiful world. I create
-          websites and mobile apps with great UX and UI design. I have done work
-          with big companies like Nokia, Google and Yahoo. Meet me or Contact me
-          for any queries. One Extra line for filling space. Fill as many you
-          want.
-        </p> -->
-
-        <hr />
-
-        <div class="text-start">
-          <p class="text-muted">
-            <strong>Full Name :</strong>
-            <span class="ms-2">{{account?.fullName}}</span>
-          </p>
-          <p class="text-muted">
-            <strong>Username :</strong>
-            <span class="ms-2">{{account?.username}}</span>
-          </p>
-          <p class="text-muted">
-            <strong>Mobile :</strong
-            ><span class="ms-2">{{account?.phoneNo}}</span>
-          </p>
-
-          <p class="text-muted">
-            <strong>Email :</strong>
-            <span class="ms-2">{{account?.email}}</span>
-          </p>
-
-          <p class="text-muted">
-            <strong>Role :</strong>
-            <span class="ms-2" *ngFor="let role of account?.roleList">{{role?.roleName}} {{account?.roleList?.length > 1 ? ',' : ''}}</span>
-          </p>
+      </div>
+      <div class="card-body">
+        <div class="flex items-center mb-2">
+          <i class="pi pi-user text-blue-500 mr-3"></i>
+          <div class="flex items-center">
+            <span class="text-gray-600 font-medium min-w-[100px]">Username:</span>
+            <span class="text-gray-700">{{account?.username}}</span>
+          </div>
+        </div>
+        <div class="flex items-center mb-2">
+          <i class="pi pi-envelope text-blue-500 mr-3"></i>
+          <div class="flex items-center">
+            <span class="text-gray-600 font-medium min-w-[100px]">Email:</span>
+            <span class="text-gray-700">{{account?.email}}</span>
+          </div>
+        </div>
+        <div class="flex items-center mb-2">
+          <i class="pi pi-phone text-blue-500 mr-3"></i>
+          <div class="flex items-center">
+            <span class="text-gray-600 font-medium min-w-[100px]">Mobile:</span>
+            <span class="text-gray-700">{{account?.phoneNo}}</span>
+          </div>
         </div>
       </div>
     </div>
