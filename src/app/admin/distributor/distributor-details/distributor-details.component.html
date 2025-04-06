@@ -40,41 +40,74 @@
 
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Basic Information -->
+        <!--Business Information -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Business Information</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-sm text-gray-600">Business Name</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessName}}</div>
+        
+                    <div class="text-sm text-gray-600">Business Type</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.typeOfBusiness}}</div>
+        
+                    <div class="text-sm text-gray-600">Business Email</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessEmail}}</div>
+        
+                    <div class="text-sm text-gray-600">Business Division</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessDivision}}</div>
+        
+                    <div class="text-sm text-gray-600">Business District</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessDistrict}}</div>
+        
+                    <div class="text-sm text-gray-600">Business Thana</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessThana}}</div>
+        
+                    <div class="text-sm text-gray-600">Business Area</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessArea}}</div>
+        
+                    <div class="text-sm text-gray-600">Business Address</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessAddress}}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!--Basic Information-->
         <div class="bg-white rounded-lg shadow-lg p-6">
             <h2 class="text-xl font-semibold mb-4 text-gray-800">Basic Information</h2>
             <div class="space-y-4">
                 <div class="grid grid-cols-2 gap-4">
                     <div class="text-sm text-gray-600">Phone Number</div>
                     <div class="text-sm font-medium">{{distributor?.phoneNo}}</div>
-
+        
                     <div class="text-sm text-gray-600">Full Name</div>
                     <div class="text-sm font-medium">{{distributor?.ekycData?.fullName}}</div>
-
+        
                     <div class="text-sm text-gray-600">Father Name</div>
                     <div class="text-sm font-medium">{{distributor?.ekycData?.fatherName}}</div>
-
+        
                     <div class="text-sm text-gray-600">Mother Name</div>
                     <div class="text-sm font-medium">{{distributor?.ekycData?.motherName}}</div>
-
+        
                     <div class="text-sm text-gray-600">Occupation</div>
                     <div class="text-sm font-medium">{{distributor?.basicInformation?.occupation}}</div>
-
+        
                     <div class="text-sm text-gray-600">Date of Birth</div>
                     <div class="text-sm font-medium">{{distributor?.ekycData?.dob | date}}</div>
-
+        
                     <div class="text-sm text-gray-600">Gender</div>
                     <div class="text-sm font-medium">{{distributor?.ekycData?.gender}}</div>
-
+        
                     <div class="text-sm text-gray-600">Blood Group</div>
                     <div class="text-sm font-medium">{{distributor?.ekycData?.bloodGroup}}</div>
-
+        
                     <div class="text-sm text-gray-600">NID</div>
                     <div class="text-sm font-medium">{{distributor?.ekycData?.nid}}</div>
                 </div>
             </div>
         </div>
 
+        
         <!-- Nominee Information -->
         <div class="bg-white rounded-lg shadow-lg p-6">
             <h2 class="text-xl font-semibold mb-4 text-gray-800">Nominee Information</h2>
@@ -95,37 +128,7 @@
             </div>
         </div>
 
-        <!-- Business Information -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h2 class="text-xl font-semibold mb-4 text-gray-800">Business Information</h2>
-            <div class="space-y-4">
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="text-sm text-gray-600">Business Name</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessName}}</div>
-
-                    <div class="text-sm text-gray-600">Business Type</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.typeOfBusiness}}</div>
-
-                    <div class="text-sm text-gray-600">Business Email</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessEmail}}</div>
-
-                    <div class="text-sm text-gray-600">Business Division</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessDivision}}</div>
-
-                    <div class="text-sm text-gray-600">Business District</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessDistrict}}</div>
-
-                    <div class="text-sm text-gray-600">Business Thana</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessThana}}</div>
-
-                    <div class="text-sm text-gray-600">Business Area</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessArea}}</div>
-
-                    <div class="text-sm text-gray-600">Business Address</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessAddress}}</div>
-                </div>
-            </div>
-        </div>
+       
 
         <!-- License Information -->
         <div class="bg-white rounded-lg shadow-lg p-6">
