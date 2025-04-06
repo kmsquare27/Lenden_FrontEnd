@@ -42,7 +42,7 @@
       <div
         *ngIf="isPermissionData(payload) && !isRawData && isNewRoleStructure()"
       >
-        <p><strong>Role Name:</strong> {{ payload.roleName }}</p>
+        <p class="mr-2"><strong>Role Name:</strong> {{ payload.roleName }}</p>
         <p>
           <strong>Active Status:</strong>
           {{ payload.isActive ? "Active" : "Inactive" }}
