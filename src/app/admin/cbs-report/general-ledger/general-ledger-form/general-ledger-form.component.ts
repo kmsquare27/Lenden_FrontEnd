@@ -211,6 +211,11 @@ export class GeneralLedgerFormComponent implements OnInit {
       return;
     }
 
+    // Store the current date values to preserve them
+    const startDateValue = this.generalLedgerForm.get('startDate').value;
+    const endDateValue = this.generalLedgerForm.get('endDate').value;
+    const glAccountIdValue = this.generalLedgerForm.get('glAccountId').value;
+
     this.generalLedgerForm?.patchValue({
       startDate: this.formattedStartDate,
       endDate: this.formattedEndDate,
@@ -231,6 +236,13 @@ export class GeneralLedgerFormComponent implements OnInit {
             this.rows = this.data.map((column) => column.row);
             this.colSize = this.columnNames.length;
             this.noOfRows = this.rows.length;
+
+            // Restore the original date objects for the form controls
+            this.generalLedgerForm.patchValue({
+              startDate: startDateValue,
+              endDate: endDateValue,
+              glAccountId: glAccountIdValue,
+            });
           }
           this.alertService.showCommonAlertMessage(
             res.responseMessage,
@@ -238,6 +250,13 @@ export class GeneralLedgerFormComponent implements OnInit {
           );
         },
         error: (err: any) => {
+          // Restore the original date objects in case of error too
+          this.generalLedgerForm.patchValue({
+            startDate: startDateValue,
+            endDate: endDateValue,
+            glAccountId: glAccountIdValue,
+          });
+
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode
