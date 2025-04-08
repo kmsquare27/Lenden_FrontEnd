@@ -1,0 +1,132 @@
+<div class="card">
+  <div class="card-header">
+    <h5 class="card-title">Add API Permission</h5>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="apiPermissionForm" (ngSubmit)="onSubmit()">
+      <!-- Main Menu dropdown -->
+
+      <!-- API Type dropdown -->
+      <div class="form-group mb-3">
+        <label for="apiType" class="form-label">API Type</label>
+        <select id="apiType" class="form-select" formControlName="apiType">
+          <option *ngFor="let type of apiTypes" [value]="type.value">
+            {{ type.label }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            apiPermissionForm.get('apiType')?.invalid &&
+            apiPermissionForm.get('apiType')?.touched
+          "
+        >
+          API Type is required
+        </div>
+      </div>
+
+      <!-- Permission dropdown -->
+      <div class="form-group mb-3">
+        <label for="permission" class="form-label">Permission</label>
+        <select
+          id="permission"
+          class="form-select"
+          formControlName="permission"
+        >
+          <option value="">Select Permission</option>
+          <option *ngFor="let type of permissionTypes" [value]="type.value">
+            {{ type.label }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            apiPermissionForm.get('permission')?.invalid &&
+            apiPermissionForm.get('permission')?.touched
+          "
+        >
+          Permission is required
+        </div>
+      </div>
+
+      <!-- API URL input -->
+      <div class="form-group mb-3">
+        <label for="apiUrl" class="form-label">API URL</label>
+        <input
+          type="text"
+          id="apiUrl"
+          class="form-control"
+          formControlName="apiUrl"
+          placeholder="Enter API URL"
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            apiPermissionForm.get('apiUrl')?.invalid &&
+            apiPermissionForm.get('apiUrl')?.touched
+          "
+        >
+          API URL is required
+        </div>
+      </div>
+      <div class="form-group mb-3">
+        <label for="mainMenuId" class="form-label">Main Menu</label>
+        <select
+          id="mainMenuId"
+          class="form-select"
+          formControlName="mainMenuId"
+          (change)="onMainMenuChange($event)"
+        >
+          <option value="">Select Main Menu</option>
+          <option *ngFor="let menu of mainMenus" [value]="menu.id">
+            {{ menu.name }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            apiPermissionForm.get('mainMenuId')?.invalid &&
+            apiPermissionForm.get('mainMenuId')?.touched
+          "
+        >
+          Main Menu is required
+        </div>
+      </div>
+
+      <!-- Menu Link dropdown -->
+      <div class="form-group mb-3">
+        <label for="menuLinkId" class="form-label">Menu Link</label>
+        <select
+          id="menuLinkId"
+          class="form-select"
+          formControlName="menuLinkId"
+          [disabled]="!filteredMenuLinks.length"
+        >
+          <option value="">Select Menu Link</option>
+          <option *ngFor="let item of filteredMenuLinks" [value]="item.id">
+            {{ item.menuName }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="
+            apiPermissionForm.get('menuLinkId')?.invalid &&
+            apiPermissionForm.get('menuLinkId')?.touched
+          "
+        >
+          Menu Link is required
+        </div>
+      </div>
+
+      <div class="form-group text-center">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="apiPermissionForm.invalid"
+        >
+          Submit
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

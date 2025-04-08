@@ -637,6 +637,11 @@ const routes: Routes = [
         path: 'pra',
         loadChildren: () => import('./pra/pra.module').then((m) => m.PRAModule),
       },
+      {
+        path: 'menu',
+        loadChildren: () =>
+          import('./menu-add/menu-add.module').then((m) => m.MenuAddModule),
+      },
     ],
   },
 ];
