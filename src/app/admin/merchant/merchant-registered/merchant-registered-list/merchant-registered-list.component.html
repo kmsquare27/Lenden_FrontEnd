@@ -53,7 +53,7 @@
         <td>{{ merchantReg.fullName }}</td>
         <td>{{ merchantReg.nid }}</td>
         <td>{{merchantReg?.accountSource === 1 ? 'Self' : 'Bulk'}}</td>
-        <td>{{merchantReg?.accountType === 1 ? 'Personal Retail' : 'Merchant'}}</td>
+        <td>{{merchantReg?.accountType === 1 ? 'Personal PRA' : 'Merchant'}}</td>
 <!--        <td>{{ getAccountStatus(merchantReg?.accountStatus) }}</td>-->
         <td>{{ getAccountStatus(merchantReg?.userLevel) }}</td>
         <td>{{merchantReg?.settlementInDays === -1 ? 'Auto' : merchantReg?.settlementInDays ? 'Manual' : null}}</td>

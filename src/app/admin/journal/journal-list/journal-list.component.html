@@ -31,9 +31,9 @@
       <tr>
         <!-- <th>GL Account ID</th> -->
         <th>SL</th>
-        <th>Entry ID</th>
+        <!-- <th>Entry ID</th> -->
         <th>Transaction Id</th>
-        <th>Transaction Reference</th>
+        <th>Settlement Id</th>
         <th>Transaction Date</th>
         <th>GL Account Code</th>
         <th>GL Account Name</th>
@@ -48,9 +48,9 @@
       <tr>
         <!-- <td>{{ journal.glAccountId }}</td> -->
         <td>{{ i + 1 }}</td>
-        <td>{{ journal.id }}</td>
-        <td>{{ journal.transactionId }}</td>
+        <!-- <td>{{ journal.id }}</td> -->
         <td>{{ journal.referenceNumber }}</td>
+        <td>{{ journal.transactionId }}</td>
         <td>{{ journal.transactionDate | date:'d MMMM y'}}</td>
         <td>{{ journal.glAccountCode }}</td>
         <td>{{ journal.glAccountName }}</td>

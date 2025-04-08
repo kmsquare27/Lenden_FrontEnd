@@ -101,11 +101,9 @@
                   '/admin/customers/details',
                   customer.phoneNumber
                 ]"></button>
-              <button pButton pRipple type="button" icon="pi pi-clock"
-                class="p-button-rounded p-button-warning p-button-text" [disabled]="
-                  customer.userLevel === 'KYC_APPROVED' ||
-                  customer.userLevel === 'KYC_REJECTED'
-                " (click)="updateCustomerStatus(customer)"></button>
+              <button *ngIf="customer.userLevel !== 'KYC_APPROVED' && customer.userLevel !== 'KYC_REJECTED'" pButton
+                pRipple type="button" icon="pi pi-clock" class="p-button-rounded p-button-warning p-button-text"
+                (click)="updateCustomerStatus(customer)"></button>
             </div>
           </td>
         </tr>
