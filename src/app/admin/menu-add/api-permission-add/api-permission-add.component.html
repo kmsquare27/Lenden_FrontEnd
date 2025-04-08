@@ -1,132 +1,109 @@
-<div class="card">
-  <div class="card-header">
-    <h5 class="card-title">Add API Permission</h5>
-  </div>
-  <div class="card-body">
-    <form [formGroup]="apiPermissionForm" (ngSubmit)="onSubmit()">
-      <!-- Main Menu dropdown -->
+<div class='card'>
+  <div class="flex justify-center items-center min-h-screen">
+    <div class="w-full max-w-2xl mx-auto">
+      <!-- 70% width container -->
+      <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-200 transition-all duration-300 hover:shadow-xl">
+        <h2 class="text-3xl font-bold text-gray-800 mb-8 border-b-2 border-blue-100 pb-4">
+          Add API Permission
+        </h2>
 
-      <!-- API Type dropdown -->
-      <div class="form-group mb-3">
-        <label for="apiType" class="form-label">API Type</label>
-        <select id="apiType" class="form-select" formControlName="apiType">
-          <option *ngFor="let type of apiTypes" [value]="type.value">
-            {{ type.label }}
-          </option>
-        </select>
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            apiPermissionForm.get('apiType')?.invalid &&
-            apiPermissionForm.get('apiType')?.touched
-          "
-        >
-          API Type is required
-        </div>
-      </div>
+        <form [formGroup]="apiPermissionForm" (ngSubmit)="onSubmit()">
+          <div class="space-y-6">
+            <!-- API Type Field -->
+            <div class="flex flex-col space-y-2">
+              <label for="apiType" class="text-sm font-medium text-gray-700">API Type</label>
+              <select id="apiType" formControlName="apiType"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200">
+                <option *ngFor="let type of apiTypes" [value]="type.value">
+                  {{ type.label }}
+                </option>
+              </select>
+              <div *ngIf="
+                  apiPermissionForm.get('apiType')?.invalid &&
+                  apiPermissionForm.get('apiType')?.touched
+                " class="text-red-600 text-sm mt-1">
+                <i class="fas fa-exclamation-circle mr-1"></i> API Type is required
+              </div>
+            </div>
 
-      <!-- Permission dropdown -->
-      <div class="form-group mb-3">
-        <label for="permission" class="form-label">Permission</label>
-        <select
-          id="permission"
-          class="form-select"
-          formControlName="permission"
-        >
-          <option value="">Select Permission</option>
-          <option *ngFor="let type of permissionTypes" [value]="type.value">
-            {{ type.label }}
-          </option>
-        </select>
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            apiPermissionForm.get('permission')?.invalid &&
-            apiPermissionForm.get('permission')?.touched
-          "
-        >
-          Permission is required
-        </div>
-      </div>
+            <!-- Permission Field -->
+            <div class="flex flex-col space-y-2">
+              <label for="permission" class="text-sm font-medium text-gray-700">Permission</label>
+              <select id="permission" formControlName="permission"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200">
+                <option value="">Select Permission</option>
+                <option *ngFor="let type of permissionTypes" [value]="type.value">
+                  {{ type.label }}
+                </option>
+              </select>
+              <div *ngIf="
+                  apiPermissionForm.get('permission')?.invalid &&
+                  apiPermissionForm.get('permission')?.touched
+                " class="text-red-600 text-sm mt-1">
+                <i class="fas fa-exclamation-circle mr-1"></i> Permission is required
+              </div>
+            </div>
 
-      <!-- API URL input -->
-      <div class="form-group mb-3">
-        <label for="apiUrl" class="form-label">API URL</label>
-        <input
-          type="text"
-          id="apiUrl"
-          class="form-control"
-          formControlName="apiUrl"
-          placeholder="Enter API URL"
-        />
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            apiPermissionForm.get('apiUrl')?.invalid &&
-            apiPermissionForm.get('apiUrl')?.touched
-          "
-        >
-          API URL is required
-        </div>
-      </div>
-      <div class="form-group mb-3">
-        <label for="mainMenuId" class="form-label">Main Menu</label>
-        <select
-          id="mainMenuId"
-          class="form-select"
-          formControlName="mainMenuId"
-          (change)="onMainMenuChange($event)"
-        >
-          <option value="">Select Main Menu</option>
-          <option *ngFor="let menu of mainMenus" [value]="menu.id">
-            {{ menu.name }}
-          </option>
-        </select>
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            apiPermissionForm.get('mainMenuId')?.invalid &&
-            apiPermissionForm.get('mainMenuId')?.touched
-          "
-        >
-          Main Menu is required
-        </div>
-      </div>
+            <!-- API URL Field -->
+            <div class="flex flex-col space-y-2">
+              <label for="apiUrl" class="text-sm font-medium text-gray-700">API URL</label>
+              <input id="apiUrl" formControlName="apiUrl" type="text"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
+                placeholder="Enter API URL" />
+              <div *ngIf="
+                  apiPermissionForm.get('apiUrl')?.invalid &&
+                  apiPermissionForm.get('apiUrl')?.touched
+                " class="text-red-600 text-sm mt-1">
+                <i class="fas fa-exclamation-circle mr-1"></i> API URL is required
+              </div>
+            </div>
 
-      <!-- Menu Link dropdown -->
-      <div class="form-group mb-3">
-        <label for="menuLinkId" class="form-label">Menu Link</label>
-        <select
-          id="menuLinkId"
-          class="form-select"
-          formControlName="menuLinkId"
-          [disabled]="!filteredMenuLinks.length"
-        >
-          <option value="">Select Menu Link</option>
-          <option *ngFor="let item of filteredMenuLinks" [value]="item.id">
-            {{ item.menuName }}
-          </option>
-        </select>
-        <div
-          class="invalid-feedback"
-          *ngIf="
-            apiPermissionForm.get('menuLinkId')?.invalid &&
-            apiPermissionForm.get('menuLinkId')?.touched
-          "
-        >
-          Menu Link is required
-        </div>
-      </div>
+            <!-- Main Menu Field -->
+            <div class="flex flex-col space-y-2">
+              <label for="mainMenuId" class="text-sm font-medium text-gray-700">Main Menu</label>
+              <select id="mainMenuId" formControlName="mainMenuId" (change)="onMainMenuChange($event)"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200">
+                <option value="">Select Main Menu</option>
+                <option *ngFor="let menu of mainMenus" [value]="menu.id">
+                  {{ menu.name }}
+                </option>
+              </select>
+              <div *ngIf="
+                  apiPermissionForm.get('mainMenuId')?.invalid &&
+                  apiPermissionForm.get('mainMenuId')?.touched
+                " class="text-red-600 text-sm mt-1">
+                <i class="fas fa-exclamation-circle mr-1"></i> Main Menu is required
+              </div>
+            </div>
 
-      <div class="form-group text-center">
-        <button
-          type="submit"
-          class="btn btn-primary"
-          [disabled]="apiPermissionForm.invalid"
-        >
-          Submit
-        </button>
+            <!-- Menu Link Field -->
+            <div class="flex flex-col space-y-2">
+              <label for="menuLinkId" class="text-sm font-medium text-gray-700">Menu Link</label>
+              <select id="menuLinkId" formControlName="menuLinkId" [disabled]="!filteredMenuLinks.length"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200">
+                <option value="">Select Menu Link</option>
+                <option *ngFor="let item of filteredMenuLinks" [value]="item.id">
+                  {{ item.menuName }}
+                </option>
+              </select>
+              <div *ngIf="
+                  apiPermissionForm.get('menuLinkId')?.invalid &&
+                  apiPermissionForm.get('menuLinkId')?.touched
+                " class="text-red-600 text-sm mt-1">
+                <i class="fas fa-exclamation-circle mr-1"></i> Menu Link is required
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-6">
+              <button type="submit" [disabled]="apiPermissionForm.invalid"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.01] disabled:opacity-50 disabled:cursor-not-allowed">
+                Submit
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   </div>
 </div>
