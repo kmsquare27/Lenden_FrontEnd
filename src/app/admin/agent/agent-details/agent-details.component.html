@@ -251,16 +251,16 @@
                         </p-image>
                     </div>
                 </div>
-                <!-- Selfie -->
+                <!-- Photo -->
                 <div *ngIf="agent?.ekycData?.liveSelfieImageData" class="space-y-2">
-                    <h3 class="text-lg font-medium text-gray-700 text-center">Selfie</h3>
+                    <h3 class="text-lg font-medium text-gray-700 text-center">Photo</h3>
                     <div class="flex justify-center relative min-h-[300px]">
                         <div *ngIf="isImageLoading(agent?.ekycData?.liveSelfieImageData)"
                             class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
                             <i class="pi pi-spin pi-spinner text-2xl"></i>
                         </div>
                         <p-image *ngIf="agent?.ekycData?.liveSelfieImageData"
-                            [src]="getImageUrl(agent?.ekycData?.liveSelfieImageData)" alt="Selfie" [preview]="true"
+                            [src]="getImageUrl(agent?.ekycData?.liveSelfieImageData)" alt="Photo" [preview]="true"
                             imageClass="w-full h-[300px] object-contain rounded-lg">
                         </p-image>
                     </div>
