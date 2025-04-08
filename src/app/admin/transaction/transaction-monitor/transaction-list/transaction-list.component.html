@@ -109,7 +109,7 @@
           <th>Charge</th>
           <th>Grand Total</th>
           <th>Charge Bearer</th>
-          <th>Dynamic Details</th> 
+          <!-- <th>Dynamic Details</th>  -->
           <th>Remarks</th>
           <th>Date</th>
           <th>Action</th>
@@ -130,7 +130,7 @@
           <td>{{ transactionInfo.charge }}</td>
           <td>{{ transactionInfo.grandTotal }}</td>
           <td>{{ transactionInfo.chargeBearer }}</td>
-          <td> 
+          <!-- <td> 
             {{transactionInfo.dynamicDetails | slice: 0:20}}
             <span *ngIf="transactionInfo?.dynamicDetails?.length > 20">...</span>
             <span>
@@ -138,7 +138,7 @@
                       class="p-button-rounded p-button-secondary p-button-text"
                       (click)="show(transactionInfo?.dynamicDetails, transactionInfo.transactionRef)"></button>
             </span>
-          </td> 
+          </td>  -->
           <td>{{ transactionInfo.remarks }}</td>
           <td>{{ transactionInfo.transactionDate }}</td>
           <td>

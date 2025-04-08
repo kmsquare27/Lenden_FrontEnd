@@ -40,7 +40,39 @@
 
     <!-- Main Content Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Basic Information -->
+        <!--Business Information -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Business Information</h2>
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-sm text-gray-600">Business Name</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessName}}</div>
+
+                    <div class="text-sm text-gray-600">Business Type</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.typeOfBusiness}}</div>
+
+                    <div class="text-sm text-gray-600">Business Email</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessEmail}}</div>
+
+                    <div class="text-sm text-gray-600">Business Division</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessDivision}}</div>
+
+                    <div class="text-sm text-gray-600">Business District</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessDistrict}}</div>
+
+                    <div class="text-sm text-gray-600">Business Thana</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessThana}}</div>
+
+                    <div class="text-sm text-gray-600">Business Area</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessArea}}</div>
+
+                    <div class="text-sm text-gray-600">Business Address</div>
+                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessAddress}}</div>
+                </div>
+            </div>
+        </div>
+
+        <!--Basic Information-->
         <div class="bg-white rounded-lg shadow-lg p-6">
             <h2 class="text-xl font-semibold mb-4 text-gray-800">Basic Information</h2>
             <div class="space-y-4">
@@ -75,6 +107,7 @@
             </div>
         </div>
 
+
         <!-- Nominee Information -->
         <div class="bg-white rounded-lg shadow-lg p-6">
             <h2 class="text-xl font-semibold mb-4 text-gray-800">Nominee Information</h2>
@@ -95,37 +128,7 @@
             </div>
         </div>
 
-        <!-- Business Information -->
-        <div class="bg-white rounded-lg shadow-lg p-6">
-            <h2 class="text-xl font-semibold mb-4 text-gray-800">Business Information</h2>
-            <div class="space-y-4">
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="text-sm text-gray-600">Business Name</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessName}}</div>
 
-                    <div class="text-sm text-gray-600">Business Type</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.typeOfBusiness}}</div>
-
-                    <div class="text-sm text-gray-600">Business Email</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessEmail}}</div>
-
-                    <div class="text-sm text-gray-600">Business Division</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessDivision}}</div>
-
-                    <div class="text-sm text-gray-600">Business District</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessDistrict}}</div>
-
-                    <div class="text-sm text-gray-600">Business Thana</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessThana}}</div>
-
-                    <div class="text-sm text-gray-600">Business Area</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessArea}}</div>
-
-                    <div class="text-sm text-gray-600">Business Address</div>
-                    <div class="text-sm font-medium">{{distributor?.userDetails?.businessAddress}}</div>
-                </div>
-            </div>
-        </div>
 
         <!-- License Information -->
         <div class="bg-white rounded-lg shadow-lg p-6">
@@ -245,17 +248,17 @@
                         </p-image>
                     </div>
                 </div>
-                <!-- Selfie -->
+                <!-- Photo -->
                 <div *ngIf="distributor?.ekycData?.liveSelfieImageData" class="space-y-2">
-                    <h3 class="text-lg font-medium text-gray-700 text-center">Selfie</h3>
+                    <h3 class="text-lg font-medium text-gray-700 text-center">Photo</h3>
                     <div class="flex justify-center relative min-h-[300px]">
                         <div *ngIf="isImageLoading(distributor?.ekycData?.liveSelfieImageData)"
                             class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
                             <i class="pi pi-spin pi-spinner text-2xl"></i>
                         </div>
                         <p-image *ngIf="distributor?.ekycData?.liveSelfieImageData"
-                            [src]="getImageUrl(distributor?.ekycData?.liveSelfieImageData)" alt="Selfie"
-                            [preview]="true" imageClass="w-full h-[300px] object-contain rounded-lg">
+                            [src]="getImageUrl(distributor?.ekycData?.liveSelfieImageData)" alt="Photo" [preview]="true"
+                            imageClass="w-full h-[300px] object-contain rounded-lg">
                         </p-image>
                     </div>
                 </div>

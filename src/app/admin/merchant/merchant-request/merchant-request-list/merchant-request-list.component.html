@@ -36,7 +36,7 @@
         <td>{{ merchantReq.name }}</td>
         <td>{{ merchantReq.nid }}</td>
         <td>{{merchantReq?.isActive ? 'Yes' : 'No'}}</td>
-        <td>{{merchantReq?.accountType === 1 ? 'Personal Retail' : 'Merchant'}}</td>
+        <td>{{merchantReq?.accountType === 1 ? 'Personal PRA' : 'Merchant'}}</td>
         <td>{{merchantReq?.accountSource === 1 ? 'Self' : 'Bulk'}}</td>
         <td>{{getEKYCStatus(merchantReq?.ekycLevel)}}</td>
         <td>{{getCheckerMakerStatus(merchantReq?.checkerMakerStatus)}}</td>
