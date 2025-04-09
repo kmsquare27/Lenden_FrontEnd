@@ -50,7 +50,11 @@
         <td>{{ getlinkedFeatureLabel(bannerInfo.linkedFeatureCode) }}</td>
         <td>{{ bannerInfo.userTypeName }}</td>
         <td>{{ bannerInfo.isActive ? 'Active' : 'Inactive' }}</td>
-        <td>{{ bannerInfo.createdDate | date:'yyyy-MM-dd, h:mm a' }}</td>
+        <td>{{ bannerInfo?.createdDate | date }}
+          <small class="text-muted d-block">{{
+            bannerInfo?.createdDate | date : "h:mm a"
+            }}</small>
+        </td>
         <td>{{ convertTo12HourFormat(bannerInfo.startDate) }}</td>
         <td>{{ convertTo12HourFormat(bannerInfo.endDate) }}</td>
         <td class="text-center">

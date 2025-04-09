@@ -38,7 +38,7 @@
         <td>{{getLabel(priority, billingIntegration.priority)}}</td>
         <td>{{getLabel(status, billingIntegration.status)}}</td>
         <td>{{billingIntegration.createdBy}}</td>
-        <td>{{billingIntegration.createdDate | date}}</td>
+        <td>{{billingIntegration.createdDate | date:'MMM d, y h:mm a'}}</td>
         <td>
           <div class="btn-wrapper text-center">
             <button pButton pRipple type="button" icon="pi pi-pencil"

@@ -31,7 +31,7 @@
         <td>{{tfaConfig?.tfaFeatureName}}</td>
         <td>{{tfaConfig?.tfaTypeCodeName || 'N/A'}}</td>
         <td>{{tfaConfig?.createdBy}}</td>
-        <td>{{tfaConfig?.createdDate | date}}</td>
+        <td>{{tfaConfig?.createdDate | date: 'MMM d, y, h:mm a'}}</td>
         <td>
           <div class="btn-wrapper">
             <!-- <button pButton pRipple type="button" icon="pi pi-eye"

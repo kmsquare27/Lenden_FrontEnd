@@ -31,7 +31,7 @@
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="phone">Create Date</h5>
-          <p>{{ settingsDetails.createdDate | date }}</p>
+          <p>{{ settingsDetails.createdDate | date:'MMM d, y h:mm a' }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="isActive">Approved By</h5>
@@ -49,10 +49,7 @@
           <h5 htmlFor="isActive">Updated Date</h5>
           <p>{{ settingsDetails.updatedDate || "N/A" }}</p>
         </div>
-        <div
-          *ngIf="settingsDetails.lastUpdatedDate"
-          class="field m-3 col-lg-6 col-md-12 col-sm-12"
-        >
+        <div *ngIf="settingsDetails.lastUpdatedDate" class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="isActive">Last Update Date</h5>
           <p>{{ settingsDetails.lastUpdatedDate }}</p>
         </div>
