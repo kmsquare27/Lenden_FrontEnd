@@ -1,0 +1,77 @@
+<div class="card">
+  <!-- menu-list.component.html -->
+  <div class="container mx-auto p-4">
+    <h1 class="text-2xl font-bold mb-6">Menu List</h1>
+
+    <p-table
+      [value]="menuItems"
+      [paginator]="true"
+      [rows]="rows"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      styleClass="p-datatable-striped p-datatable-gridlines"
+      [tableStyle]="{ 'min-width': '50rem' }"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-left">Main Menu</th>
+          <th class="text-left">Sub Menu</th>
+          <th class="text-left">URL</th>
+          <th class="text-left">Position</th>
+          <th class="text-left">Status</th>
+          <th class="text-left">Details</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-menuItem>
+        <ng-container
+          *ngIf="
+            menuItem.subMenus && menuItem.subMenus.length > 0;
+            else noSubmenu
+          "
+        >
+          <tr *ngFor="let subMenu of menuItem.subMenus">
+            <td>{{ menuItem.menuName }}</td>
+            <td>{{ subMenu.menuName }}</td>
+            <td>{{ subMenu.menuUrl }}</td>
+            <td>{{ subMenu.position }}</td>
+            <td>
+              <span
+                [ngClass]="{
+                  'bg-green-100 text-green-800': subMenu.isActive,
+                  'bg-red-100 text-red-800': !subMenu.isActive
+                }"
+                class="px-2 py-1 rounded-full text-xs"
+              >
+                {{ subMenu.isActive ? "Active" : "Inactive" }}
+              </span>
+            </td>
+            <td>
+              <button
+                pButton
+                pRipple
+                icon="pi pi-eye"
+                class="p-button-rounded p-button-sm p-button-info"
+                (click)="viewSubMenuDetails(subMenu)"
+              ></button>
+            </td>
+          </tr>
+        </ng-container>
+
+        <ng-template #noSubmenu>
+          <tr>
+            <td>{{ menuItem.menuName }}</td>
+            <td colspan="5" class="text-center">No submenus available</td>
+          </tr>
+        </ng-template>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6" class="text-center">No menu items found</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

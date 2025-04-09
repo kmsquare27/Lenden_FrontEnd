@@ -4,11 +4,15 @@ import { RouterModule, Routes } from '@angular/router';
 import { AddMenuComponent } from './add-menu/add-menu.component';
 import { SubMenuAddComponent } from './sub-menu-add/sub-menu-add.component';
 import { ApiPermissionAddComponent } from './api-permission-add/api-permission-add.component';
+import { MenuListComponent } from './menu-list/menu-list.component';
+import { MenudetailsComponent } from './menudetails/menudetails.component';
 
 const routes: Routes = [
   { path: 'add', component: AddMenuComponent },
   { path: 'add/sub-menu', component: SubMenuAddComponent },
   { path: 'add/api-permission', component: ApiPermissionAddComponent },
+  { path: 'menu-list', component: MenuListComponent },
+  { path: 'details/:id', component: MenudetailsComponent },
 ];
 
 @NgModule({

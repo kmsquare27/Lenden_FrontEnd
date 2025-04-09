@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { Menu } from './menu-add.model';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { MenuResponse } from './menu-add.model';
+import { MenuItem } from './menu-add.model';
 
 @Injectable({
   providedIn: 'root',
@@ -13,6 +14,8 @@ export class MenuService {
   private getMenuUrl: string;
   private addSubMenuUrl: string;
   private getLinkIdUrl: string;
+  private getMenusForList: string;
+  private subMenuDetails: string;
 
   constructor(
     private http: HttpClient,
@@ -29,6 +32,12 @@ export class MenuService {
     );
     this.getLinkIdUrl = this.applicationService.getEndpointFor(
       'admin/menu/category'
+    );
+    this.getMenusForList = this.applicationService.getEndpointFor(
+      'admin/menu/grouped-data'
+    );
+    this.subMenuDetails = this.applicationService.getEndpointFor(
+      'admin/menu/operation-url'
     );
   }
 
@@ -50,5 +59,13 @@ export class MenuService {
       'admin/menu/create/operation-url'
     );
     return this.http.post<MenuResponse>(apiPermissionUrl, apiPermission);
+  }
+
+  getMenuList(): Observable<{ data: MenuItem[] }> {
+    return this.http.get<{ data: MenuItem[] }>(this.getMenusForList);
+  }
+
+  getSubMenuDetails(subMenuId: number): Observable<any> {
+    return this.http.get<any>(`${this.subMenuDetails}/${subMenuId}`);
   }
 }

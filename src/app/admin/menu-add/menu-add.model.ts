@@ -24,3 +24,22 @@ export interface Menu {
   icon: string;
   menuCategoryId: number;
 }
+
+export interface MenuItem {
+  id: number;
+  menuName: string;
+  categoryId?: number;
+  icon?: string;
+  isActive: boolean;
+  position?: number;
+  subMenus?: SubMenuItem[];
+}
+
+export interface SubMenuItem {
+  id: number;
+  menuName: string;
+  menuUrl: string;
+  position: number;
+  icon: string;
+  isActive: boolean;
+}
