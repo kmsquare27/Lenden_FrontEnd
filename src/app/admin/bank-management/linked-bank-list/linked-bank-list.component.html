@@ -4,11 +4,7 @@
       <h3>{{userType == 2 ?'Merchant' : 'Customer'}} Linked Bank List</h3>
     </div>
     <div class="limit-list-header__action col-6 text-right btn-wrapper">
-      <button
-        class="btn btn-outline-primary mr-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
       <button class="btn btn-primary m-1" (click)="exportReport()">
@@ -16,16 +12,9 @@
       </button>
     </div>
   </section>
-  <p-table
-  [lazy]="true" (onLazyLoad)="loadData($event)"
-    [value]="userLinkedBankList"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table [lazy]="true" (onLazyLoad)="loadData($event)" [value]="userLinkedBankList" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -42,14 +31,16 @@
       <tr>
         <td>{{i + 1}}</td>
         <td>
-          <img [alt]="bank.instituteName" [src]="bank.instituteLogo ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'" width="32" style="vertical-align: middle" />
+          <img [alt]="bank.instituteName"
+            [src]="bank.instituteLogo ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'"
+            width="32" style="vertical-align: middle" />
         </td>
         <td>{{ bank.instituteName }}</td>
         <td>{{ bank.bankAccountName }}</td>
         <td>{{ bank.bankAccountNumber }}</td>
         <td>{{ bank.userIdentity }}</td>
         <td>{{ bank.isActive ? 'Active' : 'Inactive' }}</td>
-        <td>{{ bank.createdDate || "N/A" }}</td>
+        <td>{{ bank?.createdDate ? (bank.createdDate | date:'MMM d, y h:mm a') : 'N/A' }}</td>
       </tr>
     </ng-template>
   </p-table>
@@ -62,44 +53,26 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="operationType">User Identity</label>
-          <input
-            pInputText
-            placeholder="Filter by User Identity"
-            id="operationType"
-            type="text"
-            [(ngModel)]="queryModel.userIdentity"
-            (ngModelChange)="queryModel.userIdentity= $event.trim()"
-          />
+          <input pInputText placeholder="Filter by User Identity" id="operationType" type="text"
+            [(ngModel)]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity= $event.trim()" />
         </div>
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="operationType">Bank Name</label>
-          <input
-            pInputText
-            placeholder="Filter by Bank Name"
-            id="operationType"
-            type="text"
-            [(ngModel)]="queryModel.instituteName"
-            (ngModelChange)="queryModel.instituteName= $event.trim()"
-          />
+          <input pInputText placeholder="Filter by Bank Name" id="operationType" type="text"
+            [(ngModel)]="queryModel.instituteName" (ngModelChange)="queryModel.instituteName= $event.trim()" />
         </div>
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="operationType">Account Number</label>
-          <input
-            pInputText
-            placeholder="Filter by Account Number"
-            id="operationType"
-            type="text"
-            [(ngModel)]="queryModel.bankAccountNumber"
-            (ngModelChange)="queryModel.bankAccountNumber= $event.trim()"
-          />
+          <input pInputText placeholder="Filter by Account Number" id="operationType" type="text"
+            [(ngModel)]="queryModel.bankAccountNumber" (ngModelChange)="queryModel.bankAccountNumber= $event.trim()" />
         </div>
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="glAccountId">Status</label>
-          <p-dropdown [options]="statusList" placeholder="Filter by Status" optionLabel="name"
-                      optionValue="id" filterBy="id" [(ngModel)]="queryModel.isActive" [showClear]="true"></p-dropdown>
+          <p-dropdown [options]="statusList" placeholder="Filter by Status" optionLabel="name" optionValue="id"
+            filterBy="id" [(ngModel)]="queryModel.isActive" [showClear]="true"></p-dropdown>
         </div>
 
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
@@ -115,10 +88,7 @@
           </div>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
           <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">

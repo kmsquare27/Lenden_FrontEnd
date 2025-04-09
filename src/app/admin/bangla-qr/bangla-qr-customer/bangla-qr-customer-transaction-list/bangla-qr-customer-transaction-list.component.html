@@ -147,7 +147,7 @@
           <!--            </span>-->
           <!--          </td>-->
           <td>{{ transactionInfo.transactionRemarks }}</td>
-          <td>{{ transactionInfo.createdDate | date:'yy/M/d'}}</td>
+          <td>{{ transactionInfo.createdDate | date:'MMM d, y h:mm a'}}</td>
           <td>
             <button [routerLink]="['./', 'details', transactionInfo.transactionRefNo]" pButton pRipple type="button"
                     icon="pi pi-info-circle" class="p-button-rounded p-button-success p-button-text"></button>

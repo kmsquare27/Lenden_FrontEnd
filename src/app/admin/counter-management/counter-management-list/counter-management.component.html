@@ -63,7 +63,7 @@
           <td>{{ data.email }}</td>
           <td>{{ data.mobileNo }}</td>
           <td>{{ getStatus(data.status) }}</td>
-          <td>{{ data.createdDate }}</td>
+          <td>{{ data.createdDate | date:'MMM d, y h:mm a' }}</td>
           <td>{{ getSmsReceiverTypeName(data.smsReceiverType) }}</td>
           <td>
             <div class="btn-wrapper text-left">

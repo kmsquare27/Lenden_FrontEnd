@@ -45,9 +45,17 @@
             <td>{{ batchInfo.batchId }}</td>
             <td>{{ batchInfo.isActive ? 'Active' : 'Inactive' }}</td>
             <td>{{ batchInfo.createdBy }}</td>
-            <td>{{ batchInfo.createdDate }}</td>
+            <td>{{ batchInfo?.createdDate | date }}
+              <small class="text-muted d-block">{{
+                batchInfo?.createdDate | date : "h:mm a"
+                }}</small>
+            </td>
             <td>{{ batchInfo.rejectedBy }}</td>
-            <td>{{ batchInfo.rejectedDate }}</td>
+            <td>{{ batchInfo?.rejectedDate | date }}
+              <small class="text-muted d-block">{{
+                batchInfo?.rejectedDate | date : "h:mm a"
+                }}</small>
+            </td>
             <td>{{ batchInfo.remarks }}</td>
             <td>{{ status[batchInfo.status-1].name }}</td>
             <td class="text-center">

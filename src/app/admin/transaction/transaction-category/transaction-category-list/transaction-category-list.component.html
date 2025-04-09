@@ -50,7 +50,11 @@
         <td>{{ transactionCategory?.transactionAmountDailyMaxLimit }}</td>
         <td>{{ transactionCategory?.transactionAmountMonthlyMaxLimit }}</td>
         <td>{{ transactionCategory.isActive ? "Yes" : "No" }}</td>
-        <td>{{ transactionCategory.createdDate }}</td>
+        <td>{{ transactionCategory?.createdDate | date }}
+          <small class="text-muted d-block">{{
+            transactionCategory?.createdDate | date : "h:mm a"
+          }}</small>
+        </td>
         <td>
           <div class="btn-wrapper">
             <button
