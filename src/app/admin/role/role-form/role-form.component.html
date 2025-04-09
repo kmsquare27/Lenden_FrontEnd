@@ -42,7 +42,7 @@
           <h5>{{ menu.menuName }}</h5>
         </div>
         <div class="submenu-list">
-          <div
+          <!-- <div
             class="submenu-item row p-2"
             *ngFor="let subMenu of menu.subMenus"
           >
@@ -73,6 +73,40 @@
                 label="Create"
               >
               </p-checkbox>
+            </div>
+          </div> -->
+
+          <div
+            class="submenu-item row p-2"
+            *ngFor="let subMenu of menu.subMenus"
+          >
+            <div class="col-6">
+              {{ subMenu.menuName }}
+              <small class="text-muted d-block">{{ subMenu.menuUrl }}</small>
+            </div>
+            <div class="col-2">
+              <p-checkbox
+                [(ngModel)]="subMenu.browsePermission"
+                [binary]="true"
+                label="View"
+                [disabled]="subMenu.browsePermission === null"
+              ></p-checkbox>
+            </div>
+            <div class="col-2">
+              <p-checkbox
+                [(ngModel)]="subMenu.modifyPermission"
+                [binary]="true"
+                label="Edit"
+                [disabled]="subMenu.modifyPermission === null"
+              ></p-checkbox>
+            </div>
+            <div class="col-2">
+              <p-checkbox
+                [(ngModel)]="subMenu.createPermission"
+                [binary]="true"
+                label="Create"
+                [disabled]="subMenu.createPermission === null"
+              ></p-checkbox>
             </div>
           </div>
         </div>

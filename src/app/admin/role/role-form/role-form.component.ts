@@ -69,17 +69,65 @@ export class RoleFormComponent {
 
     this.loadAllMenus();
   }
+  // loadMenuPermissions(roleId: string): void {
+  //   this.dynamicMenuService.menuByRole(roleId).subscribe({
+  //     next: (res) => {
+  //       this.menus = res.body.data.sort(
+  //         (a: any, b: any) => a.position - b.position
+  //       );
+  //       this.originalMenus = JSON.parse(JSON.stringify(this.menus));
+  //     },
+  //     error: (err) => {},
+  //   });
+  // }
+
   loadMenuPermissions(roleId: string): void {
     this.dynamicMenuService.menuByRole(roleId).subscribe({
       next: (res) => {
-        this.menus = res.body.data.sort(
-          (a: any, b: any) => a.position - b.position
-        );
+        this.menus = res.body.data.map((menu: any) => ({
+          ...menu,
+          subMenus: menu.subMenus.map((sub: any) => ({
+            ...sub,
+            // Keep permissions as-is (including null)
+            browsePermission: sub.browsePermission, // 'Y', 'N', or null
+            createPermission: sub.createPermission,
+            modifyPermission: sub.modifyPermission,
+            deletePermission: sub.deletePermission,
+          })),
+        }));
         this.originalMenus = JSON.parse(JSON.stringify(this.menus));
       },
-      error: (err) => {},
+      error: (err) => {
+        console.error('Error loading menu permissions:', err);
+      },
     });
   }
+
+  // loadAllMenus(): void {
+  //   this.dynamicMenuService.all().subscribe({
+  //     next: (res) => {
+  //       this.menus = res.data.map((menu: any) => ({
+  //         ...menu,
+  //         subMenus: menu.subMenus.map((sub: any) => ({
+  //           ...sub,
+  //           browsePermission: 'N',
+  //           createPermission: 'N',
+  //           modifyPermission: 'N',
+  //           deletePermission: 'N',
+  //         })),
+  //       }));
+
+  //       this.originalMenus = JSON.parse(JSON.stringify(this.menus));
+  //     },
+  //     error: (err) => {
+  //       this.alertService.showCommonAlertMessage(
+  //         'Failed to load menus. Please try again later.',
+  //         'E100000'
+  //       );
+  //       console.error('Error loading menus:', err);
+  //     },
+  //   });
+  // }
 
   loadAllMenus(): void {
     this.dynamicMenuService.all().subscribe({
@@ -88,13 +136,13 @@ export class RoleFormComponent {
           ...menu,
           subMenus: menu.subMenus.map((sub: any) => ({
             ...sub,
-            browsePermission: 'N',
-            createPermission: 'N',
-            modifyPermission: 'N',
-            deletePermission: 'N',
+            // Only initialize permissions to 'N' if they are not null
+            browsePermission: sub.browsePermission === null ? null : 'N',
+            createPermission: sub.createPermission === null ? null : 'N',
+            modifyPermission: sub.modifyPermission === null ? null : 'N',
+            deletePermission: sub.deletePermission === null ? null : 'N',
           })),
         }));
-
         this.originalMenus = JSON.parse(JSON.stringify(this.menus));
       },
       error: (err) => {
@@ -157,6 +205,25 @@ export class RoleFormComponent {
 
     this.displayData = JSON.stringify(this.updatedData);
   }
+  // collectMenuPermissions(): any[] {
+  //   const permissions: any[] = [];
+  //   this.menus.forEach((menu) => {
+  //     menu.subMenus.forEach((subMenu: any) => {
+  //       const { roleId, ...filteredSubMenu } = subMenu;
+  //       permissions.push({
+  //         ...filteredSubMenu,
+  //         roleId: null,
+  //         menuLinkId: subMenu.menuLinkId,
+  //         browsePermission: subMenu.browsePermission === true ? 'Y' : 'N',
+  //         createPermission: subMenu.createPermission === true ? 'Y' : 'N',
+  //         modifyPermission: subMenu.modifyPermission === true ? 'Y' : 'N',
+  //         deletePermission: subMenu.deletePermission === true ? 'Y' : 'N',
+  //       });
+  //     });
+  //   });
+  //   return permissions;
+  // }
+
   collectMenuPermissions(): any[] {
     const permissions: any[] = [];
     this.menus.forEach((menu) => {
@@ -166,10 +233,31 @@ export class RoleFormComponent {
           ...filteredSubMenu,
           roleId: null,
           menuLinkId: subMenu.menuLinkId,
-          browsePermission: subMenu.browsePermission === true ? 'Y' : 'N',
-          createPermission: subMenu.createPermission === true ? 'Y' : 'N',
-          modifyPermission: subMenu.modifyPermission === true ? 'Y' : 'N',
-          deletePermission: subMenu.deletePermission === true ? 'Y' : 'N',
+          // Keep null values as null, otherwise convert boolean to 'Y'/'N'
+          browsePermission:
+            subMenu.browsePermission === null
+              ? null
+              : subMenu.browsePermission
+              ? 'Y'
+              : 'N',
+          createPermission:
+            subMenu.createPermission === null
+              ? null
+              : subMenu.createPermission
+              ? 'Y'
+              : 'N',
+          modifyPermission:
+            subMenu.modifyPermission === null
+              ? null
+              : subMenu.modifyPermission
+              ? 'Y'
+              : 'N',
+          deletePermission:
+            subMenu.deletePermission === null
+              ? null
+              : subMenu.deletePermission
+              ? 'Y'
+              : 'N',
         });
       });
     });
