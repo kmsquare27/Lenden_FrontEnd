@@ -25,13 +25,7 @@ import { TableModule } from 'primeng/table';
 import { PsdReportSectionBComponent } from './psd-report-section-b/psd-report-section-b.component';
 import { PsdReportGovernmentPaymentComponent } from './psd-report-government-payment/psd-report-government-payment.component';
 import { EODComponent } from './eod/eod.component';
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-import {AccordionModule} from "primeng/accordion";
-=======
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
+import { AccordionModule } from 'primeng/accordion';
 
 @NgModule({
   declarations: [
@@ -55,17 +49,17 @@ import {AccordionModule} from "primeng/accordion";
     PsdReportGovernmentPaymentComponent,
     EODComponent,
   ],
-    imports: [
-        CommonModule,
-        CbsReportRoutingModule,
-        UIComponentModule,
-        ReactiveFormsModule,
-        FormsModule,
-        CalendarModule,
-        SharedModule,
-        TableModule,
-        AccordionModule,
-    ],
+  imports: [
+    CommonModule,
+    CbsReportRoutingModule,
+    UIComponentModule,
+    ReactiveFormsModule,
+    FormsModule,
+    CalendarModule,
+    SharedModule,
+    TableModule,
+    AccordionModule,
+  ],
   providers: [DatePipe],
 })
 export class CbsModule {}

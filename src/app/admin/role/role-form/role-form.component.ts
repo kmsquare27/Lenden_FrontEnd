@@ -226,41 +226,56 @@ export class RoleFormComponent {
 
   collectMenuPermissions(): any[] {
     const permissions: any[] = [];
-    this.menus.forEach((menu) => {
-      menu.subMenus.forEach((subMenu: any) => {
-        const { roleId, ...filteredSubMenu } = subMenu;
-        permissions.push({
-          ...filteredSubMenu,
-          roleId: null,
-          menuLinkId: subMenu.menuLinkId,
-          // Keep null values as null, otherwise convert boolean to 'Y'/'N'
-          browsePermission:
-            subMenu.browsePermission === null
-              ? null
-              : subMenu.browsePermission
-              ? 'Y'
-              : 'N',
-          createPermission:
-            subMenu.createPermission === null
-              ? null
-              : subMenu.createPermission
-              ? 'Y'
-              : 'N',
-          modifyPermission:
-            subMenu.modifyPermission === null
-              ? null
-              : subMenu.modifyPermission
-              ? 'Y'
-              : 'N',
-          deletePermission:
-            subMenu.deletePermission === null
-              ? null
-              : subMenu.deletePermission
-              ? 'Y'
-              : 'N',
-        });
+
+    this.menus.forEach((menu, menuIndex) => {
+      menu.subMenus.forEach((subMenu: any, subMenuIndex: number) => {
+        // Find the corresponding original sub-menu
+        const originalSubMenu =
+          this.originalMenus[menuIndex]?.subMenus[subMenuIndex];
+
+        // Check if any permission has changed
+        const hasChanges =
+          subMenu.browsePermission !== originalSubMenu?.browsePermission ||
+          subMenu.createPermission !== originalSubMenu?.createPermission ||
+          subMenu.modifyPermission !== originalSubMenu?.modifyPermission ||
+          subMenu.deletePermission !== originalSubMenu?.deletePermission;
+
+        // Only include in payload if changes exist
+        if (hasChanges) {
+          const { roleId, ...filteredSubMenu } = subMenu;
+          permissions.push({
+            ...filteredSubMenu,
+            roleId: null,
+            menuLinkId: subMenu.menuLinkId,
+            browsePermission:
+              subMenu.browsePermission === null
+                ? null
+                : subMenu.browsePermission
+                ? 'Y'
+                : 'N',
+            createPermission:
+              subMenu.createPermission === null
+                ? null
+                : subMenu.createPermission
+                ? 'Y'
+                : 'N',
+            modifyPermission:
+              subMenu.modifyPermission === null
+                ? null
+                : subMenu.modifyPermission
+                ? 'Y'
+                : 'N',
+            deletePermission:
+              subMenu.deletePermission === null
+                ? null
+                : subMenu.deletePermission
+                ? 'Y'
+                : 'N',
+          });
+        }
       });
     });
+
     return permissions;
   }
 
