@@ -20,7 +20,7 @@
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionFeatureCode">Transaction Feature <span class="required">*</span></label>
             <p-dropdown [options]="transactionFeatures" [filter]="false" placeholder="Select feature"
-              optionLabel="transactionFeatureName" optionValue="transactionFeatureCode"
+              optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
               formControlName="transactionFeatureCode">
             </p-dropdown>
             <small class="text-danger" *ngIf="hasError('transactionFeatureCode', 'required')">
