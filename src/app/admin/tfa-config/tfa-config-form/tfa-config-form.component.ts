@@ -19,8 +19,8 @@ export class TfaConfigFormComponent {
   tfaTypes = [
     { name: 'OTP', value: '10' },
     { name: 'PIN Verification', value: '11' },
-    { name: 'Google Authenticator', value: '12' },
-    { name: 'Authy', value: '13' },
+    // { name: 'Google Authenticator', value: '12' },
+    // { name: 'Authy', value: '13' },
   ];
   previousData: any;
   updatedData: any;
