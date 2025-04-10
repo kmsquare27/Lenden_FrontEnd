@@ -29,6 +29,23 @@ body {
   }
 }
 
+.details-button {
+  background-image: url("/assets/images/details_icon.png") !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  width: 2.357rem !important;
+  height: 2.357rem !important;
+}
+.approval-button {
+  background-image: url("/assets/images/approve_reject_icon.png") !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  width: 2.357rem !important;
+  height: 2.357rem !important;
+}
+
 .confirm-dialog {
   &__accept {
     background-color: #cd4425 !important;

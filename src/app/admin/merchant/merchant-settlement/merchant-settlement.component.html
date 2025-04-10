@@ -162,7 +162,12 @@
           <!-- <td>{{ transactionInfo.receiverName }}</td> -->
           <td>{{ transactionInfo.transactionStatus }}</td>
           <td>{{ transactionInfo.transactionAmount }}</td>
-          <td>{{ transactionInfo.transactionDate }}</td>
+          <td>
+            {{ transactionInfo.transactionDate?.createdDate | date }}
+            <small class="text-muted d-block">{{
+              transactionInfo.transactionDate?.createdDate | date : "h:mm a"
+              }}</small>
+          </td>
           <!-- <td>
             <button
               [routerLink]="['./', 'details', transactionInfo.transactionRef]"

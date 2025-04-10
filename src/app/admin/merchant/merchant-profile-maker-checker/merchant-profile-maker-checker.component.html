@@ -28,8 +28,13 @@
                 <td>{{ request.userIdentity }}</td>
                 <td>{{ request.dateTime | date: 'dd/MM/yyyy hh:mm a'}}</td>
                 <td>
-                    <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details" tooltipPosition="top"
-              class="p-button-rounded p-button-secondary p-button-text" (click)="showDetails(request)"></button>
+                    <button 
+                     pButton 
+		             pRipple 
+		             type="button"
+                     class="p-button-rounded p-button-secondary p-button-text !p-4 details-button" pTooltip="Details"
+                     tooltipPosition="top"
+                     (click)="showDetails(request)"></button>
                     <!-- <div class="btn-wrapper">
                         <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Approve"
                             tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"

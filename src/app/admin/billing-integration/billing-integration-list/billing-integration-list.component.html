@@ -41,8 +41,12 @@
         <td>{{billingIntegration.createdDate | date:'MMM d, y h:mm a'}}</td>
         <td>
           <div class="btn-wrapper text-center">
-            <button pButton pRipple type="button" icon="pi pi-pencil"
-              class="p-button-rounded p-button-secondary p-button-text"
+            <button 
+              pButton
+              pRipple
+              type="button"
+              icon="fa-regular fa-pen-to-square" pTooltip="Edit" tooltipPosition="top"
+              class="p-button-rounded p-button-text p-button-secondary"
               [routerLink]="['./', 'edit', billingIntegration.aggregatorCode, billingIntegration.featureCode]"></button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                             class="p-button-rounded p-button-text p-button-danger" (click)="delete(billingIntegration.id)"></button> -->

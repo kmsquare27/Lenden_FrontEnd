@@ -4,11 +4,7 @@
       <h3>Promotional Banner List</h3>
     </div>
     <div class="limit-list-header__action col-6 text-right btn-wrapper">
-      <button
-        class="btn btn-outline-primary mr-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
 
@@ -17,17 +13,9 @@
       </button>
     </div>
   </section>
-  <p-table
-    [value]="bannerList"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table [value]="bannerList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -58,10 +46,12 @@
         <td>{{ convertTo12HourFormat(bannerInfo.startDate) }}</td>
         <td>{{ convertTo12HourFormat(bannerInfo.endDate) }}</td>
         <td class="text-center">
-          <button [routerLink]="['./', 'details', bannerInfo.id]" pButton pRipple type="button" icon="pi pi-info-circle"
-            class="p-button-rounded p-button-success p-button-text"></button>
-          <button [routerLink]="['./', 'edit', bannerInfo.id]" pButton pRipple type="button" icon="pi pi-pencil"
-            class="p-button-rounded p-button-warning p-button-text"></button>
+          <button [routerLink]="['./', 'details', bannerInfo.id]" pButton pRipple type="button"
+            class="p-button-rounded p-button-secondary p-button-text !p-4 details-button" pTooltip="Details"
+            tooltipPosition="top"></button>
+          <button [routerLink]="['./', 'edit', bannerInfo.id]" pButton pRipple type="button"
+            icon="fa-regular fa-pen-to-square" pTooltip="Edit" tooltipPosition="top"
+            class="p-button-rounded p-button-text p-button-secondary"></button>
         </td>
       </tr>
     </ng-template>
@@ -74,15 +64,8 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="zip">Banner Title</label>
-          <input
-            pInputText
-            placeholder="filter by banner title"
-            id="categoryCode"
-            type="text"
-            [(ngModel)]="queryModel.bannerTitle"
-            (ngModelChange)="queryModel.bannerTitle = $event.trim()"
-
-          />
+          <input pInputText placeholder="filter by banner title" id="categoryCode" type="text"
+            [(ngModel)]="queryModel.bannerTitle" (ngModelChange)="queryModel.bannerTitle = $event.trim()" />
         </div>
 
         <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
@@ -100,13 +83,8 @@
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="zip">Status</label>
-          <p-dropdown
-              [options]="statusList"
-              optionLabel="label"
-              optionValue="value"
-              [(ngModel)]="queryModel.isActive"
-              placeholder="--Select--"
-            ></p-dropdown>
+          <p-dropdown [options]="statusList" optionLabel="label" optionValue="value" [(ngModel)]="queryModel.isActive"
+            placeholder="--Select--"></p-dropdown>
           <!-- <input
             pInputText
             placeholder="filter by banner action code"
@@ -118,41 +96,21 @@
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="featureCode">From Date</label>
-          <p-calendar appendTo="body" dataType="string"
-              [(ngModel)]="fromDate"
-              (onSelect)="setMinMaxDate()"
-              [showButtonBar]="true"
-              inputId="icon"
-              dateFormat="yy-mm-dd"
-              [showTime]="true"
-              [showSeconds]="true"
-              hourFormat="12"
-            ></p-calendar>
+          <p-calendar appendTo="body" dataType="string" [(ngModel)]="fromDate" (onSelect)="setMinMaxDate()"
+            [showButtonBar]="true" inputId="icon" dateFormat="yy-mm-dd" [showTime]="true" [showSeconds]="true"
+            hourFormat="12"></p-calendar>
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="featureCode">To Date</label>
-          <p-calendar appendTo="body" dataType="string"
-              [(ngModel)]="toDate"
-              (onSelect)="setMinMaxDate()"
-              [showButtonBar]="true"
-              inputId="icon"
-              dateFormat="yy-mm-dd"
-              [showTime]="true"
-              [showSeconds]="true"
-              hourFormat="12"
-            ></p-calendar>
+          <p-calendar appendTo="body" dataType="string" [(ngModel)]="toDate" (onSelect)="setMinMaxDate()"
+            [showButtonBar]="true" inputId="icon" dateFormat="yy-mm-dd" [showTime]="true" [showSeconds]="true"
+            hourFormat="12"></p-calendar>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
-          <button
-            class="btn btn-outline-primary m-1"
-            (click)="onFilter(op, $event)"
-          >
+          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
             Apply
           </button>
         </div>
