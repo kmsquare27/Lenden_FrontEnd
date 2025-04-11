@@ -128,10 +128,10 @@
           <!-- <button [disabled]=" request.status !== 1 || (request.status !== 1 || request.isEditable === false)" pButton pRipple type="button" icon="pi pi-pencil" -->
           <button
             pButton
-            pRipple
-            type="button"
-            icon="pi pi-info-circle"
-            class="p-button-rounded p-button-secondary p-button-text"
+              pRipple
+              type="button"
+              icon="fa-regular fa-pen-to-square" pTooltip="Edit" tooltipPosition="top"
+              class="p-button-rounded p-button-text p-button-secondary"
             [routerLink]="['/admin/emoney/request', 'edit', request?.id]"
           ></button>
         </td>

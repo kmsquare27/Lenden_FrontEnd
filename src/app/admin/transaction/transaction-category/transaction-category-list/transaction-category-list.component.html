@@ -4,11 +4,7 @@
       <h3>Transaction Categories</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
       <button class="btn btn-primary" [routerLink]="['create']">
@@ -18,18 +14,10 @@
     </div>
   </section>
 
-  <p-table
-    [value]="transactionCategories"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table [value]="transactionCategories" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -47,28 +35,26 @@
         <td>{{ i + 1 }}</td>
         <td>{{ transactionCategory.transactionCategoryDescription }}</td>
         <td>{{ transactionCategory?.transactionCategoryCode }}</td>
-        <td>{{ transactionCategory?.transactionAmountDailyMaxLimit }}</td>
-        <td>{{ transactionCategory?.transactionAmountMonthlyMaxLimit }}</td>
+        <td>
+          {{ isInfinityLimit(transactionCategory?.transactionAmountDailyMaxLimit)
+          ? 'Infinity'
+          : (transactionCategory?.transactionAmountDailyMaxLimit ?? '') }}
+        </td>
+        <td>
+          {{ isInfinityLimit(transactionCategory?.transactionAmountMonthlyMaxLimit)
+          ? 'Infinity'
+          : (transactionCategory?.transactionAmountMonthlyMaxLimit ?? '') }}
+        </td>
         <td>{{ transactionCategory.isActive ? "Yes" : "No" }}</td>
         <td>{{ transactionCategory?.createdDate | date }}
           <small class="text-muted d-block">{{
             transactionCategory?.createdDate | date : "h:mm a"
-          }}</small>
+            }}</small>
         </td>
         <td>
           <div class="btn-wrapper">
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-pencil"
-              class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="[
-                './',
-                'edit',
-                transactionCategory.transactionCategoryCode
-              ]"
-            ></button>
+            <button [routerLink]="['./','edit',transactionCategory.transactionCategoryCode]" pButton pRipple type="button" icon="fa-regular fa-pen-to-square" pTooltip="Edit"
+              tooltipPosition="top" class="p-button-rounded p-button-text p-button-secondary"></button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                             class="p-button-rounded p-button-text p-button-danger"
                             (click)="delete(transactionCategory.id)"></button> -->
@@ -87,61 +73,36 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="transactionCategoryCode">Category Code</label>
-          <input
-            pInputText
-            placeholder="Transaction Category Code"
-            id="transactionCategoryCode"
-            type="text"
+          <input pInputText placeholder="Transaction Category Code" id="transactionCategoryCode" type="text"
             [(ngModel)]="queryModel.transactionCategoryCode"
-            (ngModelChange)="queryModel.transactionCategoryCode = $event.trim()"
-          />
+            (ngModelChange)="queryModel.transactionCategoryCode = $event.trim()" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="transactionCategoryName">Name</label>
-          <input
-            pInputText
-            placeholder="Transaction Category Name"
-            id="transactionCategoryName"
-            type="text"
+          <input pInputText placeholder="Transaction Category Name" id="transactionCategoryName" type="text"
             [(ngModel)]="queryModel.transactionCategoryName"
-            (ngModelChange)="queryModel.transactionCategoryName = $event.trim()"
-          />
+            (ngModelChange)="queryModel.transactionCategoryName = $event.trim()" />
         </div>
         <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label for="status">Status</label>
-          <p-dropdown
-            [options]="status"
-            [(ngModel)]="queryModel.status"
-            placeholder="Select Status"
-            [showClear]="true"
-            optionLabel="name"
-            optionValue="value"
-          ></p-dropdown>
+          <p-dropdown [options]="status" [(ngModel)]="queryModel.status" placeholder="Select Status" [showClear]="true"
+            optionLabel="name" optionValue="value"></p-dropdown>
         </div>
 
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
           <div class="row">
             <div class="col">
               <label htmlFor="username">From Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="from"
-              ></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
             </div>
             <div class="col">
               <label htmlFor="username">To Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="to"
-              ></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
             </div>
           </div>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
           <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">

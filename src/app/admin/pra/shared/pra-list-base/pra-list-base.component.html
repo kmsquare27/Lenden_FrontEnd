@@ -127,27 +127,29 @@
               merchant.onboarderUserType
             }}</small>
           </td>
-          <td>{{ merchant.requstedAt | date : "MMM d, y, h:mm a" }}</td>
+          <td>{{ merchant.requstedAt | date }}
+            <small class="text-muted d-block">{{
+              merchant.requstedAt | date : "h:mm a"
+              }}</small>
+          </td>
           <td>
             <div class="btn-wrapper text-left">
               <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-info-circle"
-                class="p-button-rounded p-button-success p-button-text"
+                pButton 
+		           pRipple 
+		           type="button"
+               class="p-button-rounded p-button-secondary p-button-text !p-4 details-button" pTooltip="Details"
+               tooltipPosition="top"  
                 [routerLink]="['/admin/merchant/details', merchant.phoneNumber]"
               ></button>
               <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-clock"
-                class="p-button-rounded p-button-warning p-button-text"
-                [disabled]="
-                  merchant.userLevel === 'KYC_REJECTED' ||
-                  merchant.userLevel === 'KYC_APPROVED'
-                "
+                *ngIf="merchant.userLevel !== 'KYC_APPROVED' && merchant.userLevel !== 'KYC_REJECTED'" 
+                pButton 
+		            pRipple 
+		            type="button" 
+		            class="p-button-rounded p-button-secondary p-button-text !p-6 approval-button"
+                pTooltip="Approve or Reject"
+		            tooltipPosition="top"
                 (click)="updateMerchantStatus(merchant)"
               ></button>
             </div>

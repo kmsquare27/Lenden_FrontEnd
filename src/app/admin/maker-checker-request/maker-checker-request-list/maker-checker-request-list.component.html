@@ -39,13 +39,8 @@
         </td>
         <td>
           <div class="btn-wrapper">
-            <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details" tooltipPosition="top"
-              class="p-button-rounded p-button-secondary p-button-text" (click)="showDetails(request)"></button>
-            <!-- <button pButton pRipple type="button" icon="pi pi-check" pTooltip="Approve" tooltipPosition="top"
-              class="p-button-rounded p-button-success p-button-text" (click)="updateStatus(request.id, 1)"></button>
-            <button pButton pRipple type="button" icon="pi pi-times" pTooltip="Reject" tooltipPosition="top"
-              class="p-button-rounded p-button-danger p-button-text p-button-danger"
-              (click)="updateStatus(request.id, 0)"></button> -->
+            <button pButton pRipple type="button" class="p-button-rounded p-button-secondary p-button-text !p-6 approval-button"
+              pTooltip="Approve or Reject" tooltipPosition="top" (click)="showDetails(request)"></button>
           </div>
         </td>
       </tr>

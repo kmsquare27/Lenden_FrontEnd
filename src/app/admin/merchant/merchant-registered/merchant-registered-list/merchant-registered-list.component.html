@@ -61,19 +61,19 @@
         <td>
           <div class="btn-wrapper text-left">
             <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-eye"
-              class="p-button-rounded p-button-text"
+              pButton 
+		          pRipple 
+		          type="button"
+              class="p-button-rounded p-button-secondary p-button-text !p-4 details-button" pTooltip="Details"
+              tooltipPosition="top"
               [routerLink]="[merchantReg?.userIdentity]"
             ></button>
             <button
               pButton
               pRipple
               type="button"
-              icon="pi pi-pencil"
-              class="p-button-rounded p-button-text"
+              icon="fa-regular fa-pen-to-square" pTooltip="Edit" tooltipPosition="top"
+              class="p-button-rounded p-button-text p-button-secondary"
               [routerLink]="[merchantReg?.userIdentity, 'edit']"
             ></button>
           </div>

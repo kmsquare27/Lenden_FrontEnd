@@ -40,11 +40,13 @@
                 <td>{{ campaignInfo.campaignName }}</td>
                 <td>{{ campaignInfo.merchantId }}</td>
                 <td>{{ getCampaignAppliedLabel(campaignInfo.campaignAppliedCategory) }}</td>
-                <td>{{ campaignInfo.ownershipCode === 1 ? 'POCKET Owned' : (campaignInfo.ownershipCode === 2 ? 'Merchant Owned' : 'Partnership') }}</td>
-                <td>{{ campaignInfo.campaignCategory == 1 ? 'Cashback':'Cash bonus'  }}</td>
+                <td>{{ campaignInfo.ownershipCode === 1 ? 'POCKET Owned' : (campaignInfo.ownershipCode === 2 ? 'Merchant
+                    Owned' : 'Partnership') }}</td>
+                <td>{{ campaignInfo.campaignCategory == 1 ? 'Cashback':'Cash bonus' }}</td>
                 <td>{{ campaignInfo.offerAppliedAsType === 1 ? campaignInfo.offerAppliedAsValue : '' }}</td>
                 <td>{{ campaignInfo.offerAppliedAsType === 2 ? campaignInfo.offerAppliedAsValue + '%' : '' }}</td>
-                <td *ngIf="campaignInfo.campaignBudgetType === 2; else budgetTypeOther">{{ campaignInfo.limitAmount }}</td>
+                <td *ngIf="campaignInfo.campaignBudgetType === 2; else budgetTypeOther">{{ campaignInfo.limitAmount }}
+                </td>
                 <ng-template #budgetTypeOther>
                     <td>Unlimited</td>
                 </ng-template>
@@ -57,7 +59,7 @@
                 <ng-container *ngIf="!campaignInfo.startDate">
                     <td>Forever</td>
                 </ng-container>
-                
+
                 <td [ngSwitch]="campaignInfo.campaignStatus">
                     <ng-container *ngSwitchCase="1">
                         Active
@@ -81,12 +83,14 @@
                 <td class="text-center">
                     <p-toast></p-toast>
                     <div class="btn-wrapper d-flex align-items-center">
-                        <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="Details" tooltipPosition="top"
-                            class="p-button-rounded p-button-secondary p-button-text"
+                        <button pButton pRipple type="button"
+                            class="p-button-rounded p-button-secondary p-button-text !p-4 details-button"
+                            pTooltip="Details" tooltipPosition="top"
                             (click)="showDialogBox(campaignInfo.campaignId)"></button>
                         <button pButton pRipple type="button" [disabled]="campaignInfo.campaignStatus == 4"
                             (click)=" currentRequestData = campaignInfo; menu.toggle($event); menuInit(currentRequestData.campaignStatus);"
-                            class="p-button-text"><i class="pi pi-check-square" style="font-weight: bold; color: #4B5C6B;"></i></button>
+                            class="p-button-text"><i class="pi pi-check-square"
+                                style="font-weight: bold; color: #4B5C6B;"></i></button>
                     </div>
                 </td>
             </tr>
@@ -110,14 +114,14 @@
                 <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
                     <label htmlFor="fcode">Campaign Category</label>
                     <p-dropdown [options]="campaignCategories" [(ngModel)]="queryModel.campaignCategory"
-                        optionValue="key" optionLabel="name" [showClear]="true"
-                        placeholder="--Select--"></p-dropdown>
+                        optionValue="key" optionLabel="name" [showClear]="true" placeholder="--Select--"></p-dropdown>
                 </div>
 
                 <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
                     <label htmlFor="zip">Campaign applied on</label>
-                    <p-dropdown [options]="campaignAppliedTypes" optionLabel="campaign_category_name" optionValue="campaign_category_code"
-                        [(ngModel)]="queryModel.campaignAppliedCategory" placeholder="--Select--"></p-dropdown>
+                    <p-dropdown [options]="campaignAppliedTypes" optionLabel="campaign_category_name"
+                        optionValue="campaign_category_code" [(ngModel)]="queryModel.campaignAppliedCategory"
+                        placeholder="--Select--"></p-dropdown>
                 </div>
 
                 <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
@@ -171,16 +175,18 @@
     <ng-template pTemplate="header">
         <div class="col-12">
             <div class="p-inputgroup">
-                <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" name="comments" required>
+                <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" name="comments"
+                    required>
             </div>
         </div>
     </ng-template>
     <ng-template pTemplate="footer">
-        <button type="button" pButton icon="pi pi-times" label="Reject" style="background-color: #CD4426; border-color: white;" (click)="cd.reject()">
+        <button type="button" pButton icon="pi pi-times" label="Reject"
+            style="background-color: #CD4426; border-color: white;" (click)="cd.reject()">
         </button>
-    
-        <button type="button" pButton icon="pi pi-check" label="Confirm" style="background-color: #0B8B49; border-color: white;" (click)="cd.accept()"
-            [disabled]="!this.comments">
+
+        <button type="button" pButton icon="pi pi-check" label="Confirm"
+            style="background-color: #0B8B49; border-color: white;" (click)="cd.accept()" [disabled]="!this.comments">
         </button>
     </ng-template>
 </p-confirmDialog>
@@ -299,7 +305,8 @@
             </tr>
             <tr>
                 <td><strong>User Type</strong></td>
-                <td>{{ dialogData?.targetAudienceUserType == 1 ? 'All': dialogData?.targetAudienceUserType == 2 ? 'Merchant': dialogData?.targetAudienceUserType
+                <td>{{ dialogData?.targetAudienceUserType == 1 ? 'All': dialogData?.targetAudienceUserType == 2 ?
+                    'Merchant': dialogData?.targetAudienceUserType
                     == 3 ? 'Customer': '' }}</td>
             </tr>
             <tr>
@@ -316,7 +323,8 @@
             </tr>
             <tr>
                 <td><strong>Trigger Type</strong></td>
-                <td>{{ dialogData?.triggerType == 2 ? 'Dynamic & repeated [People who match rules now and in the future]':'' }}</td>
+                <td>{{ dialogData?.triggerType == 2 ? 'Dynamic & repeated [People who match rules now and in the
+                    future]':'' }}</td>
             </tr>
             <tr>
                 <td><strong>Campaign Status</strong></td>
@@ -332,16 +340,16 @@
 
 <p-overlayPanel header="Header" #userIDs [showCloseIcon]="true" [style]="{ width: '200px' }">
     <div>
-      <table class="table table-sm table-responsive table-bordered my-3">
-        <tbody>
-          <tr class="fw-bold">
-            <th>User ID</th>
-          </tr>
-          <tr *ngFor="let data of userIdentityList">
-            <td>{{data}}</td>
-          </tr>
-        </tbody>
-      </table>
+        <table class="table table-sm table-responsive table-bordered my-3">
+            <tbody>
+                <tr class="fw-bold">
+                    <th>User ID</th>
+                </tr>
+                <tr *ngFor="let data of userIdentityList">
+                    <td>{{data}}</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 </p-overlayPanel>
 
@@ -369,4 +377,3 @@
         </table>
     </div>
 </p-overlayPanel>
-
