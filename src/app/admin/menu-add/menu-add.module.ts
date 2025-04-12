@@ -15,6 +15,7 @@ import { CardModule } from 'primeng/card';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { RippleModule } from 'primeng/ripple';
 import { RouterModule } from '@angular/router';
+import { DialogModule } from 'primeng/dialog';
 
 @NgModule({
   declarations: [
@@ -35,6 +36,7 @@ import { RouterModule } from '@angular/router';
     ProgressSpinnerModule,
     RippleModule,
     RouterModule,
+    DialogModule,
   ],
 })
 export class MenuAddModule {}
