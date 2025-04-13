@@ -85,25 +85,28 @@ export class MenuListComponent implements OnInit {
   updateSubMenu(): void {
     if (this.selectedSubMenu) {
       console.log('selectedSubMenu', this.selectedSubMenu);
-      this.menuService
-        .updateSubMenu({
-          id: this.selectedSubMenu.id,
-          body: {
-            menuName: this.selectedSubMenu.menuName,
-            menuUrl: this.selectedSubMenu.menuUrl,
-            newCategoryId: this.selectedSubMenu.newCategoryId,
-            position: this.selectedSubMenu.position,
-            icon: this.selectedSubMenu.icon,
-            isActive: this.selectedSubMenu.isActive,
-          },
-        })
-        .subscribe({
-          next: () => {
-            this.showSubMenuDialog = false;
-            this.loadMenuItems();
-          },
-          error: (error) => console.error('Update failed', error),
-        });
+
+      console.log('selectedMainMenu', this.selectedMainMenu);
+
+      // this.menuService
+      //   .updateSubMenu({
+      //     id: this.selectedSubMenu.id,
+      //     body: {
+      //       menuName: this.selectedSubMenu.menuName,
+      //       menuUrl: this.selectedSubMenu.menuUrl,
+      //       newCategoryId: this.selectedSubMenu.newCategoryId,
+      //       position: this.selectedSubMenu.position,
+      //       icon: this.selectedSubMenu.icon,
+      //       isActive: this.selectedSubMenu.isActive,
+      //     },
+      //   })
+      //   .subscribe({
+      //     next: () => {
+      //       this.showSubMenuDialog = false;
+      //       this.loadMenuItems();
+      //     },
+      //     error: (error) => console.error('Update failed', error),
+      //   });
     }
   }
 
@@ -111,7 +114,7 @@ export class MenuListComponent implements OnInit {
     if (this.selectedMainMenu) {
       this.menuService
         .updateMainMenu({
-          id: this.selectedMainMenu.id,
+          id: this.selectedMainMenu.categoryId!,
           body: {
             name: this.selectedMainMenu.menuName,
             position: this.selectedMainMenu.position,
