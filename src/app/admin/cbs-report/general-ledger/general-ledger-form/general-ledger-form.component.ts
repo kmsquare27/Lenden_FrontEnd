@@ -73,6 +73,7 @@ export class GeneralLedgerFormComponent implements OnInit {
   glAccountlist: any[] = [];
 
   today: Date = new Date();
+  window = window;
 
   constructor(
     private activatedRoute: ActivatedRoute,
