@@ -52,8 +52,8 @@ export class MenuService {
   createMenu(menu: Menu): Observable<MenuResponse> {
     return this.http.post<MenuResponse>(this.requestaddmenu, menu);
   }
-  getMenu(): Observable<MenuResponse> {
-    return this.http.get<MenuResponse>(this.getMenuUrl);
+  getMenu(): Observable<any> {
+    return this.http.get<any>(this.getMenuUrl);
   }
   getMenuLinkId(mainMenuId: number): Observable<any> {
     const url = `${this.getLinkIdUrl}/${mainMenuId}`;

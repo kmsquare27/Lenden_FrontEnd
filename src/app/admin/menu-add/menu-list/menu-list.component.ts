@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { MenuItem, SubMenuItem } from '../menu-add.model';
 import { MenuService } from '../menu.service';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-menu-list',
@@ -65,10 +65,6 @@ export class MenuListComponent implements OnInit {
     return this.first === 0;
   }
   editSubMenu(subMenu: SubMenuItem, mainMenu: MenuItem): void {
-    // Initialize selectedSubMenu with subMenu data and parent main menu's ID
-
-    console.log('subMenu', subMenu);
-    console.log('mainMenu', mainMenu);
     this.selectedSubMenu = {
       ...subMenu,
       newCategoryId: mainMenu.id, // Or subMenu.categoryId if available
@@ -133,8 +129,9 @@ export class MenuListComponent implements OnInit {
   }
 
   private loadMainMenusForDropdown(): void {
-    this.menuService.getMenuList().subscribe({
-      next: (response) => (this.mainMenus = response.data),
+    this.menuService.getMenu().subscribe({
+      next: (response) =>
+        (this.mainMenus = response.data.filter((menu: any) => menu.isActive)),
       error: (error) => console.error('Error loading main menus', error),
     });
   }
