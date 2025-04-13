@@ -16,6 +16,8 @@ export class MenuService {
   private getLinkIdUrl: string;
   private getMenusForList: string;
   private subMenuDetails: string;
+  private menuEdit: string;
+  private subMenuEdit: string;
 
   constructor(
     private http: HttpClient,
@@ -39,13 +41,19 @@ export class MenuService {
     this.subMenuDetails = this.applicationService.getEndpointFor(
       'admin/menu/operation-url'
     );
+    this.subMenuEdit = this.applicationService.getEndpointFor(
+      'admin/menu/update/menu-link'
+    );
+    this.menuEdit = this.applicationService.getEndpointFor(
+      'admin/menu/update/menu-category'
+    );
   }
 
   createMenu(menu: Menu): Observable<MenuResponse> {
     return this.http.post<MenuResponse>(this.requestaddmenu, menu);
   }
-  getMenu(): Observable<MenuResponse> {
-    return this.http.get<MenuResponse>(this.getMenuUrl);
+  getMenu(): Observable<any> {
+    return this.http.get<any>(this.getMenuUrl);
   }
   getMenuLinkId(mainMenuId: number): Observable<any> {
     const url = `${this.getLinkIdUrl}/${mainMenuId}`;
@@ -67,5 +75,12 @@ export class MenuService {
 
   getSubMenuDetails(subMenuId: number): Observable<any> {
     return this.http.get<any>(`${this.subMenuDetails}/${subMenuId}`);
+  }
+  updateMainMenu({ id, body }: { id: number; body: any }): Observable<any> {
+    return this.http.put(`${this.menuEdit}/${id}`, body);
+  }
+
+  updateSubMenu({ id, body }: { id: number; body: any }): Observable<any> {
+    return this.http.put(`${this.subMenuEdit}/${id}`, body);
   }
 }

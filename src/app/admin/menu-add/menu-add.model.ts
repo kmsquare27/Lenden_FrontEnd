@@ -42,4 +42,5 @@ export interface SubMenuItem {
   position: number;
   icon: string;
   isActive: boolean;
+  newCategoryId?: number;
 }

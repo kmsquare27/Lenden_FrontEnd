@@ -48,7 +48,7 @@
         <ng-template pTemplate="paginatorright"> </ng-template>
     </p-table>
 
-    <p-table *ngIf="userType === 'customer'" [value]="feedbackList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    <p-table *ngIf="userType === 'user'" [value]="feedbackList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
         [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
         [totalRecords]="totalSize" [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">

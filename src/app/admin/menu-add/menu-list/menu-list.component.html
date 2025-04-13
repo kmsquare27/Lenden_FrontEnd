@@ -1,4 +1,36 @@
 <div class="card">
+  <div class="flex gap-2 justify-end">
+    <button
+      pButton
+      type="button"
+      label="Add Main Menu"
+      icon="pi pi-plus"
+      class="p-button-sm p-button-primary"
+      (click)="navigateToAddMainMenu()"
+      title="Add Main Menu"
+    ></button>
+
+    <button
+      pButton
+      type="button"
+      label="Add Sub-Menu"
+      icon="pi pi-plus"
+      class="p-button-sm p-button-success"
+      (click)="navigateToAddSubMenu()"
+      title="Add Sub-Menu"
+    ></button>
+
+    <button
+      pButton
+      type="button"
+      label="Give API Permission"
+      icon="pi pi-cog"
+      class="p-button-sm p-button-warning"
+      (click)="navigateToApiPermission()"
+      title="Give API Permission"
+    ></button>
+  </div>
+
   <!-- menu-list.component.html -->
   <div class="container mx-auto p-4">
     <h1 class="text-2xl font-bold mb-6">Menu List</h1>
@@ -20,7 +52,7 @@
           <th class="text-left">URL</th>
           <th class="text-left">Position</th>
           <th class="text-left">Status</th>
-          <th class="text-left">Details</th>
+          <th class="text-left">Actions</th>
         </tr>
       </ng-template>
 
@@ -52,8 +84,33 @@
                 pButton
                 pRipple
                 icon="pi pi-eye"
-                class="p-button-rounded p-button-sm p-button-info"
+                class="p-button-rounded p-button-sm p-button-info mx-1"
+                pTooltip="View Details"
+                tooltipPosition="top"
                 (click)="viewSubMenuDetails(subMenu)"
+                title="View Details"
+              ></button>
+
+              <button
+                pButton
+                pRipple
+                icon="pi pi-pencil"
+                class="p-button-rounded p-button-sm p-button-warning mx-1"
+                pTooltip="Edit Sub-Menu"
+                tooltipPosition="top"
+                (click)="editSubMenu(subMenu, menuItem)"
+                title="Edit Sub-Menu"
+              ></button>
+
+              <button
+                pButton
+                pRipple
+                icon="pi pi-pencil"
+                class="p-button-rounded p-button-sm p-button-success mx-1"
+                pTooltip="Edit Main Menu"
+                tooltipPosition="top"
+                (click)="editMainMenu(menuItem)"
+                title="Edit Main Menu"
               ></button>
             </td>
           </tr>
@@ -75,3 +132,177 @@
     </p-table>
   </div>
 </div>
+
+<!-- Edit Sub-Menu Dialog -->
+<p-dialog
+  header="Edit Sub-Menu"
+  [(visible)]="showSubMenuDialog"
+  [style]="{ width: '500px' }"
+  [modal]="true"
+>
+  <form *ngIf="selectedSubMenu" (ngSubmit)="updateSubMenu()" class="p-fluid">
+    <div class="p-field">
+      <label for="subMenuName">Menu Name</label>
+      <input
+        id="subMenuName"
+        type="text"
+        pInputText
+        [(ngModel)]="selectedSubMenu.menuName"
+        name="menuName"
+        required
+      />
+    </div>
+
+    <div class="p-field">
+      <label for="menuUrl">Menu URL</label>
+      <input
+        id="menuUrl"
+        type="text"
+        pInputText
+        [(ngModel)]="selectedSubMenu.menuUrl"
+        name="menuUrl"
+        required
+      />
+    </div>
+
+    <div class="p-field">
+      <label for="mainMenu">Main Menu</label>
+      <p-dropdown
+        id="mainMenu"
+        [options]="mainMenus"
+        [(ngModel)]="selectedSubMenu.newCategoryId"
+        optionLabel="name"
+        optionValue="id"
+        name="newCategoryId"
+        [required]="true"
+      >
+      </p-dropdown>
+    </div>
+
+    <div class="p-field">
+      <label for="position">Position</label>
+      <input
+        id="position"
+        type="number"
+        pInputText
+        [(ngModel)]="selectedSubMenu.position"
+        name="position"
+        required
+        min="1"
+      />
+    </div>
+
+    <div class="p-field">
+      <label for="icon">Icon</label>
+      <input
+        id="icon"
+        type="text"
+        pInputText
+        [(ngModel)]="selectedSubMenu.icon"
+        name="icon"
+      />
+    </div>
+
+    <div class="p-field-checkbox">
+      <p-checkbox
+        [(ngModel)]="selectedSubMenu.isActive"
+        name="isActive"
+        [binary]="true"
+        inputId="subActive"
+      ></p-checkbox>
+      <label for="subActive">Active Status</label>
+    </div>
+
+    <div class="p-dialog-footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-text"
+        (click)="showSubMenuDialog = false"
+        title="Cancel"
+      ></button>
+      <button
+        pButton
+        type="submit"
+        label="Save"
+        class="p-button-primary"
+        title="Save"
+      ></button>
+    </div>
+  </form>
+</p-dialog>
+
+<!-- Edit Main Menu Dialog -->
+<p-dialog
+  header="Edit Main Menu"
+  [(visible)]="showMainMenuDialog"
+  [style]="{ width: '500px' }"
+  [modal]="true"
+>
+  <form *ngIf="selectedMainMenu" (ngSubmit)="updateMainMenu()" class="p-fluid">
+    <div class="p-field">
+      <label for="mainMenuName">Menu Name</label>
+      <input
+        id="mainMenuName"
+        type="text"
+        pInputText
+        [(ngModel)]="selectedMainMenu.menuName"
+        name="menuName"
+        required
+      />
+    </div>
+
+    <div class="p-field">
+      <label for="mainPosition">Position</label>
+      <input
+        id="mainPosition"
+        type="number"
+        pInputText
+        [(ngModel)]="selectedMainMenu.position"
+        name="position"
+        [required]="true"
+        min="1"
+      />
+    </div>
+
+    <div class="p-field">
+      <label for="mainIcon">Icon</label>
+      <input
+        id="mainIcon"
+        type="text"
+        pInputText
+        [(ngModel)]="selectedMainMenu.icon"
+        name="icon"
+      />
+    </div>
+
+    <div class="p-field-checkbox">
+      <p-checkbox
+        [(ngModel)]="selectedMainMenu.isActive"
+        name="isActive"
+        [binary]="true"
+        inputId="mainActive"
+      ></p-checkbox>
+      <label for="mainActive">Active Status</label>
+    </div>
+
+    <div class="p-dialog-footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-text"
+        (click)="showMainMenuDialog = false"
+        title="Cancel"
+      ></button>
+      <button
+        pButton
+        type="submit"
+        label="Save"
+        class="p-button-primary"
+        title="Save"
+      ></button>
+    </div>
+  </form>
+</p-dialog>
