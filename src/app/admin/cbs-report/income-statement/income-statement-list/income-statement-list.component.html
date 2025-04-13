@@ -4,7 +4,7 @@
       <h3>Income Statement</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      
+
       <button class="btn btn-primary m-1"
         [disabled]="responseData.data.data.length === 0" (click)="exportReport()">
         Export
@@ -24,7 +24,7 @@
             {{ cell | number: '1.2-2'}}
           </td>
           <td *ngIf="dataList.data.columnHeaders[j].columnType !== 'numeric'" [ngClass]="{'fw-bold': j == 0}">
-            {{ cell }}
+            {{ cell | number: '1.2-2' }}
           </td>
         </ng-container>
       </tr>

@@ -47,7 +47,7 @@ export class IncomeStatementFormComponent implements OnInit {
 
   totalSize = 0;
   selectedItems: any = [];
-  
+
   isExportable: boolean = false;
 
   fromDate: any = new Date();
@@ -90,7 +90,7 @@ export class IncomeStatementFormComponent implements OnInit {
     this.initiateForm();
   }
 
-  
+
   initiateForm() {
     this.incomeStatementForm = this.formBuilder.group({
       endDate: ['', [Validators.required]],
@@ -160,7 +160,7 @@ export class IncomeStatementFormComponent implements OnInit {
       startDate: this.formattedStartDate,
       endDate: this.formattedEndDate,
     });
-  
+
     this.cbsReportService.getIncomeStatement(this.incomeStatementForm?.value).subscribe({
       next: (res: any) => {
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
@@ -206,7 +206,7 @@ export class IncomeStatementFormComponent implements OnInit {
         const cellWidth = cellContent.length || 0;
         contentWidths.push(cellWidth);
       }
-      const maxWidth = Math.max(...contentWidths, 12); 
+      const maxWidth = Math.max(...contentWidths, 12);
       ws['!cols'][colIndex] = { wch: maxWidth } as XLSX.ColInfo;
     }
 
@@ -249,26 +249,26 @@ export class IncomeStatementFormComponent implements OnInit {
     let flag = true, incomeExistance = false;
 
     for(let i = 0; i < value.length; i++) {
-      if(value[i].row[2] == 'Income') {
+      if(value[i].row[0] == 'Income') {
         if(flag) {
           this.dataList.data.data.push({
-            row: [value[i].row[2], value[i].row[0], value[i].row[1], value[i].row[3]]
+            row: [value[i].row[0], value[i].row[1], value[i].row[2], value[i].row[3], value[i].row[4], value[i].row[5]]
           });
           flag = false;
         }
         else {
           this.dataList.data.data.push({
-            row: [null, value[i].row[0], value[i].row[1], value[i].row[3]]
+            row: [null, value[i].row[1], value[i].row[2], value[i].row[3], value[i].row[4], value[i].row[5]]
           });
         }
-        this.totalIncome += Number(value[i].row[3]);
+        this.totalIncome += Number(value[i].row[5]);
         incomeExistance = true;
       }
     }
-    
+
     if(incomeExistance) {
       this.dataList.data.data.push({
-        row: ['Income Total', null, null, this.totalIncome]
+        row: ['Income Total', null, null, null, null,  this.totalIncome]
       })
     }
 
@@ -276,32 +276,32 @@ export class IncomeStatementFormComponent implements OnInit {
     let temp = true, expenseExistance = false;
 
     for(let i = 0; i < value.length; i++) {
-      if(value[i].row[2] == 'Expense') {
+      if(value[i].row[0] == 'Expense') {
         if(temp) {
           this.dataList.data.data.push({
-            row: [value[i].row[2], value[i].row[0], value[i].row[1], value[i].row[3]]
+            row: [value[i].row[0], value[i].row[1], value[i].row[2], value[i].row[3], value[i].row[4], value[i].row[5]]
           });
           temp = false;
         }
         else {
           this.dataList.data.data.push({
-            row: [null, value[i].row[0], value[i].row[1], value[i].row[3]]
+            row: [null, value[i].row[1], value[i].row[2], value[i].row[3], value[i].row[4], value[i].row[5]]
           });
         }
-        this.totalExpense += Number(value[i].row[3]);
+        this.totalExpense += Number(value[i].row[5]);
         expenseExistance = true;
       }
     }
 
     if(expenseExistance) {
       this.dataList.data.data.push({
-        row: ['Expense Total', null, null, this.totalExpense]
-      })  
+        row: ['Expense Total', null, null, null, null, this.totalExpense]
+      })
     }
-    
+
     if(this.listLength) {
       this.dataList.data.data.push({
-        row: ['Net Profit', null, null, this.totalIncome - this.totalExpense]
+        row: ['Net Profit', null, null, null, null, this.totalIncome - this.totalExpense]
       })
     }
   }
