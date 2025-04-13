@@ -42,7 +42,7 @@ export class MenuService {
       'admin/menu/operation-url'
     );
     this.subMenuEdit = this.applicationService.getEndpointFor(
-      'admin/menu/update/menu-link/'
+      'admin/menu/update/menu-link'
     );
     this.menuEdit = this.applicationService.getEndpointFor(
       'admin/menu/update/menu-category'
@@ -76,11 +76,11 @@ export class MenuService {
   getSubMenuDetails(subMenuId: number): Observable<any> {
     return this.http.get<any>(`${this.subMenuDetails}/${subMenuId}`);
   }
-  updateMainMenu(id: number, body: any): Observable<any> {
-    return this.http.put(`${this.menuEdit}`, body);
+  updateMainMenu({ id, body }: { id: number; body: any }): Observable<any> {
+    return this.http.put(`${this.menuEdit}/${id}`, body);
   }
 
-  updateSubMenu(id: number, body: any): Observable<any> {
-    return this.http.put(`${this.subMenuEdit}${id}`, body);
+  updateSubMenu({ id, body }: { id: number; body: any }): Observable<any> {
+    return this.http.put(`${this.subMenuEdit}/${id}`, body);
   }
 }

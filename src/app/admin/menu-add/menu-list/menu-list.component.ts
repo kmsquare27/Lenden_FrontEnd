@@ -66,6 +66,9 @@ export class MenuListComponent implements OnInit {
   }
   editSubMenu(subMenu: SubMenuItem, mainMenu: MenuItem): void {
     // Initialize selectedSubMenu with subMenu data and parent main menu's ID
+
+    console.log('subMenu', subMenu);
+    console.log('mainMenu', mainMenu);
     this.selectedSubMenu = {
       ...subMenu,
       newCategoryId: mainMenu.id, // Or subMenu.categoryId if available
@@ -81,14 +84,18 @@ export class MenuListComponent implements OnInit {
 
   updateSubMenu(): void {
     if (this.selectedSubMenu) {
+      console.log('selectedSubMenu', this.selectedSubMenu);
       this.menuService
-        .updateSubMenu(this.selectedSubMenu.id, {
-          menuName: this.selectedSubMenu.menuName,
-          menuUrl: this.selectedSubMenu.menuUrl,
-          newCategoryId: this.selectedSubMenu.newCategoryId,
-          position: this.selectedSubMenu.position,
-          icon: this.selectedSubMenu.icon,
-          isActive: this.selectedSubMenu.isActive,
+        .updateSubMenu({
+          id: this.selectedSubMenu.id,
+          body: {
+            menuName: this.selectedSubMenu.menuName,
+            menuUrl: this.selectedSubMenu.menuUrl,
+            newCategoryId: this.selectedSubMenu.newCategoryId,
+            position: this.selectedSubMenu.position,
+            icon: this.selectedSubMenu.icon,
+            isActive: this.selectedSubMenu.isActive,
+          },
         })
         .subscribe({
           next: () => {
@@ -103,11 +110,14 @@ export class MenuListComponent implements OnInit {
   updateMainMenu(): void {
     if (this.selectedMainMenu) {
       this.menuService
-        .updateMainMenu(this.selectedMainMenu.id, {
-          name: this.selectedMainMenu.menuName,
-          position: this.selectedMainMenu.position,
-          isActive: this.selectedMainMenu.isActive,
-          icon: this.selectedMainMenu.icon,
+        .updateMainMenu({
+          id: this.selectedMainMenu.id,
+          body: {
+            name: this.selectedMainMenu.menuName,
+            position: this.selectedMainMenu.position,
+            isActive: this.selectedMainMenu.isActive,
+            icon: this.selectedMainMenu.icon,
+          },
         })
         .subscribe({
           next: () => {
