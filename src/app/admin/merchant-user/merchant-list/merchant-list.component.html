@@ -52,23 +52,23 @@
 
         <td>
           <div class="btn-wrapper">
-            <button (click)="sendResetEmail(merchantInfo.userName)" pButton pRipple type="button" icon="pi pi-send"
+            <p-button icon="pi pi-send" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
               pTooltip="Send Email to Reset Password" tooltipPosition="top"
-              class="p-button-rounded p-button-secondary p-button-text"></button>
-            <button [routerLink]="['./', 'edit', merchantInfo.id]" pButton pRipple type="button"
-              icon="fa-regular fa-pen-to-square" pTooltip="Edit" tooltipPosition="top"
-              class="p-button-rounded p-button-text p-button-secondary"></button>
-            <button [routerLink]="['./', 'details', merchantInfo.id]" pButton pRipple type="button"
-              class="p-button-rounded p-button-secondary p-button-text !p-4 details-button" pTooltip="Details"
-              tooltipPosition="top"></button>
-            <button pButton pRipple type="button" icon="pi pi-list"
+              (click)="sendResetEmail(merchantInfo.userName)"></p-button>
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="['./', 'edit', merchantInfo.id]"></p-button>
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
+              [routerLink]="['./', 'details', merchantInfo.id]"></p-button>
+            <p-button icon="pi pi-list" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
               class="p-button-rounded p-button-secondary p-button-text" [pTooltip]="
                 merchantInfo.role === 1001 || merchantInfo.role === 1002
                   ? 'Menu Permissions'
                   : 'Menu Permissions (Not Allowed)'
               " tooltipPosition="top" [disabled]="
                 merchantInfo.role !== 1001 && merchantInfo.role !== 1002
-              " [routerLink]="['menu-permission', merchantInfo.userName]"></button>
+              " [routerLink]="['menu-permission', merchantInfo.userName]"></p-button>
           </div>
         </td>
       </tr>
