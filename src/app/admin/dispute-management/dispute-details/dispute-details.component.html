@@ -1,0 +1,53 @@
+<div class="card p-4">
+  <h2 class="text-2xl font-bold mb-4">Dispute Details</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+      <p><strong>Complain Ref No:</strong> {{ dispute?.complainRefNo }}</p>
+      <p>
+        <strong>Transaction Ref No:</strong> {{ dispute?.transactionRefNo }}
+      </p>
+      <p><strong>Feature:</strong> {{ dispute?.transactionFeatureName }}</p>
+    </div>
+    <div>
+      <p>
+        <strong>Status:</strong>
+        <span
+          class="inline-block px-3 py-1 rounded-full text-sm font-medium"
+          [ngClass]="getStatusClass(dispute?.complainStatus)"
+        >
+          {{ getStatusText(dispute?.complainStatus) }}
+        </span>
+      </p>
+      <p>
+        <strong>Created Date:</strong>
+        {{ dispute?.createdDate | date : "medium" }}
+      </p>
+      <p>
+        <strong>Elapsed Time:</strong>
+        {{ getElapsedTimeDisplay(dispute?.createdDate) }}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <h3 class="text-xl font-semibold mb-2">Description</h3>
+    <p>{{ dispute?.complainDetails }}</p>
+  </div>
+
+  <div class="mt-4" *ngIf="imageUrl">
+    <h3 class="text-xl font-semibold mb-2">Uploaded Document</h3>
+    <img
+      [src]="imageUrl"
+      alt="Uploaded document"
+      class="max-w-full h-auto max-h-64"
+    />
+  </div>
+
+  <button
+    class="mt-4 bg-[#0083CB] text-white px-4 py-2 rounded"
+    (click)="goBack()"
+  >
+    Back to List
+  </button>
+</div>

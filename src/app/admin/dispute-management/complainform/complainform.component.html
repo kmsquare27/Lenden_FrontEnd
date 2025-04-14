@@ -1,0 +1,97 @@
+<div class="card h-full">
+  <div class="border rounded-lg p-6 w-full max-w-md mx-auto space-y-4 bg-white">
+    <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
+      <!-- Select Services -->
+      <div>
+        <label class="block font-semibold">Select Services*</label>
+        <select
+          formControlName="service"
+          class="mt-1 w-full p-2 border rounded"
+        >
+          <option value="">-- Select --</option>
+          <option *ngFor="let service of services" [value]="service">
+            {{ service }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Transaction ID -->
+      <div>
+        <label class="block font-semibold">Transaction ID (Optional)</label>
+        <input
+          type="text"
+          formControlName="transactionId"
+          class="mt-1 w-full p-2 border rounded"
+          placeholder="Enter Transaction ID"
+        />
+      </div>
+
+      <!-- Problem Type -->
+      <div>
+        <label class="block font-semibold">Problem Type*</label>
+        <select
+          formControlName="problemType"
+          class="mt-1 w-full p-2 border rounded"
+        >
+          <option value="">-- Select --</option>
+          <option *ngFor="let problem of problems" [value]="problem">
+            {{ problem }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Upload File -->
+      <div>
+        <label class="block font-semibold">Upload File</label>
+        <div class="border-2 border-dashed rounded p-4 text-center">
+          <input
+            type="file"
+            (change)="onFileSelected($event)"
+            class="hidden"
+            id="fileInput"
+          />
+          <label for="fileInput" class="cursor-pointer text-blue-500"
+            >Browse File</label
+          >
+        </div>
+      </div>
+
+      <!-- Uploaded File Preview -->
+      <div
+        *ngIf="uploadedFile"
+        class="flex items-center border p-2 rounded mt-2"
+      >
+        <img
+          [src]="filePreview"
+          alt="Uploaded"
+          class="w-10 h-10 object-cover rounded mr-3"
+        />
+        <div class="flex-1">
+          <p class="text-sm">{{ uploadedFile.name }} (100%)</p>
+          <p class="text-green-600 text-xs">Completed</p>
+        </div>
+        <button
+          type="button"
+          (click)="removeFile()"
+          class="text-red-500 text-xl ml-3"
+        >
+          &times;
+        </button>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex justify-end gap-4 pt-4">
+        <button type="button" class="px-4 py-2 rounded border text-gray-700">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="!ticketForm.valid"
+          class="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700"
+        >
+          Save
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

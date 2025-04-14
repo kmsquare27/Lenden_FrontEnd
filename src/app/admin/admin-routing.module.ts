@@ -642,6 +642,13 @@ const routes: Routes = [
         loadChildren: () =>
           import('./menu-add/menu-add.module').then((m) => m.MenuAddModule),
       },
+      {
+        path: 'dispute',
+        loadChildren: () =>
+          import('./dispute-management/dispute-management.module').then(
+            (m) => m.DisputeManagementModule
+          ),
+      },
     ],
   },
 ];
