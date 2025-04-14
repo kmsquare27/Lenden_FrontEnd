@@ -36,12 +36,9 @@
           <div class="btn-wrapper">
             <!-- <button pButton pRipple type="button" icon="pi pi-eye"
                           class="p-button-rounded p-button-text"></button> -->
-            <button pButton
-              pRipple
-              type="button"
-              icon="fa-regular fa-pen-to-square" pTooltip="Edit" tooltipPosition="top"
-              class="p-button-rounded p-button-text p-button-secondary"
-              [routerLink]="['./', 'edit', tfaConfig.tfaFeatureCode]"></button>
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="['./', 'edit', tfaConfig.tfaFeatureCode]"></p-button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                           class="p-button-rounded p-button-text p-button-danger" (click)="delete(role.id)"></button> -->
           </div>

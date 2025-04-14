@@ -53,14 +53,10 @@
         <td>{{ unSanction.status ? "Active" : "Inactive" }}</td>
         <td>
           <div class="btn-wrapper">
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="fa-regular fa-pen-to-square" pTooltip="Edit" tooltipPosition="top"
-              class="p-button-rounded p-button-text p-button-secondary"
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Edit" tooltipPosition="top"
               [routerLink]="['./', 'edit', unSanction.nid]"
-            ></button>
+            ></p-button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                 class="p-button-rounded p-button-text p-button-danger" (click)="delete(transactionFeature.id)"></button> -->
           </div>

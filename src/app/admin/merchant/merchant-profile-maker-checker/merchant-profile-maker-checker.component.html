@@ -28,13 +28,11 @@
                 <td>{{ request.userIdentity }}</td>
                 <td>{{ request.dateTime | date: 'dd/MM/yyyy hh:mm a'}}</td>
                 <td>
-                    <button 
-                     pButton 
-		             pRipple 
-		             type="button"
-                     class="p-button-rounded p-button-secondary p-button-text !p-4 details-button" pTooltip="Details"
-                     tooltipPosition="top"
-                     (click)="showDetails(request)"></button>
+                    <div class="btn-wrapper">
+                        <p-button icon="pi pi-eye"
+                            styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                            pTooltip="View Details" tooltipPosition="top" (click)="showDetails(request)"></p-button>
+                    </div>
                     <!-- <div class="btn-wrapper">
                         <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Approve"
                             tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
@@ -56,42 +54,45 @@
 
 <p-overlayPanel #approveForm [showCloseIcon]="false" [style]="{ width: '550px' }">
     <ng-template pTemplate>
-      <div class="col-12 form-container">
-        <div class="p-fluid p-formgrid grid col-12">
-          <!-- Display request details table -->
-          <table class="table table-bordered">
-            <tbody>
-              <tr *ngFor="let detail of getRequestDetails(currentRequestData.requestDetails)">
-                <td>{{ detail.key }}</td>
-                <td style="max-width: 300px; word-wrap: break-word;">{{ detail.value }}</td>
-              </tr>
-            </tbody>
-          </table>
-  
-          <!-- Input for remarks -->
-          <div class="col-12">
-            <div class="p-inputgroup">
-              <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" name="comments" required>
+        <div class="col-12 form-container">
+            <div class="p-fluid p-formgrid grid col-12">
+                <!-- Display request details table -->
+                <table class="table table-bordered">
+                    <tbody>
+                        <tr *ngFor="let detail of getRequestDetails(currentRequestData.requestDetails)">
+                            <td>{{ detail.key }}</td>
+                            <td style="max-width: 300px; word-wrap: break-word;">{{ detail.value }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Input for remarks -->
+                <div class="col-12">
+                    <div class="p-inputgroup">
+                        <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" name="comments"
+                            required>
+                    </div>
+                </div>
+
+                <!-- Buttons for cancel and approve -->
+                <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+                    <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(approveForm, $event)">
+                        Cancel
+                    </button>
+                    <button class="btn btn-danger m-1" [disabled]="comments === ''"
+                        (click)="updateStatus(currentRequestData.id, currentRequestData.actionTypeCode, 3)">
+                        Reject
+                    </button>
+                    <button class="btn btn-primary m-1" [disabled]="comments === ''"
+                        (click)="updateStatus(currentRequestData.id, currentRequestData.actionTypeCode, 2)">
+                        Approve
+                    </button>
+                </div>
             </div>
-          </div>
-  
-          <!-- Buttons for cancel and approve -->
-          <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-            <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(approveForm, $event)">
-                Cancel
-            </button>
-            <button class="btn btn-danger m-1" [disabled]="comments === ''" (click)="updateStatus(currentRequestData.id, currentRequestData.actionTypeCode, 3)">
-                Reject
-            </button>
-            <button class="btn btn-primary m-1" [disabled]="comments === ''" (click)="updateStatus(currentRequestData.id, currentRequestData.actionTypeCode, 2)">
-              Approve
-            </button>
-          </div>
         </div>
-      </div>
     </ng-template>
-  </p-overlayPanel>
-  
+</p-overlayPanel>
+
 
 <p-overlayPanel #rejectForm [showCloseIcon]="false" [style]="{ width: '450px' }">
     <ng-template pTemplate>
@@ -107,7 +108,8 @@
                     <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(rejectForm, $event)">
                         Cancel
                     </button>
-                    <button class="btn btn-danger m-1" (click)="updateStatus(currentRequestData.id, currentRequestData.actionTypeCode, 3)">
+                    <button class="btn btn-danger m-1"
+                        (click)="updateStatus(currentRequestData.id, currentRequestData.actionTypeCode, 3)">
                         Reject
                     </button>
                 </div>

@@ -38,12 +38,13 @@
         <td>{{ transactionFeature.createDate }}</td>
         <td>
           <div class="btn-wrapper">
-            <button pButton pRipple type="button" icon="fa-regular fa-pen-to-square" pTooltip="Edit"
-              tooltipPosition="top" class="p-button-rounded p-button-text p-button-secondary" [routerLink]="[
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="[
                             './',
                             'edit',
                             transactionFeature.transactionFeatureCode
-                          ]"></button>
+                          ]"></p-button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
               class="p-button-rounded p-button-text p-button-danger" (click)="delete(transactionFeature.id)"></button> -->
           </div>

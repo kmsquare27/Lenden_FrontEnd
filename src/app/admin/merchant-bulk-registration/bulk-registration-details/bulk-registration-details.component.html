@@ -56,33 +56,16 @@
         <td>{{ merchant.remarks }}</td>
         <td>
           <div class="btn-wrapper text-left">
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-info-circle"
-              pTooltip="eKYC Details" tooltipPosition="top"
-              class="p-button-rounded p-button-text"
-              (click)="showDetails(merchant)" [disabled]="!merchant.ekycData"
-            ></button>
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-pencil"
-              pTooltip="Edit" tooltipPosition="top"
-              class="p-button-rounded p-button-text"
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="View Details" tooltipPosition="top"
+            (click)="showDetails(merchant)" [disabled]="!merchant.ekycData"></p-button>
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Edit" tooltipPosition="top"
               [routerLink]="['./edit/', merchant?.id]"
-            ></button>
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-upload"
-              pTooltip="Update/Add Documents" tooltipPosition="top"
-              class="p-button-rounded p-button-text"
-              (click)="addDocuments(merchant)"
-            ></button>
+            ></p-button>
+            <p-button icon="pi pi-upload" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Update/Add Documents" tooltipPosition="top"
+            (click)="addDocuments(merchant)"></p-button>
           </div>
         </td>
       </tr>

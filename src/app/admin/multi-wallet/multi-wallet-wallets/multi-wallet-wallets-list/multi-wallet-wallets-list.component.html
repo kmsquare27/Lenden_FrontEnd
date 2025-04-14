@@ -49,17 +49,13 @@
             <td>{{ walletInfo.value }}</td>
             <td>{{ walletInfo.code }}</td>
             <td>
-              <button
-                pButton
-                pRipple
-                type="button"
-                icon="fa-regular fa-pen-to-square" pTooltip="Edit" tooltipPosition="top"
-                class="p-button-rounded p-button-text p-button-secondary"
+              <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Edit" tooltipPosition="top"
                 [routerLink]="[
                   '/admin/multi-wallet/wallets/details',
                   walletInfo?.key
                 ]"
-              ></button>
+              ></p-button>
             </td>
           </tr>
         </ng-template>
