@@ -642,6 +642,11 @@ const routes: Routes = [
         loadChildren: () =>
           import('./menu-add/menu-add.module').then((m) => m.MenuAddModule),
       },
+      {
+        path: 'ekyc',
+        loadChildren: () =>
+          import('./ekyc/ekyc.module').then((m) => m.EkycModule),
+      },
     ],
   },
 ];
