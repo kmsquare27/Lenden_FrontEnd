@@ -1,16 +1,16 @@
-import { TempRequestService } from './../../../core/services/temp-request.service';
 import { HttpResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { finalize, Observable } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { TempRequestService } from './../../../core/services/temp-request.service';
 
+import { jwtDecode } from 'jwt-decode';
+import { DynamicMenuService } from '../../dynamic-menu/dynamic-menu.service';
 import { IRole, NewRole } from '../role.model';
 import { RoleService } from '../role.service';
-import { DynamicMenuService } from '../../dynamic-menu/dynamic-menu.service';
-
 type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<
   Omit<T, 'id'>
 > & { id: T['id'] };
@@ -60,10 +60,21 @@ export class RoleFormComponent {
   ) {}
 
   ngOnInit(): void {
-    const roleId = this.activatedRoute.snapshot.params['id'] || null;
-    console.log(roleId);
-    if (roleId !== null) {
-      this.getDetails(roleId);
+    // const roleId = this.activatedRoute.snapshot.params['id'] || null;
+    let decoded: any;
+
+    const token = sessionStorage.getItem('authtoken');
+    if (token) {
+      try {
+        decoded = jwtDecode<any>(token);
+        console.log('Decoded token:', decoded.userRole[0]);
+      } catch (err) {
+        console.error('Invalid token', err);
+      }
+    }
+    // console.log(roleId);
+    if (decoded.userRole[0] !== null) {
+      this.getDetails(decoded.userRole[0]);
       this.isEditMode = true;
     }
 
