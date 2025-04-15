@@ -5,134 +5,87 @@
     <!-- container -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 mb-4">
       <!-- Card 1: User Balance -->
-      <div
-        class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md"
-      >
+      <div class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md">
         <div class="flex items-center justify-center">
-          <p-image
-            src="../../../assets/images/users/userBalance.svg"
-            alt="balance-icon"
-            width="36"
-            height="36"
-          ></p-image>
+          <p-image src="../../../assets/images/users/userBalance.svg" alt="balance-icon" width="36"
+            height="36"></p-image>
         </div>
         <div class="flex flex-col">
           <span class="text-gray-500 text-sm">{{
             balanceData[0].balanceName
-          }}</span>
+            }}</span>
           <div class="flex flex-row gap-2">
-            <p-image
-              src="../../../assets/images/users/usertk.svg"
-              alt="tk-icon"
-              width="20"
-              height="20"
-            ></p-image>
+            <p-image src="../../../assets/images/users/usertk.svg" alt="tk-icon" width="20" height="20"></p-image>
             <span class="text-slate-800 text-xl font-semibold">{{
               balanceData[0].balanceValue | number
-            }}</span>
+              }}</span>
           </div>
         </div>
       </div>
 
       <!-- Card 2: Merchant Balance -->
-      <div
-        class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md"
-      >
+      <div class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md">
         <div class="flex items-center justify-center">
-          <p-image
-            src="../../../assets/images/users/userBalance.svg"
-            alt="balance-icon"
-            width="36"
-            height="36"
-          ></p-image>
+          <p-image src="../../../assets/images/users/userBalance.svg" alt="balance-icon" width="36"
+            height="36"></p-image>
         </div>
         <div class="flex flex-col">
           <span class="text-gray-500 text-sm">{{
             balanceData[1].balanceName
-          }}</span>
+            }}</span>
           <div class="flex flex-row gap-2">
-            <p-image
-              src="../../../assets/images/users/usertk.svg"
-              alt="tk-icon"
-              width="20"
-              height="20"
-            ></p-image>
+            <p-image src="../../../assets/images/users/usertk.svg" alt="tk-icon" width="20" height="20"></p-image>
             <span class="text-slate-800 text-xl font-semibold">{{
               balanceData[1].balanceValue | number
-            }}</span>
+              }}</span>
           </div>
         </div>
       </div>
 
       <!-- Card 3: TCSA Balance -->
-      <div
-        class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md"
-      >
+      <div class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md">
         <div class="flex items-center justify-center">
-          <p-image
-            src="../../../assets/images/users/userBalance.svg"
-            alt="balance-icon"
-            width="36"
-            height="36"
-          ></p-image>
+          <p-image src="../../../assets/images/users/userBalance.svg" alt="balance-icon" width="36"
+            height="36"></p-image>
         </div>
         <div class="flex flex-col">
           <span class="text-gray-500 text-xs">{{
             balanceData[2].balanceName
-          }}</span>
+            }}</span>
           <div class="flex flex-row gap-2">
-            <p-image
-              src="../../../assets/images/users/usertk.svg"
-              alt="tk-icon"
-              width="20"
-              height="20"
-            ></p-image>
+            <p-image src="../../../assets/images/users/usertk.svg" alt="tk-icon" width="20" height="20"></p-image>
             <span class="text-slate-800 text-xl font-semibold">{{
               balanceData[2].balanceValue | number
-            }}</span>
+              }}</span>
           </div>
         </div>
       </div>
-      <div
-        class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md"
-      >
+      <!-- <div class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md">
         <div class="flex items-center justify-center">
-          <p-image
-            src="../../../assets/images/users/userCard.svg"
-            alt="balance-icon"
-            width="36"
-            height="36"
-          ></p-image>
+          <p-image src="../../../assets/images/users/userCard.svg" alt="balance-icon" width="36" height="36"></p-image>
         </div>
         <div class="flex flex-col">
           <span class="text-gray-500 text-sm"> Active User </span>
           <div class="flex flex-row gap-2">
             <span class="text-slate-800 text-xl font-semibold">{{
               userStatus.activeUsers | number
-            }}</span>
+              }}</span>
           </div>
         </div>
       </div>
-      <div
-        class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md"
-      >
+      <div class="bg-white rounded-xl border-t border-[#00b1eb] p-4 flex items-center gap-4 shadow-md">
         <div class="flex items-center justify-center">
-          <p-image
-            src="../../../assets/images/users/userCard.svg"
-            alt="balance-icon"
-            width="36"
-            height="36"
-          ></p-image>
+          <p-image src="../../../assets/images/users/userCard.svg" alt="balance-icon" width="36" height="36"></p-image>
         </div>
         <div class="flex flex-col">
           <span class="text-gray-500 text-sm">Inactive User </span>
           <div class="flex flex-row gap-2">
             <span class="text-slate-800 text-xl font-semibold">{{
               userStatus.inactiveUsers | number
-            }}</span>
+              }}</span>
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
 
     <!-- <div class="card flex justify-content-space-between border-style">
@@ -311,19 +264,12 @@
     <!-- ================================== transaction history starts ============================================================ -->
 
     <div class="card transaction-history">
-      <div
-        style="display: flex; justify-content: space-between"
-        [class.row]="!isLarge"
-      >
+      <div style="display: flex; justify-content: space-between" [class.row]="!isLarge">
         <div>
           <h2>
             Transaction History
             <span [style.margin-left.px]="20">
-              <button
-                class="btn btn-primary m-2 mx-6 togole-button"
-                type="button"
-                (click)="toggleTimeChart()"
-              >
+              <button class="btn btn-primary m-2 mx-6 togole-button" type="button" (click)="toggleTimeChart()">
                 {{ showTimeChart ? "View Bar Chart" : "View Time Chart" }}
               </button>
             </span>
@@ -331,77 +277,35 @@
         </div>
         <div class="flex flex-row space-x-4">
           <span class="mt-1">
-            <label
-              htmlFor="username"
-              class="font-weight-bold h4"
-              style="margin-right: 5px"
-              >From:</label
-            >
-            <p-calendar
-              *ngIf="!disabled"
-              [disabled]="disabled"
-              dateFormat="yy-mm-dd"
-              [(ngModel)]="fromDate"
-              [showTime]="true"
-              [showSeconds]="true"
-              [maxDate]="maxFromDate"
-              appendTo="body"
-            >
+            <label htmlFor="username" class="font-weight-bold h4" style="margin-right: 5px">From:</label>
+            <p-calendar *ngIf="!disabled" [disabled]="disabled" dateFormat="yy-mm-dd" [(ngModel)]="fromDate"
+              [showTime]="true" [showSeconds]="true" [maxDate]="maxFromDate" appendTo="body">
             </p-calendar>
             <span *ngIf="disabled" class="font-weight-bold h4">{{
               fromDate
-            }}</span>
+              }}</span>
           </span>
           <span class="mt-1">
-            <label
-              htmlFor="username"
-              class="font-weight-bold h4"
-              style="margin-left: 20px; margin-right: 5px"
-              >To:</label
-            >
-            <p-calendar
-              *ngIf="!disabled"
-              [disabled]="disabled"
-              dateFormat="yy-mm-dd"
-              [(ngModel)]="toDate"
-              [showTime]="true"
-              [showSeconds]="true"
-              [minDate]="fromDate"
-              [maxDate]="maxToDate"
-              appendTo="body"
-            >
+            <label htmlFor="username" class="font-weight-bold h4"
+              style="margin-left: 20px; margin-right: 5px">To:</label>
+            <p-calendar *ngIf="!disabled" [disabled]="disabled" dateFormat="yy-mm-dd" [(ngModel)]="toDate"
+              [showTime]="true" [showSeconds]="true" [minDate]="fromDate" [maxDate]="maxToDate" appendTo="body">
             </p-calendar>
             <span *ngIf="disabled" class="font-weight-bold h4">{{
               toDate
-            }}</span>
+              }}</span>
           </span>
           <span>
-            <button
-              *ngIf="disabled"
+            <button *ngIf="disabled"
               class="px-2 py-1 border border-[#0083cb] text-[#0083cb] font-medium rounded-md bg-[#0083cb]/10 flex items-center space-x-2"
-              type="button"
-              (click)="onFill()"
-            >
-              <p-image
-                src="../../../assets/images/users/filtericon.svg"
-                alt="tk-icon"
-                width="14"
-                height="14"
-              ></p-image>
+              type="button" (click)="onFill()">
+              <p-image src="../../../assets/images/users/filtericon.svg" alt="tk-icon" width="14" height="14"></p-image>
               <span>Filter</span>
             </button>
-            <button
-              *ngIf="!disabled"
+            <button *ngIf="!disabled"
               class="px-2 py-1 border border-[#0083cb] text-[#0083cb] font-medium rounded-md bg-[#0083cb]/10 flex items-center space-x-2"
-              type="button"
-              (click)="onFilter()"
-            >
-              <p-image
-                src="../../../assets/images/users/filtericon.svg"
-                alt="tk-icon"
-                width="14"
-                height="14"
-              ></p-image>
+              type="button" (click)="onFilter()">
+              <p-image src="../../../assets/images/users/filtericon.svg" alt="tk-icon" width="14" height="14"></p-image>
               <span>Apply</span>
             </button>
           </span>
@@ -413,16 +317,10 @@
           <h3 class="text-center mb-4">
             Transaction Count (<span class="font-semibold">{{
               transactionCountTotal || 0 | number
-            }}</span
-            >)
+              }}</span>)
           </h3>
           <div class="text-center h-full">
-            <p-chart
-              type="bar"
-              [data]="barData"
-              [options]="barOptions"
-              style="height: 100%"
-            ></p-chart>
+            <p-chart type="bar" [data]="barData" [options]="barOptions" style="height: 100%"></p-chart>
           </div>
         </div>
 
@@ -430,62 +328,40 @@
         <div class="w-[30%] bg-white rounded-lg shadow-md p-4">
           <div class="text-center h-full flex flex-col">
             <div class="rel flex-1">
-              <p-chart
-                type="doughnut"
-                [data]="data"
-                [options]="options"
-                style="height: 100%"
-              ></p-chart>
-              <span
-                *ngIf="screenSize >= 1599"
+              <p-chart type="doughnut" [data]="data" [options]="options" style="height: 100%"></p-chart>
+              <span *ngIf="screenSize >= 1599"
                 class="center-value font-medium absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
-                pTooltip="{{ transactionCountTotal | number }}"
-                tooltipPosition="top"
-              >
+                pTooltip="{{ transactionCountTotal | number }}" tooltipPosition="top">
                 {{ formatNumber(transactionCountTotal || 0) }}
               </span>
-              <span
-                *ngIf="screenSize < 1599"
+              <span *ngIf="screenSize < 1599"
                 class="center-value font-medium absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[20px]"
-                pTooltip="{{ transactionCountTotal | number }}"
-                tooltipPosition="top"
-              >
+                pTooltip="{{ transactionCountTotal | number }}" tooltipPosition="top">
                 {{ formatNumber(transactionCountTotal || 0) }}
               </span>
             </div>
-            <h5
-              *ngIf="transactionCountTotal"
-              [style.color]="maxTransactionCountColor"
-              class="mt-2"
-            >
+            <h5 *ngIf="transactionCountTotal" [style.color]="maxTransactionCountColor" class="mt-2">
               {{
-                maxTransactionCountType +
-                  " " +
-                  formatNumber(maxTransactionCount || 0) +
-                  " " +
-                  "(" +
-                  maxTransactionCountPercentage +
-                  "%)"
+              maxTransactionCountType +
+              " " +
+              formatNumber(maxTransactionCount || 0) +
+              " " +
+              "(" +
+              maxTransactionCountPercentage +
+              "%)"
               }}
             </h5>
           </div>
         </div>
       </div>
 
-      <div
-        *ngIf="!showTimeChart"
-        style="font-weight: bolder; font-size: 15px; margin-bottom: 20px"
-      >
-        <span style="font-weight: bolder; font-size: 18px"
-          >Successful Transaction Count:&nbsp;&nbsp;</span
-        >
+      <div *ngIf="!showTimeChart" style="font-weight: bolder; font-size: 15px; margin-bottom: 20px">
+        <span style="font-weight: bolder; font-size: 18px">Successful Transaction Count:&nbsp;&nbsp;</span>
         <ng-container *ngFor="let type of transactionType; let i = index">
           <div class="display" (click)="toggleTypeStatus(i)">
-            <span [style.background-color]="color[i]" class="circle"></span
-            >&nbsp;
-            <span [ngClass]="{ 'thicker-line-through': !typeStatus[i] }"
-              >{{ type }} {{ transactionCount[i] | number }}</span
-            >&nbsp;&nbsp;
+            <span [style.background-color]="color[i]" class="circle"></span>&nbsp;
+            <span [ngClass]="{ 'thicker-line-through': !typeStatus[i] }">{{ type }} {{ transactionCount[i] | number
+              }}</span>&nbsp;&nbsp;
           </div>
         </ng-container>
       </div>
@@ -495,56 +371,33 @@
           <h3 style="text-align: center">
             Transaction Amount (<span>{{
               transactionAmountTotal || 0 | number
-            }}</span
-            >)
+              }}</span>)
           </h3>
           <div [class.row]="isLarge">
             <div class="text-center" [class.col-8]="isLarge">
-              <p-chart
-                type="bar"
-                [data]="barDataOfCount"
-                [options]="barOptions"
-              ></p-chart>
+              <p-chart type="bar" [data]="barDataOfCount" [options]="barOptions"></p-chart>
             </div>
             <div class="text-center" [class.col-4]="isLarge">
               <div class="rel">
-                <p-chart
-                  type="doughnut"
-                  [data]="dataOfAmount"
-                  [options]="options"
-                ></p-chart>
-                <span
-                  *ngIf="screenSize >= 1599"
-                  class="center-value"
-                  style="font-weight: 500"
-                  pTooltip="{{ transactionAmountTotal || 0 | number }}"
-                  tooltipPosition="top"
-                >
+                <p-chart type="doughnut" [data]="dataOfAmount" [options]="options"></p-chart>
+                <span *ngIf="screenSize >= 1599" class="center-value" style="font-weight: 500"
+                  pTooltip="{{ transactionAmountTotal || 0 | number }}" tooltipPosition="top">
                   {{ formatNumber(transactionAmountTotal || 0) }}
                 </span>
-                <span
-                  *ngIf="screenSize < 1599"
-                  class="center-value"
-                  style="font-weight: 500"
-                  [style.font-size.px]="20"
-                  pTooltip="{{ transactionAmountTotal || 0 | number }}"
-                  tooltipPosition="top"
-                >
+                <span *ngIf="screenSize < 1599" class="center-value" style="font-weight: 500" [style.font-size.px]="20"
+                  pTooltip="{{ transactionAmountTotal || 0 | number }}" tooltipPosition="top">
                   {{ formatNumber(transactionAmountTotal || 0) }}
                 </span>
               </div>
-              <h5
-                *ngIf="transactionAmountTotal"
-                [style.color]="maxTransactionAmountColor"
-              >
+              <h5 *ngIf="transactionAmountTotal" [style.color]="maxTransactionAmountColor">
                 {{
-                  maxTransactionAmountType +
-                    " " +
-                    formatNumber(maxTransactionAmount || 0) +
-                    " " +
-                    "(" +
-                    maxTransactionAmountPercentage +
-                    "%)"
+                maxTransactionAmountType +
+                " " +
+                formatNumber(maxTransactionAmount || 0) +
+                " " +
+                "(" +
+                maxTransactionAmountPercentage +
+                "%)"
                 }}
               </h5>
             </div>
@@ -553,16 +406,12 @@
       </div>
 
       <div *ngIf="!showTimeChart" style="font-weight: bolder; font-size: 15px">
-        <span style="font-weight: bolder; font-size: 18px"
-          >Successful Transaction Amount:&nbsp;&nbsp;</span
-        >
+        <span style="font-weight: bolder; font-size: 18px">Successful Transaction Amount:&nbsp;&nbsp;</span>
         <ng-container *ngFor="let type of transactionType; let i = index">
           <div class="display" (click)="toggleTypeStatusOfAmount(i)">
-            <span [style.background-color]="color[i]" class="circle"></span
-            >&nbsp;
-            <span [ngClass]="{ 'thicker-line-through': !typeStatusOfAmount[i] }"
-              >{{ type }} {{ transactionAmount[i] || 0 | number }}</span
-            >&nbsp;&nbsp;
+            <span [style.background-color]="color[i]" class="circle"></span>&nbsp;
+            <span [ngClass]="{ 'thicker-line-through': !typeStatusOfAmount[i] }">{{ type }} {{ transactionAmount[i] || 0
+              | number }}</span>&nbsp;&nbsp;
           </div>
         </ng-container>
       </div>
@@ -570,21 +419,12 @@
       <div *ngIf="showTimeChart" class="card">
         <div class="row flex-content">
           <h3 style="text-align: center">
-            Transaction Count (Hourly)<span style="margin-left: 30px"
-              ><p-dropdown
-                class="dropdown-box"
-                [options]="transactionTypeList"
-                [(ngModel)]="selectedType"
-                (onChange)="countTypeFilter()"
-              ></p-dropdown
-            ></span>
+            Transaction Count (Hourly)<span style="margin-left: 30px"><p-dropdown class="dropdown-box"
+                [options]="transactionTypeList" [(ngModel)]="selectedType"
+                (onChange)="countTypeFilter()"></p-dropdown></span>
           </h3>
           <div class="col-12 text-center">
-            <p-chart
-              type="line"
-              [data]="lineData"
-              [options]="lineOptions"
-            ></p-chart>
+            <p-chart type="line" [data]="lineData" [options]="lineOptions"></p-chart>
           </div>
         </div>
       </div>
@@ -593,21 +433,12 @@
         <div class="row flex-content">
           <h3 style="text-align: center">
             Transaction Amount (Hourly)
-            <span style="margin-left: 30px"
-              ><p-dropdown
-                class="dropdown-box"
-                [options]="transactionTypeList"
-                [(ngModel)]="selectedTypeOfAmount"
-                (onChange)="amountTypeFilter()"
-              ></p-dropdown
-            ></span>
+            <span style="margin-left: 30px"><p-dropdown class="dropdown-box" [options]="transactionTypeList"
+                [(ngModel)]="selectedTypeOfAmount" (onChange)="amountTypeFilter()"></p-dropdown></span>
           </h3>
           <div class="col-12 text-center">
-            <p-chart
-              type="line"
-              [data]="hourlyTransactionCountLineData"
-              [options]="hourlyTransactionCountOptions"
-            ></p-chart>
+            <p-chart type="line" [data]="hourlyTransactionCountLineData"
+              [options]="hourlyTransactionCountOptions"></p-chart>
           </div>
         </div>
       </div>
