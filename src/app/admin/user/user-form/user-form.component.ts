@@ -125,7 +125,7 @@ export class UserFormComponent implements OnInit {
       roleId: new FormControl(
         this.userData?.roleList && this.userData.roleList.length > 0
           ? this.userData.roleList[0].roleId
-          : null,
+          : '',
         [Validators.required]
       ),
       phoneNumber: new FormControl(this.userData?.phoneNumber ?? null, [
@@ -168,28 +168,31 @@ export class UserFormComponent implements OnInit {
       isActive: this.userData?.active,
       twoFactorAuthEnabled: this.userData?.twoFactorAuthEnabled,
     };
-
     this.updatedData = {
       userName: this.userForm?.value.userName,
       firstName: this.userForm?.value.firstName,
       lastName: this.userForm?.value.lastName,
       email: this.userForm?.value.email,
-      roleList: this.getRoleList(this.userForm?.value.roleId),
+      roleList: this.getRoleList([parseInt(this.userForm?.value.roleId)]),
       phoneNumber: this.userForm?.value.phoneNumber,
       isActive: this.userForm?.value.isActive,
       twoFactorAuthEnabled: this.userForm?.value.twoFactorAuthEnabled,
     };
-
     this.displayData = JSON.stringify(this.updatedData);
   }
 
   AddNewUser() {
     this.loadData();
     this.remarksDetails = 'New data has been created';
-    // delete this.userForm?.value['id'];
-    console.log(this.userForm?.value);
+    const roleId = [parseInt(this.userForm?.value.roleId)];
+    delete this.userForm?.value['id'];
+    delete this.userForm?.value['roleId'];
+    const payload = {
+      ...this.userForm?.value,
+      roleId: roleId,
+    };
     this.userService
-      .create(this.userForm?.value, this.displayData, this.remarksDetails)
+      .create(payload, this.displayData, this.remarksDetails)
       .subscribe({
         next: (res: any) => {
           this.alertService.showCommonAlertMessage(
@@ -213,9 +216,15 @@ export class UserFormComponent implements OnInit {
       this.previousData,
       this.updatedData
     );
+    const roleId = [parseInt(this.userForm?.value.roleId)];
+    delete this.userForm?.value['roleId'];
+    const payload = {
+      ...this.userForm?.value,
+      roleId: roleId,
+    };
     if (this.remarksDetails.startsWith('F')) {
       this.userService
-        .edit(this.userForm?.value, this.displayData, this.remarksDetails)
+        .edit(payload, this.displayData, this.remarksDetails)
         .subscribe({
           next: (res: any) => {
             this.alertService.showCommonAlertMessage(
