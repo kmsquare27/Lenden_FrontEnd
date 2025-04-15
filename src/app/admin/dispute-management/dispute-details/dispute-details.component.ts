@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { DisputeService } from '../dispute.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-dispute-details',
@@ -9,14 +12,42 @@ import { ActivatedRoute } from '@angular/router';
 export class DisputeDetailsComponent implements OnInit {
   dispute: any;
   imageUrl: string | null = null;
+  showTakeAction = false;
+  userRoleId: number = 0;
+  selectedAction = 'Resolved';
+  remarks = '';
+  showForm: boolean = true;
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(
+    private route: ActivatedRoute,
+    private complainService: DisputeService,
+    private alertService: AlertService
+  ) {}
 
   ngOnInit() {
     this.dispute = history.state.disputeData;
+    console.log('Dispute Data:', this.dispute);
     if (this.dispute.uploadedDocumentList) {
       this.imageUrl = this.dispute.uploadedDocumentList;
     }
+    this.checkTakeActionVisibility();
+  }
+  private checkTakeActionVisibility() {
+    // Get user role
+    this.complainService.fetchAccount().subscribe({
+      next: (response) => {
+        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.userRoleId = response.data.roleList[0]?.roleId;
+
+          // Show Take Action if status is pending and role is not 7001951
+          this.showTakeAction =
+            this.dispute?.complainStatus === 1 && this.userRoleId !== 7001951;
+        }
+      },
+      error: (error) => {
+        console.error('Error fetching account:', error);
+      },
+    });
   }
   getStatusClass(status: number): string {
     switch (status) {
@@ -36,9 +67,9 @@ export class DisputeDetailsComponent implements OnInit {
   getStatusText(status: number): string {
     switch (status) {
       case 0:
-        return 'Complain Initiated';
+        return 'Initiated';
       case 1:
-        return 'In Progress';
+        return 'Pending';
       case 2:
         return 'Resolved';
       case 3:
@@ -60,7 +91,106 @@ export class DisputeDetailsComponent implements OnInit {
     return `${days}d ${hours}h`;
   }
 
-  goBack() {
-    window.history.back();
+  formatActionDate(dateString: string): string {
+    // Convert "dd-MM-yyyy HH:mm:ss" to localized format
+    const [datePart, timePart] = dateString.split(' ');
+    const [day, month, year] = datePart.split('-');
+    const [hours, minutes, seconds] = timePart.split(':');
+
+    const date = new Date(
+      parseInt(year),
+      parseInt(month) - 1, // Months are 0-based
+      parseInt(day),
+      parseInt(hours),
+      parseInt(minutes),
+      parseInt(seconds)
+    );
+
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  formatDate(date: string | null | undefined): string {
+    if (!date) return 'N/A';
+    return new Date(date).toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+  onAssign(): void {
+    this.prepareAndSubmitPayload(1);
+  }
+
+  onResolve(): void {
+    this.prepareAndSubmitPayload(2);
+  }
+
+  private prepareAndSubmitPayload(status: number): void {
+    this.complainService.fetchAccount().subscribe({
+      next: (accountResponse) => {
+        const userData = accountResponse.data;
+        const payload = {
+          complainRefNo: this.dispute.complainRefNo,
+
+          complainStatus: status,
+          complainRemarks: '', // Empty as per requirement
+        };
+
+        this.complainService.updateComplaint(payload).subscribe({
+          next: (response) => {
+            this.alertService.showCommonAlertMessage(
+              response.responseMessage,
+              response.responseCode
+            );
+          },
+          error: (error: any) => {
+            this.alertService.showCommonAlertMessage(
+              error.error?.responseMessage || 'Failed to submit complaint'
+            );
+            console.error('Error submitting complaint:', error);
+          },
+        });
+      },
+      error: (error: any) => {
+        this.alertService.showCommonAlertMessage(
+          error.error?.responseMessage || 'Failed to submit complaint'
+        );
+        console.error('Error submitting complaint:', error);
+      },
+    });
+  }
+
+  toggleForm() {
+    this.showForm = !this.showForm;
+  }
+  submitAction() {
+    const payload = {
+      complainRefNo: this.dispute.complainRefNo,
+      complainStatus: 2, // Hardcoded to 2 since we only have Resolved option
+    };
+
+    this.complainService.updateComplaint(payload).subscribe({
+      next: (response) => {
+        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.alertService.showCommonAlertMessage(
+            'Action submitted successfully'
+          );
+          this.showForm = false;
+        }
+      },
+      error: (error) => {
+        this.alertService.showCommonAlertMessage(
+          error.error?.responseMessage || 'Failed to submit action'
+        );
+      },
+    });
   }
 }

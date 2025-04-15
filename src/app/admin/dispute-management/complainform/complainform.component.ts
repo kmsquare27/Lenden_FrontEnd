@@ -1,25 +1,99 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DisputeService } from '../dispute.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-complainform',
   templateUrl: './complainform.component.html',
   styleUrls: ['./complainform.component.scss'],
 })
-export class ComplainformComponent {
-  ticketForm: FormGroup;
+export class ComplainformComponent implements OnInit {
+  complainForm: FormGroup;
   uploadedFile: File | null = null;
   filePreview: string | null = null;
+  showDetailsField = false;
 
-  services = ['Add Money', 'Withdraw', 'Send Money'];
-  problems = ['Fraud case', 'Transaction Failed', 'Wrong Amount'];
+  services: any[] = []; // Stores objects with transactionFeatureName and transactionFeatureCode
+  problems: string[] = [];
 
-  constructor(private fb: FormBuilder) {
-    this.ticketForm = this.fb.group({
+  constructor(
+    private fb: FormBuilder,
+    private complainService: DisputeService,
+    private alertService: AlertService
+  ) {
+    this.complainForm = this.fb.group({
       service: ['', Validators.required],
       transactionId: [''],
+      userIdentity: ['', Validators.required],
       problemType: ['', Validators.required],
-      file: [null, Validators.required],
+      problemDetails: [''],
+      file: [null],
+    });
+  }
+
+  ngOnInit() {
+    this.loadProblemCategories();
+    this.loadServiceCategories();
+
+    this.complainForm.get('problemType')?.valueChanges.subscribe((value) => {
+      this.showDetailsField = value === 'Other';
+      const problemDetailsControl = this.complainForm.get('problemDetails');
+
+      if (this.showDetailsField) {
+        problemDetailsControl?.setValidators([Validators.required]);
+      } else {
+        problemDetailsControl?.clearValidators();
+        problemDetailsControl?.reset();
+      }
+      problemDetailsControl?.updateValueAndValidity();
+    });
+  }
+
+  loadServiceCategories() {
+    this.complainService.getServiceCategories().subscribe({
+      next: (response) => {
+        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          // Store unique services based on transactionFeatureName
+          const seen = new Set();
+          this.services = response.data.filter((item: any) => {
+            const duplicate = seen.has(item.transactionFeatureName);
+            seen.add(item.transactionFeatureName);
+            return !duplicate;
+          });
+        } else {
+          this.alertService.showCommonAlertMessage(response.responseMessage);
+        }
+      },
+      error: (error) => {
+        this.alertService.showCommonAlertMessage(
+          error.error?.responseMessage || 'Failed to load service categories'
+        );
+        console.error('Error loading service categories:', error);
+      },
+    });
+  }
+
+  loadProblemCategories() {
+    this.complainService.getProblemCategories().subscribe({
+      next: (response) => {
+        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.problems = response.data.map((item: any) => item.categoryName);
+          this.alertService.showCommonAlertMessage(
+            response.responseMessage,
+            response.responseCode
+          );
+        } else {
+          this.alertService.showCommonAlertMessage(response.responseMessage);
+        }
+      },
+      error: (error) => {
+        this.alertService.showCommonAlertMessage(
+          error.error?.responseMessage || 'Failed to load problem categories'
+        );
+        console.error('Error loading problem categories:', error);
+      },
     });
   }
 
@@ -27,7 +101,7 @@ export class ComplainformComponent {
     const file = event.target.files[0];
     if (file) {
       this.uploadedFile = file;
-      this.ticketForm.patchValue({ file: file });
+      this.complainForm.patchValue({ file: file });
       const reader = new FileReader();
       reader.onload = () => {
         this.filePreview = reader.result as string;
@@ -37,24 +111,69 @@ export class ComplainformComponent {
   }
 
   onSubmit() {
-    console.log('submitting form data');
+    if (this.complainForm.valid) {
+      const formData = new FormData();
 
-    // if (this.ticketForm.valid && this.uploadedFile) {
-    //   const formData = new FormData();
-    //   formData.append('service', this.ticketForm.get('service')?.value);
-    //   formData.append('transactionId', this.ticketForm.get('transactionId')?.value);
-    //   formData.append('problemType', this.ticketForm.get('problemType')?.value);
-    //   formData.append('file', this.uploadedFile);
+      // Get selected service details
+      const selectedServiceName = this.complainForm.get('service')?.value;
+      const selectedService = this.services.find(
+        (s) => s.transactionFeatureName === selectedServiceName
+      );
 
-    //   this.http.post('/api/submit-ticket', formData).subscribe(response => {
-    //     console.log('Form submitted:', response);
-    //   });
-    // }
+      // Prepare complainData
+      const complainData = {
+        transactionRefNo: this.complainForm.get('transactionId')?.value || '',
+        userIdentity: this.complainForm.get('userIdentity')?.value,
+        complainDetails: this.showDetailsField
+          ? this.complainForm.get('problemDetails')?.value
+          : this.complainForm.get('problemType')?.value,
+        transactionFeatureName: selectedServiceName,
+        transactionFeatureCode: selectedService?.transactionFeatureCode || '',
+        uploadedDocumentList: '',
+        complainParentRefNo: '',
+      };
+
+      formData.append('complainData', JSON.stringify(complainData));
+
+      // Append file if present
+      if (this.uploadedFile) {
+        formData.append(
+          'complainDocument',
+          this.uploadedFile,
+          this.uploadedFile.name
+        );
+      }
+
+      // Submit the form
+      this.complainService.submitComplaint(formData).subscribe({
+        next: (response) => {
+          this.alertService.showCommonAlertMessage(
+            response.responseMessage,
+            response.responseCode
+          );
+          if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.complainForm.reset();
+            this.removeFile();
+            this.showDetailsField = false;
+          }
+        },
+        error: (error: any) => {
+          this.alertService.showCommonAlertMessage(
+            error.error?.responseMessage || 'Failed to submit complaint'
+          );
+          console.error('Error submitting complaint:', error);
+        },
+      });
+    } else {
+      this.complainForm.markAllAsTouched();
+      this.alertService.showCommonAlertMessage(
+        'Please fill all required fields'
+      );
+    }
   }
-
   removeFile() {
     this.uploadedFile = null;
     this.filePreview = null;
-    this.ticketForm.patchValue({ file: null });
+    this.complainForm.patchValue({ file: null });
   }
 }

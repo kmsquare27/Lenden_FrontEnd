@@ -3,6 +3,8 @@
     <div class="card-title flex justify-between items-center">
       <p class="text-2xl text-black">Dispute List</p>
       <button
+        *ngIf="userRoleId === 7001951"
+        (click)="navigateToRaiseComplaint()"
         class="flex flex-row items-center gap-2 border border-[#0083CB] text-white bg-[#0083CB] px-3 py-2 rounded-lg"
       >
         <img
@@ -43,8 +45,7 @@
 
     <div class="border border-[#D9DDE3] rounded-md mt-4">
       <p-table
-        [value]="disputes"
-        (onLazyLoad)="loadDisputes($event)"
+        [value]="filteredDisputes"
         [lazy]="true"
         [lazyLoadOnInit]="false"
         [rows]="rows"
@@ -55,9 +56,10 @@
         <ng-template pTemplate="header">
           <tr class="bg-[#EEF2FB]">
             <th class="border-y border-[#D9DDE3] p-3">SI</th>
-            <th class="border-y border-[#D9DDE3] p-3">Complain Ref No</th>
+            <th class="border-y border-[#D9DDE3] p-3">Complain ID</th>
+            <th class="border-y border-[#D9DDE3] p-3">User Identiy</th>
             <th class="border-y border-[#D9DDE3] p-3">Transaction Ref No</th>
-            <th class="border-y border-[#D9DDE3] p-3">Feature</th>
+            <th class="border-y border-[#D9DDE3] p-3">Type</th>
             <th class="border-y border-[#D9DDE3] p-3">Description</th>
             <th class="border-y border-[#D9DDE3] p-3">Status</th>
             <th class="border-y border-[#D9DDE3] p-3">Elapsed Time</th>
@@ -71,6 +73,9 @@
             <td class="border-b border-[#D9DDE3] p-3">{{ i + 1 }}</td>
             <td class="border-b border-[#D9DDE3] p-3">
               {{ dispute.complainRefNo }}
+            </td>
+            <td class="border-b border-[#D9DDE3] p-3">
+              {{ dispute.userIdentity }}
             </td>
             <td class="border-b border-[#D9DDE3] p-3">
               {{ dispute.transactionRefNo }}

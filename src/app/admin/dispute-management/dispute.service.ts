@@ -11,6 +11,11 @@ import { AccountResponse } from './dispute-management.model';
 export class DisputeService {
   private disputeListUrl: string;
   private accountUrl: string;
+  private getProblemsUrl: string;
+
+  private getServiceCategory: string;
+  private submitComplaintUrl: string;
+  private updateStatus: string;
 
   constructor(
     private http: HttpClient,
@@ -20,6 +25,18 @@ export class DisputeService {
       'user/complains/admin/list'
     );
     this.accountUrl = this.applicationService.getEndpointFor('admin/me');
+    this.getProblemsUrl = this.applicationService.getEndpointFor(
+      'user/complains/category'
+    );
+    this.getServiceCategory = this.applicationService.getEndpointFor(
+      'charge-and-fee/transaction-config/transaction-feature-list'
+    );
+    this.submitComplaintUrl = this.applicationService.getEndpointFor(
+      'user/complains/create'
+    );
+    this.updateStatus = this.applicationService.getEndpointFor(
+      'user/complains/update'
+    );
   }
 
   getDisputes(queryModel: ComplainFilter): Observable<any> {
@@ -38,5 +55,18 @@ export class DisputeService {
 
   fetchAccount(): Observable<AccountResponse> {
     return this.http.get<AccountResponse>(this.accountUrl);
+  }
+  getProblemCategories(): Observable<any> {
+    return this.http.get(this.getProblemsUrl);
+  }
+  getServiceCategories(): Observable<any> {
+    return this.http.get(this.getServiceCategory);
+  }
+
+  submitComplaint(formData: FormData): Observable<any> {
+    return this.http.post(this.submitComplaintUrl, formData);
+  }
+  updateComplaint(payload: any): Observable<any> {
+    return this.http.put(this.updateStatus, payload);
   }
 }

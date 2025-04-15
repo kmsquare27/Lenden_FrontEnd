@@ -26,6 +26,9 @@ export class DisputeListComponent implements OnInit {
   sortField = 'createdDate';
   sortOrder = 'desc';
   queryModel: ComplainFilter = new ComplainFilter(0, 10);
+  allDisputes: any[] = [];
+  filteredDisputes: any[] = [];
+  userRoleId: number | null = null;
 
   constructor(
     private disputeService: DisputeService,
@@ -42,14 +45,10 @@ export class DisputeListComponent implements OnInit {
     this.disputeService.fetchAccount().subscribe({
       next: (account) => {
         const roleId = account.data?.roleList?.[0]?.roleId;
+        this.userRoleId = roleId ?? null;
         this.queryModel.role = roleId ?? null;
         // Trigger the table's lazy load manually
-        this.loadDisputes({
-          first: this.first,
-          rows: this.rows,
-          sortField: this.sortField,
-          sortOrder: this.sortOrder === 'asc' ? 1 : -1,
-        });
+        this.loadDisputes();
       },
       error: (err) => {
         this.alertService.showCommonAlertMessage(err);
@@ -57,30 +56,49 @@ export class DisputeListComponent implements OnInit {
     });
   }
 
-  loadDisputes(event?: LazyLoadEvent): void {
+  // loadDisputes(event?: LazyLoadEvent): void {
+  //   this.isLoading = true;
+
+  //   if (event) {
+  //     this.first = event.first ?? 0;
+  //     this.rows = event.rows ?? 10;
+  //     this.queryModel.pageNumber = Math.floor(this.first / this.rows);
+  //     this.queryModel.pageSize = this.rows;
+
+  //     if (event.sortField) {
+  //       this.sortField = event.sortField;
+  //       this.sortOrder = event.sortOrder === 1 ? 'asc' : 'desc';
+  //       this.queryModel.sortBy = this.sortField;
+  //       this.queryModel.sortOrder = this.sortOrder;
+  //     }
+  //   }
+
+  //   this.queryModel.search = this.searchQuery;
+
+  //   this.disputeService.getDisputes(this.queryModel).subscribe({
+  //     next: (res) => {
+  //       this.disputes = res.data.data;
+  //       this.totalRecords = res.data.totalItems;
+  //       this.isLoading = false;
+  //     },
+  //     error: (err) => {
+  //       console.error(err);
+  //       this.isLoading = false;
+  //     },
+  //   });
+  // }
+  loadDisputes(): void {
     this.isLoading = true;
 
-    // Always use event parameters if available
-    if (event) {
-      this.first = event.first ?? 0;
-      this.rows = event.rows ?? 10;
-      this.queryModel.pageNumber = Math.floor(this.first / this.rows);
-      this.queryModel.pageSize = this.rows;
-
-      if (event.sortField) {
-        this.sortField = event.sortField;
-        this.sortOrder = event.sortOrder === 1 ? 'asc' : 'desc';
-        this.queryModel.sortBy = this.sortField;
-        this.queryModel.sortOrder = this.sortOrder;
-      }
-    }
-
-    this.queryModel.search = this.searchQuery;
+    // Adjust pageSize to a large number to fetch all records
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = 10;
 
     this.disputeService.getDisputes(this.queryModel).subscribe({
       next: (res) => {
-        this.disputes = res.data.data; // Access nested data array
-        this.totalRecords = res.data.totalItems; // Get total items from response
+        this.allDisputes = res.data.data;
+        this.filteredDisputes = [...this.allDisputes];
+        this.totalRecords = this.filteredDisputes.length;
         this.isLoading = false;
       },
       error: (err) => {
@@ -130,11 +148,22 @@ export class DisputeListComponent implements OnInit {
   }
 
   onSearchInput(): void {
-    this.loadDisputes();
+    this.applyFilter();
   }
 
   applyFilter(): void {
-    this.loadDisputes();
+    if (!this.searchQuery) {
+      this.filteredDisputes = [...this.allDisputes];
+    } else {
+      const query = this.searchQuery.toLowerCase();
+      this.filteredDisputes = this.allDisputes.filter(
+        (dispute) =>
+          dispute.userIdentity?.toLowerCase().includes(query) ||
+          dispute.transactionRefNo?.toLowerCase().includes(query) ||
+          dispute.complainRefNo?.toLowerCase().includes(query)
+      );
+    }
+    this.totalRecords = this.filteredDisputes.length;
   }
 
   toggleSort(): void {
@@ -143,10 +172,13 @@ export class DisputeListComponent implements OnInit {
   }
   viewDisputeDetails(dispute: any) {
     this.router.navigate(
-      ['admin/dispute//dispute-details', dispute.complainRefNo],
+      ['admin/complain/dispute-details', dispute.complainRefNo],
       {
         state: { disputeData: dispute },
       }
     );
+  }
+  navigateToRaiseComplaint() {
+    this.router.navigate(['admin/complain/create']);
   }
 }
