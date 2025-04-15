@@ -60,20 +60,19 @@ export class RoleFormComponent {
   ) {}
 
   ngOnInit(): void {
-    // const roleId = this.activatedRoute.snapshot.params['id'] || null;
+    const roleId = this.activatedRoute.snapshot.params['id'] || null;
     let decoded: any;
 
     const token = sessionStorage.getItem('authtoken');
     if (token) {
       try {
         decoded = jwtDecode<any>(token);
-        console.log('Decoded token:', decoded.userRole[0]);
       } catch (err) {
         console.error('Invalid token', err);
       }
     }
     // console.log(roleId);
-    if (decoded.userRole[0] !== null) {
+    if (roleId !== null) {
       this.getDetails(decoded.userRole[0]);
       this.isEditMode = true;
     }
