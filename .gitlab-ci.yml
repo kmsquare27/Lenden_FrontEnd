@@ -29,10 +29,10 @@ build:
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
   rules:
   - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-    varibales:
+    variables:
       APP_ENV: alpha
   - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-    varibales:
+    variables:
       APP_ENV: dev
 
 
@@ -64,10 +64,10 @@ scan-sonar:
   allow_failure: true
   rules:
   - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-    varibales:
+    variables:
       APP_ENV: alpha
   - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-    varibales:
+    variables:
       APP_ENV: dev
 
 # Scan prod
@@ -95,11 +95,11 @@ deploy:
   # - kubectl --context $HELM_KUBECONTEXT --namespace $HELM_NAMESPACE rollout status deploy admin-frontend -w
   rules:
   - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-    varibales:
+    variables:
       HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
       HELM_NAMESPACE: alpha
   - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-    varibales:
+    variables:
       HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
       HELM_NAMESPACE: dev
   
