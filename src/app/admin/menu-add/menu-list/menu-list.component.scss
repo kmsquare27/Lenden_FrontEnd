@@ -7,3 +7,25 @@
   background-color: #fee2e2;
   color: #b91c1c;
 }
+
+.p-field {
+  margin-bottom: 1.5rem 0;
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+}
+
+.p-dialog-footer {
+  padding-top: 1.5rem;
+  text-align: right;
+}
+
+.p-field-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+}

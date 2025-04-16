@@ -1,0 +1,219 @@
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="mb-4 text-start">
+        <h5 class="fw-bold">Configure Matching Score Scale</h5>
+        <hr class="mt-2 mb-4" />
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h6 class="fw-medium text-center">Fill up all the score</h6>
+        <button class="btn btn-secondary" (click)="reset()">
+          <i class="pi pi-refresh me-1"></i> Reset
+        </button>
+      </div>
+
+      <form [formGroup]="configForm">
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label">Enable Config</label>
+          </div>
+          <div class="col-5">
+            <select
+              class="form-select"
+              formControlName="isEnable"
+              [ngClass]="{ 'is-invalid': isInvalidInput('isEnable') }"
+            >
+              <option [value]="true">True</option>
+              <option [value]="false">False</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- applicantPhotoCardEcMatchScore -->
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label"
+              >Applicant Photo & NID EC Match Score</label
+            >
+          </div>
+          <div class="col-5">
+            <div class="input-group">
+              <input
+                type="number"
+                class="form-control text-end"
+                formControlName="applicantPhotoCardEcMatchScore"
+                [ngClass]="{
+                  'is-invalid': isInvalidInput('applicantPhotoCardEcMatchScore')
+                }"
+              />
+              <span class="input-group-text bg-light">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- applicantPhotoAppEcMatchScore -->
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label"
+              >Applicant Photo & App EC Match Score</label
+            >
+          </div>
+          <div class="col-5">
+            <div class="input-group">
+              <input
+                type="number"
+                class="form-control text-end"
+                formControlName="applicantPhotoAppEcMatchScore"
+                [ngClass]="{
+                  'is-invalid': isInvalidInput('applicantPhotoAppEcMatchScore')
+                }"
+              />
+              <span class="input-group-text bg-light">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- nidScore -->
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label">NID Score</label>
+          </div>
+          <div class="col-5">
+            <div class="input-group">
+              <input
+                type="number"
+                class="form-control text-end"
+                formControlName="nidScore"
+                [ngClass]="{ 'is-invalid': isInvalidInput('nidScore') }"
+              />
+              <span class="input-group-text bg-light">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- dobScore -->
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label">Date of Birth Score</label>
+          </div>
+          <div class="col-5">
+            <div class="input-group">
+              <input
+                type="number"
+                class="form-control text-end"
+                formControlName="dobScore"
+                [ngClass]="{ 'is-invalid': isInvalidInput('dobScore') }"
+              />
+              <span class="input-group-text bg-light">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- nameEngScore -->
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label">Name (English) Score</label>
+          </div>
+          <div class="col-5">
+            <div class="input-group">
+              <input
+                type="number"
+                class="form-control text-end"
+                formControlName="nameEngScore"
+                [ngClass]="{ 'is-invalid': isInvalidInput('nameEngScore') }"
+              />
+              <span class="input-group-text bg-light">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- nameBnScore -->
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label">Name (Bangla) Score</label>
+          </div>
+          <div class="col-5">
+            <div class="input-group">
+              <input
+                type="number"
+                class="form-control text-end"
+                formControlName="nameBnScore"
+                [ngClass]="{ 'is-invalid': isInvalidInput('nameBnScore') }"
+              />
+              <span class="input-group-text bg-light">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- fatherNameScore -->
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label">Father Name Score</label>
+          </div>
+          <div class="col-5">
+            <div class="input-group">
+              <input
+                type="number"
+                class="form-control text-end"
+                formControlName="fatherNameScore"
+                [ngClass]="{ 'is-invalid': isInvalidInput('fatherNameScore') }"
+              />
+              <span class="input-group-text bg-light">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- motherNameScore -->
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label">Mother Name Score</label>
+          </div>
+          <div class="col-5">
+            <div class="input-group">
+              <input
+                type="number"
+                class="form-control text-end"
+                formControlName="motherNameScore"
+                [ngClass]="{ 'is-invalid': isInvalidInput('motherNameScore') }"
+              />
+              <span class="input-group-text bg-light">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- spouseNameScore -->
+        <div class="row mb-3">
+          <div class="col-7">
+            <label class="form-label">Spouse Name Score</label>
+          </div>
+          <div class="col-5">
+            <div class="input-group">
+              <input
+                type="number"
+                class="form-control text-end"
+                formControlName="spouseNameScore"
+                [ngClass]="{ 'is-invalid': isInvalidInput('spouseNameScore') }"
+              />
+              <span class="input-group-text bg-light">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex justify-content-between mt-5 gap-2">
+          <button class="btn btn-outline-secondary" (click)="goBack()">
+            Back
+          </button>
+          <button
+            class="btn btn-primary"
+            (click)="save()"
+            [disabled]="configForm.invalid"
+          >
+            SAVE
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

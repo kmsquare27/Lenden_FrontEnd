@@ -470,10 +470,10 @@
                         <td>{{ merchantBank?.isActive ? 'Active' : 'Inactive'}}</td>
                         <td>
                           <div class="btn-wrapper text-left">
-                            <button pButton pRipple type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text"
+                            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
                               pTooltip="Edit" tooltipPosition="top"
                               [routerLink]="['/admin/merchant/requests', merchantBank?.id, 'edit']">
-                            </button>
+                            </p-button>
                           </div>
                         </td>
                       </tr>

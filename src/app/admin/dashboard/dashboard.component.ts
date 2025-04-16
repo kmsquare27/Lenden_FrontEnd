@@ -369,7 +369,7 @@ export class DashboardComponent implements OnInit {
     this.getMerchantEkycStatusData();
     this.getTotalCustomerTransactionHistoryData();
     this.getCustomerHourlyTransactionHistoryData();
-    this.getUserStatus();
+    // this.getUserStatus();
   }
 
   getLedgerBalanceData() {

@@ -6,7 +6,7 @@
 // @import './assets/css/app-modern.min.css';
 @import "assets/layout/styles/layout/layout.scss";
 @import "~@fortawesome/fontawesome-free/css/all.min.css";
-
+@import "~@flaticon/flaticon-uicons/css/all/all.css";
 @import "./assets/scss/app-modern.scss";
 @import "./assets/scss/icons.scss";
 
@@ -29,22 +29,6 @@ body {
   }
 }
 
-.details-button {
-  background-image: url("/assets/images/details_icon.png") !important;
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  width: 2.357rem !important;
-  height: 2.357rem !important;
-}
-.approval-button {
-  background-image: url("/assets/images/approve_reject_icon.png") !important;
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  width: 2.357rem !important;
-  height: 2.357rem !important;
-}
 
 .confirm-dialog {
   &__accept {
