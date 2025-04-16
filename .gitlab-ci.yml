@@ -28,12 +28,12 @@ build:
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
   rules:
-    - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-      varibales:
-        APP_ENV: alpha
-    - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-      varibales:
-        APP_ENV: dev
+  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+    varibales:
+      APP_ENV: alpha
+  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
+    varibales:
+      APP_ENV: dev
 
 
 build_prod:
@@ -63,12 +63,12 @@ scan-sonar:
     - sonar-scanner  
   allow_failure: true
   rules:
-    - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-      varibales:
-        APP_ENV: alpha
-    - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-      varibales:
-        APP_ENV: dev
+  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+    varibales:
+      APP_ENV: alpha
+  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
+    varibales:
+      APP_ENV: dev
 
 # Scan prod
 scan-sonar_prod:
@@ -94,14 +94,14 @@ deploy:
   - helm upgrade --install telecash $CHARTREPO/telecash-chart-$HELM_NAMESPACE --set images.admin-frontend=$HELM_NAMESPACE-$CI_COMMIT_SHA --reuse-values
   # - kubectl --context $HELM_KUBECONTEXT --namespace $HELM_NAMESPACE rollout status deploy admin-frontend -w
   rules:
-    - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-      varibales:
-        HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
-        HELM_NAMESPACE: alpha
-    - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-      varibales:
-        HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
-        HELM_NAMESPACE: dev
+  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+    varibales:
+      HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
+      HELM_NAMESPACE: alpha
+  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
+    varibales:
+      HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
+      HELM_NAMESPACE: dev
   
 
 deploy_prod:
