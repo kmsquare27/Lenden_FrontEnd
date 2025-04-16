@@ -32,16 +32,32 @@ export class DisputeDetailsComponent implements OnInit {
     }
     this.checkTakeActionVisibility();
   }
+  // private checkTakeActionVisibility() {
+  //   this.complainService.fetchAccount().subscribe({
+  //     next: (response) => {
+  //       if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+  //         this.userRoleId = response.data.roleList[0]?.roleId;
+
+  //         this.showTakeAction =
+  //           this.dispute?.complainStatus === 1 && this.userRoleId !== 7001951;
+  //       }
+  //     },
+  //     error: (error) => {
+  //       console.error('Error fetching account:', error);
+  //     },
+  //   });
+  // }
+
   private checkTakeActionVisibility() {
-    // Get user role
     this.complainService.fetchAccount().subscribe({
       next: (response) => {
         if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.userRoleId = response.data.roleList[0]?.roleId;
+          const hasCustomerCareRole = response.data.roleList?.some(
+            (role) => role.roleName?.toLowerCase() === 'cutomer-care'
+          );
 
-          // Show Take Action if status is pending and role is not 7001951
           this.showTakeAction =
-            this.dispute?.complainStatus === 1 && this.userRoleId !== 7001951;
+            this.dispute?.complainStatus === 1 && !hasCustomerCareRole;
         }
       },
       error: (error) => {
@@ -141,7 +157,7 @@ export class DisputeDetailsComponent implements OnInit {
           complainRefNo: this.dispute.complainRefNo,
 
           complainStatus: status,
-          complainRemarks: '', // Empty as per requirement
+          complainRemarks: this.remarks,
         };
 
         this.complainService.updateComplaint(payload).subscribe({
@@ -174,14 +190,16 @@ export class DisputeDetailsComponent implements OnInit {
   submitAction() {
     const payload = {
       complainRefNo: this.dispute.complainRefNo,
-      complainStatus: 2, // Hardcoded to 2 since we only have Resolved option
+      complainStatus: 2,
+      complainRemarks: this.remarks,
     };
 
     this.complainService.updateComplaint(payload).subscribe({
       next: (response) => {
         if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.alertService.showCommonAlertMessage(
-            'Action submitted successfully'
+            response.responseMessage,
+            response.responseCode
           );
           this.showForm = false;
         }

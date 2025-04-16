@@ -8,6 +8,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ComplainFilter } from '../dispute-management.model';
 import { InputTextModule } from 'primeng/inputtext';
 import { Router } from '@angular/router';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-dispute-list',
@@ -29,6 +30,7 @@ export class DisputeListComponent implements OnInit {
   allDisputes: any[] = [];
   filteredDisputes: any[] = [];
   userRoleId: number | null = null;
+  showButton = false;
 
   constructor(
     private disputeService: DisputeService,
@@ -47,7 +49,6 @@ export class DisputeListComponent implements OnInit {
         const roleId = account.data?.roleList?.[0]?.roleId;
         this.userRoleId = roleId ?? null;
         this.queryModel.role = roleId ?? null;
-        // Trigger the table's lazy load manually
         this.loadDisputes();
       },
       error: (err) => {
@@ -55,42 +56,26 @@ export class DisputeListComponent implements OnInit {
       },
     });
   }
+  private checkRaiseButtonVisibility() {
+    this.disputeService.fetchAccount().subscribe({
+      next: (response) => {
+        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          const hasCustomerCareRole = response.data.roleList?.some(
+            (role) => role.roleName?.toLowerCase() === 'customer-care'
+          );
 
-  // loadDisputes(event?: LazyLoadEvent): void {
-  //   this.isLoading = true;
+          this.showButton = 1 && !hasCustomerCareRole;
+        }
+      },
+      error: (error) => {
+        console.error('Error fetching account:', error);
+      },
+    });
+  }
 
-  //   if (event) {
-  //     this.first = event.first ?? 0;
-  //     this.rows = event.rows ?? 10;
-  //     this.queryModel.pageNumber = Math.floor(this.first / this.rows);
-  //     this.queryModel.pageSize = this.rows;
-
-  //     if (event.sortField) {
-  //       this.sortField = event.sortField;
-  //       this.sortOrder = event.sortOrder === 1 ? 'asc' : 'desc';
-  //       this.queryModel.sortBy = this.sortField;
-  //       this.queryModel.sortOrder = this.sortOrder;
-  //     }
-  //   }
-
-  //   this.queryModel.search = this.searchQuery;
-
-  //   this.disputeService.getDisputes(this.queryModel).subscribe({
-  //     next: (res) => {
-  //       this.disputes = res.data.data;
-  //       this.totalRecords = res.data.totalItems;
-  //       this.isLoading = false;
-  //     },
-  //     error: (err) => {
-  //       console.error(err);
-  //       this.isLoading = false;
-  //     },
-  //   });
-  // }
   loadDisputes(): void {
     this.isLoading = true;
 
-    // Adjust pageSize to a large number to fetch all records
     this.queryModel.pageNumber = 0;
     this.queryModel.pageSize = 10;
 
