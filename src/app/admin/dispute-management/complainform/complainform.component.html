@@ -1,0 +1,130 @@
+<div class="card">
+  <p class="text-lg text-gray-800">Raise New Claim</p>
+  <div
+    class="border border-gray-400 rounded-lg p-8 w-full max-w-md mx-auto space-y-4 bg-white"
+  >
+    <form [formGroup]="complainForm" (ngSubmit)="onSubmit()">
+      <div>
+        <label class="block font-semibold"
+          >Select Services <span class="text-red-500">*</span></label
+        >
+        <select
+          formControlName="service"
+          class="mt-1 w-full p-2 border rounded focus:outline-none focus:border-[#87CEEB] focus:ring-1 focus:ring-[#87CEEB] transition-colors"
+        >
+          <option value="">-- Select --</option>
+          <option
+            *ngFor="let service of services"
+            [value]="service.transactionFeatureName"
+          >
+            {{ service.transactionFeatureName }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Transaction ID -->
+      <div class="mt-4">
+        <label class="block font-semibold">Transaction ID (Optional)</label>
+        <input
+          type="text"
+          formControlName="transactionId"
+          class="mt-1 w-full p-2 border rounded focus:outline-none focus:border-[#87CEEB] focus:ring-1 focus:ring-[#87CEEB] transition-colors"
+          placeholder="Enter Transaction ID"
+        />
+      </div>
+      <div class="mt-4">
+        <label class="block font-semibold">
+          User Identity <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          formControlName="userIdentity"
+          class="mt-1 w-full p-2 border rounded focus:outline-none focus:border-[#87CEEB] focus:ring-1 focus:ring-[#87CEEB] transition-colors"
+          placeholder="Enter User Identity"
+          required
+        />
+      </div>
+
+      <!-- Problem Type -->
+      <div class="mt-4">
+        <label class="block font-semibold"
+          >Problem Type<span class="text-red-500">*</span></label
+        >
+        <select
+          formControlName="problemType"
+          class="mt-1 w-full p-2 border rounded focus:outline-none focus:border-[#87CEEB] focus:ring-1 focus:ring-[#87CEEB] transition-colors"
+        >
+          <option value="">-- Select --</option>
+          <option *ngFor="let problem of problems" [value]="problem">
+            {{ problem }}
+          </option>
+        </select>
+      </div>
+      <div class="mt-4" *ngIf="showDetailsField">
+        <label class="block font-semibold"
+          >Details <span class="text-red-500">*</span></label
+        >
+        <textarea
+          formControlName="problemDetails"
+          class="mt-1 w-full p-2 border rounded focus:outline-none focus:border-[#87CEEB] focus:ring-1 focus:ring-[#87CEEB] transition-colors"
+          rows="3"
+          placeholder="Please describe your problem"
+          required
+        ></textarea>
+      </div>
+
+      <!-- Upload File -->
+      <div class="mt-4">
+        <label class="block font-semibold">Upload File</label>
+        <div class="border-2 border-dashed rounded p-4 text-center">
+          <input
+            type="file"
+            (change)="onFileSelected($event)"
+            class="hidden"
+            id="fileInput"
+          />
+          <label for="fileInput" class="cursor-pointer text-blue-500"
+            >Browse File</label
+          >
+        </div>
+      </div>
+
+      <!-- Uploaded File Preview -->
+      <div
+        *ngIf="uploadedFile"
+        class="flex items-center border p-2 rounded mt-2"
+      >
+        <img
+          [src]="filePreview"
+          alt="Uploaded"
+          class="w-10 h-10 object-cover rounded mr-3"
+        />
+        <div class="flex-1">
+          <p class="text-sm">{{ uploadedFile.name }} (100%)</p>
+          <p class="text-green-600 text-xs">Completed</p>
+        </div>
+        <button
+          type="button"
+          (click)="removeFile()"
+          class="text-red-500 text-xl ml-3"
+        >
+          &times;
+        </button>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex justify-center gap-4 pt-4">
+        <button type="button" class="px-4 py-2 rounded border text-gray-700">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="!complainForm.valid"
+          class="px-4 py-2 rounded bg-[#0083CB] text-white hover:bg-[#194156]"
+        >
+          Save
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
