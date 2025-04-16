@@ -643,17 +643,16 @@ const routes: Routes = [
           import('./menu-add/menu-add.module').then((m) => m.MenuAddModule),
       },
       {
-<<<<<<< HEAD
         path: 'complain',
         loadChildren: () =>
           import('./dispute-management/dispute-management.module').then(
             (m) => m.DisputeManagementModule
           ),
-=======
+      },
+      {
         path: 'ekyc',
         loadChildren: () =>
           import('./ekyc/ekyc.module').then((m) => m.EkycModule),
->>>>>>> 2cf187ee3fc8194325872d1b3e87231f075c938e
       },
     ],
   },
