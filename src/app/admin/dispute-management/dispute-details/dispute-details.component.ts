@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { DisputeService } from '../dispute.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-dispute-details',
@@ -28,25 +29,11 @@ export class DisputeDetailsComponent implements OnInit {
     this.dispute = history.state.disputeData;
     console.log('Dispute Data:', this.dispute);
     if (this.dispute.uploadedDocumentList) {
-      this.imageUrl = this.dispute.uploadedDocumentList;
+      this.imageUrl =
+        environment.imageBaseUrl + this.dispute.uploadedDocumentList;
     }
     this.checkTakeActionVisibility();
   }
-  // private checkTakeActionVisibility() {
-  //   this.complainService.fetchAccount().subscribe({
-  //     next: (response) => {
-  //       if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-  //         this.userRoleId = response.data.roleList[0]?.roleId;
-
-  //         this.showTakeAction =
-  //           this.dispute?.complainStatus === 1 && this.userRoleId !== 7001951;
-  //       }
-  //     },
-  //     error: (error) => {
-  //       console.error('Error fetching account:', error);
-  //     },
-  //   });
-  // }
 
   private checkTakeActionVisibility() {
     this.complainService.fetchAccount().subscribe({
