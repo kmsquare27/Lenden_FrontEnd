@@ -25,7 +25,7 @@ type RoleFormDefaults = Pick<NewRole, 'id'>;
 
 type RoleFormGroupContent = {
   roleName: FormControl<IRole['roleName']>;
-  isActive: FormControl<IRole['isActive']>;
+  isAdmin: FormControl<IRole['isAdmin']>;
 };
 
 export type RoleFormGroup = FormGroup<RoleFormGroupContent>;
@@ -180,7 +180,7 @@ export class RoleFormComponent {
   }
 
   createRoleFormGroup(
-    role: RoleFormGroupInput = { id: null, isActive: true }
+    role: RoleFormGroupInput = { id: null, isAdmin: true }
   ): RoleFormGroup {
     const roleRawValue = {
       ...this.getFormDefaults(),
@@ -195,7 +195,7 @@ export class RoleFormComponent {
           Validators.minLength(3),
         ],
       }),
-      isActive: new FormControl(roleRawValue.isActive),
+      isAdmin: new FormControl(roleRawValue.isAdmin),
     });
   }
 
@@ -206,7 +206,7 @@ export class RoleFormComponent {
   loadData() {
     this.previousData = {
       name: this.role?.name,
-      isActive: this.role?.isActive,
+      isAdmin: this.role?.isAdmin,
     };
 
     this.updatedData = {
