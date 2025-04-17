@@ -44,28 +44,21 @@ export class CustomerListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    const query: any = {
-      query: {
-        ...this.queryModel,
-      },
-    };
-
     if (this.selectedStatus) {
-      query.status = this.selectedStatus;
+      this.queryModel.status = this.selectedStatus;
     }
-
-    this.customerListService.getCustomerList(query).subscribe({
+    this.customerListService.getCustomerList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.customers = [...res.data.data];
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+          this.customers = [...res.data.data];
         } else {
           this.alertService.showErrorMessage('Failed to load customers');
         }
       },
-      error: () => {
+      error: (err: any) => {
         this.alertService.showErrorMessage('Failed to load customers');
       },
     });
@@ -155,13 +148,14 @@ export class CustomerListBaseComponent implements OnInit {
         .exportCustomerList({ status: this.selectedStatus })
         .subscribe({
           next: (res: any) => {
-            this.downloadFile(res);
-            if (res.body.responseCode !== 'S100000') {
+          if (res.body.responseCode !== 'S100000') {
               this.alertService.showCommonAlertMessage(
                 res.body.responseMessage,
                 res.body.responseCode
               );
+              return;
             }
+            this.downloadFile(res);
           },
           error: (err: any) => {
             console.log(err);
@@ -174,13 +168,14 @@ export class CustomerListBaseComponent implements OnInit {
     } else {
       this.customerListService.exportCustomerList({}).subscribe({
         next: (res: any) => {
-          this.downloadFile(res);
           if (res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
             );
+            return;
           }
+          this.downloadFile(res);
         },
         error: (err: any) => {
           console.log(err);

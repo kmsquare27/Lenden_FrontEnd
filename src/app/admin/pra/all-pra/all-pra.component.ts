@@ -21,26 +21,27 @@ export class AllPraComponent extends PraListBaseComponent {
   }
 
   override getList() {
-    const query = {
-      query: {
-        ...this.queryModel,
-        userIdentity: this.queryModel.userIdentity || undefined,
-      },
-      status: this.selectedStatus || undefined,
-    };
+    if (this.queryModel.userIdentity === '') {
+      this.queryModel.userIdentity = undefined;
+    }
 
-    this.PRAListBaseService.getPRAList(query).subscribe({
+    if (this.selectedStatus) {
+      this.queryModel.status = this.selectedStatus;
+    }
+
+    this.PRAListBaseService.getPRAList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.PRAs = [...res.data.data];
+          this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
         } else {
-          this.alertService.showErrorMessage('Failed to load merchants');
+          this.alertService.showErrorMessage('Failed to load PRA');
         }
       },
       error: () => {
-        this.alertService.showErrorMessage('Failed to load merchants');
+        this.alertService.showErrorMessage('Failed to load PRA');
       },
     });
   }

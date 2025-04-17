@@ -16,8 +16,8 @@ import { AgentDetailsComponent } from './agent-details/agent-details.component';
 import { AgentRegistrationComponent } from './agent-registration/agent-registration.component';
 import { AgentRoutingModule } from './agent-routing.module';
 import { AllAgentComponent } from './all-agent/all-agent.component';
-import { ApprovedAgentComponent } from './approved-agent/approved-agent.component';
-import { PendingAgentComponent } from './pending-agent/pending-agent.component';
+// import { ApprovedAgentComponent } from './approved-agent/approved-agent.component';
+// import { PendingAgentComponent } from './pending-agent/pending-agent.component';
 import { AgentListBaseComponent } from './shared/agent-list-base/agent-list-base.component';
 import { CalendarModule } from 'primeng/calendar';
 
@@ -26,8 +26,8 @@ import { CalendarModule } from 'primeng/calendar';
     AgentDetailsComponent,
     AgentListBaseComponent,
     AllAgentComponent,
-    PendingAgentComponent,
-    ApprovedAgentComponent,
+    // PendingAgentComponent,
+    // ApprovedAgentComponent,
   ],
   imports: [
     CommonModule,

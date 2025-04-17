@@ -43,24 +43,16 @@ export class MerchantListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    const query: any = {
-      query: {
-        ...this.queryModel,
-      },
-    };
-
-    // Add status for pending/approved pages or if status is selected in all page
     if (this.selectedStatus) {
-      query.status = this.selectedStatus;
+      this.queryModel.status = this.selectedStatus;
     }
-
-    this.merchantListBaseService.getMerchantList(query).subscribe({
+    this.merchantListBaseService.getMerchantList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.merchants = [...res.data.data];
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+          this.merchants = [...res.data.data];
         } else {
           this.alertService.showErrorMessage('Failed to load merchants');
         }
@@ -154,13 +146,15 @@ export class MerchantListBaseComponent implements OnInit {
         .exportMerchantList({ status: this.selectedStatus })
         .subscribe({
           next: (res: any) => {
-            this.downloadFile(res);
+           
             if (res.body.responseCode !== 'S100000') {
               this.alertService.showCommonAlertMessage(
                 res.body.responseMessage,
                 res.body.responseCode
               );
+              return;
             }
+            this.downloadFile(res);
           },
           error: (err: any) => {
             console.log(err);
@@ -173,13 +167,14 @@ export class MerchantListBaseComponent implements OnInit {
     } else {
       this.merchantListBaseService.exportMerchantList({}).subscribe({
         next: (res: any) => {
-          this.downloadFile(res);
           if (res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
             );
+            return;
           }
+          this.downloadFile(res);
         },
         error: (err: any) => {
           console.log(err);

@@ -34,7 +34,7 @@ export interface PRAListConfig {
 }
 
 export class PRAFilter extends QueryModel {
-  status?: KycStatus;
+  status?: KycStatus | null;
   userIdentity?: string | null;
 }
 
@@ -45,16 +45,16 @@ export const PRA_LIST_CONFIGS: {
     showStatusFilter: true,
     title: 'All PRA',
   },
-  pending: {
-    showStatusFilter: false,
-    defaultStatus: KycStatus.KYC_SUBMITTED,
-    title: 'Pending PRA',
-  },
-  approved: {
-    showStatusFilter: false,
-    defaultStatus: KycStatus.KYC_APPROVED,
-    title: 'Approved PRA',
-  },
+  // pending: {
+  //   showStatusFilter: false,
+  //   defaultStatus: KycStatus.KYC_SUBMITTED,
+  //   title: 'Pending PRA',
+  // },
+  // approved: {
+  //   showStatusFilter: false,
+  //   defaultStatus: KycStatus.KYC_APPROVED,
+  //   title: 'Approved PRA',
+  // },
 };
 
 export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {

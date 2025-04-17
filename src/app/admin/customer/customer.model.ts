@@ -59,7 +59,7 @@ export interface CustomerListConfig {
 }
 
 export class CustomerFilter extends QueryModel {
-  status?: KycStatus;
+  status?: KycStatus | null;
   userIdentity?: string | null;
 }
 
@@ -70,16 +70,16 @@ export const CUSTOMER_LIST_CONFIGS: {
     showStatusFilter: true,
     title: 'All Customers',
   },
-  pending: {
-    showStatusFilter: false,
-    defaultStatus: KycStatus.KYC_SUBMITTED,
-    title: 'Pending Customers',
-  },
-  approved: {
-    showStatusFilter: false,
-    defaultStatus: KycStatus.KYC_APPROVED,
-    title: 'Approved Customers',
-  },
+  // pending: {
+  //   showStatusFilter: false,
+  //   defaultStatus: KycStatus.KYC_SUBMITTED,
+  //   title: 'Pending Customers',
+  // },
+  // approved: {
+  //   showStatusFilter: false,
+  //   defaultStatus: KycStatus.KYC_APPROVED,
+  //   title: 'Approved Customers',
+  // },
 };
 
 export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {

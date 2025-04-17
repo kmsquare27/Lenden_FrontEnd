@@ -14,7 +14,7 @@ import { SharedModule as CustomSharedModule } from 'src/app/shared/shared.module
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 // import { BulkQrListComponent } from '../bangla-qr/bulk-bangla-qr-code/bulk-qr-list/bulk-qr-list.component';
 import { AllMerchantComponent } from './all-merchant/all-merchant.component';
-import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
+// import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
 import { MerchantActivityLogComponent } from './merchant-activity-log/merchant-activity-log.component';
 import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
 import { MerchantDetailsComponent } from './merchant-details/merchant-details.component';
@@ -37,7 +37,7 @@ import { MerchantRequestListComponent } from './merchant-request/merchant-reques
 import { MerchantRequestStatusFormComponent } from './merchant-request/merchant-request-status-form/merchant-request-status-form.component';
 import { MerchantRoutingModule } from './merchant-routing.module';
 import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
-import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
+// import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
 import { ProfileCheckerDetailsComponent } from './profile-checker-details/profile-checker-details.component';
 import { MerchantListBaseComponent } from './shared/merchant-list-base/merchant-list-base.component';
 @NgModule({
@@ -62,8 +62,8 @@ import { MerchantListBaseComponent } from './shared/merchant-list-base/merchant-
     MerchantActivityLogComponent,
     MerchantBankPendingApprovalComponent,
     MerchantDetailsComponent,
-    ApprovedMerchantComponent,
-    PendingMerchantComponent,
+    // ApprovedMerchantComponent,
+    // PendingMerchantComponent,
     AllMerchantComponent,
     MerchantListBaseComponent,
     SignatoryHierarchySetComponent,

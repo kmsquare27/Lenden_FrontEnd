@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -12,6 +12,8 @@ import { DsrListBaseService } from './dsr-list-base.service';
   styleUrls: ['./dsr-list-base.component.scss'],
 })
 export class DsrListBaseComponent implements OnInit {
+  @ViewChild('dataTable') dataTable: any;
+  @ViewChild('op') filterPanel!: OverlayPanel;
   @Input() config!: DsrListConfig;
 
   dsrList: any[] = [];
@@ -30,6 +32,12 @@ export class DsrListBaseComponent implements OnInit {
     protected commonService: CommonService
   ) {}
 
+  toggleFilterPanel(event: Event) {
+    // Force the panel to display
+    if (this.filterPanel) {
+      this.filterPanel.toggle(event);
+    }
+  }
   ngOnInit(): void {
     // For pending and approved pages, set default status and load data
     if (!this.config.showStatusFilter && this.config.defaultStatus) {
@@ -42,29 +50,21 @@ export class DsrListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    const query: any = {
-      query: {
-        ...this.queryModel,
-      },
-    };
-
-    // Add status for pending/approved pages or if status is selected in all page
     if (this.selectedStatus) {
-      query.status = this.selectedStatus;
+      this.queryModel.status = this.selectedStatus;
     }
-
-    this.dsrListService.getDsrList(query).subscribe({
+    this.dsrListService.getDsrList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.dsrList = [...res.data.data];
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+          this.dsrList = [...res.data.data];
         } else {
           this.alertService.showErrorMessage('Failed to load DSRs');
         }
       },
-      error: () => {
+      error: (err: any) => {
         this.alertService.showErrorMessage('Failed to load DSRs');
       },
     });
@@ -120,9 +120,13 @@ export class DsrListBaseComponent implements OnInit {
 
   onFilter(op: OverlayPanel, event: Event) {
     this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
     op.hide();
   }
 
+  // Modified onReset method
   onReset(op: OverlayPanel, event: Event) {
     // For all page
     if (this.config.showStatusFilter) {
@@ -134,6 +138,9 @@ export class DsrListBaseComponent implements OnInit {
     else {
       this.queryModel = new DsrFilter(0, 10);
       this.getList();
+    }
+    if (this.dataTable) {
+      this.dataTable.reset();
     }
     op.hide();
   }
@@ -155,13 +162,15 @@ export class DsrListBaseComponent implements OnInit {
         .exportDsrList({ status: this.selectedStatus })
         .subscribe({
           next: (res: any) => {
-            this.downloadFile(res);
             if (res.body.responseCode !== 'S100000') {
+              console.log(res);
               this.alertService.showCommonAlertMessage(
                 res.body.responseMessage,
                 res.body.responseCode
               );
+              return;
             }
+            this.downloadFile(res);
           },
           error: (err: any) => {
             console.log(err);
@@ -179,13 +188,14 @@ export class DsrListBaseComponent implements OnInit {
     } else {
       this.dsrListService.exportDsrList({}).subscribe({
         next: (res: any) => {
-          this.downloadFile(res);
           if (res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
             );
+            return;
           }
+          this.downloadFile(res);
         },
         error: (err: any) => {
           console.log(err);

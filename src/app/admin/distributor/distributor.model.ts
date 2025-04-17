@@ -20,7 +20,7 @@ export interface DistributorListConfig {
 }
 
 export class DistributorFilter extends QueryModel {
-  status?: KycStatus;
+  status?: KycStatus | null;
   userIdentity?: string | null;
 }
 
@@ -31,16 +31,16 @@ export const DISTRIBUTOR_LIST_CONFIGS: {
     showStatusFilter: true,
     title: 'All Distributors',
   },
-  pending: {
-    showStatusFilter: false,
-    defaultStatus: KycStatus.KYC_SUBMITTED,
-    title: 'Pending Distributors',
-  },
-  approved: {
-    showStatusFilter: false,
-    defaultStatus: KycStatus.KYC_APPROVED,
-    title: 'Approved Distributors',
-  },
+  // pending: {
+  //   showStatusFilter: false,
+  //   defaultStatus: KycStatus.KYC_SUBMITTED,
+  //   title: 'Pending Distributors',
+  // },
+  // approved: {
+  //   showStatusFilter: false,
+  //   defaultStatus: KycStatus.KYC_APPROVED,
+  //   title: 'Approved Distributors',
+  // },
 };
 
 export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {
