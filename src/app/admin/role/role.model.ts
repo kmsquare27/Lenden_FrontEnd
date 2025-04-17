@@ -4,7 +4,7 @@ export interface IRole {
   id: any;
   name?: string | any;
   roleName?: string | any;
-  isActive: boolean | any;
+  isAdmin: boolean | any;
   createdAt?: Date;
 }
 
