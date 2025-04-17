@@ -61,6 +61,9 @@ export class CustomerRegistrationComponent implements OnInit {
   currentStep = 0;
   readonly steps = ['Basic Information', 'Attachment'];
 
+  // Default Date for Calendar
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
+
   // Form Data
   walletNo: string = '';
 
@@ -173,10 +176,6 @@ export class CustomerRegistrationComponent implements OnInit {
     } else {
       currentForm.markAllAsTouched();
       this.logInvalidFields(currentForm);
-      this.alertService.showWarningMessage(
-        'Please fill the required fields',
-        `Step ${this.currentStep + 1}: ${this.steps[this.currentStep]}`
-      );
     }
   }
 
@@ -187,9 +186,21 @@ export class CustomerRegistrationComponent implements OnInit {
   }
 
   private logInvalidFields(form: FormGroup): void {
-    Object.keys(form.controls)
+    const invalidFields = Object.keys(form.controls)
       .filter((key) => form.get(key)?.invalid)
-      .forEach((key) => console.log(`Field ${key} is invalid`));
+      .map((key) => {
+        const readableKey = key
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/^./, (str) => str.toUpperCase());
+        return readableKey;
+      });
+
+    if (invalidFields.length > 0) {
+      const message = `Please fill in the following required fields: ${invalidFields.join(
+        ', '
+      )}`;
+      this.alertService.showAlertMessage(message, 'ERROR');
+    }
   }
 
   previousStep(): void {
