@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { PraListBaseService } from '../pra-list-base.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
 import { PRA_LIST_CONFIGS, PRAFilter } from '../pra.model';
 import { PraListBaseComponent } from '../shared/pra-list-base/pra-list-base.component';
 
@@ -47,10 +47,11 @@ export class AllPraComponent extends PraListBaseComponent {
   }
 
   override onReset(op: any, event: Event) {
+    event.preventDefault();
     this.selectedStatus = null;
     this.queryModel.userIdentity = null;
     this.queryModel = new PRAFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

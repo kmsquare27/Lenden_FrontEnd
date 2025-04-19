@@ -48,10 +48,11 @@ export class AllDsrListComponent extends DsrListBaseComponent {
 
   // Override onReset to ensure it clears status and reloads all data
   override onReset(op: any, event: Event) {
+    event.preventDefault();
     this.selectedStatus = null;
     this.queryModel.userIdentity = null;
     this.queryModel = new DsrFilter(0, 10);
     this.getList(); // Reload all data without filters
-    op.toggle(event);
+    op.hide();
   }
 }

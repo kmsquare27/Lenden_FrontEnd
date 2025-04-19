@@ -47,10 +47,11 @@ export class AllMerchantComponent extends MerchantListBaseComponent {
   }
 
   override onReset(op: any, event: Event) {
+    event.preventDefault();
     this.selectedStatus = null;
     this.queryModel.userIdentity = null;
     this.queryModel = new MerchantFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

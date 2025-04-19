@@ -118,6 +118,7 @@ export class PraListBaseComponent implements OnInit {
     });
   }
   onFilter(op: OverlayPanel, event: Event) {
+    event.preventDefault();
     this.getList();
     if (this.dataTable) {
       this.dataTable.reset();
@@ -126,13 +127,11 @@ export class PraListBaseComponent implements OnInit {
   }
 
   onReset(op: OverlayPanel, event: Event) {
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new PRAFilter(0, 10);
-      this.getList();
-    } else {
-      this.queryModel = new PRAFilter(0, 10);
-      this.getList();
+    event.preventDefault();
+    this.queryModel = new PRAFilter(0, 10);
+    this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
     }
     op.hide();
   }

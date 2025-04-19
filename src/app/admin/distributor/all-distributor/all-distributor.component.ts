@@ -45,10 +45,11 @@ export class AllDistributorComponent extends DistributorListBaseComponent {
     });
   }
   override onReset(op: any, event: Event) {
+    event.preventDefault();
     this.selectedStatus = null;
     this.queryModel.userIdentity = null;
     this.queryModel = new DistributorFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

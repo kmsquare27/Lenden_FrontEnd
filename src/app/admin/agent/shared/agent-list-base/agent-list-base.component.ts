@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -12,6 +12,7 @@ import { AgentListBaseService } from './agent-list-base.service';
   styleUrls: ['./agent-list-base.component.scss'],
 })
 export class AgentListBaseComponent {
+  @ViewChild('dataTable') dataTable: any;
   @Input() config!: AgentListConfig;
 
   agents: any[] = [];
@@ -110,21 +111,20 @@ export class AgentListBaseComponent {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
+    event.preventDefault();
     this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
     op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
-    // For all page
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new AgentFilter(0, 10);
-      this.getList();
-    }
-    // For pending/approved pages
-    else {
-      this.queryModel = new AgentFilter(0, 10);
-      this.getList();
+    event.preventDefault();
+    this.queryModel = new AgentFilter(0, 10);
+    this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
     }
     op.hide();
   }

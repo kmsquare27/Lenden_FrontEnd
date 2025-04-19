@@ -47,6 +47,7 @@ export class AllCustomerComponent extends CustomerListBaseComponent {
   }
 
   override onReset(op: any, event: Event) {
+    event.preventDefault();
     this.selectedStatus = null;
     this.queryModel.userIdentity = null;
     this.queryModel = new CustomerFilter(0, 10);

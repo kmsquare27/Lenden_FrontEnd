@@ -4,7 +4,7 @@
       <h3>{{ config.title }}</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mr-2" type="button" (click)="toggleFilterPanel($event)">
+      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
       <button class="btn btn-primary m-1 " (click)="exportDsrList()" [disabled]="isExporting">

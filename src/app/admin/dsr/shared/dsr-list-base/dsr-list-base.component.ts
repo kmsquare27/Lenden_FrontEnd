@@ -32,12 +32,6 @@ export class DsrListBaseComponent implements OnInit {
     protected commonService: CommonService
   ) {}
 
-  toggleFilterPanel(event: Event) {
-    // Force the panel to display
-    if (this.filterPanel) {
-      this.filterPanel.toggle(event);
-    }
-  }
   ngOnInit(): void {
     // For pending and approved pages, set default status and load data
     if (!this.config.showStatusFilter && this.config.defaultStatus) {
@@ -119,6 +113,7 @@ export class DsrListBaseComponent implements OnInit {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
+    event.preventDefault();
     this.getList();
     if (this.dataTable) {
       this.dataTable.reset();
@@ -126,19 +121,10 @@ export class DsrListBaseComponent implements OnInit {
     op.hide();
   }
 
-  // Modified onReset method
   onReset(op: OverlayPanel, event: Event) {
-    // For all page
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new DsrFilter(0, 10);
-      this.getList();
-    }
-    // For pending/approved pages
-    else {
-      this.queryModel = new DsrFilter(0, 10);
-      this.getList();
-    }
+    event.preventDefault();
+    this.queryModel = new DsrFilter(0, 10);
+    this.getList();
     if (this.dataTable) {
       this.dataTable.reset();
     }

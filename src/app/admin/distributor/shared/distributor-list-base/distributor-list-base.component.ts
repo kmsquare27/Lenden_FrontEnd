@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -17,6 +17,7 @@ import { DistributorListBaseService } from './distributor-list-base.service';
   styleUrls: ['./distributor-list-base.component.scss'],
 })
 export class DistributorListBaseComponent implements OnInit {
+  @ViewChild('dataTable') dataTable: any;
   @Input() config!: DistributorListConfig;
 
   distributors: any[] = [];
@@ -119,24 +120,23 @@ export class DistributorListBaseComponent implements OnInit {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
-    this.getList();
-    op.hide();
+     event.preventDefault();
+     this.getList();
+     if (this.dataTable) {
+       this.dataTable.reset();
+     }
+     op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
-    // For all page
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new DistributorFilter(0, 10);
-      this.getList();
-    }
-    // For pending/approved pages
-    else {
-      this.queryModel = new DistributorFilter(0, 10);
-      this.getList();
+    event.preventDefault();
+    this.queryModel = new DistributorFilter(0, 10);
+    this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
     }
     op.hide();
-  } 
+  }
 
   protected loadData(event: LazyLoadEvent) {
     if (this.distributors.length > 0) {
@@ -177,7 +177,7 @@ export class DistributorListBaseComponent implements OnInit {
               res.body.responseMessage,
               res.body.responseCode
             );
-            return;    
+            return;
           }
           this.downloadFile(res);
         },

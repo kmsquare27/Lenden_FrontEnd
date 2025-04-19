@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -18,6 +18,7 @@ import { CustomerListBaseService } from './customer-list-base.service';
 })
 export class CustomerListBaseComponent implements OnInit {
   @Input() config!: CustomerListConfig;
+  @ViewChild('dataTable') dataTable: any;
 
   customers: any[] = [];
   totalSize: number = 0;
@@ -117,18 +118,20 @@ export class CustomerListBaseComponent implements OnInit {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
+    event.preventDefault();
     this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
     op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new CustomerFilter(0, 10);
-      this.getList();
-    } else {
-      this.queryModel = new CustomerFilter(0, 10);
-      this.getList();
+    event.preventDefault();
+    this.queryModel = new CustomerFilter(0, 10);
+    this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
     }
     op.hide();
   }
