@@ -36,11 +36,15 @@
         <td>{{ merchantReq.name }}</td>
         <td>{{ merchantReq.nid }}</td>
         <td>{{merchantReq?.isActive ? 'Yes' : 'No'}}</td>
-        <td>{{merchantReq?.accountType === 1 ? 'Personal Retail' : 'Merchant'}}</td>
+        <td>{{merchantReq?.accountType === 1 ? 'Personal PRA' : 'Merchant'}}</td>
         <td>{{merchantReq?.accountSource === 1 ? 'Self' : 'Bulk'}}</td>
         <td>{{getEKYCStatus(merchantReq?.ekycLevel)}}</td>
         <td>{{getCheckerMakerStatus(merchantReq?.checkerMakerStatus)}}</td>
-        <td>{{ merchantReq.createdDate }} </td>
+        <td>{{ merchantReq?.createdDate | date }}
+          <small class="text-muted d-block">{{
+            merchantReq?.createdDate | date : "h:mm a"
+            }}</small>
+        </td>
         <td>
           <div class="btn-wrapper text-left">
             <button pButton pRipple type="button" icon="pi pi-pencil" class="p-button-rounded p-button-text" [disabled]="merchantReq?.ekycLevel === 1"

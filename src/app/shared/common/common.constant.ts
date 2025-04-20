@@ -1,3 +1,5 @@
+import { environment } from "src/environments/environment";
+
 export const MOBILE_NUM_REGEX = new RegExp(/^01(3|4|5|6|7|8|9)[0-9]{8}$/);
 export const EMAIL_PATTERN = new RegExp(
   /^(?:[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+\.)*[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+@(?:(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!\.)){0,61}[a-zA-Z0-9]?\.)+[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!$)){0,61}[a-zA-Z0-9]?)|(?:\[(?:(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\.){3}(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\]))$/
@@ -47,7 +49,7 @@ export enum UserType {
   RETAIL_MERCHANT = 8,
 }
 
-export const IMAGE_BASE_URL = 'https://admin-api.telecash.finance';
+export const IMAGE_BASE_URL = environment.imageBaseUrl;
 
 
 export const USER_STATUS = [

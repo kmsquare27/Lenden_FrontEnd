@@ -93,19 +93,24 @@
               customer.onboarderUserType
               }}</small>
           </td>
-          <td>{{ customer.requstedAt | date : "MMM d, y, h:mm a" }}</td>
+          <td>{{ customer.requstedAt | date }}
+            <small class="text-muted d-block">{{
+              customer.requstedAt | date : "h:mm a"
+              }}</small>
+          </td>
           <td>
-            <div class="btn-wrapper text-left">
-              <button pButton pRipple type="button" icon="pi pi-info-circle"
-                class="p-button-rounded p-button-success p-button-text" [routerLink]="[
+            <div class="btn-wrapper">
+              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                pTooltip="View Details" tooltipPosition="top"
+                [routerLink]="[
                   '/admin/customers/details',
                   customer.phoneNumber
-                ]"></button>
-              <button pButton pRipple type="button" icon="pi pi-clock"
-                class="p-button-rounded p-button-warning p-button-text" [disabled]="
-                  customer.userLevel === 'KYC_APPROVED' ||
-                  customer.userLevel === 'KYC_REJECTED'
-                " (click)="updateCustomerStatus(customer)"></button>
+                ]"></p-button>
+              <p-button *ngIf="customer.userLevel !== 'KYC_APPROVED' && customer.userLevel !== 'KYC_REJECTED'"
+                icon="fi fi-rs-memo-circle-check"
+                styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
+                pTooltip="Approve or Reject" tooltipPosition="top" (click)="updateCustomerStatus(customer)">
+              </p-button>
             </div>
           </td>
         </tr>

@@ -17,7 +17,7 @@
     </p>
     <p>
       <strong>Created At:</strong>
-      <span class="ms-2">{{ requestDetails?.createdDate }}</span>
+      <span class="ms-2">{{ requestDetails?.createdDate | date:'MMM d, y h:mm a' }}</span>
     </p>
     <!-- <p>
       <strong>Remarks:</strong>
@@ -38,7 +38,18 @@
         </div>
       </section>
       <pre class="ms-2" *ngIf="isRawData">{{ payload | json }}</pre>
-      <!-- <table class="table table-sm table-responsive table-bordered my-3" *ngIf="payload && !isRawData">
+
+      <div
+        *ngIf="isPermissionData(payload) && !isRawData && isNewRoleStructure()"
+      >
+        <p class="mr-2"><strong>Role Name:</strong> {{ payload.roleName }}</p>
+        <p>
+          <strong>Active Status:</strong>
+          {{ payload.isActive ? "Active" : "Inactive" }}
+        </p>
+      </div>
+
+      <table class="table table-sm table-responsive table-bordered my-3" *ngIf="payload && !isRawData && !isPermissionData(payload)">
         <thead>
           <tr>
             <th>Key</th>
@@ -60,7 +71,7 @@
             <td>{{displayData.value}}</td>
           </tr>
         </tbody>
-      </table> -->
+      </table>
 
       <!-- <table class="table table-sm table-responsive table-bordered my-3" *ngIf="payload && !isRawData">
         <thead>
@@ -100,7 +111,7 @@
           </ng-container>
         </tbody>
       </table> -->
-      <table
+      <!-- <table
         class="table table-striped"
         *ngIf="isPermissionData(payload) && !isRawData"
       >
@@ -125,6 +136,46 @@
             <td>{{ item.deletePermission }}</td>
             <td>{{ item.modifyPermission }}</td>
           </tr>
+        </tbody>
+      </table> -->
+      <table
+        class="table table-striped"
+        *ngIf="isPermissionData(payload) && !isRawData"
+      >
+        <thead>
+          <tr>
+            <th>Menu Name</th>
+            <th *ngIf="hasSubMenuName()">Sub Menu Name</th>
+            <th>Browse</th>
+            <th>Create</th>
+            <th>Delete</th>
+            <th>Modify</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- New role structure (object with menuPermissions array) -->
+          <ng-container *ngIf="isNewRoleStructure()">
+            <tr *ngFor="let item of payload.menuPermissions">
+              <td>{{ item.menuName }}</td>
+              <td *ngIf="hasSubMenuName()">{{ item.subMenuName || "-" }}</td>
+              <td>{{ item.browsePermission }}</td>
+              <td>{{ item.createPermission }}</td>
+              <td>{{ item.deletePermission }}</td>
+              <td>{{ item.modifyPermission }}</td>
+            </tr>
+          </ng-container>
+
+          <!-- Old role structure (array of permissions) -->
+          <ng-container *ngIf="isOldRoleStructure()">
+            <tr *ngFor="let item of payload">
+              <td>{{ item.menuName }}</td>
+              <td *ngIf="hasSubMenuName()">{{ item.subMenuName || "-" }}</td>
+              <td>{{ item.browsePermission }}</td>
+              <td>{{ item.createPermission }}</td>
+              <td>{{ item.deletePermission }}</td>
+              <td>{{ item.modifyPermission }}</td>
+            </tr>
+          </ng-container>
         </tbody>
       </table>
 

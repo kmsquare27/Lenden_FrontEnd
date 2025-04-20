@@ -1,24 +1,26 @@
-import { HttpHeaders } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { Router, ActivatedRoute, ParamMap, Data } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { Observable, combineLatest, tap, switchMap } from 'rxjs';
-import { SORT, DEFAULT_SORT_DATA, ASC, DESC } from 'src/app/config/navigation.constants';
-import { ITEMS_PER_PAGE, TOTAL_COUNT_RESPONSE_HEADER, PAGE_HEADER } from 'src/app/config/pagination.constants';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { ITransactionCategory, ITransactionCategoryFilter } from '../transaction-category.model';
-import { EntityArrayResponseType, TransactionCategoryService } from '../transaction-category.service';
+import {
+  ITransactionCategory,
+  ITransactionCategoryFilter,
+} from '../transaction-category.model';
+import { TransactionCategoryService } from '../transaction-category.service';
 
 @Component({
   selector: 'app-transaction-category-list',
   templateUrl: './transaction-category-list.component.html',
-  styleUrls: ['./transaction-category-list.component.scss']
+  styleUrls: ['./transaction-category-list.component.scss'],
 })
 export class TransactionCategoryListComponent {
-
-  queryModel: ITransactionCategoryFilter = new ITransactionCategoryFilter(0, 10);
+  queryModel: ITransactionCategoryFilter = new ITransactionCategoryFilter(
+    0,
+    10
+  );
   transactionCategories: ITransactionCategory[] | any[] = [];
   isLoading = false;
 
@@ -33,7 +35,7 @@ export class TransactionCategoryListComponent {
   status = [
     { name: 'Active', value: 'true' },
     { name: 'Inactive', value: 'false' },
-  ]
+  ];
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();
@@ -45,10 +47,10 @@ export class TransactionCategoryListComponent {
     private alertService: AlertService,
     protected confirmationService: ConfirmationService,
     protected commonService: CommonService,
-    protected transactionCategoryService: TransactionCategoryService,
-  ) { }
+    protected transactionCategoryService: TransactionCategoryService
+  ) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -57,22 +59,23 @@ export class TransactionCategoryListComponent {
   }
 
   protected getList() {
-    this.transactionCategoryService.query(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.transactionCategories = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.transactionCategoryService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.data.currentPage;
+        this.queryModel.pageSize = res.data.pageSize;
+        this.totalSize = res.data.totalItems;
+        this.transactionCategories = [...res.data.data];
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -81,11 +84,14 @@ export class TransactionCategoryListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
 
-    
     if (
       this.queryModel.transactionCategoryCode ||
       this.queryModel.transactionCategoryName ||
@@ -95,7 +101,7 @@ export class TransactionCategoryListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.hide()
+      op.hide();
     }
   }
 
@@ -104,7 +110,7 @@ export class TransactionCategoryListComponent {
     this.maxToDate = new Date();
     this.queryModel = new ITransactionCategoryFilter(0, -1);
     this.getList();
-    op.hide()
+    op.hide();
   }
 
   protected delete(id: any) {
@@ -119,7 +125,10 @@ export class TransactionCategoryListComponent {
       },
       reject: () => {
         this.alertService.showWarningMessage();
-      }
+      },
     });
+  }
+  isInfinityLimit(value: any): boolean {
+    return Number(value) === -1;
   }
 }

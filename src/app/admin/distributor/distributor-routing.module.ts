@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AllDistributorComponent } from './all-distributor/all-distributor.component';
-import { ApprovedDistributorComponent } from './approved-distributor/approved-distributor.component';
+// import { ApprovedDistributorComponent } from './approved-distributor/approved-distributor.component';
 import { CreateEMoneyRequestComponent } from './create-e-money-request/create-e-money-request.component';
 import { CreatePayoutRequestComponent } from './create-payout-request/create-payout-request.component';
 import { DistributorDetailsComponent } from './distributor-details/distributor-details.component';
@@ -18,7 +18,7 @@ const routes: Routes = [
   { path: 'registration', component: DistributorRegistrationComponent },
   { path: 'details/:mobile', component: DistributorDetailsComponent },
   { path: 'all', component: AllDistributorComponent },
-  { path: 'approved', component: ApprovedDistributorComponent },
+  // { path: 'approved', component: ApprovedDistributorComponent },
   { path: 'pending', component: PendingDistributorComponent },
   // {
   //   path: 'e-money/request',

@@ -4,41 +4,22 @@
       <h3>Merchant Payout Requests</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
-      <button
-        class="btn btn-primary"
-        [routerLink]="['/admin/distributor/payout/request']"
-      >
+      <button class="btn btn-primary" [routerLink]="['/admin/distributor/payout/request']">
         Create
       </button>
-      <button
-        class="btn btn-primary ms-1"
-        type="button"
-        (click)="exportReport()"
-      >
+      <button class="btn btn-primary ms-1" type="button" (click)="exportReport()">
         Export
       </button>
     </div>
   </section>
 
-  <p-table
-    [value]="requestList"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table [value]="requestList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -90,18 +71,12 @@
         <td>{{ request.remarks }}</td>
         <td>
           <!-- <button [disabled]=" request.status !== 1 || (request.status !== 1 || request.isEditable === false)" pButton pRipple type="button" icon="pi pi-pencil" -->
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-info-circle"
-            class="p-button-rounded p-button-secondary p-button-text"
-            [routerLink]="[
+          <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Edit" tooltipPosition="top" [routerLink]="[
               '/admin/distributor/payout/request',
               'edit',
               request?.id
-            ]"
-          ></button>
+            ]"></p-button>
         </td>
       </tr>
     </ng-template>
@@ -119,23 +94,12 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="bankName">Bank</label>
-          <input
-            pInputText
-            placeholder="Bank Name"
-            id="bankName"
-            type="text"
-            [(ngModel)]="queryModel.bankName"
-          />
+          <input pInputText placeholder="Bank Name" id="bankName" type="text" [(ngModel)]="queryModel.bankName" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="userIdentity">User Identity</label>
-          <input
-            pInputText
-            placeholder="User Identity"
-            id="userIdentity"
-            type="text"
-            [(ngModel)]="queryModel.userIdentity"
-          />
+          <input pInputText placeholder="User Identity" id="userIdentity" type="text"
+            [(ngModel)]="queryModel.userIdentity" />
         </div>
         <!-- <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
             <div class="row">
@@ -156,10 +120,7 @@
             </div>
           </div> -->
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
           <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">

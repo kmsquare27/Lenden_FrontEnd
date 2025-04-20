@@ -23,7 +23,7 @@ import { DistributorRoutingModule } from './distributor-routing.module';
 import { EmoneyAllRequestListComponent } from './emoney-all-request-list/emoney-all-request-list.component';
 import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-all-request-list.component';
 import { DistributorListBaseComponent } from './shared/distributor-list-base/distributor-list-base.component';
-import { ApprovedDistributorComponent } from './approved-distributor/approved-distributor.component';
+// import { ApprovedDistributorComponent } from './approved-distributor/approved-distributor.component';
 import { PendingDistributorComponent } from './pending-distributor/pending-distributor.component';
 import { EMoneyDetailsComponent } from './e-money-details/e-money-details.component';
 import { PayoutDetailsComponent } from './payout-details/payout-details.component';
@@ -42,7 +42,7 @@ import { PayoutDetailsComponent } from './payout-details/payout-details.componen
     PayoutAllRequestListComponent,
     DistributorPayoutRequestPendingListComponent,
     DistributorListBaseComponent,
-    ApprovedDistributorComponent,
+    // ApprovedDistributorComponent,
     PendingDistributorComponent,
     EMoneyDetailsComponent,
     PayoutDetailsComponent,

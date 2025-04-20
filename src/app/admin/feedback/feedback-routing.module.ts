@@ -5,17 +5,17 @@ import { FeedbackListComponent } from './feedback-list/feedback-list.component';
 const routes: Routes = [
   {
     path: ':userType',
-    component: FeedbackListComponent
+    component: FeedbackListComponent,
   },
   {
     path: '',
-    redirectTo: 'customer',
-    pathMatch: 'full'
-  }
+    redirectTo: 'user',
+    pathMatch: 'full',
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class FeedbackRoutingModule { }
+export class FeedbackRoutingModule {}

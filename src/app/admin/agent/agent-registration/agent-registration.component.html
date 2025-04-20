@@ -115,39 +115,49 @@
         <!-- Card: User Type -->
         <div class="card p-4">
           <label for="userType" class="font-bold text-lg">User Type</label>
-          <select id="userType" class="mt-2 p-2 border rounded w-full bg-gray-100 cursor-not-allowed"
+          <!-- <select id="userType" class="mt-2 p-2 border rounded w-full bg-gray-100 cursor-not-allowed"
             formControlName="userType">
             <option value="Agent">Agent</option>
-          </select>
-
-          <div class="mt-4">
-            <label for="DistributorWalletNo" class="block font-semibold">
-              Distributor Wallet No <span class="text-red-400">*</span>
-            </label>
-            <p-dropdown [options]="distributorList" [(ngModel)]="selectedDistributor" optionLabel="label"
+          </select> -->
+          <input id="userType" type="text" [value]="'Agent'"
+            class="p-1 border rounded w-fullcursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-400" readonly />
+          <div class="grid grid-cols-2 gap-4 mt-4">
+            <div>
+              <label for="DistributorWalletNo" class="block font-semibold">
+                Distributor Wallet No <span class="text-red-400">*</span>
+              </label>
+              <!-- <p-dropdown [options]="distributorList" [(ngModel)]="selectedDistributor" optionLabel="label"
+              [filter]="true"
               placeholder="Select a Distributor" formControlName="DistributorWalletNo"
               class="w-full border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              (onChange)="onDistributorChange($event)"></p-dropdown>
-            <span *ngIf="
+              (onChange)="onDistributorChange($event)"></p-dropdown> -->
+
+
+              <p-dropdown [options]="distributorList" placeholder="Select Distributor" [filter]="true" filterBy="label"
+                optionLabel="label" optionValue="value" [showClear]="true" formControlName="DistributorWalletNo"
+                (onChange)="onDistributorChange($event)">
+              </p-dropdown>
+              <span *ngIf="
                 basicInfoForm.controls['DistributorWalletNo'].touched &&
                 basicInfoForm.controls['DistributorWalletNo'].hasError(
                   'required'
                 )
               " class="text-red-500 text-sm">Distributor Wallet No is required</span>
-          </div>
+            </div>
 
-          <!-- DSR Wallet No -->
-          <div class="mt-4">
-            <label for="DSRWalletNo" class="block font-semibold">
-              DSR Wallet No <span class="text-red-400">*</span>
-            </label>
-            <p-dropdown [options]="dsrList" [(ngModel)]="selectedDSR" optionLabel="label" placeholder="Select a DSR"
-              formControlName="DSRWalletNo"
-              class="w-full border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"></p-dropdown>
-            <span *ngIf="
+            <!-- DSR Wallet No -->
+            <div>
+              <label for="DSRWalletNo" class="block font-semibold">
+                DSR Wallet No <span class="text-red-400">*</span>
+              </label>
+              <p-dropdown [options]="dsrList" placeholder="Select DSR" [filter]="true" filterBy="label"
+                optionLabel="label" optionValue="value" [showClear]="true" formControlName="DSRWalletNo">
+              </p-dropdown>
+              <span *ngIf="
                 basicInfoForm.controls['DSRWalletNo'].touched &&
                 basicInfoForm.controls['DSRWalletNo'].hasError('required')
               " class="text-red-500 text-sm">DSR Wallet No is required</span>
+            </div>
           </div>
         </div>
 
@@ -158,13 +168,18 @@
               <label for="phone" class="block font-semibold">
                 Phone <span class="text-red-400">*</span>
               </label>
-              <input id="phone" formControlName="phone" type="tel"
+              <input id="phone" formControlName="phone" type="tel" placeholder="Ex. 01XXXXXXXXX"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
                 (input)="onPhoneChange()" />
               <span *ngIf="
                   basicInfoForm.controls['phone'].touched &&
                   basicInfoForm.controls['phone'].hasError('required')
                 " class="text-red-500 text-sm">Phone Number is required</span>
+
+              <span *ngIf="
+                  basicInfoForm.controls['phone'].touched &&
+                  basicInfoForm.controls['phone'].hasError('pattern')
+                " class="text-red-500 text-sm">Invalid Phone Number</span>
             </div>
 
             <div>
@@ -179,6 +194,11 @@
                   basicInfoForm.controls['walletNo'].hasError('required')
                 " class="text-red-500 text-sm">
                 Wallet No is required</span>
+
+              <span *ngIf="
+                  basicInfoForm.controls['walletNo'].touched &&
+                  basicInfoForm.controls['walletNo'].hasError('pattern')
+                " class="text-red-500 text-sm">Invalid Wallet No</span>
             </div>
             <div>
               <label for="fullName" class="block font-semibold">
@@ -267,7 +287,7 @@
                 Date of Birth <span class="text-red-500">*</span>
               </label>
               <p-calendar formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full"
-                [readonlyInput]="true" [ngClass]="{
+                [defaultDate]="defaultCalendarDate" [maxDate]="defaultCalendarDate" [readonlyInput]="true" [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['dob'].touched &&
                     basicInfoForm.controls['dob'].invalid
@@ -672,7 +692,7 @@
         </div>
       </div>
 
-      <div *ngIf="currentStep === 2" [formGroup]="bankInfoForm">
+      <!-- <div *ngIf="currentStep === 2" [formGroup]="bankInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex flex-wrap gap-4">
             <div class="mb-1 w-[48%]">
@@ -730,7 +750,6 @@
                 Field is required
               </span>
             </div>
-            <!-- Routing Number -->
             <div class="w-full md:w-[48%] mb-1">
               <label for="routingNumber" class="block font-semibold">
                 Routing Number <span class="text-red-400">*</span>
@@ -745,9 +764,9 @@
             </div>
           </div>
         </div>
-      </div>
+      </div> -->
 
-      <div *ngIf="currentStep === 3" [formGroup]="introducerInfoForm">
+      <div *ngIf="currentStep === 2" [formGroup]="introducerInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex flex-wrap gap-4">
             <div class="mb-1 w-[48%]">
@@ -776,7 +795,17 @@
                 Introducer Phone
               </label>
               <input id="introducerPhone" formControlName="introducerPhone" type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400" />
+                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400" [ngClass]="{
+                  'border-red-500':
+                    introducerInfoForm.get('introducerPhone')?.touched &&
+                    introducerInfoForm.get('introducerPhone')?.invalid
+                }" />
+              <span *ngIf="
+                  introducerInfoForm.get('introducerPhone')?.touched &&
+                  introducerInfoForm.get('introducerPhone')?.hasError('pattern')
+                " class="text-red-500 text-sm">
+                Phone must be 11 digits
+              </span>
             </div>
             <div class="mb-1 w-[48%]">
               <label for="introducerRelation" class="block font-semibold">
@@ -789,7 +818,7 @@
         </div>
       </div>
 
-      <div *ngIf="currentStep === 4" [formGroup]="nomineeInfoForm">
+      <div *ngIf="currentStep === 3" [formGroup]="nomineeInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex flex-wrap gap-4">
             <!-- Nominee Name -->
@@ -857,7 +886,7 @@
         </div>
       </div>
 
-      <div *ngIf="currentStep === 5" [formGroup]="licenseInfoForm">
+      <div *ngIf="currentStep === 4" [formGroup]="licenseInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- <div class="field">
@@ -949,7 +978,7 @@
           </div>
         </div>
       </div>
-      <div *ngIf="currentStep === 6" [formGroup]="attachmentInfoForm">
+      <div *ngIf="currentStep === 5" [formGroup]="attachmentInfoForm">
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- NID Front -->

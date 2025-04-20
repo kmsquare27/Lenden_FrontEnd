@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { DISTRIBUTOR_LIST_CONFIGS } from '../distributor.model';
-import { DsrFilter } from '../../dsr/dsr.model';
+import { DISTRIBUTOR_LIST_CONFIGS, DistributorFilter } from '../distributor.model';
 import { DistributorListBaseService } from '../shared/distributor-list-base/distributor-list-base.service';
 import { DistributorListBaseComponent } from '../shared/distributor-list-base/distributor-list-base.component';
 @Component({
@@ -21,18 +20,19 @@ export class AllDistributorComponent extends DistributorListBaseComponent {
   }
 
   override getList() {
-    const query = {
-      query: {
-        ...this.queryModel,
-        userIdentity: this.queryModel.userIdentity || undefined,
-      },
-      status: this.selectedStatus || undefined,
-    };
+    if (this.queryModel.userIdentity === '') {
+      this.queryModel.userIdentity = undefined;
+    }
 
-    this.distributorListService.getDistributorList(query).subscribe({
+    if (this.selectedStatus) {
+      this.queryModel.status = this.selectedStatus;
+    }
+
+    this.distributorListService.getDistributorList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.distributors = [...res.data.data];
+          this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
         } else {
@@ -45,10 +45,11 @@ export class AllDistributorComponent extends DistributorListBaseComponent {
     });
   }
   override onReset(op: any, event: Event) {
+    event.preventDefault();
     this.selectedStatus = null;
     this.queryModel.userIdentity = null;
-    this.queryModel = new DsrFilter(0, 10);
+    this.queryModel = new DistributorFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

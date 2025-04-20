@@ -64,6 +64,7 @@
           <th>User Level</th>
           <th>Gender</th>
           <th>Onboarder</th>
+          <th>Introducer</th>
           <th>Requested At</th>
           <th>Actions</th>
         </tr>
@@ -71,38 +72,41 @@
       <ng-template pTemplate="body" let-dsr let-i="rowIndex">
         <tr>
           <td>{{ i + 1 }}</td>
-          <td>{{ dsr.phoneNumber }}</td>
-          <td>{{ dsr.fullName }}</td>
-          <td>{{ dsr.nid }}</td>
+          <td>{{ dsr?.phoneNumber }}</td>
+          <td>{{ dsr?.fullName }}</td>
+          <td>{{ dsr?.nid }}</td>
           <td>
             <span [ngClass]="{
                             'bg-green-100 text-green-800':
-                              dsr.userLevel === 'KYC_APPROVED',
-                            'bg-yellow-100 text-yellow-800': dsr.userLevel === 'KYC_NOT_SUBMITTED',
+                              dsr?.userLevel === 'KYC_APPROVED',
+                            'bg-yellow-100 text-yellow-800': dsr?.userLevel === 'KYC_NOT_SUBMITTED',
                             'bg-blue-100 text-blue-800':
-                              dsr.userLevel === 'KYC_SUBMITTED',
-                            'bg-red-100 text-red-800': dsr.userLevel === 'KYC_REJECTED'
+                              dsr?.userLevel === 'KYC_SUBMITTED',
+                            'bg-red-100 text-red-800': dsr?.userLevel === 'KYC_REJECTED'
                           }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-              {{ dsr.userLevel }}
+              {{ dsr?.userLevel }}
             </span>
           </td>
-          <td>{{ dsr.gender }}</td>
+          <td>{{ dsr?.gender }}</td>
           <td>
-            {{ dsr.onboarderIdentity }}
+            {{ dsr?.onboarderIdentity }}
             <small class="text-muted d-block">{{
-              dsr.onboarderUserType
+              dsr?.onboarderUserType
               }}</small>
           </td>
-          <td>{{ dsr.requstedAt | date : "MMM d, y, h:mm a" }}</td>
           <td>
-            <div class="btn-wrapper text-left">
-              <button pButton pRipple type="button" icon="pi pi-info-circle"
-                class="p-button-rounded p-button-success p-button-text"
-                [routerLink]="['/admin/dsr/details', dsr.phoneNumber]"></button>
-              <button pButton pRipple type="button" icon="pi pi-clock"
-                class="p-button-rounded p-button-warning p-button-text" [disabled]="
-                  dsr.userLevel === 'KYC_APPROVED' || dsr.userLevel === 'KYC_REJECTED'
-                " (click)="updateDsrStatus(dsr)"></button>
+            {{ dsr?.introducerName }}
+          </td>
+          <td>{{ dsr?.requstedAt | date : "MMM d, y, h:mm a" }}</td>
+          <td>
+            <div class="btn-wrapper">
+              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-success p-button-text p-button-raised"
+                pTooltip="View Details" tooltipPosition="top"
+                [routerLink]="['/admin/dsr/details', dsr?.phoneNumber]"></p-button>
+              <p-button icon="fi fi-rs-memo-circle-check" styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
+                pTooltip="Approve or Reject" tooltipPosition="top" [disabled]="
+                  dsr?.userLevel === 'KYC_APPROVED' || dsr?.userLevel === 'KYC_REJECTED'
+                " (click)="updateDsrStatus(dsr)"></p-button>
             </div>
           </td>
         </tr>

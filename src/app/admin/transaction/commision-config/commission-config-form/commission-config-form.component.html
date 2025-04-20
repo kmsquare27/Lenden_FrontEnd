@@ -4,72 +4,37 @@
       <h3>{{ isEditMode ? "Edit" : "Create" }} Commission Configuration</h3>
     </div>
     <div class="col-12">
-      <form
-        [formGroup]="commissionConfigForm"
-        (ngSubmit)="onSubmit()"
-        class="form-container"
-      >
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
+      <form [formGroup]="commissionConfigForm" (ngSubmit)="onSubmit()" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userType"
-              >User Type <span class="required">*</span></label
-            >
-            <p-dropdown
-              [options]="[
+            <label htmlFor="userType">User Type <span class="required">*</span></label>
+            <p-dropdown [options]="[
                 { label: 'Distributor', value: userTypes.Distributor },
                 { label: 'Agent', value: userTypes.Agent }
-              ]"
-              formControlName="userType"
-              placeholder="Select User Type"
-            >
+              ]" formControlName="userType" placeholder="Select User Type">
             </p-dropdown>
             <small class="text-danger" *ngIf="hasError('userType', 'required')">
               User Type is required
             </small>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionFeatureCode"
-              >Transaction Feature <span class="required">*</span></label
-            >
-            <p-dropdown
-              [options]="transactionFeatures"
-              [filter]="false"
-              placeholder="Select feature"
-              optionLabel="transactionFeatureName"
-              optionValue="transactionFeatureCode"
-              formControlName="transactionFeatureCode"
-            >
+            <label htmlFor="transactionFeatureCode">Transaction Feature <span class="required">*</span></label>
+            <p-dropdown [options]="transactionFeatures" [filter]="false" placeholder="Select feature"
+              optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
+              formControlName="transactionFeatureCode">
             </p-dropdown>
-            <small
-              class="text-danger"
-              *ngIf="hasError('transactionFeatureCode', 'required')"
-            >
+            <small class="text-danger" *ngIf="hasError('transactionFeatureCode', 'required')">
               Transaction Feature is required
             </small>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="slabMinimumAmount">
-              Minimum Amount <span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="slabMinimumAmount"
-              type="number"
-              step="0.01"
-              formControlName="slabMinimumAmount"
-            />
-            <small
-              class="text-danger"
-              *ngIf="hasError('slabMinimumAmount', 'required')"
-            >
+              Min. Commission Amount <span class="required">*</span></label>
+            <input pInputText id="slabMinimumAmount" type="number" step="0.01" formControlName="slabMinimumAmount" />
+            <small class="text-danger" *ngIf="hasError('slabMinimumAmount', 'required')">
               Slab Minimum Amount is required
             </small>
-            <small
-              class="text-danger"
-              *ngIf="hasError('slabMinimumAmount', 'min')"
-            >
+            <small class="text-danger" *ngIf="hasError('slabMinimumAmount', 'min')">
               Value must be greater than or equal to 0
             </small>
           </div>
@@ -77,95 +42,47 @@
           <!-- Slab Maximum Amount -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="slabMaximumAmount">
-              Maximum Amount <span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="slabMaximumAmount"
-              type="number"
-              step="0.01"
-              formControlName="slabMaximumAmount"
-            />
-            <small
-              class="text-danger"
-              *ngIf="hasError('slabMaximumAmount', 'required')"
-            >
+              Max. Commission Amount <span class="required">*</span></label>
+            <input pInputText id="slabMaximumAmount" type="number" step="0.01" formControlName="slabMaximumAmount" />
+            <small class="text-danger" *ngIf="hasError('slabMaximumAmount', 'required')">
               Slab Maximum Amount is required
             </small>
-            <small
-              class="text-danger"
-              *ngIf="hasError('slabMaximumAmount', 'min')"
-            >
+            <small class="text-danger" *ngIf="hasError('slabMaximumAmount', 'min')">
               Value must be greater than or equal to 0
             </small>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="fixedCommissionValue"
-              >Fixed Commission Value <span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="fixedCommissionValue"
-              type="number"
-              step="0.01"
-              formControlName="fixedCommissionValue"
-            />
-            <small
-              class="text-danger"
-              *ngIf="hasError('fixedCommissionValue', 'required')"
-            >
+            <label htmlFor="fixedCommissionValue">Fixed Commission Value <span class="required">*</span></label>
+            <input pInputText id="fixedCommissionValue" type="number" step="0.01"
+              formControlName="fixedCommissionValue" />
+            <small class="text-danger" *ngIf="hasError('fixedCommissionValue', 'required')">
               Fixed Commission Value is required
             </small>
-            <small
-              class="text-danger"
-              *ngIf="hasError('fixedCommissionValue', 'min')"
-            >
+            <small class="text-danger" *ngIf="hasError('fixedCommissionValue', 'min')">
               Value must be greater than or equal to 0
             </small>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="percentageCommission"
-              >Percentage Commission Value
-              <span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="percentageCommission"
-              type="number"
-              step="0.01"
-              formControlName="percentageCommission"
-            />
-            <small
-              class="text-danger"
-              *ngIf="hasError('percentageCommission', 'required')"
-            >
+            <label htmlFor="percentageCommission">Percentage Commission Value
+              <span class="required">*</span></label>
+            <input pInputText id="percentageCommission" type="number" step="0.01"
+              formControlName="percentageCommission" />
+            <small class="text-danger" *ngIf="hasError('percentageCommission', 'required')">
               Percentage Commission Value is required
             </small>
-            <small
-              class="text-danger"
-              *ngIf="hasError('percentageCommission', 'min')"
-            >
+            <small class="text-danger" *ngIf="hasError('percentageCommission', 'min')">
               Value must be greater than or equal to 0
             </small>
-            <small
-              class="text-danger"
-              *ngIf="hasError('percentageCommission', 'max')"
-            >
+            <small class="text-danger" *ngIf="hasError('percentageCommission', 'max')">
               Value must be less than or equal to 100
             </small>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="isActive"
-              >Status <span class="required">*</span></label
-            >
-            <p-dropdown
-              [options]="[
+            <label htmlFor="isActive">Status <span class="required">*</span></label>
+            <p-dropdown [options]="[
                 { label: 'Active', value: true },
                 { label: 'Inactive', value: false }
-              ]"
-              formControlName="isActive"
-              placeholder="Select Status"
-            >
+              ]" formControlName="isActive" placeholder="Select Status">
             </p-dropdown>
             <small class="text-danger" *ngIf="hasError('isActive', 'required')">
               Status is required
@@ -173,17 +90,9 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="commissionSelector"
-              >Commission Selector<span class="required">*</span></label
-            >
-            <p-dropdown
-              [options]="commissionSelectors"
-              [filter]="false"
-              placeholder="Select Charge Selector"
-              optionLabel="selectorType"
-              optionValue="selectorCode"
-              formControlName="commissionSelector"
-            ></p-dropdown>
+            <label htmlFor="commissionSelector">Commission Selector<span class="required">*</span></label>
+            <p-dropdown [options]="commissionSelectors" [filter]="false" placeholder="Select Charge Selector"
+              optionLabel="selectorType" optionValue="selectorCode" formControlName="commissionSelector"></p-dropdown>
             <span *ngIf="hasError('commissionSelector', 'required')">
               Commission Selector is required
             </span>
@@ -191,51 +100,28 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <div class="mb-2">
-              <label htmlFor="paymentType"
-                >Payment Type <span class="required">*</span></label
-              >
+              <label htmlFor="paymentType">Payment Type <span class="required">*</span></label>
             </div>
-            <p-dropdown
-              [options]="[
+            <p-dropdown [options]="[
                 { label: 'Instant', value: paymentTypes.Instant },
                 { label: 'Monthly', value: paymentTypes.Monthly },
                 { label: 'NDays', value: paymentTypes.NDays }
-              ]"
-              formControlName="paymentType"
-              placeholder="Select Payment Type"
-            >
+              ]" formControlName="paymentType" placeholder="Select Payment Type">
             </p-dropdown>
-            <small
-              class="text-danger"
-              *ngIf="hasError('paymentType', 'required')"
-            >
+            <small class="text-danger" *ngIf="hasError('paymentType', 'required')">
               Payment Type is required
             </small>
           </div>
 
-          <div
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-            *ngIf="
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="
               commissionConfigForm.get('paymentType')?.value ===
               paymentTypes.NDays
-            "
-          >
+            ">
             <div class="mb-2">
-              <label htmlFor="paymentDays"
-                >Payment Days <span class="required">*</span></label
-              >
+              <label htmlFor="paymentDays">Payment Days <span class="required">*</span></label>
             </div>
-            <input
-              pInputText
-              id="paymentDays"
-              type="number"
-              min="1"
-              formControlName="paymentDays"
-            />
-            <small
-              class="text-danger"
-              *ngIf="hasError('paymentDays', 'required')"
-            >
+            <input pInputText id="paymentDays" type="number" min="1" formControlName="paymentDays" />
+            <small class="text-danger" *ngIf="hasError('paymentDays', 'required')">
               Payment Days is required
             </small>
             <span *ngIf="hasError('paymentDays', 'min')">
@@ -244,17 +130,10 @@
           </div>
         </div>
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button
-            class="btn btn-outline-danger m-1"
-            [routerLink]="['/admin/commission-config']"
-          >
+          <button class="btn btn-outline-danger m-1" [routerLink]="['/admin/commission-config']">
             Cancel
           </button>
-          <button
-            [disabled]="commissionConfigForm.invalid || isSaving"
-            class="btn btn-primary m-1"
-            type="submit"
-          >
+          <button [disabled]="commissionConfigForm.invalid || isSaving" class="btn btn-primary m-1" type="submit">
             {{ isEditMode ? "Update" : "Submit" }}
           </button>
         </div>

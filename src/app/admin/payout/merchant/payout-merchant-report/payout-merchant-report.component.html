@@ -165,9 +165,17 @@
           <td>{{data.remarks}}</td>
           <td>{{data.settlementAmount}}</td>
           <td>{{data.createdBy}}</td>
-          <td>{{data.createdDate}}</td>
+          <td>{{data.createdDate | date }}
+            <small class="text-muted d-block">{{
+              data.createdDate | date : "h:mm a"
+              }}</small>
+          </td>
           <td>{{data.approvedBy}}</td>
-          <td>{{data.approvedDate}}</td>
+          <td>{{data.approvedDate | date }}
+            <small class="text-muted d-block">{{
+              data.approvedDate | date : "h:mm a"
+              }}</small>
+          </td>
         </tr>
       </tbody>
     </table>

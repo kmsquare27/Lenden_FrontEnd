@@ -1,0 +1,125 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>Score Configuration</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-primary" [routerLink]="['../score-config']">
+        <i class="uil-plus"></i>
+        Configure Score
+      </button>
+    </div>
+  </section>
+
+  <p-table
+    [value]="configuredScoreList"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="false"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>ID</th>
+        <th>Card Photo Score</th>
+        <th>App Photo Score</th>
+        <th>NID Score</th>
+        <th>DOB Score</th>
+        <th>Name(English) Score</th>
+        <th>Name(Bangla) Score</th>
+        <th>Father's Name Score</th>
+        <th>Mother's Name Score</th>
+        <th>Spouse's Name Score</th>
+        <th>Status</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-scoreConfig>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ scoreConfig.applicantPhotoCardEcMatchScore }}</td>
+        <td>{{ scoreConfig.applicantPhotoAppEcMatchScore }}</td>
+        <td>{{ scoreConfig.nidScore }}</td>
+        <td>{{ scoreConfig.dobScore }}</td>
+        <td>{{ scoreConfig.nameEngScore }}</td>
+        <td>{{ scoreConfig.nameBnScore }}</td>
+        <td>{{ scoreConfig.fatherNameScore }}</td>
+        <td>{{ scoreConfig.motherNameScore }}</td>
+        <td>{{ scoreConfig.spouseNameScore }}</td>
+        <td>
+          <span
+            [ngClass]="{
+              'bg-green-100 text-green-800': scoreConfig.isEnable === true,
+              'bg-red-100 text-red-800': scoreConfig.isEnable === false,
+              'bg-gray-100 text-gray-800':
+                scoreConfig.isEnable === null ||
+                scoreConfig.isEnable === undefined
+            }"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+          >
+            {{ scoreConfig.isEnable ? "Active" : "Inactive" }}
+          </span>
+        </td>
+        <td>
+          <div class="btn-wrapper">
+            <p-button
+              icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit"
+              tooltipPosition="top"
+              (onClick)="onEditClick(scoreConfig)"
+            ></p-button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Place dialog outside the p-table and card div -->
+<p-dialog
+  header="Edit Score Config Status"
+  *ngIf="showDialog"
+  [(visible)]="showDialog"
+  [modal]="true"
+  [style]="{ width: '30vw' }"
+  [closable]="true"
+  [dismissableMask]="true"
+>
+  <div class="p-fluid">
+    <div class="form-group">
+      <label for="isEnable">Status</label>
+      <p-dropdown
+        [options]="[
+          { label: 'Active', value: true },
+          { label: 'Inactive', value: false }
+        ]"
+        [(ngModel)]="selectedScoreConfig.isEnable"
+        placeholder="Select status"
+      ></p-dropdown>
+    </div>
+    <div class="mt-3 d-flex justify-content-end gap-2">
+      <button
+        pButton
+        label="Cancel"
+        class="p-button-text text-danger"
+        (mouseenter)="cancelHover = true"
+        (mouseleave)="cancelHover = false"
+        [ngClass]="{ 'bg-danger text-white': cancelHover }"
+        (click)="showDialog = false"
+      ></button>
+
+      <button
+        pButton
+        label="Save"
+        class="p-button-primary"
+        (click)="onSaveToggle()"
+      ></button>
+    </div>
+  </div>
+</p-dialog>

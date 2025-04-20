@@ -7,11 +7,13 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import * as saveAs from 'file-saver';
 import moment from 'moment';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
 import { filter, take } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
+import { UserType } from 'src/app/shared/common/common.constant';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -19,8 +21,6 @@ import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthval
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AgentRegistrationService } from '../agent-registration.service';
-import { UserType } from 'src/app/shared/common/common.constant';
-import * as saveAs from 'file-saver';
 interface DropdownOption {
   label: string;
   value: string;
@@ -50,7 +50,7 @@ export class AgentRegistrationComponent implements OnInit {
   // Form Groups
   basicInfoForm!: FormGroup;
   businessInfoForm!: FormGroup;
-  bankInfoForm!: FormGroup;
+  // bankInfoForm!: FormGroup;
   introducerInfoForm!: FormGroup;
   nomineeInfoForm!: FormGroup;
   licenseInfoForm!: FormGroup;
@@ -62,14 +62,13 @@ export class AgentRegistrationComponent implements OnInit {
   readonly steps = [
     'Basic Information',
     'Business Information',
-    'Bank Information',
     'Introducer Information',
     'Nominee Information',
     'License Information',
     'Attachment',
   ];
-
-  // Form Data
+  // Default Date for Calendar
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
   walletNo = '';
   selectedDistributor: any;
   selectedDSR: any;
@@ -166,19 +165,19 @@ export class AgentRegistrationComponent implements OnInit {
       businessThana: ['', Validators.required],
     });
 
-    this.bankInfoForm = this.fb.group({
-      accountNumber: ['', Validators.required],
-      accountName: ['', Validators.required],
-      bankName: ['', Validators.required],
-      branchName: ['', Validators.required],
-      routingNumber: ['', Validators.required],
-    });
+    // this.bankInfoForm = this.fb.group({
+    //   accountNumber: ['', Validators.required],
+    //   accountName: ['', Validators.required],
+    //   bankName: ['', Validators.required],
+    //   branchName: ['', Validators.required],
+    //   routingNumber: ['', Validators.required],
+    // });
 
     this.introducerInfoForm = this.fb.group({
       introducerWallet: [''],
       introducerName: [''],
       introducerId: [''],
-      introducerPhone: [''],
+      introducerPhone: ['', [Validators.pattern('^[0-9]{11}$')]],
       introducerRelation: [''],
     });
 
@@ -214,7 +213,7 @@ export class AgentRegistrationComponent implements OnInit {
     this.registrationForm = this.fb.group({
       basicInfo: this.basicInfoForm,
       businessInfo: this.businessInfoForm,
-      bankInfo: this.bankInfoForm,
+      // bankInfo: this.bankInfoForm,
       introducerInfo: this.introducerInfoForm,
       nomineeInfo: this.nomineeInfoForm,
       licenseInfo: this.licenseInfoForm,
@@ -240,15 +239,15 @@ export class AgentRegistrationComponent implements OnInit {
         return this.basicInfoForm;
       case 1:
         return this.businessInfoForm;
+      // case 2:
+      //   return this.bankInfoForm;
       case 2:
-        return this.bankInfoForm;
-      case 3:
         return this.introducerInfoForm;
-      case 4:
+      case 3:
         return this.nomineeInfoForm;
-      case 5:
+      case 4:
         return this.licenseInfoForm;
-      case 6:
+      case 5:
         return this.attachmentInfoForm;
       default:
         throw new Error('Invalid step');
@@ -273,15 +272,15 @@ export class AgentRegistrationComponent implements OnInit {
           this.logInvalidFields(this.businessInfoForm);
         }
         break;
+      // case 2:
+      //   if (this.bankInfoForm.valid) {
+      //     this.currentStep++;
+      //   } else {
+      //     this.bankInfoForm.markAllAsTouched();
+      //     this.logInvalidFields(this.bankInfoForm);
+      //   }
+      //   break;
       case 2:
-        if (this.bankInfoForm.valid) {
-          this.currentStep++;
-        } else {
-          this.bankInfoForm.markAllAsTouched();
-          this.logInvalidFields(this.bankInfoForm);
-        }
-        break;
-      case 3:
         if (this.introducerInfoForm.valid) {
           this.currentStep++;
         } else {
@@ -289,7 +288,7 @@ export class AgentRegistrationComponent implements OnInit {
           this.logInvalidFields(this.introducerInfoForm);
         }
         break;
-      case 4:
+      case 3:
         if (this.nomineeInfoForm.valid) {
           this.currentStep++;
         } else {
@@ -297,7 +296,7 @@ export class AgentRegistrationComponent implements OnInit {
           this.logInvalidFields(this.nomineeInfoForm);
         }
         break;
-      case 5:
+      case 4:
         if (this.licenseInfoForm.valid) {
           this.currentStep++;
         } else {
@@ -305,7 +304,7 @@ export class AgentRegistrationComponent implements OnInit {
           this.logInvalidFields(this.licenseInfoForm);
         }
         break;
-      case 6:
+      case 5:
         if (this.attachmentInfoForm.valid) {
           this.currentStep++;
         } else {
@@ -388,15 +387,13 @@ export class AgentRegistrationComponent implements OnInit {
     });
   }
   onDistributorChange(event: any): void {
-    const selectedWalletNo = event.value.value;
+    const selectedWalletNo = event.value;
     if (selectedWalletNo) {
-      console.log('selected walletno di', selectedWalletNo);
       this.getDSRList(selectedWalletNo);
     }
   }
 
   private getDSRList(distributorWalletNo: string): void {
-    console.log('dis wallet', distributorWalletNo);
     this.agentRegistration.getDSRList(distributorWalletNo).subscribe({
       next: (response: any) => {
         if (response.responseCode === 'S100000') {
@@ -497,38 +494,38 @@ export class AgentRegistrationComponent implements OnInit {
     });
   }
 
-  onBankChange(): void {
-    const bank = this.bankInfoForm.get('bankName')?.value;
-    if (!bank) return;
+  // onBankChange(): void {
+  //   const bank = this.bankInfoForm.get('bankName')?.value;
+  //   if (!bank) return;
 
-    this.agentRegistration.getBranches(bank).subscribe({
-      next: (response: any) => {
-        console.log(response, 'branch--> response');
-        const branches = response?.data;
-        console.log(branches, 'branch--> branches');
-        if (response.responseCode === 'S100000' && Array.isArray(branches)) {
-          this.branchList = branches;
-          console.log(this.branchList, 'branch--> this.branchList');
-        }
-      },
-      error: (error) => {
-        console.error('Error loading bank branches:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load bank branches',
-          'ERROR'
-        );
-      },
-    });
-  }
+  //   this.agentRegistration.getBranches(bank).subscribe({
+  //     next: (response: any) => {
+  //       console.log(response, 'branch--> response');
+  //       const branches = response?.data;
+  //       console.log(branches, 'branch--> branches');
+  //       if (response.responseCode === 'S100000' && Array.isArray(branches)) {
+  //         this.branchList = branches;
+  //         console.log(this.branchList, 'branch--> this.branchList');
+  //       }
+  //     },
+  //     error: (error) => {
+  //       console.error('Error loading bank branches:', error);
+  //       this.alertService.showCommonAlertMessage(
+  //         'Failed to load bank branches',
+  //         'ERROR'
+  //       );
+  //     },
+  //   });
+  // }
 
-  onBranchChange(event: any): void {
-    if (event.value) {
-      const selectedBranch = event.value;
-      this.bankInfoForm.patchValue({
-        routingNumber: selectedBranch.routingNumber,
-      });
-    }
-  }
+  // onBranchChange(event: any): void {
+  //   if (event.value) {
+  //     const selectedBranch = event.value;
+  //     this.bankInfoForm.patchValue({
+  //       routingNumber: selectedBranch.routingNumber,
+  //     });
+  //   }
+  // }
 
   onAttachmentFileChange(event: any, fieldName: string): void {
     const file = event?.files?.[0];
@@ -613,7 +610,6 @@ export class AgentRegistrationComponent implements OnInit {
 
   onSubmit(): void {
     if (!this.registrationForm.valid) return;
-
     const requestPayload = this.prepareRequestPayload();
     this.agentRegistration.onSubmit(requestPayload).subscribe({
       next: (res: any) => {
@@ -640,22 +636,33 @@ export class AgentRegistrationComponent implements OnInit {
   }
 
   private logInvalidFields(form: FormGroup): void {
-    Object.keys(form.controls)
+    const invalidFields = Object.keys(form.controls)
       .filter((key) => form.get(key)?.invalid)
-      .forEach((key) => console.log(`Field ${key} is invalid`));
+      .map((key) => {
+        // Convert camelCase to readable format (e.g., fullName -> Full Name)
+        const readableKey = key
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/^./, (str) => str.toUpperCase());
+        return readableKey;
+      });
+
+    if (invalidFields.length > 0) {
+      const message = `Please fill in the following required fields: ${invalidFields.join(
+        ', '
+      )}`;
+      this.alertService.showAlertMessage(message, 'ERROR');
+    }
   }
 
   private prepareRequestPayload(): any {
     const {
       basicInfo,
       businessInfo,
-      bankInfo,
       introducerInfo,
       nomineeInfo,
       licenseInfo,
       attachmentInfo,
     } = this.registrationForm.value;
-
     const licenseExpiryDate = licenseInfo.tradeLicenseExpiryDate;
     const formattedExpiryDate = licenseExpiryDate
       ? moment(licenseExpiryDate).format('YYYY-MM-DD')
@@ -701,8 +708,8 @@ export class AgentRegistrationComponent implements OnInit {
         tradeLicenseAuthority: licenseInfo.tradeLicenseAuthority,
         tradeLicenseExpiryDate: formattedExpiryDate,
         taxIdNumber: licenseInfo.taxIdNumber,
-        distributorWalletNo: basicInfo.DistributorWalletNo?.value,
-        dsrWalletNo: basicInfo.DSRWalletNo?.value,
+        distributorWalletNo: basicInfo.DistributorWalletNo,
+        dsrWalletNo: basicInfo.DSRWalletNo,
         tradeLicenseAttachment: attachmentInfo.tradeLicense,
       }),
       ekycData: this.cleanObject({
@@ -723,13 +730,13 @@ export class AgentRegistrationComponent implements OnInit {
         liveSelfieImageData: attachmentInfo.picture,
         signatureImageData: attachmentInfo.signature,
       }),
-      bankInformation: this.cleanObject({
-        bankAccountNo: bankInfo.accountNumber,
-        bankAccountName: bankInfo.accountName,
-        bankName: bankInfo.bankName,
-        bankBranchName: bankInfo.branchName.branchName || null,
-        routingNumber: bankInfo.routingNumber,
-      }),
+      // bankInformation: this.cleanObject({
+      //   bankAccountNo: bankInfo.accountNumber,
+      //   bankAccountName: bankInfo.accountName,
+      //   bankName: bankInfo.bankName,
+      //   bankBranchName: bankInfo.branchName.branchName || null,
+      //   routingNumber: bankInfo.routingNumber,
+      // }),
     };
   }
 
@@ -808,9 +815,9 @@ export class AgentRegistrationComponent implements OnInit {
   }
 
   // Bank Methods
-  onBankNameChange(): void {
-    this.onBankChange();
-  }
+  // onBankNameChange(): void {
+  //   this.onBankChange();
+  // }
 
   copyPresentToPermanent(event: any) {
     if (event.checked) {

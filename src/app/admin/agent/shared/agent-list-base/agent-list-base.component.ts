@@ -1,17 +1,18 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
+import * as saveAs from 'file-saver';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AgentFilter, AgentListConfig, KycStatus } from '../../agent.model';
 import { AgentListBaseService } from './agent-list-base.service';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { LazyLoadEvent } from 'primeng/api';
-import * as saveAs from 'file-saver';
 @Component({
   selector: 'app-agent-list-base',
   templateUrl: './agent-list-base.component.html',
   styleUrls: ['./agent-list-base.component.scss'],
 })
 export class AgentListBaseComponent {
+  @ViewChild('dataTable') dataTable: any;
   @Input() config!: AgentListConfig;
 
   agents: any[] = [];
@@ -41,29 +42,21 @@ export class AgentListBaseComponent {
   }
 
   protected getList() {
-    const query: any = {
-      query: {
-        ...this.queryModel,
-      },
-    };
-
-    // Add status for pending/approved pages or if status is selected in all page
     if (this.selectedStatus) {
-      query.status = this.selectedStatus;
+      this.queryModel.status = this.selectedStatus;
     }
-
-    this.agentListService.getAgentList(query).subscribe({
+    this.agentListService.getAgentList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.agents = [...res.data.data];
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+          this.agents = [...res.data.data];
         } else {
           this.alertService.showErrorMessage('Failed to load agents');
         }
       },
-      error: () => {
+      error: (err: any) => {
         this.alertService.showErrorMessage('Failed to load agents');
       },
     });
@@ -118,21 +111,20 @@ export class AgentListBaseComponent {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
+    event.preventDefault();
     this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
     op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
-    // For all page
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new AgentFilter(0, 10);
-      this.getList();
-    }
-    // For pending/approved pages
-    else {
-      this.queryModel = new AgentFilter(0, 10);
-      this.getList();
+    event.preventDefault();
+    this.queryModel = new AgentFilter(0, 10);
+    this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
     }
     op.hide();
   }
@@ -152,13 +144,14 @@ export class AgentListBaseComponent {
         .exportAgentList({ status: this.selectedStatus })
         .subscribe({
           next: (res: any) => {
-            this.downloadFile(res);
             if (res.body.responseCode !== 'S100000') {
               this.alertService.showCommonAlertMessage(
                 res.body.responseMessage,
                 res.body.responseCode
               );
+              return;
             }
+            this.downloadFile(res);
           },
           error: (err: any) => {
             console.log(err);
@@ -171,13 +164,14 @@ export class AgentListBaseComponent {
     } else {
       this.agentListService.exportAgentList({}).subscribe({
         next: (res: any) => {
-          this.downloadFile(res);
           if (res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
             );
+            return;
           }
+          this.downloadFile(res);
         },
         error: (err: any) => {
           console.log(err);

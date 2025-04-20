@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { KYC_STATUS_MAP, KycStatus } from '../../merchant.model';
+import { KYC_STATUS_MAP, KycStatus, MerchantFilter } from '../../merchant.model';
 import { UserType } from 'src/app/shared/common/common.constant';
 
 @Injectable({
@@ -29,29 +29,21 @@ export class MerchantListBaseService {
     );
   }
 
-  getMerchantList(params: {
-    status?: KycStatus;
-    query?: any;
-  }): Observable<any> {
-    const { status, query } = params;
+  getMerchantList(query?: MerchantFilter): Observable<any> {
+    const { status, ...restQuery } = query || {};
     let url = this.resourceUrl;
 
     if (status) {
-      const userLevel = KYC_STATUS_MAP[status].code;
+      const userLevel = KYC_STATUS_MAP[status as KycStatus].code;
       url += `&userLevel=${userLevel}`;
     }
 
-    if (query) {
-      const queryParams = {
-        ...query,
-        ...(query.userIdentity ? { userIdentity: query.userIdentity } : {}),
-        page: query.page || 0,
-        size: query.pageSize || 10,
-        sort: query.sort || [],
-      };
-
-      url += `&${this.commonService.toQueryString(queryParams)}`;
-    }
+    const queryParams = {
+      ...restQuery,
+      pageNumber: 0,
+      ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
+    };
+    url += `&${this.commonService.toQueryString(queryParams)}`;
 
     return this.http.get(url);
   }

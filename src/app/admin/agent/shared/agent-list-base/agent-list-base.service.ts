@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { KYC_STATUS_MAP, KycStatus } from '../../agent.model';
+import { AgentFilter, KYC_STATUS_MAP, KycStatus } from '../../agent.model';
 import { UserType } from 'src/app/shared/common/common.constant';
 
 @Injectable({
@@ -30,30 +30,21 @@ export class AgentListBaseService {
     );
   }
 
-  getAgentList(params: { status?: KycStatus; query?: any }): Observable<any> {
-    const { status, query } = params;
+  getAgentList(query?: AgentFilter): Observable<any> {
+    const { status, ...restQuery } = query || {};
     let url = this.resourceUrl;
 
-    // Add status filter if provided
     if (status) {
-      const userLevel = KYC_STATUS_MAP[status].code;
+      const userLevel = KYC_STATUS_MAP[status as KycStatus].code;
       url += `&userLevel=${userLevel}`;
     }
 
-    // Add all query parameters
-    if (query) {
-      const queryParams = {
-        ...query,
-        // Remove userIdentity if it's empty
-        ...(query.userIdentity ? { userIdentity: query.userIdentity } : {}),
-        // Ensure pagination parameters are included
-        page: query.page || 0,
-        size: query.pageSize || 10,
-        sort: query.sort || [],
-      };
-
-      url += `&${this.commonService.toQueryString(queryParams)}`;
-    }
+    const queryParams = {
+      ...restQuery,
+      pageNumber: 0,
+      ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
+    };
+    url += `&${this.commonService.toQueryString(queryParams)}`;
 
     return this.http.get(url);
   }

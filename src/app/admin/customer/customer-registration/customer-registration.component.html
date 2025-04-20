@@ -10,8 +10,7 @@
 
   <!-- Right side with buttons -->
   <div class="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-3">
-    <button
-      class="btn btn-primary btn-md" (click)="exportCustomerOnboardingTemplate()">
+    <button class="btn btn-primary btn-md" (click)="exportCustomerOnboardingTemplate()">
       <i class="fas fa-download mr-2"></i>
       <span>Download Template</span>
     </button>
@@ -131,6 +130,10 @@
                   basicInfoForm.controls['phone'].touched &&
                   basicInfoForm.controls['phone'].hasError('required')
                 " class="text-red-500 text-sm">Phone is required</span>
+              <span *ngIf="
+                  basicInfoForm.controls['phone'].touched &&
+                  basicInfoForm.controls['phone'].hasError('pattern')
+                " class="text-red-500 text-sm">Invalid Phone Number</span>
             </div>
 
             <div>
@@ -226,7 +229,7 @@
                 Date of Birth <span class="text-red-500">*</span>
               </label>
               <p-calendar formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full"
-                [readonlyInput]="true" [ngClass]="{
+                [defaultDate]="defaultCalendarDate" [maxDate]="defaultCalendarDate" [readonlyInput]="true" [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['dob'].touched &&
                     basicInfoForm.controls['dob'].invalid

@@ -79,32 +79,18 @@
           ></p-image>
         </td> -->
         <td *ngIf="request.uploadedDocumentList.length > 1">
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-file"
-            [pTooltip]="
-              'View ' + request.uploadedDocumentList.length + ' documents'
-            "
-            tooltipPosition="top"
-            class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"
-          ></button>
+          <div class="btn-wrapper">
+            <p-button icon="pi pi-file" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top" (click)="showDetails(request)"></p-button>
+          </div>
         </td>
         <td *ngIf="request.uploadedDocumentList.length <= 1">
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-file"
-            [pTooltip]="
+          <div class="btn-wrapper">
+            <p-button icon="pi pi-file" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              [pTooltip]="
               'View ' + request.uploadedDocumentList.length + ' document'
-            "
-            tooltipPosition="top"
-            class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"
-          ></button>
+            " tooltipPosition="top" (click)="showDetails(request)"></p-button>
+          </div>
         </td>
         <td>
           <div class="btn-wrapper">

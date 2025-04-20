@@ -65,9 +65,9 @@
         <td>{{ customer.referralCode }}</td>
         <td>{{ customer.onBoardingsDate }}</td>
         <td>
-          <div class="btn-wrapper text-left">
-            <button pButton pRipple type="button" icon="pi pi-eye"
-              class="p-button-rounded p-button-secondary p-button-text" [routerLink]="[customer?.id]"></button>
+          <div class="btn-wrapper">
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top" [routerLink]="[customer?.id]"></p-button>
           </div>
         </td>
       </tr>

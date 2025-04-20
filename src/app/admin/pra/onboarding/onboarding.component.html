@@ -2,11 +2,11 @@
   <!-- Left side with title and subtitle -->
   <div class="flex flex-col space-y-2">
     <h1 class="text-2xl font-bold text-gray-800">
-      RETAIL--Merchant Registration
+      PRA--Merchant Registration
     </h1>
     <div class="flex items-center space-x-2 text-gray-600">
       <i class="fas fa-user-plus"></i>
-      <span class="text-md">Account Creation – Retail--Merchant Registration</span>
+      <span class="text-md">Account Creation – PRA--Merchant Registration</span>
     </div>
   </div>
 
@@ -113,7 +113,7 @@
       <div *ngIf="currentStep === 0" [formGroup]="basicInfoForm" class="flex flex-col gap-8 ml-4">
         <div class="card p-2">
           <label for="userType" class="font-bold text-lg">User Type</label>
-          <input id="userType" type="text" [value]="'Retail Merchant'"
+          <input id="userType" type="text" [value]="'PRA'"
             class="p-1 border rounded w-fullcursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-400"
             readonly />
         </div>
@@ -131,6 +131,10 @@
                   basicInfoForm.controls['phone'].touched &&
                   basicInfoForm.controls['phone'].hasError('required')
                 " class="text-red-500 text-sm">Phone is required</span>
+              <span *ngIf="
+                  basicInfoForm.controls['phone'].touched &&
+                  basicInfoForm.controls['phone'].hasError('pattern')
+                " class="text-red-500 text-sm">Invalid Phone Number</span>
             </div>
 
             <div>
@@ -211,22 +215,22 @@
                 Date of Birth <span class="text-red-500">*</span>
               </label>
               <p-calendar formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full"
-                [readonlyInput]="true" [ngClass]="{
-                  'ng-invalid ng-dirty':
-                    basicInfoForm.controls['dob'].touched &&
-                    basicInfoForm.controls['dob'].invalid
-                }">
+                [defaultDate]="defaultCalendarDate" [maxDate]="defaultCalendarDate" [readonlyInput]="true" [ngClass]="{
+                              'ng-invalid ng-dirty':
+                                basicInfoForm.controls['dob'].touched &&
+                                basicInfoForm.controls['dob'].invalid
+                            }">
               </p-calendar>
               <small class="text-red-500 mt-1 block" *ngIf="
-                  basicInfoForm.controls['dob'].touched &&
-                  basicInfoForm.controls['dob'].hasError('required')
-                ">
+                              basicInfoForm.controls['dob'].touched &&
+                              basicInfoForm.controls['dob'].hasError('required')
+                            ">
                 Please select Date of Birth
               </small>
               <small class="text-red-500 mt-1 block" *ngIf="
-                  basicInfoForm.controls['dob'].touched &&
-                  basicInfoForm.controls['dob'].hasError('underage')
-                ">
+                              basicInfoForm.controls['dob'].touched &&
+                              basicInfoForm.controls['dob'].hasError('underage')
+                            ">
                 You must be at least 18 years old to register
               </small>
             </div>

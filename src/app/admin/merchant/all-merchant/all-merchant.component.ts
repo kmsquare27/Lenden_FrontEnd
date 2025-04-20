@@ -21,35 +21,37 @@ export class AllMerchantComponent extends MerchantListBaseComponent {
   }
 
   override getList() {
-    const query = {
-      query: {
-        ...this.queryModel,
-        userIdentity: this.queryModel.userIdentity || undefined,
-      },
-      status: this.selectedStatus || undefined,
-    };
+   if (this.queryModel.userIdentity === '') {
+     this.queryModel.userIdentity = undefined;
+   }
 
-    this.merchantListBaseService.getMerchantList(query).subscribe({
-      next: (res: any) => {
-        if (res.responseCode === 'S100000') {
-          this.merchants = [...res.data.data];
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-        } else {
-          this.alertService.showErrorMessage('Failed to load merchants');
-        }
-      },
-      error: () => {
-        this.alertService.showErrorMessage('Failed to load merchants');
-      },
-    });
+   if (this.selectedStatus) {
+     this.queryModel.status = this.selectedStatus;
+   }
+
+   this.merchantListBaseService.getMerchantList(this.queryModel).subscribe({
+     next: (res: any) => {
+       if (res.responseCode === 'S100000') {
+         this.merchants = [...res.data.data];
+         this.queryModel.pageNumber = res.data.currentPage;
+         this.queryModel.pageSize = res.data.pageSize;
+         this.totalSize = res.data.totalItems;
+       } else {
+         this.alertService.showErrorMessage('Failed to load merchants');
+       }
+     },
+     error: () => {
+       this.alertService.showErrorMessage('Failed to load merchants');
+     },
+   });
   }
 
   override onReset(op: any, event: Event) {
+    event.preventDefault();
     this.selectedStatus = null;
     this.queryModel.userIdentity = null;
     this.queryModel = new MerchantFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

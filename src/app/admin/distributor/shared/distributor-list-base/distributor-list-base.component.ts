@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -17,6 +17,7 @@ import { DistributorListBaseService } from './distributor-list-base.service';
   styleUrls: ['./distributor-list-base.component.scss'],
 })
 export class DistributorListBaseComponent implements OnInit {
+  @ViewChild('dataTable') dataTable: any;
   @Input() config!: DistributorListConfig;
 
   distributors: any[] = [];
@@ -46,29 +47,21 @@ export class DistributorListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    const query: any = {
-      query: {
-        ...this.queryModel,
-      },
-    };
-
-    // Add status for pending/approved pages or if status is selected in all page
     if (this.selectedStatus) {
-      query.status = this.selectedStatus;
+      this.queryModel.status = this.selectedStatus;
     }
-
-    this.distributorListService.getDistributorList(query).subscribe({
+    this.distributorListService.getDistributorList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.distributors = [...res.data.data];
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+          this.distributors = [...res.data.data];
         } else {
           this.alertService.showErrorMessage('Failed to load distributors');
         }
       },
-      error: () => {
+      error: (err: any) => {
         this.alertService.showErrorMessage('Failed to load distributors');
       },
     });
@@ -127,24 +120,23 @@ export class DistributorListBaseComponent implements OnInit {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
-    this.getList();
-    op.hide();
+     event.preventDefault();
+     this.getList();
+     if (this.dataTable) {
+       this.dataTable.reset();
+     }
+     op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
-    // For all page
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new DistributorFilter(0, 10);
-      this.getList();
-    }
-    // For pending/approved pages
-    else {
-      this.queryModel = new DistributorFilter(0, 10);
-      this.getList();
+    event.preventDefault();
+    this.queryModel = new DistributorFilter(0, 10);
+    this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
     }
     op.hide();
-  } 
+  }
 
   protected loadData(event: LazyLoadEvent) {
     if (this.distributors.length > 0) {
@@ -160,13 +152,14 @@ export class DistributorListBaseComponent implements OnInit {
         .exportDistributorList({ status: this.selectedStatus })
         .subscribe({
           next: (res: any) => {
-            this.downloadFile(res);
             if (res.body.responseCode !== 'S100000') {
               this.alertService.showCommonAlertMessage(
                 res.body.responseMessage,
                 res.body.responseCode
               );
+              return;
             }
+            this.downloadFile(res);
           },
           error: (err: any) => {
             console.log(err);
@@ -179,13 +172,14 @@ export class DistributorListBaseComponent implements OnInit {
     } else {
       this.distributorListService.exportDistributorList({}).subscribe({
         next: (res: any) => {
-          this.downloadFile(res);
           if (res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
             );
+            return;
           }
+          this.downloadFile(res);
         },
         error: (err: any) => {
           console.log(err);

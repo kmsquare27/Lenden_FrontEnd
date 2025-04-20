@@ -90,15 +90,11 @@
         <td>{{ request.remarks }}</td>
         <td>
           <!-- <button [disabled]=" request.status !== 1 || (request.status !== 1 || request.isEditable === false)" pButton pRipple type="button" icon="pi pi-pencil" -->
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-info-circle"
-            class="p-button-rounded p-button-secondary p-button-text"
-            [routerLink]="['/admin/distributor/payout/details']"
-            [state]="{ selectedRequest: request }"
-          ></button>
+          <div class="btn-wrapper">
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="Edit" tooltipPosition="top" [routerLink]="['/admin/distributor/payout/details']"
+              [state]="{ selectedRequest: request }"></p-button>
+          </div>
         </td>
       </tr>
     </ng-template>

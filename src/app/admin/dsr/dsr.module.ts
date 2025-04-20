@@ -14,7 +14,7 @@ import { DSRRegistrationComponent } from './dsr-registration/dsr-registration.co
 import { DsrRoutingModule } from './dsr-routing.module';
 import { PendingDsrListComponent } from './pending-dsr-list/pending-dsr-list.component';
 import { DsrListBaseComponent } from './shared/dsr-list-base/dsr-list-base.component';
-import { ApprovedDsrListComponent } from './approved-dsr-list/approved-dsr-list.component';
+// import { ApprovedDsrListComponent } from './approved-dsr-list/approved-dsr-list.component';
 
 @NgModule({
   declarations: [
@@ -22,7 +22,7 @@ import { ApprovedDsrListComponent } from './approved-dsr-list/approved-dsr-list.
     DsrListBaseComponent,
     AllDsrListComponent,
     PendingDsrListComponent,
-    ApprovedDsrListComponent,
+    // ApprovedDsrListComponent,
   ],
   imports: [
     CommonModule,
