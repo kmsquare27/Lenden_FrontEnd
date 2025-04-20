@@ -30,11 +30,11 @@ export const DSR_LIST_CONFIGS: { [key: string]: DsrListConfig } = {
     showStatusFilter: true,
     title: 'All DSRs',
   },
-  // pending: {
-  //   showStatusFilter: false,
-  //   defaultStatus: KycStatus.KYC_SUBMITTED,
-  //   title: 'Pending DSRs',
-  // },
+  pending: {
+    showStatusFilter: false,
+    defaultStatus: KycStatus.KYC_SUBMITTED,
+    title: 'Pending DSRs',
+  },
   // approved: {
   //   showStatusFilter: false,
   //   defaultStatus: KycStatus.KYC_APPROVED,

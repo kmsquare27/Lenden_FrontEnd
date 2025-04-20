@@ -13,7 +13,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AllPraComponent } from './all-pra/all-pra.component';
 // import { ApprovedListComponent } from './approved-list/approved-list.component';
-// import { PendingListComponent } from './pending-list/pending-list.component';
+import { PendingListComponent } from './pending-list/pending-list.component';
 import { PraListBaseComponent } from './shared/pra-list-base/pra-list-base.component';
 
 @NgModule({
@@ -21,7 +21,7 @@ import { PraListBaseComponent } from './shared/pra-list-base/pra-list-base.compo
     OnboardingComponent,
     AllPraComponent,
     PraListBaseComponent,
-    // PendingListComponent,
+    PendingListComponent,
     // ApprovedListComponent,
   ],
   imports: [

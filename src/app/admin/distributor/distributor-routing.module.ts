@@ -10,7 +10,7 @@ import { DistributorPayoutRequestPendingListComponent } from './distributor-payo
 import { DistributorRegistrationComponent } from './distributor-registration/distributor-registration.component';
 import { EmoneyAllRequestListComponent } from './emoney-all-request-list/emoney-all-request-list.component';
 import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-all-request-list.component';
-// import { PendingDistributorComponent } from './pending-distributor/pending-distributor.component';
+import { PendingDistributorComponent } from './pending-distributor/pending-distributor.component';
 import { EMoneyDetailsComponent } from './e-money-details/e-money-details.component';
 import { PayoutDetailsComponent } from './payout-details/payout-details.component';
 
@@ -19,7 +19,7 @@ const routes: Routes = [
   { path: 'details/:mobile', component: DistributorDetailsComponent },
   { path: 'all', component: AllDistributorComponent },
   // { path: 'approved', component: ApprovedDistributorComponent },
-  // { path: 'pending', component: PendingDistributorComponent },
+  { path: 'pending', component: PendingDistributorComponent },
   // {
   //   path: 'e-money/request',
   //   component: CreateEMoneyRequestComponent,

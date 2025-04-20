@@ -45,11 +45,11 @@ export const MERCHANT_LIST_CONFIGS: {
     showStatusFilter: true,
     title: 'All Merchants',
   },
-  // pending: {
-  //   showStatusFilter: false,
-  //   defaultStatus: KycStatus.KYC_SUBMITTED,
-  //   title: 'Pending Merchants',
-  // },
+  pending: {
+    showStatusFilter: false,
+    defaultStatus: KycStatus.KYC_SUBMITTED,
+    title: 'Pending Merchants',
+  },
   // approved: {
   //   showStatusFilter: false,
   //   defaultStatus: KycStatus.KYC_APPROVED,

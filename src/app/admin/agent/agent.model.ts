@@ -31,11 +31,11 @@ export const AGENT_LIST_CONFIGS: {
     showStatusFilter: true,
     title: 'All Agents',
   },
-  // pending: {
-  //   showStatusFilter: false,
-  //   defaultStatus: KycStatus.KYC_SUBMITTED,
-  //   title: 'Pending Agents',
-  // },
+  pending: {
+    showStatusFilter: false,
+    defaultStatus: KycStatus.KYC_SUBMITTED,
+    title: 'Pending Agents',
+  },
   // approved: {
   //   showStatusFilter: false,
   //   defaultStatus: KycStatus.KYC_APPROVED,

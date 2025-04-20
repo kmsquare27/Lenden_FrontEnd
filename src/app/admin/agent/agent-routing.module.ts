@@ -3,7 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { AgentRegistrationComponent } from './agent-registration/agent-registration.component';
 import { AgentDetailsComponent } from './agent-details/agent-details.component';
 // import { ApprovedAgentComponent } from './approved-agent/approved-agent.component';
-// import { PendingAgentComponent } from './pending-agent/pending-agent.component';
+import { PendingAgentComponent } from './pending-agent/pending-agent.component';
 import { AllAgentComponent } from './all-agent/all-agent.component';
 
 const routes: Routes = [
@@ -11,7 +11,7 @@ const routes: Routes = [
   { path: 'details/:mobile', component: AgentDetailsComponent },
   { path: 'all', component: AllAgentComponent },
   // { path: 'approved', component: ApprovedAgentComponent },
-  // { path: 'pending', component: PendingAgentComponent }, 
+  { path: 'pending', component: PendingAgentComponent }, 
 ];
 
 @NgModule({

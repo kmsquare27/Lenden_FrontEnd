@@ -45,11 +45,11 @@ export const PRA_LIST_CONFIGS: {
     showStatusFilter: true,
     title: 'All PRA',
   },
-  // pending: {
-  //   showStatusFilter: false,
-  //   defaultStatus: KycStatus.KYC_SUBMITTED,
-  //   title: 'Pending PRA',
-  // },
+  pending: {
+    showStatusFilter: false,
+    defaultStatus: KycStatus.KYC_SUBMITTED,
+    title: 'Pending PRA',
+  },
   // approved: {
   //   showStatusFilter: false,
   //   defaultStatus: KycStatus.KYC_APPROVED,

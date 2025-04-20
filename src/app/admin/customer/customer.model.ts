@@ -70,11 +70,11 @@ export const CUSTOMER_LIST_CONFIGS: {
     showStatusFilter: true,
     title: 'All Customers',
   },
-  // pending: {
-  //   showStatusFilter: false,
-  //   defaultStatus: KycStatus.KYC_SUBMITTED,
-  //   title: 'Pending Customers',
-  // },
+  pending: {
+    showStatusFilter: false,
+    defaultStatus: KycStatus.KYC_SUBMITTED,
+    title: 'Pending Customers',
+  },
   // approved: {
   //   showStatusFilter: false,
   //   defaultStatus: KycStatus.KYC_APPROVED,

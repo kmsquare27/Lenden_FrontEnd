@@ -12,7 +12,7 @@ import { AllDsrListComponent } from './all-dsr-list/all-dsr-list.component';
 import { DsrDetailsComponent } from './dsr-details/dsr-details.component';
 import { DSRRegistrationComponent } from './dsr-registration/dsr-registration.component';
 import { DsrRoutingModule } from './dsr-routing.module';
-// import { PendingDsrListComponent } from './pending-dsr-list/pending-dsr-list.component';
+import { PendingDsrListComponent } from './pending-dsr-list/pending-dsr-list.component';
 import { DsrListBaseComponent } from './shared/dsr-list-base/dsr-list-base.component';
 // import { ApprovedDsrListComponent } from './approved-dsr-list/approved-dsr-list.component';
 
@@ -21,7 +21,7 @@ import { DsrListBaseComponent } from './shared/dsr-list-base/dsr-list-base.compo
     DsrDetailsComponent,
     DsrListBaseComponent,
     AllDsrListComponent,
-    // PendingDsrListComponent,
+    PendingDsrListComponent,
     // ApprovedDsrListComponent,
   ],
   imports: [

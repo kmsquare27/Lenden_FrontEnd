@@ -35,7 +35,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { CustomerListBaseComponent } from './shared/customer-list-base/customer-list-base.component';
 import { AllCustomerComponent } from './all-customer/all-customer.component';
 // import { ApprovedCustomerComponent } from './approved-customer/approved-customer.component';
-// import { PendingCustomerComponent } from './pending-customer/pending-customer.component';
+import { PendingCustomerComponent } from './pending-customer/pending-customer.component';
 import { FileUploadModule } from 'primeng/fileupload';
 import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './customer-access-details/customer-details.component';
 @NgModule({
@@ -60,7 +60,7 @@ import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './cu
     CustomerListBaseComponent,
     AllCustomerComponent,
       // ApprovedCustomerComponent,
-      // PendingCustomerComponent,
+      PendingCustomerComponent,
   ],
   imports: [
     CommonModule,

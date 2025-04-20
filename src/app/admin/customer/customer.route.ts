@@ -13,7 +13,7 @@ import { CustomerListComponent } from './customer-list/customer-list.component';
 import { CustomerPinResetComponent } from './customer-pin-reset/customer-pin-reset.component';
 import { CustomerRegistrationComponent } from './customer-registration/customer-registration.component';
 import { CustomerStatusFormComponent } from './customer-status-form/customer-status-form.component';
-// import { PendingCustomerComponent } from './pending-customer/pending-customer.component';
+import { PendingCustomerComponent } from './pending-customer/pending-customer.component';
 
 // export const CUSTOMER_ONBOARD_ROUTES = [
 //   { path: '', redirectTo: 'step-1', pathMatch: 'full' },
@@ -51,10 +51,10 @@ export const CUSTOMER_ROUTES = [
     path: 'all',
     component: AllCustomerComponent,
   },
-  // {
-  //   path: 'pending',
-  //   component: PendingCustomerComponent,
-  // },
+  {
+    path: 'pending',
+    component: PendingCustomerComponent,
+  },
   // {
   //   path: 'approved',
   //   component: ApprovedCustomerComponent,

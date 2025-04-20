@@ -12,7 +12,7 @@ import { MERCHANT_REGISTERED_ROUTES } from './merchant-registered/merchant-regis
 import { MerchantRegistrationComponent } from './merchant-registration/merchant-registration.component';
 import { MERCHANT_REQUEST_ROUTES } from './merchant-request/merchant-request.route';
 import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
-// import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
+import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
 
 const routes: Routes | any = [
   ...MERCHANT_REQUEST_ROUTES,
@@ -45,10 +45,10 @@ const routes: Routes | any = [
     path: 'registration',
     component: MerchantRegistrationComponent,
   },
-  // {
-  //   path: 'pending',
-  //   component: PendingMerchantComponent,
-  // },
+  {
+    path: 'pending',
+    component: PendingMerchantComponent,
+  },
   {
     path: 'all',
     component: AllMerchantComponent,

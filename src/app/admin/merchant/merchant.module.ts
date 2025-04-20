@@ -37,7 +37,7 @@ import { MerchantRequestListComponent } from './merchant-request/merchant-reques
 import { MerchantRequestStatusFormComponent } from './merchant-request/merchant-request-status-form/merchant-request-status-form.component';
 import { MerchantRoutingModule } from './merchant-routing.module';
 import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
-// import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
+import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
 import { ProfileCheckerDetailsComponent } from './profile-checker-details/profile-checker-details.component';
 import { MerchantListBaseComponent } from './shared/merchant-list-base/merchant-list-base.component';
 @NgModule({
@@ -63,7 +63,7 @@ import { MerchantListBaseComponent } from './shared/merchant-list-base/merchant-
     MerchantBankPendingApprovalComponent,
     MerchantDetailsComponent,
     // ApprovedMerchantComponent,
-    // PendingMerchantComponent,
+    PendingMerchantComponent,
     AllMerchantComponent,
     MerchantListBaseComponent,
     SignatoryHierarchySetComponent,
