@@ -160,14 +160,9 @@
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Distributor Wallet No <span class="text-red-500">*</span>
               </label>
-              <p-dropdown
-                [options]="distributorList"
-                optionLabel="label"
-                formControlName="DistributorWalletNo"
-                placeholder="Select a Distributor"
-                [showClear]="true"
-                class="w-full border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              ></p-dropdown>
+              <p-dropdown [options]="distributorList" optionLabel="label" [filter]="true" filterBy="label,value,walletNo,fullName"
+                [showClear]="true" formControlName="DistributorWalletNo" placeholder="Select a Distributor" [showClear]="true"
+                class="w-full border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"></p-dropdown>
               <small
                 class="text-red-500 mt-1 block"
                 *ngIf="
@@ -732,8 +727,14 @@
                   'ng-invalid ng-dirty':
                     introducerInfoForm.controls['introducerPhone'].touched &&
                     introducerInfoForm.controls['introducerPhone'].invalid
-                }"
+                }"     
               />
+              <span *ngIf="
+                  introducerInfoForm.controls['introducerPhone'].touched &&
+                  introducerInfoForm.controls['introducerPhone'].hasError('pattern')
+                " class="text-red-500 text-sm">
+                Phone must be 11 digits
+              </span>
             </div>
 
             <!-- Introducer Relation -->
