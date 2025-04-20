@@ -51,7 +51,7 @@ export class OnboardingComponent implements OnInit {
     BusinessServiceChannel: [],
     BUSINESS_TYPE: [],
   };
-
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
   bankList: { label: string; value: string }[] = [];
   branchList: { label: string; value: string }[] = [];
   markFormGroupTouched(formGroup: FormGroup): void {
@@ -194,9 +194,22 @@ export class OnboardingComponent implements OnInit {
     }
   }
   private logInvalidFields(form: FormGroup): void {
-    Object.keys(form.controls)
+    const invalidFields = Object.keys(form.controls)
       .filter((key) => form.get(key)?.invalid)
-      .forEach((key) => console.log(`Field ${key} is invalid`));
+      .map((key) => {
+        // Convert camelCase to readable format (e.g., fullName -> Full Name)
+        const readableKey = key
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/^./, (str) => str.toUpperCase());
+        return readableKey;
+      });
+
+    if (invalidFields.length > 0) {
+      const message = `Please fill in the following required fields: ${invalidFields.join(
+        ', '
+      )}`;
+      this.alertService.showAlertMessage(message, 'ERROR');
+    }
   }
   previousStep(): void {
     if (this.currentStep > 0) {

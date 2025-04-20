@@ -63,6 +63,7 @@ export class DistributorRegistrationComponent {
     'License Information',
     'Attachment',
   ];
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
   walletNo: string = '';
   divisionOptions: { label: string; value: string }[] = [];
   districtOptions: { label: string; value: string }[] = [];
@@ -294,13 +295,23 @@ export class DistributorRegistrationComponent {
     }
   }
 
-  logInvalidFields(form: any): void {
-    Object.keys(form.controls).forEach((controlName) => {
-      const control = form.get(controlName);
-      if (control?.invalid) {
-        console.log(`Field ${controlName} is invalid`);
-      }
-    });
+  private logInvalidFields(form: FormGroup): void {
+    const invalidFields = Object.keys(form.controls)
+      .filter((key) => form.get(key)?.invalid)
+      .map((key) => {
+        // Convert camelCase to readable format (e.g., fullName -> Full Name)
+        const readableKey = key
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/^./, (str) => str.toUpperCase());
+        return readableKey;
+      });
+
+    if (invalidFields.length > 0) {
+      const message = `Please fill in the following required fields: ${invalidFields.join(
+        ', '
+      )}`;
+      this.alertService.showAlertMessage(message, 'ERROR');
+    }
   }
 
   previousStep(): void {
@@ -895,23 +906,25 @@ export class DistributorRegistrationComponent {
   }
 
   exportDistributorOnboardingTemplate() {
-    this.distributorRegistration.exportDistributorOnboardingTemplate().subscribe({
-      next: (res: any) => {
-        this.downloadFile(res);
-        if (res.body.responseCode !== 'S100000') {
+    this.distributorRegistration
+      .exportDistributorOnboardingTemplate()
+      .subscribe({
+        next: (res: any) => {
+          this.downloadFile(res);
+          if (res.body.responseCode !== 'S100000') {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+        },
+        error: (err: any) => {
           this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
+            err.error.responseMessage,
+            err.error.responseCode
           );
-        }
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
+        },
+      });
   }
   downloadFile(res: any) {
     const fileName = 'Distributor-Onboarding-Template';

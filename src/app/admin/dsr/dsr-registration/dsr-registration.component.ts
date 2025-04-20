@@ -76,6 +76,7 @@ export class DSRRegistrationComponent implements OnInit {
   dropdownOptions: any = {
     GENDER: [],
   };
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
 
   imagePreview: { [key: string]: string } = {
     nidFront: '',

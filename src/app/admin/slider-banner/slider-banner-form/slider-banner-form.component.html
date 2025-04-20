@@ -37,7 +37,7 @@
                 (change)="onFiledSourceChange($event)"
               />
             </div>
-            <div *ngIf="isEditMode">
+            <div *ngIf="isEditMode" class="mt-2">
               <p-image
                 *ngIf="imageChanged === false"
                 [src]="bannerDetails?.bannerImage"

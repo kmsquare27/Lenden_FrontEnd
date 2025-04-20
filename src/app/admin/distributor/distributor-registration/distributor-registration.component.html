@@ -374,42 +374,30 @@
             </div>
 
             <!-- Date of Birth -->
-            <div class="field mb-0">
-              <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Date of Birth <span class="text-red-500">*</span>
-              </label>
-              <p-calendar
-                formControlName="dob"
-                [showIcon]="true"
-                dateFormat="yy-mm-dd"
-                styleClass="w-full"
-                [readonlyInput]="true"
-                [ngClass]="{
-                  'ng-invalid ng-dirty':
-                    basicInfoForm.controls['dob'].touched &&
-                    basicInfoForm.controls['dob'].invalid
-                }"
-              >
-              </p-calendar>
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="
-                  basicInfoForm.controls['dob'].touched &&
-                  basicInfoForm.controls['dob'].hasError('required')
-                "
-              >
-                Please select Date of Birth
-              </small>
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="
-                  basicInfoForm.controls['dob'].touched &&
-                  basicInfoForm.controls['dob'].hasError('underage')
-                "
-              >
-                You must be at least 18 years old to register
-              </small>
-            </div>
+          <div class="field mb-0">
+            <label class="block text-gray-700 text-sm font-semibold mb-2">
+              Date of Birth <span class="text-red-500">*</span>
+            </label>
+            <p-calendar formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full"
+              [defaultDate]="defaultCalendarDate" [maxDate]="defaultCalendarDate" [readonlyInput]="true" [ngClass]="{
+                            'ng-invalid ng-dirty':
+                              basicInfoForm.controls['dob'].touched &&
+                              basicInfoForm.controls['dob'].invalid
+                          }">
+            </p-calendar>
+            <small class="text-red-500 mt-1 block" *ngIf="
+                            basicInfoForm.controls['dob'].touched &&
+                            basicInfoForm.controls['dob'].hasError('required')
+                          ">
+              Please select Date of Birth
+            </small>
+            <small class="text-red-500 mt-1 block" *ngIf="
+                            basicInfoForm.controls['dob'].touched &&
+                            basicInfoForm.controls['dob'].hasError('underage')
+                          ">
+              You must be at least 18 years old to register
+            </small>
+          </div>
           </div>
         </div>
 
