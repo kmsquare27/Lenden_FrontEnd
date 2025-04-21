@@ -654,6 +654,13 @@ const routes: Routes = [
         loadChildren: () =>
           import('./ekyc/ekyc.module').then((m) => m.EkycModule),
       },
+      {
+        path: 'transaction-feature-mapping',
+        loadChildren: () =>
+          import(
+            './transaction-feature-mapping/transaction-feature-mapping.module'
+          ).then((m) => m.TransactionFeatureMappingModule),
+      },
     ],
   },
 ];
