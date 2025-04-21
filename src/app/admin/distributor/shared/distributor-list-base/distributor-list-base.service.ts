@@ -4,7 +4,11 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { DistributorFilter, KYC_STATUS_MAP, KycStatus } from '../../distributor.model';
+import {
+  DistributorFilter,
+  KYC_STATUS_MAP,
+  KycStatus,
+} from '../../distributor.model';
 
 @Injectable({
   providedIn: 'root',
@@ -41,7 +45,6 @@ export class DistributorListBaseService {
 
     const queryParams = {
       ...restQuery,
-      pageNumber: 0,
       ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
     };
     url += `&${this.commonService.toQueryString(queryParams)}`;

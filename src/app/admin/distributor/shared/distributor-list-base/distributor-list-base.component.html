@@ -51,7 +51,7 @@
       </ng-template>
     </p-overlayPanel>
 
-    <p-table [value]="distributors" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
+    <p-table #dataTable [value]="distributors" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
       [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
       [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
       currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">

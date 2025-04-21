@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { KycStatus, KYC_STATUS_MAP, PRAFilter } from './pra.model';
 import { UserType } from 'src/app/shared/common/common.constant';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { KYC_STATUS_MAP, KycStatus, PRAFilter } from './pra.model';
 
 @Injectable({
   providedIn: 'root',
@@ -40,7 +40,6 @@ export class PraListBaseService {
 
     const queryParams = {
       ...restQuery,
-      pageNumber: 0,
       ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
     };
     url += `&${this.commonService.toQueryString(queryParams)}`;
@@ -61,6 +60,7 @@ export class PraListBaseService {
       }
     );
   }
+
   exportPRAList(params: { status?: KycStatus }): Observable<any> {
     const { status } = params;
     let url = this.exportUrl;
