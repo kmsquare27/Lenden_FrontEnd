@@ -21,36 +21,38 @@ export class AllDsrListComponent extends DsrListBaseComponent {
   }
 
   override getList() {
-    const query = {
-      query: {
-        ...this.queryModel,
-        userIdentity: this.queryModel.userIdentity || undefined,
-      },
-      status: this.selectedStatus || undefined,
-    };
+   if (this.queryModel.userIdentity === '') {
+     this.queryModel.userIdentity = undefined;
+   }
 
-    this.dsrListService.getDsrList(query).subscribe({
-      next: (res: any) => {
-        if (res.responseCode === 'S100000') {
-          this.dsrList = [...res.data.data];
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-        } else {
-          this.alertService.showErrorMessage('Failed to load DSRs');
-        }
-      },
-      error: () => {
-        this.alertService.showErrorMessage('Failed to load DSRs');
-      },
-    });
+   if (this.selectedStatus) {
+     this.queryModel.status = this.selectedStatus;
+   }
+
+   this.dsrListService.getDsrList(this.queryModel).subscribe({
+     next: (res: any) => {
+       if (res.responseCode === 'S100000') {
+         this.dsrList = [...res.data.data];
+         this.queryModel.pageNumber = res.data.currentPage;
+         this.queryModel.pageSize = res.data.pageSize;
+         this.totalSize = res.data.totalItems;
+       } else {
+         this.alertService.showErrorMessage('Failed to load DSRs');
+       }
+     },
+     error: () => {
+       this.alertService.showErrorMessage('Failed to load DSRs');
+     },
+   });
   }
 
   // Override onReset to ensure it clears status and reloads all data
   override onReset(op: any, event: Event) {
+    event.preventDefault();
     this.selectedStatus = null;
     this.queryModel.userIdentity = null;
     this.queryModel = new DsrFilter(0, 10);
     this.getList(); // Reload all data without filters
-    op.toggle(event);
+    op.hide();
   }
 }

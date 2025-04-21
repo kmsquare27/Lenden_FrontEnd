@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -17,6 +17,7 @@ import * as saveAs from 'file-saver';
 })
 export class MerchantListBaseComponent implements OnInit {
   @Input() config!: MerchantListConfig;
+  @ViewChild('dataTable') dataTable: any;
 
   merchants: any[] = [];
   totalSize: number = 0;
@@ -43,24 +44,16 @@ export class MerchantListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    const query: any = {
-      query: {
-        ...this.queryModel,
-      },
-    };
-
-    // Add status for pending/approved pages or if status is selected in all page
     if (this.selectedStatus) {
-      query.status = this.selectedStatus;
+      this.queryModel.status = this.selectedStatus;
     }
-
-    this.merchantListBaseService.getMerchantList(query).subscribe({
+    this.merchantListBaseService.getMerchantList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.merchants = [...res.data.data];
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+          this.merchants = [...res.data.data];
         } else {
           this.alertService.showErrorMessage('Failed to load merchants');
         }
@@ -123,18 +116,20 @@ export class MerchantListBaseComponent implements OnInit {
       });
   }
   onFilter(op: OverlayPanel, event: Event) {
+    event.preventDefault();
     this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
     op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new MerchantFilter(0, 10);
-      this.getList();
-    } else {
-      this.queryModel = new MerchantFilter(0, 10);
-      this.getList();
+    event.preventDefault();
+    this.queryModel = new MerchantFilter(0, 10);
+    this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
     }
     op.hide();
   }
@@ -154,13 +149,15 @@ export class MerchantListBaseComponent implements OnInit {
         .exportMerchantList({ status: this.selectedStatus })
         .subscribe({
           next: (res: any) => {
-            this.downloadFile(res);
+           
             if (res.body.responseCode !== 'S100000') {
               this.alertService.showCommonAlertMessage(
                 res.body.responseMessage,
                 res.body.responseCode
               );
+              return;
             }
+            this.downloadFile(res);
           },
           error: (err: any) => {
             console.log(err);
@@ -173,13 +170,14 @@ export class MerchantListBaseComponent implements OnInit {
     } else {
       this.merchantListBaseService.exportMerchantList({}).subscribe({
         next: (res: any) => {
-          this.downloadFile(res);
           if (res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
             );
+            return;
           }
+          this.downloadFile(res);
         },
         error: (err: any) => {
           console.log(err);

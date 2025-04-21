@@ -34,7 +34,7 @@ export interface MerchantListConfig {
 }
 
 export class MerchantFilter extends QueryModel {
-  status?: KycStatus;
+  status?: KycStatus | null;
   userIdentity?: string | null;
 }
 
@@ -50,11 +50,11 @@ export const MERCHANT_LIST_CONFIGS: {
     defaultStatus: KycStatus.KYC_SUBMITTED,
     title: 'Pending Merchants',
   },
-  approved: {
-    showStatusFilter: false,
-    defaultStatus: KycStatus.KYC_APPROVED,
-    title: 'Approved Merchants',
-  },
+  // approved: {
+  //   showStatusFilter: false,
+  //   defaultStatus: KycStatus.KYC_APPROVED,
+  //   title: 'Approved Merchants',
+  // },
 };
 
 export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {

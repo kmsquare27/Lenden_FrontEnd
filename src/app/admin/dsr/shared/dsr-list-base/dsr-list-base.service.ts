@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { KYC_STATUS_MAP, KycStatus } from '../../dsr.model';
+import { DsrFilter, KYC_STATUS_MAP, KycStatus } from '../../dsr.model';
 import { UserType } from 'src/app/shared/common/common.constant';
 
 @Injectable({
@@ -30,30 +30,23 @@ export class DsrListBaseService {
     );
   }
 
-  getDsrList(params: { status?: KycStatus; query?: any }): Observable<any> {
-    const { status, query } = params;
+  getDsrList(query?: DsrFilter): Observable<any> {
+   const { status, ...restQuery } = query || {};
     let url = this.resourceUrl;
 
-    // Add status filter if provided
     if (status) {
-      const userLevel = KYC_STATUS_MAP[status].code;
-      url += `&userLevel=${userLevel}`;
-    }
+      const userLevel = KYC_STATUS_MAP[status as KycStatus].code;
+     url += `&userLevel=${userLevel}`;
+   }
 
-    // Add all query parameters
-    if (query) {
-      const queryParams = {
-        ...query,
-        ...(query.userIdentity ? { userIdentity: query.userIdentity } : {}),
-        page: query.page || 0,
-        size: query.pageSize || 10,
-        sort: query.sort || [],
-      };
+   const queryParams = {
+     ...restQuery,
+     pageNumber: 0,
+     ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
+   };
+   url += `&${this.commonService.toQueryString(queryParams)}`;
 
-      url += `&${this.commonService.toQueryString(queryParams)}`;
-    }
-
-    return this.http.get(url);
+   return this.http.get(url);
   }
 
   updateDsrStatus(

@@ -1,46 +1,46 @@
 import { AllCustomerComponent } from './all-customer/all-customer.component';
-import { ApprovedCustomerComponent } from './approved-customer/approved-customer.component';
+// import { ApprovedCustomerComponent } from './approved-customer/approved-customer.component';
 import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './customer-access-details/customer-details.component';
 import { CustomerActivityLogComponent } from './customer-activity-log/customer-activity-log.component';
 import { CustomerDetailsComponent } from './customer-details/customer-details.component';
 import { CustomerFeedbackListComponent } from './customer-feedback-list/customer-feedback-list.component';
 import { CustomerFormComponent } from './customer-form/customer-form.component';
 import { CustomerListComponent } from './customer-list/customer-list.component';
-import { CustomerOnboardStepFourComponent } from './customer-onboard/customer-onboard-step-four/customer-onboard-step-four.component';
-import { CustomerOnboardStepOneComponent } from './customer-onboard/customer-onboard-step-one/customer-onboard-step-one.component';
-import { CustomerOnboardStepThreeComponent } from './customer-onboard/customer-onboard-step-three/customer-onboard-step-three.component';
-import { CustomerOnboardStepTwoComponent } from './customer-onboard/customer-onboard-step-two/customer-onboard-step-two.component';
+// import { CustomerOnboardStepFourComponent } from './customer-onboard/customer-onboard-step-four/customer-onboard-step-four.component';
+// import { CustomerOnboardStepOneComponent } from './customer-onboard/customer-onboard-step-one/customer-onboard-step-one.component';
+// import { CustomerOnboardStepThreeComponent } from './customer-onboard/customer-onboard-step-three/customer-onboard-step-three.component';
+// import { CustomerOnboardStepTwoComponent } from './customer-onboard/customer-onboard-step-two/customer-onboard-step-two.component';
 import { CustomerPinResetComponent } from './customer-pin-reset/customer-pin-reset.component';
 import { CustomerRegistrationComponent } from './customer-registration/customer-registration.component';
 import { CustomerStatusFormComponent } from './customer-status-form/customer-status-form.component';
 import { PendingCustomerComponent } from './pending-customer/pending-customer.component';
 
-export const CUSTOMER_ONBOARD_ROUTES = [
-  { path: '', redirectTo: 'step-1', pathMatch: 'full' },
-  {
-    path: 'step-1',
-    component: CustomerOnboardStepOneComponent,
-  },
-  {
-    path: 'step-2',
-    queryParams: { sessionId: ':sessionId', phoneNo: ':phoneNo' },
-    component: CustomerOnboardStepTwoComponent,
-  },
-  {
-    path: 'step-3',
-    queryParams: { sessionId: ':sessionId', phoneNo: ':phoneNo' },
-    component: CustomerOnboardStepThreeComponent,
-  },
-  {
-    path: 'step-4',
-    queryParams: {
-      sessionId: ':sessionId',
-      phoneNo: ':phoneNo',
-      porichoyRequestId: ':porichoyRequestId',
-    },
-    component: CustomerOnboardStepFourComponent,
-  },
-];
+// export const CUSTOMER_ONBOARD_ROUTES = [
+//   { path: '', redirectTo: 'step-1', pathMatch: 'full' },
+//   {
+//     path: 'step-1',
+//     component: CustomerOnboardStepOneComponent,
+//   },
+//   {
+//     path: 'step-2',
+//     queryParams: { sessionId: ':sessionId', phoneNo: ':phoneNo' },
+//     component: CustomerOnboardStepTwoComponent,
+//   },
+//   {
+//     path: 'step-3',
+//     queryParams: { sessionId: ':sessionId', phoneNo: ':phoneNo' },
+//     component: CustomerOnboardStepThreeComponent,
+//   },
+//   {
+//     path: 'step-4',
+//     queryParams: {
+//       sessionId: ':sessionId',
+//       phoneNo: ':phoneNo',
+//       porichoyRequestId: ':porichoyRequestId',
+//     },
+//     component: CustomerOnboardStepFourComponent,
+//   },
+// ];
 
 export const CUSTOMER_ROUTES = [
   {
@@ -55,10 +55,10 @@ export const CUSTOMER_ROUTES = [
     path: 'pending',
     component: PendingCustomerComponent,
   },
-  {
-    path: 'approved',
-    component: ApprovedCustomerComponent,
-  },
+  // {
+  //   path: 'approved',
+  //   component: ApprovedCustomerComponent,
+  // },
   {
     path: 'create',
     component: CustomerFormComponent,

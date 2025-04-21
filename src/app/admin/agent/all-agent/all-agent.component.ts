@@ -21,18 +21,19 @@ export class AllAgentComponent extends AgentListBaseComponent {
   }
 
   override getList() {
-    const query = {
-      query: {
-        ...this.queryModel,
-        userIdentity: this.queryModel.userIdentity || undefined,
-      },
-      status: this.selectedStatus || undefined,
-    };
+    if (this.queryModel.userIdentity === '') {
+      this.queryModel.userIdentity = undefined;
+    }
 
-    this.agentListService.getAgentList(query).subscribe({
+    if (this.selectedStatus) {
+      this.queryModel.status = this.selectedStatus;
+    }
+
+    this.agentListService.getAgentList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.agents = [...res.data.data];
+          this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
         } else {
@@ -46,10 +47,11 @@ export class AllAgentComponent extends AgentListBaseComponent {
   }
 
   override onReset(op: any, event: Event) {
+    event.preventDefault();
     this.selectedStatus = null;
     this.queryModel.userIdentity = null;
     this.queryModel = new AgentFilter(0, 10);
     this.getList();
-    op.toggle(event);
+    op.hide();
   }
 }

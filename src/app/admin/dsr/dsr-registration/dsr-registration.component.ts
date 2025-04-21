@@ -6,22 +6,21 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { filter, take } from 'rxjs/operators';
-import { FileService } from 'src/app/core/services/file.service';
-import { AddressServiceService } from 'src/app/shared/services/address-service.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { DsrRegistrationService } from '../dsr-registration.service';
 import { Router } from '@angular/router';
-import { UserType } from 'src/app/shared/common/common.constant';
-import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import * as saveAs from 'file-saver';
+import moment from 'moment';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
+import { filter, take } from 'rxjs/operators';
+import { FileService } from 'src/app/core/services/file.service';
+import { UserType } from 'src/app/shared/common/common.constant';
+import { AddressServiceService } from 'src/app/shared/services/address-service.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import moment from 'moment';
-import * as saveAs from 'file-saver';
-
+import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { DsrRegistrationService } from '../dsr-registration.service';
 
 interface DropdownOption {
   label: string;
@@ -76,6 +75,7 @@ export class DSRRegistrationComponent implements OnInit {
   dropdownOptions: any = {
     GENDER: [],
   };
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
 
   imagePreview: { [key: string]: string } = {
     nidFront: '',
@@ -134,7 +134,7 @@ export class DSRRegistrationComponent implements OnInit {
       introducerWallet: [''],
       introducerName: [''],
       introducerNID: [''],
-      introducerPhone: [''],
+      introducerPhone: ['', [Validators.pattern('^[0-9]{11}$')]],
       introducerRelation: [''],
     });
 
@@ -297,6 +297,8 @@ export class DSRRegistrationComponent implements OnInit {
           this.distributorList = response.data.map((distributor: any) => ({
             label: `${distributor.walletNo} | ${distributor.fullName}`,
             value: distributor.walletNo,
+            walletNo: distributor.walletNo,
+            fullName: distributor.fullName,
           }));
         }
       },

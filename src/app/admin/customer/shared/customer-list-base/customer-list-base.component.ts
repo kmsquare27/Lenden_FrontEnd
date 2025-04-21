@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -18,6 +18,7 @@ import { CustomerListBaseService } from './customer-list-base.service';
 })
 export class CustomerListBaseComponent implements OnInit {
   @Input() config!: CustomerListConfig;
+  @ViewChild('dataTable') dataTable: any;
 
   customers: any[] = [];
   totalSize: number = 0;
@@ -44,28 +45,21 @@ export class CustomerListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    const query: any = {
-      query: {
-        ...this.queryModel,
-      },
-    };
-
     if (this.selectedStatus) {
-      query.status = this.selectedStatus;
+      this.queryModel.status = this.selectedStatus;
     }
-
-    this.customerListService.getCustomerList(query).subscribe({
+    this.customerListService.getCustomerList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.customers = [...res.data.data];
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+          this.customers = [...res.data.data];
         } else {
           this.alertService.showErrorMessage('Failed to load customers');
         }
       },
-      error: () => {
+      error: (err: any) => {
         this.alertService.showErrorMessage('Failed to load customers');
       },
     });
@@ -124,18 +118,20 @@ export class CustomerListBaseComponent implements OnInit {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
+    event.preventDefault();
     this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
     op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new CustomerFilter(0, 10);
-      this.getList();
-    } else {
-      this.queryModel = new CustomerFilter(0, 10);
-      this.getList();
+    event.preventDefault();
+    this.queryModel = new CustomerFilter(0, 10);
+    this.getList();
+    if (this.dataTable) {
+      this.dataTable.reset();
     }
     op.hide();
   }
@@ -155,13 +151,14 @@ export class CustomerListBaseComponent implements OnInit {
         .exportCustomerList({ status: this.selectedStatus })
         .subscribe({
           next: (res: any) => {
-            this.downloadFile(res);
-            if (res.body.responseCode !== 'S100000') {
+          if (res.body.responseCode !== 'S100000') {
               this.alertService.showCommonAlertMessage(
                 res.body.responseMessage,
                 res.body.responseCode
               );
+              return;
             }
+            this.downloadFile(res);
           },
           error: (err: any) => {
             console.log(err);
@@ -174,13 +171,14 @@ export class CustomerListBaseComponent implements OnInit {
     } else {
       this.customerListService.exportCustomerList({}).subscribe({
         next: (res: any) => {
-          this.downloadFile(res);
           if (res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
             );
+            return;
           }
+          this.downloadFile(res);
         },
         error: (err: any) => {
           console.log(err);

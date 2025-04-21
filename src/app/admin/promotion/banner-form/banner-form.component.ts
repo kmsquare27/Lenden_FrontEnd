@@ -424,6 +424,27 @@ export class BannerFormComponent implements OnInit {
   onFiledSourceChange(event: any) {
     if (event?.target?.files?.length > 0) {
       const file = event.target.files[0];
+
+      // Check file size - max 2MB
+      const maxSize = 2 * 1024 * 1024; // 2MB in bytes
+      if (file.size >= maxSize) {
+        this.isImageUploaded = false;
+        this.alertService.showCommonAlertMessage(
+          'Image size exceeds maximum limit of 2MB. Please upload a smaller image.',
+          'error'
+        );
+        
+        this.bannerForm.value.fileSource = null;
+        const inputElement = document.getElementById(
+          'bannerImage'
+        ) as HTMLInputElement;
+        if (inputElement) {
+          inputElement.value = '';
+        }
+        return;
+      }
+
+
       const img = new Image();
       const reader = new FileReader();
   
