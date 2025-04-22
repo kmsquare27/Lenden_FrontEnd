@@ -79,7 +79,7 @@ export class MultiWalletChargeConfigCreateComponent {
     const result = this.walletIdList.filter(
       (elem: any) => elem.key === walletId
     );
-    return result.length > 0 ? result[0].code : null;
+    return result.length > 0 ? result[0].value : null;
   }
 
   onFeatureCodeChange(): void {
