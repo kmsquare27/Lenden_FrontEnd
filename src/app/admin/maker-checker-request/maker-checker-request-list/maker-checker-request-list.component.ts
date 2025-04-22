@@ -138,8 +138,9 @@ export class MakerCheckerRequestListComponent {
       maximizable: true,
     });
 
-    this.ref.onClose.subscribe((result: any) => {
-      if (result && result.dataChanged) {
+    this.ref.onClose.subscribe(() => {
+      // Only refresh if a status update occurred
+      if (this.tempRequestService.checkStatusUpdated()) {
         this.getList();
       }
     });
@@ -162,6 +163,7 @@ export class MakerCheckerRequestListComponent {
               res.body.responseMessage,
               res.body.responseCode
             );
+            // Still refresh here for direct updates from the list
             this.getList();
           },
           error: (err) => {
