@@ -138,8 +138,10 @@ export class MakerCheckerRequestListComponent {
       maximizable: true,
     });
 
-    this.ref.onClose.subscribe((data: any) => {
-      this.getList();
+    this.ref.onClose.subscribe((result: any) => {
+      if (result && result.dataChanged) {
+        this.getList();
+      }
     });
   }
 
