@@ -35,12 +35,16 @@
         <td>{{ transactionFeature.transactionFeatureDescription }}</td>
         <td>{{ transactionFeature.transactionFeatureCode }}</td>
         <td>{{ transactionFeature.transactionCategoryName }}</td>
-        <td>{{ transactionFeature.createDate }}</td>
+        <td>{{ transactionFeature.createDate | date }}
+          <small class="text-muted d-block">{{
+            transactionFeature.createDate | date : "h:mm a"
+            }}</small>
+        </td>
         <td>
           <div class="btn-wrapper">
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit" tooltipPosition="top"
-              [routerLink]="[
+            <p-button icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+              tooltipPosition="top" [routerLink]="[
                             './',
                             'edit',
                             transactionFeature.transactionFeatureCode

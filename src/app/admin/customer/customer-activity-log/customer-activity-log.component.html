@@ -30,7 +30,11 @@
         <td>{{ activityLog.userIdentity }}</td>
         <td>{{ activityLog?.activityTypeName }}</td>
         <td>{{ activityLog?.activityStatus }}</td>
-        <td>{{ activityLog?.activityDate }}</td>
+        <td>{{ activityLog?.activityDate | date }}
+          <small class="text-muted d-block">{{
+            activityLog?.activityDate | date : "h:mm a"
+            }}</small>
+        </td>
         <td>
           <div class="btn-wrapper">
             <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"

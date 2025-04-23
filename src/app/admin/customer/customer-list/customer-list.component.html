@@ -63,7 +63,11 @@
           </span>
         </td>
         <td>{{ customer.referralCode }}</td>
-        <td>{{ customer.onBoardingsDate }}</td>
+        <td>{{ customer.onBoardingsDate | date }}
+          <small class="text-muted d-block">{{
+            customer.onBoardingsDate | date : "h:mm a"
+            }}</small>
+        </td>
         <td>
           <div class="btn-wrapper">
             <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"

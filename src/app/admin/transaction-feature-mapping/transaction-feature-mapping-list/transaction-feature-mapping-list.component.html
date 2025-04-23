@@ -45,7 +45,6 @@
       [value]="mappings"
       [lazy]="true"
       (onLazyLoad)="onLazyLoad($event)"
-      [loading]="loading"
       [rows]="rows"
       [totalRecords]="totalRecords"
       [paginator]="true"
@@ -90,7 +89,10 @@
           </td>
           <td class="border-b border-[#D9DDE3] p-3">{{ mapping.groupCode }}</td>
           <td class="border-b border-[#D9DDE3] p-3">
-            {{ formatDate(mapping.createdAt) }}
+            {{ mapping.createdAt | date }}
+            <small class="text-muted d-block">{{
+              mapping.createdAt | date : "h:mm a"
+              }}</small>
           </td>
           <td class="border-b border-[#D9DDE3] p-3">
             <span
