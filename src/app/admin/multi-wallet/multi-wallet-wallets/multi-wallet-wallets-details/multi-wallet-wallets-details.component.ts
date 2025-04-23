@@ -1,27 +1,30 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { jwtDecode } from 'jwt-decode';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { MultiWalletService } from '../../multi-wallet.service';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 
 @Component({
   selector: 'app-multi-wallet-wallets-details',
   templateUrl: './multi-wallet-wallets-details.component.html',
-  styleUrls: ['./multi-wallet-wallets-details.component.scss']
+  styleUrls: ['./multi-wallet-wallets-details.component.scss'],
 })
 export class MultiWalletWalletsDetailsComponent implements OnInit {
   walletForm: FormGroup | any;
   walletDetails: any;
+  createdBy?: string;
 
   // Dropdown with number values
-  userTypeList = [1, 2, 3, 4, 5];
+  userTypeList = USER_TYPE_LIST;
 
   status = [
     { name: 'Active', value: 'true' },
     { name: 'Inactive', value: 'false' },
-  ]
+  ];
 
   constructor(
     private route: Router,
@@ -29,10 +32,19 @@ export class MultiWalletWalletsDetailsComponent implements OnInit {
     private alertService: AlertService,
     private multiWalletService: MultiWalletService,
     private activatedRoute: ActivatedRoute
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.getDetailedMultiWalletInfo();
+    const token = sessionStorage.getItem('authtoken');
+    if (token) {
+      try {
+        const decodedData = jwtDecode<any>(token);
+        this.createdBy = decodedData.userIdentity;
+      } catch (err) {
+        console.error('Invalid token', err);
+      }
+    }
   }
 
   getDetailedMultiWalletInfo() {
@@ -61,26 +73,14 @@ export class MultiWalletWalletsDetailsComponent implements OnInit {
 
   initForm() {
     this.walletForm = this.fb.group({
-      walletTitle: [
-        this.walletDetails?.walletTitle || '',
-        Validators.required,
-      ],
-      walletCode: [
-        this.walletDetails?.walletCode || '',
-        Validators.required,
-      ],
+      walletTitle: [this.walletDetails?.walletTitle || '', Validators.required],
+      walletCode: [this.walletDetails?.walletCode || '', Validators.required],
       priority: [
         this.walletDetails?.priority || '',
         [Validators.required, Validators.min(1)],
       ],
-      userType: [
-        this.walletDetails?.userType || null,
-        Validators.required,
-      ],
-      isActive: [
-        this.walletDetails?.active || '',
-        Validators.required,
-      ],
+      userType: [this.walletDetails?.userType || null, Validators.required],
+      isActive: [this.walletDetails?.active || '', Validators.required],
     });
   }
 
@@ -91,11 +91,16 @@ export class MultiWalletWalletsDetailsComponent implements OnInit {
     }
 
     const id = this.activatedRoute.snapshot.params['id'];
+    const payload = {
+      ...this.walletForm.value,
+      createdBy: this.createdBy,
+      userType: Number(this.walletForm.value.userType),
+    };
     this.multiWalletService
       .updateMultiWalletMaker(
         id,
-        this.walletForm.value,
-        JSON.stringify(this.walletForm.value),
+        payload,
+        JSON.stringify(payload),
         'New data has been updated',
         FeatureCodeEnum.UPDATE_MULTI_WALLET_CONFIGURATION
       )

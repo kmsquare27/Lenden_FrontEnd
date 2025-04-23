@@ -81,7 +81,11 @@
           <td>{{ activityInfo.featureName }}</td>
           <td>{{ activityInfo.className }}</td>
           <td>{{ activityInfo.methodName }}</td>
-          <td>{{ activityInfo.timestamp }}</td>
+          <td>{{ activityInfo.timestamp | date }}
+            <small class="text-muted d-block">{{
+              activityInfo.timestamp | date : "h:mm a"
+            }}</small>
+          </td>
         </tr>
       </ng-template>
     </p-table>
