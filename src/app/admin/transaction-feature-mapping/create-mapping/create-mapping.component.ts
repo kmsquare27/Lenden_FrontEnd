@@ -12,6 +12,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { TrasactionFeatureMappingService } from '../trasaction-feature-mapping.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DisputeService } from '../../dispute-management/dispute.service';
 
 interface CategoryItem {
   transactionCategoryName: string;
@@ -39,6 +40,7 @@ export class CreateMappingComponent implements OnInit {
   totalSize = 0;
   isEditMode = false;
   mappingId: string | null = null;
+  createBy: string | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -49,7 +51,8 @@ export class CreateMappingComponent implements OnInit {
     private commonService: CommonService,
     private transactionMappingService: TrasactionFeatureMappingService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private disputeService: DisputeService
   ) {
     this.mappingForm = this.fb.group({
       paymentCode: ['', Validators.required],
@@ -121,6 +124,7 @@ export class CreateMappingComponent implements OnInit {
     this.getDropDowns();
     this.setupCategoryListener();
     this.getList();
+    this.fetchAccountAndSetRole();
   }
   loadMappingData(): void {
     if (!this.mappingId) return;
@@ -148,6 +152,16 @@ export class CreateMappingComponent implements OnInit {
           error.error?.responseMessage || 'Failed to load mapping',
           error.error?.responseCode || 'E000000'
         );
+      },
+    });
+  }
+  private fetchAccountAndSetRole(): void {
+    this.disputeService.fetchAccount().subscribe({
+      next: (account) => {
+        this.createBy = account.data?.username;
+      },
+      error: (err) => {
+        this.alertService.showCommonAlertMessage(err);
       },
     });
   }
@@ -231,6 +245,7 @@ export class CreateMappingComponent implements OnInit {
         featureCode: formValues.feature,
         groupCode: formValues.group,
         groupName: selectedGroup?.label || '',
+        createdBy: this.createBy,
         isActive: true,
       };
 
@@ -246,7 +261,7 @@ export class CreateMappingComponent implements OnInit {
               response.body.responseMessage,
               response.body.responseCode
             );
-            this.router.navigate(['admin/trasaction-feature-mapping/list']);
+            this.router.navigate(['admin/transaction-feature-mapping/list']);
           } else {
             this.alertService.showCommonAlertMessage(
               response.body?.responseMessage || 'Unknown error occurred',
