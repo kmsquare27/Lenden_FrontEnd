@@ -6,11 +6,12 @@ import { MultiWalletService } from '../../multi-wallet.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { jwtDecode } from 'jwt-decode';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-multi-wallet-wallets-create',
   templateUrl: './multi-wallet-wallets-create.component.html',
-  styleUrls: ['./multi-wallet-wallets-create.component.scss']
+  styleUrls: ['./multi-wallet-wallets-create.component.scss'],
 })
 export class MultiWalletWalletsCreateComponent implements OnInit {
   walletForm: FormGroup | any;
@@ -18,12 +19,12 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
   createdBy?: string;
 
   // Dropdown with number values
-  userTypeList = [1, 2, 3, 4, 5];
+  userTypeList = USER_TYPE_LIST;
 
   status = [
     { name: 'Active', value: 'true' },
     { name: 'Inactive', value: 'false' },
-  ]
+  ];
 
   constructor(
     private route: Router,
@@ -31,11 +32,11 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
     private alertService: AlertService,
     private multiWalletService: MultiWalletService,
     private activatedRoute: ActivatedRoute
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.initForm();
-     const token = sessionStorage.getItem('authtoken');
+    const token = sessionStorage.getItem('authtoken');
     if (token) {
       try {
         const decodedData = jwtDecode<any>(token);
@@ -48,26 +49,14 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
 
   initForm() {
     this.walletForm = this.fb.group({
-      walletTitle: [
-        this.walletDetails?.walletTitle || '',
-        Validators.required,
-      ],
-      walletCode: [
-        this.walletDetails?.walletCode || '',
-        Validators.required,
-      ],
+      walletTitle: [this.walletDetails?.walletTitle || '', Validators.required],
+      walletCode: [this.walletDetails?.walletCode || '', Validators.required],
       priority: [
         this.walletDetails?.priority || '',
         [Validators.required, Validators.min(1)],
       ],
-      userType: [
-        this.walletDetails?.userType || null,
-        Validators.required,
-      ],
-      isActive: [
-        this.walletDetails?.active || '',
-        Validators.required,
-      ],
+      userType: [this.walletDetails?.userType || null, Validators.required],
+      isActive: [this.walletDetails?.active || '', Validators.required],
     });
   }
 
@@ -80,6 +69,7 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
     const payload = {
       ...this.walletForm.value,
       createdBy: this.createdBy,
+      userType: Number(this.walletForm.value.userType),
     };
 
     this.multiWalletService
