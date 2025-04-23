@@ -22,7 +22,7 @@ export class DisputeService {
     private applicationService: ApplicationConfigService
   ) {
     this.disputeListUrl = this.applicationService.getEndpointFor(
-      'user/complains/admin/list'
+      'admin/complains/admin/list'
     );
     this.accountUrl = this.applicationService.getEndpointFor('admin/me');
     this.getProblemsUrl = this.applicationService.getEndpointFor(

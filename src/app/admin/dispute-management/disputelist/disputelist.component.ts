@@ -41,6 +41,7 @@ export class DisputeListComponent implements OnInit {
 
   ngOnInit(): void {
     this.fetchAccountAndSetRole();
+    this.checkRaiseButtonVisibility();
   }
 
   private fetchAccountAndSetRole(): void {
@@ -60,11 +61,23 @@ export class DisputeListComponent implements OnInit {
     this.disputeService.fetchAccount().subscribe({
       next: (response) => {
         if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          const hasCustomerCareRole = response.data.roleList?.some(
-            (role) => role.roleName?.toLowerCase() === 'customer-care'
+          const roles = response.data.roleList || [];
+          console.log(
+            'Fetched Roles:',
+            roles.map((role) => role.roleName)
           );
 
-          this.showButton = 1 && !hasCustomerCareRole;
+          const hasCustomerCareRole = roles.some((role) => {
+            const name = role.roleName?.toLowerCase().trim();
+            console.log('Checking role:', name);
+            return name === 'customer-care';
+          });
+
+          this.showButton = hasCustomerCareRole;
+          console.log('hasCustomerCareRole:', hasCustomerCareRole);
+          console.log('showButton:', this.showButton);
+        } else {
+          console.warn('Unexpected response code:', response.responseCode);
         }
       },
       error: (error) => {
