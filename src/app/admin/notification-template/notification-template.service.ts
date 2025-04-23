@@ -6,33 +6,40 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { IPushNotificationFilter } from './notification-template.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class NotificationTemplateService {
-
   resourceUrl: any;
-  requestUrl: any
+  requestUrl: any;
 
   constructor(
     protected http: HttpClient,
     protected commonService: CommonService,
     protected applicationConfigService: ApplicationConfigService,
-    protected tempRequestService: TempRequestService,
+    protected tempRequestService: TempRequestService
   ) {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('notification/admin');
-    this.requestUrl = this.applicationConfigService.getRequestUrlFor('notification/admin');
+    this.resourceUrl =
+      this.applicationConfigService.getEndpointFor('notification/admin');
+    this.requestUrl =
+      this.applicationConfigService.getRequestUrlFor('notification/admin');
   }
 
   find(id: any, templateType?: any): Observable<any> {
     const options = { templateType, id };
-    return this.http.get<any>(`${this.resourceUrl}/single?templateType=${templateType}&id=${id}`, { observe: 'response' });
+    return this.http.get<any>(
+      `${this.resourceUrl}/single?templateType=${templateType}&id=${id}`,
+      { observe: 'response' }
+    );
   }
 
   query(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
-    return this.http.get<any[]>(`${this.resourceUrl}?${options}`, { observe: 'response' });
+    return this.http.get<any[]>(`${this.resourceUrl}?${options}`, {
+      observe: 'response',
+    });
   }
 
   create(data: any, displayData: any, remarksDetails: any): Observable<any> {
@@ -43,8 +50,8 @@ export class NotificationTemplateService {
       url: `${this.requestUrl}`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.ADD_NOTIFICATION_TEMPLATE,
-      remarks: FeatureCodeEnum.ADD_NOTIFICATION_TEMPLATE
-    }
+      remarks: FeatureCodeEnum.ADD_NOTIFICATION_TEMPLATE,
+    };
     return this.tempRequestService.makeRequest(payload);
   }
 
@@ -56,8 +63,37 @@ export class NotificationTemplateService {
       url: `${this.requestUrl}`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.EDIT_NOTIFICATION_TEMPLATE,
-      remarks: FeatureCodeEnum.EDIT_NOTIFICATION_TEMPLATE
-    }
+      remarks: FeatureCodeEnum.EDIT_NOTIFICATION_TEMPLATE,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+  getNotificationTemplateList(query: IPushNotificationFilter): Observable<any> {
+    const queryStr = this.commonService.toQueryString(query);
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'notification/push-notification/push/list'
+    );
+    return this.http.get(`${resourceUrl}?${queryStr}`);
+  }
+  getTopicDropdown({ userType }: { userType: string }): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'notification/push-notification/topic/dropdown/list'
+    );
+    return this.http.get(`${resourceUrl}/${userType}`);
+  }
+
+  createPushNotification(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const requestUrl = this.applicationConfigService.getEndpointFor(
+      'notification/push-notification/bulk'
+    );
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `${requestUrl}`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_NOTIFICATION_TEMPLATE,
+      remarks: FeatureCodeEnum.ADD_NOTIFICATION_TEMPLATE,
+    };
     return this.tempRequestService.makeRequest(payload);
   }
 }

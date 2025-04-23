@@ -1,6 +1,6 @@
-import { QueryModel } from "src/app/shared/common/query.model";
+import { QueryModel } from 'src/app/shared/common/query.model';
 
-export interface INotificationTemplate { }
+export interface INotificationTemplate {}
 
 export class INotificationTemplateFilter extends QueryModel {
   templateType?: any | null;
@@ -8,4 +8,10 @@ export class INotificationTemplateFilter extends QueryModel {
   templateCode?: any | null;
   notificationCode?: any | null;
   isActive?: any | null;
+}
+export class IPushNotificationFilter extends QueryModel {
+  topicName?: string | null;
+  userType?: string | null;
+  fromDate?: string | null;
+  toDate?: string | null;
 }
