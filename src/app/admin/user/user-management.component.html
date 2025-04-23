@@ -38,7 +38,11 @@
         <td>{{ userInfo.userName }}</td>
         <td>{{ userInfo.email }}</td>
         <td>{{ userInfo.active ? "Active" : "Inactive" }}</td>
-        <td>{{ userInfo.updatedDate }}</td>
+        <td>{{ userInfo.updatedDate | date }}
+          <small class="text-muted d-block">{{
+            userInfo.updatedDate | date : "h:mm a"
+          }}</small>
+        </td>
         <td>
           <div class="btn-wrapper">
             <p-button icon="pi pi-send" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"

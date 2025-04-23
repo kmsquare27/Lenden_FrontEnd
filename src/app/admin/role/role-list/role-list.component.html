@@ -44,7 +44,11 @@
         <td>{{ i + 1 }}</td>
         <td>{{ role?.name }}</td>
         <td>{{ role?.isActive ? "Active" : "Inactive" }}</td>
-        <td>{{ role?.createdAt | date }}</td>
+        <td>{{ role?.createdAt | date }}
+          <small class="text-muted d-block">{{
+            role?.createdAt | date : "h:mm a"
+          }}</small>
+        </td>
         <td>
           <div class="btn-wrapper">
             <button

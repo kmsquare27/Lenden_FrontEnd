@@ -5,6 +5,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { MultiWalletService } from '../../multi-wallet.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { jwtDecode } from 'jwt-decode';
 
 @Component({
   selector: 'app-multi-wallet-wallets-create',
@@ -14,6 +15,7 @@ import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 export class MultiWalletWalletsCreateComponent implements OnInit {
   walletForm: FormGroup | any;
   walletDetails: any;
+  createdBy?: string;
 
   // Dropdown with number values
   userTypeList = [1, 2, 3, 4, 5];
@@ -33,6 +35,15 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
 
   ngOnInit() {
     this.initForm();
+     const token = sessionStorage.getItem('authtoken');
+    if (token) {
+      try {
+        const decodedData = jwtDecode<any>(token);
+        this.createdBy = decodedData.userIdentity;
+      } catch (err) {
+        console.error('Invalid token', err);
+      }
+    }
   }
 
   initForm() {
@@ -66,10 +77,15 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
       return;
     }
 
+    const payload = {
+      ...this.walletForm.value,
+      createdBy: this.createdBy,
+    };
+
     this.multiWalletService
       .createMultiWalletMaker(
-        this.walletForm.value,
-        JSON.stringify(this.walletForm.value),
+        payload,
+        JSON.stringify(payload),
         'New data has been updated',
         FeatureCodeEnum.ADD_MULTI_WALLET
       )
