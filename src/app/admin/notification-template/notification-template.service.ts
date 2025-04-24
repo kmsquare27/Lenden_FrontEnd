@@ -82,14 +82,11 @@ export class NotificationTemplateService {
   }
 
   createPushNotification(data: any, displayData: any, remarksDetails: any): Observable<any> {
-    const requestUrl = this.applicationConfigService.getEndpointFor(
-      'notification/push-notification/bulk'
-    );
     const payload = {
       data,
       displayData,
       remarksDetails,
-      url: `${requestUrl}`,
+      url: `/api/v1/notification/push-notification/bulk`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.ADD_NOTIFICATION_TEMPLATE,
       remarks: FeatureCodeEnum.ADD_NOTIFICATION_TEMPLATE,

@@ -1,3 +1,4 @@
+import { formatDate } from "src/app/shared/common/common.constant";
 import { QueryModel } from "src/app/shared/common/query.model";
 
 export class IReconciliationMerchantFilter extends QueryModel {
@@ -22,3 +23,25 @@ export class ITcsReconciliationFilter extends QueryModel {
   fromDate?: any;
   toDate?: any;
 }
+
+export class IAggregatorReportFilter extends QueryModel {
+  fromWalletAccount?: string | null;
+  transactionCategoryCode?: string | null;
+  featureCode?: string | null;
+  fromDate?: string = formatDate(
+    new Date(new Date().setDate(new Date().getDate() - 30))
+  );
+  toDate?: string = formatDate(new Date());
+  // toWalletAccount?: string;
+  transactionRefNo?: string | null;
+  transactionStatus?: string | null;
+  amount?: string | null;
+}
+
+
+export const TRANSACTION_STATUS = [
+  { value: 'SUCCESS', label: 'Success' },
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'FAILED', label: 'Failed' },
+  { value: 'REVERSE', label: 'Reverse' },
+];
