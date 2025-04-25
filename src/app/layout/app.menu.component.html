@@ -7,8 +7,8 @@
 
 <ul class="layout-menu">
     <div class="py-2 flex flex-col justify-center items-center mt-[-10px]">
-        <img src="assets/images/logo/white_logo.svg" alt="Telecash" class="h-[32px] ml-[-62px]">
-        <hr class="w-full mt-2">
+        <!-- <img src="assets/images/logo/white_logo.svg" alt="Telecash" class="h-[32px] ml-[-62px]">
+        <hr class="w-full mt-2"> -->
     </div>
     <ng-container *ngFor="let item of userMenuModel; let i = index;">
         <li app-menuitem *ngIf="!item.separator" [item]="item" [index]="i" [root]="true">
