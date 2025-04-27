@@ -10,6 +10,8 @@ import { ReconciliationAggregatorDetailsComponent } from './aggregator/reconcili
 import { ReconciliationMerchantDetailsComponent } from './merchant/reconciliation-merchant-details/reconciliation-merchant-details.component';
 import { TcsReconciliationComponent } from './tcs-reconciliation/tcs-reconciliation.component';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { AggregatorTransactionReportComponent } from './aggregator-transaction-report/aggregator-transaction-report.component';
+import { AggregatorTransactionReportDetailsComponent } from './aggregator-transaction-report-details/aggregator-transaction-report-details.component';
 
 @NgModule({
   declarations: [
@@ -18,6 +20,8 @@ import { SharedModule } from 'src/app/shared/shared.module';
     ReconciliationAggregatorDetailsComponent,
     ReconciliationMerchantDetailsComponent,
     TcsReconciliationComponent,
+    AggregatorTransactionReportComponent,
+    AggregatorTransactionReportDetailsComponent,
   ],
   imports: [
     CommonModule,

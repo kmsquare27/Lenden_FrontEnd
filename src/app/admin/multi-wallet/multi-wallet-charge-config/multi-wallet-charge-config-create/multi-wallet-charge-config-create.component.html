@@ -22,8 +22,9 @@
                 <div class="container">
                   <div class="row row-cols-3 mb-2">
                     <div class="col">
-                      <label for="walletId">Wallet</label>
-                      <input pInputText id="walletId" type="text" formControlName="walletId" readonly />
+                      <label for="walletName">Wallet</label>
+                      <input pInputText id="walletName" [value]="chargeGroup.get('walletName')?.value " readonly />
+                      <input type="hidden" formControlName="walletId" />
                     </div>
                     <div class="col">
                       <label for="chargeValueInPercent">Charge Value (Percent)<span class="required">*</span></label>

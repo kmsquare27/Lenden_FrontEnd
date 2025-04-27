@@ -6,19 +6,29 @@ import { NotificationTemplateListComponent } from './notification-template-list/
 import { NotificationTemplateFormComponent } from './notification-template-form/notification-template-form.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-
-
+import { PushNotificationListComponent } from './push-notification/push-notification-list/push-notification-list.component';
+import { PushNotificationFormComponent } from './push-notification/push-notification-form/push-notification-form.component';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { NgxEditorModule } from 'ngx-editor';
+import { DatePipe } from '@angular/common';
 @NgModule({
   declarations: [
     NotificationTemplateListComponent,
-    NotificationTemplateFormComponent
+    NotificationTemplateFormComponent,
+    PushNotificationListComponent,
+    PushNotificationFormComponent,
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
-    NotificationTemplateRoutingModule
-  ]
+    NotificationTemplateRoutingModule,
+    SharedModule,
+    InputTextareaModule,
+    NgxEditorModule,
+  ],
+  providers: [DatePipe],
 })
-export class NotificationTemplateModule { }
+export class NotificationTemplateModule {}

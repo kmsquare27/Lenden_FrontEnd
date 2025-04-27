@@ -2,9 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { KYC_STATUS_MAP, KycStatus, MerchantFilter } from '../../merchant.model';
 import { UserType } from 'src/app/shared/common/common.constant';
+import { CommonService } from 'src/app/shared/services/common.service';
+import {
+  KYC_STATUS_MAP,
+  KycStatus,
+  MerchantFilter,
+} from '../../merchant.model';
 
 @Injectable({
   providedIn: 'root',
@@ -40,7 +44,6 @@ export class MerchantListBaseService {
 
     const queryParams = {
       ...restQuery,
-      pageNumber: 0,
       ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
     };
     url += `&${this.commonService.toQueryString(queryParams)}`;
@@ -61,6 +64,7 @@ export class MerchantListBaseService {
       }
     );
   }
+
   exportMerchantList(params: { status?: KycStatus }): Observable<any> {
     const { status } = params;
     let url = this.exportUrl;

@@ -98,7 +98,10 @@
               {{ getElapsedTimeDisplay(dispute.createdDate) }}
             </td>
             <td class="border-b border-[#D9DDE3] p-3">
-              {{ dispute.createdDate | date : "medium" }}
+              {{ dispute.createdDate | date }}
+              <small class="text-muted d-block">{{
+                dispute.createdDate | date : "h:mm a"
+                }}</small>
             </td>
             <td class="border-b border-[#D9DDE3] p-3">
               <button

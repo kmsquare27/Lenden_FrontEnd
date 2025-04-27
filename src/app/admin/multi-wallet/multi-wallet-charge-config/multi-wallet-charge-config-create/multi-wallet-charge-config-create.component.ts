@@ -4,9 +4,9 @@ import { Router } from '@angular/router';
 import { Validators } from 'ngx-editor';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AccountService } from 'src/app/auth/account.service';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { MultiWalletService } from '../../multi-wallet.service';
-import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 
 @Component({
   selector: 'app-multi-wallet-charge-config-create',
@@ -130,6 +130,10 @@ export class MultiWalletChargeConfigCreateComponent {
                 userType: [userType],
               })
             );
+            console.log(
+              'this.multiWalletChargeDetailsInfoList',
+              this.multiWalletChargeDetailsInfoList.value
+            );
           });
         }
       });
@@ -175,14 +179,12 @@ export class MultiWalletChargeConfigCreateComponent {
 
   submit() {
     delete this.multiWalletChargeConfigCreationForm?.value.id;
-
     this.displayData = JSON.stringify(
       this.multiWalletChargeConfigCreationForm?.value
     );
     this.remarksDetails = 'Multi wallet charge configuration has been created';
-
     const isValidPriority = this.checkWalletPriorityValidity();
-   
+
     if (isValidPriority) {
       this.multiWalletService
         .createMultiWalletChargeConfigMaker(

@@ -29,6 +29,11 @@ export class AllPraComponent extends PraListBaseComponent {
       this.queryModel.status = this.selectedStatus;
     }
 
+    // Ensure page number is set properly
+    if (this.dataTable && this.queryModel.pageNumber === 0) {
+      this.dataTable.first = 0;
+    }
+
     this.PRAListBaseService.getPRAList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
@@ -36,6 +41,17 @@ export class AllPraComponent extends PraListBaseComponent {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+
+          // Force paginator to first page when filtering
+          if (
+            this.dataTable &&
+            this.dataTable.first !== 0 &&
+            this.queryModel.pageNumber === 0
+          ) {
+            setTimeout(() => {
+              this.dataTable.first = 0;
+            });
+          }
         } else {
           this.alertService.showErrorMessage('Failed to load PRA');
         }
@@ -49,9 +65,32 @@ export class AllPraComponent extends PraListBaseComponent {
   override onReset(op: any, event: Event) {
     event.preventDefault();
     this.selectedStatus = null;
-    this.queryModel.userIdentity = null;
     this.queryModel = new PRAFilter(0, 10);
-    this.getList();
+
+    // Important: Set first to 0 directly on the table before getting list
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
+    this.getList(); // Reload all data without filters
     op.hide();
+  }
+
+  override onFilter(op: any, event: Event) {
+    event.preventDefault();
+
+    if (this.selectedStatus || this.queryModel.userIdentity) {
+      // Reset pagination explicitly
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+
+      // Important: Set first to 0 directly on the table before getting list
+      if (this.dataTable) {
+        this.dataTable.first = 0;
+      }
+
+      this.getList();
+      op.hide();
+    }
   }
 }

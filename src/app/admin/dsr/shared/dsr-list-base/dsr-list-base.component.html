@@ -41,7 +41,7 @@
                 Reset
               </button>
               <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)" [disabled]="
-                  !config.showStatusFilter && !queryModel.userIdentity
+                  !selectedStatus && !queryModel.userIdentity
                 ">
                 Apply
               </button>
@@ -51,7 +51,7 @@
       </ng-template>
     </p-overlayPanel>
 
-    <p-table [value]="dsrList" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
+    <p-table #dataTable [value]="dsrList" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
       [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
       [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
       currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
@@ -103,7 +103,8 @@
               <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-success p-button-text p-button-raised"
                 pTooltip="View Details" tooltipPosition="top"
                 [routerLink]="['/admin/dsr/details', dsr?.phoneNumber]"></p-button>
-              <p-button icon="fi fi-rs-memo-circle-check" styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
+              <p-button icon="fi fi-rs-memo-circle-check"
+                styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
                 pTooltip="Approve or Reject" tooltipPosition="top" [disabled]="
                   dsr?.userLevel === 'KYC_APPROVED' || dsr?.userLevel === 'KYC_REJECTED'
                 " (click)="updateDsrStatus(dsr)"></p-button>

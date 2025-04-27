@@ -47,6 +47,12 @@ export class DsrListBaseComponent implements OnInit {
     if (this.selectedStatus) {
       this.queryModel.status = this.selectedStatus;
     }
+
+    // Ensure page number is set properly
+    if (this.dataTable && this.queryModel.pageNumber === 0) {
+      this.dataTable.first = 0;
+    }
+
     this.dsrListService.getDsrList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
@@ -54,6 +60,17 @@ export class DsrListBaseComponent implements OnInit {
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.dsrList = [...res.data.data];
+
+          // Ensure we are on the first page when data is changed by filter
+          if (
+            this.dataTable &&
+            this.dataTable.first !== 0 &&
+            this.queryModel.pageNumber === 0
+          ) {
+            setTimeout(() => {
+              this.dataTable.first = 0;
+            });
+          }
         } else {
           this.alertService.showErrorMessage('Failed to load DSRs');
         }
@@ -114,24 +131,40 @@ export class DsrListBaseComponent implements OnInit {
 
   onFilter(op: OverlayPanel, event: Event) {
     event.preventDefault();
-    this.getList();
-    if (this.dataTable) {
-      this.dataTable.reset();
+
+    // Only apply filter if at least one filter condition is set
+    if (this.selectedStatus || this.queryModel.userIdentity) {
+      // Reset pagination explicitly
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+
+      // Important: Set first to 0 directly on the table
+      if (this.dataTable) {
+        this.dataTable.first = 0;
+      }
+
+      // Get filtered data
+      this.getList();
+      op.hide();
     }
-    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
     event.preventDefault();
     this.queryModel = new DsrFilter(0, 10);
-    this.getList();
+    this.selectedStatus = this.config.defaultStatus || null;
+
+    // Important: Set first to 0 directly on the table
     if (this.dataTable) {
-      this.dataTable.reset();
+      this.dataTable.first = 0;
     }
+
+    this.getList();
     op.hide();
   }
 
   protected loadData(event: LazyLoadEvent) {
+    // Only update pagination when not filtering/resetting
     if (this.dsrList.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),

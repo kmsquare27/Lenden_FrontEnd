@@ -1,12 +1,11 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { saveAs } from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { KycStatus, PRAFilter, PRAListConfig } from '../../pra.model';
 import { PraListBaseService } from '../../pra-list-base.service';
-import * as saveas from 'file-saver';
-import { saveAs } from 'file-saver';
+import { KycStatus, PRAFilter, PRAListConfig } from '../../pra.model';
 
 @Component({
   selector: 'app-pra-list-base',
@@ -15,6 +14,7 @@ import { saveAs } from 'file-saver';
 })
 export class PraListBaseComponent implements OnInit {
   @ViewChild('dataTable') dataTable: any;
+  @ViewChild('op') filterPanel!: OverlayPanel;
   @Input() config!: PRAListConfig;
 
   PRAs: any[] = [];
@@ -25,6 +25,7 @@ export class PraListBaseComponent implements OnInit {
   selectedMerchant: any;
   kycStatus = KycStatus;
   selectedStatus: KycStatus | null = null;
+  isExporting: boolean = false;
 
   constructor(
     protected PRAListBaseService: PraListBaseService,
@@ -45,6 +46,12 @@ export class PraListBaseComponent implements OnInit {
     if (this.selectedStatus) {
       this.queryModel.status = this.selectedStatus;
     }
+
+    // Ensure page number is set properly
+    if (this.dataTable && this.queryModel.pageNumber === 0) {
+      this.dataTable.first = 0;
+    }
+
     this.PRAListBaseService.getPRAList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
@@ -52,6 +59,17 @@ export class PraListBaseComponent implements OnInit {
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.PRAs = [...res.data.data];
+
+          // Ensure we are on the first page when data is changed by filter
+          if (
+            this.dataTable &&
+            this.dataTable.first !== 0 &&
+            this.queryModel.pageNumber === 0
+          ) {
+            setTimeout(() => {
+              this.dataTable.first = 0;
+            });
+          }
         } else {
           this.alertService.showErrorMessage('Failed to load PRA');
         }
@@ -117,26 +135,43 @@ export class PraListBaseComponent implements OnInit {
       },
     });
   }
+
   onFilter(op: OverlayPanel, event: Event) {
     event.preventDefault();
-    this.getList();
-    if (this.dataTable) {
-      this.dataTable.reset();
+
+    // Only apply filter if at least one filter condition is set
+    if (this.selectedStatus || this.queryModel.userIdentity) {
+      // Reset pagination explicitly
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+
+      // Important: Set first to 0 directly on the table
+      if (this.dataTable) {
+        this.dataTable.first = 0;
+      }
+
+      // Get filtered data
+      this.getList();
+      op.hide();
     }
-    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
     event.preventDefault();
     this.queryModel = new PRAFilter(0, 10);
-    this.getList();
+    this.selectedStatus = this.config.defaultStatus || null;
+
+    // Important: Set first to 0 directly on the table
     if (this.dataTable) {
-      this.dataTable.reset();
+      this.dataTable.first = 0;
     }
+
+    this.getList();
     op.hide();
   }
 
   protected loadData(event: LazyLoadEvent) {
+    // Only update pagination when not filtering/resetting
     if (this.PRAs.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),
@@ -146,6 +181,9 @@ export class PraListBaseComponent implements OnInit {
   }
 
   exportMerchantList() {
+    if (this.isExporting) return;
+    this.isExporting = true;
+
     if (this.selectedStatus) {
       this.PRAListBaseService.exportPRAList({
         status: this.selectedStatus,
@@ -167,6 +205,9 @@ export class PraListBaseComponent implements OnInit {
             err.error.responseCode
           );
         },
+        complete: () => {
+          this.isExporting = false;
+        },
       });
     } else {
       this.PRAListBaseService.exportPRAList({}).subscribe({
@@ -186,6 +227,9 @@ export class PraListBaseComponent implements OnInit {
             err.error.responseMessage,
             err.error.responseCode
           );
+        },
+        complete: () => {
+          this.isExporting = false;
         },
       });
     }
