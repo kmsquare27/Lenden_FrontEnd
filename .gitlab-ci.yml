@@ -1,5 +1,6 @@
 variables:
   CHARTREPO: oci://registry.telecash.finance/telecash-helm
+  DR_CHARTREPO: oci://dr-registry.telecash.finance/telecash-helm
   GIT_STRATEGY: clone
   DOCKER_BUILDKIT: 1  
   GIT_DEPTH: 0
@@ -41,10 +42,16 @@ build_prod:
   script:
     - echo "Building for devops-$APP_ENV branch"
     - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
+    - echo "Pushing to DC..."
     - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
     - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+    - echo "Pushing to DR..."
+    - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $DR_REGISTRY
+    - docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+    - docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
   only:
     - telecash/development/prod
 
@@ -90,7 +97,7 @@ scan-sonar_prod:
     - sonar-scanner 
   allow_failure: true
   only:
-    - telecash/development/prod
+    - telecash/development/prod1
 
 remove-scan-container_prod:  
   stage: clean-scan
@@ -100,7 +107,7 @@ remove-scan-container_prod:
     - docker rm $CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA
   allow_failure: true  
   only:
-    - telecash/development/prod
+    - telecash/development/prod1
 
 deploy_alpha:
   stage: deploy
@@ -128,4 +135,4 @@ deploy_prod:
     HELM_NAMESPACE: prod
   when: manual  
   only:
-  - telecash/development/prod
+  - telecash/development/prod1
