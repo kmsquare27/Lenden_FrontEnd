@@ -309,12 +309,10 @@ export class RoleFormComponent {
 
   resetForm(form: RoleFormGroup, role: RoleFormGroupInput): void {
     const roleRawValue = { ...this.getFormDefaults(), ...role };
-    form.reset(
-      {
-        ...roleRawValue,
-        id: { value: roleRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
-    );
+    form.reset({
+      ...roleRawValue,
+      id: { value: roleRawValue.id, disabled: true },
+    } as any);
   }
 
   private getFormDefaults(): RoleFormDefaults {

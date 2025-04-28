@@ -79,10 +79,44 @@ export class DynamicMenuListComponent {
     this.dynamicMenuService.menuByRole(roleId).subscribe({
       next: (res: any) => {
         console.log(res);
-        const sortedMenus = res.body.data.sort((a: any, b: any) => {
-          return a.position - b.position;
-        });
-        this.menus = sortedMenus;
+        const sortedMenus = res.body.data.sort(
+          (a: any, b: any) => a.position - b.position
+        );
+
+        // Convert 'Y'/'N' to booleans and null remains null
+        const processedMenus = sortedMenus.map((menu: any) => ({
+          ...menu,
+          subMenus:
+            menu.subMenus?.map((subMenu: any) => ({
+              ...subMenu,
+              browsePermission:
+                subMenu.browsePermission === 'Y'
+                  ? true
+                  : subMenu.browsePermission === 'N'
+                  ? false
+                  : null,
+              createPermission:
+                subMenu.createPermission === 'Y'
+                  ? true
+                  : subMenu.createPermission === 'N'
+                  ? false
+                  : null,
+              modifyPermission:
+                subMenu.modifyPermission === 'Y'
+                  ? true
+                  : subMenu.modifyPermission === 'N'
+                  ? false
+                  : null,
+              deletePermission:
+                subMenu.deletePermission === 'Y'
+                  ? true
+                  : subMenu.deletePermission === 'N'
+                  ? false
+                  : null,
+            })) || [],
+        }));
+
+        this.menus = processedMenus;
         this.menusCopy = JSON.parse(JSON.stringify(this.menus));
         this.activeIndex = this.menus.map((_, index) => index);
       },
@@ -196,19 +230,20 @@ export class DynamicMenuListComponent {
 
     this.menus.forEach((menu) => {
       menu.subMenus.forEach((subMenu: any) => {
-        const originalMenuIndex = this.menusCopy.findIndex(
+        const originalMenu = this.menusCopy.find(
           (m) => m.menuLinkId === menu.menuLinkId
         );
-        const original = this.menusCopy[originalMenuIndex]?.subMenus.find(
+        const originalSubMenu = originalMenu?.subMenus.find(
           (sm: any) => sm.menuLinkId === subMenu.menuLinkId
         );
 
-        if (original) {
-          const hasChanges =
-            subMenu.browsePermission !== original.browsePermission ||
-            subMenu.createPermission !== original.createPermission ||
-            subMenu.modifyPermission !== original.modifyPermission ||
-            subMenu.deletePermission !== original.deletePermission;
+        if (originalSubMenu) {
+          const hasChanges = [
+            'browsePermission',
+            'createPermission',
+            'modifyPermission',
+            'deletePermission',
+          ].some((perm) => subMenu[perm] !== originalSubMenu[perm]);
 
           if (hasChanges) {
             const updateData = {
@@ -218,8 +253,12 @@ export class DynamicMenuListComponent {
               parentMenuLinkId: menu.menuLinkId,
               roleId: this.roleId,
               role: this.role?.name,
+              // Convert booleans back to 'Y'/'N'
+              browsePermission: this.convertToYN(subMenu.browsePermission),
+              createPermission: this.convertToYN(subMenu.createPermission),
+              modifyPermission: this.convertToYN(subMenu.modifyPermission),
+              deletePermission: this.convertToYN(subMenu.deletePermission),
             };
-
             updates.push(updateData);
           }
         }
@@ -234,19 +273,19 @@ export class DynamicMenuListComponent {
     this.dynamicMenuService.batchUpdate(updates).subscribe({
       next: (res: any) => {
         this.alertService.showCommonAlertMessage(
-          res.body?.responseMessage || 'Batch update successful',
-          res.body?.responseCode || 200
+          res.body?.responseMessage || 'Changes saved successfully'
         );
-        this.getMenuByRole(this.roleId);
-        this.menusCopy = JSON.parse(JSON.stringify(this.menus));
+        this.getMenuByRole(this.roleId); // Refresh data
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
-          err.error?.responseMessage || 'Batch update failed',
-          err.error?.responseCode || 500
+          err.error?.responseMessage || 'Update failed'
         );
       },
     });
-    this.getMenuByRole(this.roleId);
+  }
+  private convertToYN(value: boolean | null): string | null {
+    if (value === null) return null;
+    return value ? 'Y' : 'N';
   }
 }
