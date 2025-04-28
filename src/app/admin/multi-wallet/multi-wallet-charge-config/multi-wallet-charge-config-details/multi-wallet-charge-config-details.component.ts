@@ -124,7 +124,7 @@ export class MultiWalletChargeConfigDetailsComponent {
           this.fb.group({
             walletId: [walletTitle, Validators.required],
             chargeValueInPercent: [
-              detail.chargeValueInPercent,
+              Number(detail.chargeValueInPercent),
               [Validators.required],
             ],
             priority: [detail.priority, Validators.required],
@@ -156,7 +156,7 @@ export class MultiWalletChargeConfigDetailsComponent {
       .get('multiWalletChargeDetailsInfoList')
       .at(index)
       .get('chargeValueInPercent')
-      .setValue(newValue);
+      .setValue(Number(newValue));
   }
 
   checkValueAvailability(obj: any) {
@@ -191,7 +191,6 @@ export class MultiWalletChargeConfigDetailsComponent {
     delete this.multiWalletChargeConfigUpdateForm?.value.id;
 
     const formValue = {
-      ...this.multiWalletChargeConfigUpdateForm?.value,
       transactionFeatureCode:
         this.activatedRoute.snapshot.params['featureCode'],
     };

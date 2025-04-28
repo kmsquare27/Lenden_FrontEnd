@@ -145,7 +145,7 @@ export class MultiWalletChargeConfigCreateComponent {
       .get('multiWalletChargeDetailsInfoList')
       .at(index)
       .get('chargeValueInPercent')
-      .setValue(newValue);
+      .setValue(Number(newValue));
   }
 
   checkValueAvailability(obj: any) {
