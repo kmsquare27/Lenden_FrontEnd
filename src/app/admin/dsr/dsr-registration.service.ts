@@ -1,12 +1,9 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { TempRequestService } from 'src/app/core/services/temp-request.service';
-import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
-import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { UserType } from 'src/app/shared/common/common.constant';
-
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +13,7 @@ export class DsrRegistrationService {
   protected resourceUrl: string;
   protected resourceUrlDistributor: string;
   protected basedropdownUrl: string;
+  private result: any = null;
 
   constructor(
     protected http: HttpClient,
@@ -54,6 +52,18 @@ export class DsrRegistrationService {
   }
 
   bulkDSROnboarding(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}/bulk?userType=${UserType.DSR}`, payload);
+    return this.http.post<any>(
+      `${this.resourceUrl}/bulk?userType=${UserType.DSR}`,
+      payload
+    );
+  }
+
+  downloadBulkResult(url: string, token: string): Observable<any> {
+    return this.http.get(url, {
+      responseType: 'arraybuffer',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
   }
 }
