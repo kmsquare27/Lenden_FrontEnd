@@ -26,7 +26,7 @@ import { PsdReportSectionBComponent } from './psd-report-section-b/psd-report-se
 import { PsdReportGovernmentPaymentComponent } from './psd-report-government-payment/psd-report-government-payment.component';
 import { EODComponent } from './eod/eod.component';
 import { AccordionModule } from 'primeng/accordion';
-import { AggregatorTransactionReportComponent } from './aggregator-transaction-report/aggregator-transaction-report.component';
+
 
 @NgModule({
   declarations: [
@@ -49,7 +49,6 @@ import { AggregatorTransactionReportComponent } from './aggregator-transaction-r
     PsdReportSectionBComponent,
     PsdReportGovernmentPaymentComponent,
     EODComponent,
-    AggregatorTransactionReportComponent,
   ],
   imports: [
     CommonModule,

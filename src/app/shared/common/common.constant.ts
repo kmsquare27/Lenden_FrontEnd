@@ -86,3 +86,11 @@ export enum AccountStatus {
   ACCOUNT_LOCKED_FOR_PASSWORD_CHANGE = 13,
   PIN_CHANGE_REQUIRED = 14,
 }
+
+
+export const formatDate = (today: any) => {
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}

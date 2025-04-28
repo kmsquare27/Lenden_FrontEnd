@@ -5,6 +5,7 @@ import { ReconciliationAggregatorListComponent } from './aggregator/reconciliati
 import { ReconciliationMerchantDetailsComponent } from './merchant/reconciliation-merchant-details/reconciliation-merchant-details.component';
 import { ReconciliationAggregatorDetailsComponent } from './aggregator/reconciliation-aggregator-details/reconciliation-aggregator-details.component';
 import { TcsReconciliationComponent } from './tcs-reconciliation/tcs-reconciliation.component';
+import { AggregatorTransactionReportComponent } from './aggregator-transaction-report/aggregator-transaction-report.component';
 
 const routes: Routes = [
   {
@@ -27,6 +28,10 @@ const routes: Routes = [
     path: 'aggregator/details/:id',
     component: ReconciliationAggregatorDetailsComponent
   },
+  {
+    path: 'aggregator-transaction',
+    component: AggregatorTransactionReportComponent
+  }
 ];
 
 @NgModule({
@@ -34,3 +39,4 @@ const routes: Routes = [
   exports: [RouterModule]
 })
 export class ReconciliationRoutingModule { }
+
