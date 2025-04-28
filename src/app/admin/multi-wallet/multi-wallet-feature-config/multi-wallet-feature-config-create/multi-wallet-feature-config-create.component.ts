@@ -72,10 +72,9 @@ export class MultiWalletFeatureConfigCreateComponent {
       (response: any) => {
         if (response?.data && response.data.length > 0) {
           this.walletOptions = response.data.map((item: any) => ({
-            label: item.value,
-            value: item.key,
-            name: item.value,
-            id: item.key,
+            label: item.value,  
+            value: item.key,    
+            name: item.value  
           }));
         }
         this.loadingWallets = false;
@@ -104,13 +103,13 @@ export class MultiWalletFeatureConfigCreateComponent {
   onWalletSelect(event: any) {
     const selectedValue = event.value;
     const selectedWallet = this.walletOptions.find(opt => opt.value === selectedValue);
-
+  
     if (selectedWallet) {
       this.featureConfigCreationForm.patchValue({
-        walletId: selectedWallet.value,
+        walletId: selectedValue,  // Just use the value, not the object
         walletName: selectedWallet.label
       }, { emitEvent: false });
-
+  
       this.selectedWallet = selectedWallet;
     }
   }
@@ -145,13 +144,13 @@ export class MultiWalletFeatureConfigCreateComponent {
     const data = {
       featureCode: formData.featureCode,
       featureName: formData.featureName,
-      walletId: formData.walletId.value,
+      walletId: formData.walletId,
       walletName: formData.walletName,
       isActive: formData.isActive,
       createdBy: formData.createdBy
     };
 
-    const displayData = `Creating feature config: ${formData.featureName} for wallet ${formData.walletName}`;
+    const displayData = JSON.stringify(data);
     const remarksDetails = {
       action: 'Create Feature Config',
       performedBy: formData.createdBy,
@@ -161,19 +160,29 @@ export class MultiWalletFeatureConfigCreateComponent {
     this.multiWalletService.createFeatureConfig(
       data,
       displayData,
-      remarksDetails,
+      JSON.stringify(remarksDetails),
       formData.featureCode
     ).subscribe(
       (response) => {
-        if (response.responseCode === 'S100000') {
-          this.alertService.showCommonAlertMessage('Feature configuration created successfully', 'S100000');
-          this.router.navigate(['/multi-wallet/feature-config-list']);
+        if (response.body?.responseCode === 'S100000') {
+          console.log("make request responsde",response);
+          this.alertService.showCommonAlertMessage(
+            response.body.responseMessage,
+            response.body.responseCode
+          );
+          this.router.navigate(['/admin/multi-wallet/feature-config']);
         } else {
-          this.alertService.showCommonAlertMessage(response.responseMessage, response.responseCode);
+          this.alertService.showCommonAlertMessage(
+            response.body?.responseMessage || 'Unknown error occurred',
+            response.body?.responseCode || 'E000000'
+          );
         }
       },
       (error) => {
-        this.alertService.showCommonAlertMessage(error.responseMessage, error.responseCode);
+        this.alertService.showCommonAlertMessage(
+          error.error?.responseMessage || 'An error occurred',
+          error.error?.responseCode || 'E000000'
+        );
       }
     );
   }

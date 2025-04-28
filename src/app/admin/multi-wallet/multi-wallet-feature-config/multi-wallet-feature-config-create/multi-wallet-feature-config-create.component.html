@@ -32,7 +32,7 @@
 
         <div class="container my-2">
           <label htmlFor="transactionFeatureCode"
-            >Select Feature <span class="required">*</span></label
+            >Select Wallet <span class="required">*</span></label
           >
           <p-dropdown
             [options]="walletOptions"
@@ -41,7 +41,6 @@
             formControlName="walletId"
             optionLabel="label"
             optionValue="value"
-            [(ngModel)]="selectedWallet"
             (onChange)="onWalletSelect($event)"
           ></p-dropdown>
         </div>

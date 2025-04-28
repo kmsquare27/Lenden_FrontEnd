@@ -224,7 +224,7 @@ export class MultiWalletService {
   createFeatureConfig(
     data: any,
     displayData: string,
-    remarksDetails: any,
+    remarksDetails: string,
     featureCode: string
   ): Observable<any> {
     const payload = {
