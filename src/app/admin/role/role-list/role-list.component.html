@@ -44,7 +44,8 @@
         <td>{{ i + 1 }}</td>
         <td>{{ role?.name }}</td>
         <td>{{ role?.isActive ? "Active" : "Inactive" }}</td>
-        <td>{{ role?.createdAt | date }}
+        <td>
+          {{ role?.createdAt | date }}
           <small class="text-muted d-block">{{
             role?.createdAt | date : "h:mm a"
           }}</small>
@@ -55,9 +56,9 @@
               pButton
               pRipple
               type="button"
-              icon="pi pi-list"
+              icon="pi pi-pencil"
               class="p-button-rounded p-button-secondary p-button-text"
-              pTooltip="Menus"
+              pTooltip="Edit Menu permission"
               tooltipPosition="top"
               [routerLink]="['/admin/menu', 'role', role.id]"
             ></button>

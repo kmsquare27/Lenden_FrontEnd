@@ -94,17 +94,7 @@ export class DynamicMenuListComponent {
       },
     });
   }
-  // getAll() {
-  //   this.dynamicMenuService.all().subscribe({
-  //     next: (res: any) => {
-  //       console.log(res);
-  //       this.menus = res.body.data;
-  //     },
-  //     error: (err: any) => {
-  //       this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-  //     }
-  //   })
-  // }
+
   getRoleList() {
     this.roleService.query().subscribe({
       next: (res: any) => {
