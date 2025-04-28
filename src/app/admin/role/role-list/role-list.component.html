@@ -52,22 +52,9 @@
         </td>
         <td>
           <div class="btn-wrapper">
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-pencil"
-              class="p-button-rounded p-button-secondary p-button-text"
-              pTooltip="Edit Menu permission"
-              tooltipPosition="top"
-              [routerLink]="['/admin/menu', 'role', role.id]"
-            ></button>
-            <!-- <button pButton pRipple type="button" icon="pi pi-pencil"
-                            class="p-button-rounded p-button-secondary p-button-text"
-                            pTooltip="Edit" tooltipPosition="top"
-                            [routerLink]="['./', 'edit', role.id]"></button> -->
-            <!-- <button pButton pRipple type="button" icon="pi pi-trash"
-                            class="p-button-rounded p-button-text p-button-danger" (click)="delete(role.id)"></button> -->
+            <p-button icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="['/admin/menu', 'role', role.id]"></p-button>
           </div>
         </td>
       </tr>
