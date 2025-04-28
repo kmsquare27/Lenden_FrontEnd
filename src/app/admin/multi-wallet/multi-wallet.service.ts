@@ -9,6 +9,7 @@ import {
   IMappedResponseList,
   IMultiWalletChargeConfigList,
 } from './multi-wallet-charge-config/multi-wallet-charge-config.model';
+import { AccountResponse } from '../dispute-management/dispute-management.model';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +17,8 @@ import {
 export class MultiWalletService {
   protected multiWalletServiceRequestUrl: any;
   protected chargeConfigServiceRequestUrl: any;
+  private listUrl:string;
+  private accountUrl: string;
 
   protected featureConfigUrl = 'charge-and-fee'
   
@@ -31,6 +34,8 @@ export class MultiWalletService {
     this.chargeConfigServiceRequestUrl = this.configService.getEndpointFor(
       'charge-and-fee/multi-wallet'
     );
+    this.listUrl=this.configService.getEndpointFor('multi-wallet/feature-wallet-mapping/getAll')
+    this.accountUrl = this.configService.getEndpointFor('admin/me');
   }
 
   getWalletListByUserType(userType: number): Observable<any> {
@@ -130,12 +135,16 @@ export class MultiWalletService {
     return this.tempRequestService.makeRequest(payload);
   }
 
+
+
+
   getMultiWalletFeatureConfigList(
     query?: any
   ): Observable<IMultiWalletChargeConfigList[]> {
-    const api = `${this.chargeConfigServiceRequestUrl}/feature/config`;
-    const options: any = this.commonService.toQueryString(query);
-    return this.http.get<any[]>(`${api}?${options}`);
+    console.log("calling from feature list");
+    console.log(query);
+    
+    return this.http.post<IMultiWalletChargeConfigList[]>(this.listUrl, query || {});
   }
 
   getMultiWalletFeatureConfigDetails(id: number): Observable<any> {
@@ -200,6 +209,32 @@ export class MultiWalletService {
       actionType: ActionTypeEnum.POST,
       featureCode: featureCode,
       remarks: featureCode,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+  getFeatureList(): Observable<any> {
+    const api = this.configService.getEndpointFor(
+      `${this.featureConfigUrl}/transaction-config/transaction-feature-list`
+    );
+    return this.http.get(api);
+  }
+  fetchAccount(): Observable<AccountResponse> {
+    return this.http.get<AccountResponse>(this.accountUrl);
+  }
+  createFeatureConfig(
+    data: any,
+    displayData: string,
+    remarksDetails: any,
+    featureCode: string
+  ): Observable<any> {
+    const payload = {
+      data, 
+      displayData, 
+      remarksDetails,
+      url: `/api/v1/multi-wallet/feature-wallet-mapping`, 
+      actionType: ActionTypeEnum.POST,
+      featureCode: featureCode, 
+      remarks: featureCode 
     };
     return this.tempRequestService.makeRequest(payload);
   }
