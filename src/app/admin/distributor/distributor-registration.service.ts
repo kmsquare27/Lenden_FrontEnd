@@ -87,4 +87,13 @@ export class DistributorRegistrationService {
       payload
     );
   }
+
+  downloadBulkResult(url: string, token: string): Observable<any> {
+    return this.http.get(url, {
+      responseType: 'arraybuffer',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  }
 }
