@@ -50,6 +50,7 @@ export enum UserType {
 }
 
 export const IMAGE_BASE_URL = environment.imageBaseUrl;
+export const BASE_URL = environment.baseUrl;
 
 
 export const USER_STATUS = [

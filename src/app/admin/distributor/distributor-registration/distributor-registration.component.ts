@@ -21,7 +21,7 @@ import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { CommonService } from 'src/app/shared/services/common.service';
 import moment from 'moment';
 import * as saveAs from 'file-saver';
-
+import { DialogModule } from 'primeng/dialog';
 // First, define an interface for the branch structure
 interface Branch {
   branchName: string;
@@ -39,6 +39,7 @@ interface Branch {
     UIComponentModule,
     FileUploadModule,
     ImageModule,
+    DialogModule,
   ],
   templateUrl: './distributor-registration.component.html',
   styleUrls: ['./distributor-registration.component.scss'],
@@ -100,6 +101,9 @@ export class DistributorRegistrationComponent {
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture, tradeLicense')
   fileUploads!: QueryList<any>;
+
+  showBulkUploadResult = false;
+  bulkUploadResult: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -949,18 +953,38 @@ export class DistributorRegistrationComponent {
     formData.append('file', file);
     this.distributorRegistration.bulkDistributorOnboarding(formData).subscribe({
       next: (res: any) => {
-        if (res.responseCode.startsWith('S')) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          event.target.value = '';
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
+        this.bulkUploadResult = res;
+        this.showBulkUploadResult = true;
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+  closeBulkUploadResultDialog() {
+    this.showBulkUploadResult = false;
+    this.bulkUploadResult = null;
+  }
+  downloadBulkUploadFile(url: string): void {
+    if (!url) return;
+    // You may need to adjust IMAGE_BASE_URL import if needed
+    const token = sessionStorage.getItem('authtoken');
+    if (!token) {
+      this.alertService.showCommonAlertMessage('No token found', 'ERROR');
+      return;
+    }
+    this.distributorRegistration.downloadBulkResult(url, token).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }

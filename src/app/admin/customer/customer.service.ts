@@ -5,7 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { isPresent } from 'src/app/core/util/operator';
-import { UserType } from 'src/app/shared/common/common.constant';
+import { BASE_URL, UserType } from 'src/app/shared/common/common.constant';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -334,8 +334,22 @@ export class CustomerService {
       { responseType: 'arraybuffer' }
     );
   }
-  
+
   bulkCustomerOnboarding(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}/onboard/bulk?userType=${UserType.CUSTOMER}`, payload);
+    return this.http.post<any>(
+      `${this.resourceUrl}/onboard/bulk?userType=${UserType.CUSTOMER}`,
+      payload
+    );
+  }
+
+  downloadBulkResult(url: string, token: string): Observable<any> {
+    const baseUrl = BASE_URL;
+    const fullUrl = baseUrl + url;
+    return this.http.get(fullUrl, {
+      responseType: 'arraybuffer',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
   }
 }
