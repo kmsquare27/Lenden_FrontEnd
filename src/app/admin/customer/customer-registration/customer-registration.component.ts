@@ -654,6 +654,15 @@ export class CustomerRegistrationComponent implements OnInit {
     saveAs(file);
   }
 
+  downloadBulk(res: any) {
+    const fileName = 'Customer-Onboarding-Bulk-Upload-Result';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
+
   // Add new method to handle bulk upload
   onBulkUpload(event: any): void {
     const file = event.target.files[0];
@@ -699,7 +708,7 @@ export class CustomerRegistrationComponent implements OnInit {
     }
     this.customerService.downloadBulkResult(url, token).subscribe({
       next: (res: any) => {
-        this.downloadFile(res);
+        this.downloadBulk(res);
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(

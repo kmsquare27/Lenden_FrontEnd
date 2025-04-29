@@ -573,6 +573,14 @@ export class DSRRegistrationComponent implements OnInit {
     });
     saveAs(file);
   }
+  downloadBulk(res: any) {
+    const fileName = 'DSR-Onboarding-Bulk-Upload-Result';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
   onBulkUpload(event: any): void {
     const file = event.target.files[0];
     if (!file) return;
@@ -615,7 +623,7 @@ export class DSRRegistrationComponent implements OnInit {
     }
     this.dsrRegistration.downloadBulkResult(url, token).subscribe({
       next: (res: any) => {
-        this.downloadFile(res);
+        this.downloadBulk(res);
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
