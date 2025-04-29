@@ -42,17 +42,19 @@ build_prod:
   script:
     - echo "Building for devops-$APP_ENV branch"
     - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
-    - echo "Pushing to DC..."
-    - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-    - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
-    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-    # - echo "Pushing to DR..."
-    # - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    # - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-    # - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $DR_REGISTRY
-    # - docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    # - docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+    - |
+      echo "Pushing to DC..."
+      docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+      docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
+      docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+      docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+    - |
+      echo "Pushing to DR..."
+      docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+      docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+      docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $DR_REGISTRY
+      docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+      docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
   only:
     - telecash/development/prod
 
@@ -129,11 +131,17 @@ deploy_prod:
   tags: 
   - prod-builder
   script:
-  - helm upgrade --install telecash $CHARTREPO/telecash-chart-prod --set images.admin-frontend=prod-$CI_COMMIT_SHA --reuse-values
-  - kubectl --context $HELM_KUBECONTEXT --namespace $HELM_NAMESPACE rollout status deploy admin-frontend -w
+  - |
+    echo "Deploying in DC..."
+    helm upgrade --install --kube-context="$DC_KUBECONTEXT" telecash $CHARTREPO/telecash-chart-prod --set images.admin-frontend=prod-$CI_COMMIT_SHA --reuse-values -n prod
+    kubectl --context $DC_KUBECONTEXT --namespace prod rollout status deploy admin-frontend -w
+  - |
+    echo "Deploying in DR..."
+    helm upgrade --install --kube-context="$DR_KUBECONTEXT" telecash $DR_CHARTREPO/telecash-chart-prod --set images.admin-frontend=prod-$CI_COMMIT_SHA --reuse-values -n prod
+    kubectl --context $DR_KUBECONTEXT --namespace prod rollout status deploy admin-frontend -w
   variables:
-    HELM_KUBECONTEXT: kubernetes-admin@telecash-production
-    HELM_NAMESPACE: prod
+    DC_KUBECONTEXT: kubernetes-admin@telecash-production
+    DR_KUBECONTEXT: telecash-dr@telecash-dr
   when: manual  
   only:
   - telecash/development/prod
