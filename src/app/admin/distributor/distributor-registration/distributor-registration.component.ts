@@ -971,13 +971,12 @@ export class DistributorRegistrationComponent {
   downloadBulkUploadFile(url: string): void {
     if (!url) return;
     // You may need to adjust IMAGE_BASE_URL import if needed
-    const fullUrl = this.commonService.getImageUrl(url);
     const token = sessionStorage.getItem('authtoken');
     if (!token) {
       this.alertService.showCommonAlertMessage('No token found', 'ERROR');
       return;
     }
-    this.distributorRegistration.downloadBulkResult(fullUrl, token).subscribe({
+    this.distributorRegistration.downloadBulkResult(url, token).subscribe({
       next: (res: any) => {
         this.downloadFile(res);
       },

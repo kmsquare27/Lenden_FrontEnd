@@ -23,7 +23,7 @@ import { ImageModule } from 'primeng/image';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import moment from 'moment';
-
+import { DialogModule } from 'primeng/dialog';
 @Component({
   selector: 'app-merchant-registration',
   standalone: true,
@@ -35,6 +35,7 @@ import moment from 'moment';
     UIComponentModule,
     FileUploadModule,
     ImageModule,
+    DialogModule,
   ],
   templateUrl: './merchant-registration.component.html',
   styleUrls: ['./merchant-registration.component.scss'],
@@ -97,6 +98,9 @@ export class MerchantRegistrationComponent implements OnInit {
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture, tradeLicense')
   fileUploads!: QueryList<any>;
+
+  showBulkUploadResult = false;
+  bulkUploadResult: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -955,6 +959,31 @@ export class MerchantRegistrationComponent implements OnInit {
             res.responseCode
           );
         }
+      },
+    });
+  }
+
+  closeBulkUploadResultDialog() {
+    this.showBulkUploadResult = false;
+    this.bulkUploadResult = null;
+  }
+  downloadBulkUploadFile(url: string): void {
+    if (!url) return;
+    // You may need to adjust IMAGE_BASE_URL import if needed
+    const token = sessionStorage.getItem('authtoken');
+    if (!token) {
+      this.alertService.showCommonAlertMessage('No token found', 'ERROR');
+      return;
+    }
+    this.merchantService.downloadBulkResult(url, token).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }
