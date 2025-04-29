@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
-import { UserType } from 'src/app/shared/common/common.constant';
+import { BASE_URL, UserType } from 'src/app/shared/common/common.constant';
 
 @Injectable({
   providedIn: 'root',
@@ -26,7 +26,7 @@ export class PraService {
     console.log('submitting in service');
     return this.http.post<any>(this.onBoardRequestUrl, data);
   }
-   
+
   exportPRAOnboardingTemplate(): Observable<any> {
     return this.http.get(
       `${this.onBoardRequestUrl}/bulk/demo/export?userType=${UserType.RETAIL_MERCHANT}`,
@@ -34,6 +34,20 @@ export class PraService {
     );
   }
   bulkPRAOnboarding(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.onBoardRequestUrl}/bulk?userType=${UserType.RETAIL_MERCHANT}`, payload);
+    return this.http.post<any>(
+      `${this.onBoardRequestUrl}/bulk?userType=${UserType.RETAIL_MERCHANT}`,
+      payload
+    );
+  }
+
+  downloadBulkResult(url: string, token: string): Observable<any> {
+    const baseUrl = BASE_URL;
+    const fullUrl = baseUrl + url;
+    return this.http.get(fullUrl, {
+      responseType: 'arraybuffer',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
   }
 }
