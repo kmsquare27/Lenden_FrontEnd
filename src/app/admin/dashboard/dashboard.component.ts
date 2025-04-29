@@ -10,6 +10,8 @@ import { DashboardService } from './dashboard.service';
 })
 export class DashboardComponent {
   getBalance: any[] = [];
+  userStats: any = null;
+  // getStats: any[] = [];
 
   // Icon and border color mapping by balance type
   // iconMapping: { [key: string]: string } = {
@@ -30,12 +32,12 @@ export class DashboardComponent {
   };
 
   colorMapping: { [key: string]: string } = {
-    'Customer Balance': 'border-[#6F42C1]',
-    'Agent Balance': 'border-[#37B8CC]',
     'Distributor Balance': 'border-[#4E73DF]',
-    'Merchant Balance': 'border-yellow-500',
     'DSR Balance': 'border-teal-500',
+    'Agent Balance': 'border-[#37B8CC]',
+    'Merchant Balance': 'border-yellow-500',
     'PRA Balance': 'border-red-500',
+    'Customer Balance': 'border-[#6F42C1]',
   };
 
   constructor(
@@ -46,19 +48,50 @@ export class DashboardComponent {
 
   ngOnInit() {
     this.getTotalBalance();
+    this.getStats();
   }
 
   getTotalBalance() {
     this.dashboardService.getTotalBalance().subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.getBalance = res.data;
+          // Define the order of balance types
+          const orderPriority = [
+            'Distributor Balance',
+            'DSR Balance',
+            'Agent Balance',
+            'Merchant Balance',
+            'PRA Balance',
+            'Customer Balance',
+          ];
+
+          // Sort the data based on the defined order
+          this.getBalance = res.data.sort((a: any, b: any) => {
+            return (
+              orderPriority.indexOf(a.balanceType) -
+              orderPriority.indexOf(b.balanceType)
+            );
+          });
         } else {
           this.alertService.showErrorMessage('Failed to load balance');
         }
       },
       error: () => {
         this.alertService.showErrorMessage('Failed to load balance');
+      },
+    });
+  }
+  getStats() {
+    this.dashboardService.getUserStatus().subscribe({
+      next: (res: any) => {
+        if (res.responseCode === 'S100000') {
+          this.userStats = res.data;
+        } else {
+          this.alertService.showErrorMessage('Failed to load stats');
+        }
+      },
+      error: () => {
+        this.alertService.showErrorMessage('Failed to load stats');
       },
     });
   }
