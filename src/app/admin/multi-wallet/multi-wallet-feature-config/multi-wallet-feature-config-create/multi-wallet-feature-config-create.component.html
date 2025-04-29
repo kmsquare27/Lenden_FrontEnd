@@ -1,6 +1,8 @@
 <div class="card min-h-screen" *ngIf="featureConfigCreationForm">
   <div class="card-title mb-3">
-    <h3>Multi Wallet Feature Configuration</h3>
+    <h3>
+      {{ isEditMode ? "Edit" : "Create" }} Multi Wallet Feature Configuration
+    </h3>
   </div>
   <div class="col-12 border-red">
     <form [formGroup]="featureConfigCreationForm" class="form-container">
@@ -14,11 +16,14 @@
           <p-dropdown
             [options]="featureOptions"
             [filter]="true"
-            placeholder="Select Feature"
+            placeholder="{{
+              loadingFeatures ? 'Loading features...' : 'Select Feature'
+            }}"
             formControlName="featureCode"
             optionLabel="label"
             optionValue="value"
             (onChange)="onFeatureCodeChange($event)"
+            [disabled]="loadingFeatures"
           ></p-dropdown>
           <small
             *ngIf="
@@ -37,11 +42,14 @@
           <p-dropdown
             [options]="walletOptions"
             [filter]="true"
-            placeholder="Select Wallet"
+            placeholder="{{
+              loadingWallets ? 'Loading wallets...' : 'Select Wallet'
+            }}"
             formControlName="walletId"
             optionLabel="label"
             optionValue="value"
             (onChange)="onWalletSelect($event)"
+            [disabled]="loadingWallets"
           ></p-dropdown>
         </div>
 
@@ -74,7 +82,7 @@
         pButton
         pRipple
         type="button"
-        label="Submit"
+        label="{{ isEditMode ? 'Update' : 'Submit' }}"
         class="p-button-primary"
         (click)="onSubmit()"
       ></button>

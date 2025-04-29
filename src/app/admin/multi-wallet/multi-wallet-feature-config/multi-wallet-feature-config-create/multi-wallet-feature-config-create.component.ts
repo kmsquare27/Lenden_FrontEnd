@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { MultiWalletService } from '../../multi-wallet.service';
+import { forkJoin, Observable, of } from 'rxjs';
+import { catchError, tap, finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-multi-wallet-feature-config-create',
@@ -18,9 +20,12 @@ export class MultiWalletFeatureConfigCreateComponent {
   loadingFeatures = false;
   loadingWallets = false;
   createBy: string = '';
+  isEditMode = false;
+  featureConfigId: string | null = null;
 
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private fb: FormBuilder,
     private alertService: AlertService,
     private multiWalletService: MultiWalletService
@@ -29,9 +34,29 @@ export class MultiWalletFeatureConfigCreateComponent {
   }
 
   ngOnInit() {
-    this.loadFeatureOptions();
-    this.loadWalletOptions();
-    this.fetchAccountAndSetRole();
+    this.featureConfigId = this.route.snapshot.paramMap.get('id');
+    this.isEditMode = !!this.featureConfigId;
+
+    // Load options first
+    this.loadOptions().subscribe(() => {
+      this.fetchAccountAndSetRole();
+
+      if (this.isEditMode) {
+        this.loadFeatureConfigDetails();
+      }
+    });
+  }
+  // New method to load both options
+  loadOptions(): Observable<any> {
+    this.loadingFeatures = true;
+    this.loadingWallets = true;
+
+    return forkJoin([this.loadFeatureOptions(), this.loadWalletOptions()]).pipe(
+      finalize(() => {
+        this.loadingFeatures = false;
+        this.loadingWallets = false;
+      })
+    );
   }
 
   initForm() {
@@ -44,11 +69,65 @@ export class MultiWalletFeatureConfigCreateComponent {
       createdBy: [this.createBy || 'defaultUser', Validators.required],
     });
   }
+  loadFeatureConfigDetails() {
+    console.log('Loading feature config details... before if');
+    if (!this.featureConfigId) return;
+    console.log('Loading feature config details... after if');
 
-  loadFeatureOptions() {
+    forkJoin([this.loadFeatureOptions(), this.loadWalletOptions()]).subscribe(
+      () => {
+        console.log('Feature options and wallet options loaded successfully.');
+        this.multiWalletService
+          .getFeatureConfigDetails(this.featureConfigId!)
+          .subscribe(
+            (configDetails) => {
+              const data = configDetails;
+
+              const selectedFeature = this.featureOptions.find(
+                (opt) => opt.value === data.featureCode
+              );
+              const selectedWallet = this.walletOptions.find(
+                (opt) => opt.value === data.walletId
+              );
+
+              console.log('Selected Feature:', selectedFeature);
+              console.log('Selected Wallet:', selectedWallet);
+
+              this.featureConfigCreationForm.patchValue({
+                featureCode: selectedFeature?.value || null,
+                featureName: selectedFeature?.label || null,
+                walletId: selectedWallet?.value || null,
+                walletName: selectedWallet?.label || null,
+                isActive: data.isActive || true,
+                createdBy: data.createdBy || this.createBy || 'defaultUser',
+              });
+
+              this.selectedTransactionFeature = selectedFeature;
+              this.selectedWallet = selectedWallet;
+            },
+            (error) => {
+              console.error('Error loading feature config details:', error);
+              this.alertService.showCommonAlertMessage(
+                error.message || 'Failed to load feature configuration',
+                error.status || 'ERROR'
+              );
+            }
+          );
+      },
+      (error) => {
+        console.error('Error loading options:', error);
+        this.alertService.showCommonAlertMessage(
+          error.message || 'Failed to load options',
+          error.status || 'ERROR'
+        );
+      }
+    );
+  }
+
+  loadFeatureOptions(): Observable<any> {
     this.loadingFeatures = true;
-    this.multiWalletService.getFeatureList().subscribe(
-      (response) => {
+    return this.multiWalletService.getFeatureList().pipe(
+      tap((response) => {
         if (response.responseCode === 'S100000') {
           this.featureOptions = response.data.map((item: any) => ({
             label: item.transactionFeatureName,
@@ -58,43 +137,56 @@ export class MultiWalletFeatureConfigCreateComponent {
           }));
         }
         this.loadingFeatures = false;
-      },
-      (error) => {
-        this.alertService.showCommonAlertMessage(error.responseMessage, error.responseCode);
+      }),
+      catchError((error) => {
+        this.alertService.showCommonAlertMessage(
+          error.responseMessage,
+          error.responseCode
+        );
         this.loadingFeatures = false;
-      }
+        return of(null);
+      })
     );
   }
 
-  loadWalletOptions() {
+  loadWalletOptions(): Observable<any> {
     this.loadingWallets = true;
-    this.multiWalletService.getWalletListInfo().subscribe(
-      (response: any) => {
+    return this.multiWalletService.getWalletListInfo().pipe(
+      tap((response: any) => {
         if (response?.data && response.data.length > 0) {
           this.walletOptions = response.data.map((item: any) => ({
-            label: item.value,  
-            value: item.key,    
-            name: item.value  
+            label: item.value,
+            value: item.key,
+            name: item.value,
           }));
         }
         this.loadingWallets = false;
-      },
-      (error) => {
-        this.alertService.showCommonAlertMessage(error.responseMessage, error.responseCode);
+      }),
+      catchError((error) => {
+        this.alertService.showCommonAlertMessage(
+          error.responseMessage,
+          error.responseCode
+        );
         this.loadingWallets = false;
-      }
+        return of(null);
+      })
     );
   }
 
   onFeatureCodeChange(event: any) {
     const selectedValue = event.value;
-    const selectedFeature = this.featureOptions.find(opt => opt.value === selectedValue);
-    
+    const selectedFeature = this.featureOptions.find(
+      (opt) => opt.value === selectedValue
+    );
+
     if (selectedFeature) {
-      this.featureConfigCreationForm.patchValue({
-        featureCode: selectedFeature.value,
-        featureName: selectedFeature.label
-      }, { emitEvent: false });
+      this.featureConfigCreationForm.patchValue(
+        {
+          featureCode: selectedFeature.value,
+          featureName: selectedFeature.label,
+        },
+        { emitEvent: false }
+      );
 
       this.selectedTransactionFeature = selectedFeature;
     }
@@ -102,14 +194,19 @@ export class MultiWalletFeatureConfigCreateComponent {
 
   onWalletSelect(event: any) {
     const selectedValue = event.value;
-    const selectedWallet = this.walletOptions.find(opt => opt.value === selectedValue);
-  
+    const selectedWallet = this.walletOptions.find(
+      (opt) => opt.value === selectedValue
+    );
+
     if (selectedWallet) {
-      this.featureConfigCreationForm.patchValue({
-        walletId: selectedValue,  // Just use the value, not the object
-        walletName: selectedWallet.label
-      }, { emitEvent: false });
-  
+      this.featureConfigCreationForm.patchValue(
+        {
+          walletId: selectedValue,
+          walletName: selectedWallet.label,
+        },
+        { emitEvent: false }
+      );
+
       this.selectedWallet = selectedWallet;
     }
   }
@@ -118,79 +215,183 @@ export class MultiWalletFeatureConfigCreateComponent {
     this.multiWalletService.fetchAccount().subscribe({
       next: (account) => {
         this.createBy = account.data?.username || 'defaultUser';
-        this.featureConfigCreationForm.patchValue({
-          createdBy: this.createBy
-        }, { emitEvent: false });
+        this.featureConfigCreationForm.patchValue(
+          {
+            createdBy: this.createBy,
+          },
+          { emitEvent: false }
+        );
       },
       error: (err) => {
         this.createBy = 'defaultUser';
-        this.featureConfigCreationForm.patchValue({
-          createdBy: this.createBy
-        }, { emitEvent: false });
+        this.featureConfigCreationForm.patchValue(
+          {
+            createdBy: this.createBy,
+          },
+          { emitEvent: false }
+        );
         this.alertService.showCommonAlertMessage(err);
       },
     });
   }
 
+  // onSubmit() {
+  //   this.featureConfigCreationForm.markAllAsTouched();
+
+  //   if (this.featureConfigCreationForm.invalid) {
+  //     this.alertService.showCommonAlertMessage(
+  //       'Please fill all required fields',
+  //       'E100000'
+  //     );
+  //     return;
+  //   }
+
+  //   const formData = this.featureConfigCreationForm.value;
+  //   const data = {
+  //     featureCode: formData.featureCode,
+  //     featureName: formData.featureName,
+  //     walletId: formData.walletId,
+  //     walletName: formData.walletName,
+  //     isActive: formData.isActive,
+  //     createdBy: formData.createdBy,
+  //   };
+
+  //   const displayData = JSON.stringify(data);
+  //   const remarksDetails = {
+  //     action: this.isEditMode
+  //       ? 'Update Feature Config'
+  //       : 'Create Feature Config',
+  //     performedBy: formData.createdBy,
+  //     timestamp: new Date().toISOString(),
+  //   };
+
+  //   if (this.isEditMode && this.featureConfigId) {
+  //     this.multiWalletService
+  //       .updateFeatureConfig(
+  //         this.featureConfigId,
+  //         data,
+  //         displayData,
+  //         JSON.stringify(remarksDetails),
+  //         formData.featureCode
+  //       )
+  //       .subscribe(
+  //         (response) => {
+  //           this.handleResponse(response);
+  //         },
+  //         (error) => {
+  //           this.handleError(error);
+  //         }
+  //       );
+  //   } else {
+  //     this.multiWalletService
+  //       .createFeatureConfig(
+  //         data,
+  //         displayData,
+  //         JSON.stringify(remarksDetails),
+  //         formData.featureCode
+  //       )
+  //       .subscribe(
+  //         (response) => {
+  //           this.handleResponse(response);
+  //         },
+  //         (error) => {
+  //           this.handleError(error);
+  //         }
+  //       );
+  //   }
+  // }
+
   onSubmit() {
     this.featureConfigCreationForm.markAllAsTouched();
 
     if (this.featureConfigCreationForm.invalid) {
-      this.alertService.showCommonAlertMessage('Please fill all required fields', 'E100000');
+      this.alertService.showCommonAlertMessage(
+        'Please fill all required fields',
+        'E100000'
+      );
       return;
     }
 
     const formData = this.featureConfigCreationForm.value;
-    const data = {
+
+    const data: any = {
       featureCode: formData.featureCode,
       featureName: formData.featureName,
       walletId: formData.walletId,
       walletName: formData.walletName,
       isActive: formData.isActive,
-      createdBy: formData.createdBy
+      createdBy: formData.createdBy,
     };
+
+    if (this.isEditMode && this.featureConfigId) {
+      data.id = this.featureConfigId;
+    }
 
     const displayData = JSON.stringify(data);
+
     const remarksDetails = {
-      action: 'Create Feature Config',
+      action: this.isEditMode
+        ? 'Update Feature Config'
+        : 'Create Feature Config',
       performedBy: formData.createdBy,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
-    this.multiWalletService.createFeatureConfig(
-      data,
-      displayData,
-      JSON.stringify(remarksDetails),
-      formData.featureCode
-    ).subscribe(
-      (response) => {
-        if (response.body?.responseCode === 'S100000') {
-          console.log("make request responsde",response);
-          this.alertService.showCommonAlertMessage(
-            response.body.responseMessage,
-            response.body.responseCode
-          );
-          this.router.navigate(['/admin/multi-wallet/feature-config']);
-        } else {
-          this.alertService.showCommonAlertMessage(
-            response.body?.responseMessage || 'Unknown error occurred',
-            response.body?.responseCode || 'E000000'
-          );
-        }
-      },
-      (error) => {
-        this.alertService.showCommonAlertMessage(
-          error.error?.responseMessage || 'An error occurred',
-          error.error?.responseCode || 'E000000'
+    const remarksJson = JSON.stringify(remarksDetails);
+
+    if (this.isEditMode && this.featureConfigId) {
+      this.multiWalletService
+        .updateFeatureConfig(
+          data,
+          displayData,
+          remarksJson,
+          formData.featureCode
+        )
+        .subscribe(
+          (response) => this.handleResponse(response),
+          (error) => this.handleError(error)
         );
-      }
+    } else {
+      this.multiWalletService
+        .createFeatureConfig(
+          data,
+          displayData,
+          remarksJson,
+          formData.featureCode
+        )
+        .subscribe(
+          (response) => this.handleResponse(response),
+          (error) => this.handleError(error)
+        );
+    }
+  }
+
+  private handleResponse(response: any) {
+    if (response.body?.responseCode === 'S100000') {
+      this.alertService.showCommonAlertMessage(
+        response.body.responseMessage,
+        response.body.responseCode
+      );
+      this.router.navigate(['/admin/multi-wallet/feature-config']);
+    } else {
+      this.alertService.showCommonAlertMessage(
+        response.body?.responseMessage || 'Unknown error occurred',
+        response.body?.responseCode || 'E000000'
+      );
+    }
+  }
+
+  private handleError(error: any) {
+    this.alertService.showCommonAlertMessage(
+      error.error?.responseMessage || 'An error occurred',
+      error.error?.responseCode || 'E000000'
     );
   }
 
   onCancel() {
     this.featureConfigCreationForm.reset({
       isActive: true,
-      createdBy: this.createBy || 'defaultUser'
+      createdBy: this.createBy || 'defaultUser',
     });
     this.selectedWallet = null;
     this.selectedTransactionFeature = null;
