@@ -154,11 +154,26 @@ export class MultiWalletFeatureConfigCreateComponent {
     return this.multiWalletService.getWalletListInfo().pipe(
       tap((response: any) => {
         if (response?.data && response.data.length > 0) {
-          this.walletOptions = response.data.map((item: any) => ({
-            label: item.value,
-            value: item.key,
-            name: item.value,
-          }));
+          this.walletOptions = response.data.map((item: any) => {
+            // Create the display label with name and code (and description if available)
+            let displayLabel = item.value;
+            if (item.code) {
+              displayLabel += ` (${item.code}`;
+              if (item.description) {
+                displayLabel += `, ${item.description}`;
+              }
+              displayLabel += ')';
+            }
+            
+            return {
+              displayLabel: displayLabel,  // For dropdown display
+              label: item.value,          // Original name for form storage
+              value: item.key,            // ID value
+              name: item.value,           // Original name
+              code: item.code,            // Wallet code
+              description: item.description // Description
+            };
+          });
         }
         this.loadingWallets = false;
       }),
@@ -202,7 +217,7 @@ export class MultiWalletFeatureConfigCreateComponent {
       this.featureConfigCreationForm.patchValue(
         {
           walletId: selectedValue,
-          walletName: selectedWallet.label,
+          walletName: selectedWallet.name,
         },
         { emitEvent: false }
       );
@@ -235,71 +250,6 @@ export class MultiWalletFeatureConfigCreateComponent {
     });
   }
 
-  // onSubmit() {
-  //   this.featureConfigCreationForm.markAllAsTouched();
-
-  //   if (this.featureConfigCreationForm.invalid) {
-  //     this.alertService.showCommonAlertMessage(
-  //       'Please fill all required fields',
-  //       'E100000'
-  //     );
-  //     return;
-  //   }
-
-  //   const formData = this.featureConfigCreationForm.value;
-  //   const data = {
-  //     featureCode: formData.featureCode,
-  //     featureName: formData.featureName,
-  //     walletId: formData.walletId,
-  //     walletName: formData.walletName,
-  //     isActive: formData.isActive,
-  //     createdBy: formData.createdBy,
-  //   };
-
-  //   const displayData = JSON.stringify(data);
-  //   const remarksDetails = {
-  //     action: this.isEditMode
-  //       ? 'Update Feature Config'
-  //       : 'Create Feature Config',
-  //     performedBy: formData.createdBy,
-  //     timestamp: new Date().toISOString(),
-  //   };
-
-  //   if (this.isEditMode && this.featureConfigId) {
-  //     this.multiWalletService
-  //       .updateFeatureConfig(
-  //         this.featureConfigId,
-  //         data,
-  //         displayData,
-  //         JSON.stringify(remarksDetails),
-  //         formData.featureCode
-  //       )
-  //       .subscribe(
-  //         (response) => {
-  //           this.handleResponse(response);
-  //         },
-  //         (error) => {
-  //           this.handleError(error);
-  //         }
-  //       );
-  //   } else {
-  //     this.multiWalletService
-  //       .createFeatureConfig(
-  //         data,
-  //         displayData,
-  //         JSON.stringify(remarksDetails),
-  //         formData.featureCode
-  //       )
-  //       .subscribe(
-  //         (response) => {
-  //           this.handleResponse(response);
-  //         },
-  //         (error) => {
-  //           this.handleError(error);
-  //         }
-  //       );
-  //   }
-  // }
 
   onSubmit() {
     this.featureConfigCreationForm.markAllAsTouched();
