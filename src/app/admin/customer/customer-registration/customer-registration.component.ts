@@ -22,6 +22,7 @@ import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthval
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerService } from '../customer.service';
+import { DialogModule } from 'primeng/dialog';
 interface DropdownOption {
   label: string;
   value: string;
@@ -47,6 +48,7 @@ interface FileUploadConfig {
     UIComponentModule,
     FileUploadModule,
     ImageModule,
+    DialogModule,
   ],
   templateUrl: './customer-registration.component.html',
   styleUrls: ['./customer-registration.component.scss'],
@@ -87,7 +89,8 @@ export class CustomerRegistrationComponent implements OnInit {
 
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture') fileUploads!: QueryList<any>;
-
+  showBulkUploadResult = false;
+  bulkUploadResult: any = null;
   // Add this configuration array
   fileUploadConfigs: FileUploadConfig[] = [
     { fieldName: 'nidFront', label: 'Choose NID Front' },
@@ -651,6 +654,15 @@ export class CustomerRegistrationComponent implements OnInit {
     saveAs(file);
   }
 
+  downloadBulk(res: any) {
+    const fileName = 'Customer-Onboarding-Bulk-Upload-Result';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
+
   // Add new method to handle bulk upload
   onBulkUpload(event: any): void {
     const file = event.target.files[0];
@@ -679,6 +691,30 @@ export class CustomerRegistrationComponent implements OnInit {
             res.responseCode
           );
         }
+      },
+    });
+  }
+  closeBulkUploadResultDialog() {
+    this.showBulkUploadResult = false;
+    this.bulkUploadResult = null;
+  }
+  downloadBulkUploadFile(url: string): void {
+    if (!url) return;
+    // You may need to adjust IMAGE_BASE_URL import if needed
+    const token = sessionStorage.getItem('authtoken');
+    if (!token) {
+      this.alertService.showCommonAlertMessage('No token found', 'ERROR');
+      return;
+    }
+    this.customerService.downloadBulkResult(url, token).subscribe({
+      next: (res: any) => {
+        this.downloadBulk(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }
