@@ -45,10 +45,10 @@ export class MultiWalletFeatureConfigListComponent {
       .subscribe({
         next: (res: any) => {
           console.log("this is response",res);
-          this.queryModel.pageNumber = res?.currentPage;
-          this.queryModel.pageSize = res?.pageSize;
-          this.totalSize = res?.totalItems;
-          this.multiWalletFeatureConfigList = [...res?.data];
+          this.queryModel.pageNumber = res?.data?.currentPage;
+          this.queryModel.pageSize = res?.data?.pageSize;
+          this.totalSize = res?.data?.totalItems;
+          this.multiWalletFeatureConfigList = [...res?.data?.data];
           console.log("store in multiwallet",this.multiWalletFeatureConfigList);
         },
         error: (err: any) => {
