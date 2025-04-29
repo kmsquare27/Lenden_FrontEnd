@@ -37,7 +37,7 @@ export class MultiWalletFeatureConfigCreateComponent {
     this.featureConfigId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.featureConfigId;
 
-    // Load options first
+  
     this.loadOptions().subscribe(() => {
       this.fetchAccountAndSetRole();
 
@@ -46,7 +46,7 @@ export class MultiWalletFeatureConfigCreateComponent {
       }
     });
   }
-  // New method to load both options
+ 
   loadOptions(): Observable<any> {
     this.loadingFeatures = true;
     this.loadingWallets = true;
@@ -80,30 +80,38 @@ export class MultiWalletFeatureConfigCreateComponent {
         this.multiWalletService
           .getFeatureConfigDetails(this.featureConfigId!)
           .subscribe(
-            (configDetails) => {
-              const data = configDetails;
-
-              const selectedFeature = this.featureOptions.find(
-                (opt) => opt.value === data.featureCode
-              );
-              const selectedWallet = this.walletOptions.find(
-                (opt) => opt.value === data.walletId
-              );
-
-              console.log('Selected Feature:', selectedFeature);
-              console.log('Selected Wallet:', selectedWallet);
-
-              this.featureConfigCreationForm.patchValue({
-                featureCode: selectedFeature?.value || null,
-                featureName: selectedFeature?.label || null,
-                walletId: selectedWallet?.value || null,
-                walletName: selectedWallet?.label || null,
-                isActive: data.isActive || true,
-                createdBy: data.createdBy || this.createBy || 'defaultUser',
-              });
-
-              this.selectedTransactionFeature = selectedFeature;
-              this.selectedWallet = selectedWallet;
+            (response) => {  // Changed from configDetails to response
+              // Check if response is successful
+              if (response.responseCode === 'S100000') {
+                const data = response.data;  // Access data from response
+                
+                const selectedFeature = this.featureOptions.find(
+                  (opt) => opt.value === data.featureCode
+                );
+                const selectedWallet = this.walletOptions.find(
+                  (opt) => opt.value === data.walletId
+                );
+    
+                console.log('Selected Feature:', selectedFeature);
+                console.log('Selected Wallet:', selectedWallet);
+    
+                this.featureConfigCreationForm.patchValue({
+                  featureCode: selectedFeature?.value || data.featureCode || null,
+                  featureName: selectedFeature?.label || data.featureName || null,
+                  walletId: selectedWallet?.value || data.walletId || null,
+                  walletName: selectedWallet?.label || data.walletName || null,
+                  isActive: data.isActive || true,
+                  createdBy: data.createdBy || this.createBy || 'defaultUser',
+                });
+    
+                this.selectedTransactionFeature = selectedFeature;
+                this.selectedWallet = selectedWallet;
+              } else {
+                this.alertService.showCommonAlertMessage(
+                  response.responseMessage || 'Failed to load feature configuration',
+                  response.responseCode || 'ERROR'
+                );
+              }
             },
             (error) => {
               console.error('Error loading feature config details:', error);
