@@ -22,11 +22,11 @@ stages:
   stage: build
   script:
     - echo "Building for ${APP_ENV} environment"
-    - docker build . -t ${REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-${CI_COMMIT_SHA} ${DOCKER_BUILD_ARGS}
-    - docker tag ${REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-${CI_COMMIT_SHA} ${REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-latest
-    - docker login -u ${CONTAINERD_USERNAME} -p ${CONTAINERD_PASSWORD} ${REGISTRY}
-    - docker push ${REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-${CI_COMMIT_SHA}
-    - docker push ${REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-latest
+    - docker build . -t ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-${CI_COMMIT_SHA} ${DOCKER_BUILD_ARGS}
+    - docker tag ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-${CI_COMMIT_SHA} ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-latest
+    - docker login -u ${CONTAINERD_USERNAME} -p ${CONTAINERD_PASSWORD} ${TARGET_REGISTRY}
+    - docker push ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-${CI_COMMIT_SHA}
+    - docker push ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-latest
 
 # Alpha environment jobs
 build_alpha:
@@ -47,8 +47,66 @@ build_prod:
     - prod-builder
   parallel:
     matrix:
-      - REGISTRY: ${REGISTRY}
-      - REGISTRY: ${DR_REGISTRY}
+      - TARGET_REGISTRY: ["${REGISTRY}", "${DR_REGISTRY}"]
   only:
     - telecash/development/prod
-    
+
+
+# Scan jobs
+.scan_template: &scan_definition
+  stage: scan
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - curl -s -u "${SONAR_TOKEN}:" ${SONAR_HOST_URL}/api/projects/create -d project=${CI_PROJECT_NAME} -d name=${CI_PROJECT_NAME}
+    - export SONAR_SCANNER_OPTS="-Dsonar.projectKey=${CI_PROJECT_NAME} -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=1000 -Dsonar.sources=src -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts -Dsonar.typescript.lcov.reportPaths=coverage/lcov.info -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info -Dsonar.sourceEncoding=UTF-8 -Dsonar.exclusions=**/node_modules/**,**/*.spec.ts,**/test.ts,**/polyfills.ts,**/main.ts -Dsonar.coverage.jacoco.reportPaths=target/jacoco.exec -Dsonar.coverage.exclusions=**/node_modules/**,**/*.spec.ts,**/test.ts,**/polyfills.ts,**/main.ts"
+    - sonar-scanner
+  allow_failure: true
+
+scan-sonar_alpha:
+  <<: *scan_definition
+  tags:
+    - stage-builder
+  only:
+    - telecash/development/alpha
+
+scan-sonar_prod:
+  <<: *scan_definition
+  tags:
+    - prod-builder
+  only:
+    - telecash/development/prod
+
+
+.deploy_template: &deploy_definition
+  stage: deploy
+  script:
+  - helm upgrade --install telecash $HELM_REPO_URL/telecash-chart-$APP_ENV --set images.admin-frontend=$APP_ENV-$CI_COMMIT_SHA --reuse-values
+  - kubectl --context $HELM_KUBECONTEXT --namespace $HELM_NAMESPACE rollout status deploy admin-frontend -w
+
+
+deploy_alpha:
+  <<: *deploy_definition
+  variables:
+    APP_ENV: alpha
+    HELM_REPO_URL: $CHARTREPO
+    HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
+    HELM_NAMESPACE: alpha
+  tags:
+    - stage-builder
+  only:
+    - telecash/development/alpha
+
+deploy_prod:
+  <<: *deploy_definition
+  variables:
+    APP_ENV: prod
+    HELM_NAMESPACE: prod
+  tags:
+    - prod-builder
+  parallel:
+    matrix:
+      - HELM_REPO_URL: ["$CHARTREPO", "$DR_CHARTREPO"]
+      - HELM_KUBECONTEXT: ["kubernetes-admin@telecash-production", "telecash-dr@telecash-dr"]
+  only:
+    - telecash/development/prod
