@@ -39,7 +39,7 @@ export class FraudService {
       data,
       displayData,
       remarksDetails,
-      url: '/api/v1/admin/fraud-rule-config/edit',
+      url: '/api/v1/admin/fraud-rule-config/update',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.EDIT_FRAUD_RULE,
       remarks: 'EDIT_FRAUD_RULE'
@@ -60,8 +60,8 @@ export class FraudService {
     return this.tempRequestService.makeRequest(payload);
   }
 
-  find(id: string): Observable<HttpResponse<IFraudRule>> {
-    return this.http.get<IFraudRule>(`${this.resourceUrl}/details/${id}`, { observe: 'response' });
+  find(id: string): Observable<any> {
+    return this.http.get<any>(`${this.resourceUrl}admin/fraud-rule-config/details/${id}`, { observe: 'response' });
   }
 
   query(query?: IFraudRuleFilter): Observable<any> {

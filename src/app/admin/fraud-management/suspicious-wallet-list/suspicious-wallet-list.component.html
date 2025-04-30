@@ -37,8 +37,8 @@
           <td>{{ wallet.createdAt | date }}</td>
           <td>{{ wallet.transactionFeatureName }}</td>
           <td>
-            <span class="badge" [ngClass]="wallet.isActive ? 'badge-success-light' : 'badge-warning-light'">
-              {{ wallet.isActive ? "Action Taken" : "Pending" }}
+            <span class="badge" [ngClass]="wallet.status === 2 ? 'badge-success-light' : 'badge-warning-light'">
+              {{ wallet.status === 2 ? "Action Taken" : "Pending" }}
             </span>
           </td>
           <td>
@@ -121,8 +121,8 @@
         <div class="details-item">
           <div class="details-label">Status</div>
           <div class="details-value">
-            <span class="badge" [ngClass]="selectedWallet?.isActive ? 'badge-success-light' : 'badge-warning-light'">
-              {{selectedWallet?.isActive ? "Action Taken" : "Pending"}}
+            <span class="badge" [ngClass]="selectedWallet?.status === 2 ? 'badge-success-light' : 'badge-warning-light'">
+              {{selectedWallet?.status === 2 ? "Action Taken" : "Pending"}}
             </span>
           </div>
         </div>
@@ -152,9 +152,17 @@
       </div>
 
       <div class="action-section mt-4">
+        <!-- Add remarks field -->
+        <div class="form-group mb-3">
+          <label for="remarks">Remarks *</label>
+          <textarea pInputTextarea id="remarks" rows="3" class="w-100 p-inputtext p-component" 
+                    [(ngModel)]="remarks" placeholder="Enter your remarks here"
+                    [disabled]="selectedWallet?.status === 2"></textarea>
+        </div>
+        
         <div class="form-check">
           <input class="form-check-input" type="checkbox" [(ngModel)]="isActionTaken" id="actionTaken"
-                 [disabled]="selectedWallet?.isActive">
+                 [disabled]="selectedWallet?.status === 2">
           <label class="form-check-label" for="actionTaken">
             Is Action taken
           </label>
@@ -163,7 +171,7 @@
     </div>
     <ng-template pTemplate="footer">
       <button class="btn btn-outline-secondary" (click)="displayDetailsDialog = false">Cancel</button>
-      <button class="btn btn-primary ml-2" [disabled]="selectedWallet?.isActive || !isActionTaken" 
+      <button class="btn btn-primary ml-2" [disabled]="selectedWallet?.status === 2 || !isActionTaken || !remarks?.trim()" 
               (click)="saveAction(selectedWallet?.id)">Save</button>
     </ng-template>
   </p-dialog>

@@ -209,7 +209,37 @@ isSameAmount: any;
 
   protected updateForm(fraudRule: IFraudRule): void {
     this.fraudRule = fraudRule;
+    
+    // Format dates properly before patching the form
+    if (fraudRule.startDate) {
+      // Convert ISO string to Date object
+      const startDate = new Date(fraudRule.startDate);
+      fraudRule.startDate = startDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+    }
+    
+    if (fraudRule.endDate) {
+      // Convert ISO string to Date object
+      const endDate = new Date(fraudRule.endDate);
+      fraudRule.endDate = endDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+    }
+    
+    // Set isRatio value to component property to trigger UI updates
+    this.isRatio = fraudRule.isRatio;
+    this.isSameSender = fraudRule.isSameSender;
+    this.isSameReceiver = fraudRule.isSameReceiver;
+    this.isSameAmount = fraudRule.isSameAmount;
+    this.isActive = fraudRule.isActive;
+    
+    // Now patch the form with the formatted data
     this.editForm.patchValue(fraudRule);
+    
+    // If it's a ratio rule, make sure to set the transaction volume
+    if (fraudRule.isRatio && fraudRule.transactionVolume) {
+      this.editForm.get('transactionVolume')?.setValue(fraudRule.transactionVolume);
+    }
+    
+    // Log the form values for debugging
+    console.log('Form values after patch:', this.editForm.value);
   }
 
   previousState(): void {
@@ -220,10 +250,7 @@ isSameAmount: any;
 
   // Add this method to your component class
   onAmountConditionChange(event: any) {
-    // Assuming your "Amount less than" option has a value of "LESS_THAN"
-    // Adjust this condition based on your actual value
-    // this.showAmountField = event.value === 'LESS_THAN';
-    this.showAmountField = true;
+    this.showAmountField = event.value === 1;
   }
   // Add this method after createFraudRuleFormGroup
   updateValidationBasedOnRatio(): void {

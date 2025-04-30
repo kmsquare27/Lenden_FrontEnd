@@ -143,6 +143,8 @@ export class SuspiciousWalletListComponent implements OnInit {
     this.displayDetailsDialog = true;
   }
 
+  remarks?: string;
+
   saveAction(id: number): void {
     if (!id) return;
     
@@ -151,7 +153,7 @@ export class SuspiciousWalletListComponent implements OnInit {
     // Create data object for the suspicious wallet update
     const data: ISuspiciousInfo = {
       suspiciousId: id,
-      userIdentity: this.selectedWallet.userIdentity,
+      remarks: this.remarks ,
     };
     
     // Create display data for maker-checker review

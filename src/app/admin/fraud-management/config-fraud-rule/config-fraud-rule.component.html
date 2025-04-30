@@ -84,12 +84,13 @@
             <label htmlFor="amountCondition">Amount Condition</label>
             <p-dropdown id="amountCondition" [options]="amountConditions" 
               formControlName="amountCondition" optionLabel="name" optionValue="value"
-              placeholder="Select Condition" (onChange)="onAmountConditionChange($event)">
+              placeholder="Select an option" (onChange)="onAmountConditionChange($event)"
+              [showClear]="true">
             </p-dropdown>
           </div>
 
-          <!-- Show when Amount Condition is "less than" -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="showAmountField">
+          <!-- Show when Amount Condition is "less than" (value 1) -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="!isRatio && editForm.get('amountCondition')?.value === 1">
             <label htmlFor="amount">Amount</label>
             <input pInputText id="amount" type="number" formControlName="amount" placeholder="Enter Amount" />
           </div>

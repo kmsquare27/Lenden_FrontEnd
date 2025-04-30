@@ -8,6 +8,9 @@ export interface IFraudRule {
   transactionFeatureName: string;
   transactionFeatureCode: string;
   amount: number;
+  transactionVolume: number;
+  timeInterval: number;
+  unitOfTime: number; // Assuming this is an enum or a number representing the unit of time, e.g., 1 for days, 2 for months, etc.
   amountCondition: number;
   isRatio: boolean;
   isSameSender: boolean;
@@ -45,7 +48,7 @@ export class FraudRuleFilter implements IFraudRuleFilter {
 }
 export interface ISuspiciousInfo{
   suspiciousId?: number;
-  userIdentity?: string;
+  remarks?: string;
   transactionFeatureCode?: string;
   transactionFeatureName?: string;
 }
