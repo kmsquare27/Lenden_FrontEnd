@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
+import { DialogModule } from 'primeng/dialog';   
 import { NotificationTemplateRoutingModule } from './notification-template-routing.module';
 import { NotificationTemplateListComponent } from './notification-template-list/notification-template-list.component';
 import { NotificationTemplateFormComponent } from './notification-template-form/notification-template-form.component';
@@ -12,12 +12,14 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { NgxEditorModule } from 'ngx-editor';
 import { DatePipe } from '@angular/common';
+import { PushNotificationDetailsComponent } from './push-notification/push-notification-details/push-notification-details.component';
 @NgModule({
   declarations: [
     NotificationTemplateListComponent,
     NotificationTemplateFormComponent,
     PushNotificationListComponent,
     PushNotificationFormComponent,
+    PushNotificationDetailsComponent,
   ],
   imports: [
     CommonModule,
@@ -28,6 +30,7 @@ import { DatePipe } from '@angular/common';
     SharedModule,
     InputTextareaModule,
     NgxEditorModule,
+    DialogModule,
   ],
   providers: [DatePipe],
 })
