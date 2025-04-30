@@ -81,9 +81,9 @@ scan-sonar_prod:
 .deploy_template: &deploy_definition
   stage: deploy
   script:
-  - helm upgrade --install telecash $HELM_REPO_URL/telecash-chart-$APP_ENV --set images.admin-frontend=$APP_ENV-$CI_COMMIT_SHA --reuse-values
-  - kubectl --context $HELM_KUBECONTEXT --namespace $HELM_NAMESPACE rollout status deploy admin-frontend -w
-
+    - echo "Deploying to ${TARGET_NAME} (${HELM_KUBECONTEXT})"
+    - helm upgrade --install telecash ${HELM_REPO_URL}/telecash-chart-${APP_ENV} --set images.admin-frontend=${APP_ENV}-${CI_COMMIT_SHA} --reuse-values -n ${HELM_NAMESPACE}
+    - kubectl --context ${HELM_KUBECONTEXT} --namespace ${HELM_NAMESPACE} rollout status deploy admin-frontend -w
 
 deploy_alpha:
   <<: *deploy_definition
@@ -92,6 +92,7 @@ deploy_alpha:
     HELM_REPO_URL: $CHARTREPO
     HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
     HELM_NAMESPACE: alpha
+    TARGET_NAME: "Alpha"
   tags:
     - stage-builder
   only:
@@ -106,7 +107,11 @@ deploy_prod:
     - prod-builder
   parallel:
     matrix:
-      - HELM_REPO_URL: ["$CHARTREPO", "$DR_CHARTREPO"]
-      - HELM_KUBECONTEXT: ["kubernetes-admin@telecash-production", "telecash-dr@telecash-dr"]
+      - TARGET_NAME: "DC"
+        HELM_REPO_URL: $CHARTREPO
+        HELM_KUBECONTEXT: kubernetes-admin@telecash-production
+      - TARGET_NAME: "DR"
+        HELM_REPO_URL: $DR_CHARTREPO
+        HELM_KUBECONTEXT: telecash-dr@telecash-dr
   only:
     - telecash/development/prod
