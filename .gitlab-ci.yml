@@ -39,7 +39,7 @@ build_alpha:
     - telecash/development/alpha
 
 # Production environment jobs with parallel DC/DR builds
-build_prod_dr:
+build_prod:
   <<: *docker_build
   variables:
     APP_ENV: prod
@@ -47,7 +47,8 @@ build_prod_dr:
     - prod-builder
   parallel:
     matrix:
-      - REGISTRY: ["${REGISTRY}", "${DR_REGISTRY}"]
+      - REGISTRY: ${REGISTRY}
+      - REGISTRY: ${DR_REGISTRY}
   only:
     - telecash/development/prod
     
