@@ -22,6 +22,8 @@ export class PushNotificationListComponent {
   pushNotificationList: any[] = [];
   isLoading: boolean = false;
   userTypeList = USER_TYPE_LIST;
+  displayPreviewDialog: boolean = false;
+  selectedNotification: any = null;
 
   constructor(
     public router: Router,
@@ -92,5 +94,10 @@ export class PushNotificationListComponent {
       (type: any) => Number(type.value) === Number(userType)
     );
     return foundType ? foundType.label : '';
+  }
+
+  showPreview(notification: any) {
+    this.selectedNotification = notification;
+    this.displayPreviewDialog = true;
   }
 }

@@ -93,4 +93,10 @@ export class NotificationTemplateService {
     };
     return this.tempRequestService.makeRequest(payload);
   }
+  getDetailsPushNotification(id: any): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'notification/push-notification/details'
+    );
+    return this.http.get(`${resourceUrl}/${id}`);
+  }
 }

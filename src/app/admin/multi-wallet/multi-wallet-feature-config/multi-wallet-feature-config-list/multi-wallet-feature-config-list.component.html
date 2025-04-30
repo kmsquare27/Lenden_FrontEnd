@@ -15,7 +15,7 @@
       </button>
       <button
         class="btn btn-primary"
-        [routerLink]="['/admin/multi-wallet/charge-config/create']"
+        [routerLink]="['/admin/multi-wallet/feature-config/create']"
       >
         <i class="uil-plus"></i> Create
       </button>
@@ -39,6 +39,7 @@
           <th>SL</th>
           <th>Feature Name</th>
           <th>Feature Code</th>
+          <th>Wallet Name</th>
           <th>Configure</th>
         </tr>
       </ng-template>
@@ -47,9 +48,13 @@
           <td>{{ i + 1 }}</td>
           <td>{{ featureInfo.featureName }}</td>
           <td>{{ featureInfo.featureCode }}</td>
+          <td>{{ featureInfo.walletName }}</td>
           <td>
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit" tooltipPosition="top"
+            <p-button
+              icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit"
+              tooltipPosition="top"
               [routerLink]="[
                 '/admin/multi-wallet/feature-config/details',
                 featureInfo?.id

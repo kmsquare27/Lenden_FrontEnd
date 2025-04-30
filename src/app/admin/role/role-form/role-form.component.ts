@@ -98,11 +98,10 @@ export class RoleFormComponent {
           ...menu,
           subMenus: menu.subMenus.map((sub: any) => ({
             ...sub,
-            // Keep permissions as-is (including null)
-            browsePermission: sub.browsePermission, // 'Y', 'N', or null
-            createPermission: sub.createPermission,
-            modifyPermission: sub.modifyPermission,
-            deletePermission: sub.deletePermission,
+            browsePermission: sub.browsePermission === 'Y',
+            createPermission: sub.createPermission === 'Y',
+            modifyPermission: sub.modifyPermission === 'Y',
+            deletePermission: sub.deletePermission === 'Y',
           })),
         }));
         this.originalMenus = JSON.parse(JSON.stringify(this.menus));
@@ -113,32 +112,6 @@ export class RoleFormComponent {
     });
   }
 
-  // loadAllMenus(): void {
-  //   this.dynamicMenuService.all().subscribe({
-  //     next: (res) => {
-  //       this.menus = res.data.map((menu: any) => ({
-  //         ...menu,
-  //         subMenus: menu.subMenus.map((sub: any) => ({
-  //           ...sub,
-  //           browsePermission: 'N',
-  //           createPermission: 'N',
-  //           modifyPermission: 'N',
-  //           deletePermission: 'N',
-  //         })),
-  //       }));
-
-  //       this.originalMenus = JSON.parse(JSON.stringify(this.menus));
-  //     },
-  //     error: (err) => {
-  //       this.alertService.showCommonAlertMessage(
-  //         'Failed to load menus. Please try again later.',
-  //         'E100000'
-  //       );
-  //       console.error('Error loading menus:', err);
-  //     },
-  //   });
-  // }
-
   loadAllMenus(): void {
     this.dynamicMenuService.all().subscribe({
       next: (res) => {
@@ -146,11 +119,10 @@ export class RoleFormComponent {
           ...menu,
           subMenus: menu.subMenus.map((sub: any) => ({
             ...sub,
-            // Only initialize permissions to 'N' if they are not null
-            browsePermission: sub.browsePermission === null ? null : 'N',
-            createPermission: sub.createPermission === null ? null : 'N',
-            modifyPermission: sub.modifyPermission === null ? null : 'N',
-            deletePermission: sub.deletePermission === null ? null : 'N',
+            browsePermission: sub.browsePermission === null ? null : false,
+            createPermission: sub.createPermission === null ? null : false,
+            modifyPermission: sub.modifyPermission === null ? null : false,
+            deletePermission: sub.deletePermission === null ? null : false,
           })),
         }));
         this.originalMenus = JSON.parse(JSON.stringify(this.menus));
@@ -215,42 +187,20 @@ export class RoleFormComponent {
 
     this.displayData = JSON.stringify(this.updatedData);
   }
-  // collectMenuPermissions(): any[] {
-  //   const permissions: any[] = [];
-  //   this.menus.forEach((menu) => {
-  //     menu.subMenus.forEach((subMenu: any) => {
-  //       const { roleId, ...filteredSubMenu } = subMenu;
-  //       permissions.push({
-  //         ...filteredSubMenu,
-  //         roleId: null,
-  //         menuLinkId: subMenu.menuLinkId,
-  //         browsePermission: subMenu.browsePermission === true ? 'Y' : 'N',
-  //         createPermission: subMenu.createPermission === true ? 'Y' : 'N',
-  //         modifyPermission: subMenu.modifyPermission === true ? 'Y' : 'N',
-  //         deletePermission: subMenu.deletePermission === true ? 'Y' : 'N',
-  //       });
-  //     });
-  //   });
-  //   return permissions;
-  // }
 
   collectMenuPermissions(): any[] {
     const permissions: any[] = [];
 
     this.menus.forEach((menu, menuIndex) => {
       menu.subMenus.forEach((subMenu: any, subMenuIndex: number) => {
-        // Find the corresponding original sub-menu
         const originalSubMenu =
           this.originalMenus[menuIndex]?.subMenus[subMenuIndex];
-
-        // Check if any permission has changed
         const hasChanges =
           subMenu.browsePermission !== originalSubMenu?.browsePermission ||
           subMenu.createPermission !== originalSubMenu?.createPermission ||
           subMenu.modifyPermission !== originalSubMenu?.modifyPermission ||
           subMenu.deletePermission !== originalSubMenu?.deletePermission;
 
-        // Only include in payload if changes exist
         if (hasChanges) {
           const { roleId, ...filteredSubMenu } = subMenu;
           permissions.push({
@@ -359,12 +309,10 @@ export class RoleFormComponent {
 
   resetForm(form: RoleFormGroup, role: RoleFormGroupInput): void {
     const roleRawValue = { ...this.getFormDefaults(), ...role };
-    form.reset(
-      {
-        ...roleRawValue,
-        id: { value: roleRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
-    );
+    form.reset({
+      ...roleRawValue,
+      id: { value: roleRawValue.id, disabled: true },
+    } as any);
   }
 
   private getFormDefaults(): RoleFormDefaults {

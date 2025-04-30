@@ -1,0 +1,116 @@
+<div class="card rounded-md">
+    <h2 class="text-2xl font-semibold mb-6">Push Notification Details</h2>
+
+    <div class="flex flex-col space-y-4">
+        <!-- User Type -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                User Type
+            </div>
+            <div class="w-full sm:w-2/3 text-md text-gray-900">
+                {{matchUserType(pushNotification?.userType)}}
+            </div>
+        </div>
+
+        <!-- Topic Name -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                Topic Name
+            </div>
+            <div class="w-full sm:w-2/3 text-md text-gray-900">
+                {{pushNotification?.topicName}}
+            </div>
+        </div>
+
+        <!-- Title -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                Title
+            </div>
+            <div class="w-full sm:w-2/3 text-md text-gray-900">
+                {{pushNotification?.title}}
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                Content
+            </div>
+            <div class="w-full sm:w-2/3 text-md text-gray-900 whitespace-pre-wrap">
+                {{pushNotification?.content}}
+            </div>
+        </div>
+
+        <!-- Banner Title -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                Banner Title
+            </div>
+            <div class="w-full sm:w-2/3 text-md text-gray-900">
+                {{pushNotification?.bannerTitle}}
+            </div>
+        </div>
+
+        <!-- Banner Content -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                Banner Content
+            </div>
+            <div class="w-full sm:w-2/3 text-md text-gray-900 whitespace-pre-wrap">
+                {{pushNotification?.bannerContent}}
+            </div>
+        </div>
+
+        <!-- Linked Feature Code -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                Linked Feature Code
+            </div>
+            <div class="w-full sm:w-2/3 text-md text-gray-900">
+                {{pushNotification?.linkedFeatureCode}}
+            </div>
+        </div>
+
+        <!-- Linked URL -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                Linked URL
+            </div>
+            <div class="w-full sm:w-2/3 text-md">
+                <a [href]="pushNotification?.linkedUrl" target="_blank" class="text-blue-600 break-all">
+                    {{pushNotification?.linkedUrl}}
+                </a>
+            </div>
+        </div>
+
+        <!-- Notification Type -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                Notification Type
+            </div>
+            <div class="w-full sm:w-2/3 text-md text-gray-900">
+                {{pushNotification?.type}}
+            </div>
+        </div>
+
+        <!-- Image -->
+        <div class="flex flex-col sm:flex-row  px-4 sm:px-6">
+            <div class="w-full sm:w-1/3 text-md font-medium text-gray-500 mb-1 sm:mb-0">
+                Image
+            </div>
+            <div class="w-full sm:w-2/3 text-md text-gray-900">
+                <div class="relative h-16 w-16 rounded overflow-hidden border border-gray-300">
+                    <img *ngIf="pushNotification?.imageUrl" [src]="getImageUrl(pushNotification?.imageUrl)" alt="Notification"
+                        class="h-full w-full object-cover" />
+                </div>
+                <span class="text-xs text-gray-500 mt-1 block">Image1.jpg</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-6 flex justify-center">
+        <button pButton type="button" label="Back" icon="pi pi-arrow-left" class="p-button-primary p-button-sm"
+            (click)="goBack()"></button>
+    </div>
+</div>

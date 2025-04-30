@@ -4,6 +4,7 @@ import { NotificationTemplateListComponent } from './notification-template-list/
 import { NotificationTemplateFormComponent } from './notification-template-form/notification-template-form.component';
 import { PushNotificationListComponent } from './push-notification/push-notification-list/push-notification-list.component';
 import { PushNotificationFormComponent } from './push-notification/push-notification-form/push-notification-form.component';
+import { PushNotificationDetailsComponent } from './push-notification/push-notification-details/push-notification-details.component';
 
 const routes: Routes = [
   {
@@ -27,9 +28,9 @@ const routes: Routes = [
     component: PushNotificationFormComponent
   },
   {
-    path: 'push-notification/edit/:id',
-    component: PushNotificationFormComponent
-  }
+    path: 'push-notification/details/:id',
+    component: PushNotificationDetailsComponent
+  },
 ];
 
 @NgModule({

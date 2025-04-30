@@ -1085,3 +1085,66 @@
     </button>
   </div>
 </div>
+
+
+<p-dialog header="Bulk Upload Result" [(visible)]="showBulkUploadResult" [modal]="true" [style]="{ width: '600px' }"
+  [closable]="false">
+  <div *ngIf="bulkUploadResult">
+    <div class="mb-3 text-danger">
+      <strong>Note:</strong> Closing this dialog will destroy the result data.
+    </div>
+    <table class="table table-bordered w-100">
+      <thead>
+        <tr>
+          <th class="text-left">Count Type</th>
+          <th class="text-center">Count</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="text-left">Success</td>
+          <td class="text-center">{{ bulkUploadResult?.successCount }}</td>
+          <td class="text-center">
+            <button *ngIf="bulkUploadResult?.successEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
+              (click)="downloadBulkUploadFile(bulkUploadResult.successEntriesExcelDownloadUrl)"
+              title="Download Success">
+              <i class="pi pi-download"></i>
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <td class="text-left">Duplicates</td>
+          <td class="text-center">{{ bulkUploadResult?.duplicateCount }}</td>
+          <td class="text-center">
+            <button *ngIf="bulkUploadResult?.duplicatesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
+              (click)="downloadBulkUploadFile(bulkUploadResult.duplicatesExcelDownloadUrl)" title="Download Duplicates">
+              <i class="pi pi-download"></i>
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <td class="text-left">Invalid</td>
+          <td class="text-center">{{ bulkUploadResult?.invalidCount }}</td>
+          <td class="text-center">
+            <button *ngIf="bulkUploadResult?.invalidEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
+              (click)="downloadBulkUploadFile(bulkUploadResult.invalidEntriesExcelDownloadUrl)"
+              title="Download Invalid">
+              <i class="pi pi-download"></i>
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <td class="text-left">Total Processed</td>
+          <td class="text-center">{{ bulkUploadResult?.totalProcessed }}</td>
+          <td class="text-center"></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="text-right mt-3">
+      <button class="btn btn-danger" (click)="closeBulkUploadResultDialog()">
+        Close
+      </button>
+    </div>
+  </div>
+</p-dialog>
