@@ -4,12 +4,12 @@ variables:
   GIT_STRATEGY: clone
   DOCKER_BUILDKIT: 1  
   GIT_DEPTH: 0
-  DOCKER_BUILD_ARGS: "--build-arg APP_ENV=${APP_ENV}"
 
 workflow:
   rules:
   - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
   - if: $CI_COMMIT_BRANCH == "telecash/development/prod"
+  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
 
 stages:
 - build
@@ -17,9 +17,7 @@ stages:
 - clean-scan
 - deploy
 
-build_alpha:
-  variables:
-    APP_ENV: alpha
+build:
   stage: build
   tags:
     - stage-builder
@@ -30,8 +28,13 @@ build_alpha:
     - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-  only:
-    - telecash/development/alpha
+  rules:
+  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+    variables:
+      APP_ENV: alpha
+  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
+    variables:
+      APP_ENV: dev
 
 
 build_prod:
@@ -77,6 +80,7 @@ scan-sonar_alpha:
     - stage-builder
   only:
     - telecash/development/alpha
+    - telecash/development/dev
 
 scan-sonar_prod:
   <<: *scan_definition
@@ -99,12 +103,16 @@ deploy_alpha:
     APP_ENV: alpha
     HELM_REPO_URL: $CHARTREPO
     HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
-    HELM_NAMESPACE: alpha
     TARGET_NAME: "Alpha"
   tags:
     - stage-builder
-  only:
-    - telecash/development/alpha
+  rules:
+  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+    variables:
+      HELM_NAMESPACE: alpha
+  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
+    variables:
+      HELM_NAMESPACE: dev
 
 deploy_prod:
   <<: *deploy_definition
