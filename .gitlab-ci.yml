@@ -121,5 +121,6 @@ deploy_prod:
       - TARGET_NAME: "DR"
         HELM_REPO_URL: $DR_CHARTREPO
         HELM_KUBECONTEXT: telecash-dr@telecash-dr
+  when: manual
   only:
     - telecash/development/prod
