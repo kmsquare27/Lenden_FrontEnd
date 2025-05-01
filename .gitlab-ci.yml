@@ -17,37 +17,45 @@ stages:
 - clean-scan
 - deploy
 
-# Common job definitions
-.docker_build_template: &docker_build
-  stage: build
-  script:
-    - echo "Building for ${APP_ENV} environment"
-    - docker build . -t ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-${CI_COMMIT_SHA} ${DOCKER_BUILD_ARGS}
-    - docker tag ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-${CI_COMMIT_SHA} ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-latest
-    - docker login -u ${CONTAINERD_USERNAME} -p ${CONTAINERD_PASSWORD} ${TARGET_REGISTRY}
-    - docker push ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-${CI_COMMIT_SHA}
-    - docker push ${TARGET_REGISTRY}/telecash-${APP_ENV}/${CI_PROJECT_NAME}:${APP_ENV}-latest
-
-# Alpha environment jobs
 build_alpha:
-  <<: *docker_build
   variables:
     APP_ENV: alpha
+  stage: build
   tags:
     - stage-builder
+  script:
+    - echo "Building for devops-$APP_ENV branch"
+    - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
+    - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
+    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
   only:
     - telecash/development/alpha
 
-# Production environment jobs with parallel DC/DR builds
+
 build_prod:
-  <<: *docker_build
   variables:
     APP_ENV: prod
+  stage: build
   tags:
     - prod-builder
-  parallel:
-    matrix:
-      - TARGET_REGISTRY: ["${REGISTRY}", "${DR_REGISTRY}"]
+  script:
+    - echo "Building for devops-$APP_ENV branch"
+    - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
+    - |
+      echo "Pushing to DC..."
+      docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+      docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
+      docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+      docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+    - |
+      echo "Pushing to DR..."
+      docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+      docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
+      docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $DR_REGISTRY
+      docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+      docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
   only:
     - telecash/development/prod
 
