@@ -47,6 +47,7 @@ export class SuspiciousWalletListComponent implements OnInit {
     this.getList();
   }
 
+
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate!);
     this.minToDate = new Date(this.queryModel.fromDate!);
@@ -91,6 +92,7 @@ export class SuspiciousWalletListComponent implements OnInit {
 
     if (
       this.queryModel.userIdentity ||
+      this.queryModel.userType ||
       this.queryModel.transactionFeatureCode ||
       this.queryModel.ruleId ||
       (this.queryModel.fromDate && this.queryModel.toDate)
@@ -130,13 +132,10 @@ export class SuspiciousWalletListComponent implements OnInit {
     });
   }
   
-  // Add these properties to your component class
   displayDetailsDialog: boolean = false;
   selectedWallet: any = null;
   isActionTaken: boolean = false;
   
-  // Add these methods to your component class
-  // In your component class, update the showDetailsDialog method
   showDetailsDialog(wallet: any): void {
     this.selectedWallet = wallet;
     this.isActionTaken = wallet.isActive; // Set checkbox based on current status
@@ -149,21 +148,19 @@ export class SuspiciousWalletListComponent implements OnInit {
     if (!id) return;
     
     this.isLoading = true;
-    
-    // Create data object for the suspicious wallet update
     const data: ISuspiciousInfo = {
       suspiciousId: id,
-      remarks: this.remarks ,
+      remarks: this.remarks,
     };
     
     // Create display data for maker-checker review
-    const displayData = {
+    const displayData = JSON.stringify({
       walletNo: this.selectedWallet.userIdentity,
       ruleName: this.selectedWallet.ruleName,
       service: this.selectedWallet.transactionFeatureName,
       date: new Date(this.selectedWallet.createdAt).toLocaleDateString(),
       status: 'Action Taken'
-    };
+    });
     
     // Add remarks for the action
     const remarksDetails = `Action taken on suspicious wallet ${this.selectedWallet.userIdentity} for rule ${this.selectedWallet.ruleName}`;
@@ -171,21 +168,19 @@ export class SuspiciousWalletListComponent implements OnInit {
     this.fraudService.updateSuspiciousWallet(data, displayData, remarksDetails)
       .subscribe({
         next: (response: any) => {
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Action request submitted successfully for approval'
-          });
+          this.alertService.showCommonAlertMessage(
+            response?.body?.responseMessage,
+            response?.body?.responseCode
+          );
           this.displayDetailsDialog = false;
-          this.getList(); // Refresh the data
+          this.getList();
           this.isLoading = false;
         },
         error: (error: any) => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: error.error?.responseMessage || 'Failed to submit action request'
-          });
+          this.alertService.showCommonAlertMessage(
+            error.error?.responseMessage || 'Failed to submit action request',
+            error.error?.responseCode || 'ERROR'
+          );
           this.isLoading = false;
         }
       });

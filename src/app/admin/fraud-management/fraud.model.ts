@@ -69,6 +69,7 @@ export class SuspiciousFilter implements ISuspiciousFilter{
     public pageSize: number = 10,
     public userIdentity?: string,
     public ruleId?: number,
+    public userType?: string,
     public transactionFeatureCode?: string,
     public fromDate?: string,
     public toDate?: string

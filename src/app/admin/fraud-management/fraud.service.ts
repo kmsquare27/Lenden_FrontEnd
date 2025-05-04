@@ -26,7 +26,7 @@ export class FraudService {
       data,
       displayData,
       remarksDetails,
-      url: '/api/v1/admin/fraud-rule-config/save',
+      url: '/api/v1/admin/fraud-rule-config/create',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.ADD_FRAUD_RULE,
       remarks: 'ADD_FRAUD_RULE'

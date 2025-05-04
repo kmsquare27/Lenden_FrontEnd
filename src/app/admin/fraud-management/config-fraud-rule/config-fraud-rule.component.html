@@ -19,10 +19,11 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userType">User Type</label>
+            <label htmlFor="userType">User Type *</label>
             <p-dropdown id="userType" [options]="userTypes" 
               formControlName="userType" optionLabel="name" optionValue="code"
-              placeholder="Select User Type" (onChange)="onUserTypeChange($event)">
+              placeholder="Select User Type" (onChange)="onUserTypeChange($event)"
+              [showClear]="true" [autoDisplayFirst]="false">
             </p-dropdown>
           </div>
 
@@ -53,7 +54,7 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="unitOfTime">Unit of Time</label>
+            <label htmlFor="unitOfTime">Unit of Time *</label>
             <p-dropdown id="unitOfTime" [options]="timeUnits" 
               formControlName="unitOfTime" optionLabel="name" optionValue="value"
               placeholder="Select time">
@@ -89,8 +90,8 @@
             </p-dropdown>
           </div>
 
-          <!-- Show when Amount Condition is "less than" (value 1) -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="!isRatio && editForm.get('amountCondition')?.value === 1">
+          <!-- Show when Amount Condition is selected (any value) -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="!isRatio && showAmountField">
             <label htmlFor="amount">Amount</label>
             <input pInputText id="amount" type="number" formControlName="amount" placeholder="Enter Amount" />
           </div>

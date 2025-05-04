@@ -11,23 +11,24 @@ import { IFraudRule } from '../fraud.model';
 
 type FraudRuleFormGroupContent = {
   id: FormControl<number | null>;
-  ruleName: FormControl<string>;
-  description: FormControl<string>;
-  startDate: FormControl<string>;
-  endDate: FormControl<string>;
-  transactionCount: FormControl<number>;
-  transactionFeatureName: FormControl<string>;
-  transactionFeatureCode: FormControl<string>;
-  amount: FormControl<number>;
-  amountCondition: FormControl<number>;
-  timeInterval: FormControl<number>;
-  unitOfTime: FormControl<number>;
-  isRatio: FormControl<boolean>;
-  isSameSender: FormControl<boolean>;
-  isSameReceiver: FormControl<boolean>;
-  isSameAmount: FormControl<boolean>;
-  isActive: FormControl<boolean>;
-  transactionVolume: FormControl<number>;
+  ruleName: FormControl<string | null>;
+  description: FormControl<string | null>;
+  userType: FormControl<number | null>;
+  startDate: FormControl<string | null>;
+  endDate: FormControl<string | null>;
+  transactionCount: FormControl<number | null>;
+  transactionFeatureName: FormControl<string | null>;
+  transactionFeatureCode: FormControl<string | null>;
+  amount: FormControl<number | null>;
+  amountCondition: FormControl<number | null>;
+  timeInterval: FormControl<number | null>;
+  unitOfTime: FormControl<number | null>;
+  isRatio: FormControl<boolean | null>;
+  isSameSender: FormControl<boolean | null>;
+  isSameReceiver: FormControl<boolean | null>;
+  isSameAmount: FormControl<boolean | null>;
+  isActive: FormControl<boolean | null>;
+  transactionVolume: FormControl<number | null>;
 };
 
 export type FraudRuleFormGroup = FormGroup<FraudRuleFormGroupContent>;
@@ -118,21 +119,22 @@ isSameAmount: any;
       id: new FormControl(null),
       ruleName: new FormControl<string>('', { validators: [Validators.required], nonNullable: true }),
       description: new FormControl<string>('', { validators: [Validators.required], nonNullable: true }),
+      userType: new FormControl(null, { validators: [Validators.required], nonNullable: false }),
       startDate: new FormControl('', { validators: [Validators.required], nonNullable: true }),
       endDate: new FormControl('', { validators: [Validators.required], nonNullable: true }),
-      transactionCount: new FormControl(0, { nonNullable: true }),
+      transactionCount: new FormControl(null, { nonNullable: true }),
       transactionFeatureName: new FormControl<string>('', { nonNullable: true }),
       transactionFeatureCode: new FormControl('', { nonNullable: true }),
-      amount: new FormControl(0, { nonNullable: true }),
-      amountCondition: new FormControl(1, { nonNullable: true }),
-      timeInterval: new FormControl(0, { nonNullable: true }),
-      unitOfTime: new FormControl(1, { nonNullable: true }),
+      amount: new FormControl(null, { nonNullable: true }),
+      amountCondition: new FormControl(null, { nonNullable: true }),
+      timeInterval: new FormControl(null, { nonNullable: true }),
+      unitOfTime: new FormControl(null, {validators: [Validators.required], nonNullable: true }),
       isRatio: new FormControl<boolean>(false, { nonNullable: true }),
       isSameSender: new FormControl<boolean>(false, { nonNullable: true }),
       isSameReceiver: new FormControl<boolean>(false, { nonNullable: true }),
       isSameAmount: new FormControl<boolean>(false, { nonNullable: true }),
       isActive: new FormControl<boolean>(true, { nonNullable: true }),
-      transactionVolume: new FormControl(0, { nonNullable: true }),
+      transactionVolume: new FormControl(null, { nonNullable: true }),
     });
   }
 
@@ -250,7 +252,8 @@ isSameAmount: any;
 
   // Add this method to your component class
   onAmountConditionChange(event: any) {
-    this.showAmountField = event.value === 1;
+    // Show amount field when any amount condition is selected
+    this.showAmountField = event.value !== null;
   }
   // Add this method after createFraudRuleFormGroup
   updateValidationBasedOnRatio(): void {
