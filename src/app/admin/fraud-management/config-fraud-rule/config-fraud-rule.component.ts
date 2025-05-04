@@ -36,7 +36,7 @@ export type FraudRuleFormGroup = FormGroup<FraudRuleFormGroupContent>;
 @Component({
   selector: 'app-config-fraud-rule',
   templateUrl: './config-fraud-rule.component.html',
-  styleUrls: ['./config-fraud-rule.component.scss']
+  styleUrls: ['./config-fraud-rule.component.scss'],
 })
 export class ConfigFraudRuleComponent implements OnInit {
   isSaving = false;
@@ -56,14 +56,14 @@ export class ConfigFraudRuleComponent implements OnInit {
     { name: 'Day', value: 3 },
     { name: 'Week', value: 4 },
     { name: 'Month', value: 5 },
-    { name: 'Year', value: 6 }
+    { name: 'Year', value: 6 },
   ];
   amountConditions = [
     { name: 'Transaction amount less than', value: 1 },
     { name: 'Transaction amount equals', value: 2 },
-    { name: 'Transaction amount greater than', value: 3 }
+    { name: 'Transaction amount greater than', value: 3 },
   ];
-userTypes = [
+  userTypes = [
     { name: 'Customer', code: 1 },
     { name: 'Merchant', code: 2 },
     { name: 'Agent', code: 3 },
@@ -71,14 +71,14 @@ userTypes = [
     { name: 'Dsr', code: 5 },
     { name: 'Self', code: 6 },
     { name: 'Admin', code: 7 },
-    { name: 'Personal Retail A/C', code: 8 }
+    { name: 'Personal Retail A/C', code: 8 },
   ];
-isActive: any;
-isSameReceiver: any;
-isSameSender: any;
-isRatio: any;
-minDate: Date = new Date();
-isSameAmount: any;
+  isActive: any;
+  isSameReceiver: any;
+  isSameSender: any;
+  isRatio: any;
+  minDate: Date = new Date();
+  isSameAmount: any;
 
   constructor(
     protected activatedRoute: ActivatedRoute,
@@ -103,32 +103,51 @@ isSameAmount: any;
       next: (res: any) => {
         this.transactionFeatures = res.data;
       },
-      error: (err: any) => console.error(err)
+      error: (err: any) => console.error(err),
     });
   }
 
   onUserTypeChange(event: any): void {
     if (event.value) {
       this.loadTransactionFeatures(event.value);
-      
     }
   }
 
   createFraudRuleFormGroup(): FraudRuleFormGroup {
     return new FormGroup<FraudRuleFormGroupContent>({
       id: new FormControl(null),
-      ruleName: new FormControl<string>('', { validators: [Validators.required], nonNullable: true }),
-      description: new FormControl<string>('', { validators: [Validators.required], nonNullable: true }),
-      userType: new FormControl(null, { validators: [Validators.required], nonNullable: false }),
-      startDate: new FormControl('', { validators: [Validators.required], nonNullable: true }),
-      endDate: new FormControl('', { validators: [Validators.required], nonNullable: true }),
+      ruleName: new FormControl<string>('', {
+        validators: [Validators.required],
+        nonNullable: true,
+      }),
+      description: new FormControl<string>('', {
+        validators: [Validators.required],
+        nonNullable: true,
+      }),
+      userType: new FormControl(null, {
+        validators: [Validators.required],
+        nonNullable: false,
+      }),
+      startDate: new FormControl('', {
+        validators: [Validators.required],
+        nonNullable: true,
+      }),
+      endDate: new FormControl('', {
+        validators: [Validators.required],
+        nonNullable: true,
+      }),
       transactionCount: new FormControl(null, { nonNullable: true }),
-      transactionFeatureName: new FormControl<string>('', { nonNullable: true }),
+      transactionFeatureName: new FormControl<string>('', {
+        nonNullable: true,
+      }),
       transactionFeatureCode: new FormControl('', { nonNullable: true }),
       amount: new FormControl(null, { nonNullable: true }),
       amountCondition: new FormControl(null, { nonNullable: true }),
       timeInterval: new FormControl(null, { nonNullable: true }),
-      unitOfTime: new FormControl(null, {validators: [Validators.required], nonNullable: true }),
+      unitOfTime: new FormControl(null, {
+        validators: [Validators.required],
+        nonNullable: true,
+      }),
       isRatio: new FormControl<boolean>(false, { nonNullable: true }),
       isSameSender: new FormControl<boolean>(false, { nonNullable: true }),
       isSameReceiver: new FormControl<boolean>(false, { nonNullable: true }),
@@ -163,7 +182,9 @@ isSameAmount: any;
         );
       } else {
         this.isSaving = false;
-        this.alertService.showCommonAlertMessage("You haven't made any changes");
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
       }
     } else {
       this.remarksDetails = 'New fraud rule has been created';
@@ -182,17 +203,24 @@ isSameAmount: any;
       next: (res: any) => {
         this.fraudRule = res.body.data;
         if (this.fraudRule) {
+          // First load transaction features for the user type
+          if (this.fraudRule.userType) {
+            this.loadTransactionFeatures(this.fraudRule.userType);
+          }
+          // Then update the form
           this.updateForm(this.fraudRule);
         }
       },
-      error: (err: any) => console.error(err)
+      error: (err: any) => console.error(err),
     });
   }
 
   protected subscribeToSaveResponse(result: Observable<any>): void {
     result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
-      next: (res: any) => this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
-      error: (err) => this.onSaveError(err.error.responseMessage, err.error.responseCode)
+      next: (res: any) =>
+        this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
+      error: (err) =>
+        this.onSaveError(err.error.responseMessage, err.error.responseCode),
     });
   }
 
@@ -211,35 +239,37 @@ isSameAmount: any;
 
   protected updateForm(fraudRule: IFraudRule): void {
     this.fraudRule = fraudRule;
-    
+
     // Format dates properly before patching the form
     if (fraudRule.startDate) {
       // Convert ISO string to Date object
       const startDate = new Date(fraudRule.startDate);
       fraudRule.startDate = startDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
     }
-    
+
     if (fraudRule.endDate) {
       // Convert ISO string to Date object
       const endDate = new Date(fraudRule.endDate);
       fraudRule.endDate = endDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
     }
-    
+
     // Set isRatio value to component property to trigger UI updates
     this.isRatio = fraudRule.isRatio;
     this.isSameSender = fraudRule.isSameSender;
     this.isSameReceiver = fraudRule.isSameReceiver;
     this.isSameAmount = fraudRule.isSameAmount;
     this.isActive = fraudRule.isActive;
-    
+
     // Now patch the form with the formatted data
     this.editForm.patchValue(fraudRule);
-    
+
     // If it's a ratio rule, make sure to set the transaction volume
     if (fraudRule.isRatio && fraudRule.transactionVolume) {
-      this.editForm.get('transactionVolume')?.setValue(fraudRule.transactionVolume);
+      this.editForm
+        .get('transactionVolume')
+        ?.setValue(fraudRule.transactionVolume);
     }
-    
+
     // Log the form values for debugging
     console.log('Form values after patch:', this.editForm.value);
   }
@@ -257,10 +287,10 @@ isSameAmount: any;
   }
   // Add this method after createFraudRuleFormGroup
   updateValidationBasedOnRatio(): void {
-    this.editForm.get('isRatio')?.valueChanges.subscribe(isRatio => {
+    this.editForm.get('isRatio')?.valueChanges.subscribe((isRatio) => {
       const transactionCountControl = this.editForm.get('transactionCount');
       const transactionVolumeControl = this.editForm.get('transactionVolume');
-      
+
       if (isRatio) {
         // If Transaction Ratio Check is checked, make transactionVolume required
         transactionVolumeControl?.setValidators([Validators.required]);
@@ -270,9 +300,22 @@ isSameAmount: any;
         transactionCountControl?.setValidators([Validators.required]);
         transactionVolumeControl?.clearValidators();
       }
-      
+
       transactionCountControl?.updateValueAndValidity();
       transactionVolumeControl?.updateValueAndValidity();
     });
+  }
+
+  onServiceChange(event: any): void {
+    const selectedCode = event.value;
+    const selectedFeature = this.transactionFeatures.find(
+      (item) => item.transactionFeatureCode === selectedCode
+    );
+
+    if (selectedFeature) {
+      this.editForm
+        .get('transactionFeatureName')
+        ?.setValue(selectedFeature.transactionFeatureName);
+    }
   }
 }

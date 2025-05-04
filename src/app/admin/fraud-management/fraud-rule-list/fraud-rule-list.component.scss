@@ -11,3 +11,33 @@
   padding: 5px 15px;
   border-radius: 20px;
 }
+
+.details-container {
+  .detail-row {
+    display: flex;
+    padding: 0.75rem;
+    border-bottom: 1px solid #dee2e6;
+
+    &:nth-child(odd) {
+      background-color: #f8f9fa;
+    }
+
+    .detail-label {
+      width: 40%;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    .detail-value {
+      width: 60%;
+      color: #6c757d;
+    }
+  }
+}
+
+.btn-wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.1rem;
+}

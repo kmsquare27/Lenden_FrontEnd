@@ -22,7 +22,7 @@ import { DialogModule } from 'primeng/dialog';
   declarations: [
     ConfigFraudRuleComponent,
     FraudRuleListComponent,
-    SuspiciousWalletListComponent
+    SuspiciousWalletListComponent,
   ],
   imports: [
     CommonModule,
@@ -37,7 +37,7 @@ import { DialogModule } from 'primeng/dialog';
     TooltipModule,
     SharedModule,
     CheckboxModule,
-    DialogModule
-  ]
+    DialogModule,
+  ],
 })
-export class FraudManagementModule { }
+export class FraudManagementModule {}

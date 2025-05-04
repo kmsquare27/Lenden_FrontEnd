@@ -8,6 +8,7 @@ export interface IFraudRule {
   transactionFeatureName: string;
   transactionFeatureCode: string;
   amount: number;
+  userType: number;
   transactionVolume: number;
   timeInterval: number;
   unitOfTime: number; // Assuming this is an enum or a number representing the unit of time, e.g., 1 for days, 2 for months, etc.
@@ -46,7 +47,7 @@ export class FraudRuleFilter implements IFraudRuleFilter {
     public toDate?: string
   ) {}
 }
-export interface ISuspiciousInfo{
+export interface ISuspiciousInfo {
   suspiciousId?: number;
   remarks?: string;
   transactionFeatureCode?: string;
@@ -54,8 +55,8 @@ export interface ISuspiciousInfo{
 }
 export interface ISuspiciousFilter {
   id?: number;
-  pageNumber: number;  // Removed the ? to make it required
-  pageSize: number;    // Removed the ? to make it required
+  pageNumber: number; // Removed the ? to make it required
+  pageSize: number; // Removed the ? to make it required
   userIdentity?: string;
   ruleId?: number;
   transactionFeatureCode?: string;
@@ -63,7 +64,7 @@ export interface ISuspiciousFilter {
   fromDate?: string;
   toDate?: string;
 }
-export class SuspiciousFilter implements ISuspiciousFilter{
+export class SuspiciousFilter implements ISuspiciousFilter {
   constructor(
     public pageNumber: number = 0,
     public pageSize: number = 10,
@@ -73,7 +74,7 @@ export class SuspiciousFilter implements ISuspiciousFilter{
     public transactionFeatureCode?: string,
     public fromDate?: string,
     public toDate?: string
-  ) {} 
+  ) {}
 }
 
 export type NewFraudRule = Omit<IFraudRule, 'id'> & { id: null };
