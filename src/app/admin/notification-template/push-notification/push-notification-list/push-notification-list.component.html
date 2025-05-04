@@ -95,7 +95,7 @@
 
             <p>{{selectedNotification.content}}</p>
             <div *ngIf="selectedNotification.linkedUrl" class="mt-3">
-                <a [href]="selectedNotification.linkedUrl" target="_blank" class="p-button p-button-primary">Open
+                <a [href]="getImageUrl(selectedNotification.linkedUrl)" target="_blank" class="p-button p-button-primary">Open
                     Link</a>
             </div>
         </div>
