@@ -914,18 +914,14 @@ export class OnboardingComponent {
     formData.append('file', file);
     this.registrationService.bulkPRAOnboarding(formData).subscribe({
       next: (res: any) => {
-        if (res.responseCode.startsWith('S')) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          event.target.value = '';
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
+        this.bulkUploadResult = res;
+        this.showBulkUploadResult = true;
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }
