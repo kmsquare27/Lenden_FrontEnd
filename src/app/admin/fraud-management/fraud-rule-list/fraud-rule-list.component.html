@@ -39,7 +39,7 @@
         <th>Start Date</th>
         <th>End Date</th>
         <th>Is Active</th>
-        <th>Action</th>
+        <th class="text-center">Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-fraudRule>
@@ -61,22 +61,17 @@
           </span>
         </td>
         <td>
-          <div class="btn-wrapper d-flex align-items-center gap-1">
+          <div class="btn-wrapper">
             <p-button
-              icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-              pTooltip="Edit"
-              tooltipPosition="top"
-              [routerLink]="['./edit', fraudRule.id]"
-            >
-            </p-button>
-            <p-button
-              icon="fa-regular fa-eye"
-              styleClass="p-button-rounded p-button-text p-button-info p-button-raised"
+              icon="pi pi-eye"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
               pTooltip="View Details"
               tooltipPosition="top"
               (onClick)="showDetails(fraudRule)"
             >
+            </p-button><p-button icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="['./edit', fraudRule.id]">
             </p-button>
           </div>
         </td>
