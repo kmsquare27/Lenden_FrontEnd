@@ -10,6 +10,7 @@ import {
   IMultiWalletChargeConfigList,
 } from './multi-wallet-charge-config/multi-wallet-charge-config.model';
 import { AccountResponse } from '../dispute-management/dispute-management.model';
+import { MultiWalletFeatureConfigFilter } from './multi-wallet-feature-config/multi-wallet-feature-config.model';
 
 @Injectable({
   providedIn: 'root',
@@ -88,14 +89,18 @@ export class MultiWalletService {
     return this.tempRequestService.makeRequest(payload);
   }
 
-  getWalletListInfo(query?: any): Observable<IMappedResponseList[]> {
+  getWalletListInfo(
+    query?: MultiWalletFeatureConfigFilter
+  ): Observable<IMappedResponseList[]> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
     const api = `${this.multiWalletServiceRequestUrl}/wallet/list`;
-    return this.http.get<any[]>(`${api}`);
+    return this.http.get<any[]>(`${api}?${options}`);
   }
 
   getMultiWalletServiceConnectivity(query?: any): Observable<any> {
     const api = `${this.multiWalletServiceRequestUrl}`;
-    return this.http.get<any[]>(`${api}`);
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(`${api}?${options}`);
   }
 
   updateMultiWalletChargeConfigMaker(
