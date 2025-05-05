@@ -12,7 +12,7 @@
           alt="Export Icon"
           class="w-4 h-4"
         />
-        <span>Raise New Complain</span>
+        <span>Raise New Complaint</span>
       </button>
     </div>
 
@@ -20,7 +20,7 @@
       <div class="flex gap-2 items-center flex-1 max-w-2xl">
         <input
           type="text"
-          placeholder="Search with Complain ID or Transaction Ref No..."
+          placeholder="Search with Complaint ID or Transaction Ref No..."
           [(ngModel)]="searchQuery"
           (keyup.enter)="onSearchInput()"
           class="search-input w-full border border-[#D9DDE3] rounded-md px-3 py-2 focus:outline-none focus:border-[#87CEEB] focus:ring-1 focus:ring-[#87CEEB] transition-colors"
@@ -56,7 +56,7 @@
         <ng-template pTemplate="header">
           <tr class="bg-[#EEF2FB]">
             <th class="border-y border-[#D9DDE3] p-3">SI</th>
-            <th class="border-y border-[#D9DDE3] p-3">Complain ID</th>
+            <th class="border-y border-[#D9DDE3] p-3">Complaint ID</th>
             <th class="border-y border-[#D9DDE3] p-3">User Identiy</th>
             <th class="border-y border-[#D9DDE3] p-3">Transaction Ref No</th>
             <th class="border-y border-[#D9DDE3] p-3">Type</th>
