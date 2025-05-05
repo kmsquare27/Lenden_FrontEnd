@@ -6,7 +6,7 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IPushNotificationFilter } from './notification-template.model';
+import { IPushNotificationConfigFilter, IPushNotificationFilter } from './notification-template.model';
 
 @Injectable({
   providedIn: 'root',
@@ -98,5 +98,45 @@ export class NotificationTemplateService {
       'notification/push-notification/details'
     );
     return this.http.get(`${resourceUrl}/${id}`);
+  }
+  getPushNotificationConfigList(query: IPushNotificationConfigFilter): Observable<any> {
+    const queryStr = this.commonService.toQueryString(query);
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'notification/push-notification/topic-config/list'
+    );
+    return this.http.get(`${resourceUrl}?${queryStr}`);
+  }
+  getPushNotificationConfigDetails(id: any): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'notification/push-notification/topic-detail'
+    );
+    return this.http.get(`${resourceUrl}/${id}`);
+  }
+  createPushNotificationConfig(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/notification/push-notification/topic`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_PUSH_NOTIFICATION_CONFIG,
+      remarks: FeatureCodeEnum.ADD_PUSH_NOTIFICATION_CONFIG,
+    };
+
+    console.log('payload', payload);
+    return this.tempRequestService.makeRequest(payload);
+  }
+  updatePushNotificationConfig(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/notification/push-notification/topic`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.EDIT_PUSH_NOTIFICATION_CONFIG,
+      remarks: FeatureCodeEnum.EDIT_PUSH_NOTIFICATION_CONFIG,
+    };
+    console.log('payload', payload);
+    return this.tempRequestService.makeRequest(payload);
   }
 }
