@@ -15,3 +15,9 @@ export class IPushNotificationFilter extends QueryModel {
   fromDate?: string | null;
   toDate?: string | null;
 }
+export class IPushNotificationConfigFilter extends QueryModel {
+  topicName?: string | null;
+  isActive?: boolean | null;
+  fromDate?: string | null;
+  toDate?: string | null;
+}
