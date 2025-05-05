@@ -661,6 +661,13 @@ const routes: Routes = [
             './transaction-feature-mapping/transaction-feature-mapping.module'
           ).then((m) => m.TransactionFeatureMappingModule),
       },
+      {
+        path: 'fraud-management',
+        loadChildren: () =>
+          import('./fraud-management/fraud-management.module').then(
+            (m) => m.FraudManagementModule
+          ),
+      },
     ],
   },
 ];
