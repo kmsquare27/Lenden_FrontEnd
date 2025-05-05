@@ -9,7 +9,6 @@ export interface IFraudRule {
   transactionFeatureCode: string;
   amount: number;
   userType: number;
-  transactionVolume: number;
   timeInterval: number;
   unitOfTime: number; // Assuming this is an enum or a number representing the unit of time, e.g., 1 for days, 2 for months, etc.
   amountCondition: number;

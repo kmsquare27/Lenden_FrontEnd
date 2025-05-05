@@ -28,7 +28,6 @@ type FraudRuleFormGroupContent = {
   isSameReceiver: FormControl<boolean | null>;
   isSameAmount: FormControl<boolean | null>;
   isActive: FormControl<boolean | null>;
-  transactionVolume: FormControl<number | null>;
 };
 
 export type FraudRuleFormGroup = FormGroup<FraudRuleFormGroupContent>;
@@ -145,7 +144,6 @@ export class ConfigFraudRuleComponent implements OnInit {
       amountCondition: new FormControl(null, { nonNullable: true }),
       timeInterval: new FormControl(null, { nonNullable: true }),
       unitOfTime: new FormControl(null, {
-        validators: [Validators.required],
         nonNullable: true,
       }),
       isRatio: new FormControl<boolean>(false, { nonNullable: true }),
@@ -153,7 +151,6 @@ export class ConfigFraudRuleComponent implements OnInit {
       isSameReceiver: new FormControl<boolean>(false, { nonNullable: true }),
       isSameAmount: new FormControl<boolean>(false, { nonNullable: true }),
       isActive: new FormControl<boolean>(true, { nonNullable: true }),
-      transactionVolume: new FormControl(null, { nonNullable: true }),
     });
   }
 
@@ -239,7 +236,7 @@ export class ConfigFraudRuleComponent implements OnInit {
 
   protected updateForm(fraudRule: IFraudRule): void {
     this.fraudRule = fraudRule;
-
+    this.showUnitOfTime = fraudRule.timeInterval !== null && fraudRule.timeInterval !== undefined && fraudRule.timeInterval > 0;
     // Format dates properly before patching the form
     if (fraudRule.startDate) {
       // Convert ISO string to Date object
@@ -264,10 +261,10 @@ export class ConfigFraudRuleComponent implements OnInit {
     this.editForm.patchValue(fraudRule);
 
     // If it's a ratio rule, make sure to set the transaction volume
-    if (fraudRule.isRatio && fraudRule.transactionVolume) {
+    if (fraudRule.isRatio && fraudRule.transactionCount) {
       this.editForm
-        .get('transactionVolume')
-        ?.setValue(fraudRule.transactionVolume);
+        .get('transactionCount')
+        ?.setValue(fraudRule.transactionCount);
     }
 
     // Log the form values for debugging
@@ -279,30 +276,32 @@ export class ConfigFraudRuleComponent implements OnInit {
   }
   // Add this property to your component class
   showAmountField: boolean = false;
+  showUnitOfTime: boolean = false;
 
   // Add this method to your component class
   onAmountConditionChange(event: any) {
     // Show amount field when any amount condition is selected
     this.showAmountField = event.value !== null;
   }
+
+  onTimeIntervalChange(event: any): void {
+    const value = event.target.value;
+    this.showUnitOfTime = value !== null && value !== '' && value > 0;
+  }
   // Add this method after createFraudRuleFormGroup
   updateValidationBasedOnRatio(): void {
-    this.editForm.get('isRatio')?.valueChanges.subscribe((isRatio) => {
+    this.editForm.get('isRatio')?.valueChanges.subscribe(isRatio => {
       const transactionCountControl = this.editForm.get('transactionCount');
-      const transactionVolumeControl = this.editForm.get('transactionVolume');
-
+      
       if (isRatio) {
-        // If Transaction Ratio Check is checked, make transactionVolume required
-        transactionVolumeControl?.setValidators([Validators.required]);
-        transactionCountControl?.clearValidators();
-      } else {
-        // If Transaction Ratio Check is not checked, make transactionCount required
+        // If Transaction Ratio Check is checked, keep transactionCount required
         transactionCountControl?.setValidators([Validators.required]);
-        transactionVolumeControl?.clearValidators();
+      } else {
+        // If Transaction Ratio Check is not checked, keep transactionCount required
+        transactionCountControl?.setValidators([Validators.required]);
       }
-
+      
       transactionCountControl?.updateValueAndValidity();
-      transactionVolumeControl?.updateValueAndValidity();
     });
   }
 
