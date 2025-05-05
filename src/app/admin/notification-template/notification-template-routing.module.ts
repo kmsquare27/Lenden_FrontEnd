@@ -5,31 +5,45 @@ import { NotificationTemplateFormComponent } from './notification-template-form/
 import { PushNotificationListComponent } from './push-notification/push-notification-list/push-notification-list.component';
 import { PushNotificationFormComponent } from './push-notification/push-notification-form/push-notification-form.component';
 import { PushNotificationDetailsComponent } from './push-notification/push-notification-details/push-notification-details.component';
+import { PushNotificationConfigListComponent } from './push-notification/push-notification-config-list/push-notification-config-list.component';
+import { PushNotificationConfigFormComponent } from './push-notification/push-notification-config-form/push-notification-config-form.component';
 
 const routes: Routes = [
   {
     path: 'type/:type',
-    component: NotificationTemplateListComponent
+    component: NotificationTemplateListComponent,
   },
   {
     path: 'type/:type/create',
-    component: NotificationTemplateFormComponent
+    component: NotificationTemplateFormComponent,
   },
   {
     path: 'type/:type/edit/:id',
-    component: NotificationTemplateFormComponent
+    component: NotificationTemplateFormComponent,
   },
   {
     path: 'push-notification',
-    component: PushNotificationListComponent
+    component: PushNotificationListComponent,
   },
   {
     path: 'push-notification/create',
-    component: PushNotificationFormComponent
+    component: PushNotificationFormComponent,
   },
   {
     path: 'push-notification/details/:id',
-    component: PushNotificationDetailsComponent
+    component: PushNotificationDetailsComponent,
+  },
+  {
+    path: 'push-configure',
+    component: PushNotificationConfigListComponent,
+  },
+  {
+    path: 'push-configure/create',
+    component: PushNotificationConfigFormComponent,
+  },
+  {
+    path: 'push-configure/edit/:id',
+    component: PushNotificationConfigFormComponent,
   },
 ];
 
