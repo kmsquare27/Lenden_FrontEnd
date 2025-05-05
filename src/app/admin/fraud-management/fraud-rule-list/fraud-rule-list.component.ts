@@ -193,7 +193,7 @@ export class FraudRuleListComponent implements OnInit {
       },
       {
         label: 'Transaction Volume',
-        value: this.selectedFraudRule.transactionVolume || 'N/A',
+        value: this.selectedFraudRule.transactionCount || 'N/A',
       },
       {
         label: 'Time Interval',

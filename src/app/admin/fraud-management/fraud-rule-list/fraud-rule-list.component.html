@@ -35,7 +35,7 @@
         <th>SL</th>
         <th>Rule Name</th>
         <th>Description</th>
-        <th>Amount</th>
+        <th>Transaction Count/Volume</th>
         <th>Start Date</th>
         <th>End Date</th>
         <th>Is Active</th>
@@ -47,7 +47,7 @@
         <td>{{ i + 1 }}</td>
         <td>{{ fraudRule.ruleName }}</td>
         <td>{{ fraudRule.description }}</td>
-        <td>{{ fraudRule.amount }}</td>
+        <td>{{ fraudRule.transactionCount }}</td>
         <td>{{ fraudRule.startDate | date }}</td>
         <td>{{ fraudRule.endDate | date }}</td>
         <td>
