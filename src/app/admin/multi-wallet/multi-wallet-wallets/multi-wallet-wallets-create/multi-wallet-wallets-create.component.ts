@@ -51,6 +51,7 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
     this.walletForm = this.fb.group({
       walletTitle: [this.walletDetails?.walletTitle || '', Validators.required],
       walletCode: [this.walletDetails?.walletCode || '', Validators.required],
+      walletDescription: [this.walletDetails?.walletDescription || ''],
       priority: [
         this.walletDetails?.priority || '',
         [Validators.required, Validators.min(1)],
@@ -62,7 +63,7 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
 
   submit() {
     if (this.walletForm.invalid) {
-      this.walletForm.markAllAsTouched(); // Mark fields as touched to display validation errors
+      this.walletForm.markAllAsTouched(); 
       return;
     }
 
