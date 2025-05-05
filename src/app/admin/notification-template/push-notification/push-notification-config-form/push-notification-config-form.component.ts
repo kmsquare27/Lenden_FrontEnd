@@ -77,11 +77,9 @@ export class PushNotificationConfigFormComponent implements OnInit {
       .find((item) => item.value === formData.topicKey)
       ?.label.toUpperCase();
    
-    const remarksDetails = {
-      details: `${
-        this.isEditMode ? 'Updated' : 'Created'
-      } push notification config for ${formData.topicName} | (${topicLabel})`,
-    };
+    const remarksDetails = `${
+      this.isEditMode ? 'Updated' : 'Created'
+    } push notification config for ${formData.topicName} | (${topicLabel})`;
     
     if (this.isEditMode) {
       delete formData.topicKey;

@@ -21,17 +21,22 @@
             <ng-template pTemplate="header">
                 <tr>
                     <th>SL</th>
+                    <th>Created Date</th>
                     <th>User Type</th>
                     <th>Topic Name</th>
                     <th>Description</th>
                     <th>Status</th>
-                    <th>Created Date</th>
                     <th class="text-center">Action</th>
                 </tr>
             </ng-template>
             <ng-template pTemplate="body" let-i="rowIndex" let-config>
                 <tr>
                     <td>{{i+1}}</td>
+                    <td>{{config.createdDate | date}}
+                        <small class="text-muted d-block">
+                            {{config.createdDate | date : "h:mm a"}}
+                        </small>
+                    </td>
                     <td>{{config.userType}}</td>
                     <td>{{config.topicName}}</td>
                     <td>{{config.description}}</td>
@@ -42,11 +47,6 @@
                           }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
                             {{ config.isActive ? 'Active' : 'Inactive' }}
                         </span>
-                    </td>
-                    <td>{{config.createdDate | date}}
-                        <small class="text-muted d-block">
-                            {{config.createdDate | date : "h:mm a"}}
-                        </small>
                     </td>
                     <td>
                         <div class="btn-wrapper">
