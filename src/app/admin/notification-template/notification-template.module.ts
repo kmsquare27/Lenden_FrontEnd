@@ -13,6 +13,9 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { NgxEditorModule } from 'ngx-editor';
 import { DatePipe } from '@angular/common';
 import { PushNotificationDetailsComponent } from './push-notification/push-notification-details/push-notification-details.component';
+import { PushNotificationConfigListComponent } from './push-notification/push-notification-config-list/push-notification-config-list.component';
+import { PushNotificationConfigFormComponent } from './push-notification/push-notification-config-form/push-notification-config-form.component';
+import { TagModule } from 'primeng/tag';
 @NgModule({
   declarations: [
     NotificationTemplateListComponent,
@@ -20,6 +23,8 @@ import { PushNotificationDetailsComponent } from './push-notification/push-notif
     PushNotificationListComponent,
     PushNotificationFormComponent,
     PushNotificationDetailsComponent,
+    PushNotificationConfigListComponent,
+    PushNotificationConfigFormComponent,
   ],
   imports: [
     CommonModule,
@@ -31,6 +36,7 @@ import { PushNotificationDetailsComponent } from './push-notification/push-notif
     InputTextareaModule,
     NgxEditorModule,
     DialogModule,
+    TagModule,
   ],
   providers: [DatePipe],
 })
