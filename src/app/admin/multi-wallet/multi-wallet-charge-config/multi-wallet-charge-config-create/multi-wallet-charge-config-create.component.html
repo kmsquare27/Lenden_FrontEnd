@@ -9,7 +9,7 @@
         <div class="container my-2">
           <label htmlFor="transactionFeatureCode">Select Feature <span class="required">*</span></label>
           <p-dropdown [options]="transactionFeatureCodeList" [filter]="true" placeholder="Select Feature"
-            formControlName="transactionFeatureCode" optionLabel="transactionFeatureName"
+            formControlName="transactionFeatureCode" optionLabel="transactionFeatureDescription"
             [optionValue]="'transactionFeatureCode'" [(ngModel)]="selectedTransactionFeature"
             (onChange)="onFeatureCodeChange()"></p-dropdown>
         </div>
