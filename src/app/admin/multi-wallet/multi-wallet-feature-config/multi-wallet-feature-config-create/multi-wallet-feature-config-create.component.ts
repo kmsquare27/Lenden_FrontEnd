@@ -138,7 +138,7 @@ export class MultiWalletFeatureConfigCreateComponent {
       tap((response) => {
         if (response.responseCode === 'S100000') {
           this.featureOptions = response.data.map((item: any) => ({
-            label: item.transactionFeatureName,
+            label: item.transactionFeatureDescription,
             value: item.transactionFeatureCode,
             name: item.transactionFeatureName,
             code: item.transactionFeatureCode,
