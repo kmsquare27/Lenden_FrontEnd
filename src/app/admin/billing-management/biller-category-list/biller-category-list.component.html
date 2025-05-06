@@ -49,23 +49,17 @@
         <td>{{ billerCategory.billerCategoryCode }}</td>
         <td>{{ billerCategory.billerParentCategoryName ?? billerCategory.billerParentCategoryCode ?? "N/A" }}</td>
         <td>{{ billerCategory.isActive ? "Active" : "Inactive" }}</td>
-        <td class="text-center">
-          <button
-            [routerLink]="['/admin/biller-management/category-details', billerCategory.billerCategoryCode]"
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-info-circle"
-            class="p-button-rounded p-button-text"
-          ></button>
-          <button
-            [routerLink]="['/admin/biller-management/category-edit', billerCategory.billerCategoryCode]"
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-pencil"
-            class="p-button-rounded p-button-text"
-          ></button>
+        <td>
+          <div class="btn-wrapper">
+            <p-button icon="pi pi-eye"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
+            [routerLink]="['/admin/biller-management/category-details', billerCategory.billerCategoryCode]"></p-button>
+          <p-button icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="['/admin/biller-management/category-edit', billerCategory.billerCategoryCode]"></p-button>
+          </div>
         </td>
       </tr>
     </ng-template>

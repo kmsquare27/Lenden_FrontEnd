@@ -1,5 +1,5 @@
-import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component,  QueryList, ViewChildren } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import moment from 'moment';
 import { filter, take } from 'rxjs/operators';
@@ -13,12 +13,28 @@ import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthval
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { PraService } from '../pra.service';
 import * as saveAs from 'file-saver';
+import { DialogModule } from 'primeng/dialog';
+import { ImageModule } from 'primeng/image';
+import { FileUploadModule } from 'primeng/fileupload';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { NgClass, NgFor, NgIf } from '@angular/common';
 @Component({
   selector: 'app-onboarding',
   templateUrl: './onboarding.component.html',
   styleUrls: ['./onboarding.component.scss'],
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    NgIf,
+    NgClass,
+    NgFor,
+    UIComponentModule,
+    FileUploadModule,
+    ImageModule,
+    DialogModule,
+  ],
 })
-export class OnboardingComponent implements OnInit {
+export class OnboardingComponent {
   basicInfoForm!: FormGroup;
   businessInfoForm!: FormGroup;
   bankInfoForm!: FormGroup;
@@ -51,7 +67,7 @@ export class OnboardingComponent implements OnInit {
     BusinessServiceChannel: [],
     BUSINESS_TYPE: [],
   };
-
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
   bankList: { label: string; value: string }[] = [];
   branchList: { label: string; value: string }[] = [];
   markFormGroupTouched(formGroup: FormGroup): void {
@@ -74,6 +90,8 @@ export class OnboardingComponent implements OnInit {
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture, tradeLicense')
   fileUploads!: QueryList<any>;
+  showBulkUploadResult = false;
+  bulkUploadResult: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -194,9 +212,22 @@ export class OnboardingComponent implements OnInit {
     }
   }
   private logInvalidFields(form: FormGroup): void {
-    Object.keys(form.controls)
+    const invalidFields = Object.keys(form.controls)
       .filter((key) => form.get(key)?.invalid)
-      .forEach((key) => console.log(`Field ${key} is invalid`));
+      .map((key) => {
+        // Convert camelCase to readable format (e.g., fullName -> Full Name)
+        const readableKey = key
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/^./, (str) => str.toUpperCase());
+        return readableKey;
+      });
+
+    if (invalidFields.length > 0) {
+      const message = `Please fill in the following required fields: ${invalidFields.join(
+        ', '
+      )}`;
+      this.alertService.showAlertMessage(message, 'ERROR');
+    }
   }
   previousStep(): void {
     if (this.currentStep > 0) {
@@ -859,6 +890,14 @@ export class OnboardingComponent implements OnInit {
     });
     saveAs(file);
   }
+  downloadBulk(res: any) {
+    const fileName = 'PRA-Onboarding-Bulk-Upload-Result';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
 
   onBulkUpload(event: any): void {
     const file = event.target.files[0];
@@ -875,18 +914,39 @@ export class OnboardingComponent implements OnInit {
     formData.append('file', file);
     this.registrationService.bulkPRAOnboarding(formData).subscribe({
       next: (res: any) => {
-        if (res.responseCode.startsWith('S')) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          event.target.value = '';
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
+        this.bulkUploadResult = res;
+        this.showBulkUploadResult = true;
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+
+  closeBulkUploadResultDialog() {
+    this.showBulkUploadResult = false;
+    this.bulkUploadResult = null;
+  }
+  downloadBulkUploadFile(url: string): void {
+    if (!url) return;
+    // You may need to adjust IMAGE_BASE_URL import if needed
+    const token = sessionStorage.getItem('authtoken');
+    if (!token) {
+      this.alertService.showCommonAlertMessage('No token found', 'ERROR');
+      return;
+    }
+    this.registrationService.downloadBulkResult(url, token).subscribe({
+      next: (res: any) => {
+        this.downloadBulk(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }

@@ -11,7 +11,7 @@
         >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="walletTitle"
-            >Wallet Name<span class="required">*</span></label
+              >Wallet Name<span class="required">*</span></label
             >
             <input
               pInputText
@@ -23,7 +23,7 @@
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="walletCode"
-            >Wallet Code<span class="required">*</span></label
+              >Wallet Code<span class="required">*</span></label
             >
             <input
               pInputText
@@ -34,8 +34,19 @@
             />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="walletDescription">Wallet Description</label>
+            <input
+              pInputText
+              id="walletDescription"
+              placeholder="Wallet Description"
+              type="text"
+              formControlName="walletDescription"
+              rows="3"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="priority"
-            >Priority<span class="required">*</span></label
+              >Priority<span class="required">*</span></label
             >
             <input
               pInputText
@@ -53,10 +64,19 @@
               [options]="userTypeList"
               placeholder="Select User Type"
               formControlName="userType"
+              optionLabel="label"
+              optionValue="value"
             ></p-dropdown>
           </div>
-          <div *ngIf="walletDetails !== null" class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox inputId="isActive" formControlName="isActive" [binary]="true"></p-checkbox>
+          <div
+            *ngIf="walletDetails !== null"
+            class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
+            <p-checkbox
+              inputId="isActive"
+              formControlName="isActive"
+              [binary]="true"
+            ></p-checkbox>
             <label for="isActive" class="mx-2">Is Active</label>
           </div>
         </div>
@@ -66,7 +86,7 @@
             </button> -->
           <button
             [disabled]="walletForm.invalid"
-            class="btn btn-primary m-1" 
+            class="btn btn-primary m-1"
             type="button"
             (click)="submit()"
           >

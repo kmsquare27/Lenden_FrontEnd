@@ -38,12 +38,12 @@
         <td>{{getLabel(priority, billingIntegration.priority)}}</td>
         <td>{{getLabel(status, billingIntegration.status)}}</td>
         <td>{{billingIntegration.createdBy}}</td>
-        <td>{{billingIntegration.createdDate | date}}</td>
+        <td>{{billingIntegration.createdDate | date:'MMM d, y h:mm a'}}</td>
         <td>
           <div class="btn-wrapper text-center">
-            <button pButton pRipple type="button" icon="pi pi-pencil"
-              class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="['./', 'edit', billingIntegration.aggregatorCode, billingIntegration.featureCode]"></button>
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="['./', 'edit', billingIntegration.aggregatorCode, billingIntegration.featureCode]"></p-button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                             class="p-button-rounded p-button-text p-button-danger" (click)="delete(billingIntegration.id)"></button> -->
           </div>

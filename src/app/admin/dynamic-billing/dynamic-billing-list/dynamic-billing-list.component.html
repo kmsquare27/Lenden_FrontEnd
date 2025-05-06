@@ -45,7 +45,11 @@
                 <td>{{dynamicBilling.isSavable ? 'Yes' : 'No'}}</td>
                 <td>{{dynamicBilling.status ? 'Active' : 'Inactive'}}</td>
                 <!-- <td>{{getLabel(priority, dynamicBilling.priority)}}</td> -->
-                <td>{{dynamicBilling.createdDate | date}}</td>
+                <td>{{ dynamicBilling?.createdDate | date }}
+                    <small class="text-muted d-block">{{
+                        dynamicBilling?.createdDate | date : "h:mm a"
+                        }}</small>
+                </td>
                 <!-- <td>
                     <div class="btn-wrapper text-center">
                         <button pButton pRipple type="button" icon="pi pi-pencil"

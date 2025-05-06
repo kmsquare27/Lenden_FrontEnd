@@ -2,20 +2,21 @@ variables:
   CHARTREPO: oci://registry.telecash.finance/telecash-helm
   DR_CHARTREPO: oci://dr-registry.telecash.finance/telecash-helm
   GIT_STRATEGY: clone
-  DOCKER_BUILDKIT: 1  
+  DOCKER_BUILDKIT: 1
   GIT_DEPTH: 0
+  DOCKER_BUILD_ARGS: "--build-arg APP_ENV=${APP_ENV}"
 
 workflow:
   rules:
-  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-  - if: $CI_COMMIT_BRANCH == "telecash/development/prod"
-  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
+    - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+    - if: $CI_COMMIT_BRANCH == "telecash/development/prod"
+    - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
 
 stages:
-- build
-- scan
-- clean-scan
-- deploy
+  - build
+  - scan
+  - clean-scan
+  - deploy
 
 build:
   stage: build
@@ -29,12 +30,12 @@ build:
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
   rules:
-  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-    variables:
-      APP_ENV: alpha
-  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-    variables:
-      APP_ENV: dev
+    - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+      variables:
+        APP_ENV: alpha
+    - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
+      variables:
+        APP_ENV: dev
 
 
 build_prod:
@@ -97,7 +98,7 @@ scan-sonar_prod:
     - helm upgrade --install telecash ${HELM_REPO_URL}/telecash-chart-${APP_ENV} --set images.admin-frontend=${APP_ENV}-${CI_COMMIT_SHA} --reuse-values -n ${HELM_NAMESPACE}
     - kubectl --context ${HELM_KUBECONTEXT} --namespace ${HELM_NAMESPACE} rollout status deploy admin-frontend -w
 
-deploy_alpha:
+deploy:
   <<: *deploy_definition
   variables:
     APP_ENV: alpha
@@ -107,12 +108,12 @@ deploy_alpha:
   tags:
     - stage-builder
   rules:
-  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-    variables:
-      HELM_NAMESPACE: alpha
-  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-    variables:
-      HELM_NAMESPACE: dev
+    - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+      variables:
+        HELM_NAMESPACE: alpha
+    - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
+      variables:
+        HELM_NAMESPACE: dev
 
 deploy_prod:
   <<: *deploy_definition

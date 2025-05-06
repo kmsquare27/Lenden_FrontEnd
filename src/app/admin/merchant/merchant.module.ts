@@ -14,7 +14,7 @@ import { SharedModule as CustomSharedModule } from 'src/app/shared/shared.module
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 // import { BulkQrListComponent } from '../bangla-qr/bulk-bangla-qr-code/bulk-qr-list/bulk-qr-list.component';
 import { AllMerchantComponent } from './all-merchant/all-merchant.component';
-import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
+// import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
 import { MerchantActivityLogComponent } from './merchant-activity-log/merchant-activity-log.component';
 import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
 import { MerchantDetailsComponent } from './merchant-details/merchant-details.component';
@@ -62,7 +62,7 @@ import { MerchantListBaseComponent } from './shared/merchant-list-base/merchant-
     MerchantActivityLogComponent,
     MerchantBankPendingApprovalComponent,
     MerchantDetailsComponent,
-    ApprovedMerchantComponent,
+    // ApprovedMerchantComponent,
     PendingMerchantComponent,
     AllMerchantComponent,
     MerchantListBaseComponent,

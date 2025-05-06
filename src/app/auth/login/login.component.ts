@@ -31,10 +31,10 @@ export class LoginComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    rememberMe: new FormControl(false, {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
+    // rememberMe: new FormControl(false, {
+    //   nonNullable: true,
+    //   validators: [Validators.required],
+    // }),
   });
 
   constructor(
@@ -72,7 +72,6 @@ export class LoginComponent implements OnInit {
   getAssignedMenus() {
     this.dynamicMenuService.assignedMenus().subscribe({
       next: (res: any) => {
-        console.log(res);
         const menus = res.body.data;
         const sortedMenus = menus.sort((a: any, b: any) => {
           return a.position - b.position;
@@ -134,7 +133,7 @@ export class LoginComponent implements OnInit {
     });
   }
   hasError(
-    controlName: 'userIdentity' | 'password' | 'rememberMe',
+    controlName: 'userIdentity' | 'password',
     errorName: string
   ): boolean {
     return this.loginForm.controls[controlName]?.hasError(errorName) ?? false;

@@ -4,6 +4,37 @@
       <h3>Day-Wise TCS Report</h3>
     </div>
   </section>
+  <p-accordion>
+    <p-accordionTab header="EOD Process">
+      <div>
+        <button class="btn btn-primary">Process Last Day Trust Fund EOD</button>
+        <br><br>
+        <p-checkbox [(ngModel)]="showDateInputs" [binary]="true" inputId="dateCheckbox"></p-checkbox>
+        <label for="dateCheckbox" class="p-ml-2">  Do you want to process multiple Trust Fund EOD</label>
+      </div>
+
+      <div>
+        <div class="field col-6 md:col-12 p-2">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="fromDate"
+            >From Date<span class="required">*</span></label
+            >
+            <p-calendar
+              [showIcon]="true"
+              inputId="endDate"
+              [maxDate]="maxFromDate"
+              formControlName="endDate"
+              (onSelect)="onDateSelect($event)"
+            >
+            </p-calendar>
+          </div>
+        </div>
+        <br><br>
+        <button class="btn btn-primary">Start</button>
+      </div>
+    </p-accordionTab>
+  </p-accordion>
+  <br><br>
   <div class="row mb-4">
     <div class="col-12 col-md-4 mx-auto">
       <label class="block mb-2">Month<span class="text-red-500">*</span></label>

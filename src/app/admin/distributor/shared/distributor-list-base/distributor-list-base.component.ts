@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -17,6 +17,8 @@ import { DistributorListBaseService } from './distributor-list-base.service';
   styleUrls: ['./distributor-list-base.component.scss'],
 })
 export class DistributorListBaseComponent implements OnInit {
+  @ViewChild('dataTable') dataTable: any;
+  @ViewChild('op') filterPanel!: OverlayPanel;
   @Input() config!: DistributorListConfig;
 
   distributors: any[] = [];
@@ -27,6 +29,7 @@ export class DistributorListBaseComponent implements OnInit {
   selectedDistributor: any;
   kycStatus = KycStatus;
   selectedStatus: KycStatus | null = null;
+  isExporting: boolean = false;
 
   constructor(
     protected distributorListService: DistributorListBaseService,
@@ -46,29 +49,38 @@ export class DistributorListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    const query: any = {
-      query: {
-        ...this.queryModel,
-      },
-    };
-
-    // Add status for pending/approved pages or if status is selected in all page
     if (this.selectedStatus) {
-      query.status = this.selectedStatus;
+      this.queryModel.status = this.selectedStatus;
     }
 
-    this.distributorListService.getDistributorList(query).subscribe({
+    // Ensure page number is set properly
+    if (this.dataTable && this.queryModel.pageNumber === 0) {
+      this.dataTable.first = 0;
+    }
+
+    this.distributorListService.getDistributorList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.distributors = [...res.data.data];
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+          this.distributors = [...res.data.data];
+
+          // Ensure we are on the first page when data is changed by filter
+          if (
+            this.dataTable &&
+            this.dataTable.first !== 0 &&
+            this.queryModel.pageNumber === 0
+          ) {
+            setTimeout(() => {
+              this.dataTable.first = 0;
+            });
+          }
         } else {
           this.alertService.showErrorMessage('Failed to load distributors');
         }
       },
-      error: () => {
+      error: (err: any) => {
         this.alertService.showErrorMessage('Failed to load distributors');
       },
     });
@@ -127,26 +139,41 @@ export class DistributorListBaseComponent implements OnInit {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
+    event.preventDefault();
+
+    // Only apply filter if at least one filter condition is set
+    if (this.selectedStatus || this.queryModel.userIdentity) {
+      // Reset pagination explicitly
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+
+      // Important: Set first to 0 directly on the table
+      if (this.dataTable) {
+        this.dataTable.first = 0;
+      }
+
+      // Get filtered data
+      this.getList();
+      op.hide();
+    }
+  }
+
+  onReset(op: OverlayPanel, event: Event) {
+    event.preventDefault();
+    this.queryModel = new DistributorFilter(0, 10);
+    this.selectedStatus = this.config.defaultStatus || null;
+
+    // Important: Set first to 0 directly on the table
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
     this.getList();
     op.hide();
   }
 
-  onReset(op: OverlayPanel, event: Event) {
-    // For all page
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new DistributorFilter(0, 10);
-      this.getList();
-    }
-    // For pending/approved pages
-    else {
-      this.queryModel = new DistributorFilter(0, 10);
-      this.getList();
-    }
-    op.hide();
-  } 
-
   protected loadData(event: LazyLoadEvent) {
+    // Only update pagination when not filtering/resetting
     if (this.distributors.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),
@@ -154,19 +181,25 @@ export class DistributorListBaseComponent implements OnInit {
       this.getList();
     }
   }
+
   exportDistributorList() {
+    if (this.isExporting) return;
+    this.isExporting = true;
+
     if (this.selectedStatus) {
       this.distributorListService
         .exportDistributorList({ status: this.selectedStatus })
         .subscribe({
           next: (res: any) => {
-            this.downloadFile(res);
             if (res.body.responseCode !== 'S100000') {
+              console.log(res);
               this.alertService.showCommonAlertMessage(
                 res.body.responseMessage,
                 res.body.responseCode
               );
+              return;
             }
+            this.downloadFile(res);
           },
           error: (err: any) => {
             console.log(err);
@@ -175,17 +208,21 @@ export class DistributorListBaseComponent implements OnInit {
               err.error.responseCode
             );
           },
+          complete: () => {
+            this.isExporting = false;
+          },
         });
     } else {
       this.distributorListService.exportDistributorList({}).subscribe({
         next: (res: any) => {
-          this.downloadFile(res);
           if (res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
             );
+            return;
           }
+          this.downloadFile(res);
         },
         error: (err: any) => {
           console.log(err);
@@ -194,9 +231,13 @@ export class DistributorListBaseComponent implements OnInit {
             err.error.responseCode
           );
         },
+        complete: () => {
+          this.isExporting = false;
+        },
       });
     }
   }
+
   downloadFile(res: any) {
     const fileName = `${
       this.selectedStatus ? this.selectedStatus : this.config.title

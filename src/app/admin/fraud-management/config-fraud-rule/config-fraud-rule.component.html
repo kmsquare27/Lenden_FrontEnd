@@ -1,0 +1,257 @@
+<div class="col-12">
+  <div class="card" *ngIf="editForm">
+    <div class="card-title">
+      <h3>{{ fraudRule?.id ? "Edit" : "Create" }} Fraud Rule</h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="editForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="ruleName">Rule Name *</label>
+            <input
+              pInputText
+              id="ruleName"
+              type="text"
+              formControlName="ruleName"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label class="mb-2 block" htmlFor="description"
+              >Description *</label
+            >
+            <textarea
+              pInputTextarea
+              id="description"
+              rows="5"
+              class="w-100 p-inputtext p-component"
+              formControlName="description"
+            ></textarea>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="userType">User Type *</label>
+            <p-dropdown
+              id="userType"
+              [options]="userTypes"
+              formControlName="userType"
+              optionLabel="name"
+              optionValue="code"
+              placeholder="Select User Type"
+              (onChange)="onUserTypeChange($event)"
+              [showClear]="true"
+              [autoDisplayFirst]="false"
+            >
+            </p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionFeatureCode">Service Name</label>
+            <p-dropdown
+              id="transactionFeatureCode"
+              [options]="transactionFeatures"
+              formControlName="transactionFeatureCode"
+              optionLabel="transactionFeatureName"
+              optionValue="transactionFeatureCode"
+              placeholder="Select Service"
+              (onChange)="onServiceChange($event)"
+            >
+            </p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="startDate">Start Date *</label>
+            <input
+              pInputText
+              type="date"
+              id="startDate"
+              formControlName="startDate"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="endDate">End Date *</label>
+            <input
+              pInputText
+              type="date"
+              id="endDate"
+              formControlName="endDate"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="timeInterval">Transaction Time Limit</label>
+            <input
+              pInputText
+              id="timeInterval"
+              type="number"
+              formControlName="timeInterval"
+              placeholder="Enter timelimit in minute"
+              (input)="onTimeIntervalChange($event)"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="showUnitOfTime">
+            <label htmlFor="unitOfTime">Unit of Time *</label>
+            <p-dropdown
+              id="unitOfTime"
+              [options]="timeUnits"
+              formControlName="unitOfTime"
+              optionLabel="name"
+              optionValue="value"
+              placeholder="Select time"
+            >
+            </p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox
+              formControlName="isRatio"
+              inputId="isRatio"
+              [(ngModel)]="isRatio"
+              [binary]="true"
+            ></p-checkbox>
+            <label for="isRatio" class="mx-2">Transaction Ratio Check</label>
+          </div>
+
+          <!-- Show when Transaction Ratio Check is NOT checked -->
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="!isRatio"
+          >
+            <label htmlFor="transactionCount">Transaction Count *</label>
+            <input
+              pInputText
+              id="transactionCount"
+              type="number"
+              formControlName="transactionCount"
+              placeholder="Enter Transaction Count"
+            />
+          </div>
+
+          <!-- Show when Transaction Ratio Check IS checked -->
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="isRatio"
+          >
+            <label htmlFor="transactionVolume"
+              >Transaction Volume (Percentage) *</label
+            >
+            <input
+              pInputText
+              id="transactionVolume"
+              type="number"
+              formControlName="transactionCount"
+              placeholder="Enter Transaction Volume"
+            />
+          </div>
+
+          <!-- Amount Condition dropdown - only visible when Transaction Ratio Check is NOT checked -->
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="!isRatio"
+          >
+            <label htmlFor="amountCondition">Amount Condition</label>
+            <p-dropdown
+              id="amountCondition"
+              [options]="amountConditions"
+              formControlName="amountCondition"
+              optionLabel="name"
+              optionValue="value"
+              placeholder="Select an option"
+              (onChange)="onAmountConditionChange($event)"
+              [showClear]="true"
+            >
+            </p-dropdown>
+          </div>
+
+          <!-- Show when Amount Condition is selected (any value) -->
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="!isRatio && showAmountField"
+          >
+            <label htmlFor="amount">Amount</label>
+            <input
+              pInputText
+              id="amount"
+              type="number"
+              formControlName="amount"
+              placeholder="Enter Amount"
+            />
+          </div>
+
+          <!-- Checkboxes section -->
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex align-items-center"
+          >
+            <!-- Always visible -->
+            <div class="d-flex align-items-center">
+              <p-checkbox
+                formControlName="isSameSender"
+                inputId="isSameSender"
+                [(ngModel)]="isSameSender"
+                [binary]="true"
+              ></p-checkbox>
+              <label for="isSameSender" class="mx-2">Same Sender</label>
+            </div>
+
+            <!-- Always visible -->
+            <div class="d-flex align-items-center mx-3">
+              <p-checkbox
+                formControlName="isSameReceiver"
+                inputId="isSameReceiver"
+                [(ngModel)]="isSameReceiver"
+                [binary]="true"
+              ></p-checkbox>
+              <label for="isSameReceiver" class="mx-2">Same Receiver</label>
+            </div>
+
+            <!-- Only visible when Transaction Ratio Check is NOT checked and Amount Condition is not "less than" -->
+            <div
+              class="d-flex align-items-center mx-3"
+              *ngIf="!isRatio && !showAmountField"
+            >
+              <p-checkbox
+                formControlName="isSameAmount"
+                inputId="isSameAmount"
+                [(ngModel)]="isSameAmount"
+                [binary]="true"
+              ></p-checkbox>
+              <label for="isSameAmount" class="mx-2">Same Amount</label>
+            </div>
+
+            <!-- Always visible -->
+            <div class="d-flex align-items-center mx-3">
+              <p-checkbox
+                formControlName="isActive"
+                inputId="isActive"
+                [(ngModel)]="isActive"
+                [binary]="true"
+              ></p-checkbox>
+              <label for="isActive" class="mx-2">Active</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="previousState()"
+          >
+            Cancel
+          </button>
+          <button
+            [disabled]="editForm.invalid || isSaving"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="submit()"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

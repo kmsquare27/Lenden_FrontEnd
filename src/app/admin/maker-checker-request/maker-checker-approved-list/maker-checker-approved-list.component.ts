@@ -142,9 +142,9 @@ export class MakerCheckerApprovedListComponent implements OnInit {
       maximizable: true,
     });
 
-    this.ref.onClose.subscribe((data: any) => {
-      this.getList();
-    });
+    // this.ref.onClose.subscribe((data: any) => {
+    //   this.getList();
+    // });
   }
 
   ngOnDestroy() {

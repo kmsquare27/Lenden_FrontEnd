@@ -4,36 +4,19 @@
       <h3>Card Charge Fee History List</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
-      <button
-        class="btn btn-md btn-primary"
-        type="button"
-        (click)="onExport()"
-        [disabled]="isExportButtonEnable"
-      >
+      <button class="btn btn-md btn-primary" type="button" (click)="onExport()" [disabled]="isExportButtonEnable">
         Export
       </button>
     </div>
   </section>
 
   <div class="col-12 md:col-12">
-    <p-table
-      [value]="cardChargeHistoryList"
-      [lazy]="true"
-      (onLazyLoad)="loadData($event)"
-      [paginator]="true"
-      [rows]="queryModel.pageSize"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="totalSize"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    >
+    <p-table [value]="cardChargeHistoryList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+      [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+      [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
       <ng-template pTemplate="header">
         <tr>
           <th>SL</th>
@@ -50,7 +33,11 @@
       <ng-template pTemplate="body" let-i="rowIndex" let-cardChargeFeeInfo>
         <tr>
           <td>{{ i + 1 }}</td>
-          <td>{{ cardChargeFeeInfo.createdDate }}</td>
+          <td>{{ cardChargeFeeInfo?.createdDate | date }}
+            <small class="text-muted d-block">{{
+              cardChargeFeeInfo?.createdDate | date : "h:mm a"
+              }}</small>
+          </td>
           <td>{{ cardChargeFeeInfo.walletNumber }}</td>
           <td>{{ cardChargeFeeInfo.name }}</td>
           <td>{{ cardChargeFeeInfo.cardFee }}</td>
@@ -71,18 +58,12 @@
         <div class="p-fluid p-formgrid grid d-flex flex-wrap">
           <div class="field col-6 md:col-12 p-2">
             <label htmlFor="zip">From Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="from"
-            ></app-custom-calendar>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
           </div>
 
           <div class="field col-6 md:col-12 p-2">
             <label htmlFor="zip">To Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="to"
-            ></app-custom-calendar>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
           </div>
         </div>
 
@@ -90,33 +71,20 @@
           <div class="p-fluid p-formgrid grid d-flex flex-wrap">
             <div class="field col-6 md:col-12 p-2">
               <label htmlFor="username">User Identity</label>
-              <input
-                pInputText
-                id="username"
-                type="text"
-                placeholder="User Identity"
-                [(ngModel)]="queryModel.userIdentity"
-              />
+              <input pInputText id="username" type="text" placeholder="User Identity"
+                [(ngModel)]="queryModel.userIdentity" />
             </div>
           </div>
         </div>
 
         <div class="btn-box col-12 md:col-12 p-2 text-right">
-          <button
-            class="btn btn-md btn-secondary mx-1"
-            type="button"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-md btn-secondary mx-1" type="button" (click)="onReset(op, $event)">
             Reset
           </button>
-          <button
-            class="btn btn-primary m-1"
-            [disabled]="
+          <button class="btn btn-primary m-1" [disabled]="
               (!queryModel.toDate && queryModel.fromDate) ||
               (!queryModel.fromDate && queryModel.toDate)
-            "
-            (click)="onFilter(op, $event)"
-          >
+            " (click)="onFilter(op, $event)">
             Apply
           </button>
         </div>

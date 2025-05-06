@@ -25,7 +25,7 @@
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="bannerImage"
               >Banner Image<span class="required">*</span> (Image aspect ratio
-              must be 3.28 : 1)</label
+              must be 3.28 : 1 & size max 2MB)</label
             >
             <div class="p-inputgroup">
               <input
@@ -37,7 +37,7 @@
                 (change)="onFiledSourceChange($event)"
               />
             </div>
-            <div *ngIf="isEditMode">
+            <div *ngIf="isEditMode" class="mt-2">
               <p-image
                 *ngIf="imageChanged === false"
                 [src]="bannerDetails?.bannerImage"

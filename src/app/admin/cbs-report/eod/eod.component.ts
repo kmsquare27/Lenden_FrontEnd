@@ -3,6 +3,8 @@ import * as saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IEodReportFilter } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
+import {DatePipe} from "@angular/common";
+import {FormGroup} from "@angular/forms";
 
 @Component({
   selector: 'app-eod',
@@ -16,6 +18,12 @@ export class EODComponent implements OnInit {
   totalRecords: number = 0;
   isLoading: boolean = false;
   first: number = 0;
+  showDateInputs = false;
+  fromDate: Date | null = null;
+  toDate: Date | null = null;
+  maxFromDate = new Date();
+  selecteddate: any;
+  formattedDate: string = '';
 
   filterCriteria: IEodReportFilter = {
     year: null,
@@ -38,10 +46,12 @@ export class EODComponent implements OnInit {
   ];
 
   years: any[];
+  eodForm: FormGroup | any;
 
   constructor(
     private cbsReportService: CbsReportService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private datePipe: DatePipe
   ) {
     this.years = this.getYears();
   }
@@ -126,5 +136,68 @@ export class EODComponent implements OnInit {
     const fileName = 'Bank-Wise TCS-Report';
     const blob = new Blob([res], { type: 'application/vnd.ms-excel' });
     saveAs(blob, `${fileName}.xlsx`);
+  }
+  onDateSelect($event: any) {
+    const selectedDateTime = new Date($event);
+    this.selecteddate = selectedDateTime;
+
+    if (!isNaN(selectedDateTime.getTime())) {
+      this.formattedDate = this.formatDate(selectedDateTime);
+    }
+  }
+
+  private formatDate(date: Date): string {
+    return this.datePipe.transform(date, 'yyyy-MM-dd') || '';
+  }
+
+  startEod() {
+    this.cbsReportService.startSavingAndGLAccountEod().subscribe({
+      next: (res) => {
+        if (res.responseCode === 'S100000') {
+          this.eodReport = res.data;
+          this.totalRecords = res.data.length;
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.alertService.showCommonAlertMessage(
+          err.error?.responseMessage,
+          err.error?.responseCode
+        );
+        this.isLoading = false;
+      },
+    });
+  }
+
+  startMultipleEod() {
+    this.eodForm?.patchValue({
+      endDate: this.formattedDate
+    });
+    this.cbsReportService.startMultipleSavingAndGLAccountEod(this.eodForm?.value).subscribe({
+      next: (res) => {
+        if (res.responseCode === 'S100000') {
+          this.eodReport = res.data;
+          this.totalRecords = res.data.length;
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.alertService.showCommonAlertMessage(
+          err.error?.responseMessage,
+          err.error?.responseCode
+        );
+        this.isLoading = false;
+      },
+    });
   }
 }

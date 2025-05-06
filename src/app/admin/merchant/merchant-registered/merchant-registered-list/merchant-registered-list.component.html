@@ -53,29 +53,25 @@
         <td>{{ merchantReg.fullName }}</td>
         <td>{{ merchantReg.nid }}</td>
         <td>{{merchantReg?.accountSource === 1 ? 'Self' : 'Bulk'}}</td>
-        <td>{{merchantReg?.accountType === 1 ? 'Personal Retail' : 'Merchant'}}</td>
+        <td>{{merchantReg?.accountType === 1 ? 'Personal PRA' : 'Merchant'}}</td>
 <!--        <td>{{ getAccountStatus(merchantReg?.accountStatus) }}</td>-->
         <td>{{ getAccountStatus(merchantReg?.userLevel) }}</td>
         <td>{{merchantReg?.settlementInDays === -1 ? 'Auto' : merchantReg?.settlementInDays ? 'Manual' : null}}</td>
-        <td>{{ merchantReg.approvedDate }}</td>
+        <td>{{ merchantReg.approvedDate | date }}
+          <small class="text-muted d-block">{{
+            merchantReg.approvedDate | date : "h:mm a"
+            }}</small>
+        </td>
         <td>
-          <div class="btn-wrapper text-left">
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-eye"
-              class="p-button-rounded p-button-text"
+          <div class="btn-wrapper">
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p- button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
               [routerLink]="[merchantReg?.userIdentity]"
-            ></button>
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-pencil"
-              class="p-button-rounded p-button-text"
+            ></p-button>
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit" tooltipPosition="top"
               [routerLink]="[merchantReg?.userIdentity, 'edit']"
-            ></button>
+            ></p-button>
           </div>
         </td>
       </tr>

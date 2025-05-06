@@ -51,7 +51,7 @@
       </ng-template>
     </p-overlayPanel>
 
-    <p-table [value]="merchants" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
+    <p-table #dataTable [value]="merchants" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
       [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
       [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
       currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
@@ -93,17 +93,21 @@
               merchant.onboarderUserType
               }}</small>
           </td>
-          <td>{{ merchant.requstedAt | date : "MMM d, y, h:mm a" }}</td>
+          <td>{{ merchant.requstedAt | date }}
+            <small class="text-muted d-block">{{
+              merchant.requstedAt | date : "h:mm a"
+              }}</small>
+          </td>
           <td>
-            <div class="btn-wrapper text-left">
-              <button pButton pRipple type="button" icon="pi pi-info-circle"
-                class="p-button-rounded p-button-success p-button-text"
-                [routerLink]="['/admin/merchant/details', merchant.phoneNumber]"></button>
-              <button pButton pRipple type="button" icon="pi pi-clock"
-                class="p-button-rounded p-button-warning p-button-text" [disabled]="
-                  merchant.userLevel === 'KYC_APPROVED' ||
-                  merchant.userLevel === 'KYC_REJECTED'
-                " (click)="updateMerchantStatus(merchant)"></button>
+            <div class="btn-wrapper">
+              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                pTooltip="View Details" tooltipPosition="top"
+                [routerLink]="['/admin/merchant/details', merchant.phoneNumber]"></p-button>
+              <p-button *ngIf="merchant.userLevel !== 'KYC_APPROVED' && merchant.userLevel !== 'KYC_REJECTED'"
+                icon="fi fi-rs-memo-circle-check"
+                styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
+                pTooltip="Approve or Reject" tooltipPosition="top" (click)="updateMerchantStatus(merchant)">
+              </p-button>
             </div>
           </td>
         </tr>

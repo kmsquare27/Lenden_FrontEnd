@@ -9,6 +9,7 @@ import { ApplicationConfigService } from '../config/application-config.service';
 })
 export class TempRequestService {
   protected resourceUrl;
+  private statusWasUpdated = false;
 
   constructor(
     protected http: HttpClient,
@@ -52,12 +53,19 @@ export class TempRequestService {
     });
   }
 
+  checkStatusUpdated(): boolean {
+    const wasUpdated = this.statusWasUpdated;
+    this.statusWasUpdated = false;
+    return wasUpdated;
+  }
+
   checkRequest(id: any, status: any, remarks?: any): Observable<any> {
     const payload = {
       id,
       status,
       remarks,
     };
+    this.statusWasUpdated = true;
     return this.http.post<any>(`${this.resourceUrl}/check`, payload, {
       observe: 'response',
     });

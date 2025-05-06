@@ -1,7 +1,7 @@
 <div class="card">
   <section class="user-list-header col-12 d-flex justify-content-space mb-2">
     <div class="user-list-header__title col-6 text-left">
-      <h3>All Customers</h3>
+      <h3>All Users</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
       <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)"><i
@@ -63,11 +63,15 @@
           </span>
         </td>
         <td>{{ customer.referralCode }}</td>
-        <td>{{ customer.onBoardingsDate }}</td>
+        <td>{{ customer.onBoardingsDate | date }}
+          <small class="text-muted d-block">{{
+            customer.onBoardingsDate | date : "h:mm a"
+            }}</small>
+        </td>
         <td>
-          <div class="btn-wrapper text-left">
-            <button pButton pRipple type="button" icon="pi pi-eye"
-              class="p-button-rounded p-button-secondary p-button-text" [routerLink]="[customer?.id]"></button>
+          <div class="btn-wrapper">
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top" [routerLink]="[customer?.id]"></p-button>
           </div>
         </td>
       </tr>

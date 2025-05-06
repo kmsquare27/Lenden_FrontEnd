@@ -43,7 +43,7 @@ RUN ng build
 
 # Step 2: Use NGINX image to serve the Angular app
 FROM nginx:alpine
-ENV TZ="Asia/Dhaka"
+ENV TZ=Asia/Dhaka
 
 # Copy built Angular app from the build stage
 COPY --from=build /app/dist/bs-wallet-admin /usr/share/nginx/html

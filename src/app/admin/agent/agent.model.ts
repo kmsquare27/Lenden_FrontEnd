@@ -20,7 +20,7 @@ export interface AgentListConfig {
 }
 
 export class AgentFilter extends QueryModel {
-  status?: KycStatus;
+  status?: KycStatus | null;
   userIdentity?: string | null;
 }
 
@@ -36,11 +36,11 @@ export const AGENT_LIST_CONFIGS: {
     defaultStatus: KycStatus.KYC_SUBMITTED,
     title: 'Pending Agents',
   },
-  approved: {
-    showStatusFilter: false,
-    defaultStatus: KycStatus.KYC_APPROVED,
-    title: 'Approved Agents',
-  },
+  // approved: {
+  //   showStatusFilter: false,
+  //   defaultStatus: KycStatus.KYC_APPROVED,
+  //   title: 'Approved Agents',
+  // },
 };
 
 export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {

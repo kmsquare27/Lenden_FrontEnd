@@ -212,4 +212,43 @@ export class CbsReportService {
       this.applicationConfigService.getEndpointFor('send-money');
     return this.http.get(`${resourceUrl}/eod/summary`, { params });
   }
+
+  startTrustFundEod(): Observable<any> {
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('send-money');
+    return this.http.get(`${resourceUrl}/trust-fund/start-eod`);
+  }
+
+  startMultipleTrustFundEod(data: any): Observable<any> {
+    const params = new HttpParams().set('endDate', data.endDate);
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('send-money');
+    return this.http.get(`${resourceUrl}/trust-fund/start-multiple-eod`, { params });
+  }
+
+  startGLAccountEod(): Observable<any> {
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('send-money');
+    return this.http.get(`${resourceUrl}/trust-fund/core/gl-account/start-eod`);
+  }
+
+  startMultipleGLAccountEod(data: any): Observable<any> {
+    const params = new HttpParams().set('endDate', data.endDate);
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('send-money');
+    return this.http.get(`${resourceUrl}/trust-fund/core/gl-account/start-multiple-eod`, { params });
+  }
+
+  startSavingAndGLAccountEod(): Observable<any> {
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('send-money');
+    return this.http.get(`${resourceUrl}/trust-fund/core/savings-gl-account/start-eod`);
+  }
+
+  startMultipleSavingAndGLAccountEod(data: any): Observable<any> {
+    const params = new HttpParams().set('endDate', data.endDate);
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('send-money');
+    return this.http.get(`${resourceUrl}/trust-fund/core/savings-gl-account/start-multiple-eod`, { params });
+  }
 }

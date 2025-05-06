@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Validators } from 'ngx-editor';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -124,8 +123,8 @@ export class MultiWalletChargeConfigDetailsComponent {
           this.fb.group({
             walletId: [walletTitle, Validators.required],
             chargeValueInPercent: [
-              detail.chargeValueInPercent,
-              [Validators.required],
+              Number(detail.chargeValueInPercent),
+              [Validators.required, Validators.min(0), Validators.max(100)],
             ],
             priority: [detail.priority, Validators.required],
           })
@@ -151,18 +150,28 @@ export class MultiWalletChargeConfigDetailsComponent {
   }
 
   updateChargeValue(event: any, index: any) {
-    const newValue = event.target.value;
-    this.multiWalletChargeConfigUpdateForm
+    const newValue = Number(event.target.value);
+    const control =this.multiWalletChargeConfigUpdateForm
       .get('multiWalletChargeDetailsInfoList')
       .at(index)
       .get('chargeValueInPercent')
-      .setValue(newValue);
+    
+     control.setValue(newValue);
+     control.markAsDirty();
+     control.markAsTouched();
+     control.updateValueAndValidity();
+
+     // Force recheck of submission validity
+     this.checkSubmissionValidity();
   }
 
   checkValueAvailability(obj: any) {
+    const chargeValue = Number(obj.chargeValueInPercent);
     return (
       !!obj.walletId &&
-      obj.chargeValueInPercent !== '' &&
+      (chargeValue === 0 || !!chargeValue) &&
+      chargeValue >= 0 &&
+      chargeValue <= 100 && // Add check for max value
       !!obj.priority &&
       obj.priority !== ''
     );
@@ -191,7 +200,6 @@ export class MultiWalletChargeConfigDetailsComponent {
     delete this.multiWalletChargeConfigUpdateForm?.value.id;
 
     const formValue = {
-      ...this.multiWalletChargeConfigUpdateForm?.value,
       transactionFeatureCode:
         this.activatedRoute.snapshot.params['featureCode'],
     };
@@ -211,7 +219,7 @@ export class MultiWalletChargeConfigDetailsComponent {
           this.displayData,
           this.remarksDetails,
           this.featureCode,
-          FeatureCodeEnum.UPDATE_MULTI_WALLET_CONFIGURATION,
+          FeatureCodeEnum.UPDATE_MULTI_WALLET_CONFIGURATION
         )
         .subscribe({
           next: (res: any) => {
