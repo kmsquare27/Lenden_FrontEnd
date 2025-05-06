@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Validators } from 'ngx-editor';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AccountService } from 'src/app/auth/account.service';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
@@ -43,7 +42,6 @@ export class MultiWalletChargeConfigCreateComponent {
         .getMultiWalletMappedFeatureList()
         .pipe(catchError((error) => of(error))),
     }).subscribe((res: any) => {
-      console.log('res', res);
       this.walletIdList = [...res.walletInfoResponse?.data];
       this.transactionFeatureCodeList = [...res.featureCodeResponse?.data];
       console.log(
@@ -120,11 +118,7 @@ export class MultiWalletChargeConfigCreateComponent {
                 walletName: [walletTitle],
                 chargeValueInPercent: [
                   null,
-                  [
-                    Validators.required,
-                    Validators.minLength(0),
-                    Validators.maxLength(100),
-                  ],
+                  [Validators.required, Validators.min(0), Validators.max(100)],
                 ],
                 priority: ['', Validators.required],
                 userType: [userType],
@@ -140,23 +134,34 @@ export class MultiWalletChargeConfigCreateComponent {
   }
 
   updateChargeValue(event: any, index: any) {
-    const newValue = event.target.value;
-    this.multiWalletChargeConfigCreationForm
+    const newValue = Number(event.target.value);
+    const control = this.multiWalletChargeConfigCreationForm
       .get('multiWalletChargeDetailsInfoList')
       .at(index)
-      .get('chargeValueInPercent')
-      .setValue(Number(newValue));
+      .get('chargeValueInPercent');
+
+    control.setValue(newValue);
+    control.markAsDirty();
+    control.markAsTouched();
+    control.updateValueAndValidity();
+
+    // Force recheck of submission validity
+    this.checkSubmissionValidity();
   }
 
+  // ... existing code ...
   checkValueAvailability(obj: any) {
+    const chargeValue = Number(obj.chargeValueInPercent);
     return (
       !!obj.walletId &&
-      !!obj.chargeValueInPercent &&
-      obj.chargeValueInPercent !== '' &&
+      (chargeValue === 0 || !!chargeValue) &&
+      chargeValue >= 0 &&
+      chargeValue <= 100 && // Add check for max value
       !!obj.priority &&
       obj.priority !== ''
     );
   }
+
 
   checkSubmissionValidity() {
     let isDisable = true;
