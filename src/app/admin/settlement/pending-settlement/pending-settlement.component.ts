@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { SettlementService } from '../settlement.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { SettlementService } from '../settlement.service';
 
 @Component({
   selector: 'app-pending-settlement',
@@ -59,10 +59,9 @@ export class PendingSettlementComponent {
     if (transactionRef) {
       this.settlementService.processTransaction(transactionRef).subscribe({
         next: (response) => {
-          console.log(response);
           this.alertService.showResponseAlert(
             response.responseCode,
-            response.responseMessage
+            response.data.actionStatus
           );
         },
         error: (error) => {
