@@ -234,13 +234,7 @@ export class BulkQrListComponent implements OnInit {
           Promise.all(downloadPromises).then(() => {
             this.resetForm();
           });
-        },
-        error: (error) => {
-          this.alertService.showCommonAlertMessage(
-            'An error occurred while generating QR code.',
-            'ERROR'
-          );
-        },
+        }
       });
     } else {
       // Mark all fields as touched to trigger validation display
