@@ -103,7 +103,7 @@
               <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-success p-button-text p-button-raised"
                 pTooltip="View Details" tooltipPosition="top"
                 [routerLink]="['/admin/dsr/details', dsr?.phoneNumber]"></p-button>
-              <p-button icon="fi fi-rs-memo-circle-check"
+              <p-button  *ngIf="dsr.userLevel !== 'KYC_APPROVED' && dsr.userLevel !== 'KYC_REJECTED'" icon="fi fi-rs-memo-circle-check"
                 styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
                 pTooltip="Approve or Reject" tooltipPosition="top" [disabled]="
                   dsr?.userLevel === 'KYC_APPROVED' || dsr?.userLevel === 'KYC_REJECTED'
