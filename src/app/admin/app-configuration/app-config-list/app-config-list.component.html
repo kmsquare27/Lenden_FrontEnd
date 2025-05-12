@@ -1,0 +1,62 @@
+<div class="card">
+  <p-table 
+    #dt
+    [value]="appConfigs" 
+    [loading]="loading"
+    [paginator]="true" 
+    [rows]="10"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [rowsPerPageOptions]="[10,25,50,100]"
+    [globalFilterFields]="['platform','forceUpdateVersion','blacklistVersion','message']"
+    styleClass="p-datatable-sm">
+    
+    <ng-template pTemplate="caption">
+      <div class="flex justify-content-between">
+        <h2>App Configurations</h2>
+        <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input pInputText type="text" (input)="filterGlobal($event)" placeholder="Search..." />
+        </span>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="createdDate">Created Date <p-sortIcon field="createdDate"></p-sortIcon></th>
+        <th pSortableColumn="platform">Platform <p-sortIcon field="platform"></p-sortIcon></th>
+        <th pSortableColumn="userType">User Type <p-sortIcon field="userType"></p-sortIcon></th>
+        <th pSortableColumn="forceUpdateVersion">Force Update Version <p-sortIcon field="forceUpdateVersion"></p-sortIcon></th>
+        <th pSortableColumn="blacklistVersion">Blacklist Version <p-sortIcon field="blacklistVersion"></p-sortIcon></th>
+        <th pSortableColumn="forceUpdateEnabled">Force Update Status <p-sortIcon field="forceUpdateEnabled"></p-sortIcon></th>
+        <th pSortableColumn="message">Message <p-sortIcon field="message"></p-sortIcon></th>
+        <th>Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-appConfig>
+      <tr>
+        <td>{{appConfig.createdDate | date:'medium'}}</td>
+        <td>{{appConfig.platform}}</td>
+        <td>{{appConfig.userType}}</td>
+        <td>{{appConfig.forceUpdateVersion}}</td>
+        <td>{{appConfig.blacklistVersion}}</td>
+        <td>
+          <p-tag [severity]="appConfig.forceUpdateEnabled ? 'success' : 'danger'">
+            {{appConfig.forceUpdateEnabled ? 'Enabled' : 'Disabled'}}
+          </p-tag>
+        </td>
+        <td>{{appConfig.message}}</td>
+        <td>
+          <button pButton icon="pi pi-pencil" class="p-button-rounded p-button-text" (click)="editAppConfig(appConfig)"></button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="8" class="text-center">No app configurations found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
