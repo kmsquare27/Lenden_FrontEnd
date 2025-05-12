@@ -45,7 +45,7 @@
                 <th>Transaction Ref</th>
                 <th>Aggregator Ref</th>
                 <th>Amount</th>
-                <th>Status</th>
+                <!-- <th>Status</th> -->
                 <th>Settlement Status</th>
                 <th>Date</th>
             </tr>
@@ -53,46 +53,46 @@
         <ng-template pTemplate="body" let-i="rowIndex" let-transaction>
             <tr>
                 <td>{{i+1}}</td>
-                <td>{{transaction.fromWalletAccount}}</td>
-                <td>{{transaction.transactionFeatureName | slice: 0:20}}
-                    <span *ngIf="transaction.transactionFeatureName.length > 20">...</span>
+                <td>{{transaction?.fromWalletAccount}}</td>
+                <td>{{transaction?.transactionFeatureName | slice: 0:20}}
+                    <span *ngIf="transaction?.transactionFeatureName.length > 20">...</span>
                     <span>
-                        <button *ngIf="transaction.transactionFeatureName.length > 20" pButton pRipple type="button"
+                        <button *ngIf="transaction?.transactionFeatureName?.length > 20" pButton pRipple type="button"
                             icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
-                            (click)="show(transaction.transactionFeatureName)"></button>
+                            (click)="show(transaction?.transactionFeatureName)"></button>
                     </span>
                 </td>
-                <td>{{transaction.transactionRefNo | slice: 0:20}}
-                    <span *ngIf="transaction.transactionRefNo.length > 20">...</span>
+                <td>{{transaction?.transactionRefNo | slice: 0:20}}
+                    <span *ngIf="transaction?.transactionRefNo?.length > 20">...</span>
                     <span>
-                        <button *ngIf="transaction.transactionRefNo.length > 20" pButton pRipple type="button"
+                        <button *ngIf="transaction?.transactionRefNo?.length > 20" pButton pRipple type="button"
                             icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
-                            (click)="show(transaction.transactionRefNo)"></button>
+                            (click)="show(transaction?.transactionRefNo)"></button>
                     </span>
                 </td>
-                <td>{{transaction.aggregatorRefNo | slice: 0:20}}
-                    <span *ngIf="transaction.aggregatorRefNo.length > 20">...</span>
+                <td>{{transaction?.aggregatorRefId | slice: 0:20}}
+                    <span *ngIf="transaction?.aggregatorRefId?.length > 20">...</span>
                     <span>
-                        <button *ngIf="transaction.aggregatorRefNo.length > 20" pButton pRipple type="button"
+                        <button *ngIf="transaction?.aggregatorRefId?.length > 20" pButton pRipple type="button"
                             icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
-                            (click)="show(transaction.aggregatorRefNo)"></button>
+                            (click)="show(transaction?.aggregatorRefId)"></button>
                     </span>
                 </td>
-                <td>{{'BDT ' + (transaction.transactionAmount | number:'.2-4')}}</td>
-                <td>
-                    {{transaction.transactionStatus }}
-                </td>
-                <td>{{transaction.settlementStatus | slice: 0:10}}
-                    <span *ngIf="transaction.settlementStatus.length > 10">...</span>
+                <td>{{'BDT ' + (transaction?.transactionAmount | number:'.2-4')}}</td>
+                <!-- <td>
+                    {{transaction?.transactionStatus }}
+                </td> -->
+                <td>{{transaction?.settlementStatus | slice: 0:10}}
+                    <span *ngIf="transaction?.settlementStatus?.length > 10">...</span>
                     <span>
-                        <button *ngIf="transaction.settlementStatus.length > 10" pButton pRipple type="button"
+                        <button *ngIf="transaction?.settlementStatus?.length > 10" pButton pRipple type="button"
                             icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
-                            (click)="show(transaction.settlementStatus)"></button>
+                            (click)="show(transaction?.settlementStatus)"></button>
                     </span>
                 </td>
-                <td>{{transaction.transactionDate | date}}
+                <td>{{transaction?.transactionDate | date}}
                     <small class="text-muted d-block">
-                        {{transaction.transactionDate | date : "h:mm a"}}
+                        {{transaction?.transactionDate | date : "h:mm a"}}
                     </small>
                 </td>
             </tr>
