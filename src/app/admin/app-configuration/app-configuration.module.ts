@@ -13,6 +13,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { FormsModule } from '@angular/forms';
+import { DialogModule } from 'primeng/dialog';
 
 @NgModule({
   declarations: [
@@ -30,7 +31,8 @@ import { FormsModule } from '@angular/forms';
     ButtonModule,
     TableModule,
     TagModule,
-    FormsModule
+    FormsModule,
+    DialogModule
   ]
 })
 export class AppConfigurationModule { }

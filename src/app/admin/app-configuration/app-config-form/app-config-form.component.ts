@@ -4,6 +4,8 @@ import { AppConfig } from '../app-configuration.model';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppConfigurationService } from '../app-configuration.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-app-config-form',
@@ -23,11 +25,18 @@ export class AppConfigFormComponent implements OnInit {
     { label: 'DSR', value: UserType.DSR }
   ];
 
+  previousData: any;
+  updatedData: any;
+  displayData: any;
+  remarksDetails: any;
+
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
-    private appConfigService: AppConfigurationService
+    private appConfigService: AppConfigurationService,
+    private tempRequestService: TempRequestService,
+    private alertService: AlertService
   ) {
     this.initForm();
   }
@@ -59,21 +68,11 @@ export class AppConfigFormComponent implements OnInit {
 
   private loadAppConfig(id: number): void {
     this.appConfigService.getAppConfigById(id).subscribe({
-      next: (config) => {
+      next: (response) => {
         this.appConfigForm.patchValue({
-          blacklistVersion: config.blacklistVersion,
-          forceUpdateEnabled: config.forceUpdateEnabled,
-          forceUpdateVersion: config.forceUpdateVersion,
-          link: config.link,
-          message: config.message,
-          platform: config.platform,
-          userType: config.userType,
-          requestAuthKey: config.requestAuthKey,
-          isServiceAvailable: config.isServiceAvailable,
-          deviceBindingEnabled: config.deviceBindingEnabled,
-          notificationMessageBn: config.notificationMessageBn,
-          notificationMessageEn: config.notificationMessageEn
+          ...response.data
         });
+        this.previousData = { ...response.data };
       },
       error: (error) => {
         console.error('Error loading app config:', error);
@@ -84,24 +83,33 @@ export class AppConfigFormComponent implements OnInit {
   onSubmit(): void {
     if (this.appConfigForm.valid) {
       const formData: AppConfig = this.appConfigForm.value;
-      
+      this.updatedData = { ...formData };
+      this.displayData = JSON.stringify(this.updatedData);
+
       if (this.isEditMode) {
         const id = this.route.snapshot.params['id'];
-        this.appConfigService.updateAppConfig(id, formData).subscribe({
-          next: () => {
+        this.remarksDetails = this.tempRequestService.compareChanges(
+          this.previousData,
+          this.updatedData
+        );
+        this.appConfigService.updateAppConfig(id, formData, this.displayData, this.remarksDetails).subscribe({
+          next: (res) => {
+            this.alertService.showCommonAlertMessage(res.body?.responseMessage, res.body?.responseCode);
             this.router.navigate(['/admin/app-configuration']);
           },
           error: (error) => {
-            console.error('Error updating app config:', error);
+            this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Error updating app config', error.error?.responseCode);
           }
         });
       } else {
-        this.appConfigService.createAppConfig(formData).subscribe({
-          next: () => {
+        this.remarksDetails = 'New data has been created';
+        this.appConfigService.createAppConfig(formData, this.displayData, this.remarksDetails).subscribe({
+          next: (res) => {
+            this.alertService.showCommonAlertMessage(res.body?.responseMessage, res.body?.responseCode);
             this.router.navigate(['/admin/app-configuration']);
           },
           error: (error) => {
-            console.error('Error creating app config:', error);
+            this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Error creating app config', error.error?.responseCode);
           }
         });
       }
