@@ -41,7 +41,7 @@ export class PushNotificationConfigFormComponent implements OnInit {
     this.configForm = this.fb.group({
       id: [''],
       topicKey: ['', Validators.required],
-      topicName: ['', Validators.required],
+      topicName: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9-_.~%]{1,900}$')]],
       description: ['', Validators.required],
       isActive: [false],
     });
