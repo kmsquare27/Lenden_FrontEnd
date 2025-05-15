@@ -22,7 +22,12 @@
                         <small
                             *ngIf="configForm.get('topicName').invalid && (configForm.get('topicName').dirty || configForm.get('topicName').touched)"
                             class="text-danger">
-                            Topic Name is required
+                            <ng-container *ngIf="configForm.get('topicName').errors?.['required']">
+                                Topic Name is required
+                            </ng-container>
+                            <ng-container *ngIf="configForm.get('topicName').errors?.['pattern']">
+                                Topic Name must contain only letters, numbers, and special characters (-_.~%)
+                            </ng-container>
                         </small>
                     </div>
                     <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
