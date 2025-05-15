@@ -34,5 +34,13 @@ export interface IEkycStatResponse {
   textInfo: boolean | null;
   nidPhoto: boolean | null;
   appPhoto: boolean | null;
+  data?: Array<{
+    label: string;
+    ocrValue: string;
+    ecValue: string;
+    matchingScore: number | null;
+    referenceScore: number | null;
+    status: boolean;
+  }>;
 }
 

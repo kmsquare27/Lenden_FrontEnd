@@ -199,8 +199,8 @@
             <td>{{ item.label || "--" }}</td>
             <td>{{ item.ocrValue || "--" }}</td>
             <td>{{ item.ecValue || "--" }}</td>
-            <td>{{ item.matchingScore ?? "--" }}</td>
-            <td>{{ item.referenceScore ?? "--" }}</td>
+            <td>{{ item.matchingScore !== null ? item.matchingScore : "--" }}</td>
+            <td>{{ item.referenceScore !== null ? item.referenceScore : "--" }}</td>
             <td class="position-relative">
               <span
                 [ngClass]="{
