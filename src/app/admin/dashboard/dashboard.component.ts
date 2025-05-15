@@ -111,4 +111,9 @@ export class DashboardComponent {
   formatBalance(balance: string): string {
     return '৳ ' + balance;
   }
+  
+  numberFormat(value: number): string {
+    const [integerPart, decimalPart] = value.toString().split('.');
+    return integerPart.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (decimalPart ? '.' + decimalPart : '');
+  }
 }

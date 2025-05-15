@@ -131,7 +131,7 @@ export class MerchantRegistrationComponent implements OnInit {
         ],
       ],
       email: ['', [Validators.email]],
-      dob: ['', [Validators.required, AgeValidatorService.validate(18)]],
+      dob: ['', [Validators.required, AgeValidatorService.validate()]],
       presentaddress: ['', Validators.required],
       presentPostalcode: ['', Validators.required],
       presentDistrict: ['', Validators.required],

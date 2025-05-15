@@ -2,7 +2,7 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 import moment from 'moment';
 
 export class AgeValidatorService {
-  static validate(minAge: number = 18) {
+  static validate(minAge: number = 18, maxAge: number = 100) {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!control.value) return null;
 
@@ -10,7 +10,13 @@ export class AgeValidatorService {
       if (!dob.isValid()) return { invalidDate: true };
 
       const age = moment().diff(dob, 'years');
-      return age >= minAge ? null : { underage: { requiredAge: minAge } };
+      if (age < minAge) {
+        return { underage: { requiredAge: minAge } };
+      }
+      if (age > maxAge) {
+        return { overage: { maxAge: maxAge } };
+      }
+      return null;
     };
   }
 
@@ -26,6 +32,10 @@ export class AgeValidatorService {
     if (control.errors?.['underage'] && control.touched) {
       const minAge = control.errors?.['underage']?.requiredAge || 18;
       return `You must be at least ${minAge} years old to register`;
+    }
+    if (control.errors?.['overage'] && control.touched) {
+      const maxAge = control.errors?.['overage']?.maxAge || 100;
+      return `You must be younger than ${maxAge} years old to register`;
     }
     return '';
   }
