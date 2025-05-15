@@ -25,21 +25,20 @@
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
-        <th>Created Date</th>
         <th>Platform</th>
         <th>User Type</th>
         <th>Force Update Version</th>
         <th>Blacklist Version</th>
         <th>Force Update Status</th>
         <th>Message</th>
-        <th>Actions</th>
+        <th>Created Date</th>
+        <th class="text-center">Action</th>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="body" let-appConfig let-i="rowIndex">
       <tr>
         <td>{{i + 1}}</td>
-        <td>{{appConfig.createdDate | date:'medium'}}</td>
         <td>{{appConfig.platform}}</td>
         <td>{{ getUserTypeLabel(appConfig.userType) }}</td>
         <td>{{appConfig.forceUpdateVersion}}</td>
@@ -64,7 +63,12 @@
               (click)="show(appConfig.message)"></button>
           </span>
         </td>
-        <td class="text-center">
+        <td>{{appConfig.createdDate | date}}
+          <small class="text-muted d-block">{{
+            appConfig.createdDate | date : "h:mm a"
+            }}</small>
+        </td>
+        <td>
           <div class="btn-wrapper">
             <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
               pTooltip="View Details" tooltipPosition="top"
