@@ -13,4 +13,8 @@ export interface AppConfig {
     deviceBindingEnabled?: boolean;
     notificationMessageBn?: string;
     notificationMessageEn?: string;
+    blackListed?: boolean;
+    hiddenFeatureVersion?: string;
+    hiddenFeatureStatus?: boolean;
+    isActive?: boolean;
 }

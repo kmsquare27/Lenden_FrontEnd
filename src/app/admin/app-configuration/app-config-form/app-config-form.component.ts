@@ -42,40 +42,45 @@ export class AppConfigFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const id = this.route.snapshot.params['id'];
+    const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.isEditMode = true;
-      this.loadAppConfig(id);
+      this.loadAppConfig(Number(id));
     }
   }
 
   private initForm(): void {
     this.appConfigForm = this.fb.group({
       blacklistVersion: ['', Validators.required],
-      forceUpdateEnabled: [false],
       forceUpdateVersion: ['', Validators.required],
-      link: ['', [Validators.required, Validators.pattern('https?://.+')]],
-      message: ['', Validators.required],
+      link: [''],
+      message: [''],
       platform: ['', Validators.required],
-      userType: [0, Validators.required],
+      userType: ['', Validators.required],
       requestAuthKey: ['', Validators.required],
+      notificationMessageBn: [''],
+      notificationMessageEn: [''],
+      forceUpdateEnabled: [false],
       isServiceAvailable: [false],
       deviceBindingEnabled: [false],
-      notificationMessageBn: ['', Validators.required],
-      notificationMessageEn: ['', Validators.required]
+      blackListed: [false],
+      hiddenFeatureVersion: [''],
+      hiddenFeatureStatus: [false],
+      isActive: [false]
     });
   }
 
   private loadAppConfig(id: number): void {
     this.appConfigService.getAppConfigById(id).subscribe({
       next: (response) => {
-        this.appConfigForm.patchValue({
-          ...response.data
-        });
-        this.previousData = { ...response.data };
+        if (response && response.data) {
+          this.appConfigForm.patchValue(response.data);
+          this.previousData = { ...response.data };
+        }
       },
       error: (error) => {
         console.error('Error loading app config:', error);
+        this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Error loading app configuration', 'error');
       }
     });
   }
@@ -87,14 +92,18 @@ export class AppConfigFormComponent implements OnInit {
       this.displayData = JSON.stringify(this.updatedData);
 
       if (this.isEditMode) {
-        const id = this.route.snapshot.params['id'];
+        const id = Number(this.route.snapshot.paramMap.get('id'));
+        if (!id) {
+          this.alertService.showCommonAlertMessage('Invalid ID', 'error');
+          return;
+        }
         this.remarksDetails = this.tempRequestService.compareChanges(
           this.previousData,
           this.updatedData
         );
         this.appConfigService.updateAppConfig(id, formData, this.displayData, this.remarksDetails).subscribe({
-          next: (res) => {
-            this.alertService.showCommonAlertMessage(res.body?.responseMessage, res.body?.responseCode);
+          next: (response) => {
+            this.alertService.showCommonAlertMessage(response.body?.responseMessage, response.body?.responseCode);
             this.router.navigate(['/admin/app-configuration']);
           },
           error: (error) => {
@@ -104,8 +113,8 @@ export class AppConfigFormComponent implements OnInit {
       } else {
         this.remarksDetails = 'New data has been created';
         this.appConfigService.createAppConfig(formData, this.displayData, this.remarksDetails).subscribe({
-          next: (res) => {
-            this.alertService.showCommonAlertMessage(res.body?.responseMessage, res.body?.responseCode);
+          next: (response) => {
+            this.alertService.showCommonAlertMessage(response.body?.responseMessage, response.body?.responseCode);
             this.router.navigate(['/admin/app-configuration']);
           },
           error: (error) => {
