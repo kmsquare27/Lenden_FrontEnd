@@ -178,7 +178,7 @@ export class PushNotificationFormComponent implements OnInit {
               res.body.responseMessage,
               res.body.responseCode
             );
-            this.router.navigate(['/admin/push-notification']);
+            this.router.navigate(['/admin/notification-template/push-notification']);
           },
           error: (err: any) => {
             this.alertService.showCommonAlertMessage(

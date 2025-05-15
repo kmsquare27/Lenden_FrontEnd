@@ -668,6 +668,13 @@ const routes: Routes = [
             (m) => m.FraudManagementModule
           ),
       },
+      {
+        path: 'app-configuration',
+        loadChildren: () =>
+          import('./app-configuration/app-configuration.module').then(
+            (m) => m.AppConfigurationModule
+          ),
+      },
     ],
   },
 ];
