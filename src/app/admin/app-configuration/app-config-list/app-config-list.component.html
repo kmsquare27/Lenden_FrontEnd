@@ -1,0 +1,103 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>App Configurations</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-primary" [routerLink]="['/admin/app-configuration/create']">
+        <i class="uil-plus"></i>
+        Create
+      </button>
+    </div>
+  </section>
+
+  <p-table 
+    #dt
+    [value]="appConfigs" 
+    [paginator]="true" 
+    [rows]="10"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    [rowsPerPageOptions]="[10,25,50,100]"
+    [globalFilterFields]="['platform','forceUpdateVersion','blacklistVersion','message']"
+    styleClass="p-datatable-sm">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Platform</th>
+        <th>User Type</th>
+        <th>Force Update Version</th>
+        <th>Blacklist Version</th>
+        <th>Force Update Status</th>
+        <th>Message</th>
+        <th>Created Date</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-appConfig let-i="rowIndex">
+      <tr>
+        <td>{{i + 1}}</td>
+        <td>{{appConfig.platform}}</td>
+        <td>{{ getUserTypeLabel(appConfig.userType) }}</td>
+        <td>{{appConfig.forceUpdateVersion}}</td>
+        <td>{{appConfig.blacklistVersion}}</td>
+        <td>
+          <span
+            [ngClass]="{
+              'bg-green-100 text-green-800': appConfig.forceUpdateEnabled,
+              'bg-red-100 text-red-800': !appConfig.forceUpdateEnabled
+            }"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+          >
+            {{ appConfig.forceUpdateEnabled ? 'Enabled' : 'Disabled' }}
+          </span>
+        </td>
+        <td>
+          {{appConfig.message | slice: 0:20}}
+          <span *ngIf="appConfig.message?.length > 20">...</span>
+          <span>
+            <button *ngIf="appConfig.message?.length > 20" pButton pRipple type="button"
+              icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(appConfig.message)"></button>
+          </span>
+        </td>
+        <td>{{appConfig.createdDate | date}}
+          <small class="text-muted d-block">{{
+            appConfig.createdDate | date : "h:mm a"
+            }}</small>
+        </td>
+        <td>
+          <div class="btn-wrapper">
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
+              (onClick)="viewAppConfig(appConfig)"></p-button>
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="['./', 'edit', appConfig.id]"></p-button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9" class="text-center">No app configurations found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog header="App Config Details" [(visible)]="viewDialogVisible" [modal]="true" [style]="{width: '600px', maxWidth: '95vw'}" (onHide)="viewDialogData = null" [contentStyle]="{'overflow-x': 'auto'}">
+  <ng-template pTemplate="content">
+    <table class="table table-sm w-100">
+      <tbody>
+        <tr *ngFor="let key of viewDialogDataKeys">
+          <td class="font-weight-bold text-right pr-2">{{ key }}</td>
+          <td>{{ viewDialogData[key] }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </ng-template>
+</p-dialog>
