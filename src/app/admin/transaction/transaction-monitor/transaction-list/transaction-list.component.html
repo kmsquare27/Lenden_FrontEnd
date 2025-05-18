@@ -7,17 +7,28 @@
         <div class="p-fluid p-formgrid grid d-flex flex-wrap">
           <div class="field col-6 md:col-12 p-2">
             <label htmlFor="zip">From Date</label>
-            <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+            <app-custom-calendar
+              [queryModel]="this.queryModel"
+              calendarType="from"
+            ></app-custom-calendar>
           </div>
 
           <div class="field col-6 md:col-12 p-2">
             <label htmlFor="zip">To Date</label>
-            <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+            <app-custom-calendar
+              [queryModel]="this.queryModel"
+              calendarType="to"
+            ></app-custom-calendar>
           </div>
         </div>
 
         <div>
-          <p-fieldset legend="Advance Filter" [toggleable]="true" [collapsed]="true" styleClass="p-2">
+          <p-fieldset
+            legend="Advance Filter"
+            [toggleable]="true"
+            [collapsed]="true"
+            styleClass="p-2"
+          >
             <div class="p-fluid p-formgrid grid d-flex flex-wrap">
               <!-- <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="username">Wallet No.</label>
@@ -30,72 +41,133 @@
               </div> -->
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="search">Transaction Category</label>
-                <p-dropdown [options]="transactionCategories" [filter]="false"
-                  (onChange)="getTransactionFeaturesByCategory($event.value)" placeholder="All"
-                  optionLabel="transactionCategoryName" optionValue="transactionCategoryCode"
-                  [(ngModel)]="queryModel.transactionCategoryCode"></p-dropdown>
+                <p-dropdown
+                  [options]="transactionCategories"
+                  [filter]="true"
+                  (onChange)="getTransactionFeaturesByCategory($event.value)"
+                  placeholder="All"
+                  optionLabel="transactionCategoryName"
+                  optionValue="transactionCategoryCode"
+                  [(ngModel)]="queryModel.transactionCategoryCode"
+                ></p-dropdown>
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="search">Transaction Feature</label>
-                <p-dropdown [options]="transactionFeatures" [filter]="false" placeholder="Select feature"
-                  optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
-                  [(ngModel)]="queryModel.transactionFeatureCode"></p-dropdown>
+                <p-dropdown
+                  [options]="transactionFeatures"
+                  [filter]="true"
+                  placeholder="Select feature"
+                  optionLabel="transactionFeatureDescription"
+                  optionValue="transactionFeatureCode"
+                  [(ngModel)]="queryModel.transactionFeatureCode"
+                ></p-dropdown>
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="username">Sender</label>
-                <input pInputText id="username" type="text" [(ngModel)]="queryModel.senderWalletNo"
-                  (ngModelChange)="onFieldChange($event, 'senderWalletNo')" />
+                <input
+                  pInputText
+                  id="username"
+                  type="text"
+                  [(ngModel)]="queryModel.senderWalletNo"
+                  (ngModelChange)="onFieldChange($event, 'senderWalletNo')"
+                />
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="search">Receiver</label>
-                <input pInputText id="search" type="text" [(ngModel)]="queryModel.receiverWalletNo"
-                  (ngModelChange)="onFieldChange($event, 'receiverWalletNo')" />
+                <input
+                  pInputText
+                  id="search"
+                  type="text"
+                  [(ngModel)]="queryModel.receiverWalletNo"
+                  (ngModelChange)="onFieldChange($event, 'receiverWalletNo')"
+                />
               </div>
 
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="username">Transaction Reference No</label>
-                <input pInputText id="username" type="text" [(ngModel)]="queryModel.transactionRefNo"
-                  (ngModelChange)="onFieldChange($event, 'transactionRefNo')" />
+                <input
+                  pInputText
+                  id="username"
+                  type="text"
+                  [(ngModel)]="queryModel.transactionRefNo"
+                  (ngModelChange)="onFieldChange($event, 'transactionRefNo')"
+                />
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="username">Transaction Amount</label>
-                <input pInputText id="amount" type="number" [(ngModel)]="queryModel.amount"
-                  (ngModelChange)="queryModel.amount= $event.trim()" />
+                <input
+                  pInputText
+                  id="amount"
+                  type="number"
+                  [(ngModel)]="queryModel.amount"
+                  (ngModelChange)="queryModel.amount = $event.trim()"
+                />
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="state">Status</label>
-                <p-dropdown [options]="dropdownItems" optionLabel="label" optionValue="value"
-                  [(ngModel)]="queryModel.transactionStatus" placeholder="Select transaction status"></p-dropdown>
+                <p-dropdown
+                  [options]="dropdownItems"
+                  optionLabel="label"
+                  optionValue="value"
+                  [(ngModel)]="queryModel.transactionStatus"
+                  [filter]="true"
+                  placeholder="Select transaction status"
+                ></p-dropdown>
               </div>
 
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="state">User Type</label>
-                <p-dropdown [options]="userTypeList" optionLabel="label" optionValue="value"
-                  [(ngModel)]="queryModel.userType" placeholder="Select User Type"></p-dropdown>
+                <p-dropdown
+                  [options]="userTypeList"
+                  optionLabel="label"
+                  optionValue="value"
+                  [filter]="true"
+                  [(ngModel)]="queryModel.userType"
+                  placeholder="Select User Type"
+                ></p-dropdown>
               </div>
-
             </div>
           </p-fieldset>
         </div>
 
         <div class="btn-box col-12 md:col-12 p-2 text-right">
-          <button class="btn btn-md btn-primary" type="button" (click)="onFilter()">
+          <button
+            class="btn btn-md btn-primary"
+            type="button"
+            (click)="onFilter()"
+          >
             <i class="pi pi-filter"></i>
             Filter
           </button>
-          <button class="btn btn-md btn-secondary mx-1" type="button" (click)="onReset()">
+          <button
+            class="btn btn-md btn-secondary mx-1"
+            type="button"
+            (click)="onReset()"
+          >
             Reset
           </button>
-          <button class="btn btn-md btn-primary" type="button" (click)="onExport()">
+          <button
+            class="btn btn-md btn-primary"
+            type="button"
+            (click)="onExport()"
+          >
             Export
           </button>
         </div>
       </section>
     </div>
 
-    <p-table [value]="transactionList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-      [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-      [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <p-table
+      [value]="transactionList"
+      [lazy]="true"
+      (onLazyLoad)="loadData($event)"
+      [paginator]="true"
+      [rows]="queryModel.pageSize"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [totalRecords]="totalSize"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    >
       <ng-template pTemplate="header">
         <tr>
           <th>SL</th>
@@ -119,7 +191,7 @@
       </ng-template>
       <ng-template pTemplate="body" let-i="rowIndex" let-transactionInfo>
         <tr>
-          <td>{{i + 1}}</td>
+          <td>{{ i + 1 }}</td>
           <td>{{ transactionInfo.userIdentity }}</td>
           <td>{{ transactionInfo.transactionRef }}</td>
           <td>{{ transactionInfo.journalEntryRef }}</td>
@@ -144,9 +216,13 @@
           <td>{{ transactionInfo.remarks }}</td>
           <td>{{ transactionInfo.transactionDate }}</td>
           <td>
-            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top"
-              [routerLink]="['./', 'details', transactionInfo.transactionRef]"></p-button>
+            <p-button
+              icon="pi pi-eye"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details"
+              tooltipPosition="top"
+              [routerLink]="['./', 'details', transactionInfo.transactionRef]"
+            ></p-button>
           </td>
         </tr>
       </ng-template>

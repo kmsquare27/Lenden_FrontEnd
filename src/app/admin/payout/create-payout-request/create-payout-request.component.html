@@ -2,7 +2,7 @@
   <div class="card">
     <div class="card-title">
       <h3>
-        {{ isEditMode ? "Details of " : "Create Merchant" }} Payout Request
+        {{ isEditMode ? "Details of " : "Create Merchant" }} Cashout Request
       </h3>
     </div>
     <div class="col-12 border-red">
@@ -115,6 +115,7 @@
                 formControlName="bankName"
                 [placeholder]="'Select Bank'"
                 [showClear]="true"
+                [filter]="true"
                 styleClass="w-full"
                 (onChange)="onBankNameChange()"
                 [ngClass]="{
@@ -136,6 +137,7 @@
                 formControlName="withdrawalBranchName"
                 [placeholder]="'Select Bank Branch'"
                 [showClear]="true"
+                [filter]="true"
                 styleClass="w-full"
                 (onChange)="onBranchChange($event)"
                 [ngClass]="{

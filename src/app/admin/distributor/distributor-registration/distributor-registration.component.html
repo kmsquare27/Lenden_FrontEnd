@@ -1,4 +1,6 @@
-<div class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:items-center p-4 bg-white shadow-sm">
+<div
+  class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:items-center p-4 bg-white shadow-sm"
+>
   <!-- Left side with title and subtitle -->
   <div class="flex flex-col space-y-2">
     <h1 class="text-2xl font-bold text-gray-800">Distributor Registration</h1>
@@ -10,7 +12,10 @@
 
   <!-- Right side with buttons -->
   <div class="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-3">
-    <button class="btn btn-primary btn-md" (click)="exportDistributorOnboardingTemplate()">
+    <button
+      class="btn btn-primary btn-md"
+      (click)="exportDistributorOnboardingTemplate()"
+    >
       <i class="fas fa-download mr-2"></i>
       <span>Download Template</span>
     </button>
@@ -18,10 +23,15 @@
       <i class="fas fa-upload mr-2"></i>
       <span>Bulk Upload</span>
     </button>
-    <input #fileInput type="file" (change)="onBulkUpload($event)" accept=".xlsx,.xls" class="hidden" />
+    <input
+      #fileInput
+      type="file"
+      (change)="onBulkUpload($event)"
+      accept=".xlsx,.xls"
+      class="hidden"
+    />
   </div>
 </div>
-
 
 <div class="flex flex-col space-y-4">
   <!-- Stepper Section -->
@@ -281,6 +291,7 @@
                 [placeholder]="'Select Gender'"
                 [showClear]="true"
                 styleClass="w-full"
+                [filter]="true"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['gender'].touched &&
@@ -355,6 +366,7 @@
                 [placeholder]="'Select Occupation'"
                 [showClear]="true"
                 styleClass="w-full"
+                [filter]="true"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['occupation'].touched &&
@@ -374,30 +386,44 @@
             </div>
 
             <!-- Date of Birth -->
-          <div class="field mb-0">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">
-              Date of Birth <span class="text-red-500">*</span>
-            </label>
-            <p-calendar formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full"
-              [defaultDate]="defaultCalendarDate" [maxDate]="defaultCalendarDate" [readonlyInput]="true" [ngClass]="{
-                            'ng-invalid ng-dirty':
-                              basicInfoForm.controls['dob'].touched &&
-                              basicInfoForm.controls['dob'].invalid
-                          }">
-            </p-calendar>
-            <small class="text-red-500 mt-1 block" *ngIf="
-                            basicInfoForm.controls['dob'].touched &&
-                            basicInfoForm.controls['dob'].hasError('required')
-                          ">
-              Please select Date of Birth
-            </small>
-            <small class="text-red-500 mt-1 block" *ngIf="
-                            basicInfoForm.controls['dob'].touched &&
-                            basicInfoForm.controls['dob'].hasError('underage')
-                          ">
-              Age must be between 18 and 100 years old to register
-            </small>
-          </div>
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Date of Birth <span class="text-red-500">*</span>
+              </label>
+              <p-calendar
+                formControlName="dob"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                styleClass="w-full"
+                [defaultDate]="defaultCalendarDate"
+                [maxDate]="defaultCalendarDate"
+                [readonlyInput]="true"
+                [ngClass]="{
+                  'ng-invalid ng-dirty':
+                    basicInfoForm.controls['dob'].touched &&
+                    basicInfoForm.controls['dob'].invalid
+                }"
+              >
+              </p-calendar>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  basicInfoForm.controls['dob'].touched &&
+                  basicInfoForm.controls['dob'].hasError('required')
+                "
+              >
+                Please select Date of Birth
+              </small>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  basicInfoForm.controls['dob'].touched &&
+                  basicInfoForm.controls['dob'].hasError('underage')
+                "
+              >
+                Age must be between 18 and 100 years old to register
+              </small>
+            </div>
           </div>
         </div>
 
@@ -461,6 +487,7 @@
                   formControlName="presentDistrict"
                   [placeholder]="'Select District'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPresentDistrictChange()"
                   [ngClass]="{
@@ -495,6 +522,7 @@
                   formControlName="presentThana"
                   [placeholder]="'Select Present Thana'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPresentThanaChange()"
                   [ngClass]="{
@@ -526,6 +554,7 @@
                   formControlName="presentPostalcode"
                   [placeholder]="'Select Postal Code'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -594,6 +623,7 @@
                   formControlName="permanentDistrict"
                   [placeholder]="'Select District'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPermanentDistrictChange()"
                   [ngClass]="{
@@ -628,6 +658,7 @@
                   formControlName="permanentThana"
                   [placeholder]="'Select Permanent Thana'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPermanentThanaChange()"
                   [ngClass]="{
@@ -661,6 +692,7 @@
                   formControlName="permanentPostalcode"
                   [placeholder]="'Select Postal Code'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -767,6 +799,7 @@
                   formControlName="businessType"
                   [placeholder]="'Select Business Type'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -838,6 +871,7 @@
                   formControlName="businessDivision"
                   [placeholder]="'Select Business Division'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onBusinessDivisionChange($event.value.value)"
                   [ngClass]="{
@@ -871,6 +905,7 @@
                   formControlName="businessDistrict"
                   [placeholder]="'Select Business District'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onBusinessDistrictChange()"
                   [ngClass]="{
@@ -904,6 +939,7 @@
                   formControlName="businessThana"
                   [placeholder]="'Select Business Thana'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -1004,6 +1040,7 @@
                 formControlName="bankName"
                 [placeholder]="'Select Bank'"
                 [showClear]="true"
+                [filter]="true"
                 styleClass="w-full"
                 (onChange)="onBankNameChange()"
                 [ngClass]="{
@@ -1036,6 +1073,7 @@
                 [placeholder]="'Select Bank Branch'"
                 [showClear]="true"
                 styleClass="w-full"
+                [filter]="true"
                 (onChange)="onBranchChange($event)"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
@@ -1674,8 +1712,13 @@
     </form>
   </div>
 </div>
-<p-dialog header="Bulk Upload Result" [(visible)]="showBulkUploadResult" [modal]="true" [style]="{ width: '600px' }"
-  [closable]="false">
+<p-dialog
+  header="Bulk Upload Result"
+  [(visible)]="showBulkUploadResult"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  [closable]="false"
+>
   <div *ngIf="bulkUploadResult">
     <div class="mb-3 text-danger">
       <strong>Note:</strong> Closing this dialog will destroy the result data.
@@ -1693,9 +1736,16 @@
           <td class="text-left">Success</td>
           <td class="text-center">{{ bulkUploadResult?.successCount }}</td>
           <td class="text-center">
-            <button *ngIf="bulkUploadResult?.successEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.successEntriesExcelDownloadUrl)"
-              title="Download Success">
+            <button
+              *ngIf="bulkUploadResult?.successEntriesExcelDownloadUrl"
+              class="btn btn-link p-0 ml-2"
+              (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.successEntriesExcelDownloadUrl
+                )
+              "
+              title="Download Success"
+            >
               <i class="pi pi-download"></i>
             </button>
           </td>
@@ -1704,8 +1754,16 @@
           <td class="text-left">Duplicates</td>
           <td class="text-center">{{ bulkUploadResult?.duplicateCount }}</td>
           <td class="text-center">
-            <button *ngIf="bulkUploadResult?.duplicatesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.duplicatesExcelDownloadUrl)" title="Download Duplicates">
+            <button
+              *ngIf="bulkUploadResult?.duplicatesExcelDownloadUrl"
+              class="btn btn-link p-0 ml-2"
+              (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.duplicatesExcelDownloadUrl
+                )
+              "
+              title="Download Duplicates"
+            >
               <i class="pi pi-download"></i>
             </button>
           </td>
@@ -1714,9 +1772,16 @@
           <td class="text-left">Invalid</td>
           <td class="text-center">{{ bulkUploadResult?.invalidCount }}</td>
           <td class="text-center">
-            <button *ngIf="bulkUploadResult?.invalidEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.invalidEntriesExcelDownloadUrl)"
-              title="Download Invalid">
+            <button
+              *ngIf="bulkUploadResult?.invalidEntriesExcelDownloadUrl"
+              class="btn btn-link p-0 ml-2"
+              (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.invalidEntriesExcelDownloadUrl
+                )
+              "
+              title="Download Invalid"
+            >
               <i class="pi pi-download"></i>
             </button>
           </td>
