@@ -32,7 +32,7 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userType">User Type *</label>
+            <label htmlFor="userType">User Type</label>
             <p-dropdown
               id="userType"
               [options]="userTypes"
@@ -48,7 +48,7 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionFeatureCode">Service Name</label>
+            <label htmlFor="transactionFeatureCode">Service Name <span *ngIf="editForm.get('userType')?.value">*</span></label>
             <p-dropdown
               id="transactionFeatureCode"
               [options]="transactionFeatures"
@@ -82,163 +82,177 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="timeInterval">Transaction Time Limit</label>
-            <input
-              pInputText
-              id="timeInterval"
-              type="number"
-              formControlName="timeInterval"
-              placeholder="Enter timelimit in minute"
-              (input)="onTimeIntervalChange($event)"
-            />
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="showUnitOfTime">
-            <label htmlFor="unitOfTime">Unit of Time *</label>
-            <p-dropdown
-              id="unitOfTime"
-              [options]="timeUnits"
-              formControlName="unitOfTime"
-              optionLabel="name"
-              optionValue="value"
-              placeholder="Select time"
-            >
-            </p-dropdown>
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <p-checkbox
-              formControlName="isRatio"
-              inputId="isRatio"
-              [(ngModel)]="isRatio"
+              formControlName="isGeoLocationActive"
+              inputId="isGeoLocationActive"
+              [(ngModel)]="isGeoLocationActive"
               [binary]="true"
             ></p-checkbox>
-            <label for="isRatio" class="mx-2">Transaction Ratio Check</label>
+            <label for="isGeoLocationActive" class="mx-2">Geolocation Check</label>
           </div>
 
-          <!-- Show when Transaction Ratio Check is NOT checked -->
-          <div
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-            *ngIf="!isRatio"
-          >
-            <label htmlFor="transactionCount">Transaction Count *</label>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="isGeoLocationActive">
+            <label htmlFor="distance">Distance (in meters) *</label>
             <input
               pInputText
-              id="transactionCount"
+              id="distance"
               type="number"
-              formControlName="transactionCount"
-              placeholder="Enter Transaction Count"
+              formControlName="distance"
+              placeholder="Enter distance in meters"
             />
           </div>
 
-          <!-- Show when Transaction Ratio Check IS checked -->
-          <div
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-            *ngIf="isRatio"
-          >
-            <label htmlFor="transactionVolume"
-              >Transaction Volume (Percentage) *</label
-            >
-            <input
-              pInputText
-              id="transactionVolume"
-              type="number"
-              formControlName="transactionCount"
-              placeholder="Enter Transaction Volume"
-            />
-          </div>
-
-          <!-- Amount Condition dropdown - only visible when Transaction Ratio Check is NOT checked -->
-          <div
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-            *ngIf="!isRatio"
-          >
-            <label htmlFor="amountCondition">Amount Condition</label>
-            <p-dropdown
-              id="amountCondition"
-              [options]="amountConditions"
-              formControlName="amountCondition"
-              optionLabel="name"
-              optionValue="value"
-              placeholder="Select an option"
-              (onChange)="onAmountConditionChange($event)"
-              [showClear]="true"
-            >
-            </p-dropdown>
-          </div>
-
-          <!-- Show when Amount Condition is selected (any value) -->
-          <div
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-            *ngIf="!isRatio && showAmountField"
-          >
-            <label htmlFor="amount">Amount</label>
-            <input
-              pInputText
-              id="amount"
-              type="number"
-              formControlName="amount"
-              placeholder="Enter Amount"
-            />
-          </div>
-
-          <!-- Checkboxes section -->
-          <div
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex align-items-center"
-          >
-            <!-- Always visible -->
-            <div class="d-flex align-items-center">
-              <p-checkbox
-                formControlName="isSameSender"
-                inputId="isSameSender"
-                [(ngModel)]="isSameSender"
-                [binary]="true"
-              ></p-checkbox>
-              <label for="isSameSender" class="mx-2">Same Sender</label>
+          <ng-container *ngIf="!isGeoLocationActive">
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="timeInterval">Transaction Time Limit</label>
+              <input
+                pInputText
+                id="timeInterval"
+                type="number"
+                formControlName="timeInterval"
+                placeholder="Enter timelimit in minute"
+                (input)="onTimeIntervalChange($event)"
+              />
             </div>
 
-            <!-- Always visible -->
-            <div class="d-flex align-items-center mx-3">
-              <p-checkbox
-                formControlName="isSameReceiver"
-                inputId="isSameReceiver"
-                [(ngModel)]="isSameReceiver"
-                [binary]="true"
-              ></p-checkbox>
-              <label for="isSameReceiver" class="mx-2">Same Receiver</label>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="showUnitOfTime">
+              <label htmlFor="unitOfTime">Unit of Time *</label>
+              <p-dropdown
+                id="unitOfTime"
+                [options]="timeUnits"
+                formControlName="unitOfTime"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Select time"
+              >
+              </p-dropdown>
             </div>
 
-            <!-- Only visible when Transaction Ratio Check is NOT checked and Amount Condition is not "less than" -->
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <p-checkbox
+                formControlName="isRatio"
+                inputId="isRatio"
+                [(ngModel)]="isRatio"
+                [binary]="true"
+              ></p-checkbox>
+              <label for="isRatio" class="mx-2">Transaction Ratio Check</label>
+            </div>
+
             <div
-              class="d-flex align-items-center mx-3"
-              *ngIf="!isRatio && !showAmountField"
+              class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+              *ngIf="!isRatio"
             >
-              <p-checkbox
-                formControlName="isSameAmount"
-                inputId="isSameAmount"
-                [(ngModel)]="isSameAmount"
-                [binary]="true"
-              ></p-checkbox>
-              <label for="isSameAmount" class="mx-2">Same Amount</label>
+              <label htmlFor="transactionCount">Transaction Count *</label>
+              <input
+                pInputText
+                id="transactionCount"
+                type="number"
+                formControlName="transactionCount"
+                placeholder="Enter Transaction Count"
+              />
             </div>
 
-            <!-- Always visible -->
-            <div class="d-flex align-items-center mx-3">
-              <p-checkbox
-                formControlName="isActive"
-                inputId="isActive"
-                [(ngModel)]="isActive"
-                [binary]="true"
-              ></p-checkbox>
-              <label for="isActive" class="mx-2">Active</label>
+            <div
+              class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+              *ngIf="isRatio"
+            >
+              <label htmlFor="transactionVolume"
+                >Transaction Volume (Percentage) *</label
+              >
+              <input
+                pInputText
+                id="transactionVolume"
+                type="number"
+                formControlName="transactionCount"
+                placeholder="Enter Transaction Volume"
+              />
             </div>
-          </div>
+
+            <div
+              class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+              *ngIf="!isRatio"
+            >
+              <label htmlFor="amountCondition">Amount Condition</label>
+              <p-dropdown
+                id="amountCondition"
+                [options]="amountConditions"
+                formControlName="amountCondition"
+                optionLabel="name"
+                optionValue="value"
+                placeholder="Select an option"
+                (onChange)="onAmountConditionChange($event)"
+                [showClear]="true"
+              >
+              </p-dropdown>
+            </div>
+
+            <div
+              class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+              *ngIf="!isRatio && showAmountField"
+            >
+              <label htmlFor="amount">Amount</label>
+              <input
+                pInputText
+                id="amount"
+                type="number"
+                formControlName="amount"
+                placeholder="Enter Amount"
+              />
+            </div>
+
+            <div
+              class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex align-items-center"
+            >
+              <div class="d-flex align-items-center">
+                <p-checkbox
+                  formControlName="isSameSender"
+                  inputId="isSameSender"
+                  [(ngModel)]="isSameSender"
+                  [binary]="true"
+                ></p-checkbox>
+                <label for="isSameSender" class="mx-2">Same Sender</label>
+              </div>
+
+              <div class="d-flex align-items-center mx-3">
+                <p-checkbox
+                  formControlName="isSameReceiver"
+                  inputId="isSameReceiver"
+                  [(ngModel)]="isSameReceiver"
+                  [binary]="true"
+                ></p-checkbox>
+                <label for="isSameReceiver" class="mx-2">Same Receiver</label>
+              </div>
+
+              <div
+                class="d-flex align-items-center mx-3"
+                *ngIf="!isRatio && !showAmountField"
+              >
+                <p-checkbox
+                  formControlName="isSameAmount"
+                  inputId="isSameAmount"
+                  [(ngModel)]="isSameAmount"
+                  [binary]="true"
+                ></p-checkbox>
+                <label for="isSameAmount" class="mx-2">Same Amount</label>
+              </div>
+
+              <div class="d-flex align-items-center mx-3">
+                <p-checkbox
+                  formControlName="isActive"
+                  inputId="isActive"
+                  [(ngModel)]="isActive"
+                  [binary]="true"
+                ></p-checkbox>
+                <label for="isActive" class="mx-2">Active</label>
+              </div>
+            </div>
+          </ng-container>
         </div>
 
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
           <button
-            class="btn btn-outline-secondary m-1"
-            (click)="previousState()"
+            class="btn btn-outline-danger m-1"
+            [routerLink]="['/admin/fraud-management/config-fraud-rule']"
           >
             Cancel
           </button>
