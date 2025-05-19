@@ -4,7 +4,11 @@
       <h3>Transaction Monthly Charge Slab List</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+      <button
+        class="btn btn-outline-primary mx-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
         <i class="pi pi-filter"></i> Filter
       </button>
       <button class="btn btn-primary" [routerLink]="['create']">
@@ -14,10 +18,18 @@
     </div>
   </section>
 
-  <p-table [value]="transactionMonthlyChargeSlabs" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+  <p-table
+    [value]="transactionMonthlyChargeSlabs"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -32,18 +44,24 @@
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-monthlyChargeSlab>
       <tr>
-        <td>{{i + 1}}</td>
-        <td>{{ monthlyChargeSlab?.selectorName || monthlyChargeSlab?.selectorId }}</td>
+        <td>{{ i + 1 }}</td>
+        <td>
+          {{ monthlyChargeSlab?.selectorName || monthlyChargeSlab?.selectorId }}
+        </td>
         <td>{{ monthlyChargeSlab?.monthlyTotalTransactionMinCount }}</td>
-        <td>{{monthlyChargeSlab?.monthlyTotalTransactionMaxCount}}</td>
-        <td>{{ monthlyChargeSlab?.monthlyTotalTransactionMinAmount}}</td>
+        <td>{{ monthlyChargeSlab?.monthlyTotalTransactionMaxCount }}</td>
+        <td>{{ monthlyChargeSlab?.monthlyTotalTransactionMinAmount }}</td>
         <td>{{ monthlyChargeSlab?.monthlyTotalTransactionMaxAmount }}</td>
         <td>{{ monthlyChargeSlab?.chargeValueInPercent }} %</td>
         <td>
           <div class="btn-wrapper">
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit" tooltipPosition="top"
-              [routerLink]="['./', 'edit', monthlyChargeSlab.id]"></p-button>
+            <p-button
+              icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit"
+              tooltipPosition="top"
+              [routerLink]="['./', 'edit', monthlyChargeSlab.id]"
+            ></p-button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                             class="p-button-rounded p-button-text p-button-danger"
                             (click)="delete(transactionCategory.id)"></button> -->
@@ -62,18 +80,25 @@
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label for="transactionFeatureCode">Selector Name</label>
           <p-dropdown
-                [options]="configSelectors"
-                placeholder="Select Config Selector"
-                optionLabel="selectorName"
-                optionValue="selectorCode"
-                [(ngModel)]="queryModel.selectorCode"
-                ></p-dropdown>
+            [options]="configSelectors"
+            placeholder="Select Config Selector"
+            optionLabel="selectorName"
+            optionValue="selectorCode"
+            [(ngModel)]="queryModel.selectorCode"
+            [filter]="true"
+          ></p-dropdown>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="onReset(op, $event)"
+          >
             Reset
           </button>
-          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+          <button
+            class="btn btn-outline-primary m-1"
+            (click)="onFilter(op, $event)"
+          >
             Apply
           </button>
         </div>

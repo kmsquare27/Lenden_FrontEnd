@@ -4,10 +4,14 @@
       <h3>{{ config.title }}</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
+      <button
+        class="btn btn-outline-primary mr-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
         <i class="pi pi-filter"></i> Filter
       </button>
-      <button class="btn btn-primary m-1 " (click)="exportDistributorList()">
+      <button class="btn btn-primary m-1" (click)="exportDistributorList()">
         Export
       </button>
     </div>
@@ -17,9 +21,14 @@
       <ng-template pTemplate>
         <div class="col-12 form-container">
           <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-            <div class="form-group m-1 col-12 w-100" *ngIf="config.showStatusFilter">
+            <div
+              class="form-group m-1 col-12 w-100"
+              *ngIf="config.showStatusFilter"
+            >
               <label htmlFor="kycStatus">KYC Status</label>
-              <p-dropdown id="kycStatus" [options]="[
+              <p-dropdown
+                id="kycStatus"
+                [options]="[
                   {
                     label: 'Not Submitted',
                     value: kycStatus.KYC_NOT_SUBMITTED
@@ -27,22 +36,40 @@
                   { label: 'Submitted', value: kycStatus.KYC_SUBMITTED },
                   { label: 'Approved', value: kycStatus.KYC_APPROVED },
                   { label: 'Rejected', value: kycStatus.KYC_REJECTED }
-                ]" [(ngModel)]="selectedStatus" optionLabel="label" optionValue="value" placeholder="Select Status">
+                ]"
+                [(ngModel)]="selectedStatus"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select Status"
+                [filter]="true"
+              >
               </p-dropdown>
             </div>
 
             <div class="form-group m-1 col-12 w-100">
               <label>Mobile Number</label>
-              <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.userIdentity" />
+              <input
+                type="text"
+                pInputText
+                class="w-100"
+                [(ngModel)]="queryModel.userIdentity"
+              />
             </div>
 
             <div class="m-1 col-12 w-100 text-right">
-              <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+              <button
+                class="btn btn-outline-secondary m-1"
+                (click)="onReset(op, $event)"
+              >
                 Reset
               </button>
-              <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)" [disabled]="
+              <button
+                class="btn btn-outline-primary m-1"
+                (click)="onFilter(op, $event)"
+                [disabled]="
                   !config.showStatusFilter && !queryModel.userIdentity
-                ">
+                "
+              >
                 Apply
               </button>
             </div>
@@ -51,10 +78,19 @@
       </ng-template>
     </p-overlayPanel>
 
-    <p-table #dataTable [value]="distributors" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
-      [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <p-table
+      #dataTable
+      [value]="distributors"
+      [lazy]="true"
+      [paginator]="true"
+      [rows]="queryModel.pageSize"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [totalRecords]="totalSize"
+      (onLazyLoad)="loadData($event)"
+      [tableStyle]="{ 'min-width': '50rem' }"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    >
       <ng-template pTemplate="header">
         <tr>
           <th>SL</th>
@@ -75,14 +111,19 @@
           <td>{{ distributor.fullName }}</td>
           <td>{{ distributor.nid }}</td>
           <td>
-            <span [ngClass]="{
-                            'bg-green-100 text-green-800':
-                              distributor.userLevel === 'KYC_APPROVED',
-                            'bg-yellow-100 text-yellow-800': distributor.userLevel === 'KYC_NOT_SUBMITTED',
-                            'bg-blue-100 text-blue-800':
-                              distributor.userLevel === 'KYC_SUBMITTED',
-                            'bg-red-100 text-red-800': distributor.userLevel === 'KYC_REJECTED'
-                          }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+            <span
+              [ngClass]="{
+                'bg-green-100 text-green-800':
+                  distributor.userLevel === 'KYC_APPROVED',
+                'bg-yellow-100 text-yellow-800':
+                  distributor.userLevel === 'KYC_NOT_SUBMITTED',
+                'bg-blue-100 text-blue-800':
+                  distributor.userLevel === 'KYC_SUBMITTED',
+                'bg-red-100 text-red-800':
+                  distributor.userLevel === 'KYC_REJECTED'
+              }"
+              class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+            >
               {{ distributor.userLevel }}
             </span>
           </td>
@@ -91,25 +132,37 @@
             {{ distributor.onboarderIdentity }}
             <small class="text-muted d-block">{{
               distributor.onboarderUserType
-              }}</small>
+            }}</small>
           </td>
-          <td>{{ distributor.requstedAt | date }}
+          <td>
+            {{ distributor.requstedAt | date }}
             <small class="text-muted d-block">{{
               distributor.requstedAt | date : "h:mm a"
-              }}</small>
+            }}</small>
           </td>
           <td>
             <div class="btn-wrapper flex justify-center items-center">
-              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-                pTooltip="View Details" tooltipPosition="top"
-              [routerLink]="[
+              <p-button
+                icon="pi pi-eye"
+                styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                pTooltip="View Details"
+                tooltipPosition="top"
+                [routerLink]="[
                   '/admin/distributor/details',
                   distributor.phoneNumber
-                ]"></p-button>
-              <p-button *ngIf="distributor.userLevel !== 'KYC_APPROVED' && distributor.userLevel !== 'KYC_REJECTED'"
+                ]"
+              ></p-button>
+              <p-button
+                *ngIf="
+                  distributor.userLevel !== 'KYC_APPROVED' &&
+                  distributor.userLevel !== 'KYC_REJECTED'
+                "
                 icon="fi fi-rs-memo-circle-check"
                 styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
-                pTooltip="Approve or Reject" tooltipPosition="top" (click)="updateDistributorStatus(distributor)">
+                pTooltip="Approve or Reject"
+                tooltipPosition="top"
+                (click)="updateDistributorStatus(distributor)"
+              >
               </p-button>
             </div>
           </td>
@@ -120,9 +173,9 @@
         <tr>
           <td colspan="9" class="text-center p-4">
             {{
-            distributors.length === 0
-            ? "Use the filter to load distributor data"
-            : "No matching records
+              distributors.length === 0
+                ? "Use the filter to load distributor data"
+                : "No matching records
             found"
             }}
           </td>
@@ -133,9 +186,18 @@
 </div>
 
 <!-- Status Update Dialog -->
-<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }" header="Distributor KYC Status"
-  [modal]="true" [draggable]="false" [resizable]="false" styleClass="kyc-status-dialog"
-  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }" [closeOnEscape]="true" [dismissableMask]="true">
+<p-dialog
+  [(visible)]="displayDialog"
+  [style]="{ width: '90vw', maxWidth: '550px' }"
+  header="Distributor KYC Status"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="kyc-status-dialog"
+  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
+  [closeOnEscape]="true"
+  [dismissableMask]="true"
+>
   <div class="p-fluid">
     <div class="distributor-info mb-2 border-round surface-ground">
       <div class="grid">
@@ -152,15 +214,34 @@
 
     <div class="field">
       <label for="remarks" class="font-medium required-field">Remarks</label>
-      <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
-        placeholder="Please enter your remarks here..." class="w-full"></textarea>
+      <textarea
+        id="remarks"
+        pInputTextarea
+        [(ngModel)]="remarks"
+        rows="4"
+        [autoResize]="false"
+        placeholder="Please enter your remarks here..."
+        class="w-full"
+      ></textarea>
     </div>
   </div>
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Reject" class="p-button-danger" (click)="onReject()" [disabled]="!remarks"></button>
-      <button pButton label="Approve" class="p-button-success" (click)="onApprove()" [disabled]="!remarks"></button>
+      <button
+        pButton
+        label="Reject"
+        class="p-button-danger"
+        (click)="onReject()"
+        [disabled]="!remarks"
+      ></button>
+      <button
+        pButton
+        label="Approve"
+        class="p-button-success"
+        (click)="onApprove()"
+        [disabled]="!remarks"
+      ></button>
     </div>
   </ng-template>
 </p-dialog>

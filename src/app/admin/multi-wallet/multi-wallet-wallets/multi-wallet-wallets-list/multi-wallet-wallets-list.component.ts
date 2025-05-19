@@ -20,7 +20,7 @@ import { LazyLoadEvent } from 'primeng/api';
 export class MultiWalletWalletsListComponent {
   multiWalletList: IMappedResponseList[] = [];
   queryModel: MultiWalletFeatureConfigFilter =
-    new MultiWalletFeatureConfigFilter(0, 10);
+    new MultiWalletFeatureConfigFilter(1, 10);
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();

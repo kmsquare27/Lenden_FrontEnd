@@ -38,7 +38,7 @@
             >
             <p-dropdown
               [options]="transactionCategoryCodeList"
-              [filter]="false"
+              [filter]="true"
               [dropdownIcon]="
                 limitConfigDetails == null ? 'pi pi-chevron-down' : 'none'
               "
@@ -84,7 +84,7 @@
             >
             <p-dropdown
               [options]="transactionFeatureCodeList"
-              [filter]="false"
+              [filter]="true"
               [dropdownIcon]="
                 limitConfigDetails == null ? 'pi pi-chevron-down' : 'none'
               "
@@ -228,7 +228,7 @@
             <label htmlFor="userType">Charge Deduction</label>
             <p-dropdown
               [options]="chargeDeductionList"
-              [filter]="false"
+              [filter]="true"
               placeholder="Select Charge Deduction"
               optionLabel="name"
               optionValue="code"
@@ -245,6 +245,7 @@
               optionLabel="label"
               optionValue="value"
               formControlName="status"
+              [filter]="true"
             ></p-dropdown>
           </div>
         </div>
