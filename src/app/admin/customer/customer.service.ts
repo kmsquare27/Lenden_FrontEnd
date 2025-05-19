@@ -352,4 +352,83 @@ export class CustomerService {
       },
     });
   }
+  // In customer.service.ts
+
+  updateCustomer(
+    data: any,
+    currentFormValues: any,
+    originalData: any
+  ): Observable<any> {
+    // Prepare display data
+    const walletNo = currentFormValues.walletNo || '';
+    const nid = currentFormValues.nid || '';
+    const fullName = currentFormValues.fullName || '';
+    const dob = currentFormValues.dob
+      ? moment(currentFormValues.dob).format('YYYY-MM-DD')
+      : '';
+
+    // Get changed fields for remarks
+    const changesMade = this.getChangedFields(currentFormValues, originalData);
+    const changesText =
+      changesMade.length > 0
+        ? `Changes made: ${changesMade.join(', ')}`
+        : 'No changes detected';
+
+    const displayData = `Wallet No: ${walletNo}, NID: ${nid}, Name: ${fullName}, DOB: ${dob}. ${changesText}`;
+
+    const payload = {
+      data,
+      displayData,
+      remarksDetails: changesText,
+      url: `api/v1/customer-update`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.UPDATE_CUSTOMER,
+      remarks: FeatureCodeEnum.UPDATE_CUSTOMER,
+    };
+
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  private getChangedFields(currentValues: any, originalValues: any): string[] {
+    const changedFields: string[] = [];
+
+    if (!originalValues) return changedFields;
+
+    // Compare basic info fields
+    const fieldsToCompare = [
+      'phone',
+      'walletNo',
+      'fullName',
+      'occupation',
+      'gender',
+      'nid',
+      'email',
+      'dob',
+      'presentaddress',
+      'presentPostalcode',
+      'presentDistrict',
+      'presentThana',
+      'permanentaddress',
+      'permanentPostalcode',
+      'permanentDistrict',
+      'permanentThana',
+    ];
+
+    fieldsToCompare.forEach((field) => {
+      const currentValue = currentValues[field];
+      let originalValue = originalValues[field];
+
+      if (field === 'fullName' || field === 'nid' || field === 'dob') {
+        originalValue = originalValues.ekycData?.[field];
+      } else if (field === 'occupation' || field === 'gender') {
+        originalValue = originalValues.basicInformation?.[field];
+      }
+
+      if (JSON.stringify(currentValue) !== JSON.stringify(originalValue)) {
+        changedFields.push(field);
+      }
+    });
+
+    return changedFields;
+  }
 }

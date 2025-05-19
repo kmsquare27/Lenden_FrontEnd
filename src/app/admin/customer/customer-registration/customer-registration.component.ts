@@ -23,6 +23,8 @@ import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerService } from '../customer.service';
 import { DialogModule } from 'primeng/dialog';
+import { ActivatedRoute } from '@angular/router';
+import { CustomerDetailsService } from '../customer-details/customer-details.service';
 interface DropdownOption {
   label: string;
   value: string;
@@ -58,6 +60,10 @@ export class CustomerRegistrationComponent implements OnInit {
   basicInfoForm!: FormGroup;
   attachmentInfoForm!: FormGroup;
   registrationForm!: FormGroup;
+
+  isEditMode = false;
+  customerId: string | null = null;
+  originalData: any = null;
 
   // Step Management
   currentStep = 0;
@@ -116,12 +122,19 @@ export class CustomerRegistrationComponent implements OnInit {
     private nidlengthvalidator: NidlengthvalidationService,
     private dropdownservice: DropDownServiceService,
     private router: Router,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private route: ActivatedRoute,
+    private customerDetails: CustomerDetailsService
   ) {}
 
   ngOnInit(): void {
     this.initializeForms();
     this.loadInitialData();
+    const mobile = this.route.snapshot.params['mobile'];
+    if (mobile) {
+      this.isEditMode = true;
+      this.loadCustomerData(mobile);
+    }
   }
 
   private initializeForms(): void {
@@ -170,6 +183,89 @@ export class CustomerRegistrationComponent implements OnInit {
     Object.keys(this.dropdownOptions).forEach((type) =>
       this.fetchDropdownOptions(type)
     );
+  }
+
+  private loadCustomerData(mobile: string): void {
+    this.customerDetails.getCustomerDetails(mobile).subscribe({
+      next: (res: any) => {
+        if (res.body.responseCode === 'S100000') {
+          this.originalData = res.body.data;
+          this.populateFormWithCustomerData(this.originalData);
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+
+  private populateFormWithCustomerData(customerData: any): void {
+    const basicInfo = customerData;
+    const ekycData = customerData.ekycData;
+
+    // Basic Info
+    this.basicInfoForm.patchValue({
+      phone: basicInfo.phoneNo,
+      walletNo: basicInfo.phoneNo, // Assuming walletNo is same as phone
+      fullName: ekycData.fullName,
+      occupation: basicInfo.basicInformation?.occupation,
+      gender: ekycData.gender,
+      nid: ekycData.nid,
+      email: basicInfo.email || '',
+      dob: ekycData.dob ? new Date(ekycData.dob) : '',
+      presentaddress: ekycData.presentAddress,
+      presentPostalcode: ekycData.presentPostalCode,
+      presentDistrict: {
+        label: ekycData.presentDistrict,
+        value: ekycData.presentDistrict,
+      },
+      presentThana: ekycData.presentThana,
+      permanentaddress: ekycData.permanentAddress,
+      permanentPostalcode: ekycData.permanentPostalCode,
+      permanentDistrict: {
+        label: ekycData.permanentDistrict,
+        value: ekycData.permanentDistrict,
+      },
+      permanentThana: ekycData.permanentThana,
+    });
+
+    // Load district options first
+    this.addressService.getDistricts().subscribe((districts) => {
+      this.districtOptions = districts.data.map((d: any) => ({
+        label: d.district,
+        value: d.district,
+      }));
+
+      // Set present district and load thanas
+      if (ekycData.presentDistrict) {
+        this.onPresentDistrictChange();
+      }
+
+      // Set permanent district and load thanas
+      if (ekycData.permanentDistrict) {
+        this.onPermanentDistrictChange();
+      }
+    });
+
+    // Attachments (set previews only, actual files remain null unless changed)
+    if (ekycData.nidFrontImageData) {
+      this.imagePreview['nidFront'] = this.getImageUrl(
+        ekycData.nidFrontImageData
+      );
+    }
+    if (ekycData.nidBackImageData) {
+      this.imagePreview['nidBack'] = this.getImageUrl(
+        ekycData.nidBackImageData
+      );
+    }
+    if (ekycData.liveSelfieImageData) {
+      this.imagePreview['picture'] = this.getImageUrl(
+        ekycData.liveSelfieImageData
+      );
+    }
   }
 
   nextStep(): void {
@@ -226,6 +322,12 @@ export class CustomerRegistrationComponent implements OnInit {
             label: district.district,
             value: district.district,
           }));
+        } else {
+          console.error('Received districts data is not an array:', response);
+          this.alertService.showWarningMessage(
+            'Failed to load districts',
+            'ERROR'
+          );
         }
       },
       error: (error) => {
@@ -412,6 +514,14 @@ export class CustomerRegistrationComponent implements OnInit {
         }
       },
       error: (err: any) => {
+        if (this.isEditMode && this.originalData?.ekycData) {
+          const originalField = `${fieldName.toLowerCase()}ImageData`;
+          if (this.originalData.ekycData[originalField]) {
+            this.imagePreview[fieldName] = this.getImageUrl(
+              this.originalData.ekycData[originalField]
+            );
+          }
+        }
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode
@@ -463,7 +573,7 @@ export class CustomerRegistrationComponent implements OnInit {
   private prepareRequestPayload(): any {
     const { basicInfo, attachmentInfo } = this.registrationForm.value;
 
-    return {
+    const currentFormData = {
       userType: UserType.CUSTOMER, // Customer type
       phoneNo: basicInfo.phone,
       basicInformation: this.cleanObject({
@@ -519,34 +629,137 @@ export class CustomerRegistrationComponent implements OnInit {
         liveSelfieImageData: attachmentInfo.picture,
       }),
     };
+    if (this.isEditMode && this.originalData) {
+      return this.getChangedFieldsPayload(currentFormData);
+    }
+    return currentFormData;
   }
+
+  private getChangedFieldsPayload(currentData: any): any {
+    const payload: any = { phoneNo: currentData.phoneNo };
+
+    // Compare basicInformation
+    if (this.originalData.basicInformation) {
+      payload.basicInformation = {};
+      Object.keys(currentData.basicInformation).forEach((key) => {
+        if (
+          JSON.stringify(currentData.basicInformation[key]) !==
+          JSON.stringify(this.originalData.basicInformation[key])
+        ) {
+          payload.basicInformation[key] = currentData.basicInformation[key];
+        }
+      });
+
+      if (Object.keys(payload.basicInformation).length === 0) {
+        delete payload.basicInformation;
+      }
+    }
+
+    // Compare ekycData
+    if (this.originalData.ekycData) {
+      payload.ekycData = {};
+      Object.keys(currentData.ekycData).forEach((key) => {
+        // Skip image comparisons if they haven't changed (imagePreview matches original)
+        if (key.endsWith('ImageData')) {
+          const fieldName = key.replace('ImageData', '').toLowerCase();
+          if (
+            this.imagePreview[fieldName] !==
+            this.getImageUrl(this.originalData.ekycData[key])
+          ) {
+            payload.ekycData[key] = currentData.ekycData[key];
+          }
+        } else if (
+          JSON.stringify(currentData.ekycData[key]) !==
+          JSON.stringify(this.originalData.ekycData[key])
+        ) {
+          payload.ekycData[key] = currentData.ekycData[key];
+        }
+      });
+
+      if (Object.keys(payload.ekycData).length === 0) {
+        delete payload.ekycData;
+      }
+    }
+
+    return payload;
+  }
+
+  // onSubmit(): void {
+  //   if (!this.registrationForm.valid) return;
+
+  //   const requestPayload = this.prepareRequestPayload();
+  //   this.customerService.onSubmit(requestPayload).subscribe({
+  //     next: (res: any) => {
+  //       if (res.responseCode.startsWith('S')) {
+  //         this.alertService.showCommonAlertMessage(
+  //           res.responseMessage,
+  //           res.responseCode
+  //         );
+  //         this.router.navigate(['/admin/customers/all']);
+  //       } else {
+  //         this.alertService.showCommonAlertMessage(
+  //           res.responseMessage,
+  //           res.responseCode
+  //         );
+  //       }
+  //     },
+  //     error: (err: any) => {
+  //       this.alertService.showCommonAlertMessage(
+  //         err.error.responseMessage,
+  //         err.error.responseCode
+  //       );
+  //     },
+  //   });
+  // }
 
   onSubmit(): void {
     if (!this.registrationForm.valid) return;
 
-    const requestPayload = this.prepareRequestPayload();
-    this.customerService.onSubmit(requestPayload).subscribe({
-      next: (res: any) => {
-        if (res.responseCode.startsWith('S')) {
+    const formData = this.prepareRequestPayload(); // Just gets the form data
+
+    if (this.isEditMode) {
+      this.customerService
+        .updateCustomer(formData, this.basicInfoForm.value, this.originalData)
+        .subscribe({
+          next: (res: any) => {
+            this.handleSubmitResponse(res);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
+    } else {
+      // Create new customer (unchanged)
+      this.customerService.onSubmit(formData).subscribe({
+        next: (res: any) => {
+          this.handleSubmitResponse(res);
+        },
+        error: (err: any) => {
           this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
+            err.error.responseMessage,
+            err.error.responseCode
           );
-          this.router.navigate(['/admin/customers/all']);
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
+        },
+      });
+    }
+  }
+
+  private handleSubmitResponse(res: any): void {
+    if (res.responseCode.startsWith('S')) {
+      this.alertService.showCommonAlertMessage(
+        res.responseMessage,
+        res.responseCode
+      );
+      this.router.navigate(['/admin/customers/all']);
+    } else {
+      this.alertService.showCommonAlertMessage(
+        res.responseMessage,
+        res.responseCode
+      );
+    }
   }
 
   copyPresentToPermanent(event: any) {
