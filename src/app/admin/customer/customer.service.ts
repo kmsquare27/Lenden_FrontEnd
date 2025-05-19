@@ -10,6 +10,7 @@ import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICustomer } from './customer.model';
+import * as moment from 'moment';
 
 export type PartialUpdateCustomer = Partial<ICustomer> & Pick<ICustomer, 'id'>;
 

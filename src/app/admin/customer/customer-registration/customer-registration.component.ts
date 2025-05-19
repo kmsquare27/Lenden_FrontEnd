@@ -209,7 +209,7 @@ export class CustomerRegistrationComponent implements OnInit {
     // Basic Info
     this.basicInfoForm.patchValue({
       phone: basicInfo.phoneNo,
-      walletNo: basicInfo.phoneNo, // Assuming walletNo is same as phone
+      walletNo: basicInfo.phoneNo,
       fullName: ekycData.fullName,
       occupation: basicInfo.basicInformation?.occupation,
       gender: ekycData.gender,
@@ -233,8 +233,8 @@ export class CustomerRegistrationComponent implements OnInit {
     });
 
     // Load district options first
-    this.addressService.getDistricts().subscribe((districts) => {
-      this.districtOptions = districts.data.map((d: any) => ({
+    this.addressService.getDistricts().subscribe((response) => {
+      this.districtOptions = response.map((d: any) => ({
         label: d.district,
         value: d.district,
       }));
@@ -250,7 +250,6 @@ export class CustomerRegistrationComponent implements OnInit {
       }
     });
 
-    // Attachments (set previews only, actual files remain null unless changed)
     if (ekycData.nidFrontImageData) {
       this.imagePreview['nidFront'] = this.getImageUrl(
         ekycData.nidFrontImageData
