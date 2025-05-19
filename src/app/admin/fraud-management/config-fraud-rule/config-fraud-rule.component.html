@@ -47,8 +47,11 @@
             </p-dropdown>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionFeatureCode">Service Name <span *ngIf="editForm.get('userType')?.value">*</span></label>
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="editForm.get('userType')?.value"
+          >
+            <label htmlFor="transactionFeatureCode">Service Name *</label>
             <p-dropdown
               id="transactionFeatureCode"
               [options]="transactionFeatures"
@@ -92,7 +95,7 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="isGeoLocationActive">
-            <label htmlFor="distance">Distance (in meters) *</label>
+            <label htmlFor="distance">Distance (in km) *</label>
             <input
               pInputText
               id="distance"
