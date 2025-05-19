@@ -11,12 +11,12 @@
       >
         <i class="pi pi-filter"></i> Filter
       </button>
-      <button
+      <!-- <button
         class="btn btn-primary"
         [routerLink]="['/admin/distributor/e-money/request']"
       >
         Create
-      </button>
+      </button> -->
       <button
         class="btn btn-primary ms-1"
         type="button"
@@ -83,10 +83,11 @@
         <td>{{ request.branchName }}</td>
         <td>{{ request.accountName }}</td>
         <td>{{ request.routingNumber }}</td>
-        <td>{{ request.depositeDate | date }}
+        <td>
+          {{ request.depositeDate | date }}
           <small class="text-muted d-block">{{
             request.depositeDate | date : "h:mm a"
-            }}</small>
+          }}</small>
         </td>
         <td>{{ request.transactionNumber }}</td>
         <td>{{ request.referenceNo }}</td>
@@ -128,9 +129,14 @@
         </td>
         <td>
           <!-- <button [disabled]=" request.status !== 1 || (request.status !== 1 || request.isEditable === false)" pButton pRipple type="button" icon="pi pi-pencil" -->
-          <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-            pTooltip="Edit" tooltipPosition="top" [routerLink]="['/admin/distributor/e-money/details']"
-            [state]="{ selectedRequest: request }"></p-button>
+          <p-button
+            icon="fa-regular fa-pen-to-square"
+            styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+            pTooltip="Edit"
+            tooltipPosition="top"
+            [routerLink]="['/admin/distributor/e-money/details']"
+            [state]="{ selectedRequest: request }"
+          ></p-button>
         </td>
       </tr>
     </ng-template>

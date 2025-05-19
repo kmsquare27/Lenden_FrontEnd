@@ -49,8 +49,11 @@
         <td>{{ amountChargeSlab?.fixedChargeValue }}</td>
         <td>
           <div class="btn-wrapper">
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit" tooltipPosition="top"
+            <p-button
+              icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit"
+              tooltipPosition="top"
               [routerLink]="['./', 'edit', amountChargeSlab.id]"
             ></p-button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
@@ -76,6 +79,7 @@
             optionLabel="transactionFeatureName"
             optionValue="transactionFeatureCode"
             [(ngModel)]="queryModel.transactionFeatureCode"
+            [filter]="true"
           ></p-dropdown>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
