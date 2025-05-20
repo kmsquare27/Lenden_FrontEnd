@@ -82,7 +82,7 @@ build_prod:
     - sonar-scanner
   allow_failure: true
 
-scan-sonar_alpha:
+scan-sonar:
   <<: *scan_definition
   tags:
     - stage-builder
