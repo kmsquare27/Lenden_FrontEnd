@@ -18,10 +18,10 @@ export class TrasactionFeatureMappingService {
     private temprequestService: TempRequestService
   ) {
     this.listUrl = this.applicationService.getEndpointFor(
-      'admin/bulk-disbursement/get-mappings'
+      'merchant-bulk-disbursement/bulk-disbursement/get-mappings'
     );
     this.getSingle = this.applicationService.getEndpointFor(
-      'admin/bulk-disbursement'
+      'merchant-bulk-disbursement/bulk-disbursement'
     );
   }
 
@@ -33,7 +33,7 @@ export class TrasactionFeatureMappingService {
       data: data,
       displayData: JSON.stringify(data),
       remarksDetails: 'New data has been created',
-      url: '/api/v1/admin/bulk-disbursement',
+      url: '/api/v1/merchant-bulk-disbursement/bulk-disbursement',
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.ADD_MAPPING,
       remarks: 'ADD_MAPPING',
@@ -54,7 +54,7 @@ export class TrasactionFeatureMappingService {
       },
       displayData: JSON.stringify(data),
       remarksDetails: `Mapping with ID ${id} has been updated`,
-      url: '/api/v1/admin/bulk-disbursement',
+      url: '/api/v1/merchant-bulk-disbursement/bulk-disbursement',
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.UPDATE_MAPPING,
       remarks: 'UPDATE_MAPPING',
