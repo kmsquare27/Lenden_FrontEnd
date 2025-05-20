@@ -6,14 +6,25 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import * as saveAs from 'file-saver';
 import moment from 'moment';
+import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
-import { filter, take } from 'rxjs/operators';
+import { lastValueFrom, merge } from 'rxjs';
+import {
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  take,
+  tap,
+} from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
-import { UserType } from 'src/app/shared/common/common.constant';
+import {
+  removeNullAndUndefined,
+  UserType,
+} from 'src/app/shared/common/common.constant';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -21,12 +32,8 @@ import { DropDownServiceService } from 'src/app/shared/services/drop-down-servic
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { CustomerService } from '../customer.service';
-import { DialogModule } from 'primeng/dialog';
-import { ActivatedRoute } from '@angular/router';
 import { CustomerDetailsService } from '../customer-details/customer-details.service';
-import { lastValueFrom } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { CustomerService } from '../customer.service';
 interface DropdownOption {
   label: string;
   value: string;
@@ -106,6 +113,9 @@ export class CustomerRegistrationComponent implements OnInit {
     { fieldName: 'picture', label: 'Choose Picture' },
   ];
 
+  hasChanges: boolean = false;
+  formChangesSubscription: any;
+
   markFormGroupTouched(formGroup: FormGroup): void {
     Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
@@ -136,6 +146,7 @@ export class CustomerRegistrationComponent implements OnInit {
     if (mobile) {
       this.isEditMode = true;
       this.loadCustomerData(mobile);
+      this.trackFormChanges();
     }
   }
 
@@ -191,7 +202,7 @@ export class CustomerRegistrationComponent implements OnInit {
     this.customerDetails.getCustomerDetails(mobile).subscribe({
       next: (res: any) => {
         if (res.body.responseCode === 'S100000') {
-          this.originalData = res.body.data;
+          this.originalData = removeNullAndUndefined(res.body.data);
           this.populateFormWithCustomerData(this.originalData);
         }
       },
@@ -204,107 +215,126 @@ export class CustomerRegistrationComponent implements OnInit {
     });
   }
   private async populateFormWithCustomerData(customerData: any): Promise<void> {
-    const basicInfo = customerData;
-    const ekycData = customerData.ekycData;
-
-    const genderValue = ekycData.gender?.value;
     const genderOption = this.dropdownOptions.GENDER.find(
-      (opt: DropdownOption) => opt.value === genderValue
+      (opt: DropdownOption) => opt.value === customerData.ekycData?.gender
     );
-    // Map occupation value to key
-    const occupationValue = basicInfo.basicInformation?.occupation;
     const occupationOption = this.dropdownOptions.OCCUPATION.find(
-      (opt: DropdownOption) => opt.value === occupationValue
+      (opt: DropdownOption) =>
+        opt.value === customerData.basicInformation?.occupation
     );
 
-    // Basic Info
     this.basicInfoForm.patchValue({
-      phone: basicInfo.phoneNo,
-      walletNo: basicInfo.phoneNo,
-      fullName: ekycData.fullName,
-      gender: genderOption ? genderOption.key : '',
+      userType:
+        customerData.userType === 1 ? 'Customer' : customerData.userType,
+      phone: customerData.phoneNo,
+      walletNo: customerData.phoneNo,
+      fullName: customerData.ekycData?.fullName || '',
       occupation: occupationOption ? occupationOption.key : '',
-      nid: ekycData.nid,
-      email: basicInfo.email || '',
-      dob: ekycData.dob ? new Date(ekycData.dob) : '',
-      presentaddress: ekycData.presentAddress,
-      permanentaddress: ekycData.permanentAddress,
+      gender: genderOption ? genderOption.key : '',
+      nid: customerData.ekycData?.nid || '',
+      email: customerData.basicInformation?.email || '',
+      dob: customerData.ekycData?.dob
+        ? new Date(customerData.ekycData.dob)
+        : null,
+      presentaddress: customerData.ekycData?.presentAddress || '',
+      permanentaddress: customerData.ekycData?.permanentAddress || '',
     });
 
-    // Load districts first
-    await this.loadADistricts();
+    if (customerData.ekycData?.presentDistrict) {
+      const presentDistrictValue = {
+        label: customerData.ekycData.presentDistrict,
+        value: customerData.ekycData.presentDistrict,
+      };
 
-    // Set present address fields
-    if (ekycData.presentDistrict) {
-      await this.setAddressFields(
-        'present',
-        ekycData.presentDistrict,
-        ekycData.presentThana,
-        ekycData.presentPostalCode
-      );
-    }
-
-    // Set permanent address fields
-    if (ekycData.permanentDistrict) {
-      await this.setAddressFields(
-        'permanent',
-        ekycData.permanentDistrict,
-        ekycData.permanentThana,
-        ekycData.permanentPostalCode
-      );
-    }
-
-    this.setFilePreviews(ekycData);
-  }
-
-  private async setAddressFields(
-    prefix: string,
-    districtValue: string,
-    thanaValue: string,
-    postalCodeValue: string
-  ): Promise<void> {
-    // Load and wait for thanas
-    await this.loadThanas(prefix, districtValue);
-
-    const thanaOptions =
-      prefix === 'present'
-        ? this.presentThanaOptions
-        : this.permanentThanaOptions;
-    const thana = thanaOptions.find((t) => t.label === thanaValue);
-    this.basicInfoForm.patchValue({
-      [`${prefix}Thana`]: thana?.value || thanaValue,
-    });
-
-    // Load and wait for post offices
-    await this.loadPostOffices(prefix, thanaValue);
-
-    const postOfficeOptions =
-      prefix === 'present'
-        ? this.presentPostOfficeOptions
-        : this.permanentPostOfficeOptions;
-    const postOffice = postOfficeOptions.find(
-      (p) => p.value === postalCodeValue
-    );
-    this.basicInfoForm.patchValue({
-      [`${prefix}Postalcode`]: postOffice ? postOffice.value : postalCodeValue,
-    });
-  }
-
-  private async loadADistricts(): Promise<void> {
-    return new Promise((resolve) => {
-      this.addressService.getDistricts().subscribe({
-        next: (response: any) => {
-          if (Array.isArray(response?.data)) {
-            this.districtOptions = response.data.map((district: District) => ({
-              label: district.district.trim(),
-              value: district.district.trim(),
-            }));
-          }
-          resolve();
-        },
-        error: () => resolve(),
+      this.basicInfoForm.patchValue({
+        presentDistrict: presentDistrictValue,
       });
+
+      await this.loadThanas('present', presentDistrictValue.value);
+
+      if (customerData.ekycData?.presentThana) {
+        this.basicInfoForm.patchValue({
+          presentThana: customerData.ekycData.presentThana,
+        });
+
+        await this.loadPostOffices(
+          'present',
+          customerData.ekycData.presentThana
+        );
+
+        if (customerData.ekycData?.presentPostalCode) {
+          const matchingPostalOption = this.presentPostOfficeOptions.find(
+            (option) => option.value === customerData.ekycData.presentPostalCode
+          );
+          this.basicInfoForm.patchValue({
+            presentPostalcode: matchingPostalOption
+              ? matchingPostalOption
+              : customerData.ekycData.presentPostalCode,
+          });
+        }
+      }
+    }
+
+    if (customerData.ekycData?.permanentDistrict) {
+      const permanentDistrictValue = {
+        label: customerData.ekycData.permanentDistrict,
+        value: customerData.ekycData.permanentDistrict,
+      };
+
+      this.basicInfoForm.patchValue({
+        permanentDistrict: permanentDistrictValue,
+      });
+
+      await this.loadThanas('permanent', permanentDistrictValue.value);
+
+      if (customerData.ekycData?.permanentThana) {
+        this.basicInfoForm.patchValue({
+          permanentThana: customerData.ekycData.permanentThana,
+        });
+
+        await this.loadPostOffices(
+          'permanent',
+          customerData.ekycData.permanentThana
+        );
+
+        if (customerData.ekycData?.permanentPostalCode) {
+          const matchingPostalOption = this.permanentPostOfficeOptions.find(
+            (option) =>
+              option.value === customerData.ekycData.permanentPostalCode
+          );
+
+          this.basicInfoForm.patchValue({
+            permanentPostalcode: matchingPostalOption
+              ? matchingPostalOption
+              : customerData.ekycData.permanentPostalCode,
+          });
+        }
+      }
+    }
+
+    this.attachmentInfoForm.patchValue({
+      nidFront: customerData.ekycData?.nidFrontImageData || null,
+      nidBack: customerData.ekycData?.nidBackImageData || null,
+      picture: customerData.ekycData?.liveSelfieImageData || null,
     });
+
+    if (customerData.ekycData?.nidFrontImageData) {
+      this.imagePreview['nidFront'] = this.getImageUrl(
+        customerData.ekycData.nidFrontImageData
+      );
+    }
+
+    if (customerData.ekycData?.nidBackImageData) {
+      this.imagePreview['nidBack'] = this.getImageUrl(
+        customerData.ekycData.nidBackImageData
+      );
+    }
+
+    if (customerData.ekycData?.liveSelfieImageData) {
+      this.imagePreview['picture'] = this.getImageUrl(
+        customerData.ekycData.liveSelfieImageData
+      );
+    }
   }
 
   private loadThanas(prefix: string, district: string): Promise<void> {
@@ -316,10 +346,11 @@ export class CustomerRegistrationComponent implements OnInit {
             label: t.thana,
             value: t.thana,
           }));
+
           if (prefix === 'present') {
-            this.presentThanaOptions = options?.value;
+            this.presentThanaOptions = options;
           } else {
-            this.permanentThanaOptions = options?.value;
+            this.permanentThanaOptions = options;
           }
         })
       )
@@ -335,45 +366,15 @@ export class CustomerRegistrationComponent implements OnInit {
             label: p.postOffice,
             value: p.postCode,
           }));
+
           if (prefix === 'present') {
-            this.presentPostOfficeOptions = options?.value;
+            this.presentPostOfficeOptions = options;
           } else {
-            this.permanentPostOfficeOptions = options?.value;
+            this.permanentPostOfficeOptions = options;
           }
         })
       )
     );
-  }
-
-  private setFilePreviews(ekycData: any): void {
-    this.imagePreview = { nidFront: '', nidBack: '', picture: '' };
-
-    if (ekycData.nidFrontImageData) {
-      this.imagePreview['nidFront'] = this.getImageUrl(
-        ekycData.nidFrontImageData
-      );
-      this.attachmentInfoForm
-        .get('nidFront')
-        ?.setValue(ekycData.nidFrontImageData);
-    }
-
-    if (ekycData.nidBackImageData) {
-      this.imagePreview['nidBack'] = this.getImageUrl(
-        ekycData.nidBackImageData
-      );
-      this.attachmentInfoForm
-        .get('nidBack')
-        ?.setValue(ekycData.nidBackImageData);
-    }
-
-    if (ekycData.liveSelfieImageData) {
-      this.imagePreview['picture'] = this.getImageUrl(
-        ekycData.liveSelfieImageData
-      );
-      this.attachmentInfoForm
-        .get('picture')
-        ?.setValue(ekycData.liveSelfieImageData);
-    }
   }
 
   nextStep(): void {
@@ -452,116 +453,28 @@ export class CustomerRegistrationComponent implements OnInit {
     const district = this.basicInfoForm.get('presentDistrict')?.value;
     if (!district?.label) return;
 
-    this.addressService.getThanas(district.label).subscribe({
-      next: (response: any) => {
-        const thanas = response?.data?.data;
-        if (Array.isArray(thanas)) {
-          this.presentThanaOptions = thanas.map((thana) => ({
-            label: thana.thana,
-            value: thana.thana,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error fetching thanas:', error);
-        this.alertService.showWarningMessage('Failed to load thanas', 'ERROR');
-      },
-    });
+    this.loadThanas('present', district.label);
   }
 
-  onPresentThanaChange() {
+  onPresentThanaChange(): void {
     const thana = this.basicInfoForm.get('presentThana')?.value;
-    if (thana) {
-      this.addressService.getPostOffices(thana).subscribe(
-        (response: any) => {
-          const postOffices = response.data?.data;
-          if (Array.isArray(postOffices)) {
-            this.presentPostOfficeOptions = postOffices.map(
-              (postOffice: any) => ({
-                label: postOffice.postOffice,
-                value: postOffice.postCode,
-              })
-            );
-          } else {
-            console.error('Post offices data is not an array:', postOffices);
-          }
-        },
-        (error) => {
-          console.error('Error fetching post offices:', error);
-        }
-      );
-    }
+    if (!thana) return;
+
+    this.loadPostOffices('present', thana);
   }
 
-  onPermanentDistrictChange() {
+  onPermanentDistrictChange(): void {
     const district = this.basicInfoForm.get('permanentDistrict')?.value;
-    console.log('Selected permanent district:', district);
+    if (!district?.label) return;
 
-    if (district) {
-      this.addressService.getThanas(district.label).subscribe(
-        (response: any) => {
-          console.log('Received thanas response:', response);
-
-          const thanas = response?.data?.data;
-
-          if (Array.isArray(thanas)) {
-            console.log('Received thanas:', thanas);
-
-            this.permanentThanaOptions = thanas.map((thanaObj: any) => ({
-              label: thanaObj.thana,
-              value: thanaObj.thana,
-            }));
-
-            console.log(
-              'Mapped thanas for permanent dropdown:',
-              this.permanentThanaOptions
-            );
-          } else {
-            console.error(
-              'Received thanas data is not an array or is empty:',
-              thanas
-            );
-          }
-        },
-        (error) => {
-          console.error('Error fetching thanas:', error);
-        }
-      );
-    }
+    this.loadThanas('permanent', district.label);
   }
 
-  onPermanentThanaChange() {
+  onPermanentThanaChange(): void {
     const thana = this.basicInfoForm.get('permanentThana')?.value;
-    console.log('Selected permanent Thana:', thana);
+    if (!thana) return;
 
-    if (thana) {
-      this.addressService.getPostOffices(thana).subscribe(
-        (response: any) => {
-          console.log('Received post office response:', response);
-          const postOffices = response.data?.data;
-          console.log('Post offices data:', postOffices);
-
-          if (Array.isArray(postOffices)) {
-            this.permanentPostOfficeOptions = postOffices.map(
-              (postOffice: any) => ({
-                label: postOffice.postOffice,
-                value: postOffice.postCode,
-              })
-            );
-
-            console.log(
-              'Mapped post office options:',
-              this.permanentPostOfficeOptions
-            );
-          } else {
-            console.error('Post offices data is not an array:', postOffices);
-          }
-        },
-        (error) => {
-          console.error('Error fetching post offices:', error);
-        }
-      );
-    }
+    this.loadPostOffices('permanent', thana);
   }
 
   fetchDropdownOptions(dropdownType: string): void {
@@ -608,12 +521,6 @@ export class CustomerRegistrationComponent implements OnInit {
           this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
           this.attachmentInfoForm.markAsDirty();
 
-          // Clear the file input
-          // const fileUpload = this.getOriginalFieldName(fieldName);
-          // if (fileUpload) {
-          //   fileUpload.clear();
-          // }
-
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
             res.body.responseCode
@@ -640,19 +547,6 @@ export class CustomerRegistrationComponent implements OnInit {
     });
   }
 
-  private getOriginalFieldName(fieldName: string): string {
-    switch (fieldName) {
-      case 'nidFront':
-        return 'nidFrontImageData';
-      case 'nidBack':
-        return 'nidBackImageData';
-      case 'picture':
-        return 'liveSelfieImageData';
-      default:
-        return '';
-    }
-  }
-
   isAttachmentsComplete(): boolean {
     const requiredAttachments = ['nidFront', 'nidBack', 'picture'];
     return requiredAttachments.every(
@@ -661,7 +555,8 @@ export class CustomerRegistrationComponent implements OnInit {
   }
 
   isFormValid(): boolean {
-    return this.basicInfoForm.valid && this.isAttachmentsComplete();
+    const isValid = this.basicInfoForm.valid && this.isAttachmentsComplete();
+    return this.isEditMode ? isValid && this.hasChanges : isValid;
   }
 
   private cleanObject(obj: any): any {
@@ -738,110 +633,39 @@ export class CustomerRegistrationComponent implements OnInit {
         liveSelfieImageData: attachmentInfo.picture,
       }),
     };
-    if (this.isEditMode && this.originalData) {
-      return this.getChangedFieldsPayload(currentFormData);
-    }
     return currentFormData;
   }
 
-  private getChangedFieldsPayload(currentData: any): any {
-    const payload: any = { phoneNo: currentData.phoneNo };
-
-    // Compare basicInformation
-    if (this.originalData.basicInformation) {
-      payload.basicInformation = {};
-      Object.keys(currentData.basicInformation).forEach((key) => {
-        if (
-          JSON.stringify(currentData.basicInformation[key]) !==
-          JSON.stringify(this.originalData.basicInformation[key])
-        ) {
-          payload.basicInformation[key] = currentData.basicInformation[key];
-        }
-      });
-
-      if (Object.keys(payload.basicInformation).length === 0) {
-        delete payload.basicInformation;
-      }
-    }
-
-    // Compare ekycData
-    if (this.originalData.ekycData) {
-      payload.ekycData = {};
-      Object.keys(currentData.ekycData).forEach((key) => {
-        // Skip image comparisons if they haven't changed (imagePreview matches original)
-        if (key.endsWith('ImageData')) {
-          const fieldName = key.replace('ImageData', '').toLowerCase();
-          if (
-            this.imagePreview[fieldName] !==
-            this.getImageUrl(this.originalData.ekycData[key])
-          ) {
-            payload.ekycData[key] = currentData.ekycData[key];
-          }
-        } else if (
-          JSON.stringify(currentData.ekycData[key]) !==
-          JSON.stringify(this.originalData.ekycData[key])
-        ) {
-          payload.ekycData[key] = currentData.ekycData[key];
-        }
-      });
-
-      if (Object.keys(payload.ekycData).length === 0) {
-        delete payload.ekycData;
-      }
-    }
-
-    return payload;
-  }
-
-  // onSubmit(): void {
-  //   if (!this.registrationForm.valid) return;
-
-  //   const requestPayload = this.prepareRequestPayload();
-  //   this.customerService.onSubmit(requestPayload).subscribe({
-  //     next: (res: any) => {
-  //       if (res.responseCode.startsWith('S')) {
-  //         this.alertService.showCommonAlertMessage(
-  //           res.responseMessage,
-  //           res.responseCode
-  //         );
-  //         this.router.navigate(['/admin/customers/all']);
-  //       } else {
-  //         this.alertService.showCommonAlertMessage(
-  //           res.responseMessage,
-  //           res.responseCode
-  //         );
-  //       }
-  //     },
-  //     error: (err: any) => {
-  //       this.alertService.showCommonAlertMessage(
-  //         err.error.responseMessage,
-  //         err.error.responseCode
-  //       );
-  //     },
-  //   });
-  // }
+  
 
   onSubmit(): void {
     if (!this.registrationForm.valid) return;
 
-    const formData = this.prepareRequestPayload(); // Just gets the form data
+    const formData = this.prepareRequestPayload();
 
     if (this.isEditMode) {
-      this.customerService
-        .updateCustomer(formData, this.basicInfoForm.value, this.originalData)
-        .subscribe({
-          next: (res: any) => {
-            this.handleSubmitResponse(res);
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+      if (!this.hasChanges) {
+        this.alertService.showAlertMessage('No changes detected', 'WARNING');
+        return;
+      }
+
+      // Only send changed fields in edit mode
+      const changedFields = removeNullAndUndefined(
+        this.getChangedFields(this.originalData, formData)
+      );
+      console.log(changedFields);
+      this.customerService.updateCustomer(changedFields, this.originalData).subscribe({
+        next: (res: any) => {
+          this.handleSubmitResponse(res);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
     } else {
-      // Create new customer (unchanged)
       this.customerService.onSubmit(formData).subscribe({
         next: (res: any) => {
           this.handleSubmitResponse(res);
@@ -1035,5 +859,91 @@ export class CustomerRegistrationComponent implements OnInit {
         );
       },
     });
+  }
+
+  private trackFormChanges(): void {
+    if (this.formChangesSubscription) {
+      this.formChangesSubscription.unsubscribe();
+    }
+
+    this.formChangesSubscription = merge(
+      this.basicInfoForm.valueChanges,
+      this.attachmentInfoForm.valueChanges
+    )
+      .pipe(debounceTime(300), distinctUntilChanged())
+      .subscribe(() => {
+        this.checkForChanges();
+      });
+  }
+
+  private checkForChanges(): void {
+    if (!this.isEditMode || !this.originalData) {
+      this.hasChanges = true;
+      return;
+    }
+
+    const currentFormData = this.prepareRequestPayload();
+    const changedProperties = this.getChangedFields(
+      this.originalData,
+      currentFormData
+    );
+    this.hasChanges = Object.keys(changedProperties).length > 0;
+  }
+
+  private getChangedFields(originalData: any, currentData: any): any {
+    const changes: any = {};
+
+    if (originalData.basicInformation) {
+      const basicInfoChanges = this.compareObjects(
+        originalData.basicInformation,
+        currentData.basicInformation
+      );
+      if (Object.keys(basicInfoChanges).length > 0) {
+        changes.basicInformation = basicInfoChanges;
+      }
+    }
+
+    if (originalData.ekycData) {
+      const ekycChanges = this.compareObjects(
+        originalData.ekycData,
+        currentData.ekycData
+      );
+      if (Object.keys(ekycChanges).length > 0) {
+        changes.ekycData = ekycChanges;
+      }
+    }
+
+    ['nidFront', 'nidBack', 'picture'].forEach((field) => {
+      const originalField = `${field.toLowerCase()}ImageData`;
+      if (
+        this.imagePreview[field] !==
+        this.getImageUrl(originalData.ekycData?.[originalField])
+      ) {
+        if (!changes.ekycData) changes.ekycData = {};
+        changes.ekycData[originalField] = currentData.ekycData[originalField];
+      }
+    });
+
+    return changes;
+  }
+
+  private compareObjects(original: any, current: any): any {
+    const changes: any = {};
+
+    if (!original || !current) return changes;
+
+    Object.keys(current).forEach((key) => {
+      if (JSON.stringify(original[key]) !== JSON.stringify(current[key])) {
+        changes[key] = current[key];
+      }
+    });
+
+    return changes;
+  }
+
+  ngOnDestroy(): void {
+    if (this.formChangesSubscription) {
+      this.formChangesSubscription.unsubscribe();
+    }
   }
 }

@@ -1,5 +1,5 @@
-import { environment } from "src/environments/environment";
-
+import * as _ from 'lodash';
+import { environment } from 'src/environments/environment';
 export const MOBILE_NUM_REGEX = new RegExp(/^01(3|4|5|6|7|8|9)[0-9]{8}$/);
 export const EMAIL_PATTERN = new RegExp(
   /^(?:[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+\.)*[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+@(?:(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!\.)){0,61}[a-zA-Z0-9]?\.)+[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!$)){0,61}[a-zA-Z0-9]?)|(?:\[(?:(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\.){3}(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\]))$/
@@ -12,7 +12,6 @@ export const BANK_OPERATION_TYPE = [
 ];
 
 export const TRANSACTION_STATUS = [
-
   { value: 'Transaction Successful', label: 'Transaction Successful' },
   { value: 'Transaction Pending', label: 'Transaction Pending' },
   { value: 'Transaction Failed', label: 'Transaction Failed' },
@@ -52,7 +51,6 @@ export enum UserType {
 export const IMAGE_BASE_URL = environment.imageBaseUrl;
 export const BASE_URL = environment.baseUrl;
 
-
 export const USER_STATUS = [
   { value: 1, label: 'ACTIVE' },
   { value: 2, label: 'PASSWORD NEED TO RESET' },
@@ -67,9 +65,6 @@ export const USER_STATUS = [
   { value: 11, label: 'Device binding needed' },
   { value: 12, label: 'Customer Password Pin Reset' },
 ];
-
-
-
 
 export enum AccountStatus {
   ACTIVE = 1,
@@ -88,10 +83,30 @@ export enum AccountStatus {
   PIN_CHANGE_REQUIRED = 14,
 }
 
-
 export const formatDate = (today: any) => {
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+};
+
+type NonNullableObject<T> = {
+  [K in keyof T]: T[K] extends object
+    ? NonNullableObject<T[K]>
+    : Exclude<T[K], null | undefined>;
+};
+
+export function removeNullAndUndefined<T extends object>(
+  obj: T
+): NonNullableObject<T> {
+  return _.omitBy(
+    _.mapValues(obj, (value: any) => {
+      if (_.isObject(value) && !_.isArray(value)) {
+        return removeNullAndUndefined(value);
+      }
+      return value;
+    }),
+    (value) => _.isNull(value) || _.isUndefined(value)
+  ) as NonNullableObject<T>;
 }
+
