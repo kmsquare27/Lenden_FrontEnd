@@ -25,6 +25,8 @@ import { CustomerService } from '../customer.service';
 import { DialogModule } from 'primeng/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { CustomerDetailsService } from '../customer-details/customer-details.service';
+import { lastValueFrom } from 'rxjs';
+import { tap } from 'rxjs/operators';
 interface DropdownOption {
   label: string;
   value: string;
@@ -201,69 +203,176 @@ export class CustomerRegistrationComponent implements OnInit {
       },
     });
   }
-
-  private populateFormWithCustomerData(customerData: any): void {
+  private async populateFormWithCustomerData(customerData: any): Promise<void> {
     const basicInfo = customerData;
     const ekycData = customerData.ekycData;
+
+    const genderValue = ekycData.gender?.value;
+    const genderOption = this.dropdownOptions.GENDER.find(
+      (opt: DropdownOption) => opt.value === genderValue
+    );
+    // Map occupation value to key
+    const occupationValue = basicInfo.basicInformation?.occupation;
+    const occupationOption = this.dropdownOptions.OCCUPATION.find(
+      (opt: DropdownOption) => opt.value === occupationValue
+    );
 
     // Basic Info
     this.basicInfoForm.patchValue({
       phone: basicInfo.phoneNo,
       walletNo: basicInfo.phoneNo,
       fullName: ekycData.fullName,
-      occupation: basicInfo.basicInformation?.occupation,
-      gender: ekycData.gender,
+      gender: genderOption ? genderOption.key : '',
+      occupation: occupationOption ? occupationOption.key : '',
       nid: ekycData.nid,
       email: basicInfo.email || '',
       dob: ekycData.dob ? new Date(ekycData.dob) : '',
       presentaddress: ekycData.presentAddress,
-      presentPostalcode: ekycData.presentPostalCode,
-      presentDistrict: {
-        label: ekycData.presentDistrict,
-        value: ekycData.presentDistrict,
-      },
-      presentThana: ekycData.presentThana,
       permanentaddress: ekycData.permanentAddress,
-      permanentPostalcode: ekycData.permanentPostalCode,
-      permanentDistrict: {
-        label: ekycData.permanentDistrict,
-        value: ekycData.permanentDistrict,
-      },
-      permanentThana: ekycData.permanentThana,
     });
 
-    // Load district options first
-    this.addressService.getDistricts().subscribe((response) => {
-      this.districtOptions = response.map((d: any) => ({
-        label: d.district,
-        value: d.district,
-      }));
+    // Load districts first
+    await this.loadADistricts();
 
-      // Set present district and load thanas
-      if (ekycData.presentDistrict) {
-        this.onPresentDistrictChange();
-      }
+    // Set present address fields
+    if (ekycData.presentDistrict) {
+      await this.setAddressFields(
+        'present',
+        ekycData.presentDistrict,
+        ekycData.presentThana,
+        ekycData.presentPostalCode
+      );
+    }
 
-      // Set permanent district and load thanas
-      if (ekycData.permanentDistrict) {
-        this.onPermanentDistrictChange();
-      }
+    // Set permanent address fields
+    if (ekycData.permanentDistrict) {
+      await this.setAddressFields(
+        'permanent',
+        ekycData.permanentDistrict,
+        ekycData.permanentThana,
+        ekycData.permanentPostalCode
+      );
+    }
+
+    this.setFilePreviews(ekycData);
+  }
+
+  private async setAddressFields(
+    prefix: string,
+    districtValue: string,
+    thanaValue: string,
+    postalCodeValue: string
+  ): Promise<void> {
+    // Load and wait for thanas
+    await this.loadThanas(prefix, districtValue);
+
+    const thanaOptions =
+      prefix === 'present'
+        ? this.presentThanaOptions
+        : this.permanentThanaOptions;
+    const thana = thanaOptions.find((t) => t.label === thanaValue);
+    this.basicInfoForm.patchValue({
+      [`${prefix}Thana`]: thana?.value || thanaValue,
     });
+
+    // Load and wait for post offices
+    await this.loadPostOffices(prefix, thanaValue);
+
+    const postOfficeOptions =
+      prefix === 'present'
+        ? this.presentPostOfficeOptions
+        : this.permanentPostOfficeOptions;
+    const postOffice = postOfficeOptions.find(
+      (p) => p.value === postalCodeValue
+    );
+    this.basicInfoForm.patchValue({
+      [`${prefix}Postalcode`]: postOffice ? postOffice.value : postalCodeValue,
+    });
+  }
+
+  private async loadADistricts(): Promise<void> {
+    return new Promise((resolve) => {
+      this.addressService.getDistricts().subscribe({
+        next: (response: any) => {
+          if (Array.isArray(response?.data)) {
+            this.districtOptions = response.data.map((district: District) => ({
+              label: district.district.trim(),
+              value: district.district.trim(),
+            }));
+          }
+          resolve();
+        },
+        error: () => resolve(),
+      });
+    });
+  }
+
+  private loadThanas(prefix: string, district: string): Promise<void> {
+    return lastValueFrom(
+      this.addressService.getThanas(district).pipe(
+        tap((response: any) => {
+          const thanas = response?.data?.data || [];
+          const options = thanas.map((t: any) => ({
+            label: t.thana,
+            value: t.thana,
+          }));
+          if (prefix === 'present') {
+            this.presentThanaOptions = options?.value;
+          } else {
+            this.permanentThanaOptions = options?.value;
+          }
+        })
+      )
+    );
+  }
+
+  private loadPostOffices(prefix: string, thana: string): Promise<void> {
+    return lastValueFrom(
+      this.addressService.getPostOffices(thana).pipe(
+        tap((response: any) => {
+          const postOffices = response?.data?.data || [];
+          const options = postOffices.map((p: any) => ({
+            label: p.postOffice,
+            value: p.postCode,
+          }));
+          if (prefix === 'present') {
+            this.presentPostOfficeOptions = options?.value;
+          } else {
+            this.permanentPostOfficeOptions = options?.value;
+          }
+        })
+      )
+    );
+  }
+
+  private setFilePreviews(ekycData: any): void {
+    this.imagePreview = { nidFront: '', nidBack: '', picture: '' };
 
     if (ekycData.nidFrontImageData) {
       this.imagePreview['nidFront'] = this.getImageUrl(
         ekycData.nidFrontImageData
       );
+      this.attachmentInfoForm
+        .get('nidFront')
+        ?.setValue(ekycData.nidFrontImageData);
     }
+
     if (ekycData.nidBackImageData) {
       this.imagePreview['nidBack'] = this.getImageUrl(
         ekycData.nidBackImageData
       );
+      this.attachmentInfoForm
+        .get('nidBack')
+        ?.setValue(ekycData.nidBackImageData);
     }
+
     if (ekycData.liveSelfieImageData) {
       this.imagePreview['picture'] = this.getImageUrl(
         ekycData.liveSelfieImageData
       );
+      this.attachmentInfoForm
+        .get('picture')
+        ?.setValue(ekycData.liveSelfieImageData);
     }
   }
 
@@ -494,17 +603,16 @@ export class CustomerRegistrationComponent implements OnInit {
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
         if (res.body?.data) {
-          // Update form control and preview
           this.attachmentInfoForm.get(fieldName)?.setValue(res.body.data);
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
           this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
           this.attachmentInfoForm.markAsDirty();
 
           // Clear the file input
-          const fileUpload = this.getFileUploadComponent(fieldName);
-          if (fileUpload) {
-            fileUpload.clear();
-          }
+          // const fileUpload = this.getOriginalFieldName(fieldName);
+          // if (fileUpload) {
+          //   fileUpload.clear();
+          // }
 
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
@@ -519,6 +627,9 @@ export class CustomerRegistrationComponent implements OnInit {
             this.imagePreview[fieldName] = this.getImageUrl(
               this.originalData.ekycData[originalField]
             );
+            this.attachmentInfoForm
+              .get(fieldName)
+              ?.setValue(this.originalData.ekycData[originalField]);
           }
         }
         this.alertService.showCommonAlertMessage(
@@ -529,17 +640,16 @@ export class CustomerRegistrationComponent implements OnInit {
     });
   }
 
-  private getFileUploadComponent(fieldName: string): any {
-    const components = this.fileUploads.toArray();
+  private getOriginalFieldName(fieldName: string): string {
     switch (fieldName) {
       case 'nidFront':
-        return components[0];
+        return 'nidFrontImageData';
       case 'nidBack':
-        return components[1];
+        return 'nidBackImageData';
       case 'picture':
-        return components[2];
+        return 'liveSelfieImageData';
       default:
-        return null;
+        return '';
     }
   }
 
