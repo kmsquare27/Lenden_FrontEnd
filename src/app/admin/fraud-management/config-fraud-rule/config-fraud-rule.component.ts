@@ -16,6 +16,8 @@ type FraudRuleFormGroupContent = {
   userType: FormControl<number | null>;
   startDate: FormControl<string | null>;
   endDate: FormControl<string | null>;
+  isGeoLocationActive: FormControl<boolean | null>;
+  distance: FormControl<number | null>;
   transactionCount: FormControl<number | null>;
   transactionFeatureName: FormControl<string | null>;
   transactionFeatureCode: FormControl<string | null>;
@@ -46,6 +48,7 @@ export class ConfigFraudRuleComponent implements OnInit {
   updatedData: any;
   displayData: any;
   remarksDetails: any;
+  isGeoLocationActive = false;
 
   transactionFeatures: any[] = [];
   timeUnits = [
@@ -95,6 +98,7 @@ export class ConfigFraudRuleComponent implements OnInit {
     }
     // this.loadTransactionFeatures();
     this.updateValidationBasedOnRatio();
+    this.setupGeolocationCheckListener();
   }
 
   loadTransactionFeatures(userTypeCode: number): void {
@@ -123,10 +127,7 @@ export class ConfigFraudRuleComponent implements OnInit {
         validators: [Validators.required],
         nonNullable: true,
       }),
-      userType: new FormControl(null, {
-        validators: [Validators.required],
-        nonNullable: false,
-      }),
+      userType: new FormControl(null, { nonNullable: false }),
       startDate: new FormControl('', {
         validators: [Validators.required],
         nonNullable: true,
@@ -135,11 +136,13 @@ export class ConfigFraudRuleComponent implements OnInit {
         validators: [Validators.required],
         nonNullable: true,
       }),
+      isGeoLocationActive: new FormControl<boolean>(false, { nonNullable: true }),
+      distance: new FormControl(null, { nonNullable: true }),
       transactionCount: new FormControl(null, { nonNullable: true }),
       transactionFeatureName: new FormControl<string>('', {
         nonNullable: true,
       }),
-      transactionFeatureCode: new FormControl('', { nonNullable: true }),
+      transactionFeatureCode: new FormControl(null, { nonNullable: false }),
       amount: new FormControl(null, { nonNullable: true }),
       amountCondition: new FormControl(null, { nonNullable: true }),
       timeInterval: new FormControl(null, { nonNullable: true }),
@@ -316,5 +319,57 @@ export class ConfigFraudRuleComponent implements OnInit {
         .get('transactionFeatureName')
         ?.setValue(selectedFeature.transactionFeatureName);
     }
+  }
+
+  private setupGeolocationCheckListener(): void {
+    this.editForm.get('isGeoLocationActive')?.valueChanges.subscribe(isChecked => {
+      this.isGeoLocationActive = isChecked ?? false;
+      const distanceControl = this.editForm.get('distance');
+      
+      if (isChecked) {
+        // Make distance required when geolocation check is enabled
+        distanceControl?.setValidators([Validators.required]);
+        // Clear other field validations
+        this.clearOtherFieldValidations();
+      } else {
+        // Remove distance validation when geolocation check is disabled
+        distanceControl?.clearValidators();
+        // Restore other field validations
+        this.restoreOtherFieldValidations();
+      }
+      
+      distanceControl?.updateValueAndValidity();
+      this.editForm.updateValueAndValidity();
+    });
+  }
+
+  private clearOtherFieldValidations(): void {
+    const controls = [
+      'timeInterval',
+      'unitOfTime',
+      'transactionCount',
+      'amount',
+      'amountCondition'
+    ];
+    
+    controls.forEach(controlName => {
+      const control = this.editForm.get(controlName);
+      if (control) {
+        control.clearValidators();
+        control.updateValueAndValidity();
+      }
+    });
+  }
+
+  private restoreOtherFieldValidations(): void {
+    // Restore required validations for essential fields
+    const requiredControls = ['ruleName', 'description', 'startDate', 'endDate'];
+    requiredControls.forEach(controlName => {
+      const control = this.editForm.get(controlName);
+      if (control) {
+        control.setValidators([Validators.required]);
+        control.updateValueAndValidity();
+      }
+    });
   }
 }
