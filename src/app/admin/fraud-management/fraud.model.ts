@@ -4,6 +4,8 @@ export interface IFraudRule {
   description: string;
   startDate: string;
   endDate: string;
+  isGeoLocationActive: boolean;
+  distance: number;
   transactionCount: number;
   transactionFeatureName: string;
   transactionFeatureCode: string;
