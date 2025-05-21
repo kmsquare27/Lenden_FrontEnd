@@ -37,12 +37,12 @@
         <td>{{ transactionCategory?.transactionCategoryCode }}</td>
         <td>
           {{ isInfinityLimit(transactionCategory?.transactionAmountDailyMaxLimit)
-          ? 'Infinity'
+          ? 'Unlimited'
           : (transactionCategory?.transactionAmountDailyMaxLimit ?? '') }}
         </td>
         <td>
           {{ isInfinityLimit(transactionCategory?.transactionAmountMonthlyMaxLimit)
-          ? 'Infinity'
+          ? 'Unlimited'
           : (transactionCategory?.transactionAmountMonthlyMaxLimit ?? '') }}
         </td>
         <td>{{ transactionCategory.isActive ? "Yes" : "No" }}</td>
