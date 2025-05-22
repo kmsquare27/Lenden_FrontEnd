@@ -110,7 +110,6 @@ scan-sonar_prod:
 deploy:
   <<: *deploy_definition
   variables:
-    APP_ENV: alpha
     HELM_REPO_URL: $CHARTREPO
     HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
     TARGET_NAME: "Alpha"
@@ -120,9 +119,11 @@ deploy:
   - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
     variables:
       HELM_NAMESPACE: alpha
+      APP_ENV: alpha
   - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
     variables:
       HELM_NAMESPACE: dev
+      APP_ENV: dev
 
 deploy_pre-prod:
   <<: *deploy_definition
