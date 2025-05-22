@@ -1,15 +1,19 @@
+import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Location } from '@angular/common';
+import { DialogService } from 'primeng/dynamicdialog';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { AgentDetailsService } from './agent-details.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
+import { AgentDetailsService } from './agent-details.service';
+import { AgentEditDialogComponent } from './agent-edit-dialog/agent-edit-dialog.component';
+
 @Component({
   selector: 'app-agent-details',
   templateUrl: './agent-details.component.html',
   styleUrls: ['./agent-details.component.scss'],
+  providers: [DialogService],
 })
 export class AgentDetailsComponent {
   agent: any;
@@ -24,7 +28,8 @@ export class AgentDetailsComponent {
     private route: Router,
     private alertService: AlertService,
     private location: Location,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private dialogService: DialogService
   ) {}
 
   ngOnInit(): void {
@@ -36,7 +41,6 @@ export class AgentDetailsComponent {
   }
   getAgentBankList(mobile: any) {
     this.agentDetailsService.getAgentBankList(mobile).subscribe({
-
       next: (res: any) => {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.bankInfo = res.body.data?.data[0];
@@ -117,5 +121,24 @@ export class AgentDetailsComponent {
   }
   goBack(): void {
     this.location.back();
+  }
+
+  openDistributorEditModal() {
+    const ref = this.dialogService.open(AgentEditDialogComponent, {
+      header: 'Edit Distributor & DSR',
+      width: '650px',
+      height: '700px',
+      data: {
+        agentId: this.agent?.phoneNo,
+        currentDistributor: this.agent?.userDetails?.distributorWalletNo,
+        currentDsr: this.agent?.userDetails?.dsrWalletNo,
+      },
+    });
+
+    ref.onClose.subscribe((result) => {
+      if (result) {
+        this.getAgentDetails(this.agent?.phoneNo);
+      }
+    });
   }
 }
