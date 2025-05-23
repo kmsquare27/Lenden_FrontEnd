@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import * as saveAs from 'file-saver';
+import * as moment from 'moment';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IRitReportFilter } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
@@ -10,7 +11,7 @@ import { MONTHS, Month } from './rit-report.modal';
   templateUrl: './rit-report.component.html',
   styleUrls: ['./rit-report.component.scss'],
 })
-export class RitReportComponent {
+export class RitReportComponent implements OnInit {
   constructor(
     private cbsReportService: CbsReportService,
     private alertService: AlertService
@@ -32,6 +33,15 @@ export class RitReportComponent {
     sortBy: 'id',
     sortOrder: 'asc',
   };
+
+  ngOnInit() {
+    const currentMonth = moment().format('MMMM'); // e.g., "January"
+    this.selectedMonth = this.month.find(m => m.name === currentMonth) || null;
+    if (this.selectedMonth) {
+      this.filterCriteria.month = this.selectedMonth.name;
+      this.loadRitReport();
+    }
+  }
 
   onMonthChange(event: Month): void {
     this.selectedMonth = event;
