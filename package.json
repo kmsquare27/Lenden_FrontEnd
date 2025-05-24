@@ -80,6 +80,7 @@
     "jstree": "^3.3.12",
     "jszip": "^3.10.1",
     "jwt-decode": "^4.0.0",
+    "lottie-web": "^5.13.0",
     "moment": "^2.30.1",
     "ngx-clipboard": "^16.0.0",
     "ngx-cookie": "^6.0.1",
