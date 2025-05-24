@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { BASE_URL, UserType } from 'src/app/shared/common/common.constant';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -72,7 +74,7 @@ export class DsrRegistrationService {
   updateDsr(walletNo: string, changedData: any): Observable<any> {
     const payload = {
       data: changedData,
-      displayData: this.getDisplayData(walletNo, changedData),
+      displayData: JSON.stringify(this.getDisplayData(walletNo, changedData)),
       remarksDetails: 'DSR information updated',
       url: `/api/v1/user/users/${walletNo}`,
       actionType: ActionTypeEnum.PUT,

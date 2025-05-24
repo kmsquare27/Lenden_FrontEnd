@@ -3,10 +3,21 @@
 >
   <!-- Left side with title and subtitle -->
   <div class="flex flex-col space-y-2">
-    <h1 class="text-2xl font-bold text-gray-800">DSR Registration</h1>
+    <h1 class="text-2xl font-bold text-gray-800">
+      {{ isEditMode ? "Edit DSR" : "DSR Registration" }}
+    </h1>
     <div class="flex items-center space-x-2 text-gray-600">
-      <i class="fas fa-user-plus"></i>
-      <span class="text-md">Account Creation – DSR Registration</span>
+      <i
+        class="fas"
+        [ngClass]="{ 'fa-user-plus': !isEditMode, 'fa-user-edit': isEditMode }"
+      ></i>
+      <span class="text-md">
+        {{
+          isEditMode
+            ? "Edit DSR Information"
+            : "Account Creation – DSR Registration"
+        }}
+      </span>
     </div>
   </div>
 
@@ -1033,9 +1044,14 @@
           *ngIf="currentStep === steps.length - 1"
           type="submit"
           class="px-6 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white transition-colors duration-300"
-          [disabled]="registrationForm.invalid"
+          [disabled]="
+            !isEditMode
+              ? registrationForm.invalid
+              : !registrationForm.valid || !hasChanges
+          "
         >
-          <i class="fas fa-check mr-2"></i> Submit
+          <i class="fas fa-check mr-2"></i>
+          {{ isEditMode ? "Update" : "Submit" }}
         </button>
       </div>
     </form>
