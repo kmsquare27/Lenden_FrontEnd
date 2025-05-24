@@ -273,7 +273,8 @@ export class DynamicMenuListComponent {
     this.dynamicMenuService.batchUpdate(updates).subscribe({
       next: (res: any) => {
         this.alertService.showCommonAlertMessage(
-          res.body?.responseMessage || 'Changes saved successfully'
+          res.body?.responseMessage || 'Changes saved successfully',
+          res.body?.responseCode
         );
         this.getMenuByRole(this.roleId); // Refresh data
       },

@@ -41,11 +41,11 @@
             <div class="d-flex align-items-center">
               <p-radioButton name="status" [value]="true" formControlName="status"
                 inputId="activeStatus"></p-radioButton>
-              <label for="activeStatus" class="ms-2">Active</label>
+              <label for="activeStatus" class="ms-2">Apply Sanction</label>
 
               <p-radioButton name="status" [value]="false" formControlName="status" inputId="inactiveStatus"
                 class="ms-3"></p-radioButton>
-              <label for="inactiveStatus" class="ms-2">Inactive</label>
+              <label for="inactiveStatus" class="ms-2">Revoke Sanction</label>
             </div>
             <small *ngIf="editForm.get('status')?.invalid && editForm.get('status')?.touched" class="p-error">
               Status is required

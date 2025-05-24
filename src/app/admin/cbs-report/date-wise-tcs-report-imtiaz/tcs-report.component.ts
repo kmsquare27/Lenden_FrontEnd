@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Month, MONTHS } from '../rit-report/rit-report.modal';
 import * as saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -11,7 +11,7 @@ import {DatePipe} from "@angular/common";
   templateUrl: './tcs-report.component.html',
   styleUrls: ['./tcs-report.component.scss'],
 })
-export class TcsReportComponent {
+export class TcsReportComponent implements OnInit {
   constructor(
     private cbsReportService: CbsReportService,
     private alertService: AlertService,
@@ -56,6 +56,20 @@ export class TcsReportComponent {
   selectedMonth: any = this.months[0];
 
   selectedYear: any = this.years[0];
+
+  ngOnInit() {
+    // Set current month and year
+    const currentDate = new Date();
+    const currentMonth = (currentDate.getMonth() + 1).toString();
+    const currentYear = currentDate.getFullYear();
+
+    this.selectedMonth = this.months.find(month => month.value === currentMonth);
+    this.selectedYear = this.years.find(year => year.value === currentYear);
+
+    // Update filter criteria and load data
+    this.updateFilterCriteria();
+    this.loadTcsReport();
+  }
 
   onMonthChange(value: any) {
     this.selectedMonth = this.months.find((month) => month.value === value);

@@ -52,7 +52,7 @@
         <td>{{ request.branchName }}</td>
         <td>{{ request.accountName }}</td>
         <td>{{ request.routingNumber }}</td>
-        <td>{{ request.depositeDate | date }}
+        <td>{{ request.depositeDate | date : "h:mm a" }}
           <small class="text-muted d-block">{{
             request.depositeDate | date : "h:mm a"
             }}</small>
