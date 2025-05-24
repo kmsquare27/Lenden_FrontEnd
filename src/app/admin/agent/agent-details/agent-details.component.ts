@@ -127,7 +127,7 @@ export class AgentDetailsComponent {
     const ref = this.dialogService.open(AgentEditDialogComponent, {
       header: 'Edit Distributor & DSR',
       width: '650px',
-      height: '700px',
+      height: '600px',
       data: {
         agentId: this.agent?.phoneNo,
         currentDistributor: this.agent?.userDetails?.distributorWalletNo,

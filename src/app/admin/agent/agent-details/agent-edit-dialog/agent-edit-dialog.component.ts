@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { AgentRegistrationService } from '../../agent-registration.service';
+import { AgentDetailsService } from '../agent-details.service';
 
 @Component({
   selector: 'app-agent-edit-dialog',
@@ -93,7 +94,8 @@ export class AgentEditDialogComponent implements OnInit {
     private config: DynamicDialogConfig,
     private ref: DynamicDialogRef,
     private agentRegistrationService: AgentRegistrationService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private agentDetailsService: AgentDetailsService
   ) {
     this.data = this.config.data;
   }
@@ -167,14 +169,26 @@ export class AgentEditDialogComponent implements OnInit {
   onSubmit() {
     if (this.editForm.valid) {
       const payload = {
-        agentId: this.data.agentId,
+        agentWalletNo: this.data.agentId,
         distributorWalletNo: this.editForm.value.DistributorWalletNo,
         dsrWalletNo: this.editForm.value.DSRWalletNo,
       };
-
-      // TODO: Add API call here
-      console.log('payload', payload);
-      this.ref.close(true);
+      this.agentDetailsService.updateDsrDistributor(payload).subscribe({
+        next: (response: any) => {
+          if (response.body.responseCode.startsWith('S')) {
+            this.alertService.showCommonAlertMessage(
+              response.body.responseMessage,
+              response.body.responseCode
+            );
+            this.ref.close(true);
+          } else {
+            this.alertService.showCommonAlertMessage(response.body.responseMessage, response.body.responseCode);
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        },
+      });
     }
   }
 
