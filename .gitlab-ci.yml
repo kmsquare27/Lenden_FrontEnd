@@ -40,6 +40,22 @@ build:
     variables:
       APP_ENV: dev
 
+build_preprod:
+  variables:
+    ENV: preprod
+    APP_ENV: prod
+  stage: build
+  tags:
+    - prod-builder
+  script:
+    - echo "Building for $APP_ENV environment"
+    - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$ENV
+    - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-latest
+    - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
+    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA
+    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-latest
+  only:
+    - telecash/development/prod
 
 build_prod:
   variables:
@@ -104,7 +120,7 @@ scan-sonar_prod:
   stage: deploy
   script:
     - echo "Deploying to ${TARGET_NAME} (${HELM_KUBECONTEXT})"
-    - helm upgrade --install telecash ${HELM_REPO_URL}/telecash-chart-${APP_ENV} --set images.admin-frontend=${APP_ENV}-${CI_COMMIT_SHA} --reuse-values -n ${HELM_NAMESPACE}
+    - helm upgrade --install telecash ${HELM_REPO_URL}/telecash-chart-${APP_ENV} --set images.admin-frontend=${ENV}-${CI_COMMIT_SHA} --reuse-values -n ${HELM_NAMESPACE}
     - kubectl --context ${HELM_KUBECONTEXT} --namespace ${HELM_NAMESPACE} rollout status deploy admin-frontend -w
 
 deploy:
@@ -120,15 +136,18 @@ deploy:
     variables:
       HELM_NAMESPACE: alpha
       APP_ENV: alpha
+      ENV: $APP_ENV
   - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
     variables:
       HELM_NAMESPACE: dev
       APP_ENV: dev
+      ENV: $APP_ENV
 
 deploy_pre-prod:
   <<: *deploy_definition
   variables:
     APP_ENV: prod
+    ENV: preprod
     HELM_NAMESPACE: preprod
     HELM_REPO_URL: $CHARTREPO
     HELM_KUBECONTEXT: kubernetes-admin@telecash-production
@@ -143,6 +162,7 @@ deploy_prod:
   <<: *deploy_definition
   variables:
     APP_ENV: prod
+    ENV: $APP_ENV
     HELM_NAMESPACE: prod
   tags:
     - prod-builder
