@@ -11,16 +11,10 @@
     </div>
   </section>
 
-  <p-table 
-    #dt
-    [value]="appConfigs" 
-    [paginator]="true" 
-    [rows]="10"
-    [showCurrentPageReport]="true"
+  <p-table #dt [value]="appConfigs" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
     [rowsPerPageOptions]="[10,25,50,100]"
-    [globalFilterFields]="['platform','forceUpdateVersion','blacklistVersion','message']"
-    styleClass="p-datatable-sm">
+    [globalFilterFields]="['platform','forceUpdateVersion','blacklistVersion','message']" styleClass="p-datatable-sm">
 
     <ng-template pTemplate="header">
       <tr>
@@ -44,13 +38,10 @@
         <td>{{appConfig.forceUpdateVersion}}</td>
         <td>{{appConfig.blacklistVersion}}</td>
         <td>
-          <span
-            [ngClass]="{
+          <span [ngClass]="{
               'bg-green-100 text-green-800': appConfig.forceUpdateEnabled,
               'bg-red-100 text-red-800': !appConfig.forceUpdateEnabled
-            }"
-            class="px-3 py-1 text-xs font-medium rounded-full inline-block"
-          >
+            }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
             {{ appConfig.forceUpdateEnabled ? 'Enabled' : 'Disabled' }}
           </span>
         </td>
@@ -58,9 +49,8 @@
           {{appConfig.message | slice: 0:20}}
           <span *ngIf="appConfig.message?.length > 20">...</span>
           <span>
-            <button *ngIf="appConfig.message?.length > 20" pButton pRipple type="button"
-              icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
-              (click)="show(appConfig.message)"></button>
+            <button *ngIf="appConfig.message?.length > 20" pButton pRipple type="button" icon="pi pi-arrow-up-right"
+              class="p-button-rounded p-button-secondary p-button-text" (click)="show(appConfig.message)"></button>
           </span>
         </td>
         <td>{{appConfig.createdDate | date}}
@@ -71,11 +61,10 @@
         <td>
           <div class="btn-wrapper">
             <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top"
-              (onClick)="viewAppConfig(appConfig)"></p-button>
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-              pTooltip="Edit" tooltipPosition="top"
-              [routerLink]="['./', 'edit', appConfig.id]"></p-button>
+              pTooltip="View Details" tooltipPosition="top" (onClick)="viewAppConfig(appConfig)"></p-button>
+            <p-button icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+              tooltipPosition="top" [routerLink]="['./', 'edit', appConfig.id]"></p-button>
           </div>
         </td>
       </tr>
@@ -89,13 +78,22 @@
   </p-table>
 </div>
 
-<p-dialog header="App Config Details" [(visible)]="viewDialogVisible" [modal]="true" [style]="{width: '600px', maxWidth: '95vw'}" (onHide)="viewDialogData = null" [contentStyle]="{'overflow-x': 'auto'}">
+<p-dialog header="App Config Details" [(visible)]="viewDialogVisible" [modal]="true"
+  [style]="{width: '600px', maxWidth: '95vw'}" (onHide)="viewDialogData = null" [contentStyle]="{'overflow-x': 'auto'}">
   <ng-template pTemplate="content">
     <table class="table table-sm w-100">
       <tbody>
         <tr *ngFor="let key of viewDialogDataKeys">
           <td class="font-weight-bold text-right pr-2">{{ key }}</td>
-          <td>{{ viewDialogData[key] }}</td>
+          <td>
+            <ng-container *ngIf="key === 'createdDate'; else defaultValue">
+              {{ viewDialogData[key] | date }}
+              <small class="text-muted d-block">{{ viewDialogData[key] | date:'h:mm a' }}</small>
+            </ng-container>
+            <ng-template #defaultValue>
+              {{ viewDialogData[key] }}
+            </ng-template>
+          </td>
         </tr>
       </tbody>
     </table>
