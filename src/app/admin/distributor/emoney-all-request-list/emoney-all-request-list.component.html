@@ -91,7 +91,12 @@
         </td>
         <td>{{ request.transactionNumber }}</td>
         <td>{{ request.referenceNo }}</td>
-        <td>{{ request.approvedDate | date }}</td>
+        <td>
+          {{ request.approvedDate | date }}
+          <small class="text-muted d-block">{{
+            request.approvedDate | date : "h:mm a"
+          }}</small>
+        </td>
         <td>{{ request.userIdentity }}</td>
         <td>{{ getEmoneyStatus(request.status) }}</td>
         <td>{{ request.checkerComments }}</td>
