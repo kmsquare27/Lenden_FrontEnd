@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   IUNSanctionedUser,
   IUNSanctionedUserFilter,
@@ -13,7 +13,7 @@ import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
   templateUrl: './un-sanction-list.component.html',
   styleUrls: ['./un-sanction-list.component.scss'],
 })
-export class UnSanctionListComponent {
+export class UnSanctionListComponent implements OnInit {
   unSanctions: IUNSanctionedUser[] | any[] = [];
   queryModel: IUNSanctionedUserFilter = new IUNSanctionedUserFilter(0, 10);
 
@@ -28,6 +28,27 @@ export class UnSanctionListComponent {
     protected commonService: CommonService,
     protected unSanctionService: UnSanctionService
   ) {}
+
+  ngOnInit() {
+    // Set current month's start and end dates
+    const today = new Date();
+    const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    // Format dates as YYYY-MM-DD
+    this.queryModel.fromDate = this.formatDate(firstDayOfMonth);
+    this.queryModel.toDate = this.formatDate(lastDayOfMonth);
+
+    // Load initial data
+    this.getList();
+  }
+
+  private formatDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = ('0' + (date.getMonth() + 1)).slice(-2);
+    const day = ('0' + date.getDate()).slice(-2);
+    return `${year}-${month}-${day}`;
+  }
 
   protected getList() {
     this.unSanctionService.query(this.queryModel).subscribe({

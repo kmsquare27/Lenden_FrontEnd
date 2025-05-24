@@ -39,7 +39,7 @@
         <th>Mobile Number</th>
         <th>Sanction Start Date</th>
         <th>Sanction End Date</th>
-        <th>Status</th>
+        <th>Sanction Status</th>
         <th class="text-center">Action</th>
       </tr>
     </ng-template>
@@ -50,7 +50,14 @@
         <td>{{ unSanction.phoneNumber }}</td>
         <td>{{ unSanction.unscrStartDate | date }}</td>
         <td>{{ unSanction.unscrEndDate | date }}</td>
-        <td>{{ unSanction.status ? "Active" : "Inactive" }}</td>
+        <td>
+          <span [ngClass]="{
+            'bg-red-100 text-red-800': unSanction.status,
+            'bg-green-100 text-green-800': !unSanction.status
+          }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+            {{ unSanction.status ? "Sanctioned" : "Unsanctioned" }}
+          </span>
+        </td>
         <td>
           <div class="btn-wrapper">
             <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
