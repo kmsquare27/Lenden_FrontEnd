@@ -363,14 +363,48 @@ export class CustomerService {
       ? moment(originalData.ekycData.dob).format('YYYY-MM-DD')
       : '';
 
-    // Create display data for audit/tracking
-    const displayData = `Wallet No: ${walletNo}, NID: ${nid}, Name: ${fullName}, DOB: ${dob}`;
+    const getChangedFieldsDescription = (changedData: any): string => {
+      const changes: string[] = [];
 
+      const traverse = (obj: any, path: string[] = []) => {
+        Object.keys(obj).forEach((key) => {
+          const currentPath = [...path, key];
+          const value = obj[key];
+          if (
+            typeof value === 'object' &&
+            value !== null &&
+            !Array.isArray(value)
+          ) {
+            traverse(value, currentPath);
+          } else {
+            const originalValue = currentPath.reduce(
+              (acc, part) => acc?.[part],
+              originalData
+            );
+
+            const fieldName = key
+              .replace(/([A-Z])/g, ' $1')
+              .replace(/^./, (str) => str.toUpperCase());
+            changes.push(
+              `${fieldName}: ${value} (Previous: ${originalValue ?? ' '})`
+            );
+          }
+        });
+      };
+
+      if (changedData) traverse(changedData);
+      return changes.join(', ');
+    };
+
+    const changedFields = getChangedFieldsDescription(data);
+    const displayData =
+      `Wallet No: ${walletNo}, NID: ${nid}, Name: ${fullName}, DOB: ${dob}` +
+      (changedFields ? `; Changes: ${changedFields}` : '');
     const payload = {
       data,
-      displayData,
+      displayData: JSON.stringify(displayData),
       remarksDetails: 'Customer information updated',
-      url: 'api/v1/customer-update',
+      url: `/api/v1/user/users/${walletNo}`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.UPDATE_CUSTOMER,
       remarks: FeatureCodeEnum.UPDATE_CUSTOMER,

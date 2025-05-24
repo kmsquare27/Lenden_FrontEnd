@@ -14,6 +14,7 @@ import {
 } from './merchant-registered/merchant-registered.model';
 import { IMerchantRequest } from './merchant-request/merchant-request.model';
 import { BulkUploadResponse } from './merchant.model';
+import * as moment from 'moment';
 
 // export type PartialUpdateRole = Partial<IRole> & Pick<IRole, 'id'>;
 
@@ -377,5 +378,63 @@ export class MerchantService {
         Authorization: `Bearer ${token}`,
       },
     });
+  }
+
+  updateMerchant(data: any, originalData: any): Observable<any> {
+    const walletNo = originalData.phoneNo || '';
+    const nid = originalData.ekycData?.nid || '';
+    const fullName = originalData.ekycData?.fullName || '';
+    const dob = originalData.ekycData?.dob
+      ? moment(originalData.ekycData.dob).format('YYYY-MM-DD')
+      : '';
+
+    const getChangedFieldsDescription = (changedData: any): string => {
+      const changes: string[] = [];
+
+      const traverse = (obj: any, path: string[] = []) => {
+        Object.keys(obj).forEach((key) => {
+          const currentPath = [...path, key];
+          const value = obj[key];
+          if (
+            typeof value === 'object' &&
+            value !== null &&
+            !Array.isArray(value)
+          ) {
+            traverse(value, currentPath);
+          } else {
+            const originalValue = currentPath.reduce(
+              (acc, part) => acc?.[part],
+              originalData
+            );
+
+            const fieldName = key
+              .replace(/([A-Z])/g, ' $1')
+              .replace(/^./, (str) => str.toUpperCase());
+            changes.push(
+              `${fieldName}: ${value} (Previous: ${originalValue ?? ' '})`
+            );
+          }
+        });
+      };
+
+      if (changedData) traverse(changedData);
+      return changes.join(', ');
+    };
+
+    const changedFields = getChangedFieldsDescription(data);
+    const displayData =
+      `Wallet No: ${walletNo}, NID: ${nid}, Name: ${fullName}, DOB: ${dob}` +
+      (changedFields ? `; Changes: ${changedFields}` : '');
+    const payload = {
+      data,
+      displayData: JSON.stringify(displayData),
+      remarksDetails: 'Customer information updated',
+      url: `/api/v1/user/users/${walletNo}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.UPDATE_MERCHANT,
+      remarks: FeatureCodeEnum.UPDATE_MERCHANT,
+    };
+
+    return this.tempRequestService.makeRequest(payload);
   }
 }

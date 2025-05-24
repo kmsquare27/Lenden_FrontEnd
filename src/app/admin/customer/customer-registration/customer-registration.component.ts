@@ -636,8 +636,6 @@ export class CustomerRegistrationComponent implements OnInit {
     return currentFormData;
   }
 
-  
-
   onSubmit(): void {
     if (!this.registrationForm.valid) return;
 
@@ -653,22 +651,28 @@ export class CustomerRegistrationComponent implements OnInit {
       const changedFields = removeNullAndUndefined(
         this.getChangedFields(this.originalData, formData)
       );
-      console.log(changedFields);
-      this.customerService.updateCustomer(changedFields, this.originalData).subscribe({
-        next: (res: any) => {
-          this.handleSubmitResponse(res);
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
+      console.log('the changed data are', changedFields);
+      this.customerService
+        .updateCustomer(changedFields, this.originalData)
+        .subscribe({
+          next: (res: any) => {
+            this.handleSubmitResponse(res);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     } else {
       this.customerService.onSubmit(formData).subscribe({
         next: (res: any) => {
-          this.handleSubmitResponse(res);
+          this.alertService.showCommonAlertMessage(
+            res?.responseMessage,
+            res?.responseCode
+          );
+          this.router.navigate(['/admin/customers/all']);
         },
         error: (err: any) => {
           this.alertService.showCommonAlertMessage(
@@ -681,16 +685,18 @@ export class CustomerRegistrationComponent implements OnInit {
   }
 
   private handleSubmitResponse(res: any): void {
-    if (res.responseCode.startsWith('S')) {
+    const responseBody = res.body ? res.body : res;
+
+    if (responseBody.responseCode.startsWith('S')) {
       this.alertService.showCommonAlertMessage(
-        res.responseMessage,
-        res.responseCode
+        responseBody.responseMessage,
+        responseBody.responseCode
       );
       this.router.navigate(['/admin/customers/all']);
     } else {
       this.alertService.showCommonAlertMessage(
-        res.responseMessage,
-        res.responseCode
+        responseBody.responseMessage,
+        responseBody.responseCode
       );
     }
   }
@@ -891,6 +897,7 @@ export class CustomerRegistrationComponent implements OnInit {
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
+    console.log('original data..cahnged detection called', originalData);
     const changes: any = {};
 
     if (originalData.basicInformation) {

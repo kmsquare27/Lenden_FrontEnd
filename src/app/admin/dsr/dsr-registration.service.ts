@@ -68,4 +68,48 @@ export class DsrRegistrationService {
       },
     });
   }
+
+  updateDsr(walletNo: string, changedData: any): Observable<any> {
+    const payload = {
+      data: changedData,
+      displayData: this.getDisplayData(walletNo, changedData),
+      remarksDetails: 'DSR information updated',
+      url: `/api/v1/user/users/${walletNo}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.UPDATE_DSR,
+      remarks: FeatureCodeEnum.UPDATE_DSR,
+    };
+
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  private getDisplayData(walletNo: string, changedData: any): string {
+    const changes = this.getChangedFieldsDescription(changedData);
+    return `Wallet No: ${walletNo}${changes ? `; Changes: ${changes}` : ''}`;
+  }
+
+  private getChangedFieldsDescription(changedData: any): string {
+    const changes: string[] = [];
+    const traverse = (obj: any, path: string[] = []) => {
+      Object.keys(obj).forEach((key) => {
+        const currentPath = [...path, key];
+        const value = obj[key];
+        if (
+          typeof value === 'object' &&
+          value !== null &&
+          !Array.isArray(value)
+        ) {
+          traverse(value, currentPath);
+        } else {
+          const fieldName = key
+            .replace(/([A-Z])/g, ' $1')
+            .replace(/^./, (str) => str.toUpperCase());
+          changes.push(`${fieldName}: ${value}`);
+        }
+      });
+    };
+
+    if (changedData) traverse(changedData);
+    return changes.join(', ');
+  }
 }

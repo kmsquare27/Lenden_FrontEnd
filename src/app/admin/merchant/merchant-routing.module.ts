@@ -46,6 +46,10 @@ const routes: Routes | any = [
     component: MerchantRegistrationComponent,
   },
   {
+    path: 'edit/:mobile',
+    component: MerchantRegistrationComponent,
+  },
+  {
     path: 'pending',
     component: PendingMerchantComponent,
   },

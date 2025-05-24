@@ -106,7 +106,7 @@ export function removeNullAndUndefined<T extends object>(
       }
       return value;
     }),
-    (value) => _.isNull(value) || _.isUndefined(value)
+    (value:any) => _.isNull(value) || _.isUndefined(value)
   ) as NonNullableObject<T>;
 }
 

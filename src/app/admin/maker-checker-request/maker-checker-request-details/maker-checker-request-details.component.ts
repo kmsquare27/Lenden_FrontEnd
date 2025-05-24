@@ -53,7 +53,13 @@ export class MakerCheckerRequestDetailsComponent {
     this.requestDetails = this.dialogConfig.data;
 
     // Parse the displayData which contains our payload
-    this.payload = JSON.parse(this.requestDetails?.displayData);
+    // this.payload = JSON.parse(this.requestDetails?.displayData);
+
+    try {
+      this.payload = JSON.parse(this.requestDetails?.displayData);
+    } catch (e) {
+      this.payload = this.requestDetails?.displayData; // Fallback to raw text
+    }
 
     // Check if we have the new role permission structure
     if (this.payload && this.payload.menuPermissions) {
