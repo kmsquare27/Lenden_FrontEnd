@@ -21,20 +21,21 @@ export class AllAgentComponent extends AgentListBaseComponent {
   }
 
   override getList() {
-    if (this.queryModel.userIdentity === '') {
-      this.queryModel.userIdentity = undefined;
-    }
+    // Clean up empty string values to prevent unnecessary API calls
+    const cleanedQueryModel = this.cleanQueryModel();
 
-    if (this.selectedStatus) {
-      this.queryModel.status = this.selectedStatus;
-    }
+    // Create query params with cleaned data
+    const queryParams = {
+      ...cleanedQueryModel,
+      status: this.selectedStatus || undefined, // Don't send null, use undefined
+    };
 
     // Ensure page number is set properly
-    if (this.dataTable && this.queryModel.pageNumber === 0) {
+    if (this.dataTable && queryParams.pageNumber === 0) {
       this.dataTable.first = 0;
     }
 
-    this.agentListService.getAgentList(this.queryModel).subscribe({
+    this.agentListService.getAgentList(queryParams).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.agents = [...res.data.data];
@@ -62,37 +63,95 @@ export class AllAgentComponent extends AgentListBaseComponent {
     });
   }
 
+  /**
+   * Clean query model by removing empty strings and null values
+   * This prevents unnecessary API calls with empty parameters
+   */
+  private cleanQueryModel(): AgentFilter {
+    const cleaned = { ...this.queryModel };
+
+    // Clean string fields - convert empty strings to undefined
+    if (cleaned.userIdentity === '' || cleaned.userIdentity === null) {
+      cleaned.userIdentity = undefined;
+    }
+
+    if (cleaned.nid === '' || cleaned.nid === null) {
+      cleaned.nid = undefined;
+    }
+
+    // Clean date fields - ensure they're properly formatted or undefined
+    if (!cleaned.dob) {
+      cleaned.dob = undefined;
+    }
+
+    if (!cleaned.fromDate) {
+      cleaned.fromDate = undefined;
+    }
+
+    if (!cleaned.toDate) {
+      cleaned.toDate = undefined;
+    }
+
+    return cleaned;
+  }
+
+  /**
+   * Check if any filter criteria is applied
+   */
+  private hasActiveFilters(): boolean {
+    const cleaned = this.cleanQueryModel();
+    return !!(
+      this.selectedStatus ||
+      cleaned.userIdentity ||
+      cleaned.nid ||
+      cleaned.dob ||
+      cleaned.fromDate ||
+      cleaned.toDate
+    );
+  }
+
   // Override onReset to ensure it clears status and reloads all data
   override onReset(op: any, event: Event) {
     event.preventDefault();
     this.selectedStatus = null;
     this.queryModel = new AgentFilter(0, 10);
 
-    // Important: Set first to 0 directly on the table before getting list
+    // Reset table pagination
     if (this.dataTable) {
       this.dataTable.first = 0;
     }
 
-    this.getList(); // Reload all data without filters
+    // Reload all data without any filters
+    this.getList();
     op.hide();
   }
 
-  // Override onFilter to ensure proper page reset
+  // Override onFilter to allow filtering with any combination of fields
   override onFilter(op: any, event: Event) {
     event.preventDefault();
 
-    if (this.selectedStatus || this.queryModel.userIdentity) {
+    // Check if any filter criteria is provided
+    if (this.hasActiveFilters()) {
       // Reset pagination explicitly
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
 
-      // Important: Set first to 0 directly on the table before getting list
+      // Reset table pagination
       if (this.dataTable) {
         this.dataTable.first = 0;
       }
 
+      // Apply filters and get data
       this.getList();
-      op.hide();
+    } else {
+      // If no filters are applied, show a message or load all data
+      this.alertService.showCommonAlertMessage(
+        'Please select at least one filter criteria',
+        'E100000'
+      );
+      return;
     }
+
+    op.hide();
   }
 }
