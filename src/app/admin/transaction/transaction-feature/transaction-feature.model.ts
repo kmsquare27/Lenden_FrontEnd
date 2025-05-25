@@ -21,6 +21,7 @@ export interface ITransactionFeature {
   approvedDate?: string | null;
   fileSource?: string | any;
   rateValueSystem?: string | null;
+  isTransactionalFeature?: Boolean;
 }
 
 export type NewTransactionFeature = Omit<ITransactionFeature, 'id'> & {
