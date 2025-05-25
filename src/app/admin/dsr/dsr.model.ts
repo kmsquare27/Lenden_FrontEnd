@@ -23,6 +23,10 @@ export interface DsrListConfig {
 export class DsrFilter extends QueryModel {
   status?: KycStatus | null;
   userIdentity?: string | null;
+  nid?: string | null;
+  dob?: Date | null;
+  fromDate?: Date | null;
+  toDate?: Date | null;
 }
 
 export const DSR_LIST_CONFIGS: { [key: string]: DsrListConfig } = {

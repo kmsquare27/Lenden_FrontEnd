@@ -36,6 +36,10 @@ export interface PRAListConfig {
 export class PRAFilter extends QueryModel {
   status?: KycStatus | null;
   userIdentity?: string | null;
+  nid?: string | null;
+  dob?: Date | null;
+  fromDate?: Date | null;
+  toDate?: Date | null;
 }
 
 export const PRA_LIST_CONFIGS: {

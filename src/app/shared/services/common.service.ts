@@ -9,10 +9,9 @@ import { AlertService } from './alert.service';
 import { IMAGE_BASE_URL } from '../common/common.constant';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CommonService {
-
   accountStatus = [
     { value: 1, name: 'Active' },
     { value: 2, name: 'Password Need To Reset' },
@@ -44,7 +43,7 @@ export class CommonService {
   currentStatus = [
     { name: 'Approve', value: 1 },
     { name: 'Reject', value: 0 },
-  ]
+  ];
   occupations = [];
   salarySources = [];
   genders = [];
@@ -54,14 +53,16 @@ export class CommonService {
     protected http: HttpClient,
     protected alertService: AlertService,
     protected applicationConfigService: ApplicationConfigService
-  ) { }
+  ) {}
 
   toQueryString(obj: any) {
     let parts = [];
     for (const property in obj) {
       const value = obj[property];
       if (value != null && value !== undefined) {
-        parts.push(encodeURIComponent(property) + '=' + encodeURIComponent(value));
+        parts.push(
+          encodeURIComponent(property) + '=' + encodeURIComponent(value)
+        );
       }
     }
 
@@ -81,40 +82,49 @@ export class CommonService {
   }
 
   personalInfo(): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor('meta/personal-information');
-    return this.http.get<any>(`${api}`, { observe: 'response' });
-  }
-  
-  getDocuments(merchant_identity: any): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor(`merchant/documents/${merchant_identity}`);
+    const api = this.applicationConfigService.getEndpointFor(
+      'meta/personal-information'
+    );
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
 
+  getDocuments(merchant_identity: any): Observable<any> {
+    const api = this.applicationConfigService.getEndpointFor(
+      `merchant/documents/${merchant_identity}`
+    );
+    return this.http.get<any>(`${api}`, { observe: 'response' });
+  }
 
   aggregatorList(): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor('payment/bill/aggregators');
+    const api = this.applicationConfigService.getEndpointFor(
+      'payment/bill/aggregators'
+    );
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
 
   fieldTypeList(): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor('payment/bill/field-type');
+    const api = this.applicationConfigService.getEndpointFor(
+      'payment/bill/field-type'
+    );
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
 
   getUTCDate(date: any): Date {
     const _date = new Date(date);
-    return new Date(Date.UTC(_date.getFullYear(), _date.getMonth(), _date.getDate()));
-  };
+    return new Date(
+      Date.UTC(_date.getFullYear(), _date.getMonth(), _date.getDate())
+    );
+  }
 
   getPaginationQuery(event: LazyLoadEvent, query: any = null): any {
     if (!query) {
       query = new QueryModel(0, 10);
     }
-    
+
     query.pageSize = event?.rows || 10;
-    query.pageNumber = event?.first! > 0 ? (event?.first! / query.pageSize) : 0;
+    query.pageNumber = event?.first! > 0 ? event?.first! / query.pageSize : 0;
     query.sortBy = event?.sortField || 'id';
-    query.sortOrder = (event?.sortOrder && event?.sortOrder < 0) ? 'asc' : 'desc';
+    query.sortOrder = event?.sortOrder && event?.sortOrder < 0 ? 'asc' : 'desc';
     return query;
   }
 
@@ -136,20 +146,29 @@ export class CommonService {
   }
 
   getAccountStatus(value: any) {
-    return this.accountStatus.find(el => el.value === value)?.name;
+    return this.accountStatus.find((el) => el.value === value)?.name;
   }
   getCheckerMakerStatus(value: any) {
-    return this.checkerMakerStatus.find(el => el.value === value)?.name;
+    return this.checkerMakerStatus.find((el) => el.value === value)?.name;
   }
 
   accountStatusList(): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor('customer/settings/customer/status');
+    const api = this.applicationConfigService.getEndpointFor(
+      'customer/settings/customer/status'
+    );
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
-
 
   getImageUrl(imageUrl: string) {
     return `${IMAGE_BASE_URL}${imageUrl}`;
   }
 
+  formatDate(date: Date): string {
+    if (!date) return '';
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
 }
