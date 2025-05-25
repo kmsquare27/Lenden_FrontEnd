@@ -49,7 +49,6 @@ export class DistributorListBaseService {
       ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
       ...(query?.nid ? { nid: query.nid } : {}),
       ...(query?.dob ? { dob: this.commonService.formatDate(query.dob) } : {}),
-      ...(query?.userType ? { userType: query.userType } : {}),
       ...(query?.fromDate
         ? { fromDate: this.commonService.formatDate(query.fromDate) }
         : {}),
@@ -99,7 +98,6 @@ export class DistributorListBaseService {
       ...(params.userIdentity ? { userIdentity: params.userIdentity } : {}),
       ...(params.nid ? { nid: params.nid } : {}),
       ...(params.dob ? { dob: this.commonService.formatDate(params.dob) } : {}),
-      ...(params.userType ? { userType: params.userType } : {}),
       ...(params.fromDate
         ? { fromDate: this.commonService.formatDate(params.fromDate) }
         : {}),

@@ -186,8 +186,6 @@ export class DistributorListBaseComponent implements OnInit {
   exportDistributorList() {
     if (this.isExporting) return;
     this.isExporting = true;
-
-    // Create export params with all filter criteria
     const exportParams = {
       ...this.queryModel,
       status: this.selectedStatus,
@@ -195,18 +193,9 @@ export class DistributorListBaseComponent implements OnInit {
 
     this.distributorListService.exportDistributorList(exportParams).subscribe({
       next: (res: any) => {
-        if (res.body.responseCode !== 'S100000') {
-          console.log(res);
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-          return;
-        }
         this.downloadFile(res);
       },
       error: (err: any) => {
-        console.log(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode

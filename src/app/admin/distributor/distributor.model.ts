@@ -24,7 +24,6 @@ export class DistributorFilter extends QueryModel {
   userIdentity?: string | null;
   nid?: string | null;
   dob?: Date | null;
-  userType?: number | null;
   fromDate?: Date | null;
   toDate?: Date | null;
 }

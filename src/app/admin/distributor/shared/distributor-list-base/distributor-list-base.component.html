@@ -76,23 +76,9 @@
                 class="w-100"
               ></p-calendar>
             </div>
-
-            <div class="form-group m-1 col-12 w-100">
-              <label>User Type</label>
-              <p-dropdown
-                [options]="userTypeOptions"
-                [(ngModel)]="queryModel.userType"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="Select User Type"
-                [filter]="true"
-                class="w-100"
-              ></p-dropdown>
-            </div>
-
             <div class="form-group m-1 col-12 w-100">
               <label>Date Range</label>
-              <div class="flex flex-col md:flex-row space-x-4">
+              <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
                 <div>
                   <p-calendar
                     [(ngModel)]="queryModel.fromDate"
