@@ -83,9 +83,9 @@ export class DsrListBaseService {
 
     if (status) {
       const userLevel = KYC_STATUS_MAP[status].code;
-      url += `?userType=${UserType.DISTRIBUTOR}&userLevel=${userLevel}`;
+      url += `?userType=${UserType.DSR}&userLevel=${userLevel}`;
     } else {
-      url += `?userType=${UserType.DISTRIBUTOR}`;
+      url += `?userType=${UserType.DSR}`;
     }
 
     const queryParams = {
