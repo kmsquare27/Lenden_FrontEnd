@@ -46,7 +46,7 @@ build_preprod:
     APP_ENV: prod
   stage: build
   tags:
-    - prod-builder
+    - dr-builder
   script:
     - echo "Building for $APP_ENV environment"
     - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$ENV
