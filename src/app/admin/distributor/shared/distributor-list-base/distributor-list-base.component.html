@@ -56,6 +56,66 @@
               />
             </div>
 
+            <div class="form-group m-1 col-12 w-100">
+              <label>NID</label>
+              <input
+                type="text"
+                pInputText
+                class="w-100"
+                [(ngModel)]="queryModel.nid"
+              />
+            </div>
+
+            <div class="form-group m-1 col-12 w-100">
+              <label>Date of Birth</label>
+              <p-calendar
+                [(ngModel)]="queryModel.dob"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                [showButtonBar]="true"
+                class="w-100"
+              ></p-calendar>
+            </div>
+
+            <div class="form-group m-1 col-12 w-100">
+              <label>User Type</label>
+              <p-dropdown
+                [options]="userTypeOptions"
+                [(ngModel)]="queryModel.userType"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select User Type"
+                [filter]="true"
+                class="w-100"
+              ></p-dropdown>
+            </div>
+
+            <div class="form-group m-1 col-12 w-100">
+              <label>Date Range</label>
+              <div class="flex flex-col md:flex-row space-x-4">
+                <div>
+                  <p-calendar
+                    [(ngModel)]="queryModel.fromDate"
+                    [showIcon]="true"
+                    dateFormat="yy-mm-dd"
+                    [showButtonBar]="true"
+                    placeholder="From Date"
+                    class="w-100"
+                  ></p-calendar>
+                </div>
+                <div>
+                  <p-calendar
+                    [(ngModel)]="queryModel.toDate"
+                    [showIcon]="true"
+                    dateFormat="yy-mm-dd"
+                    [showButtonBar]="true"
+                    placeholder="To Date"
+                    class="w-100"
+                  ></p-calendar>
+                </div>
+              </div>
+            </div>
+
             <div class="m-1 col-12 w-100 text-right">
               <button
                 class="btn btn-outline-secondary m-1"
@@ -66,9 +126,6 @@
               <button
                 class="btn btn-outline-primary m-1"
                 (click)="onFilter(op, $event)"
-                [disabled]="
-                  !config.showStatusFilter && !queryModel.userIdentity
-                "
               >
                 Apply
               </button>

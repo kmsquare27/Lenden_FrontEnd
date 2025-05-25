@@ -4,6 +4,7 @@ import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 import {
   DistributorFilter,
   DistributorListConfig,
@@ -30,6 +31,7 @@ export class DistributorListBaseComponent implements OnInit {
   kycStatus = KycStatus;
   selectedStatus: KycStatus | null = null;
   isExporting: boolean = false;
+  userTypeOptions = USER_TYPE_LIST;
 
   constructor(
     protected distributorListService: DistributorListBaseService,
@@ -49,16 +51,18 @@ export class DistributorListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    if (this.selectedStatus) {
-      this.queryModel.status = this.selectedStatus;
-    }
+    // Create a new query model with all current filter values
+    const queryParams = {
+      ...this.queryModel,
+      status: this.selectedStatus,
+    };
 
     // Ensure page number is set properly
-    if (this.dataTable && this.queryModel.pageNumber === 0) {
+    if (this.dataTable && queryParams.pageNumber === 0) {
       this.dataTable.first = 0;
     }
 
-    this.distributorListService.getDistributorList(this.queryModel).subscribe({
+    this.distributorListService.getDistributorList(queryParams).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.queryModel.pageNumber = res.data.currentPage;
@@ -141,21 +145,18 @@ export class DistributorListBaseComponent implements OnInit {
   onFilter(op: OverlayPanel, event: Event) {
     event.preventDefault();
 
-    // Only apply filter if at least one filter condition is set
-    if (this.selectedStatus || this.queryModel.userIdentity) {
-      // Reset pagination explicitly
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
+    // Reset pagination explicitly
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = 10;
 
-      // Important: Set first to 0 directly on the table
-      if (this.dataTable) {
-        this.dataTable.first = 0;
-      }
-
-      // Get filtered data
-      this.getList();
-      op.hide();
+    // Important: Set first to 0 directly on the table
+    if (this.dataTable) {
+      this.dataTable.first = 0;
     }
+
+    // Get filtered data
+    this.getList();
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -186,56 +187,35 @@ export class DistributorListBaseComponent implements OnInit {
     if (this.isExporting) return;
     this.isExporting = true;
 
-    if (this.selectedStatus) {
-      this.distributorListService
-        .exportDistributorList({ status: this.selectedStatus })
-        .subscribe({
-          next: (res: any) => {
-            if (res.body.responseCode !== 'S100000') {
-              console.log(res);
-              this.alertService.showCommonAlertMessage(
-                res.body.responseMessage,
-                res.body.responseCode
-              );
-              return;
-            }
-            this.downloadFile(res);
-          },
-          error: (err: any) => {
-            console.log(err);
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-          complete: () => {
-            this.isExporting = false;
-          },
-        });
-    } else {
-      this.distributorListService.exportDistributorList({}).subscribe({
-        next: (res: any) => {
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            return;
-          }
-          this.downloadFile(res);
-        },
-        error: (err: any) => {
-          console.log(err);
+    // Create export params with all filter criteria
+    const exportParams = {
+      ...this.queryModel,
+      status: this.selectedStatus,
+    };
+
+    this.distributorListService.exportDistributorList(exportParams).subscribe({
+      next: (res: any) => {
+        if (res.body.responseCode !== 'S100000') {
+          console.log(res);
           this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
+            res.body.responseMessage,
+            res.body.responseCode
           );
-        },
-        complete: () => {
-          this.isExporting = false;
-        },
-      });
-    }
+          return;
+        }
+        this.downloadFile(res);
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+      complete: () => {
+        this.isExporting = false;
+      },
+    });
   }
 
   downloadFile(res: any) {
