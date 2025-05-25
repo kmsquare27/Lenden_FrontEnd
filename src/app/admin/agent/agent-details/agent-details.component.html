@@ -10,7 +10,23 @@
     <!-- Header Section -->
     <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-gray-800">{{agent?.ekycData?.fullName}}</h1>
+            <div class="flex-col justify-start items-center space-y-3">
+                <h1 class="text-2xl font-bold text-gray-800">{{agent?.ekycData?.fullName}}</h1>
+                <div class="flex items-center gap-2 text-sm text-gray-600">
+                    <div class="flex items-center">
+                        <i class="pi pi-building text-lg"></i>
+                    </div>
+                    <div class="flex items-center">
+                        Distributor: {{ agent?.userDetails?.distributorWalletNo || 'N/A' }}
+                    </div>
+                    <div class="flex items-center">
+                        <p-button icon="fa-regular fa-pen-to-square"
+                            styleClass="p-button-sm p-button-rounded p-button-text p-button-secondary p-button-raised"
+                            pTooltip="Edit" tooltipPosition="top" (onClick)="openDistributorEditModal()">
+                        </p-button>
+                    </div>
+                </div>
+            </div>
             <div class="flex items-center gap-4">
                 <!-- Balance Display -->
                 <div
