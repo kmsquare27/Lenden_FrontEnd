@@ -189,10 +189,10 @@ export class DSRRegistrationComponent implements OnInit {
     });
 
     this.attachmentInfoForm = this.fb.group({
-      nidFront: [null, Validators.required],
-      nidBack: [null, Validators.required],
-      picture: [null, Validators.required],
-      signature: ['', Validators.required],
+      nidFront: [null, [Validators.required]],
+      nidBack: [null, [Validators.required]],
+      picture: [null, [Validators.required]],
+      signature: [null, [Validators.required]],
     });
 
     this.registrationForm = this.fb.group({
@@ -503,28 +503,32 @@ export class DSRRegistrationComponent implements OnInit {
       introducerRelation: dsrData.userDetails?.introducerRelation,
     });
 
-    // Attachments - Extract image data for form values
-    const extractImageData = (url: string) => {
-      if (!url) return '';
-      const parts = url.split('/api/v1/file-server/public/');
-      return parts.length > 1 ? parts[1] : url;
-    };
-
     // Get full URL for previews
     const getFullImageUrl = (imageData: string) => {
       if (!imageData) return '';
       return `${environment.imageBaseUrl}/api/v1/file-server/public/${imageData}`;
     };
 
-    // Extract image data for form values
-    const nidFrontData = extractImageData(dsrData.ekycData?.nidFrontImageData);
-    const nidBackData = extractImageData(dsrData.ekycData?.nidBackImageData);
-    const pictureData = extractImageData(dsrData.ekycData?.liveSelfieImageData);
-    const signatureData = extractImageData(
-      dsrData.ekycData?.signatureImageData
-    );
+    // Extract image data
+    const nidFrontData = dsrData.ekycData?.nidFrontImageData;
+    const nidBackData = dsrData.ekycData?.nidBackImageData;
+    const pictureData = dsrData.ekycData?.liveSelfieImageData;
+    const signatureData = dsrData.ekycData?.signatureImageData;
+    console.log('Patching form with values:', {
+      nidFront: nidFrontData,
+      nidBack: nidBackData,
+      picture: pictureData,
+      signature: signatureData,
+    });
 
-    // Set form values with just the image data
+    // Update validators based on edit mode
+    if (this.isEditMode) {
+      this.attachmentInfoForm.get('nidFront')?.setValidators([]);
+      this.attachmentInfoForm.get('nidBack')?.setValidators([]);
+      this.attachmentInfoForm.get('picture')?.setValidators([]);
+      this.attachmentInfoForm.get('signature')?.setValidators([]);
+    }
+
     this.attachmentInfoForm.patchValue({
       nidFront: nidFrontData,
       nidBack: nidBackData,
@@ -532,25 +536,25 @@ export class DSRRegistrationComponent implements OnInit {
       signature: signatureData,
     });
 
-    // Mark attachment fields as touched and dirty since they have values
-    if (nidFrontData) {
-      this.attachmentInfoForm.get('nidFront')?.markAsTouched();
-      this.attachmentInfoForm.get('nidFront')?.markAsDirty();
-    }
-    if (nidBackData) {
-      this.attachmentInfoForm.get('nidBack')?.markAsTouched();
-      this.attachmentInfoForm.get('nidBack')?.markAsDirty();
-    }
-    if (pictureData) {
-      this.attachmentInfoForm.get('picture')?.markAsTouched();
-      this.attachmentInfoForm.get('picture')?.markAsDirty();
-    }
-    if (signatureData) {
-      this.attachmentInfoForm.get('signature')?.markAsTouched();
-      this.attachmentInfoForm.get('signature')?.markAsDirty();
+    // Update validators after patching values
+    if (this.isEditMode) {
+      this.attachmentInfoForm.get('nidFront')?.updateValueAndValidity();
+      this.attachmentInfoForm.get('nidBack')?.updateValueAndValidity();
+      this.attachmentInfoForm.get('picture')?.updateValueAndValidity();
+      this.attachmentInfoForm.get('signature')?.updateValueAndValidity();
     }
 
-    // Set image previews with full URLs
+    // Log form values after patching
+    console.log('Form values after patch:', this.attachmentInfoForm.value);
+    console.log('Form valid:', this.attachmentInfoForm.valid);
+    console.log('Form errors:', this.attachmentInfoForm.errors);
+    console.log('Form controls:', {
+      nidFront: this.attachmentInfoForm.get('nidFront')?.errors,
+      nidBack: this.attachmentInfoForm.get('nidBack')?.errors,
+      picture: this.attachmentInfoForm.get('picture')?.errors,
+      signature: this.attachmentInfoForm.get('signature')?.errors,
+    });
+
     this.imagePreview = {
       nidFront: nidFrontData ? getFullImageUrl(nidFrontData) : '',
       nidBack: nidBackData ? getFullImageUrl(nidBackData) : '',

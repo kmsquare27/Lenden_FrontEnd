@@ -3,7 +3,9 @@
 >
   <!-- Left side with title and subtitle -->
   <div class="flex flex-col space-y-2">
-    <h1 class="text-2xl font-bold text-gray-800">Distributor Registration</h1>
+    <h1 class="text-2xl font-bold text-gray-800">
+      {{ isEditMode ? "Edit Distributor" : "Distributor Registration" }}
+    </h1>
     <div class="flex items-center space-x-2 text-gray-600">
       <i class="fas fa-user-plus"></i>
       <span class="text-md">Account Creation – Distributor Registration</span>

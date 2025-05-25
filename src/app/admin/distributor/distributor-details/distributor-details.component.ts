@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
@@ -12,7 +12,7 @@ import { DistributorDetailsService } from './distributor-details.service';
   templateUrl: './distributor-details.component.html',
   styleUrls: ['./distributor-details.component.scss'],
 })
-export class DistributorDetailsComponent {
+export class DistributorDetailsComponent implements OnInit {
   distributor: any;
   imageLoadingStates: { [key: string]: boolean } = {};
   isLoading: boolean = false;
@@ -116,5 +116,13 @@ export class DistributorDetailsComponent {
   isImageLoading(path: string): boolean {
     if (!path) return false;
     return this.imageLoadingStates[path] || false;
+  }
+
+  navigateToEdit(): void {
+    if (this.distributor?.phoneNo) {
+      this.route.navigate(['/admin/distributor/registration'], {
+        queryParams: { mobile: this.distributor.phoneNo, mode: 'edit' },
+      });
+    }
   }
 }
