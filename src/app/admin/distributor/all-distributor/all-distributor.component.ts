@@ -166,7 +166,7 @@ export class AllDistributorComponent extends DistributorListBaseComponent {
    * Override export to use cleaned query model
    */
   override exportDistributorList() {
-    // if (this.isExporting) return;
+    if (this.isExporting) return;
     this.isExporting = true;
     const cleanedQueryModel = this.cleanQueryModel();
     const exportParams = {

@@ -154,4 +154,28 @@ export class AllAgentComponent extends AgentListBaseComponent {
 
     op.hide();
   }
+  override exportAgentList() {
+    if (this.isExporting) return;
+    this.isExporting = true;
+    const cleanedQueryModel = this.cleanQueryModel();
+    const exportParams = {
+      ...cleanedQueryModel,
+      status: this.selectedStatus || undefined,
+    };
+
+    this.agentListService.exportAgentList(exportParams).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+      complete: () => {
+        this.isExporting = false;
+      },
+    });
+  }
 }
