@@ -36,6 +36,10 @@ export interface MerchantListConfig {
 export class MerchantFilter extends QueryModel {
   status?: KycStatus | null;
   userIdentity?: string | null;
+  nid?: string | null;
+  dob?: Date | null;
+  fromDate?: Date | null;
+  toDate?: Date | null;
 }
 
 export const MERCHANT_LIST_CONFIGS: {
