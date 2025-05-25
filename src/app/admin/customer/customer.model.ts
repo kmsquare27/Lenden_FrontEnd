@@ -61,6 +61,10 @@ export interface CustomerListConfig {
 export class CustomerFilter extends QueryModel {
   status?: KycStatus | null;
   userIdentity?: string | null;
+  nid?: string | null;
+  dob?: Date | null;
+  fromDate?: Date | null;
+  toDate?: Date | null;
 }
 
 export const CUSTOMER_LIST_CONFIGS: {

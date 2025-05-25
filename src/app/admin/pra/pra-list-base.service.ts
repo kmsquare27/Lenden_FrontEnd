@@ -38,10 +38,26 @@ export class PraListBaseService {
       url += `&userLevel=${userLevel}`;
     }
 
+    // Build query params with all filter values
     const queryParams = {
       ...restQuery,
       ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
+      ...(query?.nid ? { nid: query.nid } : {}),
+      ...(query?.dob ? { dob: this.commonService.formatDate(query.dob) } : {}),
+      ...(query?.fromDate
+        ? { fromDate: this.commonService.formatDate(query.fromDate) }
+        : {}),
+      ...(query?.toDate
+        ? { toDate: this.commonService.formatDate(query.toDate) }
+        : {}),
+      ...(query?.pageNumber !== undefined
+        ? { pageNumber: query.pageNumber }
+        : {}),
+      ...(query?.pageSize !== undefined ? { pageSize: query.pageSize } : {}),
+      ...(query?.sortBy ? { sortBy: query.sortBy } : {}),
+      ...(query?.sortOrder ? { sortOrder: query.sortOrder } : {}),
     };
+
     url += `&${this.commonService.toQueryString(queryParams)}`;
 
     return this.http.get(url);
@@ -61,15 +77,31 @@ export class PraListBaseService {
     );
   }
 
-  exportPRAList(params: { status?: KycStatus }): Observable<any> {
-    const { status } = params;
+  exportPRAList(params: PRAFilter): Observable<any> {
+    const { status, ...restParams } = params;
     let url = this.exportUrl;
+
     if (status) {
       const userLevel = KYC_STATUS_MAP[status].code;
       url += `?userType=${UserType.RETAIL_MERCHANT}&userLevel=${userLevel}`;
     } else {
       url += `?userType=${UserType.RETAIL_MERCHANT}`;
     }
+
+    const queryParams = {
+      ...restParams,
+      ...(params.userIdentity ? { userIdentity: params.userIdentity } : {}),
+      ...(params.nid ? { nid: params.nid } : {}),
+      ...(params.dob ? { dob: this.commonService.formatDate(params.dob) } : {}),
+      ...(params.fromDate
+        ? { fromDate: this.commonService.formatDate(params.fromDate) }
+        : {}),
+      ...(params.toDate
+        ? { toDate: this.commonService.formatDate(params.toDate) }
+        : {}),
+    };
+    url += `&${this.commonService.toQueryString(queryParams)}`;
+
     return this.http.get(url, { responseType: 'arraybuffer' });
   }
 }
