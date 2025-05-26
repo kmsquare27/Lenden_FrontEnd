@@ -146,10 +146,9 @@
           <tr>
             <th>Menu Name</th>
             <th *ngIf="hasSubMenuName()">Sub Menu Name</th>
-            <th>Browse</th>
+            <th>View</th>
             <th>Create</th>
-            <th>Delete</th>
-            <th>Modify</th>
+            <th>Update</th>
           </tr>
         </thead>
         <tbody>
@@ -160,7 +159,6 @@
               <td *ngIf="hasSubMenuName()">{{ item.subMenuName || "-" }}</td>
               <td>{{ item.browsePermission }}</td>
               <td>{{ item.createPermission }}</td>
-              <td>{{ item.deletePermission }}</td>
               <td>{{ item.modifyPermission }}</td>
             </tr>
           </ng-container>
@@ -172,7 +170,6 @@
               <td *ngIf="hasSubMenuName()">{{ item.subMenuName || "-" }}</td>
               <td>{{ item.browsePermission }}</td>
               <td>{{ item.createPermission }}</td>
-              <td>{{ item.deletePermission }}</td>
               <td>{{ item.modifyPermission }}</td>
             </tr>
           </ng-container>
