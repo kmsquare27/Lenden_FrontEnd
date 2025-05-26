@@ -1,5 +1,5 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, QueryList, ViewChildren } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -7,21 +7,21 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import * as saveAs from 'file-saver';
+import moment from 'moment';
+import { DialogModule } from 'primeng/dialog';
+import { FileUploadModule } from 'primeng/fileupload';
+import { ImageModule } from 'primeng/image';
 import { filter, map, take, tap } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
+import { UserType } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AddressService } from '../address.service';
 import { DistributorRegistrationService } from '../distributor-registration.service';
-import { UserType } from 'src/app/shared/common/common.constant';
-import { FileUploadModule } from 'primeng/fileupload';
-import { ImageModule } from 'primeng/image';
-import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
-import { CommonService } from 'src/app/shared/services/common.service';
-import moment from 'moment';
-import * as saveAs from 'file-saver';
-import { DialogModule } from 'primeng/dialog';
 // First, define an interface for the branch structure
 interface Branch {
   branchName: string;
@@ -163,17 +163,21 @@ export class DistributorRegistrationComponent {
       routingNumber: ['', Validators.required],
     });
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: [''],
-      introducerName: [''],
+      introducerWallet: ['', Validators.required],
+      introducerName: ['', Validators.required],
       introducerNID: [
         '',
         [
+          Validators.required,
           Validators.pattern('^[0-9]+$'),
           this.nidlengthvalidation.nidLengthValidator(),
         ],
       ],
-      introducerPhone: [''],
-      introducerRelation: [''],
+      introducerPhone: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
+      introducerRelation: ['', Validators.required],
     });
 
     this.nomineeInfoForm = this.fb.group({

@@ -50,7 +50,7 @@
           <button class="btn btn-primary m-1" type="button" [disabled]="!userData && !userForm.valid"
             (click)="userData ? editUserInfo() : AddNewUser()">
             <i class="uil-user-plus"></i>
-            {{ userData ? "Edit User Info" : "Create User" }}
+            {{ userData ? "Update User Info" : "Create User" }}
           </button>
         </div>
       </form>
