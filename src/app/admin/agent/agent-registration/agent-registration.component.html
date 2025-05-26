@@ -1077,77 +1077,120 @@
         </div>
       </div> -->
 
-      <div *ngIf="currentStep === 2" [formGroup]="introducerInfoForm">
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex flex-wrap gap-4">
-            <div class="mb-1 w-[48%]">
-              <label for="introducerWallet" class="block font-semibold">
-                Introducer Wallet
+      <div *ngIf="currentStep === 2" [formGroup]="introducerInfoForm" class="space-y-6">
+        <h1 class="text-2xl font-bold">Introducer Information</h1>
+        <div class="p-6 bg-white border rounded-lg shadow-lg">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Wallet No -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Wallet No <span class="text-red-500">*</span>
               </label>
-              <input
-                id="introducerWallet"
-                formControlName="introducerWallet"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <input pInputText formControlName="introducerWallet" type="text" class="w-full" [ngClass]="{
+                      'ng-invalid ng-dirty':
+                        introducerInfoForm.controls['introducerWallet'].touched &&
+                        introducerInfoForm.controls['introducerWallet'].invalid
+                    }" />
+              <small class="text-red-500 mt-1 block" *ngIf="
+                      introducerInfoForm.controls['introducerWallet'].touched &&
+                      introducerInfoForm.controls['introducerWallet'].hasError('required')
+                    ">
+                Wallet No is required
+              </small>
             </div>
-            <div class="mb-1 w-[48%]">
-              <label for="introducerName" class="block font-semibold">
-                Introducer Name
+      
+            <!-- Name -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Name <span class="text-red-500">*</span>
               </label>
-              <input
-                id="introducerName"
-                formControlName="introducerName"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <input pInputText formControlName="introducerName" type="text" class="w-full" [ngClass]="{
+                      'ng-invalid ng-dirty':
+                        introducerInfoForm.controls['introducerName'].touched &&
+                        introducerInfoForm.controls['introducerName'].invalid
+                    }" />
+              <small class="text-red-500 mt-1 block" *ngIf="
+                      introducerInfoForm.controls['introducerName'].touched &&
+                      introducerInfoForm.controls['introducerName'].hasError('required')
+                    ">
+                Name is required
+              </small>
             </div>
-            <div class="mb-1 w-[48%]">
-              <label for="introducerId" class="block font-semibold">
-                Introducer ID
+      
+            <!-- Phone -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Phone <span class="text-red-500">*</span>
               </label>
-              <input
-                id="introducerId"
-                formControlName="introducerId"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <input pInputText formControlName="introducerPhone" type="text" class="w-full" [ngClass]="{
+                      'ng-invalid ng-dirty':
+                        introducerInfoForm.controls['introducerPhone'].touched &&
+                        introducerInfoForm.controls['introducerPhone'].invalid
+                    }" />
+              <div class="mt-1">
+                <small class="text-red-500 block" *ngIf="
+                        introducerInfoForm.controls['introducerPhone'].touched &&
+                        introducerInfoForm.controls['introducerPhone'].hasError('required')
+                      ">
+                  Phone is required
+                </small>
+                <small class="text-red-500 block" *ngIf="
+                        introducerInfoForm.controls['introducerPhone'].touched &&
+                        introducerInfoForm.controls['introducerPhone'].hasError('pattern')
+                      ">
+                  Phone must be 11 digits
+                </small>
+              </div>
             </div>
-            <div class="mb-1 w-[48%]">
-              <label for="introducerPhone" class="block font-semibold">
-                Introducer Phone
+      
+            <!-- Introducer NID -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Introducer NID <span class="text-red-500">*</span>
               </label>
-              <input
-                id="introducerPhone"
-                formControlName="introducerPhone"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                [ngClass]="{
-                  'border-red-500':
-                    introducerInfoForm.get('introducerPhone')?.touched &&
-                    introducerInfoForm.get('introducerPhone')?.invalid
-                }"
-              />
-              <span
-                *ngIf="
-                  introducerInfoForm.get('introducerPhone')?.touched &&
-                  introducerInfoForm.get('introducerPhone')?.hasError('pattern')
-                "
-                class="text-red-500 text-sm"
-              >
-                Phone must be 11 digits
-              </span>
+              <input pInputText formControlName="introducerNID" type="text" class="w-full" [ngClass]="{
+                      'ng-invalid ng-dirty':
+                        introducerInfoForm.controls['introducerNID'].touched &&
+                        introducerInfoForm.controls['introducerNID'].invalid
+                    }" />
+              <div class="mt-1">
+                <small class="text-red-500 block" *ngIf="
+                        introducerInfoForm.controls['introducerNID'].touched &&
+                        introducerInfoForm.controls['introducerNID'].hasError('required')
+                      ">
+                  NID is required
+                </small>
+                <small class="text-red-500 block" *ngIf="
+                        introducerInfoForm.controls['introducerNID'].touched &&
+                        introducerInfoForm.controls['introducerNID'].hasError('pattern')
+                      ">
+                  Invalid NID
+                </small>
+                <small class="text-red-500 block" *ngIf="
+                        introducerInfoForm.controls['introducerNID'].touched &&
+                        introducerInfoForm.controls['introducerNID'].hasError('invalidLength')
+                      ">
+                  NID must be 10, 13, or 17 characters long
+                </small>
+              </div>
             </div>
-            <div class="mb-1 w-[48%]">
-              <label for="introducerRelation" class="block font-semibold">
-                Introducer Relation
+      
+            <!-- Introducer Relation -->
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Introducer Relation <span class="text-red-500">*</span>
               </label>
-              <input
-                id="introducerRelation"
-                formControlName="introducerRelation"
-                type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-              />
+              <input pInputText formControlName="introducerRelation" type="text" class="w-full" [ngClass]="{
+                      'ng-invalid ng-dirty':
+                        introducerInfoForm.controls['introducerRelation'].touched &&
+                        introducerInfoForm.controls['introducerRelation'].invalid
+                    }" />
+              <small class="text-red-500 mt-1 block" *ngIf="
+                      introducerInfoForm.controls['introducerRelation'].touched &&
+                      introducerInfoForm.controls['introducerRelation'].hasError('required')
+                    ">
+                Introducer Relation is required
+              </small>
             </div>
           </div>
         </div>
