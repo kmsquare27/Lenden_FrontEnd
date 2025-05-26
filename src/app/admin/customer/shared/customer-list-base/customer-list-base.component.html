@@ -96,6 +96,7 @@
           <th>Mobile</th>
           <th>Name</th>
           <th>NID</th>
+          <th>DOB</th>
           <th>User Level</th>
           <th>Gender</th>
           <th>Onboarder</th>
@@ -109,6 +110,7 @@
           <td>{{ customer.phoneNumber }}</td>
           <td>{{ customer.fullName }}</td>
           <td>{{ customer.nid }}</td>
+          <td>{{ customer.dob | date }}</td>
           <td>
             <span
               [ngClass]="{
