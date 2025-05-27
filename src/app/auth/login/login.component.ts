@@ -55,7 +55,7 @@ export class LoginComponent implements OnInit {
     }
 
     // if already authenticated then navigate to home page
-    if (this.authTokenService.getToken()) {
+    if (this.authTokenService.getToken().token) {
       this.accountService.identity().subscribe((res: any) => {
         const account = res?.data;
         if (this.accountService.isAuthenticated(account)) {
@@ -94,7 +94,6 @@ export class LoginComponent implements OnInit {
   login(): void {
     const loginData = this.loginForm.getRawValue();
     loginData.password = this.encryptionService.encrypt(loginData.password);
-    console.log(loginData);
     this.authService.login(loginData).subscribe({
       next: () => {
         this.authenticationError = false;

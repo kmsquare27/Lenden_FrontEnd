@@ -20,8 +20,6 @@ export class AccountGuard implements CanActivate {
     return this.accountService.identity().pipe(
       map((res: any) => {
         const account = res?.data;
-        console.log(account);
-        
         if (account) {
           const authorities = route.data['authorities'];          
           if (!authorities || authorities.length === 0 || this.accountService.hasAnyAuthority(account, authorities)) {
