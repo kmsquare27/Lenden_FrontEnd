@@ -23,7 +23,7 @@ export class MerchantChargeQueryModel implements IMerchantChargeQueryModel {
     configurationType: string,
     configurationIdentity: string,
     pageNo: number = 0,
-    size: number = ITEMS_PER_PAGE,
+    size: number = -1,
     sortby: string = 'minAmount',
     sortOder: string = 'asc',
     transactionFeatureCode: string = 'PAYOUT_M'

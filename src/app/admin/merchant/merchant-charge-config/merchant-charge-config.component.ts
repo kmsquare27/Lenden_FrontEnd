@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   ReactiveFormsModule,
   Validators,
@@ -14,6 +14,7 @@ import { catchError } from 'rxjs/operators';
 import { CommissionSelectorType } from '../charge.model';
 import { MerchantDetailsService } from '../merchant-details/merchant-details.service';
 import { MerchantChargeQueryModel } from 'src/app/shared/common/merchant-charge-query.model';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-merchant-charge-config',
@@ -28,12 +29,16 @@ export class MerchantChargeConfigComponent implements OnInit {
   commissionSelectors: CommissionSelectorType[] = [];
   isSaving = false;
   isEditMode = false;
+  private originalCharges: number[] = [];
+  private deletedChargeIds: number[] = [];
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private fb: FormBuilder,
     private chargeService: ChargeService,
-    private merchantDetailsService: MerchantDetailsService
+    private merchantDetailsService: MerchantDetailsService,
+    private alertService: AlertService
   ) {
     this.chargeForm = this.fb.group({
       charges: this.fb.array([this.createChargeGroup()]),
@@ -60,55 +65,55 @@ export class MerchantChargeConfigComponent implements OnInit {
 
   private loadExistingChargeConfig(): void {
     const queryModel = new MerchantChargeQueryModel(
-      this.merchantPhone, // configurationType
+      'INDIVIDUAL', // configurationType
       this.merchantPhone // configurationIdentity
     );
 
     this.merchantDetailsService.getMerchantChargeConfig(queryModel).subscribe({
       next: (res: any) => {
-        if (res.body.responseCode === 'OPERATION_SUCCESSFUL' && res.body.data) {
+        if (res.body.responseCode === 'S100000' && res.body.data?.data) {
           // Clear existing form array
           while (this.charges.length) {
             this.charges.removeAt(0);
           }
 
+          // Store original charge IDs
+          this.originalCharges = res.body.data.data.map(
+            (charge: any) => charge.id
+          );
+
           // Add charge configurations from API response
-          res.body.data.forEach((charge: any) => {
-            this.charges.push(
-              this.fb.group(
-                {
-                  id: [charge.id], // Store the ID from API response
-                  minAmount: [
-                    charge.minAmount,
-                    [Validators.required, Validators.min(0)],
-                  ],
-                  maxAmount: [
-                    charge.maxAmount,
-                    [Validators.required, Validators.min(0)],
-                  ],
-                  fixedCharge: [
-                    charge.fixedCharge,
-                    [Validators.required, Validators.min(0)],
-                  ],
-                  chargeSelector: [charge.chargeSelector, Validators.required],
-                  percentageCharge: [
-                    charge.percentageCharge,
-                    [
-                      Validators.required,
-                      Validators.min(0),
-                      Validators.max(100),
-                    ],
-                  ],
-                },
-                {
-                  validators: [
-                    this.amountRangeValidator,
-                    this.fixedChargeValidator,
-                    this.crossFormValidator,
-                  ],
-                }
-              )
+          res.body.data.data.forEach((charge: any) => {
+            const chargeGroup = this.fb.group(
+              {
+                id: [charge.id],
+                minAmount: [
+                  charge.minAmount,
+                  [Validators.required, Validators.min(0)],
+                ],
+                maxAmount: [
+                  charge.maxAmount,
+                  [Validators.required, Validators.min(0)],
+                ],
+                fixedCharge: [
+                  charge.fixedChargeValue,
+                  [Validators.required, Validators.min(0)],
+                ],
+                chargeSelector: [charge.chargeSelector, Validators.required],
+                percentageCharge: [
+                  charge.percentageCharge,
+                  [Validators.required, Validators.min(0), Validators.max(100)],
+                ],
+              },
+              {
+                validators: [
+                  this.amountRangeValidator,
+                  this.fixedChargeValidator,
+                  this.crossFormValidator,
+                ],
+              }
             );
+            this.charges.push(chargeGroup);
           });
         }
       },
@@ -162,6 +167,17 @@ export class MerchantChargeConfigComponent implements OnInit {
   }
 
   removeCard(index: number): void {
+    if (this.isEditMode) {
+      // Get the ID of the charge being removed
+      const chargeToRemove = this.charges.at(index);
+      const chargeId = chargeToRemove.get('id')?.value;
+
+      // If it's an existing charge (has an ID), add it to deletedChargeIds
+      if (chargeId) {
+        this.deletedChargeIds.push(chargeId);
+      }
+    }
+
     this.charges.removeAt(index);
     // Revalidate remaining groups after removal
     this.validateAmountRanges();
@@ -264,7 +280,35 @@ export class MerchantChargeConfigComponent implements OnInit {
       this.isSaving = true;
       const formData = this.chargeForm.value.charges;
 
-      const payload = {
+      interface ChargePayload {
+        transactionFeatureCode: string;
+        configurationType: string;
+        configurationIdentity: string;
+        chargeSlabAddRequestList: Array<{
+          transactionFeatureCode: string;
+          minAmount: number;
+          maxAmount: number;
+          fixedChargeValue: number;
+          percentageCharge: number;
+          chargeSelector: number;
+          configurationType: string;
+          configurationIdentity: string;
+        }>;
+        chargeSlabUpdateRequestList: Array<{
+          id: number;
+          transactionFeatureCode: string;
+          minAmount: number;
+          maxAmount: number;
+          fixedChargeValue: number;
+          percentageCharge: number;
+          chargeSelector: number;
+          configurationType: string;
+          configurationIdentity: string;
+        }>;
+        chargeSlabDeleteList: number[];
+      }
+
+      const payload: ChargePayload = {
         transactionFeatureCode: 'PAYOUT_M',
         configurationType: this.merchantPhone,
         configurationIdentity: this.merchantPhone,
@@ -274,18 +318,48 @@ export class MerchantChargeConfigComponent implements OnInit {
       };
 
       if (this.isEditMode) {
-        // In edit mode, all existing charges go to update list
-        payload.chargeSlabUpdateRequestList = formData.map((charge: any) => ({
-          id: charge.id, // Assuming id is stored in the form
-          transactionFeatureCode: 'PAYOUT_M',
-          minAmount: charge.minAmount,
-          maxAmount: charge.maxAmount,
-          fixedChargeValue: charge.fixedCharge,
-          percentageCharge: charge.percentageCharge,
-          chargeSelector: charge.chargeSelector,
-          configurationType: this.merchantPhone,
-          configurationIdentity: this.merchantPhone,
-        }));
+        // Get all existing charges from the form array
+        const existingCharges = this.charges.controls.map(
+          (control) => control.value
+        );
+
+        // Get IDs of charges that are still in the form
+        const currentIds = existingCharges
+          .filter((charge) => charge.id)
+          .map((charge) => charge.id);
+
+        // Add manually deleted charges to the delete list
+        payload.chargeSlabDeleteList = [...this.deletedChargeIds];
+
+        // Process existing charges
+        existingCharges.forEach((charge) => {
+          if (charge.id) {
+            // This is an existing charge that was modified
+            payload.chargeSlabUpdateRequestList.push({
+              id: charge.id,
+              transactionFeatureCode: 'PAYOUT_M',
+              minAmount: charge.minAmount,
+              maxAmount: charge.maxAmount,
+              fixedChargeValue: charge.fixedCharge,
+              percentageCharge: charge.percentageCharge,
+              chargeSelector: charge.chargeSelector,
+              configurationType: this.merchantPhone,
+              configurationIdentity: this.merchantPhone,
+            });
+          } else {
+            // This is a new charge
+            payload.chargeSlabAddRequestList.push({
+              transactionFeatureCode: 'PAYOUT_M',
+              minAmount: charge.minAmount,
+              maxAmount: charge.maxAmount,
+              fixedChargeValue: charge.fixedCharge,
+              percentageCharge: charge.percentageCharge,
+              chargeSelector: charge.chargeSelector,
+              configurationType: this.merchantPhone,
+              configurationIdentity: this.merchantPhone,
+            });
+          }
+        });
       } else {
         // In create mode, all charges go to add list
         payload.chargeSlabAddRequestList = formData.map((charge: any) => ({
@@ -300,11 +374,37 @@ export class MerchantChargeConfigComponent implements OnInit {
         }));
       }
 
-      console.log('Payload:', payload);
-      // TODO: Add API call here
-      this.isSaving = false;
+      this.merchantDetailsService
+        .updateMerchantChargeConfig(payload)
+        .subscribe({
+          next: (response) => {
+            if (response.body.responseCode === 'S100000') {
+              this.alertService.showSuccessMessage(
+                response.body.responseMessage
+              );
+              this.router.navigate(['/admin/merchant/all']);
+            } else {
+              this.alertService.showErrorMessage(response.body.responseMessage);
+            }
+            this.isSaving = false;
+          },
+          error: (error) => {
+            this.alertService.showErrorMessage(
+              error.error?.responseMessage ||
+                'An error occurred while saving charge configuration'
+            );
+            this.isSaving = false;
+          },
+        });
     } else {
       this.chargeForm.markAllAsTouched();
     }
+  }
+
+  private resetForm(): void {
+    while (this.charges.length) {
+      this.charges.removeAt(0);
+    }
+    this.charges.push(this.createChargeGroup());
   }
 }

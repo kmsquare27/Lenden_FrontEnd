@@ -4,6 +4,9 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { MerchantChargeQueryModel } from 'src/app/shared/common/merchant-charge-query.model';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -12,10 +15,12 @@ export class MerchantDetailsService {
   resourceUrl: any;
   resourceUrlBankList: any;
   chargeConfigStatus: string;
+  chargeUpdate: string;
   constructor(
     protected http: HttpClient,
     protected commonService: CommonService,
-    protected applicationConfigService: ApplicationConfigService
+    protected applicationConfigService: ApplicationConfigService,
+    protected tempRequestService: TempRequestService
   ) {
     this.resourceUrl = this.applicationConfigService.getEndpointFor(
       'user/onboarding-details'
@@ -24,6 +29,9 @@ export class MerchantDetailsService {
       this.applicationConfigService.getEndpointFor('user/bank/list');
     this.chargeConfigStatus = this.applicationConfigService.getEndpointFor(
       'charge-and-fee/transaction-amount-charge/configuration/status'
+    );
+    this.chargeUpdate = this.applicationConfigService.getEndpointFor(
+      'charge-and-fee/transaction-amount-charge/all'
     );
   }
 
@@ -48,7 +56,7 @@ export class MerchantDetailsService {
       .set('configurationType', queryModel.configurationType)
       .set('configurationIdentity', queryModel.configurationIdentity);
 
-    return this.http.get(`${this.chargeConfigStatus}`, {
+    return this.http.get(`${this.chargeUpdate}`, {
       params,
       observe: 'response',
     });
@@ -63,5 +71,18 @@ export class MerchantDetailsService {
       params,
       observe: 'response',
     });
+  }
+
+  updateMerchantChargeConfig(payload: any): Observable<any> {
+    const requestPayload = {
+      data: payload,
+      displayData: JSON.stringify(payload),
+      remarksDetails: 'ADD_MERCHANT_CHARGE_CONFIG',
+      url: '/api/v1/charge-and-fee/transaction-amount-charge/batch-update',
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_MERCHANT_CHARGE_CONFIG,
+      remarks: FeatureCodeEnum.ADD_MERCHANT_CHARGE_CONFIG,
+    };
+    return this.tempRequestService.makeRequest(requestPayload);
   }
 }
