@@ -17,6 +17,7 @@ export class MerchantDetailsComponent {
   isLoading: boolean = false;
   imageUrls: { [key: string]: string } = {};
   bankInfo: any;
+  chargeConfigStatus: 'pending' | 'completed' = 'pending';
 
   constructor(
     private merchantDetailsService: MerchantDetailsService,

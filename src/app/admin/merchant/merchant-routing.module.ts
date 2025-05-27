@@ -13,6 +13,7 @@ import { MerchantRegistrationComponent } from './merchant-registration/merchant-
 import { MERCHANT_REQUEST_ROUTES } from './merchant-request/merchant-request.route';
 import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
 import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
+import { MerchantChargeConfigComponent } from './merchant-charge-config/merchant-charge-config.component';
 
 const routes: Routes | any = [
   ...MERCHANT_REQUEST_ROUTES,
@@ -20,6 +21,10 @@ const routes: Routes | any = [
   {
     path: 'details/:mobile',
     component: MerchantDetailsComponent,
+  },
+  {
+    path: 'charge-config/:mobile',
+    component: MerchantChargeConfigComponent,
   },
   {
     path: 'details/:userIdentity/edit',

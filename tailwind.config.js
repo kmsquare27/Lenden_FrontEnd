@@ -7,6 +7,9 @@ module.exports = {
         customGreen: "#0FA05B26",
         primary: "#0083CB",
       },
+      fontFamily: {
+        inter: ["Inter", "sans-serif"],
+      },
     },
   },
   plugins: [],
