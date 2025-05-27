@@ -1,8 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { MerchantChargeQueryModel } from 'src/app/shared/common/merchant-charge-query.model';
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +11,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 export class MerchantDetailsService {
   resourceUrl: any;
   resourceUrlBankList: any;
+  chargeConfigStatus: string;
   constructor(
     protected http: HttpClient,
     protected commonService: CommonService,
@@ -20,6 +22,9 @@ export class MerchantDetailsService {
     );
     this.resourceUrlBankList =
       this.applicationConfigService.getEndpointFor('user/bank/list');
+    this.chargeConfigStatus = this.applicationConfigService.getEndpointFor(
+      'charge-and-fee/transaction-amount-charge/configuration/status'
+    );
   }
 
   getMerchantDetails(mobile: any): Observable<any> {
@@ -29,6 +34,33 @@ export class MerchantDetailsService {
   }
   getMerchantBankList(mobile: any): Observable<any> {
     return this.http.get<any>(`${this.resourceUrlBankList}/${mobile}`, {
+      observe: 'response',
+    });
+  }
+
+  getMerchantChargeConfig(queryModel: MerchantChargeQueryModel) {
+    let params = new HttpParams()
+      .set('pageNumber', queryModel.pageNumber.toString())
+      .set('pageSize', queryModel.pageSize.toString())
+      .set('sortBy', queryModel.sortBy)
+      .set('sortOrder', queryModel.sortOrder)
+      .set('transactionFeatureCode', queryModel.transactionFeatureCode)
+      .set('configurationType', queryModel.configurationType)
+      .set('configurationIdentity', queryModel.configurationIdentity);
+
+    return this.http.get(`${this.chargeConfigStatus}`, {
+      params,
+      observe: 'response',
+    });
+  }
+
+  getMerchantChargeConfigStatus(mobile: string): Observable<any> {
+    let params = new HttpParams()
+      .set('transactionFeatureCode', 'PAYOUT_M')
+      .set('configurationIdentity', mobile);
+
+    return this.http.get(`${this.chargeConfigStatus}`, {
+      params,
       observe: 'response',
     });
   }

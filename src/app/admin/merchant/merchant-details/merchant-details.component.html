@@ -43,7 +43,8 @@
         [routerLink]="['/admin/merchant/charge-config', merchant?.phoneNo]"
         [queryParams]="{
           businessName: merchant?.userDetails?.businessName,
-          organizationName: merchant?.userDetails?.organizationName
+          organizationName: merchant?.userDetails?.organizationName,
+          mode: chargeConfigStatus === 'completed' ? 'edit' : 'create'
         }"
       >
         <img
