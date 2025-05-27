@@ -80,6 +80,12 @@ type TransactionFeatureFormGroupContent = {
   isTransactionalFeature: FormControl<
     ITransactionFeature['isTransactionalFeature']
   >;
+  agentCommissionRateCard: FormControl<
+    ITransactionFeature['agentCommissionRateCard']
+  >;
+  distributorCommissionRateCard: FormControl<
+    ITransactionFeature['distributorCommissionRateCard']
+  >;
 };
 
 export type TransactionFeatureFormGroup =
@@ -199,6 +205,9 @@ export class TransactionFeatureFormComponent implements OnInit {
       sequence: this.transactionFeature?.sequence,
       transactionFeatureIcon: this.transactionFeature?.transactionFeatureIcon,
       rateValueSystem: this.transactionFeature?.rateValueSystem,
+      agentCommissionRateCard: this.transactionFeature?.agentCommissionRateCard,
+      distributorCommissionRateCard:
+        this.transactionFeature?.distributorCommissionRateCard,
       createDate: this.transactionFeature?.createDate,
       isVisibleInApp: this.transactionFeature?.isVisibleInApp,
       isVisibleInWeb: this.transactionFeature?.isVisibleInWeb,
@@ -221,6 +230,9 @@ export class TransactionFeatureFormComponent implements OnInit {
       ),
       transactionFeatureIcon: this.editForm?.value.transactionFeatureIcon,
       rateValueSystem: this.editForm?.value.rateValueSystem,
+      agentCommissionRateCard: this.editForm?.value.agentCommissionRateCard,
+      distributorCommissionRateCard:
+        this.editForm?.value.distributorCommissionRateCard,
       createDate: this.editForm?.value.createDate,
       isVisibleInApp: this.editForm?.value.isVisibleInApp,
       isVisibleInWeb: this.editForm?.value.isVisibleInWeb,
@@ -235,8 +247,29 @@ export class TransactionFeatureFormComponent implements OnInit {
     this.displayData = JSON.stringify(this.updatedData);
     this.isSaving = true;
     const transactionFeature = this.getTransactionFeature(this.editForm);
+
+    // Validate JSON format for rate cards
+    try {
+      if (transactionFeature.rateValueSystem) {
+        JSON.parse(transactionFeature.rateValueSystem);
+      }
+      if (transactionFeature.agentCommissionRateCard) {
+        JSON.parse(transactionFeature.agentCommissionRateCard);
+      }
+      if (transactionFeature.distributorCommissionRateCard) {
+        JSON.parse(transactionFeature.distributorCommissionRateCard);
+      }
+    } catch (e) {
+      this.isSaving = false;
+      this.alertService.showCommonAlertMessage(
+        'Invalid JSON format in rate cards'
+      );
+      return;
+    }
+
     transactionFeature['transactionCategoryName'] =
       this.selectedCategory?.transactionCategoryName;
+
     if (this.isEditMode) {
       this.remarksDetails = this.tempRequestService.compareChanges(
         this.previousData,
@@ -380,6 +413,12 @@ export class TransactionFeatureFormComponent implements OnInit {
       isTransactionalFeature: new FormControl(
         transactionFeatureRawValue.isTransactionalFeature ?? false,
         { nonNullable: true }
+      ),
+      agentCommissionRateCard: new FormControl(
+        transactionFeatureRawValue.agentCommissionRateCard ?? null
+      ),
+      distributorCommissionRateCard: new FormControl(
+        transactionFeatureRawValue.distributorCommissionRateCard ?? null
       ),
     });
   }
