@@ -341,7 +341,7 @@ export class MerchantRegistrationComponent implements OnInit {
 
       if (merchantData.ekycData?.presentThana) {
         this.basicInfoForm.patchValue({
-          presentThana: merchantData.ekycData.presentThana,
+          presentThana: merchantData.ekycData.presentThana?.value,
         });
 
         await this.loadPostOffices(
@@ -351,7 +351,8 @@ export class MerchantRegistrationComponent implements OnInit {
 
         if (merchantData.ekycData?.presentPostalCode) {
           const matchingPostalOption = this.presentPostOfficeOptions.find(
-            (option) => option.value === merchantData.ekycData.presentPostalCode
+            (option) =>
+              option.value === merchantData.ekycData.presentPostalCode?.value
           );
           this.basicInfoForm.patchValue({
             presentPostalcode: matchingPostalOption
@@ -388,7 +389,7 @@ export class MerchantRegistrationComponent implements OnInit {
         if (merchantData.ekycData?.permanentPostalCode) {
           const matchingPostalOption = this.permanentPostOfficeOptions.find(
             (option) =>
-              option.value === merchantData.ekycData.permanentPostalCode
+              option.value === merchantData.ekycData.permanentPostalCode?.value
           );
 
           this.basicInfoForm.patchValue({

@@ -24,11 +24,14 @@ import * as saveAs from 'file-saver';
 import { DialogModule } from 'primeng/dialog';
 import { DistributorDetailsService } from '../distributor-details/distributor-details.service';
 import { Subscription } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 
 // First, define an interface for the branch structure
 interface Branch {
   branchName: string;
   routingNumber: string | null;
+  label: string;
+  value: string;
 }
 
 @Component({
@@ -157,12 +160,14 @@ export class DistributorRegistrationComponent implements OnInit {
 
   private async loadDistributorData(mobile: string): Promise<void> {
     try {
-      const response = await this.distributorDetailsService
-        .getDistributorDetails(mobile)
-        .toPromise();
+      const response = await lastValueFrom(
+        this.distributorDetailsService.getDistributorDetails(mobile)
+      );
       if (response?.body?.responseCode === 'S100000' && response?.body?.data) {
         this.originalData = response.body.data;
         await this.populateFormWithDistributorData(response.body.data);
+        // Load bank information after populating other data
+        await this.loadDistributorBankInfo(mobile);
       }
     } catch (error) {
       this.alertService.showErrorMessage('Failed to load distributor data');
@@ -173,84 +178,377 @@ export class DistributorRegistrationComponent implements OnInit {
   private async populateFormWithDistributorData(
     distributorData: any
   ): Promise<void> {
+    // Find matching dropdown options
+    const genderOption = this.dropdownOptions.GENDER.find(
+      (opt: any) => opt.value === distributorData.ekycData?.gender
+    );
+    console.log('Gender Option:', {
+      found: genderOption,
+      available: this.dropdownOptions.GENDER,
+      received: distributorData.ekycData?.gender,
+    });
+
+    const occupationOption = this.dropdownOptions.OCCUPATION.find(
+      (opt: any) =>
+        opt.key === distributorData.basicInformation?.occupation ||
+        opt.value === distributorData.basicInformation?.occupation
+    );
+    console.log('Occupation Option:', {
+      found: occupationOption,
+      available: this.dropdownOptions.OCCUPATION,
+      received: distributorData.basicInformation?.occupation,
+    });
+
+    const businessTypeOption = this.dropdownOptions.BUSINESS_TYPE.find(
+      (opt: any) => opt.value === distributorData.userDetails?.typeOfBusiness
+    );
+    console.log('Business Type Option:', {
+      found: businessTypeOption,
+      available: this.dropdownOptions.BUSINESS_TYPE,
+      received: distributorData.userDetails?.typeOfBusiness,
+    });
+
     // Basic Info
     this.basicInfoForm.patchValue({
+      userType: 'Distributor',
       phone: distributorData.phoneNo,
-      walletNo: distributorData.walletNo,
-      fullName: distributorData.ekycData?.fullName,
-      nid: distributorData.ekycData?.nid,
-      gender: distributorData.ekycData?.gender,
-      email: distributorData.ekycData?.email,
-      occupation: distributorData.basicInformation?.occupation,
-      dob: new Date(distributorData.ekycData?.dob),
-      presentaddress: distributorData.ekycData?.presentAddress,
-      presentDistrict: distributorData.ekycData?.presentDistrict,
-      presentThana: distributorData.ekycData?.presentThana,
-      presentPostalcode: distributorData.ekycData?.presentPostalCode,
-      permanentaddress: distributorData.ekycData?.permanentAddress,
-      permanentDistrict: distributorData.ekycData?.permanentDistrict,
-      permanentThana: distributorData.ekycData?.permanentThana,
-      permanentPostalcode: distributorData.ekycData?.permanentPostalCode,
+      walletNo: distributorData.phoneNo,
+      fullName: distributorData.ekycData?.fullName || '',
+      occupation: occupationOption
+        ? occupationOption.key
+        : distributorData.basicInformation?.occupation,
+      gender: genderOption ? genderOption.key : '',
+      nid: distributorData.ekycData?.nid || '',
+      email: distributorData.basicInformation?.email || '',
+      dob: distributorData.ekycData?.dob
+        ? new Date(distributorData.ekycData.dob)
+        : null,
+      presentaddress: distributorData.ekycData?.presentAddress || '',
+      permanentaddress: distributorData.ekycData?.permanentAddress || '',
     });
+
+    console.log('Basic Info Form Values:', this.basicInfoForm.value);
+
+    // Present Address
+    if (distributorData.ekycData?.presentDistrict) {
+      const presentDistrictValue = {
+        label: distributorData.ekycData.presentDistrict,
+        value: distributorData.ekycData.presentDistrict,
+      };
+
+      this.basicInfoForm.patchValue({
+        presentDistrict: presentDistrictValue,
+      });
+
+      await this.loadThanas('present', presentDistrictValue.value);
+
+      if (distributorData.ekycData?.presentThana) {
+        this.basicInfoForm.patchValue({
+          presentThana: distributorData.ekycData.presentThana,
+        });
+
+        await this.loadPostOffices(
+          'present',
+          distributorData.ekycData.presentThana
+        );
+
+        if (distributorData.ekycData?.presentPostalCode) {
+          const matchingPostalOption = this.presentPostOfficeOptions.find(
+            (option) =>
+              option.value === distributorData.ekycData.presentPostalCode
+          );
+          this.basicInfoForm.patchValue({
+            presentPostalcode: matchingPostalOption
+              ? matchingPostalOption
+              : distributorData.ekycData.presentPostalCode,
+          });
+        }
+      }
+    }
+
+    // Permanent Address
+    if (distributorData.ekycData?.permanentDistrict) {
+      const permanentDistrictValue = {
+        label: distributorData.ekycData.permanentDistrict,
+        value: distributorData.ekycData.permanentDistrict,
+      };
+
+      this.basicInfoForm.patchValue({
+        permanentDistrict: permanentDistrictValue,
+      });
+
+      await this.loadThanas('permanent', permanentDistrictValue.value);
+
+      if (distributorData.ekycData?.permanentThana) {
+        this.basicInfoForm.patchValue({
+          permanentThana: distributorData.ekycData.permanentThana,
+        });
+
+        await this.loadPostOffices(
+          'permanent',
+          distributorData.ekycData.permanentThana
+        );
+
+        if (distributorData.ekycData?.permanentPostalCode) {
+          const matchingPostalOption = this.permanentPostOfficeOptions.find(
+            (option) =>
+              option.value === distributorData.ekycData.permanentPostalCode
+          );
+          this.basicInfoForm.patchValue({
+            permanentPostalcode: matchingPostalOption
+              ? matchingPostalOption
+              : distributorData.ekycData.permanentPostalCode,
+          });
+        }
+      }
+    }
 
     // Business Info
     this.businessInfoForm.patchValue({
-      businessName: distributorData.userDetails?.businessName,
-      businessAddress: distributorData.userDetails?.businessAddress,
-      businessType: distributorData.userDetails?.typeOfBusiness,
-      businessDivision: distributorData.userDetails?.businessDivision,
-      businessDistrict: distributorData.userDetails?.businessDistrict,
-      businessThana: distributorData.userDetails?.businessThana,
+      businessName: distributorData.userDetails?.businessName || '',
+      businessType: businessTypeOption ? businessTypeOption.key : '',
+      businessAddress: distributorData.userDetails?.businessAddress || '',
     });
 
-    // Bank Info
-    this.bankInfoForm.patchValue({
-      accountNumber: distributorData.bankInfo?.bankAccountNumber,
-      accountName: distributorData.bankInfo?.bankAccountName,
-      bankName: distributorData.bankInfo?.bankName,
-      branchName: distributorData.bankInfo?.bankBranchName,
-      routingNumber: distributorData.bankInfo?.routingNumber,
-    });
+    // Business Address
+    if (distributorData.userDetails?.businessDivision) {
+      const businessDivisionValue = {
+        label: distributorData.userDetails.businessDivision,
+        value: distributorData.userDetails.businessDivision,
+      };
+
+      this.businessInfoForm.patchValue({
+        businessDivision: businessDivisionValue,
+      });
+
+      await this.loadBusinessDistricts(businessDivisionValue.value);
+
+      if (distributorData.userDetails?.businessDistrict) {
+        const businessDistrictValue = {
+          label: distributorData.userDetails.businessDistrict,
+          value: distributorData.userDetails.businessDistrict,
+        };
+
+        this.businessInfoForm.patchValue({
+          businessDistrict: businessDistrictValue,
+        });
+
+        await this.loadBusinessThanas(businessDistrictValue.value);
+
+        if (distributorData.userDetails?.businessThana) {
+          this.businessInfoForm.patchValue({
+            businessThana: distributorData.userDetails.businessThana,
+          });
+        }
+      }
+    }
 
     // License Info
     this.licenseInfoForm.patchValue({
-      tradeLicenseNumber: distributorData.userDetails?.tradeLicenseNumber,
-      tradeLicenseExpiryDate: new Date(
-        distributorData.userDetails?.tradeLicenseExpiryDate
-      ),
-      tradeLicenseAuthority: distributorData.userDetails?.tradeLicenseAuthority,
-      taxIdNumber: distributorData.userDetails?.taxIdNumber,
+      tradeLicenseNumber: distributorData.userDetails?.tradeLicenseNumber || '',
+      tradeLicenseAuthority:
+        distributorData.userDetails?.tradeLicenseAuthority || '',
+      taxIdNumber: distributorData.userDetails?.taxIdNumber || '',
+      tradeLicenseExpiryDate: distributorData.userDetails
+        ?.tradeLicenseExpiryDate
+        ? new Date(distributorData.userDetails.tradeLicenseExpiryDate)
+        : null,
     });
 
-    // Load address details
-    await this.loadAddressDetails(
-      'present',
-      distributorData.ekycData?.presentDistrict,
-      distributorData.ekycData?.presentThana,
-      distributorData.ekycData?.presentPostalCode
-    );
-
-    await this.loadAddressDetails(
-      'permanent',
-      distributorData.ekycData?.permanentDistrict,
-      distributorData.ekycData?.permanentThana,
-      distributorData.ekycData?.permanentPostalCode
-    );
+    // Attachments
+    this.attachmentInfoForm.patchValue({
+      nidFront: distributorData.ekycData?.nidFrontImageData || null,
+      nidBack: distributorData.ekycData?.nidBackImageData || null,
+      tradeLicense: distributorData.userDetails?.tradeLicenseAttachment || null,
+      picture: distributorData.ekycData?.liveSelfieImageData || null,
+      signature: distributorData.ekycData?.signatureImageData || null,
+    });
 
     // Set image previews
-    if (distributorData.ekycData) {
-      this.imagePreview = {
-        nidFront: this.getImageUrl(distributorData.ekycData.nidFrontImageData),
-        nidBack: this.getImageUrl(distributorData.ekycData.nidBackImageData),
-        picture: this.getImageUrl(distributorData.ekycData.liveSelfieImageData),
-        signature: this.getImageUrl(
-          distributorData.ekycData.signatureImageData
-        ),
-        tradeLicense: this.getImageUrl(
-          distributorData.userDetails?.tradeLicenseAttachment
-        ),
-      };
+    if (distributorData.ekycData?.nidFrontImageData) {
+      this.imagePreview['nidFront'] = this.getImageUrl(
+        distributorData.ekycData.nidFrontImageData
+      );
     }
+    if (distributorData.ekycData?.nidBackImageData) {
+      this.imagePreview['nidBack'] = this.getImageUrl(
+        distributorData.ekycData.nidBackImageData
+      );
+    }
+    if (distributorData.userDetails?.tradeLicenseAttachment) {
+      this.imagePreview['tradeLicense'] = this.getImageUrl(
+        distributorData.userDetails.tradeLicenseAttachment
+      );
+    }
+    if (distributorData.ekycData?.liveSelfieImageData) {
+      this.imagePreview['picture'] = this.getImageUrl(
+        distributorData.ekycData.liveSelfieImageData
+      );
+    }
+    if (distributorData.ekycData?.signatureImageData) {
+      this.imagePreview['signature'] = this.getImageUrl(
+        distributorData.ekycData.signatureImageData
+      );
+    }
+  }
+
+  private async loadDistributorBankInfo(mobile: string): Promise<void> {
+    try {
+      const response = await lastValueFrom(
+        this.distributorDetailsService.getDistributorBankList(mobile)
+      );
+
+      if (response?.responseCode === 'S100000') {
+        const bankInfo = response?.data?.data[0];
+        console.log('Bank Info:', bankInfo);
+        console.log('Bank List:', this.bankList);
+
+        if (bankInfo) {
+          console.log('Patching bank info form with:', {
+            accountNumber: bankInfo.bankAccountNumber,
+            accountName: bankInfo.bankAccountName,
+            routingNumber: bankInfo.routingNumber,
+          });
+
+          this.bankInfoForm.patchValue({
+            accountNumber: bankInfo.bankAccountNumber,
+            accountName: bankInfo.bankAccountName,
+            routingNumber: bankInfo.routingNumber,
+          });
+
+          const bankName = this.bankList.find(
+            (bank) => bank.label === bankInfo.bankName
+          );
+          console.log('Found bank:', bankName);
+
+          if (bankName) {
+            this.bankInfoForm.patchValue({
+              bankName: bankName.value,
+            });
+
+            const branchResponse = await lastValueFrom(
+              this.distributorRegistration.getBranches(bankName.value)
+            );
+
+            if (branchResponse?.data) {
+              this.branchList = branchResponse.data;
+
+              const branch = this.branchList.find(
+                (b) => b.label === bankInfo.bankBranchName
+              );
+
+              if (branch) {
+                this.bankInfoForm.patchValue({
+                  branchName: branch.value,
+                  routingNumber: bankInfo.routingNumber || branch.value,
+                });
+              } else {
+                // If branch not found, still set the routing number from bankInfo
+                this.bankInfoForm.patchValue({
+                  routingNumber: bankInfo.routingNumber,
+                });
+              }
+            }
+          } else {
+            // If bank not found, still set the other values
+            this.bankInfoForm.patchValue({
+              routingNumber: bankInfo.routingNumber,
+            });
+          }
+        }
+      } else {
+        this.alertService.showCommonAlertMessage(
+          response?.responseMessage || 'Failed to load bank information',
+          'ERROR'
+        );
+      }
+    } catch (error) {
+      console.error('Error loading bank information:', error);
+      this.alertService.showCommonAlertMessage(
+        'Failed to load bank information',
+        'ERROR'
+      );
+    }
+  }
+
+  private async loadThanas(prefix: string, district: string): Promise<void> {
+    return lastValueFrom(
+      this.addressService.getThanas(district).pipe(
+        tap((response: any) => {
+          const thanas = response?.data?.data || [];
+          const options = thanas.map((t: any) => ({
+            label: t.thana,
+            value: t.thana,
+          }));
+
+          if (prefix === 'present') {
+            this.presentThanaOptions = options;
+          } else {
+            this.permanentThanaOptions = options;
+          }
+        })
+      )
+    );
+  }
+
+  private async loadPostOffices(prefix: string, thana: string): Promise<void> {
+    return lastValueFrom(
+      this.addressService.getPostOffices(thana).pipe(
+        tap((response: any) => {
+          const postOffices = response?.data?.data || [];
+          const options = postOffices.map((p: any) => ({
+            label: p.postOffice,
+            value: p.postCode,
+          }));
+
+          if (prefix === 'present') {
+            this.presentPostOfficeOptions = options;
+          } else {
+            this.permanentPostOfficeOptions = options;
+          }
+        })
+      )
+    );
+  }
+
+  private async loadBusinessDistricts(division: string): Promise<void> {
+    return lastValueFrom(
+      this.addressService.getDistrictListunderDivision(division).pipe(
+        tap((response: any) => {
+          const districts = response?.data || [];
+          this.BusinessDistrict = districts.map((d: any) => ({
+            label: d.district,
+            value: d.district,
+          }));
+        })
+      )
+    );
+  }
+
+  private async loadBusinessThanas(district: string): Promise<void> {
+    return lastValueFrom(
+      this.addressService.getThanas(district).pipe(
+        tap((response: any) => {
+          const thanas = response?.data?.data || [];
+          this.businessThanaOptions = thanas.map((t: any) => ({
+            label: t.thana,
+            value: t.thana,
+          }));
+        })
+      )
+    );
+  }
+
+  private async loadBranches(bankName: string): Promise<void> {
+    return lastValueFrom(
+      this.distributorRegistration.getBranches(bankName).pipe(
+        tap((response: any) => {
+          if (response?.data) {
+            this.branchList = response.data;
+          }
+        })
+      )
+    );
   }
 
   private initializeForms(): void {
@@ -1150,48 +1448,6 @@ export class DistributorRegistrationComponent implements OnInit {
         );
       },
     });
-  }
-
-  private async loadAddressDetails(
-    type: string,
-    district: string,
-    thana: string,
-    postalCode: string
-  ): Promise<void> {
-    if (district && thana && postalCode) {
-      await this.addressService
-        .getThanas(district)
-        .pipe(
-          take(1),
-          map((response: any) => response?.data?.data || []),
-          tap((thanas) => {
-            if (Array.isArray(thanas)) {
-              this.basicInfoForm.patchValue({
-                [`${type}Thana`]: thanas.find((t: any) => t.thana === thana)
-                  ?.thana,
-              });
-            }
-          })
-        )
-        .subscribe();
-
-      await this.addressService
-        .getPostOffices(thana)
-        .pipe(
-          take(1),
-          map((response: any) => response?.data?.data || []),
-          tap((postOffices) => {
-            if (Array.isArray(postOffices)) {
-              this.basicInfoForm.patchValue({
-                [`${type}PostOffice`]: postOffices.find(
-                  (p: any) => p.postCode === postalCode
-                )?.postOffice,
-              });
-            }
-          })
-        )
-        .subscribe();
-    }
   }
 
   private trackFormChanges(): void {
