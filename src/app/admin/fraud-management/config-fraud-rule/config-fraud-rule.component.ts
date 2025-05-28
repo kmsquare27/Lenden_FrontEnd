@@ -30,6 +30,11 @@ type FraudRuleFormGroupContent = {
   isSameReceiver: FormControl<boolean | null>;
   isSameAmount: FormControl<boolean | null>;
   isActive: FormControl<boolean | null>;
+  accountActivityFraud: FormControl<boolean | null>;
+  transactionalFraud: FormControl<boolean | null>;
+  checkLoginActivity: FormControl<boolean | null>;
+  sendSms: FormControl<boolean | null>;
+  sendEmail: FormControl<boolean | null>;
 };
 
 export type FraudRuleFormGroup = FormGroup<FraudRuleFormGroupContent>;
@@ -49,6 +54,19 @@ export class ConfigFraudRuleComponent implements OnInit {
   displayData: any;
   remarksDetails: any;
   isGeoLocationActive = false;
+  isActive: any;
+  isSameReceiver: any;
+  isSameSender: any;
+  isRatio: any;
+  isSameAmount: any;
+  accountActivityFraud: boolean = false;
+  transactionalFraud: boolean = false;
+  checkLoginActivity: boolean = false;
+  sendSms: boolean = false;
+  sendEmail: boolean = false;
+  minDate: Date = new Date();
+  showAmountField: boolean = false;
+  showUnitOfTime: boolean = false;
 
   transactionFeatures: any[] = [];
   timeUnits = [
@@ -75,12 +93,6 @@ export class ConfigFraudRuleComponent implements OnInit {
     { name: 'Admin', code: 7 },
     { name: 'Personal Retail A/C', code: 8 },
   ];
-  isActive: any;
-  isSameReceiver: any;
-  isSameSender: any;
-  isRatio: any;
-  minDate: Date = new Date();
-  isSameAmount: any;
 
   constructor(
     protected activatedRoute: ActivatedRoute,
@@ -154,6 +166,11 @@ export class ConfigFraudRuleComponent implements OnInit {
       isSameReceiver: new FormControl<boolean>(false, { nonNullable: true }),
       isSameAmount: new FormControl<boolean>(false, { nonNullable: true }),
       isActive: new FormControl<boolean>(true, { nonNullable: true }),
+      accountActivityFraud: new FormControl<boolean>(false, { nonNullable: true }),
+      transactionalFraud: new FormControl<boolean>(false, { nonNullable: true }),
+      checkLoginActivity: new FormControl<boolean>(false, { nonNullable: true }),
+      sendSms: new FormControl<boolean>(false, { nonNullable: true }),
+      sendEmail: new FormControl<boolean>(false, { nonNullable: true }),
     });
   }
 
@@ -277,11 +294,7 @@ export class ConfigFraudRuleComponent implements OnInit {
   previousState(): void {
     window.history.back();
   }
-  // Add this property to your component class
-  showAmountField: boolean = false;
-  showUnitOfTime: boolean = false;
 
-  // Add this method to your component class
   onAmountConditionChange(event: any) {
     // Show amount field when any amount condition is selected
     this.showAmountField = event.value !== null;
@@ -291,7 +304,7 @@ export class ConfigFraudRuleComponent implements OnInit {
     const value = event.target.value;
     this.showUnitOfTime = value !== null && value !== '' && value > 0;
   }
-  // Add this method after createFraudRuleFormGroup
+
   updateValidationBasedOnRatio(): void {
     this.editForm.get('isRatio')?.valueChanges.subscribe(isRatio => {
       const transactionCountControl = this.editForm.get('transactionCount');
