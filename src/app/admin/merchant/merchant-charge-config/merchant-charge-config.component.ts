@@ -354,7 +354,7 @@ export class MerchantChargeConfigComponent implements OnInit {
               fixedChargeValue: charge.fixedCharge,
               percentageCharge: charge.percentageCharge,
               chargeSelector: charge.chargeSelector,
-              configurationType: this.merchantPhone,
+              configurationType: 'INDIVIDUAL',
               configurationIdentity: this.merchantPhone,
             });
           } else {
@@ -366,7 +366,7 @@ export class MerchantChargeConfigComponent implements OnInit {
               fixedChargeValue: charge.fixedCharge,
               percentageCharge: charge.percentageCharge,
               chargeSelector: charge.chargeSelector,
-              configurationType: this.merchantPhone,
+              configurationType: 'INDIVIDUAL',
               configurationIdentity: this.merchantPhone,
             });
           }
@@ -380,7 +380,7 @@ export class MerchantChargeConfigComponent implements OnInit {
           fixedChargeValue: charge.fixedCharge,
           percentageCharge: charge.percentageCharge,
           chargeSelector: charge.chargeSelector,
-          configurationType: this.merchantPhone,
+          configurationType: 'INDIVIDUAL',
           configurationIdentity: this.merchantPhone,
         }));
       }
