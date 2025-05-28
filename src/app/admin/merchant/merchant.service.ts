@@ -378,4 +378,15 @@ export class MerchantService {
       },
     });
   }
+  getPaymentGatewayList(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any>(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/pgw-merchant'
+      )}?${options}`,
+      {
+        observe: 'response',
+      }
+    );
+  }
 }

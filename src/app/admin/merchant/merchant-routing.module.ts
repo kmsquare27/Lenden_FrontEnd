@@ -14,6 +14,7 @@ import { MERCHANT_REQUEST_ROUTES } from './merchant-request/merchant-request.rou
 import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
 import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
 import { MerchantChargeConfigComponent } from './merchant-charge-config/merchant-charge-config.component';
+import { PgwListComponent } from './payment-gateway/pgw-list/pgw-list.component';
 
 const routes: Routes | any = [
   ...MERCHANT_REQUEST_ROUTES,
@@ -66,6 +67,10 @@ const routes: Routes | any = [
   //   path: 'bangla-qr',
   //   component: BulkQrListComponent,
   // },
+  {
+    path: 'pgw-list',
+    component: PgwListComponent,
+  },
 ];
 
 @NgModule({

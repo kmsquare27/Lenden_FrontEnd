@@ -96,3 +96,7 @@ export interface BulkUploadResponse {
   responseMessage: string;
   data: QrData[];
 }
+
+export class PgwMerchantFilter extends QueryModel {
+  merchantName?: string | null;
+}
