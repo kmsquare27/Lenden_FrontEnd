@@ -17,7 +17,9 @@
     </p>
     <p>
       <strong>Created At:</strong>
-      <span class="ms-2">{{ requestDetails?.createdDate | date:'MMM d, y h:mm a' }}</span>
+      <span class="ms-2">{{
+        requestDetails?.createdDate | date : "MMM d, y h:mm a"
+      }}</span>
     </p>
     <!-- <p>
       <strong>Remarks:</strong>
@@ -49,7 +51,10 @@
         </p>
       </div>
 
-      <table class="table table-sm table-responsive table-bordered my-3" *ngIf="payload && !isRawData && !isPermissionData(payload)">
+      <table
+        class="table table-sm table-responsive table-bordered my-3"
+        *ngIf="payload && !isRawData && !isPermissionData(payload)"
+      >
         <thead>
           <tr>
             <th>Key</th>
@@ -59,16 +64,22 @@
         <tbody *ngIf="isArray(payload)">
           <ng-container *ngFor="let item of payload; let i = index">
             <tr *ngFor="let displayData of item | keyvalue">
-              <td><strong>{{displayData.key}}</strong></td>
-              <td>{{displayData.value}}</td>
+              <td>
+                <strong>{{ displayData.key }}</strong>
+              </td>
+              <td>{{ displayData.value }}</td>
             </tr>
-            <tr *ngIf="i < payload.length - 1"><td colspan="2">&nbsp;</td></tr>
+            <tr *ngIf="i < payload.length - 1">
+              <td colspan="2">&nbsp;</td>
+            </tr>
           </ng-container>
         </tbody>
         <tbody *ngIf="isObject(payload)">
           <tr *ngFor="let displayData of payload | keyvalue">
-            <td><strong>{{displayData.key}}</strong></td>
-            <td>{{displayData.value}}</td>
+            <td>
+              <strong>{{ displayData.key }}</strong>
+            </td>
+            <td>{{ displayData.value }}</td>
           </tr>
         </tbody>
       </table>
@@ -279,6 +290,92 @@
           </tr>
         </ng-container>
       </table>
+
+      <!-- Add new table for merchant charge configuration -->
+      <div *ngIf="isMerchantChargeConfig && !isRawData">
+        <h5 class="mb-3">Merchant Charge Configuration</h5>
+
+        <!-- Basic Info -->
+        <table class="table table-sm table-bordered mb-4">
+          <tr>
+            <td><strong>Transaction Feature Code</strong></td>
+            <td>{{ payload.transactionFeatureCode }}</td>
+          </tr>
+          <tr>
+            <td><strong>Configuration Type</strong></td>
+            <td>{{ payload.configurationType }}</td>
+          </tr>
+          <tr>
+            <td><strong>Configuration Identity</strong></td>
+            <td>{{ payload.configurationIdentity }}</td>
+          </tr>
+        </table>
+
+        <!-- New Charges -->
+        <div *ngIf="payload.chargeSlabAddRequestList?.length > 0">
+          <h6 class="mb-2">New Charges</h6>
+          <table class="table table-sm table-bordered mb-4">
+            <thead>
+              <tr>
+                <th>Min Amount</th>
+                <th>Max Amount</th>
+                <th>Fixed Charge</th>
+                <th>Percentage Charge</th>
+                <th>Charge Selector</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let charge of payload.chargeSlabAddRequestList">
+                <td>{{ charge.minAmount }}</td>
+                <td>{{ charge.maxAmount }}</td>
+                <td>{{ charge.fixedChargeValue }}</td>
+                <td>{{ charge.percentageCharge }}</td>
+                <td>{{ charge.chargeSelector }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Updated Charges -->
+        <div *ngIf="payload.chargeSlabUpdateRequestList?.length > 0">
+          <h6 class="mb-2">Updated Charges</h6>
+          <table class="table table-sm table-bordered mb-4">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Min Amount</th>
+                <th>Max Amount</th>
+                <th>Fixed Charge</th>
+                <th>Percentage Charge</th>
+                <th>Charge Selector</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let charge of payload.chargeSlabUpdateRequestList">
+                <td>{{ charge.id }}</td>
+                <td>{{ charge.minAmount }}</td>
+                <td>{{ charge.maxAmount }}</td>
+                <td>{{ charge.fixedChargeValue }}</td>
+                <td>{{ charge.percentageCharge }}</td>
+                <td>{{ charge.chargeSelector }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Deleted Charges -->
+        <div *ngIf="payload.chargeSlabDeleteList?.length > 0">
+          <h6 class="mb-2">Deleted Charge IDs</h6>
+          <table class="table table-sm table-bordered">
+            <tbody>
+              <tr>
+                <td>{{ payload.chargeSlabDeleteList.join(", ") }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div></div>
     </div>
   </div>

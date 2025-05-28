@@ -31,6 +31,7 @@ export class MerchantChargeConfigComponent implements OnInit {
   isEditMode = false;
   private originalCharges: number[] = [];
   private deletedChargeIds: number[] = [];
+  hasFormChanges = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -42,6 +43,11 @@ export class MerchantChargeConfigComponent implements OnInit {
   ) {
     this.chargeForm = this.fb.group({
       charges: this.fb.array([this.createChargeGroup()]),
+    });
+
+    // Subscribe to form value changes
+    this.chargeForm.valueChanges.subscribe(() => {
+      this.checkFormChanges();
     });
   }
 
@@ -162,25 +168,23 @@ export class MerchantChargeConfigComponent implements OnInit {
 
   addNewCard(): void {
     this.charges.push(this.createChargeGroup());
-    // Validate the new group against previous ones
     this.validateAmountRanges();
+    this.hasFormChanges = true;
   }
 
   removeCard(index: number): void {
     if (this.isEditMode) {
-      // Get the ID of the charge being removed
       const chargeToRemove = this.charges.at(index);
       const chargeId = chargeToRemove.get('id')?.value;
 
-      // If it's an existing charge (has an ID), add it to deletedChargeIds
       if (chargeId) {
         this.deletedChargeIds.push(chargeId);
       }
     }
 
     this.charges.removeAt(index);
-    // Revalidate remaining groups after removal
     this.validateAmountRanges();
+    this.hasFormChanges = true;
   }
 
   validateAmountRange(index: number): void {
@@ -276,6 +280,13 @@ export class MerchantChargeConfigComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (!this.hasFormChanges) {
+      this.alertService.showWarningMessage(
+        'No changes have been made to save.'
+      );
+      return;
+    }
+
     if (this.chargeForm.valid) {
       this.isSaving = true;
       const formData = this.chargeForm.value.charges;
@@ -310,7 +321,7 @@ export class MerchantChargeConfigComponent implements OnInit {
 
       const payload: ChargePayload = {
         transactionFeatureCode: 'PAYOUT_M',
-        configurationType: this.merchantPhone,
+        configurationType: 'INDIVIDUAL',
         configurationIdentity: this.merchantPhone,
         chargeSlabAddRequestList: [],
         chargeSlabUpdateRequestList: [],
@@ -406,5 +417,42 @@ export class MerchantChargeConfigComponent implements OnInit {
       this.charges.removeAt(0);
     }
     this.charges.push(this.createChargeGroup());
+  }
+
+  // Add new method to check if form has changes
+  private checkFormChanges(): void {
+    if (!this.isEditMode) {
+      this.hasFormChanges = this.charges.length > 0;
+      return;
+    }
+
+    // Check if any charges were deleted
+    if (this.deletedChargeIds.length > 0) {
+      this.hasFormChanges = true;
+      return;
+    }
+
+    // Check if any existing charges were modified
+    const currentCharges = this.charges.controls.map(
+      (control) => control.value
+    );
+    const hasModifiedCharges = currentCharges.some((charge) => {
+      if (!charge.id) return true; // New charge added
+
+      // Find original charge data
+      const originalCharge = this.originalCharges.find(
+        (id) => id === charge.id
+      );
+      if (!originalCharge) return true; // Charge not found in original list
+
+      return false; // No changes
+    });
+
+    this.hasFormChanges = hasModifiedCharges;
+  }
+
+  // Add method to check if form is valid and has changes
+  isFormValidAndChanged(): boolean {
+    return this.chargeForm.valid && this.hasFormChanges;
   }
 }
