@@ -36,10 +36,10 @@
                 <td>{{merchant.merchantWalletNo}}</td>
                 <td>{{merchant.merchantDisplayName}}</td>
                 <td>{{merchant.merchantCode}}</td>
-                <td>{{merchant.websiteUrl | slice: 0:20}}
-                    <span *ngIf="merchant.websiteUrl.length > 20">...</span>
+                <td>{{merchant.websiteUrl | slice: 0:10}}
+                    <span *ngIf="merchant.websiteUrl.length > 10">...</span>
                     <span>
-                        <button *ngIf="merchant.websiteUrl.length > 20" pButton pRipple type="button"
+                        <button *ngIf="merchant.websiteUrl.length > 10" pButton pRipple type="button"
                             icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
                             (click)="show(merchant)"></button>
                     </span>

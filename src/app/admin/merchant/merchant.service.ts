@@ -399,19 +399,27 @@ export class MerchantService {
     );
   }
 
-  pgwOnboard(data: any, displayData: any, remarksDetails: any): Observable<any> {
-   const payload = {
-     data,
-     displayData,
-     remarksDetails,
-     url: `/api/v1/user/pgw-merchant`,
-     actionType: ActionTypeEnum.POST,
-     featureCode: FeatureCodeEnum.ADD_PGW_MERCHANT,
-     remarks: FeatureCodeEnum.ADD_PGW_MERCHANT,
-   };
+  pgwOnboard(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/user/pgw-merchant`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_PGW_MERCHANT,
+      remarks: FeatureCodeEnum.ADD_PGW_MERCHANT,
+    };
     return this.tempRequestService.makeRequest(payload);
   }
-  editPgwOnboard(data: any, displayData: any, remarksDetails: any): Observable<any> {
+  editPgwOnboard(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -423,7 +431,11 @@ export class MerchantService {
     };
     return this.tempRequestService.makeRequest(payload);
   }
-  pgwMerchantChangePassword(data: any, displayData: any, remarksDetails: any): Observable<any> {
+  pgwMerchantChangePassword(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -435,7 +447,11 @@ export class MerchantService {
     };
     return this.tempRequestService.makeRequest(payload);
   }
-  pgwApproveRequest(data: any, displayData: any, remarksDetails: any): Observable<any> {
+  pgwApproveRequest(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -446,5 +462,15 @@ export class MerchantService {
       remarks: FeatureCodeEnum.APPROVE_PGW_MERCHANT,
     };
     return this.tempRequestService.makeRequest(payload);
+  }
+  getMerchantList(): Observable<any> {
+    return this.http.get<any>(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/list/details/basic?userType=' + UserType.MERCHANT
+      )}`,
+      {
+        observe: 'response',
+      }
+    );
   }
 }
