@@ -4,6 +4,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FileService } from 'src/app/core/services/file.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { MerchantService } from '../../merchant.service';
 
@@ -28,6 +29,7 @@ export class PgwFormComponent implements OnInit {
   updatedImage: any;
   previewImage: SafeUrl | null = null;
   selectedMerchantName = '';
+  isImageLoading = false;
 
   constructor(
     private fb: FormBuilder,
@@ -52,10 +54,19 @@ export class PgwFormComponent implements OnInit {
     this.getMerchantList();
   }
 
+  private noSpacesValidator(): any {
+    return (control: any) => {
+      if (control.value && control.value.includes(' ')) {
+        return { containsSpaces: true };
+      }
+      return null;
+    };
+  }
+
   private initiateForm(): void {
     this.pgwForm = this.fb.group({
       username: ['', Validators.required],
-      merchantCode: ['', Validators.required],
+      merchantCode: ['', [Validators.required, this.noSpacesValidator()]],
       websiteUrl: [
         '',
         [Validators.required, Validators.pattern('https?://.+')],
@@ -108,7 +119,6 @@ export class PgwFormComponent implements OnInit {
       const logoUrl = pgwDetails.logo || pgwDetails.businessLogo;
       this.updatedImage = logoUrl;
       this.fileServer = logoUrl;
-      this.previewImage = this.sanitizer.bypassSecurityTrustUrl(logoUrl);
       this.isImageUploaded = true;
     }
   }
@@ -116,7 +126,7 @@ export class PgwFormComponent implements OnInit {
   private loadData(): void {
     this.previousData = {
       username: this.pgwDetails?.username,
-      merchantCode: this.pgwDetails?.merchantCode,
+      merchantCode: this.pgwDetails?.merchantCode?.toUpperCase(),
       websiteUrl: this.pgwDetails?.websiteUrl,
       displayName: this.pgwDetails?.merchantDisplayName,
       logo: this.pgwDetails?.logo || this.pgwDetails?.businessLogo,
@@ -128,7 +138,7 @@ export class PgwFormComponent implements OnInit {
     const formValues = this.pgwForm.getRawValue();
     this.updatedData = {
       username: formValues.username,
-      merchantCode: formValues.merchantCode,
+      merchantCode: formValues.merchantCode?.toUpperCase(),
       websiteUrl: formValues.websiteUrl,
       displayName: formValues.displayName,
       logo: formValues.logo,
@@ -234,6 +244,12 @@ export class PgwFormComponent implements OnInit {
     }
   }
 
+  onMerchantCodeInput(event: any): void {
+    const input = event.target as HTMLInputElement;
+    input.value = input.value.replace(/\s/g, '').toUpperCase();
+    this.pgwForm.get('merchantCode')?.setValue(input.value);
+  }
+
   onFiledSourceChange(event: any): void {
     if (!event?.target?.files?.length) return;
 
@@ -255,6 +271,7 @@ export class PgwFormComponent implements OnInit {
     reader.onload = (e: any) => {
       this.image = e.target.result;
       this.isImageUploaded = true;
+      this.isImageLoading = true;
 
       const formData = new FormData();
       formData.append('file', file);
@@ -268,12 +285,14 @@ export class PgwFormComponent implements OnInit {
             this.pgwForm.get('logo')?.markAsDirty();
             this.imageChanged = true;
           }
+          this.isImageLoading = false;
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
             res.body.responseCode
           );
         },
         error: (err: any) => {
+          this.isImageLoading = false;
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode
@@ -282,5 +301,10 @@ export class PgwFormComponent implements OnInit {
       });
     };
     reader.readAsDataURL(file);
+  }
+
+  getImageUrl(path: string): string {
+    if (!path) return '';
+    return IMAGE_BASE_URL + path;
   }
 }

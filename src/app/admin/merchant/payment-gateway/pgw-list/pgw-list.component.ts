@@ -9,6 +9,15 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { PgwMerchantFilter } from '../../merchant.model';
 import { MerchantService } from '../../merchant.service';
 import { PgwDetailsComponent } from '../pgw-details/pgw-details.component';
+
+enum MerchantStatus {
+  PENDING = 1,
+  SUBMITTED = 2,
+  SAND_BOX_APPROVED = 3,
+  APPROVED = 4,
+  REJECTED = 5,
+}
+
 @Component({
   selector: 'app-pgw-list',
   templateUrl: './pgw-list.component.html',
@@ -88,5 +97,22 @@ export class PgwListComponent {
       baseZIndex: 10000,
       maximizable: true,
     });
+  }
+
+  getStatusLabel(status: number): string {
+    switch (status) {
+      case MerchantStatus.PENDING:
+        return 'PENDING';
+      case MerchantStatus.SUBMITTED:
+        return 'SUBMITTED';
+      case MerchantStatus.SAND_BOX_APPROVED:
+        return 'SANDBOX APPROVED';
+      case MerchantStatus.APPROVED:
+        return 'APPROVED';
+      case MerchantStatus.REJECTED:
+        return 'REJECTED';
+      default:
+        return 'UNKNOWN';
+    }
   }
 }
