@@ -15,6 +15,11 @@ export interface AdminUser {
   roleId: any,
   roleList: any,
   twoFactorAuthEnabled: boolean
+  dob: string
+  nid: string
+  gender: string
+  presentAddress: string
+  permanentAddress: string
 }
 
 export interface AdminRole {

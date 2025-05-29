@@ -10,7 +10,7 @@ import { UserRoleFormComponent } from './user-role-form/user-role-form.component
 import { ConfirmationService } from 'primeng/api';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { DevicelistComponent } from './devicelist/devicelist.component';
-
+import { InputTextareaModule } from 'primeng/inputtextarea';
 @NgModule({
   declarations: [
     UserManagementComponent,
@@ -26,6 +26,7 @@ import { DevicelistComponent } from './devicelist/devicelist.component';
     ReactiveFormsModule,
     FormsModule,
     SharedModule,
+    InputTextareaModule,
   ],
   providers: [ConfirmationService],
 })

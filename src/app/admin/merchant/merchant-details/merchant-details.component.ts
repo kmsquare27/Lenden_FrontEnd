@@ -17,7 +17,8 @@ export class MerchantDetailsComponent {
   isLoading: boolean = false;
   imageUrls: { [key: string]: string } = {};
   bankInfo: any;
-  chargeConfigStatus: 'pending' | 'completed' = 'pending';
+  chargeConfigStatus: 'pending' | 'completed' | undefined = undefined;
+  isChargeConfigLoading: boolean = true;
 
   constructor(
     private merchantDetailsService: MerchantDetailsService,
@@ -38,6 +39,7 @@ export class MerchantDetailsComponent {
   }
 
   checkChargeConfigStatus(mobile: string) {
+    this.isChargeConfigLoading = true;
     this.merchantDetailsService
       .getMerchantChargeConfigStatus(mobile)
       .subscribe({
@@ -56,6 +58,9 @@ export class MerchantDetailsComponent {
             err.error.responseMessage,
             err.error.responseCode
           );
+        },
+        complete: () => {
+          this.isChargeConfigLoading = false;
         },
       });
   }
