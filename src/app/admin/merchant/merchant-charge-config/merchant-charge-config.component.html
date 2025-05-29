@@ -208,7 +208,12 @@
     <div class="mt-6 flex gap-4 justify-center">
       <button
         type="submit"
-        class="bg-[#0083CB] hover:bg-[#276a8f] text-white px-6 py-2 rounded-md"
+        [ngClass]="{
+          'bg-[#0083CB] hover:bg-[#276a8f]':
+            isFormValidAndChanged() && !isSaving,
+          'bg-gray-400 cursor-not-allowed': !isFormValidAndChanged() || isSaving
+        }"
+        class="text-white px-6 py-2 rounded-md"
         [disabled]="!isFormValidAndChanged() || isSaving"
       >
         {{ isEditMode ? "Update" : "Save" }}
