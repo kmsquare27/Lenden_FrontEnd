@@ -1,0 +1,84 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="user-list-header__title col-6 text-left">
+            <h3>Payment Gateway Merchants</h3>
+        </div>
+        <div class="user-list-header__action col-6 text-right">
+            <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+                <i class="pi pi-filter"></i> Filter
+            </button>
+            <button class="btn btn-primary" [routerLink]="['create']">
+                <i class="uil-plus"></i>
+                Create
+            </button>
+        </div>
+    </section>
+    <p-table [value]="pgwMerchantList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+        [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+        [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>SL</th>
+                <th>Merchant Name</th>
+                <th>Wallet No</th>
+                <th>Display Name</th>
+                <th>Merchant Code</th>
+                <th>Website URL</th>
+                <th>Business Address</th>
+                <th class="text-center">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-merchant>
+            <tr>
+                <td>{{i + 1}}</td>
+                <td>{{merchant.merchantName}}</td>
+                <td>{{merchant.merchantWalletNo}}</td>
+                <td>{{merchant.merchantDisplayName}}</td>
+                <td>{{merchant.merchantCode}}</td>
+                <td>{{merchant.websiteUrl | slice: 0:10}}
+                    <span *ngIf="merchant.websiteUrl.length > 10">...</span>
+                    <span>
+                        <button *ngIf="merchant.websiteUrl.length > 10" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+                            (click)="show(merchant)"></button>
+                    </span>
+                </td>
+                <td>{{merchant.businessAddress}}</td>
+                <td>
+                    <div class="btn-wrapper">
+                        <p-button icon="fa-regular fa-pen-to-square"
+                            styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+                            pTooltip="Edit" tooltipPosition="top"
+                            [routerLink]="['edit', merchant.merchantWalletNo]"></p-button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+    <ng-template pTemplate>
+        <div class="col-12 form-container p-fluid p-formgrid grid">
+            <div class="form-group m-1 col-12">
+                <label for="merchantName">Merchant Name</label>
+                <input id="merchantName" type="text" pInputText [(ngModel)]="queryModel.merchantName"
+                    placeholder="Search by merchant name">
+            </div>
+            <div class="form-group m-1 col-12">
+                <label for="merchantWalletNo">Wallet No</label>
+                <input id="merchantWalletNo" type="text" pInputText [(ngModel)]="queryModel.merchantWalletNo"
+                    placeholder="Search by wallet no">
+            </div>
+            <div class="m-1 col-12 text-right">
+                <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+                    Reset
+                </button>
+                <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+                    Apply
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>

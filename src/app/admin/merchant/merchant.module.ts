@@ -41,6 +41,9 @@ import { PendingMerchantComponent } from './pending-merchant/pending-merchant.co
 import { ProfileCheckerDetailsComponent } from './profile-checker-details/profile-checker-details.component';
 import { MerchantListBaseComponent } from './shared/merchant-list-base/merchant-list-base.component';
 import { MerchantChargeConfigComponent } from './merchant-charge-config/merchant-charge-config.component';
+import { PgwListComponent } from './payment-gateway/pgw-list/pgw-list.component';
+import { PgwDetailsComponent } from './payment-gateway/pgw-details/pgw-details.component';
+import { PgwFormComponent } from './payment-gateway/pgw-form/pgw-form.component';
 @NgModule({
   declarations: [
     MerchantRequestListComponent,
@@ -69,6 +72,9 @@ import { MerchantChargeConfigComponent } from './merchant-charge-config/merchant
     MerchantListBaseComponent,
     SignatoryHierarchySetComponent,
     MerchantChargeConfigComponent,
+    PgwListComponent,
+    PgwDetailsComponent,
+    PgwFormComponent,
     // BulkQrListComponent,
   ],
   imports: [

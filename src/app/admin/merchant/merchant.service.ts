@@ -13,7 +13,6 @@ import {
   IMerchantRegistered,
 } from './merchant-registered/merchant-registered.model';
 import { IMerchantRequest } from './merchant-request/merchant-request.model';
-import { BulkUploadResponse } from './merchant.model';
 
 // export type PartialUpdateRole = Partial<IRole> & Pick<IRole, 'id'>;
 
@@ -377,5 +376,101 @@ export class MerchantService {
         Authorization: `Bearer ${token}`,
       },
     });
+  }
+  getPaymentGatewayList(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any>(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/pgw-merchant'
+      )}?${options}`,
+      {
+        observe: 'response',
+      }
+    );
+  }
+  getMerchantDetailsByWalletNo(walletNo: string): Observable<any> {
+    return this.http.get<any>(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/pgw-merchant'
+      )}/${walletNo}`,
+      {
+        observe: 'response',
+      }
+    );
+  }
+
+  pgwOnboard(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/user/pgw-merchant`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_PGW_MERCHANT,
+      remarks: FeatureCodeEnum.ADD_PGW_MERCHANT,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+  editPgwOnboard(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/user/pgw-merchant`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.EDIT_PGW_MERCHANT,
+      remarks: FeatureCodeEnum.EDIT_PGW_MERCHANT,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+  pgwMerchantChangePassword(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/user/pgw-merchant/change-password`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.CHANGE_PGW_MERCHANT_PASSWORD,
+      remarks: FeatureCodeEnum.CHANGE_PGW_MERCHANT_PASSWORD,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+  pgwApproveRequest(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/user/pgw-merchant/approval`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.APPROVE_PGW_MERCHANT,
+      remarks: FeatureCodeEnum.APPROVE_PGW_MERCHANT,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+  getMerchantList(): Observable<any> {
+    return this.http.get<any>(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/list/details/basic?userType=' + UserType.MERCHANT
+      )}`,
+      {
+        observe: 'response',
+      }
+    );
   }
 }
