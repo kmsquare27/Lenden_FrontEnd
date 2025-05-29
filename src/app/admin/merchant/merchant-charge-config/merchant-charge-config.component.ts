@@ -16,6 +16,15 @@ import { MerchantDetailsService } from '../merchant-details/merchant-details.ser
 import { MerchantChargeQueryModel } from 'src/app/shared/common/merchant-charge-query.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
+interface Charge {
+  id?: number;
+  minAmount: number;
+  maxAmount: number;
+  fixedCharge: number;
+  chargeSelector: string;
+  percentageCharge: number;
+}
+
 @Component({
   selector: 'app-merchant-charge-config',
   templateUrl: './merchant-charge-config.component.html',
@@ -29,7 +38,7 @@ export class MerchantChargeConfigComponent implements OnInit {
   commissionSelectors: CommissionSelectorType[] = [];
   isSaving = false;
   isEditMode = false;
-  private originalCharges: number[] = [];
+  private originalCharges: Charge[] = [];
   private deletedChargeIds: number[] = [];
   hasFormChanges = false;
 
@@ -45,9 +54,10 @@ export class MerchantChargeConfigComponent implements OnInit {
       charges: this.fb.array([this.createChargeGroup()]),
     });
 
-    // Subscribe to form value changes
-    this.chargeForm.valueChanges.subscribe(() => {
+    // Subscribe to form array changes to re-validate on add/remove
+    this.charges.valueChanges.subscribe(() => {
       this.checkFormChanges();
+      this.validateAllForms();
     });
   }
 
@@ -71,24 +81,26 @@ export class MerchantChargeConfigComponent implements OnInit {
 
   private loadExistingChargeConfig(): void {
     const queryModel = new MerchantChargeQueryModel(
-      'INDIVIDUAL', // configurationType
-      this.merchantPhone // configurationIdentity
+      'INDIVIDUAL',
+      this.merchantPhone
     );
 
     this.merchantDetailsService.getMerchantChargeConfig(queryModel).subscribe({
       next: (res: any) => {
         if (res.body.responseCode === 'S100000' && res.body.data?.data) {
-          // Clear existing form array
           while (this.charges.length) {
             this.charges.removeAt(0);
           }
 
-          // Store original charge IDs
-          this.originalCharges = res.body.data.data.map(
-            (charge: any) => charge.id
-          );
+          this.originalCharges = res.body.data.data.map((charge: any) => ({
+            id: charge.id,
+            minAmount: charge.minAmount,
+            maxAmount: charge.maxAmount,
+            fixedCharge: charge.fixedChargeValue,
+            chargeSelector: charge.chargeSelector,
+            percentageCharge: charge.percentageCharge,
+          }));
 
-          // Add charge configurations from API response
           res.body.data.data.forEach((charge: any) => {
             const chargeGroup = this.fb.group(
               {
@@ -121,6 +133,9 @@ export class MerchantChargeConfigComponent implements OnInit {
             );
             this.charges.push(chargeGroup);
           });
+
+          // Trigger initial validation after loading
+          this.validateAllForms();
         }
       },
       error: (err: any) => {
@@ -146,7 +161,7 @@ export class MerchantChargeConfigComponent implements OnInit {
   createChargeGroup(): FormGroup {
     return this.fb.group(
       {
-        id: [null], // Add ID field for edit mode
+        id: [null],
         minAmount: [null, [Validators.required, Validators.min(0)]],
         maxAmount: [null, [Validators.required, Validators.min(0)]],
         fixedCharge: [null, [Validators.required, Validators.min(0)]],
@@ -168,7 +183,7 @@ export class MerchantChargeConfigComponent implements OnInit {
 
   addNewCard(): void {
     this.charges.push(this.createChargeGroup());
-    this.validateAmountRanges();
+    this.validateAllForms();
     this.hasFormChanges = true;
   }
 
@@ -183,45 +198,22 @@ export class MerchantChargeConfigComponent implements OnInit {
     }
 
     this.charges.removeAt(index);
-    this.validateAmountRanges();
+    this.validateAllForms(); // Re-validate after removal
     this.hasFormChanges = true;
   }
 
   validateAmountRange(index: number): void {
-    const currentGroup = this.charges.at(index);
-    currentGroup.updateValueAndValidity();
-
-    // Validate next group if it exists
-    if (index < this.charges.length - 1) {
-      const nextGroup = this.charges.at(index + 1);
-      nextGroup.updateValueAndValidity();
-    }
-
-    // Validate current group against previous group
-    if (index > 0) {
-      const previousGroup = this.charges.at(index - 1);
-      const currentMinAmount = currentGroup.get('minAmount')?.value;
-      const previousMaxAmount = previousGroup.get('maxAmount')?.value;
-
-      if (
-        currentMinAmount !== null &&
-        previousMaxAmount !== null &&
-        currentMinAmount <= previousMaxAmount
-      ) {
-        currentGroup.get('minAmount')?.setErrors({ invalidMinAmount: true });
-      }
-    }
+    this.validateAllForms();
   }
 
   validateFixedCharge(index: number): void {
-    const currentGroup = this.charges.at(index);
-    currentGroup.updateValueAndValidity();
+    this.validateAllForms();
   }
 
   validateAmountRanges(): void {
-    for (let i = 0; i < this.charges.length; i++) {
-      this.charges.at(i).updateValueAndValidity();
-    }
+    this.charges.controls.forEach((control) => {
+      control.updateValueAndValidity();
+    });
   }
 
   amountRangeValidator(
@@ -231,7 +223,6 @@ export class MerchantChargeConfigComponent implements OnInit {
     const maxAmount = control.get('maxAmount')?.value;
 
     if (minAmount !== null && maxAmount !== null && minAmount >= maxAmount) {
-      control.get('maxAmount')?.setErrors({ invalidMaxAmount: true });
       return { invalidRange: true };
     }
 
@@ -245,7 +236,6 @@ export class MerchantChargeConfigComponent implements OnInit {
     const maxAmount = control.get('maxAmount')?.value;
 
     if (fixedCharge !== null && maxAmount !== null && fixedCharge > maxAmount) {
-      control.get('fixedCharge')?.setErrors({ fixedChargeExceedsMax: true });
       return { fixedChargeExceedsMax: true };
     }
 
@@ -258,16 +248,18 @@ export class MerchantChargeConfigComponent implements OnInit {
     const minAmount = control.get('minAmount')?.value;
     const formArray = control.parent as FormArray;
 
-    if (!formArray || !minAmount) return null;
+    if (!formArray || minAmount === null) return null;
 
     const currentIndex = formArray.controls.findIndex((c) => c === control);
-    if (currentIndex === 0) return null; // Skip validation for first form
+    if (currentIndex === 0) return null;
 
-    const previousGroup = formArray.at(currentIndex - 1) as FormGroup;
-    const previousMaxAmount = previousGroup.get('maxAmount')?.value;
+    const previousForms = formArray.controls.slice(0, currentIndex);
+    const hasInvalidMinAmount = previousForms.some((previousForm) => {
+      const previousMaxAmount = previousForm.get('maxAmount')?.value;
+      return previousMaxAmount !== null && minAmount <= previousMaxAmount;
+    });
 
-    if (previousMaxAmount !== null && minAmount <= previousMaxAmount) {
-      control.get('minAmount')?.setErrors({ invalidMinAmount: true });
+    if (hasInvalidMinAmount) {
       return { invalidMinAmount: true };
     }
 
@@ -329,23 +321,18 @@ export class MerchantChargeConfigComponent implements OnInit {
       };
 
       if (this.isEditMode) {
-        // Get all existing charges from the form array
         const existingCharges = this.charges.controls.map(
           (control) => control.value
         );
 
-        // Get IDs of charges that are still in the form
         const currentIds = existingCharges
           .filter((charge) => charge.id)
           .map((charge) => charge.id);
 
-        // Add manually deleted charges to the delete list
         payload.chargeSlabDeleteList = [...this.deletedChargeIds];
 
-        // Process existing charges
         existingCharges.forEach((charge) => {
           if (charge.id) {
-            // This is an existing charge that was modified
             payload.chargeSlabUpdateRequestList.push({
               id: charge.id,
               transactionFeatureCode: 'PAYOUT_M',
@@ -358,7 +345,6 @@ export class MerchantChargeConfigComponent implements OnInit {
               configurationIdentity: this.merchantPhone,
             });
           } else {
-            // This is a new charge
             payload.chargeSlabAddRequestList.push({
               transactionFeatureCode: 'PAYOUT_M',
               minAmount: charge.minAmount,
@@ -372,7 +358,6 @@ export class MerchantChargeConfigComponent implements OnInit {
           }
         });
       } else {
-        // In create mode, all charges go to add list
         payload.chargeSlabAddRequestList = formData.map((charge: any) => ({
           transactionFeatureCode: 'PAYOUT_M',
           minAmount: charge.minAmount,
@@ -409,6 +394,7 @@ export class MerchantChargeConfigComponent implements OnInit {
         });
     } else {
       this.chargeForm.markAllAsTouched();
+      this.validateAllForms();
     }
   }
 
@@ -417,42 +403,98 @@ export class MerchantChargeConfigComponent implements OnInit {
       this.charges.removeAt(0);
     }
     this.charges.push(this.createChargeGroup());
+    this.validateAllForms();
   }
 
-  // Add new method to check if form has changes
   private checkFormChanges(): void {
     if (!this.isEditMode) {
       this.hasFormChanges = this.charges.length > 0;
       return;
     }
 
-    // Check if any charges were deleted
     if (this.deletedChargeIds.length > 0) {
       this.hasFormChanges = true;
       return;
     }
 
-    // Check if any existing charges were modified
     const currentCharges = this.charges.controls.map(
-      (control) => control.value
+      (control) => control.value as Charge
     );
-    const hasModifiedCharges = currentCharges.some((charge) => {
+    const hasModifiedCharges = currentCharges.some((charge: Charge) => {
       if (!charge.id) return true; // New charge added
 
-      // Find original charge data
       const originalCharge = this.originalCharges.find(
-        (id) => id === charge.id
+        (c: Charge) => c.id === charge.id
       );
-      if (!originalCharge) return true; // Charge not found in original list
+      if (!originalCharge) return true;
 
-      return false; // No changes
+      // Compare each field
+      const fieldsChanged =
+        charge.minAmount !== originalCharge.minAmount ||
+        charge.maxAmount !== originalCharge.maxAmount ||
+        charge.fixedCharge !== originalCharge.fixedCharge ||
+        charge.chargeSelector !== originalCharge.chargeSelector ||
+        charge.percentageCharge !== originalCharge.percentageCharge;
+
+      return fieldsChanged;
     });
 
     this.hasFormChanges = hasModifiedCharges;
   }
 
-  // Add method to check if form is valid and has changes
   isFormValidAndChanged(): boolean {
-    return this.chargeForm.valid && this.hasFormChanges;
+    const isValid = this.chargeForm.valid;
+    const hasChanges = this.hasFormChanges;
+    console.log('Form valid:', isValid, 'Has changes:', hasChanges);
+    return isValid && hasChanges;
+  }
+
+  private validateAllForms(): void {
+    this.charges.controls.forEach((control, index) => {
+      // Clear existing errors
+      ['minAmount', 'maxAmount', 'fixedCharge'].forEach((field) => {
+        const fieldControl = control.get(field);
+        if (fieldControl) {
+          fieldControl.setErrors(null);
+          fieldControl.markAsTouched();
+        }
+      });
+
+      // Validate min amount against previous forms
+      const minAmount = control.get('minAmount')?.value;
+      if (minAmount !== null && index > 0) {
+        const previousForms = this.charges.controls.slice(0, index);
+        const hasInvalidMinAmount = previousForms.some((previousForm) => {
+          const previousMaxAmount = previousForm.get('maxAmount')?.value;
+          return previousMaxAmount !== null && minAmount <= previousMaxAmount;
+        });
+
+        if (hasInvalidMinAmount) {
+          control.get('minAmount')?.setErrors({ invalidMinAmount: true });
+        }
+      }
+
+      // Validate max amount against min amount
+      const maxAmount = control.get('maxAmount')?.value;
+      if (maxAmount !== null && minAmount !== null && maxAmount <= minAmount) {
+        control.get('maxAmount')?.setErrors({ invalidMaxAmount: true });
+      }
+
+      // Validate fixed charge
+      const fixedCharge = control.get('fixedCharge')?.value;
+      if (
+        fixedCharge !== null &&
+        maxAmount !== null &&
+        fixedCharge > maxAmount
+      ) {
+        control.get('fixedCharge')?.setErrors({ fixedChargeExceedsMax: true });
+      }
+
+      // Re-run all validators for the form group
+      control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
+    });
+
+    // Update validity of the entire form array
+    this.charges.updateValueAndValidity({ emitEvent: false });
   }
 }
