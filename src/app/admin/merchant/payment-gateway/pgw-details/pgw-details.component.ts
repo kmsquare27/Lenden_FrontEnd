@@ -1,13 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { DynamicDialogConfig } from 'primeng/dynamicdialog';
+import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 
 interface Merchant {
   merchantName: string;
-  merchantDisplayName: string | null;
+  displayName: string | null;
   merchantCode: string;
   websiteUrl: string;
   businessAddress: string;
-  businessLogo: string | null;
+  logo: string | null;
 }
 
 @Component({
@@ -23,10 +24,10 @@ export class PgwDetailsComponent implements OnInit {
 
   ngOnInit() {
     this.merchant = this.dialogConfig.data.merchant;
-    this.displayName =
-      this.merchant.merchantDisplayName || this.merchant.merchantName;
+    this.displayName = this.merchant.displayName || this.merchant.merchantName;
   }
-  getImageUrl(logo: string | null): string {
-    return logo || '';
+  getImageUrl(path: string | null): string {
+    if (!path) return '';
+    return IMAGE_BASE_URL + path;
   }
 }
