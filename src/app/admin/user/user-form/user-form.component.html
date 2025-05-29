@@ -42,6 +42,74 @@
             <label for="twoFactorAuthEnabled" class="mx-2">Two Factor Authentication</label>
           </div> -->
 
+          <!-- Date of Birth -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="dob">Date of Birth <span class="required">*</span></label>
+            <p-calendar id="dob" formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd"
+              [defaultDate]="defaultCalendarDate" [maxDate]="defaultCalendarDate" [readonlyInput]="true"></p-calendar>
+            <span *ngIf="userForm.controls['dob'].touched && userForm.controls['dob'].hasError('required')"
+              class="text-danger">
+              Please select Date of Birth
+            </span>
+            <span *ngIf="userForm.controls['dob'].touched && userForm.controls['dob'].hasError('underage')"
+              class="text-danger">
+              {{ dobError }}
+            </span>
+          </div>
+
+          <!-- NID -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="nid">NID <span class="required">*</span></label>
+            <input pInputText id="nid" type="text" formControlName="nid" />
+            <span *ngIf="userForm.controls['nid'].touched && userForm.controls['nid'].hasError('required')"
+              class="text-danger">
+              NID is required
+            </span>
+            <span *ngIf="userForm.controls['nid'].touched && userForm.controls['nid'].hasError('pattern')"
+              class="text-danger">
+              Invalid NID
+            </span>
+            <span *ngIf="userForm.controls['nid'].touched && userForm.controls['nid'].hasError('invalidLength')"
+              class="text-danger">
+              NID must be 10, 13, or 17 characters long
+            </span>
+          </div>
+
+          <!-- Gender -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="gender">Gender <span class="required">*</span></label>
+            <p-dropdown id="gender" [options]="dropdownOptions.GENDER" optionLabel="value" optionValue="key"
+              formControlName="gender" [placeholder]="'Select Gender'" [showClear]="true" [filter]="true"></p-dropdown>
+            <span *ngIf="userForm.controls['gender'].touched && userForm.controls['gender'].hasError('required')"
+              class="text-danger">
+              Please select Gender
+            </span>
+          </div>
+
+          <!-- Present Address -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="presentAddress">Present Address <span class="required">*</span></label>
+            <textarea id="presentAddress" pInputTextarea [rows]="3" [autoResize]="true" formControlName="presentAddress"
+              class="w-100"></textarea>
+            <span
+              *ngIf="userForm.controls['presentAddress'].touched && userForm.controls['presentAddress'].hasError('required')"
+              class="text-danger">
+              Present Address is required
+            </span>
+          </div>
+
+          <!-- Permanent Address -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="permanentAddress">Permanent Address <span class="required">*</span></label>
+            <textarea id="permanentAddress" pInputTextarea [rows]="3" [autoResize]="true"
+              formControlName="permanentAddress" class="w-100"></textarea>
+            <span
+              *ngIf="userForm.controls['permanentAddress'].touched && userForm.controls['permanentAddress'].hasError('required')"
+              class="text-danger">
+              Permanent Address is required
+            </span>
+          </div>
+
         </div>
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
           <button class="btn btn-outline-danger m-1" [routerLink]="['./', '']">
