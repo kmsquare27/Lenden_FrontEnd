@@ -1,0 +1,70 @@
+<div class="col-12">
+    <div class="card">
+        <div class="card-title">
+            <h3>{{ isEditMode ? "Edit" : "Create" }} Payment Gateway</h3>
+        </div>
+
+        <div class="col-12">
+            <form [formGroup]="pgwForm" class="form-container">
+                <div class="p-fluid p-form grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label for="merchantWalletNo">Merchant Wallet No <span class="required">*</span></label>
+                        <input pInputText id="merchantWalletNo" type="text" formControlName="merchantWalletNo" />
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label for="merchantName">Merchant Name <span class="required">*</span></label>
+                        <input pInputText id="merchantName" type="text" formControlName="merchantName" />
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label for="username">Username <span class="required">*</span></label>
+                        <input pInputText id="username" type="text" formControlName="username" />
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label for="merchantCode">Merchant Code <span class="required">*</span></label>
+                        <input pInputText id="merchantCode" type="text" formControlName="merchantCode" />
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label for="password">Password <span class="required">*</span></label>
+                        <input pInputText id="password" type="password" formControlName="password" />
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label for="websiteUrl">Website URL <span class="required">*</span></label>
+                        <input pInputText id="websiteUrl" type="url" formControlName="websiteUrl" />
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label for="displayName">Display Name <span class="required">*</span></label>
+                        <input pInputText id="displayName" type="text" formControlName="displayName" />
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label for="logo">Logo <span class="required">*</span></label>
+                        <input pInputText id="logo" type="text" formControlName="logo" />
+                    </div>
+
+                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                        <label for="businessAddress">Business Address <span class="required">*</span></label>
+                        <textarea pInputTextarea id="businessAddress" rows="3" formControlName="businessAddress"
+                            class="form-control"></textarea>
+                    </div>
+                </div>
+
+                <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+                    <button class="btn btn-outline-danger m-1" (click)="previousState()">
+                        Cancel
+                    </button>
+
+                    <button [disabled]="pgwForm.invalid" class="btn btn-primary m-1" type="button"
+                        (click)="isEditMode ? edit() : create()">
+                        {{ isEditMode ? "Update" : "Create" }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -43,6 +43,7 @@ import { MerchantListBaseComponent } from './shared/merchant-list-base/merchant-
 import { MerchantChargeConfigComponent } from './merchant-charge-config/merchant-charge-config.component';
 import { PgwListComponent } from './payment-gateway/pgw-list/pgw-list.component';
 import { PgwDetailsComponent } from './payment-gateway/pgw-details/pgw-details.component';
+import { PgwFormComponent } from './payment-gateway/pgw-form/pgw-form.component';
 @NgModule({
   declarations: [
     MerchantRequestListComponent,
@@ -73,6 +74,7 @@ import { PgwDetailsComponent } from './payment-gateway/pgw-details/pgw-details.c
     MerchantChargeConfigComponent,
     PgwListComponent,
     PgwDetailsComponent,
+    PgwFormComponent,
     // BulkQrListComponent,
   ],
   imports: [

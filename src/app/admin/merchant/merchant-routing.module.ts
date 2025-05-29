@@ -5,6 +5,7 @@ import { AllMerchantComponent } from './all-merchant/all-merchant.component';
 // import { ApprovedMerchantComponent } from './approved-merchant/approved-merchant.component';
 import { MerchantActivityLogComponent } from './merchant-activity-log/merchant-activity-log.component';
 import { MerchantBankPendingApprovalComponent } from './merchant-bank-pending-approval/merchant-bank-pending-approval.component';
+import { MerchantChargeConfigComponent } from './merchant-charge-config/merchant-charge-config.component';
 import { MerchantDetailsComponent } from './merchant-details/merchant-details.component';
 import { MerchantProfileMakerCheckerComponent } from './merchant-profile-maker-checker/merchant-profile-maker-checker.component';
 import { MerchantRegisteredFormComponent } from './merchant-registered/merchant-registered-form/merchant-registered-form.component';
@@ -12,9 +13,9 @@ import { MERCHANT_REGISTERED_ROUTES } from './merchant-registered/merchant-regis
 import { MerchantRegistrationComponent } from './merchant-registration/merchant-registration.component';
 import { MERCHANT_REQUEST_ROUTES } from './merchant-request/merchant-request.route';
 import { MerchantSettlementComponent } from './merchant-settlement/merchant-settlement.component';
-import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
-import { MerchantChargeConfigComponent } from './merchant-charge-config/merchant-charge-config.component';
+import { PgwFormComponent } from './payment-gateway/pgw-form/pgw-form.component';
 import { PgwListComponent } from './payment-gateway/pgw-list/pgw-list.component';
+import { PendingMerchantComponent } from './pending-merchant/pending-merchant.component';
 
 const routes: Routes | any = [
   ...MERCHANT_REQUEST_ROUTES,
@@ -68,8 +69,21 @@ const routes: Routes | any = [
   //   component: BulkQrListComponent,
   // },
   {
-    path: 'pgw-list',
-    component: PgwListComponent,
+    path: 'payment-gateway',
+    children: [
+      {
+        path: '',
+        component: PgwListComponent,
+      },
+      {
+        path: 'create',
+        component: PgwFormComponent,
+      },
+      {
+        path: 'edit/:merchantWalletNo',
+        component: PgwFormComponent,
+      },
+    ],
   },
 ];
 

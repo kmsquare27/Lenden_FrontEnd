@@ -99,4 +99,5 @@ export interface BulkUploadResponse {
 
 export class PgwMerchantFilter extends QueryModel {
   merchantName?: string | null;
+  merchantWalletNo?: string | null;
 }
