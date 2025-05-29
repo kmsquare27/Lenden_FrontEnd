@@ -36,7 +36,6 @@ export class AgentDetailsComponent {
   }
   getAgentBankList(mobile: any) {
     this.agentDetailsService.getAgentBankList(mobile).subscribe({
-
       next: (res: any) => {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.bankInfo = res.body.data?.data[0];
@@ -117,5 +116,8 @@ export class AgentDetailsComponent {
   }
   goBack(): void {
     this.location.back();
+  }
+  navigateToEdit() {
+    this.route.navigate(['/admin/merchant/edit', this.agent.phoneNo]);
   }
 }
