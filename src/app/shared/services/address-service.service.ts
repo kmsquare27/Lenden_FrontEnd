@@ -32,35 +32,17 @@ export class AddressServiceService {
   }
   getDivisions(): Observable<string[]> {
     return this.http.get<string[]>(this.divisionUrl);
-
-    // return this.http.get<string[]>(
-    //   // 'http://localhost:5009/api/v1/meta/all/district/list'
-    //   `http://103.191.179.211:8001/api/v1/meta/all/division/list`
-    // );
   }
   getDistricts(): Observable<string[]> {
     return this.http.get<string[]>(this.districtUrl);
-    // return this.http.get<string[]>(
-    //   // 'http://localhost:5009/api/v1/meta/all/district/list'
-    //   `http://103.191.179.211:8001/api/v1/meta/all/district/list`
-    // );
   }
 
   getThanas(district: string): Observable<string[]> {
     return this.http.get<string[]>(`${this.thanaUrl}/${district}`);
-    // return this.http.get<string[]>(
-    //   // `http://localhost:5009/api/v1/meta/all/thana/${district}`
-    //   `http://103.191.179.211:8001/api/v1/meta/all/thana/${district}`
-    // );
   }
 
   getPostOffices(thana: string): Observable<string[]> {
     return this.http.get<string[]>(`${this.postOfficeUrl}/${thana}`);
-
-    // return this.http.get<string[]>(
-    //   // `http://localhost:5009/api/v1/meta/all/post-office/${thana}`
-    //   `http://103.191.179.211:8001/api/v1/meta/all/post-office/${thana}`
-    // );
   }
   getDistrictListunderDivision(Division: string) {
     console.log('from sevice function', Division);

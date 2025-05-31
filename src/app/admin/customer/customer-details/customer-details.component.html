@@ -1,36 +1,63 @@
 <div class="container mx-auto px-2 py-2">
-  <div class="mb-2">
-    <button (click)="goBack()"
-      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
+  <div class="mb-2 flex justify-between">
+    <button
+      (click)="goBack()"
+      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
+    >
       <i class="pi pi-arrow-left mr-2"></i>
       Back
     </button>
+    <button
+      (click)="navigateToEdit()"
+      class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+    >
+      Edit Customer
+    </button>
   </div>
+
   <!-- Header Section -->
   <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-800">{{customer?.ekycData?.fullName}}</h1>
+      <h1 class="text-2xl font-bold text-gray-800">
+        {{ customer?.ekycData?.fullName }}
+      </h1>
       <div class="flex items-center gap-4">
         <!-- Balance Display -->
         <div
-          class="ring-2 ring-blue-100 rounded-lg px-6 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 shadow-sm hover:shadow-md transition-all duration-300">
+          class="ring-2 ring-blue-100 rounded-lg px-6 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 shadow-sm hover:shadow-md transition-all duration-300"
+        >
           <div class="flex items-center gap-3">
-            <span class="text-sm text-blue-600 font-medium uppercase tracking-wide">Account Balance:</span>
+            <span
+              class="text-sm text-blue-600 font-medium uppercase tracking-wide"
+              >Account Balance:</span
+            >
             <span class="text-xl font-bold text-gray-800">
-              {{ customer?.currentBalance ? (customer.currentBalance + ' ৳') : '0.00 ৳' }}
+              {{
+                customer?.currentBalance
+                  ? customer.currentBalance + " ৳"
+                  : "0.00 ৳"
+              }}
             </span>
           </div>
         </div>
         <!-- Status Badge -->
-        <span class="px-4 py-2 rounded-full font-medium shadow-sm transition-all duration-300" [ngClass]="{
-          'bg-gradient-to-r from-green-100 to-green-200 text-green-800 hover:shadow-md': customer?.basicInformation?.isActive,
-          'bg-gradient-to-r from-red-100 to-red-200 text-red-800 hover:shadow-md': !customer?.basicInformation?.isActive
-        }">
-          <i class="pi" [ngClass]="{
-            'pi-check-circle mr-1': customer?.basicInformation?.isActive,
-            'pi-times-circle mr-1': !customer?.basicInformation?.isActive
-          }"></i>
-          {{customer?.basicInformation?.isActive ? 'Active' : 'Inactive'}}
+        <span
+          class="px-4 py-2 rounded-full font-medium shadow-sm transition-all duration-300"
+          [ngClass]="{
+            'bg-gradient-to-r from-green-100 to-green-200 text-green-800 hover:shadow-md':
+              customer?.basicInformation?.isActive,
+            'bg-gradient-to-r from-red-100 to-red-200 text-red-800 hover:shadow-md':
+              !customer?.basicInformation?.isActive
+          }"
+        >
+          <i
+            class="pi"
+            [ngClass]="{
+              'pi-check-circle mr-1': customer?.basicInformation?.isActive,
+              'pi-times-circle mr-1': !customer?.basicInformation?.isActive
+            }"
+          ></i>
+          {{ customer?.basicInformation?.isActive ? "Active" : "Inactive" }}
         </span>
       </div>
     </div>
@@ -40,67 +67,91 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     <!-- Basic Information -->
     <div class="bg-white rounded-lg shadow-lg p-6">
-      <h2 class="text-xl font-semibold mb-4 text-gray-800">Basic Information</h2>
+      <h2 class="text-xl font-semibold mb-4 text-gray-800">
+        Basic Information
+      </h2>
       <div class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <ng-container *ngIf="customer?.phoneNo">
             <div class="text-sm text-gray-600">Phone Number</div>
-            <div class="text-sm font-medium">{{customer?.phoneNo}}</div>
+            <div class="text-sm font-medium">{{ customer?.phoneNo }}</div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.accountType">
             <div class="text-sm text-gray-600">Account Type</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.accountType}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.accountType }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.occupation">
             <div class="text-sm text-gray-600">Occupation</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.occupation}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.occupation }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.fullName">
             <div class="text-sm text-gray-600">Full Name</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.fullName}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.fullName }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.presentDistrict">
             <div class="text-sm text-gray-600">Present District</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.presentDistrict}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.presentDistrict }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.presentThana">
             <div class="text-sm text-gray-600">Present Thana</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.presentThana}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.presentThana }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.presentPostalCode">
             <div class="text-sm text-gray-600">Present Postal Code</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.presentPostalCode}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.presentPostalCode }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.presentAddress">
             <div class="text-sm text-gray-600">Present Address</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.presentAddress}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.presentAddress }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.permanentDistrict">
             <div class="text-sm text-gray-600">Permanent District</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.permanentDistrict}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.permanentDistrict }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.permanentThana">
             <div class="text-sm text-gray-600">Permanent Thana</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.permanentThana}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.permanentThana }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.permanentPostalCode">
             <div class="text-sm text-gray-600">Permanent Postal Code</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.permanentPostalCode}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.permanentPostalCode }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.basicInformation?.permanentAddress">
             <div class="text-sm text-gray-600">Permanent Address</div>
-            <div class="text-sm font-medium">{{customer?.basicInformation?.permanentAddress}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.basicInformation?.permanentAddress }}
+            </div>
           </ng-container>
         </div>
       </div>
@@ -108,27 +159,35 @@
 
     <!-- Personal Information -->
     <div class="bg-white rounded-lg shadow-lg p-6">
-      <h2 class="text-xl font-semibold mb-4 text-gray-800">Personal Information</h2>
+      <h2 class="text-xl font-semibold mb-4 text-gray-800">
+        Personal Information
+      </h2>
       <div class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <ng-container *ngIf="customer?.ekycData?.fullName">
             <div class="text-sm text-gray-600">Full Name</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.fullName}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.fullName }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.nid">
             <div class="text-sm text-gray-600">NID</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.nid}}</div>
+            <div class="text-sm font-medium">{{ customer?.ekycData?.nid }}</div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.dob">
             <div class="text-sm text-gray-600">Date of Birth</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.dob | date}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.dob | date }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.gender">
             <div class="text-sm text-gray-600">Gender</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.gender}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.gender }}
+            </div>
           </ng-container>
         </div>
       </div>
@@ -141,27 +200,37 @@
         <div class="grid grid-cols-2 gap-4">
           <ng-container *ngIf="customer?.ekycData?.presentAddress">
             <div class="text-sm text-gray-600">Address</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.presentAddress}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.presentAddress }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.presentDivision">
             <div class="text-sm text-gray-600">Division</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.presentDivision}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.presentDivision }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.presentDistrict">
             <div class="text-sm text-gray-600">District</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.presentDistrict}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.presentDistrict }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.presentThana">
             <div class="text-sm text-gray-600">Thana</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.presentThana}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.presentThana }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.presentPostalCode">
             <div class="text-sm text-gray-600">Postal Code</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.presentPostalCode}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.presentPostalCode }}
+            </div>
           </ng-container>
         </div>
       </div>
@@ -169,32 +238,44 @@
 
     <!-- Permanent Address -->
     <div class="bg-white rounded-lg shadow-lg p-6">
-      <h2 class="text-xl font-semibold mb-4 text-gray-800">Permanent Address</h2>
+      <h2 class="text-xl font-semibold mb-4 text-gray-800">
+        Permanent Address
+      </h2>
       <div class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <ng-container *ngIf="customer?.ekycData?.permanentAddress">
             <div class="text-sm text-gray-600">Address</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.permanentAddress}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.permanentAddress }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.permanentDivision">
             <div class="text-sm text-gray-600">Division</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.permanentDivision}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.permanentDivision }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.permanentDistrict">
             <div class="text-sm text-gray-600">District</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.permanentDistrict}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.permanentDistrict }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.permanentThana">
             <div class="text-sm text-gray-600">Thana</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.permanentThana}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.permanentThana }}
+            </div>
           </ng-container>
 
           <ng-container *ngIf="customer?.ekycData?.permanentPostalCode">
             <div class="text-sm text-gray-600">Postal Code</div>
-            <div class="text-sm font-medium">{{customer?.ekycData?.permanentPostalCode}}</div>
+            <div class="text-sm font-medium">
+              {{ customer?.ekycData?.permanentPostalCode }}
+            </div>
           </ng-container>
         </div>
       </div>
@@ -206,45 +287,69 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <!-- NID Front -->
         <div *ngIf="customer?.ekycData?.nidFrontImageData" class="space-y-2">
-          <h3 class="text-lg font-medium text-gray-700 text-center">NID Front Side</h3>
+          <h3 class="text-lg font-medium text-gray-700 text-center">
+            NID Front Side
+          </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div *ngIf="isImageLoading(customer?.ekycData?.nidFrontImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+            <div
+              *ngIf="isImageLoading(customer?.ekycData?.nidFrontImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
+            >
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image *ngIf="customer?.ekycData?.nidFrontImageData"
-              [src]="getImageUrl(customer?.ekycData?.nidFrontImageData)" alt="NID Front" [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg">
+            <p-image
+              *ngIf="customer?.ekycData?.nidFrontImageData"
+              [src]="getImageUrl(customer?.ekycData?.nidFrontImageData)"
+              alt="NID Front"
+              [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg"
+            >
             </p-image>
           </div>
         </div>
 
         <!-- NID Back -->
         <div *ngIf="customer?.ekycData?.nidBackImageData" class="space-y-2">
-          <h3 class="text-lg font-medium text-gray-700 text-center">NID Back Side</h3>
+          <h3 class="text-lg font-medium text-gray-700 text-center">
+            NID Back Side
+          </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div *ngIf="isImageLoading(customer?.ekycData?.nidBackImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+            <div
+              *ngIf="isImageLoading(customer?.ekycData?.nidBackImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
+            >
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image *ngIf="customer?.ekycData?.nidBackImageData"
-              [src]="getImageUrl(customer?.ekycData?.nidBackImageData)" alt="NID Back" [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg">
+            <p-image
+              *ngIf="customer?.ekycData?.nidBackImageData"
+              [src]="getImageUrl(customer?.ekycData?.nidBackImageData)"
+              alt="NID Back"
+              [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg"
+            >
             </p-image>
           </div>
         </div>
 
         <!-- Signature -->
         <div *ngIf="customer?.ekycData?.signatureImageData" class="space-y-2">
-          <h3 class="text-lg font-medium text-gray-700 text-center">Signature</h3>
+          <h3 class="text-lg font-medium text-gray-700 text-center">
+            Signature
+          </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div *ngIf="isImageLoading(customer?.ekycData?.signatureImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+            <div
+              *ngIf="isImageLoading(customer?.ekycData?.signatureImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
+            >
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image *ngIf="customer?.ekycData?.signatureImageData"
-              [src]="getImageUrl(customer?.ekycData?.signatureImageData)" alt="Signature" [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg">
+            <p-image
+              *ngIf="customer?.ekycData?.signatureImageData"
+              [src]="getImageUrl(customer?.ekycData?.signatureImageData)"
+              alt="Signature"
+              [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg"
+            >
             </p-image>
           </div>
         </div>
@@ -253,18 +358,23 @@
         <div *ngIf="customer?.ekycData?.liveSelfieImageData" class="space-y-2">
           <h3 class="text-lg font-medium text-gray-700 text-center">Photo</h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div *ngIf="isImageLoading(customer?.ekycData?.liveSelfieImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+            <div
+              *ngIf="isImageLoading(customer?.ekycData?.liveSelfieImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
+            >
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image *ngIf="customer?.ekycData?.liveSelfieImageData"
-              [src]="getImageUrl(customer?.ekycData?.liveSelfieImageData)" alt="Photo" [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg">
+            <p-image
+              *ngIf="customer?.ekycData?.liveSelfieImageData"
+              [src]="getImageUrl(customer?.ekycData?.liveSelfieImageData)"
+              alt="Photo"
+              [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg"
+            >
             </p-image>
           </div>
         </div>
       </div>
     </div>
-
   </div>
 </div>
