@@ -5,220 +5,146 @@
     </div>
     <div class="col-12">
       <form [formGroup]="editForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionCategory">Transaction Category</label>
-            <p-dropdown
-              [options]="transactionCategories"
-              placeholder="Select Transaction Category"
-              formControlName="transactionCategoryCode"
-              [filter]="true"
-              filterBy="transactionCategoryName"
-              optionLabel="transactionCategoryName"
-              optionValue="transactionCategoryCode"
-              [showClear]="true"
-              (onChange)="onTransactionCategorySelect($event)"
-            ></p-dropdown>
+            <p-dropdown [options]="transactionCategories" placeholder="Select Transaction Category"
+              formControlName="transactionCategoryCode" [filter]="true" filterBy="transactionCategoryName"
+              optionLabel="transactionCategoryName" optionValue="transactionCategoryCode" [showClear]="true"
+              (onChange)="onTransactionCategorySelect($event)"></p-dropdown>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="userType">User Type </label>
-            <p-dropdown
-              [options]="[
+            <p-dropdown [options]="[
                 { label: 'Distributor', value: userTypes.DISTRIBUTOR },
                 { label: 'Agent', value: userTypes.AGENT },
                 { label: 'Customer', value: userTypes.CUSTOMER },
                 { label: 'DSR', value: userTypes.DSR },
                 { label: 'Merchant', value: userTypes.MERCHANT },
                 { label: 'Retail Merchant', value: userTypes.RETAIL_MERCHANT }
-              ]"
-              formControlName="userType"
-              placeholder="Select User Type"
-              [showClear]="true"
-              [filter]="true"
-            ></p-dropdown>
+              ]" formControlName="userType" placeholder="Select User Type" [showClear]="true"
+              [filter]="true"></p-dropdown>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionFeatureName"
-              >Feature Name (English)</label
-            >
-            <input
-              pInputText
-              id="transactionFeatureName"
-              type="text"
-              formControlName="transactionFeatureName"
-            />
+            <label htmlFor="transactionFeatureName">Feature Name (English)</label>
+            <input pInputText id="transactionFeatureName" type="text" formControlName="transactionFeatureName" />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionFeatureNameBangla"
-              >Feature Name (Bangla)</label
-            >
-            <input
-              pInputText
-              id="transactionFeatureNameBangla"
-              type="text"
-              formControlName="transactionFeatureNameBangla"
-            />
+            <label htmlFor="transactionFeatureNameBangla">Feature Name (Bangla)</label>
+            <input pInputText id="transactionFeatureNameBangla" type="text"
+              formControlName="transactionFeatureNameBangla" />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionFeatureCode">Feature Code</label>
-            <input
-              pInputText
-              id="transactionFeatureCode"
-              type="text"
-              [readOnly]="transactionFeature?.id !== null"
-              formControlName="transactionFeatureCode"
-            />
+            <input pInputText id="transactionFeatureCode" type="text" [readOnly]="transactionFeature?.id !== null"
+              formControlName="transactionFeatureCode" />
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionFeatureDescription"
-              >Feature Description</label
-            >
-            <input
-              pInputText
-              id="transactionFeatureDescription"
-              type="text"
-              formControlName="transactionFeatureDescription"
-            />
+            <label htmlFor="transactionFeatureDescription">Feature Description</label>
+            <input pInputText id="transactionFeatureDescription" type="text"
+              formControlName="transactionFeatureDescription" />
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="section">Section</label>
-            <input
-              pInputText
-              id="section"
-              type="number"
-              formControlName="section"
-            />
+            <input pInputText id="section" type="number" formControlName="section" />
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="sequence">Sequence</label>
-            <input
-              pInputText
-              id="sequence"
-              type="number"
-              formControlName="sequence"
-            />
+            <input pInputText id="sequence" type="number" formControlName="sequence" />
+          </div>
+
+          <!-- Is Transactional Feature Dropdown -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isTransactionalFeature">Is Transactional Feature</label>
+            <p-dropdown [options]="yesNoOptions" formControlName="isTransactionalFeature" placeholder="Select Option"
+              [showClear]="true" [filter]="true"></p-dropdown>
           </div>
 
           <!-- Visible in App Dropdown -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="isVisibleInApp">Visible in App</label>
-            <p-dropdown
-              [options]="yesNoOptions"
-              formControlName="isVisibleInApp"
-              placeholder="Select Option"
-              [showClear]="true"
-              [filter]="true"
-            >
+            <p-dropdown [options]="yesNoOptions" formControlName="isVisibleInApp" placeholder="Select Option"
+              [showClear]="true" [filter]="true">
             </p-dropdown>
           </div>
 
           <!-- Visible in Web Dropdown -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="isVisibleInWeb">Visible in Web</label>
-            <p-dropdown
-              [options]="yesNoOptions"
-              formControlName="isVisibleInWeb"
-              placeholder="Select Option"
-              [showClear]="true"
-              [filter]="true"
-            >
+            <p-dropdown [options]="yesNoOptions" formControlName="isVisibleInWeb" placeholder="Select Option"
+              [showClear]="true" [filter]="true">
             </p-dropdown>
           </div>
 
           <!-- Visible in USSD Dropdown -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="isVisibleInUssd">Visible in USSD</label>
-            <p-dropdown
-              [options]="yesNoOptions"
-              formControlName="isVisibleInUssd"
-              placeholder="Select Option"
-              [showClear]="true"
-              [filter]="true"
-            >
+            <p-dropdown [options]="yesNoOptions" formControlName="isVisibleInUssd" placeholder="Select Option"
+              [showClear]="true" [filter]="true">
             </p-dropdown>
           </div>
 
           <!-- Status Dropdown -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="isActive">Status</label>
-            <p-dropdown
-              [options]="[
+            <p-dropdown [options]="[
                 { label: 'Active', value: true },
                 { label: 'Inactive', value: false }
-              ]"
-              formControlName="isActive"
-              placeholder="Select Status"
-              [showClear]="true"
-              [filter]="true"
-            >
+              ]" formControlName="isActive" placeholder="Select Status" [showClear]="true" [filter]="true">
             </p-dropdown>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="billerFeatureIcon"
-              >Feature Icon <span class="required">*</span></label
-            >
+            <label htmlFor="billerFeatureIcon">Feature Icon <span class="required">*</span></label>
             <div class="p-inputgroup">
-              <input
-                id="bannerImage"
-                type="file"
-                class="form-control"
-                formControlName="fileSource"
-                (change)="onFiledSourceChange($event)"
-              />
+              <input id="bannerImage" type="file" class="form-control" formControlName="fileSource"
+                (change)="onFiledSourceChange($event)" />
             </div>
             <div *ngIf="transactionFeature">
-              <p-image
-                [src]="getImageUrl(transactionFeature.transactionFeatureIcon)"
-                alt="Image"
-                width="150"
-                height="100"
-                [preview]="true"
-              ></p-image>
+              <p-image [src]="getImageUrl(transactionFeature.transactionFeatureIcon)" alt="Image" width="150"
+                height="100" [preview]="true"></p-image>
             </div>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="rateValueSystem">System Rate Card Value</label>
-            <textarea
-              pInputText
-              id="rateValueSystem"
-              type="number"
-              rows="7"
-              formControlName="rateValueSystem"
-              placeholder="{ Paste your JSON Here }"
-            ></textarea>
-            <button
-              class="btn btn-secondary m-1"
-              ngxClipboard
-              [cbContent]="sampleJson"
-              (cbOnSuccess)="copyJson()"
-              pTooltip="Copy Sample JSON for System Rate Card Value"
-              tooltipPosition="top"
-            >
+            <textarea pInputText id="rateValueSystem" type="number" rows="7" formControlName="rateValueSystem"
+              placeholder="{ Paste your JSON Here }"></textarea>
+            <button class="btn btn-secondary m-1" ngxClipboard [cbContent]="sampleJson" (cbOnSuccess)="copyJson()"
+              pTooltip="Copy Sample JSON for System Rate Card Value" tooltipPosition="top">
+              Copy Sample JSON
+            </button>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="agentCommissionRateCard">Agent Commission Rate Card</label>
+            <textarea pInputText id="agentCommissionRateCard" type="number" rows="7"
+              formControlName="agentCommissionRateCard" placeholder="{ Paste your JSON Here }"></textarea>
+            <button class="btn btn-secondary m-1" ngxClipboard [cbContent]="sampleJson" (click)="copyJson()"
+              pTooltip="Copy Sample JSON for Agent Commission Rate Card" tooltipPosition="top">
+              Copy Sample JSON
+            </button>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="distributorCommissionRateCard">Distributor Commission Rate Card</label>
+            <textarea pInputText id="distributorCommissionRateCard" type="number" rows="7"
+              formControlName="distributorCommissionRateCard" placeholder="{ Paste your JSON Here }"></textarea>
+            <button class="btn btn-secondary m-1" ngxClipboard [cbContent]="sampleJson" (click)="copyJson()"
+              pTooltip="Copy Sample JSON for Distributor Commission Rate Card" tooltipPosition="top">
               Copy Sample JSON
             </button>
           </div>
 
+
           <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-            <button
-              class="btn btn-outline-secondary m-1"
-              (click)="previousState()"
-            >
+            <button class="btn btn-outline-secondary m-1" (click)="previousState()">
               Cancel
             </button>
-            <button
-              [disabled]="editForm.invalid || isSaving"
-              class="btn btn-primary m-1"
-              type="button"
-              (click)="submit()"
-            >
+            <button [disabled]="editForm.invalid || isSaving" class="btn btn-primary m-1" type="button"
+              (click)="submit()">
               Submit
             </button>
           </div>

@@ -134,8 +134,8 @@ export class MerchantRegistrationComponent implements OnInit {
     private merchantService: MerchantService,
     private router: Router,
     private commonService: CommonService,
-    private merchantDetailsService: MerchantDetailsService,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private merchantDetailsService: MerchantDetailsService
   ) {}
 
   ngOnInit(): void {
@@ -211,11 +211,21 @@ export class MerchantRegistrationComponent implements OnInit {
     });
 
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: [''],
-      introducerName: [''],
-      introducerNID: [''],
-      introducerPhone: [''],
-      introducerRelation: [''],
+      introducerWallet: ['', Validators.required],
+      introducerName: ['', Validators.required],
+      introducerNID: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthValidator.nidLengthValidator(),
+        ],
+      ],
+      introducerPhone: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
+      introducerRelation: ['', Validators.required],
     });
 
     this.nomineeInfoForm = this.fb.group({

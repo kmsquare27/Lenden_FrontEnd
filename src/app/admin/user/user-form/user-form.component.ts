@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  EMAIL_PATTERN,
-  MOBILE_NUM_REGEX,
-} from 'src/app/shared/common/common.constant';
+import moment from 'moment';
+import { EMAIL_PATTERN } from 'src/app/shared/common/common.constant';
 import {
   UsernameValidator,
   WhiteSpaceValidator,
 } from 'src/app/shared/common/common.validations';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
+import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { IRoleFilter } from '../../role/role.model';
 import { RoleService } from '../../role/role.service';
 import { UserManagementService } from '../user-management.service';
@@ -29,6 +30,10 @@ export class UserFormComponent implements OnInit {
   updatedData: any;
   displayData: any;
   remarksDetails: any;
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
+  dropdownOptions: any = {
+    GENDER: [],
+  };
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -36,7 +41,9 @@ export class UserFormComponent implements OnInit {
     private route: Router,
     private alertService: AlertService,
     private roleService: RoleService,
-    private tempRequestService: TempRequestService
+    private tempRequestService: TempRequestService,
+    private nidlengthvalidator: NidlengthvalidationService,
+    private dropdownservice: DropDownServiceService
   ) {}
 
   ngOnInit(): void {
@@ -47,6 +54,7 @@ export class UserFormComponent implements OnInit {
       this.getRoles();
       this.initializeForm();
     }
+    this.fetchDropdownOptions('GENDER');
   }
 
   getUserInfo(id: string) {
@@ -130,13 +138,31 @@ export class UserFormComponent implements OnInit {
       ),
       phoneNumber: new FormControl(this.userData?.phoneNumber ?? null, [
         Validators.required,
-        Validators.pattern(MOBILE_NUM_REGEX),
+        Validators.pattern('^[0-9]{11}$'),
       ]),
       // imageUrl: new FormControl(null),
       isActive: new FormControl(this.userData ? this.userData.active : true),
       twoFactorAuthEnabled: new FormControl(
         this.userData ? this.userData.twoFactorAuthEnabled : false
       ),
+      dob: new FormControl(this.userData?.dob ?? null, [
+        Validators.required,
+        AgeValidatorService.validate(),
+      ]),
+      nid: new FormControl(this.userData?.nid ?? '', [
+        Validators.required,
+        Validators.pattern('^[0-9]+$'),
+        this.nidlengthvalidator.nidLengthValidator(),
+      ]),
+      gender: new FormControl(this.userData?.gender ?? '', [
+        Validators.required,
+      ]),
+      presentAddress: new FormControl(this.userData?.presentAddress ?? '', [
+        Validators.required,
+      ]),
+      permanentAddress: new FormControl(this.userData?.permanentAddress ?? '', [
+        Validators.required,
+      ]),
     });
   }
 
@@ -167,6 +193,11 @@ export class UserFormComponent implements OnInit {
       phoneNumber: this.userData?.phoneNumber,
       isActive: this.userData?.active,
       twoFactorAuthEnabled: this.userData?.twoFactorAuthEnabled,
+      dob: this.userData?.dob,
+      nid: this.userData?.nid,
+      gender: this.userData?.gender,
+      presentAddress: this.userData?.presentAddress,
+      permanentAddress: this.userData?.permanentAddress,
     };
     this.updatedData = {
       userName: this.userForm?.value.userName,
@@ -177,6 +208,11 @@ export class UserFormComponent implements OnInit {
       phoneNumber: this.userForm?.value.phoneNumber,
       isActive: this.userForm?.value.isActive,
       twoFactorAuthEnabled: this.userForm?.value.twoFactorAuthEnabled,
+      dob: moment(this.userForm?.value.dob).format('YYYY-MM-DD'),
+      nid: this.userForm?.value.nid,
+      gender: this.userForm?.value.gender,
+      presentAddress: this.userForm?.value.presentAddress,
+      permanentAddress: this.userForm?.value.permanentAddress,
     };
     this.displayData = JSON.stringify(this.updatedData);
   }
@@ -190,6 +226,7 @@ export class UserFormComponent implements OnInit {
     const payload = {
       ...this.userForm?.value,
       roleId: roleId,
+      dob: moment(this.userForm?.value.dob).format('YYYY-MM-DD'),
     };
     this.userService
       .create(payload, this.displayData, this.remarksDetails)
@@ -221,6 +258,7 @@ export class UserFormComponent implements OnInit {
     const payload = {
       ...this.userForm?.value,
       roleId: roleId,
+      dob: moment(this.userForm?.value.dob).format('YYYY-MM-DD'),
     };
     if (this.remarksDetails.startsWith('F')) {
       this.userService
@@ -243,5 +281,27 @@ export class UserFormComponent implements OnInit {
     } else {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
+  }
+
+  fetchDropdownOptions(dropdownType: string): void {
+    this.dropdownservice.getDropdownData(dropdownType).subscribe({
+      next: (response: any) => {
+        if (response?.data) {
+          this.dropdownOptions[dropdownType] = response.data;
+        }
+      },
+      error: (error) => {
+        this.alertService.showWarningMessage(
+          `Failed to load ${dropdownType.toLowerCase()} options`,
+          'ERROR'
+        );
+      },
+    });
+  }
+
+  get dobError(): string {
+    return AgeValidatorService.getErrorMessage(
+      this.userForm?.get('dob') || null
+    );
   }
 }

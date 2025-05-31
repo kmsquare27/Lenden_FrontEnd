@@ -1,0 +1,229 @@
+<div class="card">
+  <h1 class="text-xl font-bold text-gray-400 mb-4 font-inter">
+    Merchant Charge Configuration
+  </h1>
+  <div class="bg-white">
+    <label class="block text-lg font-inter font-medium text-gray-700 mb-1">
+      Business Name
+    </label>
+
+    <div
+      class="relative flex flex-row justify-between bg-[#D9DDE3] p-2 rounded-md"
+    >
+      <div>
+        <div class="text-sm text-gray-600">Merchant Phone Number</div>
+        <div class="text-lg font-medium">{{ merchantPhone }}</div>
+      </div>
+
+      <div>
+        <div class="text-sm text-gray-600">Business Name</div>
+        <div class="text-lg font-medium">{{ businessName }}</div>
+      </div>
+
+      <div>
+        <div class="text-sm text-gray-600">Organization Name</div>
+        <div class="text-lg font-medium">{{ organizationName }}</div>
+      </div>
+    </div>
+  </div>
+
+  <form
+    [formGroup]="chargeForm"
+    (ngSubmit)="onSubmit()"
+    class="mt-4 rounded-lg"
+  >
+    <div formArrayName="charges">
+      <div
+        *ngFor="let charge of charges.controls; let i = index"
+        [formGroupName]="i"
+        class="border border-gray-200 p-6 rounded-lg mb-4 relative"
+      >
+        <div
+          class="flex justify-between items-center mb-4 bg-[#D9DDE3] px-4 py-2 rounded-t-lg absolute top-0 left-0 right-0"
+        >
+          <h3 class="text-lg text-black font-inter">
+            Charge and Amount {{ i + 1 }}
+          </h3>
+          <button
+            *ngIf="charges.length > 1"
+            type="button"
+            (click)="removeCard(i)"
+            class="text-white bg-red-500 hover:bg-red-600 rounded-full w-6 h-6 flex items-center justify-center"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mt-8">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Min Amount*</label
+            >
+            <input
+              pInputText
+              type="number"
+              formControlName="minAmount"
+              class="w-full"
+              (blur)="validateAmountRange(i)"
+            />
+            <small
+              class="text-danger"
+              *ngIf="hasError('minAmount', 'required', i)"
+            >
+              Min Amount is required
+            </small>
+            <small class="text-danger" *ngIf="hasError('minAmount', 'min', i)">
+              Value must be ≥ 0
+            </small>
+            <small
+              class="text-danger"
+              *ngIf="hasError('minAmount', 'invalidMinAmount', i)"
+            >
+              Min amount must be greater than previous slab max amount
+            </small>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Max Amount*</label
+            >
+            <input
+              pInputText
+              type="number"
+              formControlName="maxAmount"
+              class="w-full"
+              (blur)="validateAmountRange(i)"
+            />
+            <small
+              class="text-danger"
+              *ngIf="hasError('maxAmount', 'required', i)"
+            >
+              Max Amount is required
+            </small>
+            <small class="text-danger" *ngIf="hasError('maxAmount', 'min', i)">
+              Value must be ≥ 0
+            </small>
+            <small
+              class="text-danger"
+              *ngIf="hasError('maxAmount', 'invalidMaxAmount', i)"
+            >
+              Max must be > min amount
+            </small>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Fixed Charge Value*</label
+            >
+            <input
+              pInputText
+              type="number"
+              formControlName="fixedCharge"
+              class="w-full"
+              (blur)="validateFixedCharge(i)"
+            />
+            <small
+              class="text-danger"
+              *ngIf="hasError('fixedCharge', 'required', i)"
+            >
+              Fixed Charge is required
+            </small>
+            <small
+              class="text-danger"
+              *ngIf="hasError('fixedCharge', 'min', i)"
+            >
+              Value must be greater than or equal 0
+            </small>
+            <small
+              class="text-danger"
+              *ngIf="hasError('fixedCharge', 'fixedChargeExceedsMax', i)"
+            >
+              Fixed charge cannot exceed max amount
+            </small>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Charge Selector*</label
+            >
+            <p-dropdown
+              [options]="commissionSelectors"
+              [filter]="false"
+              placeholder="Select Charge Selector"
+              optionLabel="selectorType"
+              optionValue="selectorCode"
+              formControlName="chargeSelector"
+              [filter]="true"
+              class="w-full"
+            ></p-dropdown>
+            <small
+              class="text-danger"
+              *ngIf="hasError('chargeSelector', 'required', i)"
+            >
+              Charge Selector is required
+            </small>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1"
+              >Percentage Charge*</label
+            >
+            <input
+              pInputText
+              type="number"
+              formControlName="percentageCharge"
+              class="w-full"
+            />
+            <small
+              class="text-danger"
+              *ngIf="hasError('percentageCharge', 'required', i)"
+            >
+              Percentage Charge is required
+            </small>
+            <small
+              class="text-danger"
+              *ngIf="hasError('percentageCharge', 'min', i)"
+            >
+              Value must be ≥ 0
+            </small>
+            <small
+              class="text-danger"
+              *ngIf="hasError('percentageCharge', 'max', i)"
+            >
+              Value must be ≤ 100
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      (click)="addNewCard()"
+      class="border border-blue-500 text-blue-500 hover:bg-blue-50 px-4 py-2 rounded-md mt-4 flex items-center"
+    >
+      <span class="mr-1">+</span> Add New Charge
+    </button>
+
+    <div class="mt-6 flex gap-4 justify-center">
+      <button
+        type="submit"
+        [ngClass]="{
+          'bg-[#0083CB] hover:bg-[#276a8f]':
+            isFormValidAndChanged() && !isSaving,
+          'bg-gray-400 cursor-not-allowed': !isFormValidAndChanged() || isSaving
+        }"
+        class="text-white px-6 py-2 rounded-md"
+        [disabled]="!isFormValidAndChanged() || isSaving"
+      >
+        {{ isEditMode ? "Update" : "Save" }}
+      </button>
+      <button
+        type="reset"
+        class="bg-white hover:bg-gray-300 border border-gray-300 text-gray-800 px-6 py-2 rounded-md"
+      >
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>

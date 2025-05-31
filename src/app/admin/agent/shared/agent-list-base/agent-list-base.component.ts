@@ -44,16 +44,18 @@ export class AgentListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    if (this.selectedStatus) {
-      this.queryModel.status = this.selectedStatus;
-    }
+    // Create a new query model with all current filter values
+    const queryParams = {
+      ...this.queryModel,
+      status: this.selectedStatus,
+    };
 
     // Ensure page number is set properly
-    if (this.dataTable && this.queryModel.pageNumber === 0) {
+    if (this.dataTable && queryParams.pageNumber === 0) {
       this.dataTable.first = 0;
     }
 
-    this.agentListService.getAgentList(this.queryModel).subscribe({
+    this.agentListService.getAgentList(queryParams).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.queryModel.pageNumber = res.data.currentPage;
@@ -132,21 +134,18 @@ export class AgentListBaseComponent implements OnInit {
   onFilter(op: OverlayPanel, event: Event) {
     event.preventDefault();
 
-    // Only apply filter if at least one filter condition is set
-    if (this.selectedStatus || this.queryModel.userIdentity) {
-      // Reset pagination explicitly
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
+    // Reset pagination explicitly
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = 10;
 
-      // Important: Set first to 0 directly on the table
-      if (this.dataTable) {
-        this.dataTable.first = 0;
-      }
-
-      // Get filtered data
-      this.getList();
-      op.hide();
+    // Important: Set first to 0 directly on the table
+    if (this.dataTable) {
+      this.dataTable.first = 0;
     }
+
+    // Get filtered data
+    this.getList();
+    op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
@@ -176,57 +175,25 @@ export class AgentListBaseComponent implements OnInit {
   exportAgentList() {
     if (this.isExporting) return;
     this.isExporting = true;
+    const exportParams = {
+      ...this.queryModel,
+      status: this.selectedStatus,
+    };
 
-    if (this.selectedStatus) {
-      this.agentListService
-        .exportAgentList({ status: this.selectedStatus })
-        .subscribe({
-          next: (res: any) => {
-            if (res.body.responseCode !== 'S100000') {
-              console.log(res);
-              this.alertService.showCommonAlertMessage(
-                res.body.responseMessage,
-                res.body.responseCode
-              );
-              return;
-            }
-            this.downloadFile(res);
-          },
-          error: (err: any) => {
-            console.log(err);
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-          complete: () => {
-            this.isExporting = false;
-          },
-        });
-    } else {
-      this.agentListService.exportAgentList({}).subscribe({
-        next: (res: any) => {
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            return;
-          }
-          this.downloadFile(res);
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-        complete: () => {
-          this.isExporting = false;
-        },
-      });
-    }
+    this.agentListService.exportAgentList(exportParams).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+      complete: () => {
+        this.isExporting = false;
+      },
+    });
   }
 
   downloadFile(res: any) {

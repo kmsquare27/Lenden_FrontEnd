@@ -262,7 +262,7 @@ export class MultiWalletService {
       data,
       displayData,
       remarksDetails,
-      url: `/api/v1/multi-wallet/feature-wallet-mapping/getAll`,
+      url: `/api/v1/multi-wallet/feature-wallet-mapping`,
       actionType: ActionTypeEnum.PUT,
       featureCode: featureCode,
     };

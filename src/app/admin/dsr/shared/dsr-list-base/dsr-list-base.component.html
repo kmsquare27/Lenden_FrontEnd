@@ -25,53 +25,55 @@
       <ng-template pTemplate>
         <div class="col-12 form-container">
           <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-            <div
-              class="form-group m-1 col-12 w-100"
-              *ngIf="config.showStatusFilter"
-            >
+            <div class="form-group m-1 col-12 w-100" *ngIf="config.showStatusFilter">
               <label htmlFor="kycStatus">KYC Status</label>
-              <p-dropdown
-                id="kycStatus"
-                [options]="[
-                  {
-                    label: 'Not Submitted',
-                    value: kycStatus.KYC_NOT_SUBMITTED
-                  },
-                  { label: 'Submitted', value: kycStatus.KYC_SUBMITTED },
-                  { label: 'Approved', value: kycStatus.KYC_APPROVED },
-                  { label: 'Rejected', value: kycStatus.KYC_REJECTED }
-                ]"
-                [(ngModel)]="selectedStatus"
-                optionLabel="label"
-                optionValue="value"
-                [filter]="true"
-                placeholder="Select Status"
-              >
+              <p-dropdown id="kycStatus" [options]="[
+                      {
+                        label: 'Not Submitted',
+                        value: kycStatus.KYC_NOT_SUBMITTED
+                      },
+                      { label: 'Submitted', value: kycStatus.KYC_SUBMITTED },
+                      { label: 'Approved', value: kycStatus.KYC_APPROVED },
+                      { label: 'Rejected', value: kycStatus.KYC_REJECTED }
+                    ]" [(ngModel)]="selectedStatus" optionLabel="label" optionValue="value" placeholder="Select Status"
+                [filter]="true">
               </p-dropdown>
             </div>
-
+    
             <div class="form-group m-1 col-12 w-100">
               <label>Mobile Number</label>
-              <input
-                type="text"
-                pInputText
-                class="w-100"
-                [(ngModel)]="queryModel.userIdentity"
-              />
+              <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.userIdentity" />
             </div>
-
+    
+            <div class="form-group m-1 col-12 w-100">
+              <label>NID</label>
+              <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.nid" />
+            </div>
+    
+            <div class="form-group m-1 col-12 w-100">
+              <label>Date of Birth</label>
+              <p-calendar [(ngModel)]="queryModel.dob" [showIcon]="true" dateFormat="yy-mm-dd" [showButtonBar]="true"
+                class="w-100"></p-calendar>
+            </div>
+            <div class="form-group m-1 col-12 w-100">
+              <label>Date Range</label>
+              <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
+                <div>
+                  <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" dateFormat="yy-mm-dd"
+                    [showButtonBar]="true" placeholder="From Date" class="w-100"></p-calendar>
+                </div>
+                <div>
+                  <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" dateFormat="yy-mm-dd" [showButtonBar]="true"
+                    placeholder="To Date" class="w-100"></p-calendar>
+                </div>
+              </div>
+            </div>
+    
             <div class="m-1 col-12 w-100 text-right">
-              <button
-                class="btn btn-outline-secondary m-1"
-                (click)="onReset(op, $event)"
-              >
+              <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
                 Reset
               </button>
-              <button
-                class="btn btn-outline-primary m-1"
-                (click)="onFilter(op, $event)"
-                [disabled]="!selectedStatus && !queryModel.userIdentity"
-              >
+              <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
                 Apply
               </button>
             </div>
@@ -99,6 +101,7 @@
           <th>Mobile</th>
           <th>Name</th>
           <th>NID</th>
+          <th>DOB</th>
           <th>User Level</th>
           <th>Gender</th>
           <th>Onboarder</th>
@@ -113,6 +116,7 @@
           <td>{{ dsr?.phoneNumber }}</td>
           <td>{{ dsr?.fullName }}</td>
           <td>{{ dsr?.nid }}</td>
+          <td>{{ dsr?.dob | date }}</td>
           <td>
             <span
               [ngClass]="{

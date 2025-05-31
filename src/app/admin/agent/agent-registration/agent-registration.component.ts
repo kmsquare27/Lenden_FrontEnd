@@ -178,11 +178,21 @@ export class AgentRegistrationComponent implements OnInit {
     // });
 
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: [''],
-      introducerName: [''],
-      introducerId: [''],
-      introducerPhone: ['', [Validators.pattern('^[0-9]{11}$')]],
-      introducerRelation: [''],
+      introducerWallet: ['', Validators.required],
+      introducerName: ['', Validators.required],
+      introducerNID: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthvalidation.nidLengthValidator(),
+        ],
+      ],
+      introducerPhone: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
+      introducerRelation: ['', Validators.required],
     });
 
     this.nomineeInfoForm = this.fb.group({
@@ -907,7 +917,6 @@ export class AgentRegistrationComponent implements OnInit {
   }
 
   onBusinessDivisionChange(selectedDivision: string) {
-    console.log(selectedDivision);
     if (selectedDivision) {
       this.addressService
         .getDistrictListunderDivision(selectedDivision)
@@ -921,7 +930,6 @@ export class AgentRegistrationComponent implements OnInit {
             } else {
               this.BusinessDistrict = [];
             }
-            console.log(this.BusinessDistrict);
           },
           (error) => {
             console.error('Error fetching districts:', error);

@@ -2,6 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Injectable({
@@ -13,7 +16,8 @@ export class AgentDetailsService {
   constructor(
     protected http: HttpClient,
     protected commonService: CommonService,
-    protected applicationConfigService: ApplicationConfigService
+    protected applicationConfigService: ApplicationConfigService,
+    protected tempRequestService: TempRequestService
   ) {
     this.resourceUrl = this.applicationConfigService.getEndpointFor(
       'user/onboarding-details'
@@ -31,5 +35,15 @@ export class AgentDetailsService {
     return this.http.get<any>(`${this.resourceUrlBankList}/${mobile}`, {
       observe: 'response',
     });
+  }
+  updateDsrDistributor(data: any): Observable<any> {
+    const payload = {
+      data,
+      url: `/api/v1/user/update-distributor-parent`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.AGENT_DSR_DISTRIBUTOR_UPDATE,
+      remarks: FeatureCodeEnum.AGENT_DSR_DISTRIBUTOR_UPDATE,
+    };
+    return this.tempRequestService.makeRequest(payload);
   }
 }

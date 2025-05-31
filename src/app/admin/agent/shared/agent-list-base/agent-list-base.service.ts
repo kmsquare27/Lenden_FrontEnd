@@ -31,21 +31,37 @@ export class AgentListBaseService {
   }
 
   getAgentList(query?: AgentFilter): Observable<any> {
-    const { status, ...restQuery } = query || {};
-    let url = this.resourceUrl;
+     const { status, ...restQuery } = query || {};
+     let url = this.resourceUrl;
 
-    if (status) {
-      const userLevel = KYC_STATUS_MAP[status as KycStatus].code;
-      url += `&userLevel=${userLevel}`;
-    }
+     if (status) {
+       const userLevel = KYC_STATUS_MAP[status as KycStatus].code;
+       url += `&userLevel=${userLevel}`;
+     }
 
-    const queryParams = {
-      ...restQuery,
-      ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
-    };
-    url += `&${this.commonService.toQueryString(queryParams)}`;
+     // Build query params with all filter values
+     const queryParams = {
+       ...restQuery,
+       ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
+       ...(query?.nid ? { nid: query.nid } : {}),
+       ...(query?.dob ? { dob: this.commonService.formatDate(query.dob) } : {}),
+       ...(query?.fromDate
+         ? { fromDate: this.commonService.formatDate(query.fromDate) }
+         : {}),
+       ...(query?.toDate
+         ? { toDate: this.commonService.formatDate(query.toDate) }
+         : {}),
+       ...(query?.pageNumber !== undefined
+         ? { pageNumber: query.pageNumber }
+         : {}),
+       ...(query?.pageSize !== undefined ? { pageSize: query.pageSize } : {}),
+       ...(query?.sortBy ? { sortBy: query.sortBy } : {}),
+       ...(query?.sortOrder ? { sortOrder: query.sortOrder } : {}),
+     };
 
-    return this.http.get(url);
+     url += `&${this.commonService.toQueryString(queryParams)}`;
+
+     return this.http.get(url);
   }
 
   updateAgentStatus(
@@ -62,15 +78,31 @@ export class AgentListBaseService {
     );
   }
 
-  exportAgentList(params: { status?: KycStatus }): Observable<any> {
-    const { status } = params;
+  exportAgentList(params: AgentFilter): Observable<any> {
+    const { status, ...restParams } = params;
     let url = this.exportUrl;
+
     if (status) {
       const userLevel = KYC_STATUS_MAP[status].code;
       url += `?userType=${UserType.AGENT}&userLevel=${userLevel}`;
     } else {
       url += `?userType=${UserType.AGENT}`;
     }
+
+    const queryParams = {
+      ...restParams,
+      ...(params.userIdentity ? { userIdentity: params.userIdentity } : {}),
+      ...(params.nid ? { nid: params.nid } : {}),
+      ...(params.dob ? { dob: this.commonService.formatDate(params.dob) } : {}),
+      ...(params.fromDate
+        ? { fromDate: this.commonService.formatDate(params.fromDate) }
+        : {}),
+      ...(params.toDate
+        ? { toDate: this.commonService.formatDate(params.toDate) }
+        : {}),
+    };
+    url += `&${this.commonService.toQueryString(queryParams)}`;
+
     return this.http.get(url, { responseType: 'arraybuffer' });
   }
 }
