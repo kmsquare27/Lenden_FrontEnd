@@ -14,7 +14,7 @@ export class JwtInterceptor implements HttpInterceptor {
   constructor(private authTokenService: AuthTokenService) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    const token = this.authTokenService.getToken();
+    const token = this.authTokenService.getToken().token;
     if (token && !request.url.includes('/admin/token')) {
       request = request.clone({
         setHeaders: {
