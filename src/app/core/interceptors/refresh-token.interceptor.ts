@@ -36,7 +36,7 @@ export class RefreshTokenInterceptor implements HttpInterceptor {
           // Check if error is 401 or has responseCode GE1001
           if (
             error.status === 401 ||
-            (error.error && error.error.responseCode === 'GE1001')
+            (error.error && error.error.responseCode === 'GEXP1011')
           ) {
             return this.handle401Error(request, next);
           }
