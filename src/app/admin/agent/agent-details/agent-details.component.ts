@@ -123,7 +123,7 @@ export class AgentDetailsComponent {
     this.location.back();
   }
   navigateToEdit() {
-    this.route.navigate(['/admin/merchant/edit', this.agent.phoneNo]);
+    this.route.navigate(['/admin/agent/details', this.agent.phoneNo, 'edit']);
   }
   openDistributorEditModal() {
     const ref = this.dialogService.open(AgentEditDialogComponent, {
