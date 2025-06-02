@@ -54,7 +54,13 @@ export class MakerCheckerRequestDetailsComponent {
     this.requestDetails = this.dialogConfig.data;
 
     // Parse the displayData which contains our payload
-    this.payload = JSON.parse(this.requestDetails?.displayData);
+    // this.payload = JSON.parse(this.requestDetails?.displayData);
+
+    try {
+      this.payload = JSON.parse(this.requestDetails?.displayData);
+    } catch (e) {
+      this.payload = this.requestDetails?.displayData; // Fallback to raw text
+    }
 
     // Check if this is merchant charge configuration data
     this.isMerchantChargeConfig = this.isMerchantChargeConfigData(this.payload);

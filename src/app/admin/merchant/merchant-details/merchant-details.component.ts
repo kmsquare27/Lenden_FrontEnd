@@ -6,6 +6,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { MerchantDetailsService } from './merchant-details.service';
+
 @Component({
   selector: 'app-merchant-details',
   templateUrl: './merchant-details.component.html',
@@ -146,5 +147,8 @@ export class MerchantDetailsComponent {
   }
   goBack(): void {
     this.location.back();
+  }
+  navigateToEdit() {
+    this.route.navigate(['/admin/merchant/edit', this.merchant.phoneNo]);
   }
 }

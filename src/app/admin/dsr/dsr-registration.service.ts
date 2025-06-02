@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { BASE_URL, UserType } from 'src/app/shared/common/common.constant';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -67,5 +69,49 @@ export class DsrRegistrationService {
         Authorization: `Bearer ${token}`,
       },
     });
+  }
+
+  updateDsr(walletNo: string, changedData: any): Observable<any> {
+    const payload = {
+      data: changedData,
+      displayData: JSON.stringify(this.getDisplayData(walletNo, changedData)),
+      remarksDetails: 'DSR information updated',
+      url: `/api/v1/user/users/${walletNo}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.UPDATE_DSR,
+      remarks: FeatureCodeEnum.UPDATE_DSR,
+    };
+
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  private getDisplayData(walletNo: string, changedData: any): string {
+    const changes = this.getChangedFieldsDescription(changedData);
+    return `Wallet No: ${walletNo}${changes ? `; Changes: ${changes}` : ''}`;
+  }
+
+  private getChangedFieldsDescription(changedData: any): string {
+    const changes: string[] = [];
+    const traverse = (obj: any, path: string[] = []) => {
+      Object.keys(obj).forEach((key) => {
+        const currentPath = [...path, key];
+        const value = obj[key];
+        if (
+          typeof value === 'object' &&
+          value !== null &&
+          !Array.isArray(value)
+        ) {
+          traverse(value, currentPath);
+        } else {
+          const fieldName = key
+            .replace(/([A-Z])/g, ' $1')
+            .replace(/^./, (str) => str.toUpperCase());
+          changes.push(`${fieldName}: ${value}`);
+        }
+      });
+    };
+
+    if (changedData) traverse(changedData);
+    return changes.join(', ');
   }
 }
