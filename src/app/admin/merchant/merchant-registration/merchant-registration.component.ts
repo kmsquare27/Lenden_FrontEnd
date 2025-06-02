@@ -748,11 +748,6 @@ export class MerchantRegistrationComponent implements OnInit {
             label: districtObj.district,
             value: districtObj.district,
           }));
-
-          this.alertService.showAlertMessage(
-            'Districts loaded successfully',
-            'SUCCESS'
-          );
         } else {
           this.alertService.showAlertMessage('Districts not loaded', 'ERROR');
         }

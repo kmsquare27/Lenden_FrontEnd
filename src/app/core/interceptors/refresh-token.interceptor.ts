@@ -44,7 +44,7 @@ export class RefreshTokenInterceptor implements HttpInterceptor {
           // Check if error is 403 or responseCode starts with 'E'
           if (
             error.status === 403 ||
-            (error.error && !error.error.responseCode?.startsWith('S'))
+            (error.error && error.error.responseCode?.startsWith('E'))
           ) {
             this.authTokenService.logout().subscribe();
             return throwError(() => error);
