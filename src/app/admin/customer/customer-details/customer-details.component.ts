@@ -96,6 +96,9 @@ export class CustomerDetailsComponent implements OnInit {
     if (!path) return false;
     return this.imageLoadingStates[path] || false;
   }
+  navigateToEdit() {
+    this.route.navigate(['/admin/customers/edit', this.customer.phoneNo]);
+  }
 
   goBack() {
     this.location.back();

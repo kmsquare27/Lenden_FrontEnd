@@ -16,6 +16,10 @@ import { PayoutDetailsComponent } from './payout-details/payout-details.componen
 
 const routes: Routes = [
   { path: 'registration', component: DistributorRegistrationComponent },
+  {
+    path: 'edit/:mobile',
+    component: DistributorRegistrationComponent,
+  },
   { path: 'details/:mobile', component: DistributorDetailsComponent },
   { path: 'all', component: AllDistributorComponent },
   // { path: 'approved', component: ApprovedDistributorComponent },

@@ -22,6 +22,14 @@ import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { DsrRegistrationService } from '../dsr-registration.service';
 import { DialogModule } from 'primeng/dialog';
+import { DsrDetailsService } from '../dsr-details/dsr-details.service';
+import { ActivatedRoute } from '@angular/router';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { removeNullAndUndefined } from 'src/app/shared/common/common.constant';
+import { lastValueFrom, Observable, Subject } from 'rxjs';
+import { tap, merge, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { environment } from 'src/environments/environment';
+
 interface DropdownOption {
   label: string;
   value: string;
@@ -29,6 +37,30 @@ interface DropdownOption {
 
 interface District {
   district: string;
+}
+
+interface FileUploadEvent {
+  target: {
+    files: File[];
+  } | null;
+}
+
+interface ApiResponse<T> {
+  data: {
+    data: T[];
+  };
+}
+
+interface ThanaResponse extends ApiResponse<{ thana: string }> {}
+interface PostOfficeResponse
+  extends ApiResponse<{ postOffice: string; postCode: string }> {}
+
+interface BulkUploadResponse {
+  body: {
+    responseCode: string;
+    responseMessage: string;
+    data: any;
+  };
 }
 
 @Component({
@@ -42,7 +74,7 @@ interface District {
     UIComponentModule,
     FileUploadModule,
     ImageModule,
-    DialogModule
+    DialogModule,
   ],
   templateUrl: './dsr-registration.component.html',
   styleUrls: ['./dsr-registration.component.scss'],
@@ -53,6 +85,11 @@ export class DSRRegistrationComponent implements OnInit {
   introducerInfoForm!: FormGroup;
   attachmentInfoForm!: FormGroup;
   registrationForm!: FormGroup;
+
+  isEditMode = false;
+  originalData: any = null;
+  hasChanges = false;
+  formChangesSubscription: any;
 
   // Step Management
   currentStep = 0;
@@ -98,12 +135,21 @@ export class DSRRegistrationComponent implements OnInit {
     private dsrRegistration: DsrRegistrationService,
     private nidlengthvalidation: NidlengthvalidationService,
     private router: Router,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private activatedRoute: ActivatedRoute,
+    private dsrDetailsService: DsrDetailsService
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.initializeForms();
-    this.loadInitialData();
+    await this.loadInitialData();
+
+    const mobile = this.activatedRoute.snapshot.params['mobile'];
+    if (mobile) {
+      this.isEditMode = true;
+      await this.loadDsrData(mobile);
+      this.trackFormChanges();
+    }
   }
 
   private initializeForms(): void {
@@ -143,10 +189,10 @@ export class DSRRegistrationComponent implements OnInit {
     });
 
     this.attachmentInfoForm = this.fb.group({
-      nidFront: [null, Validators.required],
-      nidBack: [null, Validators.required],
-      picture: [null, Validators.required],
-      signature: ['', Validators.required],
+      nidFront: [null, [Validators.required]],
+      nidBack: [null, [Validators.required]],
+      picture: [null, [Validators.required]],
+      signature: [null, [Validators.required]],
     });
 
     this.registrationForm = this.fb.group({
@@ -156,10 +202,43 @@ export class DSRRegistrationComponent implements OnInit {
     });
   }
 
-  private loadInitialData(): void {
-    this.loadDistricts();
-    this.getDistributorList();
-    this.fetchDropdownOptions('GENDER');
+  private async loadInitialData(): Promise<void> {
+    try {
+      // Load all dropdowns in parallel
+      await Promise.all([
+        this.loadDistricts(),
+        this.getDistributorList(),
+        this.fetchDropdownOptions('GENDER'),
+      ]);
+
+      // Log gender options after loading
+      console.log(
+        'Gender options after loading:',
+        this.dropdownOptions['GENDER']
+      );
+    } catch (error) {
+      console.error('Error loading initial data:', error);
+    }
+  }
+
+  private loadDistricts(): Promise<void> {
+    return new Promise((resolve) => {
+      this.addressService.getDistricts().subscribe({
+        next: (response: any) => {
+          if (Array.isArray(response?.data)) {
+            this.districtOptions = response.data.map((district: District) => ({
+              label: district.district,
+              value: district.district,
+            }));
+          }
+          resolve();
+        },
+        error: (error) => {
+          console.error('Error fetching districts:', error);
+          resolve();
+        },
+      });
+    });
   }
 
   nextStep(): void {
@@ -188,6 +267,440 @@ export class DSRRegistrationComponent implements OnInit {
     if (this.currentStep > 0) this.currentStep--;
   }
 
+  private async loadDsrData(mobile: string): Promise<void> {
+    try {
+      const res = await lastValueFrom(
+        this.dsrDetailsService.getDsrDetails(mobile)
+      );
+
+      if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+        this.originalData = removeNullAndUndefined(res.body.data);
+        console.log(this.originalData);
+        await this.populateFormWithDsrData(this.originalData);
+      }
+    } catch (err: unknown) {
+      const error = err as {
+        error?: { responseMessage?: string; responseCode?: string };
+      };
+      this.alertService.showErrorMessage(
+        error.error?.responseMessage || 'Failed to load DSR data',
+        error.error?.responseCode || 'ERROR'
+      );
+    }
+  }
+
+  private async populateFormWithDsrData(dsrData: any): Promise<void> {
+    console.log('=== Starting Form Population in Edit Mode ===');
+    console.log('Raw DSR Data:', dsrData);
+
+    // Basic Info
+    this.basicInfoForm.patchValue({
+      phone: dsrData.phoneNo,
+      walletNo: dsrData.phoneNo,
+      fullName: dsrData.ekycData?.fullName,
+      nid: dsrData.ekycData?.nid,
+      email: dsrData.basicInformation?.email,
+      dob: dsrData.ekycData?.dob ? new Date(dsrData.ekycData.dob) : null,
+      presentaddress: dsrData.ekycData?.presentAddress,
+      permanentaddress: dsrData.ekycData?.permanentAddress,
+    });
+
+    // Log form status after basic info population
+    console.log('Basic Info Form Status after population:', {
+      valid: this.basicInfoForm.valid,
+      invalid: this.basicInfoForm.invalid,
+      errors: this.basicInfoForm.errors,
+      controls: Object.keys(this.basicInfoForm.controls).map((key) => ({
+        field: key,
+        valid: this.basicInfoForm.get(key)?.valid,
+        errors: this.basicInfoForm.get(key)?.errors,
+        value: this.basicInfoForm.get(key)?.value,
+      })),
+    });
+
+    // Set Gender with proper option object
+    const genderOption = this.dropdownOptions.GENDER.find(
+      (opt: DropdownOption) => opt.value === dsrData.ekycData?.gender
+    );
+
+    if (genderOption) {
+      this.basicInfoForm.patchValue({
+        gender: genderOption.key,
+      });
+      console.log('Gender set to:', genderOption.key);
+    } else {
+      console.log('Gender option not found for:', dsrData.ekycData?.gender);
+    }
+
+    // Set Distributor Wallet No
+    if (dsrData.userDetails?.distributorWalletNo) {
+      const distributor = this.distributorList.find(
+        (d) => d.value === dsrData.userDetails.distributorWalletNo
+      );
+      if (distributor) {
+        this.basicInfoForm.patchValue({
+          DistributorWalletNo: distributor,
+        });
+        console.log('Distributor set to:', distributor);
+      } else {
+        console.log(
+          'Distributor not found for:',
+          dsrData.userDetails.distributorWalletNo
+        );
+      }
+    }
+
+    if (dsrData.ekycData?.presentDistrict) {
+      const presentDistrict = this.districtOptions.find(
+        (district) => district.label === dsrData.ekycData.presentDistrict
+      );
+      if (presentDistrict) {
+        this.basicInfoForm.patchValue({
+          presentDistrict: presentDistrict,
+        });
+
+        // Load thanas for the district
+        const thanaResponse = (await lastValueFrom(
+          this.addressService.getThanas(presentDistrict.label)
+        )) as unknown as ThanaResponse;
+
+        if (thanaResponse?.data?.data) {
+          this.presentThanaOptions = thanaResponse.data.data.map((t) => ({
+            label: t.thana,
+            value: t.thana,
+          }));
+
+          // Set thana after options are loaded
+          if (dsrData.ekycData.presentThana) {
+            // Find the thana by matching the label
+            const thana = this.presentThanaOptions.find(
+              (t) =>
+                t.label.toLowerCase() ===
+                dsrData.ekycData.presentThana.toLowerCase()
+            );
+
+            if (thana) {
+              console.log('Setting present thana:', thana);
+              this.basicInfoForm.patchValue({
+                presentThana: thana.value,
+              });
+
+              // Load post offices for the thana
+              const postOfficeResponse = (await lastValueFrom(
+                this.addressService.getPostOffices(thana.label)
+              )) as unknown as PostOfficeResponse;
+
+              if (postOfficeResponse?.data?.data) {
+                this.presentPostOfficeOptions =
+                  postOfficeResponse.data.data.map((p) => ({
+                    label: p.postOffice,
+                    value: p.postCode,
+                  }));
+
+                // Set postal code after options are loaded
+                if (dsrData.ekycData.presentPostalCode) {
+                  const postalCode = this.presentPostOfficeOptions.find(
+                    (p) => p.value === dsrData.ekycData.presentPostalCode
+                  );
+                  if (postalCode) {
+                    this.basicInfoForm.patchValue({
+                      presentPostalcode: postalCode,
+                    });
+                  }
+                }
+              }
+            } else {
+              console.log(
+                'Present thana not found:',
+                dsrData.ekycData.presentThana
+              );
+              console.log('Available thanas:', this.presentThanaOptions);
+            }
+          }
+        }
+      }
+    }
+
+    // Permanent Address - Handle in sequence
+    if (dsrData.ekycData?.permanentDistrict) {
+      // First set the district
+      const permanentDistrict = this.districtOptions.find(
+        (district) => district.label === dsrData.ekycData.permanentDistrict
+      );
+      if (permanentDistrict) {
+        this.basicInfoForm.patchValue({
+          permanentDistrict: permanentDistrict,
+        });
+
+        // Load thanas for the district
+        const thanaResponse = (await lastValueFrom(
+          this.addressService.getThanas(permanentDistrict.label)
+        )) as unknown as ThanaResponse;
+
+        if (thanaResponse?.data?.data) {
+          this.permanentThanaOptions = thanaResponse.data.data.map((t) => ({
+            label: t.thana,
+            value: t.thana,
+          }));
+
+          // Set thana after options are loaded
+          if (dsrData.ekycData.permanentThana) {
+            // Find the thana by matching the label
+            const thana = this.permanentThanaOptions.find(
+              (t) =>
+                t.label.toLowerCase() ===
+                dsrData.ekycData.permanentThana.toLowerCase()
+            );
+
+            if (thana) {
+              console.log('Setting permanent thana:', thana);
+              this.basicInfoForm.patchValue({
+                permanentThana: thana.value,
+              });
+
+              // Load post offices for the thana
+              const postOfficeResponse = (await lastValueFrom(
+                this.addressService.getPostOffices(thana.label)
+              )) as unknown as PostOfficeResponse;
+
+              if (postOfficeResponse?.data?.data) {
+                this.permanentPostOfficeOptions =
+                  postOfficeResponse.data.data.map((p) => ({
+                    label: p.postOffice,
+                    value: p.postCode,
+                  }));
+
+                // Set postal code after options are loaded
+                if (dsrData.ekycData.permanentPostalCode) {
+                  const postalCode = this.permanentPostOfficeOptions.find(
+                    (p) => p.value === dsrData.ekycData.permanentPostalCode
+                  );
+                  if (postalCode) {
+                    this.basicInfoForm.patchValue({
+                      permanentPostalcode: postalCode,
+                    });
+                  }
+                }
+              }
+            } else {
+              console.log(
+                'Permanent thana not found:',
+                dsrData.ekycData.permanentThana
+              );
+              console.log('Available thanas:', this.permanentThanaOptions);
+            }
+          }
+        }
+      }
+    }
+
+    // Introducer Info
+    this.introducerInfoForm.patchValue({
+      introducerWallet: dsrData.userDetails?.introducerWallet,
+      introducerName: dsrData.userDetails?.introducerName,
+      introducerNID: dsrData.userDetails?.introducerId,
+      introducerPhone: dsrData.userDetails?.introducerPhone,
+      introducerRelation: dsrData.userDetails?.introducerRelation,
+    });
+
+    // Get full URL for previews
+    const getFullImageUrl = (imageData: string) => {
+      if (!imageData) return '';
+      return `${environment.imageBaseUrl}/api/v1/file-server/public/${imageData}`;
+    };
+
+    // Extract image data
+    const nidFrontData = dsrData.ekycData?.nidFrontImageData;
+    const nidBackData = dsrData.ekycData?.nidBackImageData;
+    const pictureData = dsrData.ekycData?.liveSelfieImageData;
+    const signatureData = dsrData.ekycData?.signatureImageData;
+    console.log('Patching form with values:', {
+      nidFront: nidFrontData,
+      nidBack: nidBackData,
+      picture: pictureData,
+      signature: signatureData,
+    });
+
+    // Update validators based on edit mode
+    if (this.isEditMode) {
+      this.attachmentInfoForm.get('nidFront')?.setValidators([]);
+      this.attachmentInfoForm.get('nidBack')?.setValidators([]);
+      this.attachmentInfoForm.get('picture')?.setValidators([]);
+      this.attachmentInfoForm.get('signature')?.setValidators([]);
+    }
+
+    this.attachmentInfoForm.patchValue({
+      nidFront: nidFrontData,
+      nidBack: nidBackData,
+      picture: pictureData,
+      signature: signatureData,
+    });
+
+    // Update validators after patching values
+    if (this.isEditMode) {
+      this.attachmentInfoForm.get('nidFront')?.updateValueAndValidity();
+      this.attachmentInfoForm.get('nidBack')?.updateValueAndValidity();
+      this.attachmentInfoForm.get('picture')?.updateValueAndValidity();
+      this.attachmentInfoForm.get('signature')?.updateValueAndValidity();
+    }
+
+    // Log form values after patching
+    console.log('Form values after patch:', this.attachmentInfoForm.value);
+    console.log('Form valid:', this.attachmentInfoForm.valid);
+    console.log('Form errors:', this.attachmentInfoForm.errors);
+    console.log('Form controls:', {
+      nidFront: this.attachmentInfoForm.get('nidFront')?.errors,
+      nidBack: this.attachmentInfoForm.get('nidBack')?.errors,
+      picture: this.attachmentInfoForm.get('picture')?.errors,
+      signature: this.attachmentInfoForm.get('signature')?.errors,
+    });
+
+    this.imagePreview = {
+      nidFront: nidFrontData ? getFullImageUrl(nidFrontData) : '',
+      nidBack: nidBackData ? getFullImageUrl(nidBackData) : '',
+      picture: pictureData ? getFullImageUrl(pictureData) : '',
+      signature: signatureData ? getFullImageUrl(signatureData) : '',
+    };
+
+    // Log form validation status
+    console.log('=== Form Validation Status ===');
+    console.log('Attachment Form:', {
+      valid: this.attachmentInfoForm.valid,
+      invalid: this.attachmentInfoForm.invalid,
+      pristine: this.attachmentInfoForm.pristine,
+      dirty: this.attachmentInfoForm.dirty,
+      touched: this.attachmentInfoForm.touched,
+      errors: this.attachmentInfoForm.errors,
+    });
+
+    // Log individual field status
+    console.log('=== Individual Field Status ===');
+    Object.keys(this.attachmentInfoForm.controls).forEach((key) => {
+      const control = this.attachmentInfoForm.get(key);
+      console.log(`${key}:`, {
+        value: control?.value,
+        valid: control?.valid,
+        invalid: control?.invalid,
+        errors: control?.errors,
+        touched: control?.touched,
+        dirty: control?.dirty,
+        hasImage: !!this.imagePreview[key],
+        imagePreview: this.imagePreview[key],
+      });
+    });
+
+    // Update form validity
+    this.attachmentInfoForm.updateValueAndValidity();
+    this.registrationForm.updateValueAndValidity();
+
+    // Mark form as pristine after population
+    this.registrationForm.markAsPristine();
+    this.registrationForm.markAsUntouched();
+
+    console.log('=== Form Population Complete ===');
+  }
+
+  private async loadAddressDetails(
+    prefix: string,
+    district: string,
+    thana: string,
+    postalCode: string
+  ): Promise<void> {
+    try {
+      // Load Thanas
+      const thanaResponse = (await lastValueFrom(
+        this.addressService.getThanas(district)
+      )) as unknown as ThanaResponse;
+
+      if (thanaResponse?.data?.data) {
+        const options = thanaResponse.data.data.map((t) => ({
+          label: t.thana,
+          value: t.thana,
+        }));
+        if (prefix === 'present') {
+          this.presentThanaOptions = options;
+        } else {
+          this.permanentThanaOptions = options;
+        }
+      }
+
+      // Set Thana
+      this.basicInfoForm.patchValue({
+        [`${prefix}Thana`]: thana,
+      });
+
+      // Load Post Offices
+      const postOfficeResponse = (await lastValueFrom(
+        this.addressService.getPostOffices(thana)
+      )) as unknown as PostOfficeResponse;
+
+      if (postOfficeResponse?.data?.data) {
+        const options = postOfficeResponse.data.data.map((p) => ({
+          label: p.postOffice,
+          value: p.postCode,
+        }));
+        if (prefix === 'present') {
+          this.presentPostOfficeOptions = options;
+        } else {
+          this.permanentPostOfficeOptions = options;
+        }
+      }
+
+      // Set Postal Code
+      const postalControl = `${prefix}Postalcode`;
+      const postalOptions =
+        prefix === 'present'
+          ? this.presentPostOfficeOptions
+          : this.permanentPostOfficeOptions;
+
+      this.basicInfoForm.patchValue({
+        [postalControl]:
+          postalOptions.find((opt) => opt.value === postalCode) || postalCode,
+      });
+    } catch (error) {
+      this.alertService.showErrorMessage(
+        'Failed to load address details',
+        'ERROR'
+      );
+    }
+  }
+
+  private trackFormChanges(): void {
+    const formChanges$ = new Subject<any>();
+
+    // Subscribe to individual form changes
+    this.basicInfoForm.valueChanges.subscribe((value) =>
+      formChanges$.next(value)
+    );
+    this.introducerInfoForm.valueChanges.subscribe((value) =>
+      formChanges$.next(value)
+    );
+    this.attachmentInfoForm.valueChanges.subscribe((value) =>
+      formChanges$.next(value)
+    );
+
+    // Subscribe to combined changes with debounce
+    this.formChangesSubscription = formChanges$
+      .pipe(debounceTime(300), distinctUntilChanged())
+      .subscribe(() => {
+        this.checkForChanges();
+      });
+  }
+
+  private checkForChanges(): void {
+    if (!this.isEditMode || !this.originalData) {
+      this.hasChanges = true;
+      return;
+    }
+
+    const currentData = this.prepareRequestPayload();
+    this.hasChanges = !this.deepEqual(this.originalData, currentData);
+  }
+
+  private deepEqual(obj1: any, obj2: any): boolean {
+    return JSON.stringify(obj1) === JSON.stringify(obj2);
+  }
+
   private getFileUploadComponent(fieldName: string): any {
     const components = this.fileUploads.toArray();
     switch (fieldName) {
@@ -206,20 +719,6 @@ export class DSRRegistrationComponent implements OnInit {
     const phoneValue = this.basicInfoForm.get('phone')?.value;
     this.walletNo = phoneValue;
     this.basicInfoForm.patchValue({ walletNo: phoneValue });
-  }
-
-  loadDistricts(): void {
-    this.addressService.getDistricts().subscribe({
-      next: (response: any) => {
-        if (Array.isArray(response?.data)) {
-          this.districtOptions = response.data.map((district: District) => ({
-            label: district.district,
-            value: district.district,
-          }));
-        }
-      },
-      error: (error) => console.error('Error fetching districts:', error),
-    });
   }
 
   onPresentDistrictChange(): void {
@@ -294,31 +793,46 @@ export class DSRRegistrationComponent implements OnInit {
     });
   }
 
-  getDistributorList(): void {
-    this.dsrRegistration.getDistributorList().subscribe({
-      next: (response: any) => {
-        if (response.responseCode === 'S100000') {
-          this.distributorList = response.data.map((distributor: any) => ({
-            label: `${distributor.walletNo} | ${distributor.fullName}`,
-            value: distributor.walletNo,
-            walletNo: distributor.walletNo,
-            fullName: distributor.fullName,
-          }));
-        }
-      },
-      error: (error) => console.error('Error fetching DSR List:', error),
+  getDistributorList(): Promise<void> {
+    return new Promise((resolve) => {
+      this.dsrRegistration.getDistributorList().subscribe({
+        next: (response: any) => {
+          if (response.responseCode === 'S100000') {
+            this.distributorList = response.data.map((distributor: any) => ({
+              label: `${distributor.walletNo} | ${distributor.fullName}`,
+              value: distributor.walletNo,
+              walletNo: distributor.walletNo,
+              fullName: distributor.fullName,
+            }));
+          }
+          resolve();
+        },
+        error: (error) => {
+          console.error('Error fetching DSR List:', error);
+          resolve();
+        },
+      });
     });
   }
 
-  fetchDropdownOptions(dropdownType: string): void {
-    this.dsrRegistration.getDropdownData(dropdownType).subscribe({
-      next: (response: any) => {
-        if (response?.data) {
-          this.dropdownOptions[dropdownType] = response.data;
-        }
-      },
-      error: (error) =>
-        console.error(`Error fetching ${dropdownType} options:`, error),
+  fetchDropdownOptions(dropdownType: string): Promise<void> {
+    return new Promise((resolve) => {
+      this.dsrRegistration.getDropdownData(dropdownType).subscribe({
+        next: (response: any) => {
+          if (response?.data) {
+            this.dropdownOptions[dropdownType] = response.data;
+            console.log(
+              `${dropdownType} options loaded:`,
+              this.dropdownOptions[dropdownType]
+            );
+          }
+          resolve();
+        },
+        error: (error) => {
+          console.error(`Error fetching ${dropdownType} options:`, error);
+          resolve();
+        },
+      });
     });
   }
 
@@ -373,37 +887,192 @@ export class DSRRegistrationComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (!this.registrationForm.valid) return;
-    const requestPayload = this.prepareRequestPayload();
-    this.dsrRegistration.onSubmit(requestPayload).subscribe({
-      next: (res: any) => {
-        if (res.responseCode.startsWith('S')) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          this.router.navigate(['/admin/dsr/all']);
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
-      },
-      error: (err: any) => {
-        console.error('Error:', err);
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
+    console.log('Submit button clicked');
+
+    // Log complete form status
+    console.log('=== Complete Form Status ===');
+    console.log('Registration Form:', {
+      valid: this.registrationForm.valid,
+      invalid: this.registrationForm.invalid,
+      pristine: this.registrationForm.pristine,
+      dirty: this.registrationForm.dirty,
+      touched: this.registrationForm.touched,
+      errors: this.registrationForm.errors,
+    });
+
+    // Check and log invalid fields in each form group
+    console.log('=== Invalid Fields Check ===');
+
+    // Basic Info Form
+    const invalidBasicFields = Object.keys(this.basicInfoForm.controls)
+      .filter((key) => this.basicInfoForm.get(key)?.invalid)
+      .map((key) => ({
+        field: key,
+        errors: this.basicInfoForm.get(key)?.errors,
+        value: this.basicInfoForm.get(key)?.value,
+      }));
+    if (invalidBasicFields.length > 0) {
+      console.log('Invalid Basic Info Fields:', invalidBasicFields);
+    }
+
+    // Introducer Info Form
+    const invalidIntroducerFields = Object.keys(
+      this.introducerInfoForm.controls
+    )
+      .filter((key) => this.introducerInfoForm.get(key)?.invalid)
+      .map((key) => ({
+        field: key,
+        errors: this.introducerInfoForm.get(key)?.errors,
+        value: this.introducerInfoForm.get(key)?.value,
+      }));
+    if (invalidIntroducerFields.length > 0) {
+      console.log('Invalid Introducer Fields:', invalidIntroducerFields);
+    }
+
+    // Attachment Info Form
+    const invalidAttachmentFields = Object.keys(
+      this.attachmentInfoForm.controls
+    )
+      .filter((key) => this.attachmentInfoForm.get(key)?.invalid)
+      .map((key) => ({
+        field: key,
+        errors: this.attachmentInfoForm.get(key)?.errors,
+        value: this.attachmentInfoForm.get(key)?.value,
+        hasImage: !!this.imagePreview[key],
+      }));
+    if (invalidAttachmentFields.length > 0) {
+      console.log('Invalid Attachment Fields:', invalidAttachmentFields);
+    }
+
+    // Log form group validity
+    console.log('=== Form Group Validity ===');
+    console.log('Basic Info Form:', {
+      valid: this.basicInfoForm.valid,
+      invalid: this.basicInfoForm.invalid,
+      errors: this.basicInfoForm.errors,
+    });
+    console.log('Introducer Info Form:', {
+      valid: this.introducerInfoForm.valid,
+      invalid: this.introducerInfoForm.invalid,
+      errors: this.introducerInfoForm.errors,
+    });
+    console.log('Attachment Info Form:', {
+      valid: this.attachmentInfoForm.valid,
+      invalid: this.attachmentInfoForm.invalid,
+      errors: this.attachmentInfoForm.errors,
+    });
+
+    // Log individual attachment fields status
+    console.log('=== Attachment Fields Status ===');
+    ['nidFront', 'nidBack', 'picture', 'signature'].forEach((field) => {
+      const control = this.attachmentInfoForm.get(field);
+      console.log(`${field}:`, {
+        value: control?.value,
+        valid: control?.valid,
+        invalid: control?.invalid,
+        errors: control?.errors,
+        hasImage: !!this.imagePreview[field],
+        required: control?.hasValidator(Validators.required),
+      });
+    });
+
+    if (!this.registrationForm.valid) {
+      console.log('Form is invalid - checking each form group:');
+
+      // Log invalid fields from each form group
+      this.logInvalidFields(this.basicInfoForm);
+      this.logInvalidFields(this.introducerInfoForm);
+      this.logInvalidFields(this.attachmentInfoForm);
+
+      // Mark all fields as touched to show validation errors
+      this.markFormGroupTouched(this.registrationForm);
+      return;
+    }
+
+    const payload = this.prepareRequestPayload();
+
+    if (this.isEditMode) {
+      if (!this.hasChanges) {
+        this.alertService.showWarningMessage('No changes detected', 'WARNING');
+        return;
+      }
+
+      this.dsrRegistration
+        .updateDsr(
+          this.originalData.phoneNo,
+          this.getChangedFields(this.originalData, payload)
+        )
+        .subscribe({
+          next: (res: any) => this.handleSubmitResponse(res),
+          error: (err: any) => this.handleError(err),
+        });
+    } else {
+      this.dsrRegistration.onSubmit(payload).subscribe({
+        next: (res: any) => this.handleSubmitResponse(res),
+        error: (err: any) => this.handleError(err),
+      });
+    }
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup) {
+    Object.values(formGroup.controls).forEach((control) => {
+      control.markAsTouched();
+      if (control instanceof FormGroup) {
+        this.markFormGroupTouched(control);
+      }
     });
   }
 
   private logInvalidFields(form: FormGroup): void {
-    Object.keys(form.controls)
-      .filter((key) => form.get(key)?.invalid)
-      .forEach((key) => console.log(`Field ${key} is invalid`));
+    Object.keys(form.controls).forEach((key: string) => {
+      const control = form.get(key);
+      if (control && control.invalid) {
+        console.log(`Field ${key} is invalid:`, {
+          errors: control.errors,
+          value: control.value,
+          touched: control.touched,
+          dirty: control.dirty,
+          validators: control.validator
+            ? control.validator.toString()
+            : 'No validators',
+        });
+      }
+    });
+  }
+
+  private getChangedFields(original: any, current: any): any {
+    const changes: any = {};
+    Object.keys(current).forEach((key) => {
+      if (JSON.stringify(original[key]) !== JSON.stringify(current[key])) {
+        changes[key] = current[key];
+      }
+    });
+    return changes;
+  }
+
+  private handleSubmitResponse(res: any): void {
+    if (res.body?.responseCode.startsWith('S')) {
+      this.alertService.showCommonAlertMessage(
+        res.body.responseMessage,
+        res.body.responseCode
+      );
+      this.router.navigate(['/admin/dsr/all']);
+    } else {
+      this.alertService.showCommonAlertMessage(
+        res.body?.responseMessage || 'Operation failed',
+        res.body?.responseCode || 'ERROR'
+      );
+    }
+  }
+
+  private handleError(err: unknown): void {
+    const error = err as {
+      error?: { responseMessage?: string; responseCode?: string };
+    };
+    this.alertService.showCommonAlertMessage(
+      error.error?.responseMessage || 'An error occurred',
+      error.error?.responseCode || 'ERROR'
+    );
   }
 
   private cleanObject(obj: any): any {
@@ -473,7 +1142,8 @@ export class DSRRegistrationComponent implements OnInit {
       }),
     };
   }
-  copyPresentToPermanent(event: any) {
+
+  copyPresentToPermanent(event: { checked: boolean }): void {
     if (event.checked) {
       // First copy the address and district
       this.basicInfoForm.patchValue({
@@ -544,7 +1214,11 @@ export class DSRRegistrationComponent implements OnInit {
     });
   }
   getImageUrl(imageData: string): string {
-    return this.commonService.getImageUrl(imageData);
+    if (!imageData) return '';
+    const baseUrl = environment.imageBaseUrl;
+    const imageUrl = `${baseUrl}/api/v1/file-server/public/${imageData}`;
+    console.log('Constructed image URL:', imageUrl);
+    return imageUrl;
   }
   exportDSROnboardingTemplate() {
     this.dsrRegistration.exportDSROnboardingTemplate().subscribe({
@@ -581,9 +1255,11 @@ export class DSRRegistrationComponent implements OnInit {
     });
     saveAs(file);
   }
-  onBulkUpload(event: any): void {
-    const file = event.target.files[0];
+  onBulkUpload(event: Event): void {
+    const fileInput = event.target as HTMLInputElement;
+    const file = fileInput?.files?.[0];
     if (!file) return;
+
     if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
       this.alertService.showWarningMessage(
         'Please upload only Excel files (.xlsx or .xls)',
@@ -626,7 +1302,10 @@ export class DSRRegistrationComponent implements OnInit {
         this.downloadBulk(res);
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }

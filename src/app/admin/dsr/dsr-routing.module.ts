@@ -12,6 +12,10 @@ const routes: Routes = [
   // { path: 'approved', component: ApprovedDsrListComponent },
   { path: 'registration', component: DSRRegistrationComponent },
   { path: 'details/:mobile', component: DsrDetailsComponent },
+  {
+    path: 'edit/:mobile',
+    component: DSRRegistrationComponent,
+  },
 ];
 
 @NgModule({

@@ -122,7 +122,9 @@ export class AgentDetailsComponent {
   goBack(): void {
     this.location.back();
   }
-
+  navigateToEdit() {
+    this.route.navigate(['/admin/agent/details', this.agent.phoneNo, 'edit']);
+  }
   openDistributorEditModal() {
     const ref = this.dialogService.open(AgentEditDialogComponent, {
       header: 'Edit Distributor & DSR',
