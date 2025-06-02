@@ -4,14 +4,17 @@
       <h3>Trial Balance</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      
-      <button class="btn btn-primary m-1"
-        [disabled]="responseData.data.data.length === 0" (click)="exportReport()">
+      <button
+        class="btn btn-primary m-1"
+        [disabled]="responseData.data.data.length === 0"
+        (click)="exportReport()"
+      >
         Export
       </button>
     </div>
   </section>
-  <p-table [value]="responseData.data.data"
+  <p-table
+    [value]="responseData.data.data"
     [lazy]="true"
     (onLazyLoad)="onLazyLoad($event)"
     [rows]="rows"
@@ -19,21 +22,28 @@
     [totalRecords]="totalRecords"
     [paginator]="true"
     [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
-        <th *ngFor="let column of responseData.data.columnHeaders">{{ column.columnName | keyToLabel}}</th>
+        <th *ngFor="let column of responseData.data.columnHeaders">
+          {{ column.columnName | keyToLabel }}
+        </th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-rowData let-i="rowIndex">
       <tr>
-        <td>{{i+1}}</td>
+        <td>{{ i + 1 }}</td>
         <ng-container *ngFor="let cell of rowData.row; let j = index">
-          <td *ngIf="responseData.data.columnHeaders[j].columnType === 'numeric'">
-            {{ cell | number: '1.2-2'}}
+          <td
+            *ngIf="responseData.data.columnHeaders[j].columnType === 'numeric'"
+          >
+            {{ cell | number : "1.2-2" }}
           </td>
-          <td *ngIf="responseData.data.columnHeaders[j].columnType !== 'numeric'">
+          <td
+            *ngIf="responseData.data.columnHeaders[j].columnType !== 'numeric'"
+          >
             {{ cell }}
           </td>
         </ng-container>
