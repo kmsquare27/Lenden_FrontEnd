@@ -68,7 +68,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   basicInfoForm!: FormGroup;
   businessInfoForm!: FormGroup;
   bankInfoForm!: FormGroup;
-  nomineeInfoForm!: FormGroup;
   introducerInfoForm!: FormGroup;
   licenseInfoForm!: FormGroup;
   attachmentInfoForm!: FormGroup;
@@ -94,7 +93,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   dropdownOptions: any = {
     GENDER: [],
     OCCUPATION: [],
-    // SOURCE_OF_INCOME: [],
     BusinessServiceChannel: [],
     BUSINESS_TYPE: [],
   };
@@ -1635,7 +1633,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       this.businessInfoForm.valueChanges,
       this.bankInfoForm.valueChanges,
       this.introducerInfoForm.valueChanges,
-      this.nomineeInfoForm.valueChanges,
       this.licenseInfoForm.valueChanges,
       this.attachmentInfoForm.valueChanges
     )
@@ -1734,7 +1731,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         this.businessInfoForm.valid &&
         this.bankInfoForm.valid &&
         this.introducerInfoForm.valid &&
-        this.nomineeInfoForm.valid &&
         this.licenseInfoForm.valid;
       return mainFormValid;
     }
