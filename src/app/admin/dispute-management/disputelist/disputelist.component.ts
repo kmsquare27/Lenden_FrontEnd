@@ -135,14 +135,37 @@ export class DisputeListComponent implements OnInit {
     const created = new Date(createdDate);
     const now = new Date();
     const diffInMs = now.getTime() - created.getTime();
-    const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+
+    // Calculate all time units
+    const diffInSeconds = Math.floor(diffInMs / 1000);
+    const diffInMinutes = Math.floor(diffInSeconds / 60);
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    const diffInDays = Math.floor(diffInHours / 24);
+
+    // Calculate remaining hours and minutes after days
+    const remainingHours = diffInHours % 24;
+    const remainingMinutes = diffInMinutes % 60;
+
+    const parts = [];
 
     if (diffInDays > 0) {
-      return `${diffInDays} day${diffInDays !== 1 ? 's' : ''}`;
-    } else {
-      return `${diffInHours} hour${diffInHours !== 1 ? 's' : ''}`;
+      parts.push(`${diffInDays} day${diffInDays !== 1 ? 's' : ''}`);
     }
+
+    if (remainingHours > 0) {
+      parts.push(`${remainingHours} hr${remainingHours !== 1 ? 's' : ''}`);
+    }
+
+    if (remainingMinutes > 0 || (diffInDays === 0 && diffInHours === 0)) {
+      parts.push(`${remainingMinutes} min${remainingMinutes !== 1 ? 's' : ''}`);
+    }
+
+    // If less than a minute, show "Just now" or "Less than a minute"
+    if (diffInSeconds < 60) {
+      return 'Just now';
+    }
+
+    return parts.join(' ');
   }
 
   onSearchInput(): void {

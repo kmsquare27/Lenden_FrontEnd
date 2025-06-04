@@ -71,6 +71,12 @@
           placeholder="Please describe your problem"
           required
         ></textarea>
+        <div class="text-right text-xs text-gray-500 mt-1">
+          {{ wordCount }} / {{ maxWords }} words
+          <span *ngIf="wordCount >= maxWords" class="text-red-500">
+            - Maximum word limit reached
+          </span>
+        </div>
       </div>
 
       <!-- Upload File -->
