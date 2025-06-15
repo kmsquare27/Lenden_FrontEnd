@@ -321,7 +321,7 @@ export class MerchantRegistrationComponent implements OnInit {
 
     // Basic Info
     this.basicInfoForm.patchValue({
-      userType: 'Merchant',
+      userType: UserType.MERCHANT,
       phone: merchantData.phoneNo,
       walletNo: merchantData.phoneNo,
       fullName: merchantData.ekycData?.fullName || '',

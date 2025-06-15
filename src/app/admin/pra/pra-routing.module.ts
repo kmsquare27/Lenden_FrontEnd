@@ -1,4 +1,4 @@
-import { Component, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { OnboardingComponent } from './onboarding/onboarding.component';
 import { AllPraComponent } from './all-pra/all-pra.component';
@@ -9,6 +9,7 @@ const routes: Routes = [
   { path: 'pra-onboarding', component: OnboardingComponent },
   { path: 'all', component: AllPraComponent },
   { path: 'pending-list', component: PendingListComponent },
+  { path: 'edit/:mobile', component: OnboardingComponent },
   // { path: 'approved-list', component: ApprovedListComponent },
 ];
 
