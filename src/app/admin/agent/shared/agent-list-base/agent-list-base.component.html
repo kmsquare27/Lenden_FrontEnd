@@ -102,7 +102,7 @@
           <th>Gender</th>
           <th>Onboarder</th>
           <th>Requested At</th>
-          <th>Actions</th>
+          <th class='text-center'>Actions</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-agent let-i="rowIndex">
@@ -150,6 +150,10 @@
                 tooltipPosition="top"
                 [routerLink]="['/admin/agent/details', agent.phoneNumber]"
               >
+              </p-button>
+              <p-button icon="fa-regular fa-pen-to-square"
+                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit" tooltipPosition="top"
+                [routerLink]="['/admin/agent/details', agent.phoneNumber, 'edit']">
               </p-button>
               <p-button
                 *ngIf="
