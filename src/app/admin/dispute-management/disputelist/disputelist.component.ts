@@ -3,45 +3,95 @@ import { LazyLoadEvent } from 'primeng/api';
 import { DisputeService } from '../dispute.service';
 import { TableModule } from 'primeng/table';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import {
+  FormsModule,
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+} from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ComplainFilter } from '../dispute-management.model';
 import { InputTextModule } from 'primeng/inputtext';
 import { Router } from '@angular/router';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { DropdownModule } from 'primeng/dropdown';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
   selector: 'app-dispute-list',
   templateUrl: './disputelist.component.html',
   styleUrls: ['./disputelist.component.scss'],
   standalone: true,
-  imports: [CommonModule, TableModule, FormsModule, InputTextModule],
+  imports: [
+    CommonModule,
+    TableModule,
+    FormsModule,
+    InputTextModule,
+    OverlayPanelModule,
+    DropdownModule,
+    ReactiveFormsModule,
+    SharedModule,
+  ],
 })
 export class DisputeListComponent implements OnInit {
   disputes: any[] = [];
   totalRecords = 0;
   rows = 10;
-  first = 0;
+  first = 1;
   isLoading = false;
   searchQuery = '';
   sortField = 'createdDate';
   sortOrder = 'desc';
-  queryModel: ComplainFilter = new ComplainFilter(0, 10);
+  queryModel: ComplainFilter = new ComplainFilter(1, 10);
   allDisputes: any[] = [];
   filteredDisputes: any[] = [];
-  userRoleId: number | null = null;
   showButton = false;
+  userRoleId: number | null = null;
+  filterForm: FormGroup;
+  statusOptions = [
+    { name: 'Pending', value: 'Pending' },
+    { name: 'Resolved', value: 'Resolved' },
+  ];
+  private searchSubject = new Subject<string>();
 
   constructor(
     private disputeService: DisputeService,
-
     private alertService: AlertService,
-    private router: Router
-  ) {}
+    private router: Router,
+    private fb: FormBuilder
+  ) {
+    this.filterForm = this.fb.group({
+      fromDate: [null],
+      toDate: [null],
+      status: [null],
+    });
+
+    // Subscribe to status changes
+    this.filterForm.get('status')?.valueChanges.subscribe((value) => {
+      console.log('Status dropdown value changed:', value);
+      if (value) {
+        console.log('Selected status name:', value.name);
+        console.log('Selected status value:', value.value);
+      }
+    });
+
+    // Setup debounced search
+    this.searchSubject
+      .pipe(debounceTime(500), distinctUntilChanged())
+      .subscribe((value) => {
+        this.queryModel.complainRefNo = value;
+        this.queryModel.transactionRefNo = value;
+        this.applyFilter();
+      });
+  }
 
   ngOnInit(): void {
     this.fetchAccountAndSetRole();
     this.checkRaiseButtonVisibility();
+    this.loadDisputes();
   }
 
   private fetchAccountAndSetRole(): void {
@@ -49,7 +99,6 @@ export class DisputeListComponent implements OnInit {
       next: (account) => {
         const roleId = account.data?.roleList?.[0]?.roleId;
         this.userRoleId = roleId ?? null;
-        this.queryModel.role = roleId ?? null;
         this.loadDisputes();
       },
       error: (err) => {
@@ -74,23 +123,22 @@ export class DisputeListComponent implements OnInit {
           });
 
           this.showButton = hasCustomerCareRole;
-          console.log('hasCustomerCareRole:', hasCustomerCareRole);
-          console.log('showButton:', this.showButton);
         } else {
-          console.warn('Unexpected response code:', response.responseCode);
+          this.alertService.showCommonAlertMessage(
+            'Failed to fetch user roles'
+          );
         }
       },
       error: (error) => {
         console.error('Error fetching account:', error);
+        this.alertService.showCommonAlertMessage('Error fetching user roles');
       },
     });
   }
 
   loadDisputes(): void {
     this.isLoading = true;
-
-    this.queryModel.pageNumber = 0;
-    this.queryModel.pageSize = 10;
+    console.log('Loading disputes with query model:', this.queryModel);
 
     this.disputeService.getDisputes(this.queryModel).subscribe({
       next: (res) => {
@@ -169,22 +217,69 @@ export class DisputeListComponent implements OnInit {
   }
 
   onSearchInput(): void {
+    this.searchSubject.next(this.searchQuery);
+  }
+
+  onFilter(op: any, event: any): void {
+    const formValue = this.filterForm.value;
+    console.log('Filter form value:', formValue);
+
+    // Update query model with form values
+    if (formValue.fromDate) {
+      const fromDate = new Date(formValue.fromDate);
+      this.queryModel.fromDate = fromDate;
+    }
+    if (formValue.toDate) {
+      const toDate = new Date(formValue.toDate);
+      this.queryModel.toDate = toDate;
+    }
+
+    // Handle status value
+    const statusControl = this.filterForm.get('status');
+    console.log('Status control before setting:', statusControl?.value);
+
+    if (statusControl?.value) {
+      // Get the name from the selected option
+      const selectedStatus = statusControl.value;
+      console.log('Selected status object:', selectedStatus);
+      this.queryModel.complainStatus = selectedStatus.name;
+      console.log('Setting complainStatus to:', this.queryModel.complainStatus);
+    } else {
+      this.queryModel.complainStatus = null;
+      console.log('No status selected, setting complainStatus to null');
+    }
+
+    console.log('Final query model:', this.queryModel);
     this.applyFilter();
+    op.hide();
+  }
+
+  onStatusChange(event: any): void {
+    console.log('Dropdown changed:', event.value);
+    if (event.value) {
+      console.log('Selected status name:', event.value.name);
+      console.log('Selected status value:', event.value.value);
+      // Update the form control value
+      this.filterForm.get('status')?.setValue(event.value);
+      console.log(
+        'Form status after update:',
+        this.filterForm.get('status')?.value
+      );
+    }
+  }
+
+  onReset(op: any, event: any): void {
+    this.filterForm.reset();
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.queryModel.complainStatus = null;
+    this.applyFilter();
+    op.hide();
   }
 
   applyFilter(): void {
-    if (!this.searchQuery) {
-      this.filteredDisputes = [...this.allDisputes];
-    } else {
-      const query = this.searchQuery.toLowerCase();
-      this.filteredDisputes = this.allDisputes.filter(
-        (dispute) =>
-          dispute.userIdentity?.toLowerCase().includes(query) ||
-          dispute.transactionRefNo?.toLowerCase().includes(query) ||
-          dispute.complainRefNo?.toLowerCase().includes(query)
-      );
-    }
-    this.totalRecords = this.filteredDisputes.length;
+    console.log('Applying filter with query model:', this.queryModel);
+    this.loadDisputes();
   }
 
   toggleSort(): void {

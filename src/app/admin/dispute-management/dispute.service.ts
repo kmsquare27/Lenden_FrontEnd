@@ -42,14 +42,33 @@ export class DisputeService {
   getDisputes(queryModel: ComplainFilter): Observable<any> {
     const params: { [key: string]: string } = {};
 
-    Object.entries(queryModel).forEach(([key, value]) => {
-      if (value !== null && value !== undefined && value !== '') {
-        params[key] = String(value); // ensure value is a string
-      }
-    });
+    // Add required parameters
+    params['pageNumber'] = String(queryModel.pageNumber || 1);
+    params['pageSize'] = String(queryModel.pageSize || 10);
+    params['sortBy'] = 'id';
+    params['sortOrder'] = 'desc';
 
-    console.log('Query Params:', params); // debug: check if role appears
+    // Add optional parameters if they exist
+    if (queryModel.complainStatus) {
+      params['complainStatus'] = String(queryModel.complainStatus);
+    }
 
+    if (queryModel.fromDate) {
+      params['fromDate'] = String(queryModel.fromDate);
+    }
+    if (queryModel.toDate) {
+      params['toDate'] = String(queryModel.toDate);
+    }
+
+    // Add search parameters
+    if (queryModel.complainRefNo) {
+      params['complainRefNo'] = queryModel.complainRefNo;
+    }
+    if (queryModel.transactionRefNo) {
+      params['transactionRefNo'] = queryModel.transactionRefNo;
+    }
+
+    console.log('Final API Params:', params);
     return this.http.get(this.disputeListUrl, { params });
   }
 
