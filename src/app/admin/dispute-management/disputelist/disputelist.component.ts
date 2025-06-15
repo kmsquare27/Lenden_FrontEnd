@@ -123,6 +123,20 @@ export class DisputeListComponent implements OnInit {
           });
 
           this.showButton = hasCustomerCareRole;
+
+          // Update status options based on role
+          if (hasCustomerCareRole) {
+            this.statusOptions = [
+              { name: 'Initiated', value: 'Initiated' },
+              { name: 'Pending', value: 'Pending' },
+              { name: 'Resolved', value: 'Resolved' },
+            ];
+          } else {
+            this.statusOptions = [
+              { name: 'Pending', value: 'Pending' },
+              { name: 'Resolved', value: 'Resolved' },
+            ];
+          }
         } else {
           this.alertService.showCommonAlertMessage(
             'Failed to fetch user roles'

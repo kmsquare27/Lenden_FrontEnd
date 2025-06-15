@@ -24,6 +24,13 @@
               optionLabel="fullNameWithPhone"
               optionValue="phoneNumber"
               [filter]="true"
+              [virtualScroll]="true"
+              [virtualScrollItemSize]="34"
+              [style]="{ width: '100%' }"
+              [appendTo]="'body'"
+              [showClear]="true"
+              [filterBy]="'fullNameWithPhone'"
+              [filterMatchMode]="'contains'"
             ></p-dropdown>
           </div>
 

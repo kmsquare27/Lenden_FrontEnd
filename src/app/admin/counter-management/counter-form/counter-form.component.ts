@@ -59,6 +59,7 @@ export class CounterFormComponent {
   displayData: any;
   remarksDetails: any;
   merchantList: any = [];
+  isLoadingMerchants: boolean = false;
   isPasswordInputFocused: boolean = false;
   isPasswordValid: boolean = false;
   isEditMode = false;
@@ -222,6 +223,7 @@ export class CounterFormComponent {
   }
 
   protected getRegisteredMerchantList() {
+    this.isLoadingMerchants = true;
     const merchantQueryModel = new IMerchantRegisteredFilter(0, -1);
     this.merchantService.merchantRegQuery(merchantQueryModel).subscribe({
       next: (res: any) => {
@@ -229,9 +231,11 @@ export class CounterFormComponent {
           ...merchant,
           fullNameWithPhone: `${merchant.phoneNumber} (${merchant.fullName})`,
         }));
+        this.isLoadingMerchants = false;
       },
       error: (err: any) => {
         console.log(err);
+        this.isLoadingMerchants = false;
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode

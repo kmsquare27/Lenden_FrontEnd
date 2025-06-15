@@ -43,21 +43,21 @@
       </div>
     </div>
 
-    <p-overlayPanel #op [showCloseIcon]="false">
+    <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
       <ng-template pTemplate>
         <div class="col-12 form-container">
           <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
             <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-              <div class="row">
+              <div class="grid grid-cols-2 gap-4">
                 <div class="col">
-                  <label htmlFor="fromDate">From Date</label>
+                  <label htmlFor="fromDate" class="block mb-2">From Date</label>
                   <app-custom-calendar
                     [queryModel]="queryModel"
                     calendarType="from"
                   ></app-custom-calendar>
                 </div>
                 <div class="col">
-                  <label htmlFor="toDate">To Date</label>
+                  <label htmlFor="toDate" class="block mb-2">To Date</label>
                   <app-custom-calendar
                     [queryModel]="queryModel"
                     calendarType="to"
@@ -66,7 +66,7 @@
               </div>
             </div>
             <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-              <label htmlFor="status">Status</label>
+              <label htmlFor="status" class="block mb-2">Status</label>
               <p-dropdown
                 [options]="statusOptions"
                 formControlName="status"
@@ -77,17 +77,16 @@
                 [showClear]="true"
               ></p-dropdown>
             </div>
-            <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+            <div
+              class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 flex justify-end gap-2"
+            >
               <button
-                class="btn btn-outline-secondary m-1"
+                class="btn btn-outline-secondary"
                 (click)="onReset(op, $event)"
               >
                 Reset
               </button>
-              <button
-                class="btn btn-primary m-1"
-                (click)="onFilter(op, $event)"
-              >
+              <button class="btn btn-primary" (click)="onFilter(op, $event)">
                 Apply
               </button>
             </div>
