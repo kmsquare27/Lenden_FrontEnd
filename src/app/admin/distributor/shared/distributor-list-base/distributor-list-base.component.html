@@ -89,7 +89,7 @@
           <th>Gender</th>
           <th>Onboarder</th>
           <th>Requested At</th>
-          <th>Actions</th>
+          <th class='text-center'>Actions</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-distributor let-i="rowIndex">
@@ -133,6 +133,10 @@
                   '/admin/distributor/details',
                   distributor.phoneNumber
                 ]"></p-button>
+              <p-button icon="fa-regular fa-pen-to-square"
+                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit" tooltipPosition="top"
+                [routerLink]="['/admin/distributor/registration']" [queryParams]="{ mobile: distributor.phoneNumber, mode: 'edit' }">
+              </p-button>
               <p-button *ngIf="
                   distributor.userLevel !== 'KYC_APPROVED' &&
                   distributor.userLevel !== 'KYC_REJECTED'
