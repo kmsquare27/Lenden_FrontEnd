@@ -1,0 +1,48 @@
+<div class="col-12">
+    <div class="card h-screen" *ngIf="messageForm">
+        <div class="card-title">
+            <h3>Add/Update Locale Message</h3>
+        </div>
+        <div class="col-12">
+            <form [formGroup]="messageForm" class="form-container">
+                <div class="p-fluid p-formgrid grid col-lg-6 col-md-12 col-sm-12">
+                    <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+                        <label for="locale">Locale <span class="required">*</span></label>
+                        <p-dropdown [options]="localeList" placeholder="Select Locale" optionLabel="label"
+                            optionValue="value" formControlName="locale" [showClear]="true">
+                        </p-dropdown>
+                        <div *ngIf="messageForm.get('locale')?.touched && messageForm.get('locale')?.invalid"
+                            class="text-danger small">
+                            Locale is required
+                        </div>
+                    </div>
+                    <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+                        <label for="key">Key <span class="required">*</span></label>
+                        <input pInputText id="key" type="text" formControlName="key" placeholder="Enter Key" />
+                        <div *ngIf="messageForm.get('key')?.touched && messageForm.get('key')?.invalid"
+                            class="text-danger small">
+                            Key is required
+                        </div>
+                    </div>
+                    <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+                        <label for="value">Value <span class="required">*</span></label>
+                        <input pInputText id="value" type="text" formControlName="value" placeholder="Enter Value" />
+                        <div *ngIf="messageForm.get('value')?.touched && messageForm.get('value')?.invalid"
+                            class="text-danger small">
+                            Value is required
+                        </div>
+                    </div>
+                </div>
+                <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+                    <button class="btn btn-outline-danger m-1" type="button" (click)="cancel()">
+                        Cancel
+                    </button>
+                    <button class="btn btn-primary m-1" type="button" [disabled]="messageForm.invalid || loading"
+                        (click)="submit()">
+                        {{ loading ? 'Saving...' : 'Submit' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
