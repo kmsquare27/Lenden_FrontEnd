@@ -110,3 +110,7 @@ export function removeNullAndUndefined<T extends object>(
   ) as NonNullableObject<T>;
 }
 
+export const LOCALE_LIST = [
+  { value: 'en', label: 'English' },
+  { value: 'bn', label: 'Bangla' },
+];

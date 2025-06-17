@@ -32,8 +32,15 @@ export class RefreshTokenInterceptor implements HttpInterceptor {
     return next.handle(request).pipe(
       catchError((error) => {
         if (error instanceof HttpErrorResponse) {
-          console.log('error', error);
-          // Check if error is 401 or has responseCode GE1001
+          console.log(error.error.responseCode);
+          if (
+            error.error.responseCode === 'GE1002' ||
+            error.error.responseCode === 'ER10000'
+          ) {
+            this.authTokenService.logout().subscribe();
+            return throwError(() => error);
+          }
+
           if (
             error.status === 401 ||
             (error.error && error.error.responseCode === 'GEXP1011')

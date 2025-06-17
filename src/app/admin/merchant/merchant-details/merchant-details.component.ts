@@ -148,7 +148,13 @@ export class MerchantDetailsComponent {
   goBack(): void {
     this.location.back();
   }
+  navigateTo(route: string): void {
+    this.route.navigate([route, this.merchant.phoneNo]);
+  }
   navigateToEdit() {
-    this.route.navigate(['/admin/merchant/edit', this.merchant.phoneNo]);
+    this.navigateTo('/admin/merchant/edit');
+  }
+  naviegateToPraEdit() {
+    this.navigateTo('/admin/pra/edit');
   }
 }
