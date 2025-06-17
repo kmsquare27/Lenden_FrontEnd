@@ -28,12 +28,13 @@
       </div>
       <div class="flex gap-2 items-center">
         <button
-          class="btn btn-outline-primary py-2"
+          class="btn btn-outline-primary mr-2"
           type="button"
           (click)="op.toggle($event)"
         >
           <i class="pi pi-filter"></i> Filter
         </button>
+        <button class="btn btn-primary m-1" (click)="export()">Export</button>
         <img
           src="assets/images/svg/sort.svg"
           alt="Sort"

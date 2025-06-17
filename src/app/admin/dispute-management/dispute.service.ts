@@ -16,6 +16,7 @@ export class DisputeService {
   private getServiceCategory: string;
   private submitComplaintUrl: string;
   private updateStatus: string;
+  private exportComplainList: string;
 
   constructor(
     private http: HttpClient,
@@ -36,6 +37,9 @@ export class DisputeService {
     );
     this.updateStatus = this.applicationService.getEndpointFor(
       'user/complains/update'
+    );
+    this.exportComplainList = this.applicationService.getEndpointFor(
+      'admin/complains/export'
     );
   }
 
@@ -87,5 +91,12 @@ export class DisputeService {
   }
   updateComplaint(payload: any): Observable<any> {
     return this.http.put(this.updateStatus, payload);
+  }
+
+  exportDisputes(params: any) {
+    return this.http.get(`${this.exportComplainList}`, {
+      params: params,
+      responseType: 'blob',
+    });
   }
 }
