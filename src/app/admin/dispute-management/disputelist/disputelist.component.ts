@@ -19,6 +19,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { saveAs } from 'file-saver';
 
 @Component({
   selector: 'app-dispute-list',
@@ -56,6 +57,7 @@ export class DisputeListComponent implements OnInit {
     { name: 'Resolved', value: 'Resolved' },
   ];
   private searchSubject = new Subject<string>();
+  private initialFormValues: any;
 
   constructor(
     private disputeService: DisputeService,
@@ -68,6 +70,7 @@ export class DisputeListComponent implements OnInit {
       toDate: [null],
       status: [null],
     });
+    this.initialFormValues = this.filterForm.value;
 
     // Subscribe to status changes
     this.filterForm.get('status')?.valueChanges.subscribe((value) => {
@@ -310,5 +313,43 @@ export class DisputeListComponent implements OnInit {
   }
   navigateToRaiseComplaint() {
     this.router.navigate(['admin/complain/create']);
+  }
+
+  export() {
+    const params = this.getParamsBasedOnFormState();
+    this.disputeService.exportDisputes(params).subscribe({
+      next: (blob) => {
+        saveAs(blob, 'Dispute List Report.xlsx');
+      },
+      error: (err) => {
+        this.alertService.showCommonAlertMessage(err);
+      },
+    });
+  }
+
+  private getParamsBasedOnFormState(): any {
+    const formValue = this.filterForm.value;
+    const params: any = {};
+
+    // Add search query if it exists
+    if (this.searchQuery) {
+      params.complainRefNo = this.searchQuery;
+      params.transactionRefNo = this.searchQuery;
+    }
+
+    // Add date filters if they exist
+    if (formValue.fromDate) {
+      params.fromDate = formValue.fromDate.toISOString().split('T')[0];
+    }
+    if (formValue.toDate) {
+      params.toDate = formValue.toDate.toISOString().split('T')[0];
+    }
+
+    // Add status if it exists
+    if (formValue.status) {
+      params.complainStatus = formValue.status.name;
+    }
+
+    return params;
   }
 }
