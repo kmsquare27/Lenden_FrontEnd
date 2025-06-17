@@ -4,6 +4,7 @@ import { DisputeService } from '../dispute.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { environment } from 'src/environments/environment';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-dispute-details',
@@ -18,6 +19,7 @@ export class DisputeDetailsComponent implements OnInit {
   selectedAction = 'Resolved';
   remarks = '';
   showForm: boolean = true;
+  userTypeList = USER_TYPE_LIST;
 
   constructor(
     private route: ActivatedRoute,
@@ -197,5 +199,12 @@ export class DisputeDetailsComponent implements OnInit {
         );
       },
     });
+  }
+
+  getUserTypeLabel(userType: number): string {
+    const userTypeObj = this.userTypeList.find(
+      (type) => type.value === String(userType)
+    );
+    return userTypeObj ? userTypeObj.label : 'Unknown';
   }
 }

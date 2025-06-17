@@ -256,10 +256,14 @@ export class DisputeListComponent implements OnInit {
     console.log('Status control before setting:', statusControl?.value);
 
     if (statusControl?.value) {
-      // Get the name from the selected option
-      const selectedStatus = statusControl.value;
-      console.log('Selected status object:', selectedStatus);
-      this.queryModel.complainStatus = selectedStatus.name;
+      // Map status name to numeric value as string
+      const statusMap: { [key: string]: string } = {
+        Initiated: '0',
+        Pending: '1',
+        Resolved: '2',
+      };
+      this.queryModel.complainStatus =
+        statusMap[statusControl.value.name] ?? null;
       console.log('Setting complainStatus to:', this.queryModel.complainStatus);
     } else {
       this.queryModel.complainStatus = null;
@@ -345,9 +349,14 @@ export class DisputeListComponent implements OnInit {
       params.toDate = formValue.toDate.toISOString().split('T')[0];
     }
 
-    // Add status if it exists
+    // Add status if it exists and map to numeric value as string
     if (formValue.status) {
-      params.complainStatus = formValue.status.name;
+      const statusMap: { [key: string]: string } = {
+        Initiated: '0',
+        Pending: '1',
+        Resolved: '2',
+      };
+      params.complainStatus = statusMap[formValue.status.name] ?? null;
     }
 
     return params;
