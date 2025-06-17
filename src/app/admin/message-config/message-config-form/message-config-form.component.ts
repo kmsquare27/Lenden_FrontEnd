@@ -59,12 +59,12 @@ export class MessageConfigFormComponent implements OnInit {
           next: (res: any) => {
             if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
               this.alertService.showAlertMessage(
-                'Success',
+                res?.responseCode,
                 res?.responseMessage || 'Message config updated successfully!'
               );
             } else {
               this.alertService.showAlertMessage(
-                'Error',
+                res?.responseCode,
                 res?.responseMessage || 'Failed to update message config'
               );
             }
@@ -72,7 +72,7 @@ export class MessageConfigFormComponent implements OnInit {
           },
           error: (err: any) => {
             this.alertService.showAlertMessage(
-              'Error',
+              err?.error?.responseCode,
               err?.error?.responseMessage || 'Failed to update message config'
             );
             this.loading = false;
@@ -89,12 +89,12 @@ export class MessageConfigFormComponent implements OnInit {
           next: (res: any) => {
             if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
               this.alertService.showAlertMessage(
-                'Success',
+                res?.responseCode,
                 res?.responseMessage || 'Message config saved successfully!'
               );
             } else {
               this.alertService.showAlertMessage(
-                'Error',
+                res?.responseCode,
                 res?.responseMessage || 'Failed to save message config'
               );
             }
@@ -102,7 +102,7 @@ export class MessageConfigFormComponent implements OnInit {
           },
           error: (err: any) => {
             this.alertService.showAlertMessage(
-              'Error',
+              err?.error?.responseCode,
               err?.error?.responseMessage || 'Failed to save message config'
             );
             this.loading = false;
