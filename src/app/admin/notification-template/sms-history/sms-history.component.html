@@ -89,57 +89,112 @@
   </div>
 </div>
 
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+<p-overlayPanel #op [showCloseIcon]="false">
   <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="phoneNumber">Phone Number</label>
+    <div class="col-12 form-container p-3">
+      <div class="p-fluid p-formgrid grid">
+        <div class="form-group col-12">
+          <label for="phoneNumber">Recipient Phone Number</label>
           <input
             pInputText
-            placeholder="Filter by Phone Number"
+            placeholder="Phone Number"
             id="phoneNumber"
             type="text"
-            [(ngModel)]="queryModel.phoneNumber"
+            [(ngModel)]="queryModel.recipientPhoneNumber"
+            styleClass="w-100"
           />
         </div>
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="status">Status</label>
+
+        <div class="form-group col-12">
+          <label for="transactionCategoryCode">Transaction Category</label>
+          <p-dropdown
+            id="transactionCategoryCode"
+            [options]="transactionCategories"
+            [(ngModel)]="queryModel.transactionCategoryCode"
+            optionLabel="transactionCategoryName"
+            optionValue="transactionCategoryCode"
+            [showClear]="true"
+            [filter]="true"
+            placeholder="Select Category"
+            (onChange)="getTransactionFeaturesByCategory($event.value)"
+            appendTo="body"
+            styleClass="w-100"
+          ></p-dropdown>
+        </div>
+
+        <div class="form-group col-12">
+          <label for="transactionFeatureCode">Transaction Feature</label>
+          <p-dropdown
+            id="transactionFeatureCode"
+            [options]="transactionFeatures"
+            [(ngModel)]="queryModel.transactionFeatureCode"
+            optionLabel="transactionFeatureDescription"
+            optionValue="transactionFeatureCode"
+            [showClear]="true"
+            [filter]="true"
+            placeholder="Select Feature"
+            appendTo="body"
+            styleClass="w-100"
+          ></p-dropdown>
+        </div>
+
+        <div class="form-group col-12">
+          <label for="status">Status</label>
           <p-dropdown
             [options]="statusOptions"
             [(ngModel)]="queryModel.smsStatus"
             optionLabel="label"
             optionValue="value"
-            placeholder="Select Status"
             [showClear]="true"
+            placeholder="Select Status"
+            [filter]="true"
+            appendTo="body"
+            styleClass="w-100"
           ></p-dropdown>
         </div>
-        <div class="p-fluid p-formgrid grid d-flex flex-wrap">
-          <div class="field col-6 md:col-12 p-2">
-            <label htmlFor="fromDate">From Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="from"
-            ></app-custom-calendar>
-          </div>
 
-          <div class="field col-6 md:col-12 p-2">
-            <label htmlFor="toDate">To Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="to"
-            ></app-custom-calendar>
+        <div class="form-group col-12">
+          <div class="row">
+            <div class="col">
+              <label for="fromDate">From Date</label>
+              <p-calendar
+                id="fromDate"
+                [(ngModel)]="queryModel.fromDate"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                [showButtonBar]="true"
+                styleClass="w-100"
+              ></p-calendar>
+            </div>
+            <div class="col">
+              <label for="toDate">To Date</label>
+              <p-calendar
+                id="toDate"
+                [(ngModel)]="queryModel.toDate"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                [showButtonBar]="true"
+                styleClass="w-100"
+              ></p-calendar>
+            </div>
           </div>
         </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <div class="d-flex justify-content-end gap-2">
-            <button type="button" class="btn btn-secondary" (click)="onReset()">
-              Reset
-            </button>
-            <button type="button" class="btn btn-primary" (click)="onFilter()">
-              Apply
-            </button>
-          </div>
+
+        <div class="col-12 text-right">
+          <button
+            type="button"
+            class="btn btn-outline-secondary m-1"
+            (click)="resetFilter()"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary m-1"
+            (click)="onFilter()"
+          >
+            Apply
+          </button>
         </div>
       </div>
     </div>
