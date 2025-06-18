@@ -60,7 +60,12 @@ import { AgentDetailsService } from '../agent-details.service';
 
       <!-- Footer with Update Button -->
       <div class="px-6 py-4 flex justify-end">
-        <button [disabled]="editForm.invalid" class="btn btn-primary" type="button" (click)="onSubmit()">
+        <button
+          [disabled]="editForm.invalid"
+          class="btn btn-primary"
+          type="button"
+          (click)="onSubmit()"
+        >
           Update
         </button>
       </div>
@@ -88,6 +93,8 @@ export class AgentEditDialogComponent implements OnInit {
   data: any;
   distributorList: any[] = [];
   dsrList: any[] = [];
+  loadingDistributors: boolean = false;
+  loadingDSR: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -123,6 +130,7 @@ export class AgentEditDialogComponent implements OnInit {
   }
 
   getDistributorList() {
+    this.loadingDistributors = true;
     this.agentRegistrationService.getDistributorList().subscribe({
       next: (response: any) => {
         if (response.responseCode === 'S100000') {
@@ -131,14 +139,17 @@ export class AgentEditDialogComponent implements OnInit {
             value: distributor.walletNo,
           }));
         }
+        this.loadingDistributors = false;
       },
       error: (err: any) => {
         this.alertService.showErrorMessage(err.error.responseMessage);
+        this.loadingDistributors = false;
       },
     });
   }
 
   getDSRList(distributorWalletNo: string) {
+    this.loadingDSR = true;
     this.agentRegistrationService.getDSRList(distributorWalletNo).subscribe({
       next: (response: any) => {
         if (response.responseCode === 'S100000') {
@@ -147,9 +158,11 @@ export class AgentEditDialogComponent implements OnInit {
             value: dsr.walletNo,
           }));
         }
+        this.loadingDSR = false;
       },
       error: (err: any) => {
         this.alertService.showErrorMessage(err.error.responseMessage);
+        this.loadingDSR = false;
       },
     });
   }
@@ -182,11 +195,17 @@ export class AgentEditDialogComponent implements OnInit {
             );
             this.ref.close(true);
           } else {
-            this.alertService.showCommonAlertMessage(response.body.responseMessage, response.body.responseCode);
+            this.alertService.showCommonAlertMessage(
+              response.body.responseMessage,
+              response.body.responseCode
+            );
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
         },
       });
     }

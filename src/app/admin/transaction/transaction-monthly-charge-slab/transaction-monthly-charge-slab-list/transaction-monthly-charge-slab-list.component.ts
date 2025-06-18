@@ -72,6 +72,7 @@ export class TransactionMonthlyChargeSlabListComponent {
     this.transactionConfigSelectorService.query(model).subscribe({
       next: (res: any) => {
         this.configSelectors = [...res.data.data];
+        console.log(this.configSelectors);
       },
       error: (err: any) => {
         console.log(err);
