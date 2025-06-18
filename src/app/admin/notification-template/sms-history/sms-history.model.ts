@@ -26,13 +26,15 @@ export interface ISMSHistoryResponse {
   };
 }
 
-export class SMSHistoryFilter extends QueryModel {
-  fromDate?: string;
-  toDate?: string;
-  smsStatus?: string;
-  phoneNumber?: string;
-
-  constructor() {
-    super(1, 10);
-  }
+export class SMSHistoryFilter {
+  pageNumber: number = 0;
+  pageSize: number = 10;
+  sortBy: string | null = null;
+  sortOrder: string | null = null;
+  fromDate: string | null = null;
+  toDate: string | null = null;
+  transactionCategoryCode: string | null = null;
+  transactionFeatureCode: string | null = null;
+  recipientPhoneNumber: string | null = null;
+  smsStatus: string | null = null;
 }
