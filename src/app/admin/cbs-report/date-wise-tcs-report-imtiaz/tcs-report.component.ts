@@ -5,6 +5,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ITcsReportFilterDate } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
 import {DatePipe} from "@angular/common";
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-tcs-report',
@@ -46,7 +47,7 @@ export class TcsReportComponent implements OnInit {
     { name: 'November', value: '11' },
     { name: 'December', value: '12' },
   ];
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   filterCriteria: ITcsReportFilterDate = {
     year: new Date().getFullYear(),
     month: '01',

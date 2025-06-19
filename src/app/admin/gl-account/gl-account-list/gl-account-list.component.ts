@@ -6,6 +6,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { GlAccountDescriptionComponenet } from '../gl-account-description/gl-account-description.component';
 import { GlAccountFilter } from '../gl-account.model';
 import { GlAccountService } from '../gl-account.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-gl-account-list',
@@ -15,6 +16,7 @@ import { GlAccountService } from '../gl-account.service';
 })
 export class GlAccountListComponent {
   @ViewChild('dataTable') dataTable: any;
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   ref: DynamicDialogRef | undefined;
   glAccountList: any[] = [];
   glAccountListTemp: any[] = [];

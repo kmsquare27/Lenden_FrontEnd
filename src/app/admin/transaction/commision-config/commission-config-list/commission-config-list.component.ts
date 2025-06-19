@@ -13,6 +13,7 @@ import {
   UserType,
 } from '../commission-config.model';
 import { CommissionConfigService } from '../commission-config.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-commission-config-list',
@@ -25,7 +26,7 @@ export class CommissionConfigListComponent {
   totalSize = 0;
   configSelectors: any = [];
   isLoading = false;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   predicate = 'id';
   ascending = true;
 

@@ -161,7 +161,7 @@
           <td>{{ transactionInfo.senderName }}</td>
           <!-- <td>{{ transactionInfo.receiverName }}</td> -->
           <td>{{ transactionInfo.transactionStatus }}</td>
-          <td>{{ transactionInfo.transactionAmount }}</td>
+          <td>{{ formatNumberWithFourDecimals(transactionInfo.transactionAmount) }}</td>
           <td>
             {{ transactionInfo.transactionDate?.createdDate | date }}
             <small class="text-muted d-block">{{

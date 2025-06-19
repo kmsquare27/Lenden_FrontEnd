@@ -67,11 +67,11 @@
         <td>{{ i + 1 }}</td>
         <td>{{ item?.bankName ?? "" }}</td>
         <td>{{ item?.bankAccountNumber ?? "" }}</td>
-        <td>{{ item?.tcsaBalance ?? "" }}</td>
-        <td>{{ item?.moneyInTransit ?? "" }}</td>
-        <td>{{ item?.investmentGovtSecurities ?? "" }}</td>
-        <td>{{ item?.investmentFdr ?? "" }}</td>
-        <td>{{ item?.total ?? "" }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.tcsaBalance) ?? "" }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.moneyInTransit) ?? "" }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.investmentGovtSecurities) ?? "" }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.investmentFdr) ?? "" }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.total) ?? "" }}</td>
       </tr>
     </ng-template>
     <ng-template pTemplate="emptymessage">

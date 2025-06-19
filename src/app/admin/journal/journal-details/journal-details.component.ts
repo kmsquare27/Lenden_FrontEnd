@@ -31,7 +31,6 @@ export class JournalDetailsComponent {
 
   getJounalDetails() {
     const userIdentity = this.activatedRoute.snapshot.params['transactionId'];
-    console.log("Hm", userIdentity);
     this.journalService.findJournalDetails(userIdentity).subscribe({
       next: (res: any) => {
         this.journalDetails = res.body.data;

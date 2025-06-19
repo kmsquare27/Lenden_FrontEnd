@@ -169,10 +169,10 @@
         </td>
 
 
-        <td>{{ "BDT " + (transaction?.billAmount | number : ".2-4") }}</td>
-        <td>{{ "BDT " + (transaction?.serviceCharge | number : ".2-4") }}</td>
-        <td>{{ "BDT " + (transaction?.vat | number : ".2-4") }}</td>
-        <td>{{ "BDT " + (transaction?.totalAmount | number : ".2-4") }}</td>
+        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.billAmount)) }}</td>
+        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.serviceCharge)) }}</td>
+        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.vat)) }}</td>
+        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.totalAmount)) }}</td>
 
         <td>
           {{ transaction?.transactionStatusStr | slice : 0 : 10 }}
