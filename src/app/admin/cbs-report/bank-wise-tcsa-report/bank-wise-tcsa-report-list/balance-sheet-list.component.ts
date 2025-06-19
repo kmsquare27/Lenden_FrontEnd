@@ -1,13 +1,15 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {CbsReportResponse} from "../../cbs-report-response.model";
+import { CommonModule } from '@angular/common';
+import { TableModule } from 'primeng/table';
 // import { data } from "../balance-sheet-form/balance-sheet-form.component";
 
 
 @Component({
   selector: 'app-limit-config-form',
   templateUrl: './balance-sheet-list.component.html',
-  styleUrls: ['./balance-sheet-list.component.scss']
+  styleUrls: ['./balance-sheet-list.component.scss'],
 })
 export class BalanceSheetListComponent implements OnInit {
   responseData: CbsReportResponse | any;
@@ -18,10 +20,7 @@ export class BalanceSheetListComponent implements OnInit {
   rows: number = 10;
   listDataTemp: any[] = [];
 
-  constructor(
-    private activatedRoute: ActivatedRoute
-  ) {
-  }
+  constructor(private activatedRoute: ActivatedRoute) {}
 
   ngOnInit(): void {
     // this.activatedRoute.queryParams.subscribe((params) => {
@@ -40,10 +39,16 @@ export class BalanceSheetListComponent implements OnInit {
   onLazyLoad(event: any) {
     const startIndex = event.first;
     const endIndex = startIndex + event.rows;
-    if (this.responseData && this.responseData.data && this.responseData.data.data) {
-      this.responseData.data.data = this.listDataTemp.slice(startIndex, endIndex);
+    if (
+      this.responseData &&
+      this.responseData.data &&
+      this.responseData.data.data
+    ) {
+      this.responseData.data.data = this.listDataTemp.slice(
+        startIndex,
+        endIndex
+      );
       this.rows = event.rows;
     }
   }
-
 }

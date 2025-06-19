@@ -7,49 +7,25 @@
   <div class="row mb-4">
     <div class="col-12 col-md-4 mx-auto">
       <label class="block mb-2">Month<span class="text-red-500">*</span></label>
-      <p-dropdown
-        [options]="months"
-        [(ngModel)]="selectedMonth"
-        optionLabel="name"
-        placeholder="Select Month"
-        [required]="true"
-        styleClass="w-full"
-        (onChange)="onMonthChange($event.value.value)"
-      >
+      <p-dropdown [options]="months" [(ngModel)]="selectedMonth" optionLabel="name" placeholder="Select Month"
+        [required]="true" styleClass="w-full" (onChange)="onMonthChange($event.value.value)">
       </p-dropdown>
     </div>
     <div class="col-12 col-md-4 mx-auto">
       <label class="block mb-2">Year<span class="text-red-500">*</span></label>
-      <p-dropdown
-        [options]="years"
-        [(ngModel)]="selectedYear"
-        optionLabel="year"
-        placeholder="Select Year"
-        [required]="true"
-        styleClass="w-full"
-        (onChange)="onYearChange($event.value.value)"
-      >
+      <p-dropdown [options]="years" [(ngModel)]="selectedYear" optionLabel="year" placeholder="Select Year"
+        [required]="true" styleClass="w-full" (onChange)="onYearChange($event.value.value)">
       </p-dropdown>
     </div>
-    <div
-      class="col-12 col-md-2 mx-auto d-flex justify-content-end align-items-center mt-3"
-    >
+    <div class="col-12 col-md-2 mx-auto d-flex justify-content-end align-items-center mt-3">
       <button class="btn btn-primary" (click)="applyFilter()">Filter</button>
     </div>
   </div>
 
-  <div
-    class="flex justify-end mb-2"
-    *ngIf="selectedMonth && bankReportTemp?.length"
-  >
+  <div class="flex justify-end mb-2" *ngIf="selectedMonth && bankReportTemp?.length">
     <button class="btn btn-primary" (click)="exportBankReport()">Export</button>
   </div>
-  <p-table
-    [value]="bankReportTemp"
-    [lazy]="true"
-    (onLazyLoad)="onLazyLoad($event)"
-    styleClass="p-datatable-sm"
-  >
+  <p-table [value]="bankReportTemp" [lazy]="true" (onLazyLoad)="onLazyLoad($event)" styleClass="p-datatable-sm">
     <ng-template pTemplate="header">
       <tr>
         <th>SI</th>
@@ -67,11 +43,11 @@
         <td>{{ i + 1 }}</td>
         <td>{{ item?.bankName ?? "" }}</td>
         <td>{{ item?.bankAccountNumber ?? "" }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.tcsaBalance) ?? "" }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.moneyInTransit) ?? "" }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.investmentGovtSecurities) ?? "" }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.investmentFdr) ?? "" }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.total) ?? "" }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.tcsaBalance) }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.moneyInTransit) }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.investmentGovtSecurities) }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.investmentFdr) }}</td>
+        <td>{{ formatNumberWithFourDecimals(item?.total) }}</td>
       </tr>
     </ng-template>
     <ng-template pTemplate="emptymessage">

@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { DashboardService } from './dashboard.service';
 
@@ -37,8 +36,6 @@ export class DashboardComponent {
   private statsLoaded = false;
   private tempBalance: any[] = [];
   private tempStats: any = null;
-
-  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   constructor(
     public router: Router,
@@ -134,5 +131,17 @@ export class DashboardComponent {
 
   getBorderClass(balanceType: string): string {
     return this.colorMapping[balanceType] || 'border-indigo-500';
+  }
+  numberFormat(value: number): string {
+    const valueStr = value.toString();
+    // Match integer part and up to 4 decimal places
+    const match = valueStr.match(/^(\d+)\.?(\d{0,4})/);
+    if (!match) return valueStr;
+
+    const [, integerPart, decimalPart] = match;
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decimalPart
+      ? `${formattedInteger}.${decimalPart}`
+      : formattedInteger;
   }
 }

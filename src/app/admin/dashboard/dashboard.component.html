@@ -5,21 +5,21 @@
     <!-- Card with vertical border -->
     <div class="flex items-center justify-center">
       <div class="flex-1 space-y-2 text-center">
-        <div class="text-2xl font-bold text-black">{{ formatNumberWithFourDecimals(userStats?.summary?.totalUsers) || 0 }}</div>
+        <div class="text-2xl font-bold text-black">{{ numberFormat(userStats?.summary?.totalUsers) || 0 }}</div>
         <div class="text-sm text-gray-500"><i class="fa fa-users mr-1 text-blue-500"></i>Total Users</div>
       </div>
       <div class="hidden sm:block w-px h-12 bg-gray-200 mx-4"></div>
     </div>
     <div class="flex items-center justify-center">
       <div class="flex-1 space-y-2 text-center">
-        <div class="text-2xl font-bold text-black">{{ formatNumberWithFourDecimals(userStats?.summary?.activeUsers) || 0 }}</div>
+        <div class="text-2xl font-bold text-black">{{ numberFormat(userStats?.summary?.activeUsers) || 0 }}</div>
         <div class="text-sm text-gray-500"><i class="fi fi-ss-check-circle mr-1 text-green-500"></i>Active Users</div>
       </div>
       <div class="hidden sm:block w-px h-12 bg-gray-200 mx-4"></div>
     </div>
     <div class="flex items-center justify-center">
       <div class="flex-1 space-y-2 text-center">
-        <div class="text-2xl font-bold text-black">{{ formatNumberWithFourDecimals(userStats?.summary?.inactiveUsers) || 0 }}</div>
+        <div class="text-2xl font-bold text-black">{{ numberFormat(userStats?.summary?.inactiveUsers) || 0 }}</div>
         <div class="text-sm text-gray-500"><i class="fi fi-sr-cross-circle mr-1 text-red-500"></i>Inactive Users</div>
       </div>
     </div>
@@ -40,18 +40,18 @@
       <!-- Stats -->
       <div class="flex flex-col items-end">
         <div><span class="font-medium text-gray-500 text-[13px]">Total {{item.userType}}s:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{formatNumberWithFourDecimals(item.totalUsers)}}</span></div>
+            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item.totalUsers)}}</span></div>
         <div><span class="font-medium text-gray-500 text-[13px]">Active {{item.userType}}s:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{formatNumberWithFourDecimals(item.activeUsers)}}</span> <span
+            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item.activeUsers)}}</span> <span
             class="text-gray-400 text-xs ml-1">[{{item.activeUsersPercentage}}]</span></div>
         <div><span class="font-medium text-gray-500 text-[13px]">Inactive {{item.userType}}s:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{formatNumberWithFourDecimals(item.inactiveUsers)}}</span> <span
+            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item.inactiveUsers)}}</span> <span
             class="text-gray-400 text-xs ml-1">[{{item.inactiveUsersPercentage}}]</span></div>
       </div>
     </div>
     <!-- Balance and Label -->
     <div class="mt-4">
-      <div class="text-2xl font-bold text-black">৳ {{formatNumberWithFourDecimals(item.balance)}}</div>
+      <div class="text-2xl font-bold text-black">৳ {{numberFormat(item.balance)}}</div>
       <div class="text-lg text-gray-500">{{item.balanceType}}</div>
     </div>
   </div>
