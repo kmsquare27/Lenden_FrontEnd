@@ -115,6 +115,7 @@ export class CustomerRegistrationComponent implements OnInit {
 
   hasChanges: boolean = false;
   formChangesSubscription: any;
+  initialFormValues: any = null;
 
   markFormGroupTouched(formGroup: FormGroup): void {
     Object.values(formGroup.controls).forEach((control) => {
@@ -203,7 +204,10 @@ export class CustomerRegistrationComponent implements OnInit {
       next: (res: any) => {
         if (res.body.responseCode === 'S100000') {
           this.originalData = removeNullAndUndefined(res.body.data);
-          this.populateFormWithCustomerData(this.originalData);
+          this.populateFormWithCustomerData(this.originalData).then(() => {
+            // Start tracking changes only after form population is complete
+            this.trackFormChanges();
+          });
         }
       },
       error: (err: any) => {
@@ -269,7 +273,10 @@ export class CustomerRegistrationComponent implements OnInit {
           this.basicInfoForm.patchValue({
             presentPostalcode: matchingPostalOption
               ? matchingPostalOption
-              : customerData.ekycData.presentPostalCode,
+              : {
+                  label: customerData.ekycData.presentPostalCode,
+                  value: customerData.ekycData.presentPostalCode,
+                },
           });
         }
       }
@@ -306,7 +313,10 @@ export class CustomerRegistrationComponent implements OnInit {
           this.basicInfoForm.patchValue({
             permanentPostalcode: matchingPostalOption
               ? matchingPostalOption
-              : customerData.ekycData.permanentPostalCode,
+              : {
+                  label: customerData.ekycData.permanentPostalCode,
+                  value: customerData.ekycData.permanentPostalCode,
+                },
           });
         }
       }
@@ -335,6 +345,9 @@ export class CustomerRegistrationComponent implements OnInit {
         customerData.ekycData.liveSelfieImageData
       );
     }
+
+    // Set initial form values after all fields are populated
+    this.initialFormValues = this.basicInfoForm.getRawValue();
   }
 
   private loadThanas(prefix: string, district: string): Promise<void> {
@@ -872,14 +885,16 @@ export class CustomerRegistrationComponent implements OnInit {
       this.formChangesSubscription.unsubscribe();
     }
 
-    this.formChangesSubscription = merge(
-      this.basicInfoForm.valueChanges,
-      this.attachmentInfoForm.valueChanges
-    )
-      .pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe(() => {
-        this.checkForChanges();
-      });
+    if (this.initialFormValues) {
+      this.formChangesSubscription = merge(
+        this.basicInfoForm.valueChanges,
+        this.attachmentInfoForm.valueChanges
+      )
+        .pipe(debounceTime(300), distinctUntilChanged())
+        .subscribe(() => {
+          this.checkForChanges();
+        });
+    }
   }
 
   private checkForChanges(): void {
@@ -897,54 +912,174 @@ export class CustomerRegistrationComponent implements OnInit {
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
-    console.log('original data..cahnged detection called', originalData);
     const changes: any = {};
 
-    if (originalData.basicInformation) {
-      const basicInfoChanges = this.compareObjects(
-        originalData.basicInformation,
-        currentData.basicInformation
-      );
+    // Helper function to normalize values
+    function normalizeValue(value: any): any {
+      if (value === null || value === undefined || value === '') {
+        return '';
+      }
+      if (typeof value === 'string') {
+        return value.trim();
+      }
+      if (typeof value === 'object' && value?.value) {
+        return value.value; // Handle dropdown objects (e.g., presentDistrict)
+      }
+      return value;
+    }
+
+    // Helper function to normalize date strings
+    function normalizeDate(value: any): string {
+      if (!value) return '';
+      const date = new Date(value);
+      return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
+    }
+
+    // Get current form values
+    const currentFormValues = this.basicInfoForm.getRawValue();
+
+    // Ensure initialFormValues exists
+    if (!this.initialFormValues) {
+      return changes; // Return empty changes if initial values are not set
+    }
+
+    // Identify changed form fields by comparing with initial values
+    const formChanges: any = {};
+    for (const key of Object.keys(currentFormValues)) {
+      const initialValue = normalizeValue(this.initialFormValues?.[key]);
+      const currentValue = normalizeValue(currentFormValues[key]);
+
+      if (key === 'dob') {
+        if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
+          formChanges[key] = currentValue;
+        }
+      } else if (initialValue !== currentValue) {
+        formChanges[key] = currentValue;
+      }
+    }
+
+    // Map form changes to the currentData structure
+    if (formChanges.phone) {
+      changes.phoneNo = currentData.phoneNo;
+    }
+
+    if (Object.keys(formChanges).length > 0) {
+      const basicInfoChanges: any = {};
+      const ekycDataChanges: any = {};
+
+      // Map relevant form fields to basicInformation
+      if (formChanges.fullName) {
+        basicInfoChanges.fullName = currentData.basicInformation.fullName;
+      }
+      if (formChanges.occupation) {
+        basicInfoChanges.occupation = currentData.basicInformation.occupation;
+      }
+      if (formChanges.presentaddress) {
+        basicInfoChanges.presentAddress =
+          currentData.basicInformation.presentAddress;
+      }
+      if (formChanges.presentDistrict) {
+        basicInfoChanges.presentDistrict =
+          currentData.basicInformation.presentDistrict;
+      }
+      if (formChanges.presentThana) {
+        basicInfoChanges.presentThana =
+          currentData.basicInformation.presentThana;
+      }
+      if (formChanges.presentPostalcode) {
+        basicInfoChanges.presentPostalCode =
+          currentData.basicInformation.presentPostalCode;
+      }
+      if (formChanges.permanentaddress) {
+        basicInfoChanges.permanentAddress =
+          currentData.basicInformation.permanentAddress;
+      }
+      if (formChanges.permanentDistrict) {
+        basicInfoChanges.permanentDistrict =
+          currentData.basicInformation.permanentDistrict;
+      }
+      if (formChanges.permanentThana) {
+        basicInfoChanges.permanentThana =
+          currentData.basicInformation.permanentThana;
+      }
+      if (formChanges.permanentPostalcode) {
+        basicInfoChanges.permanentPostalCode =
+          currentData.basicInformation.permanentPostalCode;
+      }
+
+      // Map relevant form fields to ekycData
+      if (formChanges.fullName) {
+        ekycDataChanges.fullName = currentData.ekycData.fullName;
+      }
+      if (formChanges.dob) {
+        ekycDataChanges.dob = currentData.ekycData.dob;
+      }
+      if (formChanges.nid) {
+        ekycDataChanges.nid = currentData.ekycData.nid;
+      }
+      if (formChanges.gender) {
+        const genderValue = normalizeValue(currentFormValues.gender);
+        ekycDataChanges.gender =
+          genderValue === 'Male'
+            ? 'M'
+            : genderValue === 'Female'
+            ? 'F'
+            : genderValue;
+      }
+      if (formChanges.presentaddress) {
+        ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
+      }
+      if (formChanges.presentDistrict) {
+        ekycDataChanges.presentDistrict = currentData.ekycData.presentDistrict;
+      }
+      if (formChanges.presentThana) {
+        ekycDataChanges.presentThana = currentData.ekycData.presentThana;
+      }
+      if (formChanges.presentPostalcode) {
+        ekycDataChanges.presentPostalCode =
+          currentData.ekycData.presentPostalCode;
+      }
+      if (formChanges.permanentaddress) {
+        ekycDataChanges.permanentAddress =
+          currentData.ekycData.permanentAddress;
+      }
+      if (formChanges.permanentDistrict) {
+        ekycDataChanges.permanentDistrict =
+          currentData.ekycData.permanentDistrict;
+      }
+      if (formChanges.permanentThana) {
+        ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
+      }
+      if (formChanges.permanentPostalcode) {
+        ekycDataChanges.permanentPostalCode =
+          currentData.ekycData.permanentPostalCode;
+      }
+
+      // Include attachment changes if any
+      const attachmentChanges: any = {};
+      ['nidFront', 'nidBack', 'picture'].forEach((field) => {
+        const formField =
+          field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
+        if (
+          normalizeValue(originalData.ekycData?.[formField]) !==
+          normalizeValue(currentData.ekycData[formField])
+        ) {
+          attachmentChanges[formField] = currentData.ekycData[formField];
+        }
+      });
+
       if (Object.keys(basicInfoChanges).length > 0) {
         changes.basicInformation = basicInfoChanges;
       }
-    }
-
-    if (originalData.ekycData) {
-      const ekycChanges = this.compareObjects(
-        originalData.ekycData,
-        currentData.ekycData
-      );
-      if (Object.keys(ekycChanges).length > 0) {
-        changes.ekycData = ekycChanges;
-      }
-    }
-
-    ['nidFront', 'nidBack', 'picture'].forEach((field) => {
-      const originalField = `${field.toLowerCase()}ImageData`;
       if (
-        this.imagePreview[field] !==
-        this.getImageUrl(originalData.ekycData?.[originalField])
+        Object.keys(ekycDataChanges).length > 0 ||
+        Object.keys(attachmentChanges).length > 0
       ) {
-        if (!changes.ekycData) changes.ekycData = {};
-        changes.ekycData[originalField] = currentData.ekycData[originalField];
+        changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
       }
-    });
+    }
 
-    return changes;
-  }
-
-  private compareObjects(original: any, current: any): any {
-    const changes: any = {};
-
-    if (!original || !current) return changes;
-
-    Object.keys(current).forEach((key) => {
-      if (JSON.stringify(original[key]) !== JSON.stringify(current[key])) {
-        changes[key] = current[key];
-      }
-    });
-
+    console.log(changes);
     return changes;
   }
 
