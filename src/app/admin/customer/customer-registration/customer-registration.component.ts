@@ -914,7 +914,6 @@ export class CustomerRegistrationComponent implements OnInit {
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
-    // Helper function to normalize values
     function normalizeValue(value: any): any {
       if (value === null || value === undefined || value === '') {
         return '';
@@ -923,27 +922,23 @@ export class CustomerRegistrationComponent implements OnInit {
         return value.trim();
       }
       if (typeof value === 'object' && value?.value) {
-        return value.value; // Handle dropdown objects (e.g., presentDistrict)
+        return value.value;
       }
       return value;
     }
 
-    // Helper function to normalize date strings
     function normalizeDate(value: any): string {
       if (!value) return '';
       const date = new Date(value);
       return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
     }
 
-    // Get current form values
     const currentFormValues = this.basicInfoForm.getRawValue();
 
-    // Ensure initialFormValues exists
     if (!this.initialFormValues) {
-      return changes; // Return empty changes if initial values are not set
+      return changes;
     }
 
-    // Identify changed form fields by comparing with initial values
     const formChanges: any = {};
     for (const key of Object.keys(currentFormValues)) {
       const initialValue = normalizeValue(this.initialFormValues?.[key]);
