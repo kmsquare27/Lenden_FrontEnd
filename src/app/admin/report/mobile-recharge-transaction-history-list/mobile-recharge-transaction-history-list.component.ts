@@ -11,6 +11,7 @@ import {
   Transaction,
 } from '../mobile-recharge-report.service';
 import { TransactionFilter } from './mobile-recharge-transaction-history-list.model';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 enum Status {
   INITIATED = 0,
@@ -33,7 +34,7 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
     .filter(([key, value]) => isNaN(Number(key)))
     .map(([key, value]) => ({ label: key, value: value }));
   private initialFormValues: any;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   queryModel: TransactionFilter = new TransactionFilter(0, 10);
   totalSize: number = 0;
 

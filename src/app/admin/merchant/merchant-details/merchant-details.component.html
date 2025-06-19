@@ -71,7 +71,7 @@
               <span class="text-xl font-bold text-gray-800">
                 {{
                 merchant?.currentBalance
-                ? merchant.currentBalance + " ৳"
+                ? formatNumberWithFourDecimals(merchant.currentBalance || '') + " ৳"
                 : "0.00 ৳"
                 }}
               </span>

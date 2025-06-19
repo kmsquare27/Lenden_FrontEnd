@@ -11,7 +11,7 @@ import { DashboardService } from './dashboard.service';
 export class DashboardComponent {
   getBalance: any[] = [];
   userStats: any = null;
-  
+
   iconMapping: { [key: string]: string } = {
     'Customer Balance': 'assets/images/dashboard/customer_balance.png',
     'Agent Balance': 'assets/images/dashboard/agent_balance.png',
@@ -132,16 +132,16 @@ export class DashboardComponent {
   getBorderClass(balanceType: string): string {
     return this.colorMapping[balanceType] || 'border-indigo-500';
   }
-
-  formatBalance(balance: string): string {
-    return '৳ ' + balance;
-  }
-
   numberFormat(value: number): string {
-    const [integerPart, decimalPart] = value.toString().split('.');
-    return (
-      integerPart.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') +
-      (decimalPart ? '.' + decimalPart : '')
-    );
+    const valueStr = value.toString();
+    // Match integer part and up to 4 decimal places
+    const match = valueStr.match(/^(\d+)\.?(\d{0,4})/);
+    if (!match) return valueStr;
+
+    const [, integerPart, decimalPart] = match;
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decimalPart
+      ? `${formattedInteger}.${decimalPart}`
+      : formattedInteger;
   }
 }

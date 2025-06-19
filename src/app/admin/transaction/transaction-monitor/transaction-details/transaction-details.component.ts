@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ITransaction } from '../transaction-monitor.models';
 import { TransactionService } from '../transaction.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-transaction-details',
@@ -10,6 +11,7 @@ import { TransactionService } from '../transaction.service';
 })
 export class TransactionDetailsComponent  implements OnInit{
   transactionDetails : ITransaction | any;
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(private activatedRoute : ActivatedRoute, private route: Router, private transactionService: TransactionService) {}
 
   ngOnInit(): void {

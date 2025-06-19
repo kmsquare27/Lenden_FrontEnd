@@ -34,7 +34,7 @@
             <span class="text-xl font-bold text-gray-800">
               {{
                 customer?.currentBalance
-                  ? customer.currentBalance + " ৳"
+                  ? formatNumberWithFourDecimals(customer.currentBalance || '') + " ৳"
                   : "0.00 ৳"
               }}
             </span>

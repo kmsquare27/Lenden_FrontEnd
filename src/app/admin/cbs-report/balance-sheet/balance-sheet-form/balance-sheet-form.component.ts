@@ -8,6 +8,7 @@ import * as XLSX from 'xlsx';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { IBalanceSheet } from '../../cbs-report-response.model';
 import { CbsReportService } from '../../cbs-report.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 interface BalanceEntry {
   glcode: string;
@@ -22,7 +23,7 @@ interface BalanceEntry {
 })
 export class BalanceSheetFormComponent implements OnInit {
   queryModel: IBalanceSheet = new IBalanceSheet(0, 10);
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   balanceSheetForm: FormGroup | any;
   data: any;
   rows: any[] = [];
