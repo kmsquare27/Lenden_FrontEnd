@@ -26,6 +26,7 @@ import { PsdReportSectionBComponent } from './psd-report-section-b/psd-report-se
 import { PsdReportGovernmentPaymentComponent } from './psd-report-government-payment/psd-report-government-payment.component';
 import { EODComponent } from './eod/eod.component';
 import { AccordionModule } from 'primeng/accordion';
+import { KeyToLabelPipe } from 'src/app/shared/pipes/key-to-label.pipe';
 
 
 @NgModule({
@@ -48,7 +49,7 @@ import { AccordionModule } from 'primeng/accordion';
     PsdReportSectionAComponent,
     PsdReportSectionBComponent,
     PsdReportGovernmentPaymentComponent,
-    EODComponent,
+    EODComponent
   ],
   imports: [
     CommonModule,

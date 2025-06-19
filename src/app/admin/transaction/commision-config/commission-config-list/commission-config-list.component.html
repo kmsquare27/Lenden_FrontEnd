@@ -46,10 +46,10 @@
         <td>{{ config.transactionFeatureName }}</td>
         <td>{{ config.transactionFeatureCode }}</td>
         <td>{{ getUserType(config.userType) }}</td>
-        <td>{{ config.slabMinimumAmount | number : "1.2-2" }}</td>
-        <td>{{ config.slabMaximumAmount | number : "1.2-2" }}</td>
-        <td>{{ config.fixedCommissionValue | number : "1.2-2" }}</td>
-        <td>{{ config.percentageCommission | number : "1.2-2" }}</td>
+        <td>{{ formatNumberWithFourDecimals(config.slabMinimumAmount || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(config.slabMaximumAmount || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(config.fixedCommissionValue || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(config.percentageCommission || '') }}</td>
         <td>{{ getCommissionSelector(config.commissionSelector) }}</td>
         <td>{{ getPaymentType(config.paymentType) }}</td>
         <td>{{ config.paymentDays }}</td>

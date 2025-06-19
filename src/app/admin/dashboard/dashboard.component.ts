@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { DashboardService } from './dashboard.service';
 
@@ -11,7 +12,7 @@ import { DashboardService } from './dashboard.service';
 export class DashboardComponent {
   getBalance: any[] = [];
   userStats: any = null;
-  
+
   iconMapping: { [key: string]: string } = {
     'Customer Balance': 'assets/images/dashboard/customer_balance.png',
     'Agent Balance': 'assets/images/dashboard/agent_balance.png',
@@ -36,6 +37,8 @@ export class DashboardComponent {
   private statsLoaded = false;
   private tempBalance: any[] = [];
   private tempStats: any = null;
+
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   constructor(
     public router: Router,
@@ -131,17 +134,5 @@ export class DashboardComponent {
 
   getBorderClass(balanceType: string): string {
     return this.colorMapping[balanceType] || 'border-indigo-500';
-  }
-
-  formatBalance(balance: string): string {
-    return '৳ ' + balance;
-  }
-
-  numberFormat(value: number): string {
-    const [integerPart, decimalPart] = value.toString().split('.');
-    return (
-      integerPart.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') +
-      (decimalPart ? '.' + decimalPart : '')
-    );
   }
 }

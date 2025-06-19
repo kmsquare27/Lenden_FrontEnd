@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
-import { TRANSACTION_STATUS,USER_TYPE_LIST} from 'src/app/shared/common/common.constant';
+import { formatNumberWithFourDecimals, TRANSACTION_STATUS,USER_TYPE_LIST} from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -33,7 +33,7 @@ export class TransactionListComponent implements OnInit {
   transactionCategories: any[] | any = [
     { transactionCategoryName: 'All', transactionCategoryCode: null },
   ];
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   transactionFeatures: any[] | any;
   maxFromDate: any = new Date();
   minFromDate: any;

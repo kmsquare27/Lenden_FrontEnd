@@ -52,7 +52,7 @@
           <td>{{ chargeInfo.walletTitle }}</td>
           <!-- <td>{{ chargeInfo.walletName }}</td> -->
           <td>{{ chargeInfo.walletId }}</td>
-          <td>{{ chargeInfo.chargeValueInPercent }}</td>
+          <td>{{ formatNumberWithFourDecimals(chargeInfo.chargeValueInPercent) }}</td>
           <td>{{ chargeInfo.priority }}</td>
           <td>
             <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"

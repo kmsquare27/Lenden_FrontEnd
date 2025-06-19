@@ -17,6 +17,7 @@ import {
   TRANSACTION_STATUS,
 } from '../reconciliation.model';
 import { ReconciliationService } from '../reconciliation.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 @Component({
   selector: 'app-aggregator-transaction-report',
   templateUrl: './aggregator-transaction-report.component.html',
@@ -36,6 +37,7 @@ export class AggregatorTransactionReportComponent {
   transactionStatus: any[] | any = [...TRANSACTION_STATUS];
   ref: DynamicDialogRef | undefined;
   isExporting: boolean = false;
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(
     private reconciliationService: ReconciliationService,
     public router: Router,

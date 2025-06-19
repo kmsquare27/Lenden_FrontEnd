@@ -7,6 +7,7 @@ import * as saveAs from 'file-saver';
 import {CbsReportService} from "../../cbs-report.service";
 import {CbsReportResponse, ITrailBalance} from "../../cbs-report-response.model";
 import { data } from "../trail-balance-form/trail-balance-form.component";
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 
 @Component({
@@ -17,7 +18,7 @@ import { data } from "../trail-balance-form/trail-balance-form.component";
 export class TrailBalanceListComponent implements OnInit {
   responseData: CbsReportResponse | any;
   queryModel: ITrailBalance = new ITrailBalance(0,10);
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   rowsPerPageOptions = [10, 20, 30, 50, 100];
   first = 0;
   totalRecords: number = 0;

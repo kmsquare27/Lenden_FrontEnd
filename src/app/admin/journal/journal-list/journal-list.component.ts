@@ -12,22 +12,23 @@ import {JournalExport} from "../journal.model";
 import {catchError, forkJoin, of} from "rxjs";
 import * as saveAs from 'file-saver';
 import {CbsReportService} from "../../cbs-report/cbs-report.service";
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-journal-list',
   templateUrl: './journal-list.component.html',
-  styleUrls: ['./journal-list.component.scss']
+  styleUrls: ['./journal-list.component.scss'],
 })
 export class JournalListComponent {
   @ViewChild('dataTable') dataTable: any;
   queryModel: JournalFilter = new JournalFilter(0, 10);
   params: JournalExport = new JournalExport();
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   journalList: any[] = [];
   exportList: any[] = [];
 
   glAccountList: any[] = [];
-
 
   itemsPerPage = ITEMS_PER_PAGE;
 
@@ -49,52 +50,70 @@ export class JournalListComponent {
     private alertService: AlertService,
     private commonService: CommonService,
     private journalService: JournalService,
-    private cbsReportService: CbsReportService,
-  ) {
-  }
-
+    private cbsReportService: CbsReportService
+  ) {}
 
   ngOnInit(): void {
     this.getDropDowns();
   }
   private getDropDowns() {
     forkJoin({
-      glAccount: this.cbsReportService.getAllGlAccounts().pipe(catchError(error => of(error))),
+      glAccount: this.cbsReportService
+        .getAllGlAccounts()
+        .pipe(catchError((error) => of(error))),
     }).subscribe((res: any) => {
-      this.glAccountList = [...res.glAccount.data]
-    })
+      this.glAccountList = [...res.glAccount.data];
+    });
   }
 
   protected getJournalList() {
-    this.journalService.getJournalEntries(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.queryModel.pageNumber = res.data.currentPage;
-            this.queryModel.pageSize = res.data.pageSize;
-            this.totalSize = res.data.totalItems;
-            this.journalList = [...res.data.data]
-          } else {
-            this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
+    this.journalService.getJournalEntries(this.queryModel).subscribe({
+      next: (res: any) => {
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.journalList = [...res.data.data];
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
         }
-      });
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
-
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = {...this.commonService.getPaginationQuery(event, this.queryModel)}
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getJournalList();
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    this.queryModel.fromDate = this.queryModel?.fromDate ? this.commonService.getUTCDate(this.queryModel.fromDate).toISOString().split('T')[0] : null;
-    this.queryModel.toDate = this.queryModel?.toDate ? this.commonService.getUTCDate(this.queryModel.toDate).toISOString().split('T')[0] : null;
+    this.queryModel.fromDate = this.queryModel?.fromDate
+      ? this.commonService
+          .getUTCDate(this.queryModel.fromDate)
+          .toISOString()
+          .split('T')[0]
+      : null;
+    this.queryModel.toDate = this.queryModel?.toDate
+      ? this.commonService
+          .getUTCDate(this.queryModel.toDate)
+          .toISOString()
+          .split('T')[0]
+      : null;
 
-    if (this.queryModel.glAccountId || this.queryModel.transactionId || this.queryModel.fromDate || this.queryModel.toDate) {
+    if (
+      this.queryModel.glAccountId ||
+      this.queryModel.transactionId ||
+      this.queryModel.fromDate ||
+      this.queryModel.toDate
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getJournalList();
@@ -126,26 +145,32 @@ export class JournalListComponent {
     this.params.fromDate = this.queryModel.fromDate;
     this.params.toDate = this.queryModel.toDate;
 
-    
-    this.journalService.exportJournalEntries(this.params)
-      .subscribe({
-        next: (res: any) => {
-          this.downloadFile(res);
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
+    this.journalService.exportJournalEntries(this.params).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        console.log(err);
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   downloadFile(res: any) {
     const fileName = `Journal Report ${new Date().toISOString().split('T')[0]}`;
     const blob = new Blob([res], { type: 'application/xlsx' });
-    const file = new File([blob], fileName + '.xlsx', { type: 'application/xlsx' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/xlsx',
+    });
     saveAs(file);
   }
 }
