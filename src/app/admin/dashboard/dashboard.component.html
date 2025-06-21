@@ -33,7 +33,15 @@
   </div>
 </div>
 
-<h1 class="text-2xl text-black text-left">Detailed User Summary</h1>
+<div class="flex justify-between items-center">
+  <h1 class="text-2xl text-black text-left">Detailed User Summary</h1>
+  <div class="flex items-center">
+    <button (click)="setUnit(null)" class="unit-btn" [class.active]="selectedUnit === null">Raw</button>
+    <button (click)="setUnit('K')" class="unit-btn" [class.active]="selectedUnit === 'K'">Thousand</button>
+    <button (click)="setUnit('L')" class="unit-btn" [class.active]="selectedUnit === 'L'">Lakh</button>
+    <button (click)="setUnit('M')" class="unit-btn" [class.active]="selectedUnit === 'M'">Million</button>
+  </div>
+</div>
 
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-3">
@@ -61,7 +69,7 @@
     </div>
     <!-- Balance and Label -->
     <div class="mt-4">
-      <div class="text-2xl font-bold text-black">৳ {{numberFormat(item?.balance)}}</div>
+      <div class="text-2xl font-bold text-black">৳ {{formatBalance(item?.balance)}}</div>
       <div class="text-lg text-gray-500">{{item?.balanceType}}</div>
     </div>
   </div>

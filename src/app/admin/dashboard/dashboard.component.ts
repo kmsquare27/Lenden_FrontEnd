@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { DashboardService } from './dashboard.service';
@@ -8,9 +8,12 @@ import { DashboardService } from './dashboard.service';
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   getBalance: any[] = [];
-  userStats: any = null;
+  userStats: any;
+  transactionQuery: any;
+  combinedUserTypeData: any[] = [];
+  selectedUnit: 'K' | 'L' | 'M' | null = null;
 
   iconMapping: { [key: string]: string } = {
     'Customer Balance': 'assets/images/dashboard/customer_balance.png',
@@ -29,8 +32,6 @@ export class DashboardComponent {
     'PRA Balance': 'border-red-500',
     'Customer Balance': 'border-[#6F42C1]',
   };
-
-  combinedUserTypeData: any[] = [];
 
   private balanceLoaded = false;
   private statsLoaded = false;
@@ -132,6 +133,7 @@ export class DashboardComponent {
   getBorderClass(balanceType: string): string {
     return this.colorMapping[balanceType] || 'border-indigo-500';
   }
+
   numberFormat(value: number): string {
     const valueStr = value.toString();
     // Match integer part and up to 4 decimal places
@@ -143,5 +145,37 @@ export class DashboardComponent {
     return decimalPart
       ? `${formattedInteger}.${decimalPart}`
       : formattedInteger;
+  }
+
+  setUnit(unit: 'K' | 'L' | 'M' | null) {
+    this.selectedUnit = unit;
+  }
+
+  formatBalance(balance: any): string {
+    if (balance === null || balance === undefined || balance === '') {
+      return '0.00';
+    }
+
+    const numericBalance = parseFloat(balance.toString().replace(/,/g, ''));
+
+    if (isNaN(numericBalance)) {
+      return '0.00';
+    }
+
+    let value = numericBalance;
+    let suffix = '';
+
+    if (this.selectedUnit === 'K') {
+      value = numericBalance / 1000;
+      suffix = ' K';
+    } else if (this.selectedUnit === 'L') {
+      value = numericBalance / 100000;
+      suffix = ' L';
+    } else if (this.selectedUnit === 'M') {
+      value = numericBalance / 1000000;
+      suffix = ' M';
+    }
+    
+    return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + suffix;
   }
 }

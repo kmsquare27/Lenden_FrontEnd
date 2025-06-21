@@ -104,3 +104,24 @@
   font-size: 16px;
   font-weight: bold;
 }
+
+.unit-btn {
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.25rem;
+  border: 1px solid #dee2e6;
+  background-color: white;
+  cursor: pointer;
+  font-size: 0.875rem;
+  margin-left: 0.25rem;
+  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+.unit-btn:hover {
+  background-color: #f8f9fa;
+}
+
+.unit-btn.active {
+  background-color: #0d6efd;
+  color: white;
+  border-color: #0d6efd;
+}
