@@ -38,6 +38,8 @@ import { DialogModule } from 'primeng/dialog';
 import { AgentDetailsService } from '../agent-details/agent-details.service';
 import { forkJoin } from 'rxjs';
 import { Thana, PostOffice, AddressResponse } from '../agent.model';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 interface DropdownOption {
   label: string;
@@ -148,14 +150,15 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initializeForms();
-    this.loadInitialData();
-
-    // Check if we're in edit mode
-    this.activatedRoute.params.subscribe((params) => {
-      if (params['mobile']) {
-        this.isEditMode = true;
-        this.loadAgentData(params['mobile']);
-      }
+    // Load initial data only once
+    this.loadInitialData().then(() => {
+      // Check if we're in edit mode after initial data is loaded
+      this.activatedRoute.params.subscribe((params) => {
+        if (params['mobile']) {
+          this.isEditMode = true;
+          this.loadAgentData(params['mobile']);
+        }
+      });
     });
   }
   ngOnDestroy(): void {
@@ -262,7 +265,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     });
   }
 
-  private async loadAgentData(mobile: string): Promise<void> {
+  async loadAgentData(mobile: string): Promise<void> {
     try {
       const [agentResponse, bankResponse] = await Promise.all([
         this.agentDetailsService.getAgentDetails(mobile).toPromise(),
@@ -279,9 +282,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
         ) {
           this.originalData.bankInformation = bankResponse.body.data.data[0];
         }
-
-        // Load initial data (districts, divisions, distributors)
-        await this.loadInitialData();
 
         // Load DSR list if distributorWalletNo exists
         if (this.originalData.userDetails?.distributorWalletNo) {
@@ -324,27 +324,68 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private loadInitialData(): Promise<void> {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       const requests = [
-        this.loadDivisions(),
-        this.loadDistricts(),
-        this.getDistributorList(),
-        this.fetchDropdownOptions('GENDER'),
-        this.fetchDropdownOptions('OCCUPATION'),
-        this.fetchDropdownOptions('BusinessServiceChannel'),
-        this.fetchDropdownOptions('BUSINESS_TYPE'),
-        this.loadBankList(),
+        this.loadDivisions().pipe(
+          catchError((error) => {
+            console.error('Error loading divisions:', error);
+            return of(null); // Continue with null
+          })
+        ),
+        this.loadDistricts().pipe(
+          catchError((error) => {
+            console.error('Error loading districts:', error);
+            return of(null);
+          })
+        ),
+        this.getDistributorList().pipe(
+          catchError((error) => {
+            console.error('Error loading distributors:', error);
+            return of(null);
+          })
+        ),
+        this.fetchDropdownOptions('GENDER').pipe(
+          catchError((error) => {
+            console.error('Error loading GENDER options:', error);
+            return of(null);
+          })
+        ),
+        this.fetchDropdownOptions('OCCUPATION').pipe(
+          catchError((error) => {
+            console.error('Error loading OCCUPATION options:', error);
+            return of(null);
+          })
+        ),
+        this.fetchDropdownOptions('BusinessServiceChannel').pipe(
+          catchError((error) => {
+            console.error(
+              'Error loading BusinessServiceChannel options:',
+              error
+            );
+            return of(null);
+          })
+        ),
+        this.fetchDropdownOptions('BUSINESS_TYPE').pipe(
+          catchError((error) => {
+            console.error('Error loading BUSINESS_TYPE options:', error);
+            return of(null);
+          })
+        ),
+        this.loadBankList().pipe(
+          catchError((error) => {
+            console.error('Error loading bank list:', error);
+            return of(null);
+          })
+        ),
       ];
 
       forkJoin(requests).subscribe({
-        next: () => resolve(),
+        next: () => {
+          resolve();
+        },
         error: (error) => {
-          console.error('Error loading initial data:', error);
-          this.alertService.showCommonAlertMessage(
-            'Failed to load initial data',
-            'ERROR'
-          );
-          resolve(); // Continue even if there's an error
+          console.error('Error in forkJoin:', error);
+          resolve(); // Resolve even if some requests fail
         },
       });
     });
@@ -442,66 +483,72 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     this.basicInfoForm.patchValue({ walletNo: phoneValue });
   }
 
-  private loadDistricts(): void {
-    this.addressService.getDistricts().subscribe({
-      next: (response: any) => {
-        const districts = response?.data;
-        if (Array.isArray(districts)) {
-          this.districtOptions = districts.map((district) => ({
-            label: district.district,
-            value: district.district,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error loading districts:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load districts',
-          'ERROR'
-        );
-      },
-    });
+  private loadDistricts(): Observable<any> {
+    return this.addressService.getDistricts().pipe(
+      tap({
+        next: (response: any) => {
+          const districts = response?.data;
+          if (Array.isArray(districts)) {
+            this.districtOptions = districts.map((district) => ({
+              label: district.district,
+              value: district.district,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error loading districts:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load districts',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
-  private loadDivisions(): void {
-    this.addressService.getDivisions().subscribe({
-      next: (response: any) => {
-        const divisions = response?.data;
-        if (Array.isArray(divisions)) {
-          this.divisionOptions = divisions.map((division) => ({
-            label: division.division,
-            value: division.division,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error loading divisions:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load divisions',
-          'ERROR'
-        );
-      },
-    });
+  private loadDivisions(): Observable<any> {
+    return this.addressService.getDivisions().pipe(
+      tap({
+        next: (response: any) => {
+          const divisions = response?.data;
+          if (Array.isArray(divisions)) {
+            this.divisionOptions = divisions.map((division) => ({
+              label: division.division,
+              value: division.division,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error loading divisions:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load divisions',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
-  private getDistributorList(): void {
-    this.agentRegistration.getDistributorList().subscribe({
-      next: (response: any) => {
-        if (response.responseCode === 'S100000') {
-          this.distributorList = response.data.map((distributor: any) => ({
-            label: `${distributor.walletNo} | ${distributor.fullName}`,
-            value: distributor.walletNo,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error loading distributor list:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load distributors',
-          'ERROR'
-        );
-      },
-    });
+  private getDistributorList(): Observable<any> {
+    return this.agentRegistration.getDistributorList().pipe(
+      tap({
+        next: (response: any) => {
+          if (response.responseCode === 'S100000') {
+            this.distributorList = response.data.map((distributor: any) => ({
+              label: `${distributor.walletNo} | ${distributor.fullName}`,
+              value: distributor.walletNo,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error loading distributor list:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load distributors',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
   onDistributorChange(event: any): void {
     const selectedWalletNo = event.value;
@@ -532,36 +579,45 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     );
   }
 
-  private loadBankList(): void {
-    this.agentRegistration.getBankList().subscribe({
-      next: (response: any) => {
-        if (response.responseCode === 'S100000') {
-          this.bankList = response.data.map((bank: any) => ({
-            label: bank.bankName,
-            value: bank.bankName,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error loading bank list:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load banks',
-          'ERROR'
-        );
-      },
-    });
+  private loadBankList(): Observable<any> {
+    return this.agentRegistration.getBankList().pipe(
+      tap({
+        next: (response: any) => {
+          if (response.responseCode === 'S100000') {
+            this.bankList = response.data.map((bank: any) => ({
+              label: bank.bankName,
+              value: bank.bankName,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error loading bank list:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load banks',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
-  fetchDropdownOptions(dropdownType: string): void {
-    this.agentRegistration.getDropdownData(dropdownType).subscribe({
-      next: (response: any) => {
-        if (response?.data) {
-          this.dropdownOptions[dropdownType] = response.data;
-        }
-      },
-      error: (error) =>
-        console.error(`Error fetching ${dropdownType} options:`, error),
-    });
+  private fetchDropdownOptions(dropdownType: string): Observable<any> {
+    return this.agentRegistration.getDropdownData(dropdownType).pipe(
+      tap({
+        next: (response: any) => {
+          if (response?.data) {
+            this.dropdownOptions[dropdownType] = response.data;
+          }
+        },
+        error: (error) => {
+          console.error(`Error fetching ${dropdownType} options:`, error);
+          this.alertService.showCommonAlertMessage(
+            `Failed to load ${dropdownType} options`,
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
   // Address change handlers
@@ -1110,7 +1166,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     });
   }
 
-  private async populateFormWithAgentData(agentData: any): Promise<void> {
+  async populateFormWithAgentData(agentData: any): Promise<void> {
     console.log('=== Starting Form Population in Edit Mode ===');
     console.log('Raw Agent Data:', agentData);
 
@@ -1211,7 +1267,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
             });
           }
         } else {
-          // If presentThana is null, still try to set postal code
           this.basicInfoForm.patchValue({
             presentPostalcode: agentData.ekycData?.presentPostalCode || '',
           });
@@ -1263,7 +1318,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
             });
           }
         } else {
-          // If permanentThana is null, still try to set postal code
           this.basicInfoForm.patchValue({
             permanentPostalcode: agentData.ekycData?.permanentPostalCode || '',
           });
@@ -1271,6 +1325,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
+    // Business Info
     this.businessInfoForm.patchValue({
       businessName: agentData.userDetails?.businessName || '',
       businessAddress: agentData.userDetails?.businessAddress || '',
@@ -1278,11 +1333,12 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       businessDivision:
         this.divisionOptions.find(
           (d) => d.value === agentData.userDetails?.businessDivision
-        )?.value || null,
+        ) || null,
     });
 
-    // Load business district options if businessDivision exists
+    // Load business address details
     if (agentData.userDetails?.businessDivision) {
+      // Load districts for the selected division
       await new Promise<void>((resolve, reject) => {
         this.addressService
           .getDistrictListunderDivision(agentData.userDetails.businessDivision)
@@ -1301,24 +1357,20 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
             },
             error: (error) => {
               console.error('Error fetching business districts:', error);
-              this.alertService.showCommonAlertMessage(
-                'Failed to load business districts',
-                'ERROR'
-              );
               resolve(); // Continue even if there's an error
             },
           });
       });
 
-      // Patch businessDistrict after options are loaded
+      // Set businessDistrict after districts are loaded
+      const selectedDistrict = this.BusinessDistrict.find(
+        (d) => d.value === agentData.userDetails?.businessDistrict
+      );
       this.businessInfoForm.patchValue({
-        businessDistrict:
-          this.BusinessDistrict.find(
-            (d) => d.value === agentData.userDetails?.businessDistrict
-          )?.value || null,
+        businessDistrict: selectedDistrict || null,
       });
 
-      // Load business thana options if businessDistrict exists
+      // Load thanas for the selected district
       if (agentData.userDetails?.businessDistrict) {
         const thanaResponse = (await this.addressService
           .getThanas(agentData.userDetails.businessDistrict)
@@ -1330,7 +1382,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
             value: t.thana,
           }));
 
-          // Patch businessThana after options are loaded
+          // Set businessThana after thanas are loaded
           this.businessInfoForm.patchValue({
             businessThana:
               this.businessThanaOptions.find(
