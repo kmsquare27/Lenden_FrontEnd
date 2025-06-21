@@ -22,8 +22,9 @@ import {
   take,
   debounceTime,
   distinctUntilChanged,
+  tap,
 } from 'rxjs/operators';
-import { merge, Subscription } from 'rxjs'; // Added merge and Subscription
+import { merge, Observable, Subscription } from 'rxjs'; // Added merge and Subscription
 import { FileService } from 'src/app/core/services/file.service';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
@@ -261,15 +262,92 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadInitialData(): void {
-    this.loadDistricts();
-    this.getDistributorList();
-    this.loadDivisions();
-    this.fetchDropdownOptions('GENDER');
-    this.fetchDropdownOptions('OCCUPATION');
-    this.fetchDropdownOptions('BusinessServiceChannel');
-    this.fetchDropdownOptions('BUSINESS_TYPE');
-    this.loadBankList();
+  private async loadAgentData(mobile: string): Promise<void> {
+    try {
+      const [agentResponse, bankResponse] = await Promise.all([
+        this.agentDetailsService.getAgentDetails(mobile).toPromise(),
+        this.agentDetailsService.getAgentBankList(mobile).toPromise(),
+      ]);
+
+      if (agentResponse.body?.responseCode === 'S100000') {
+        this.originalData = agentResponse.body.data;
+        this.agentId = this.originalData.id;
+
+        if (
+          bankResponse.body?.responseCode === 'S100000' &&
+          bankResponse.body.data?.data?.[0]
+        ) {
+          this.originalData.bankInformation = bankResponse.body.data.data[0];
+        }
+
+        // Load initial data (districts, divisions, distributors)
+        await this.loadInitialData();
+
+        // Load DSR list if distributorWalletNo exists
+        if (this.originalData.userDetails?.distributorWalletNo) {
+          await this.getDSRList(
+            this.originalData.userDetails.distributorWalletNo
+          ).toPromise();
+        }
+
+        // Populate form after all data is loaded
+        await this.populateFormWithAgentData(this.originalData);
+
+        // Store initial form values and start tracking changes
+        this.initialFormValues = {
+          basicInfo: this.basicInfoForm.getRawValue(),
+          businessInfo: this.businessInfoForm.getRawValue(),
+          introducerInfo: this.introducerInfoForm.getRawValue(),
+          nomineeInfo: this.nomineeInfoForm.getRawValue(),
+          licenseInfo: this.licenseInfoForm.getRawValue(),
+          attachmentInfo: this.attachmentInfoForm.getRawValue(),
+        };
+
+        // Mark form as pristine after population
+        this.registrationForm.markAsPristine();
+        this.registrationForm.markAsUntouched();
+
+        // Start tracking form changes
+        this.trackFormChanges();
+      } else {
+        this.alertService.showErrorMessage(
+          'Error',
+          agentResponse.body?.responseMessage || 'Failed to load agent data'
+        );
+      }
+    } catch (error: any) {
+      this.alertService.showErrorMessage(
+        'Error',
+        error.error?.responseMessage || 'Failed to load agent data'
+      );
+    }
+  }
+
+  private loadInitialData(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const requests = [
+        this.loadDivisions(),
+        this.loadDistricts(),
+        this.getDistributorList(),
+        this.fetchDropdownOptions('GENDER'),
+        this.fetchDropdownOptions('OCCUPATION'),
+        this.fetchDropdownOptions('BusinessServiceChannel'),
+        this.fetchDropdownOptions('BUSINESS_TYPE'),
+        this.loadBankList(),
+      ];
+
+      forkJoin(requests).subscribe({
+        next: () => resolve(),
+        error: (error) => {
+          console.error('Error loading initial data:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load initial data',
+            'ERROR'
+          );
+          resolve(); // Continue even if there's an error
+        },
+      });
+    });
   }
 
   private getCurrentStepForm(): FormGroup {
@@ -432,24 +510,26 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
-  private getDSRList(distributorWalletNo: string): void {
-    this.agentRegistration.getDSRList(distributorWalletNo).subscribe({
-      next: (response: any) => {
-        if (response.responseCode === 'S100000') {
-          this.dsrList = response.data.map((dsr: any) => ({
-            label: `${dsr.walletNo} - ${dsr.fullName}`,
-            value: dsr.walletNo,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error fetching DSR list:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load DSR list',
-          'ERROR'
-        );
-      },
-    });
+  private getDSRList(distributorWalletNo: string): Observable<any> {
+    return this.agentRegistration.getDSRList(distributorWalletNo).pipe(
+      tap({
+        next: (response: any) => {
+          if (response.responseCode === 'S100000') {
+            this.dsrList = response.data.map((dsr: any) => ({
+              label: `${dsr.walletNo} - ${dsr.fullName}`,
+              value: dsr.walletNo,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error fetching DSR list:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load DSR list',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
   private loadBankList(): void {
@@ -1029,67 +1109,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       },
     });
   }
-  private async loadAgentData(mobile: string): Promise<void> {
-    try {
-      // Fetch agent details and bank information in parallel
-      const [agentResponse, bankResponse] = await Promise.all([
-        this.agentDetailsService.getAgentDetails(mobile).toPromise(),
-        this.agentDetailsService.getAgentBankList(mobile).toPromise(),
-      ]);
 
-      if (agentResponse.body?.responseCode === 'S100000') {
-        this.originalData = agentResponse.body.data;
-        this.agentId = this.originalData.id;
-
-        if (
-          bankResponse.body?.responseCode === 'S100000' &&
-          bankResponse.body.data?.data?.[0]
-        ) {
-          this.originalData.bankInformation = bankResponse.body.data.data[0];
-        }
-
-        // Load dependent data (districts, divisions, distributors) first
-        await this.loadInitialData();
-
-        // Load DSR list if distributorWalletNo exists
-        if (this.originalData.userDetails?.distributorWalletNo) {
-          await this.getDSRList(
-            this.originalData.userDetails.distributorWalletNo
-          ).toPromise();
-        }
-
-        // Populate form after data is loaded
-        await this.populateFormWithAgentData(this.originalData);
-
-        // Store initial form values and start tracking changes
-        this.initialFormValues = {
-          basicInfo: this.basicInfoForm.getRawValue(),
-          businessInfo: this.businessInfoForm.getRawValue(),
-          introducerInfo: this.introducerInfoForm.getRawValue(),
-          nomineeInfo: this.nomineeInfoForm.getRawValue(),
-          licenseInfo: this.licenseInfoForm.getRawValue(),
-          attachmentInfo: this.attachmentInfoForm.getRawValue(),
-        };
-
-        // Mark form as pristine after population
-        this.registrationForm.markAsPristine();
-        this.registrationForm.markAsUntouched();
-
-        // Start tracking form changes
-        this.trackFormChanges();
-      } else {
-        this.alertService.showErrorMessage(
-          'Error',
-          agentResponse.body?.responseMessage || 'Failed to load agent data'
-        );
-      }
-    } catch (error: any) {
-      this.alertService.showErrorMessage(
-        'Error',
-        error.error?.responseMessage || 'Failed to load agent data'
-      );
-    }
-  }
   private async populateFormWithAgentData(agentData: any): Promise<void> {
     console.log('=== Starting Form Population in Edit Mode ===');
     console.log('Raw Agent Data:', agentData);
@@ -1101,8 +1121,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           this.attachmentInfoForm.get(field)?.setValidators([]);
           this.attachmentInfoForm.get(field)?.updateValueAndValidity();
         }
-      ); // Fixed closing parenthesis
-    } // Fixed closing brace
+      );
+    }
 
     // Find matching dropdown options
     const genderOption = this.dropdownOptions.GENDER.find(
@@ -1131,11 +1151,10 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       DistributorWalletNo:
         this.distributorList.find(
           (d) => d.value === agentData.userDetails?.distributorWalletNo
-        ) || null,
+        )?.value || null,
       DSRWalletNo:
-        this.dsrList.find(
-          (d) => d.value === agentData.userDetails?.dsrWalletNo
-        ) || null,
+        this.dsrList.find((d) => d.value === agentData.userDetails?.dsrWalletNo)
+          ?.value || null,
       presentaddress: agentData.ekycData?.presentAddress || '',
       permanentaddress: agentData.ekycData?.permanentAddress || '',
       presentDistrict:
@@ -1153,7 +1172,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       const thanaResponse = (await this.addressService
         .getThanas(agentData.ekycData.presentDistrict)
         .toPromise()) as AddressResponse;
-      const thanas = (thanaResponse?.data?.data as Thana[]) || []; // Explicitly cast to Thana[]
+      const thanas = (thanaResponse?.data?.data as Thana[]) || [];
       if (Array.isArray(thanas)) {
         this.presentThanaOptions = thanas.map((t: Thana) => ({
           label: t.thana,
@@ -1162,9 +1181,12 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
 
         this.basicInfoForm.patchValue({
           presentThana:
+            agentData.ekycData?.presentThana &&
             this.presentThanaOptions.find(
               (t) => t.value === agentData.ekycData?.presentThana
-            )?.value || '',
+            )?.value
+              ? agentData.ekycData.presentThana
+              : '',
         });
 
         if (agentData.ekycData?.presentThana) {
@@ -1172,7 +1194,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
             .getPostOffices(agentData.ekycData.presentThana)
             .toPromise()) as AddressResponse;
           const postOffices =
-            (postOfficeResponse?.data?.data as PostOffice[]) || []; // Explicitly cast to PostOffice[]
+            (postOfficeResponse?.data?.data as PostOffice[]) || [];
           if (Array.isArray(postOffices)) {
             this.presentPostOfficeOptions = postOffices.map(
               (p: PostOffice) => ({
@@ -1188,6 +1210,11 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
                 )?.value || '',
             });
           }
+        } else {
+          // If presentThana is null, still try to set postal code
+          this.basicInfoForm.patchValue({
+            presentPostalcode: agentData.ekycData?.presentPostalCode || '',
+          });
         }
       }
     }
@@ -1197,7 +1224,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       const thanaResponse = (await this.addressService
         .getThanas(agentData.ekycData.permanentDistrict)
         .toPromise()) as AddressResponse;
-      const thanas = (thanaResponse?.data?.data as Thana[]) || []; // Explicitly cast to Thana[]
+      const thanas = (thanaResponse?.data?.data as Thana[]) || [];
       if (Array.isArray(thanas)) {
         this.permanentThanaOptions = thanas.map((t: Thana) => ({
           label: t.thana,
@@ -1206,9 +1233,12 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
 
         this.basicInfoForm.patchValue({
           permanentThana:
+            agentData.ekycData?.permanentThana &&
             this.permanentThanaOptions.find(
               (t) => t.value === agentData.ekycData?.permanentThana
-            )?.value || '',
+            )?.value
+              ? agentData.ekycData.permanentThana
+              : '',
         });
 
         if (agentData.ekycData?.permanentThana) {
@@ -1216,7 +1246,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
             .getPostOffices(agentData.ekycData.permanentThana)
             .toPromise()) as AddressResponse;
           const postOffices =
-            (postOfficeResponse?.data?.data as PostOffice[]) || []; // Explicitly cast to PostOffice[]
+            (postOfficeResponse?.data?.data as PostOffice[]) || [];
           if (Array.isArray(postOffices)) {
             this.permanentPostOfficeOptions = postOffices.map(
               (p: PostOffice) => ({
@@ -1232,11 +1262,15 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
                 )?.value || '',
             });
           }
+        } else {
+          // If permanentThana is null, still try to set postal code
+          this.basicInfoForm.patchValue({
+            permanentPostalcode: agentData.ekycData?.permanentPostalCode || '',
+          });
         }
       }
     }
 
-    // Business Info
     this.businessInfoForm.patchValue({
       businessName: agentData.userDetails?.businessName || '',
       businessAddress: agentData.userDetails?.businessAddress || '',
@@ -1244,32 +1278,66 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       businessDivision:
         this.divisionOptions.find(
           (d) => d.value === agentData.userDetails?.businessDivision
-        ) || null,
-      businessDistrict:
-        this.districtOptions.find(
-          (d) => d.value === agentData.userDetails?.businessDistrict
-        ) || null,
-      businessThana: agentData.userDetails?.businessThana || '',
+        )?.value || null,
     });
 
-    // Load business address details
-    if (agentData.userDetails?.businessDistrict) {
-      const thanaResponse = (await this.addressService
-        .getThanas(agentData.userDetails.businessDistrict)
-        .toPromise()) as AddressResponse;
-      const thanas = (thanaResponse?.data?.data as Thana[]) || []; // Explicitly cast to Thana[]
-      if (Array.isArray(thanas)) {
-        this.businessThanaOptions = thanas.map((t: Thana) => ({
-          label: t.thana,
-          value: t.thana,
-        }));
+    // Load business district options if businessDivision exists
+    if (agentData.userDetails?.businessDivision) {
+      await new Promise<void>((resolve, reject) => {
+        this.addressService
+          .getDistrictListunderDivision(agentData.userDetails.businessDivision)
+          .subscribe({
+            next: (response: any) => {
+              if (response?.data) {
+                this.BusinessDistrict = response.data.map((item: any) => ({
+                  label: item.district,
+                  value: item.district,
+                }));
+                resolve();
+              } else {
+                this.BusinessDistrict = [];
+                resolve();
+              }
+            },
+            error: (error) => {
+              console.error('Error fetching business districts:', error);
+              this.alertService.showCommonAlertMessage(
+                'Failed to load business districts',
+                'ERROR'
+              );
+              resolve(); // Continue even if there's an error
+            },
+          });
+      });
 
-        this.businessInfoForm.patchValue({
-          businessThana:
-            this.businessThanaOptions.find(
-              (t) => t.value === agentData.userDetails?.businessThana
-            )?.value || '',
-        });
+      // Patch businessDistrict after options are loaded
+      this.businessInfoForm.patchValue({
+        businessDistrict:
+          this.BusinessDistrict.find(
+            (d) => d.value === agentData.userDetails?.businessDistrict
+          )?.value || null,
+      });
+
+      // Load business thana options if businessDistrict exists
+      if (agentData.userDetails?.businessDistrict) {
+        const thanaResponse = (await this.addressService
+          .getThanas(agentData.userDetails.businessDistrict)
+          .toPromise()) as AddressResponse;
+        const thanas = (thanaResponse?.data?.data as Thana[]) || [];
+        if (Array.isArray(thanas)) {
+          this.businessThanaOptions = thanas.map((t: Thana) => ({
+            label: t.thana,
+            value: t.thana,
+          }));
+
+          // Patch businessThana after options are loaded
+          this.businessInfoForm.patchValue({
+            businessThana:
+              this.businessThanaOptions.find(
+                (t) => t.value === agentData.userDetails?.businessThana
+              )?.value || '',
+          });
+        }
       }
     }
 
@@ -1338,7 +1406,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       touched: this.registrationForm.touched,
     });
 
-    // Update form validity
     this.registrationForm.updateValueAndValidity();
   }
   private trackFormChanges(): void {

@@ -134,9 +134,13 @@ export class AgentRegistrationService {
     };
 
     const changedFields = getChangedFieldsDescription(data);
-    const displayData =
-      `Wallet No: ${walletNo}, NID: ${nid}, Name: ${fullName}, DOB: ${dob}` +
-      (changedFields ? `; Changes: ${changedFields}` : '');
+    const displayData = JSON.stringify({
+      walletNo,
+      nid,
+      fullName,
+      dob,
+      ...(changedFields ? { changes: changedFields } : {}),
+    });
     const payload = {
       data,
       displayData: JSON.stringify(displayData),
