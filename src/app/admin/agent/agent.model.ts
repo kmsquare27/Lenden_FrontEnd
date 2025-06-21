@@ -69,3 +69,26 @@ export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {
     status: KycStatus.KYC_REJECTED,
   },
 };
+
+export interface Thana {
+  thana: string;
+}
+
+export interface PostOffice {
+  postOffice: string;
+  postCode: string;
+}
+
+export interface PaginatedData {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  data: Thana[] | PostOffice[];
+}
+
+export interface AddressResponse {
+  responseCode?: string;
+  responseMessage?: string;
+  data?: PaginatedData;
+}
