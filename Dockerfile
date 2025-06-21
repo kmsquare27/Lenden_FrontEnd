@@ -4,9 +4,6 @@ ARG APP_ENV=prod
 RUN apt-get update && apt-get install -y git
 WORKDIR /app
 
-# Set Node.js memory limit
-ENV NODE_OPTIONS="--max-old-space-size=4096"
-
 COPY package.json package-lock.json ./
 RUN npm install -g @angular/cli@15.0.4
 RUN npm install --legacy-peer-deps
