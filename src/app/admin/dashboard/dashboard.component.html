@@ -1,7 +1,7 @@
 <div class="card rounded-md">
-  <h1 class="text-2xl font-semibold">Dashboard Overview</h1>
-  <p class="text-gray-500">Welcome back, here's your financial summary</p>
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-3">
+  <h1 class="text-2xl font-semibold">User Statistics</h1>
+  <p class="text-gray-500">Welcome back! Here's a look at your users.</p>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-3">
     <!-- Card with vertical border -->
     <div class="flex items-center justify-center">
       <div class="flex-1 space-y-2 text-center">
@@ -22,37 +22,47 @@
         <div class="text-2xl font-bold text-black">{{ numberFormat(userStats?.summary?.inactiveUsers) || 0 }}</div>
         <div class="text-sm text-gray-500"><i class="fi fi-sr-cross-circle mr-1 text-red-500"></i>Inactive Users</div>
       </div>
+      <div class="hidden sm:block w-px h-12 bg-gray-200 mx-4"></div>
+    </div>
+    <div class="flex items-center justify-center">
+      <div class="flex-1 space-y-2 text-center">
+        <div class="text-2xl font-bold text-black">{{ numberFormat(userStats?.summary?.newlyJoined) || 0 }}</div>
+        <div class="text-sm text-gray-500"><i class="fa fa-user-plus mr-1 text-purple-500"></i>Newly Joined</div>
+      </div>
     </div>
   </div>
 </div>
 
-<h1 class="text-2xl text-black text-left">Statistics</h1>
+<h1 class="text-2xl text-black text-left">Detailed User Summary</h1>
 
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-3">
   <div *ngFor="let item of combinedUserTypeData" class="bg-white px-6 py-4 rounded-lg shadow-md border-l-4"
-    [ngClass]="getBorderClass(item.balanceType)">
+    [ngClass]="getBorderClass(item?.balanceType)">
     <div class="flex flex-row items-center justify-between">
       <!-- Icon -->
       <div class="flex-shrink-0">
-        <img [src]="getIconPath(item.balanceType)" width="48" height="48" alt="{{item.balanceType}}" />
+        <img [src]="getIconPath(item?.balanceType)" width="48" height="48" alt="{{item?.balanceType}}" />
       </div>
       <!-- Stats -->
       <div class="flex flex-col items-end">
-        <div><span class="font-medium text-gray-500 text-[13px]">Total {{item.userType}}s:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item.totalUsers)}}</span></div>
-        <div><span class="font-medium text-gray-500 text-[13px]">Active {{item.userType}}s:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item.activeUsers)}}</span> <span
-            class="text-gray-400 text-xs ml-1">[{{item.activeUsersPercentage}}]</span></div>
-        <div><span class="font-medium text-gray-500 text-[13px]">Inactive {{item.userType}}s:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item.inactiveUsers)}}</span> <span
-            class="text-gray-400 text-xs ml-1">[{{item.inactiveUsersPercentage}}]</span></div>
+        <div><span class="font-medium text-gray-500 text-[13px]">Total {{item?.userType}}s:</span> <span
+            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item?.totalUsers)}}</span></div>
+        <div><span class="font-medium text-gray-500 text-[13px]">Active:</span> <span
+            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item?.activeUsers)}}</span> <span
+            class="text-gray-400 text-xs ml-1">[{{item?.activeUsersPercentage}}]</span></div>
+        <div><span class="font-medium text-gray-500 text-[13px]">Inactive:</span> <span
+            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item?.inactiveUsers)}}</span> <span
+            class="text-gray-400 text-xs ml-1">[{{item?.inactiveUsersPercentage}}]</span></div>
+        <div><span class="font-medium text-gray-500 text-[13px]">Newly Joined:</span> <span
+            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item?.newlyJoined)}}</span> <span
+            class="text-gray-400 text-xs ml-1">[{{item?.newlyJoinedPercentage}}]</span></div>
       </div>
     </div>
     <!-- Balance and Label -->
     <div class="mt-4">
-      <div class="text-2xl font-bold text-black">৳ {{numberFormat(item.balance)}}</div>
-      <div class="text-lg text-gray-500">{{item.balanceType}}</div>
+      <div class="text-2xl font-bold text-black">৳ {{numberFormat(item?.balance)}}</div>
+      <div class="text-lg text-gray-500">{{item?.balanceType}}</div>
     </div>
   </div>
 </div>  
