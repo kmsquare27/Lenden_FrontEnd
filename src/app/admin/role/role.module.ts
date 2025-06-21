@@ -7,20 +7,16 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RoleFormComponent } from './role-form/role-form.component';
 
-
 @NgModule({
-  declarations: [
-    RoleListComponent,
-    RoleFormComponent,
-  ],
+  declarations: [RoleListComponent, RoleFormComponent],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
     RoleRoutingModule,
-    SharedModule
+    SharedModule,
   ],
   providers: [],
 })
-export class RoleModule { }
+export class RoleModule {}

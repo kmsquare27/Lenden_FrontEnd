@@ -97,7 +97,6 @@ export class FeedbackListComponent {
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.feedbackList = [...res.body.data.data];
-        console.log(this.feedbackList);
       },
       error: (err: any) => {
         console.log(err);

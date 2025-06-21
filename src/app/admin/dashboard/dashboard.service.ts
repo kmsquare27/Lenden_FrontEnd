@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { CommonService } from 'src/app/shared/services/common.service';
 import { Observable } from 'rxjs';
+import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
+import { formatDate } from 'src/app/shared/common/common.constant';
+import { CommonService } from 'src/app/shared/services/common.service';
 export class ITransactionDashboardFilter {
   startDate?: any | null;
   endDate?: any | null;
@@ -97,5 +98,13 @@ export class DashboardService {
       'v1/'
     );
     return this.http.get(api);
+  }
+  getTotalBalance() {
+    const api = this.configService.getEndpointFor(
+      'admin/dashboard/get-balance',
+      '/api/',
+      'v1/'
+    );
+    return this.http.get(`${api}?endDate=${formatDate(new Date())}`);
   }
 }

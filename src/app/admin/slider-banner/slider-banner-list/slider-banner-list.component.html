@@ -43,23 +43,14 @@
         <td>{{getStatus(data.isActive)}}</td>
         <td>
           <div class="btn-wrapper text-left">
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-eye"
-              class="p-button-rounded p-button-secondary p-button-text"
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
               [routerLink]="['/admin/slider-banner', 'details',data?.id]"
-            ></button>
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-pencil"
-              class="p-button-rounded p-button-secondary p-button-text"
+            ></p-button>
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit" tooltipPosition="top"
               [routerLink]="['/admin/slider-banner', 'edit',data?.id]"
-            ></button>
-        
+            ></p-button>
           </div>
         </td>
       </tr>

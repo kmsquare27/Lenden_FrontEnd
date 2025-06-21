@@ -67,11 +67,12 @@
         </td>
         <td>
           <div class="btn-wrapper">
-            <button [routerLink]="['./', 'details', group.id]" pButton pRipple type="button" icon="pi pi-info-circle"
-              class="p-button-rounded p-button-success p-button-text"></button>
-
-            <button [routerLink]="['./', 'edit', group.id]" pButton pRipple type="button" icon="pi pi-pencil"
-              class="p-button-rounded p-button-warning p-button-text"></button>
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
+              [routerLink]="['./', 'details', group.id]"></p-button>
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="['./', 'edit', group.id]"></p-button>
           </div>
         </td>
       </tr>

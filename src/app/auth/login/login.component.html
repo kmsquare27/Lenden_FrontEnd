@@ -8,9 +8,9 @@
                             <img src="/assets/images/logo/Logo.svg" alt="Company Logo" class="login-logo" width="150"
                                 height="150">
                         </h1>
-                        <h5>Login to your account</h5>
+                        <h5 class='my-3'>Login to your account</h5>
                     </header>
-                    <form [formGroup]="loginForm" (ngSubmit)="login()">
+                    <form [formGroup]="loginForm" (ngSubmit)="login()" autocomplete="off">
                         <div class="input-wrapper">
                             <div class="input-field">
                                 <i class="pi pi-user input-icon"></i>
@@ -29,7 +29,7 @@
                                 <input type="password" pInputText id="password" class="w-100"
                                     [type]="showPassword ? 'text' : 'password'"
                                     [ngClass]="{'ng-invalid ng-dirty': loginForm.get('password')?.invalid && loginForm.get('password')?.touched}"
-                                    formControlName="password" required placeholder="Password">
+                                    formControlName="password" required placeholder="Password" autocomplete="off">
                                 <!-- <i class="pi pi-eye password-toggle" [class.pi-eye-slash]="!showPassword"
                                     (click)="togglePasswordVisibility()">
                                 </i> -->
@@ -39,13 +39,13 @@
                                 Password is required
                             </small>
                         </div>
-                        <div class="mb-3">
+                        <!-- <div class="mb-3">
                             <div class="form-check">
                                 <input type="checkbox" class="form-check-input" formControlName="rememberMe"
                                     id="checkbox-signin" checked="">
                                 <label class="form-check-label" for="checkbox-signin">Remember me</label>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="mb-3 text-center">
                             <button class="btn btn-primary login-btn py-2" type="submit" [disabled]="loginForm.invalid"
                                 aria-label="Login button">

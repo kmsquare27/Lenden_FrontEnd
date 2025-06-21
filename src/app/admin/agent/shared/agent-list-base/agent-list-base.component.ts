@@ -1,17 +1,19 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import * as saveAs from 'file-saver';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AgentFilter, AgentListConfig, KycStatus } from '../../agent.model';
 import { AgentListBaseService } from './agent-list-base.service';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { LazyLoadEvent } from 'primeng/api';
-import * as saveAs from 'file-saver';
 @Component({
   selector: 'app-agent-list-base',
   templateUrl: './agent-list-base.component.html',
   styleUrls: ['./agent-list-base.component.scss'],
 })
-export class AgentListBaseComponent {
+export class AgentListBaseComponent implements OnInit {
+  @ViewChild('dataTable') dataTable: any;
+  @ViewChild('op') filterPanel!: OverlayPanel;
   @Input() config!: AgentListConfig;
 
   agents: any[] = [];
@@ -22,6 +24,7 @@ export class AgentListBaseComponent {
   selectedAgent: any;
   kycStatus = KycStatus;
   selectedStatus: KycStatus | null = null;
+  isExporting: boolean = false;
 
   constructor(
     protected agentListService: AgentListBaseService,
@@ -41,29 +44,38 @@ export class AgentListBaseComponent {
   }
 
   protected getList() {
-    const query: any = {
-      query: {
-        ...this.queryModel,
-      },
-    };
-
-    // Add status for pending/approved pages or if status is selected in all page
     if (this.selectedStatus) {
-      query.status = this.selectedStatus;
+      this.queryModel.status = this.selectedStatus;
     }
 
-    this.agentListService.getAgentList(query).subscribe({
+    // Ensure page number is set properly
+    if (this.dataTable && this.queryModel.pageNumber === 0) {
+      this.dataTable.first = 0;
+    }
+
+    this.agentListService.getAgentList(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
-          this.agents = [...res.data.data];
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
+          this.agents = [...res.data.data];
+
+          // Ensure we are on the first page when data is changed by filter
+          if (
+            this.dataTable &&
+            this.dataTable.first !== 0 &&
+            this.queryModel.pageNumber === 0
+          ) {
+            setTimeout(() => {
+              this.dataTable.first = 0;
+            });
+          }
         } else {
           this.alertService.showErrorMessage('Failed to load agents');
         }
       },
-      error: () => {
+      error: (err: any) => {
         this.alertService.showErrorMessage('Failed to load agents');
       },
     });
@@ -118,26 +130,41 @@ export class AgentListBaseComponent {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
+    event.preventDefault();
+
+    // Only apply filter if at least one filter condition is set
+    if (this.selectedStatus || this.queryModel.userIdentity) {
+      // Reset pagination explicitly
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+
+      // Important: Set first to 0 directly on the table
+      if (this.dataTable) {
+        this.dataTable.first = 0;
+      }
+
+      // Get filtered data
+      this.getList();
+      op.hide();
+    }
+  }
+
+  onReset(op: OverlayPanel, event: Event) {
+    event.preventDefault();
+    this.queryModel = new AgentFilter(0, 10);
+    this.selectedStatus = this.config.defaultStatus || null;
+
+    // Important: Set first to 0 directly on the table
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
     this.getList();
     op.hide();
   }
 
-  onReset(op: OverlayPanel, event: Event) {
-    // For all page
-    if (this.config.showStatusFilter) {
-      this.selectedStatus = null;
-      this.queryModel = new AgentFilter(0, 10);
-      this.getList();
-    }
-    // For pending/approved pages
-    else {
-      this.queryModel = new AgentFilter(0, 10);
-      this.getList();
-    }
-    op.hide();
-  }
-
   protected loadData(event: LazyLoadEvent) {
+    // Only update pagination when not filtering/resetting
     if (this.agents.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),
@@ -147,18 +174,23 @@ export class AgentListBaseComponent {
   }
 
   exportAgentList() {
+    if (this.isExporting) return;
+    this.isExporting = true;
+
     if (this.selectedStatus) {
       this.agentListService
         .exportAgentList({ status: this.selectedStatus })
         .subscribe({
           next: (res: any) => {
-            this.downloadFile(res);
             if (res.body.responseCode !== 'S100000') {
+              console.log(res);
               this.alertService.showCommonAlertMessage(
                 res.body.responseMessage,
                 res.body.responseCode
               );
+              return;
             }
+            this.downloadFile(res);
           },
           error: (err: any) => {
             console.log(err);
@@ -167,17 +199,21 @@ export class AgentListBaseComponent {
               err.error.responseCode
             );
           },
+          complete: () => {
+            this.isExporting = false;
+          },
         });
     } else {
       this.agentListService.exportAgentList({}).subscribe({
         next: (res: any) => {
-          this.downloadFile(res);
           if (res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
             );
+            return;
           }
+          this.downloadFile(res);
         },
         error: (err: any) => {
           console.log(err);
@@ -185,6 +221,9 @@ export class AgentListBaseComponent {
             err.error.responseMessage,
             err.error.responseCode
           );
+        },
+        complete: () => {
+          this.isExporting = false;
         },
       });
     }

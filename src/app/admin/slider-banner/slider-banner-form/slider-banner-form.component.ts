@@ -256,6 +256,26 @@ export class SliderBannerFormComponent implements OnInit {
     this.imageChanged = true;
     if (event?.target?.files?.length > 0) {
       let file = event.target.files[0];
+
+      // Check file size - max 2MB
+      const maxSize = 2 * 1024 * 1024; // 2MB in bytes
+      if (file.size >= maxSize) {
+        this.isImageUploaded = false;
+        this.alertService.showCommonAlertMessage(
+          'Image size exceeds maximum limit of 2MB. Please upload a smaller image.',
+          'error'
+        );
+
+        this.bannerForm.value.fileSource = null;
+        const inputElement = document.getElementById(
+          'bannerImage'
+        ) as HTMLInputElement;
+        if (inputElement) {
+          inputElement.value = '';
+        }
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = (e: any) => {
         const img = new Image();
@@ -278,7 +298,6 @@ export class SliderBannerFormComponent implements OnInit {
                     bannerImage: res.body.data,
                   });
                   this.updatedImage = this.fileServer + res.body.data;
-                  // console.log(this.updatedImage);
                 }
 
                 this.alertService.showCommonAlertMessage(

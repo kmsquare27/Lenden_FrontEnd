@@ -21,7 +21,7 @@ export interface DsrListConfig {
 }
 
 export class DsrFilter extends QueryModel {
-  status?: KycStatus;
+  status?: KycStatus | null;
   userIdentity?: string | null;
 }
 
@@ -35,11 +35,11 @@ export const DSR_LIST_CONFIGS: { [key: string]: DsrListConfig } = {
     defaultStatus: KycStatus.KYC_SUBMITTED,
     title: 'Pending DSRs',
   },
-  approved: {
-    showStatusFilter: false,
-    defaultStatus: KycStatus.KYC_APPROVED,
-    title: 'Approved DSRs',
-  },
+  // approved: {
+  //   showStatusFilter: false,
+  //   defaultStatus: KycStatus.KYC_APPROVED,
+  //   title: 'Approved DSRs',
+  // },
 };
 
 export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {

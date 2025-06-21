@@ -93,7 +93,7 @@
                 limitConfigDetails != null
               "
               placeholder="Select feature"
-              optionLabel="transactionFeatureName"
+              optionLabel="transactionFeatureDescription"
               optionValue="transactionFeatureCode"
               formControlName="transactionFeatureCode"
             ></p-dropdown>
@@ -261,8 +261,7 @@
             type="button"
             (click)="limitConfigDetails ? editLimitConfig() : addNewItem()"
           >
-            <i class="uil-plus"></i>
-            {{ limitConfigDetails ? "Update" : "Create" }}
+            {{ limitConfigDetails ? "Submit" : "Submit" }}
           </button>
         </div>
       </form>

@@ -1,93 +1,66 @@
 <div class="col-12">
-  <div class="card">
+  <div class="card shadow-sm mb-4">
     <div class="card-title">
-      <h3>{{ role ? "Edit" : "Create" }} Role</h3>
+      <h3 class="text-xl font-medium">{{ role ? "Edit" : "Create" }} Role</h3>
     </div>
-    <div class="">
+    <div class="p-3">
       <form [formGroup]="editForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="name">Role Name</label>
-            <div class="p-inputgroup">
-              <input
-                pInputText
-                id="name"
-                type="text"
-                formControlName="roleName"
-              />
+            <label htmlFor="name" class="block mb-2">Role Name</label>
+            <div class="p-inputgroup w-full">
+              <input pInputText id="name" type="text" formControlName="roleName" class="w-full" />
             </div>
           </div>
-          <div
-            *ngIf="role !== null"
-            class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <p-checkbox
-              inputId="isActive"
-              formControlName="isActive"
-              [binary]="true"
-            ></p-checkbox>
-            <label for="isActive" class="mx-2">Is Active</label>
+          <div *ngIf="role !== null" class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100 flex items-center">
+            <p-checkbox inputId="isAdmin" formControlName="isAdmin" [binary]="true"></p-checkbox>
+            <label for="isAdmin" class="mx-2">Is Admin</label>
           </div>
         </div>
       </form>
     </div>
   </div>
-  <div class="card flex justify-center" *ngIf="menus.length > 0">
-    <h4 class="p-3">Menu Permissions</h4>
-    <div class="card-body">
-      <div class="menu-section" *ngFor="let menu of menus">
+
+  <div class="card shadow-sm" *ngIf="menus.length > 0">
+    <h4 class="p-3 text-lg font-medium border-bottom w-100">Menu Permissions</h4>
+    <div class="card-body w-100 p-0">
+      <div class="menu-section mb-3" *ngFor="let menu of menus">
         <div class="menu-header p-2 bg-light">
-          <h5>{{ menu.menuName }}</h5>
+          <h5 class="m-0 font-medium">{{ menu.menuName }}</h5>
         </div>
         <div class="submenu-list">
-          <div
-            class="submenu-item row p-2"
-            *ngFor="let subMenu of menu.subMenus"
-          >
-            <div class="col-6">
-              {{ subMenu.menuName }}
-              <small class="text-muted d-block">{{ subMenu.menuUrl }}</small>
-            </div>
-            <div class="col-2">
-              <p-checkbox
-                [(ngModel)]="subMenu.browsePermission"
-                [binary]="true"
-                label="View"
-              >
-              </p-checkbox>
-            </div>
-            <div class="col-2">
-              <p-checkbox
-                [(ngModel)]="subMenu.modifyPermission"
-                [binary]="true"
-                label="Edit"
-              >
-              </p-checkbox>
-            </div>
-            <div class="col-2">
-              <p-checkbox
-                [(ngModel)]="subMenu.createPermission"
-                [binary]="true"
-                label="Create"
-              >
-              </p-checkbox>
+          <div class="submenu-item py-2 px-3" *ngFor="let subMenu of menu.subMenus; let last = last"
+            [ngClass]="{'border-bottom': !last}">
+            <div class="row m-0">
+              <div class="col-md-6 col-12 mb-2 mb-md-0 ps-0">
+                <span class="font-medium">{{ subMenu.menuName }}</span>
+                <small class="text-muted d-block">{{ subMenu.menuUrl }}</small>
+              </div>
+              <div class="col-4 col-md-2 flex items-center">
+                <p-checkbox [(ngModel)]="subMenu.browsePermission" [binary]="true" label="View"
+                  [disabled]="subMenu.browsePermission === null"></p-checkbox>
+              </div>
+              <div class="col-4 col-md-2 flex items-center">
+                <p-checkbox [(ngModel)]="subMenu.modifyPermission" [binary]="true" label="Edit"
+                  [disabled]="subMenu.modifyPermission === null"></p-checkbox>
+              </div>
+              <div class="col-4 col-md-2 flex items-center">
+                <p-checkbox [(ngModel)]="subMenu.createPermission" [binary]="true" label="Create"
+                  [disabled]="subMenu.createPermission === null"></p-checkbox>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="m-3 col-12 d-flex justify-content-center">
-      <button
-        class="btn btn-outline-secondary m-1"
-        [routerLink]="['/admin/role']"
-      >
-        Cancel
-      </button>
-      <button class="btn btn-primary m-1" type="button" (click)="submit()">
-        Submit
-      </button>
-    </div>
+  </div>
+
+  <div class="mt-4 d-flex justify-content-center">
+    <button class="btn btn-outline-secondary m-1 hover:bg-gray-100" [routerLink]="['/admin/role']">
+      Cancel
+    </button>
+    <button class="btn btn-primary m-1 hover:bg-blue-700" type="button" (click)="submit()">
+      Submit
+    </button>
   </div>
 </div>

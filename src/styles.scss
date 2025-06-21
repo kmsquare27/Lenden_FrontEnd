@@ -6,7 +6,7 @@
 // @import './assets/css/app-modern.min.css';
 @import "assets/layout/styles/layout/layout.scss";
 @import "~@fortawesome/fontawesome-free/css/all.min.css";
-
+@import "~@flaticon/flaticon-uicons/css/all/all.css";
 @import "./assets/scss/app-modern.scss";
 @import "./assets/scss/icons.scss";
 
@@ -28,6 +28,7 @@ body {
     margin-left: 5px;
   }
 }
+
 
 .confirm-dialog {
   &__accept {

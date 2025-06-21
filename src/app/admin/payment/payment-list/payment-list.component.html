@@ -64,14 +64,10 @@
               icon="pi pi-info-circle"
               class="p-button-rounded p-button-success p-button-text"
             ></button> -->
-            <button
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Edit" tooltipPosition="top"
               [routerLink]="['/admin/payment/payment-edit', biller.billerCode]"
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-pencil"
-              class="p-button-rounded p-button-secondary p-button-text"
-            ></button>
+            ></p-button>
           </td>
         </tr>
       </ng-template>

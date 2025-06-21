@@ -23,7 +23,7 @@ import { ImageModule } from 'primeng/image';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import moment from 'moment';
-
+import { DialogModule } from 'primeng/dialog';
 @Component({
   selector: 'app-merchant-registration',
   standalone: true,
@@ -35,6 +35,7 @@ import moment from 'moment';
     UIComponentModule,
     FileUploadModule,
     ImageModule,
+    DialogModule,
   ],
   templateUrl: './merchant-registration.component.html',
   styleUrls: ['./merchant-registration.component.scss'],
@@ -74,7 +75,7 @@ export class MerchantRegistrationComponent implements OnInit {
     BusinessServiceChannel: [],
     BUSINESS_TYPE: [],
   };
-
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
   bankList: { label: string; value: string }[] = [];
   branchList: { label: string; value: string }[] = [];
   markFormGroupTouched(formGroup: FormGroup): void {
@@ -97,6 +98,9 @@ export class MerchantRegistrationComponent implements OnInit {
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture, tradeLicense')
   fileUploads!: QueryList<any>;
+
+  showBulkUploadResult = false;
+  bulkUploadResult: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -249,9 +253,22 @@ export class MerchantRegistrationComponent implements OnInit {
   }
 
   private logInvalidFields(form: FormGroup): void {
-    Object.keys(form.controls)
+    const invalidFields = Object.keys(form.controls)
       .filter((key) => form.get(key)?.invalid)
-      .forEach((key) => console.log(`Field ${key} is invalid`));
+      .map((key) => {
+        // Convert camelCase to readable format (e.g., fullName -> Full Name)
+        const readableKey = key
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/^./, (str) => str.toUpperCase());
+        return readableKey;
+      });
+
+    if (invalidFields.length > 0) {
+      const message = `Please fill in the following required fields: ${invalidFields.join(
+        ', '
+      )}`;
+      this.alertService.showAlertMessage(message, 'ERROR');
+    }
   }
 
   previousStep(): void {
@@ -915,6 +932,15 @@ export class MerchantRegistrationComponent implements OnInit {
     saveAs(file);
   }
 
+  downloadBulk(res: any) {
+    const fileName = 'Merchant-Onboarding-Bulk-Upload-Result';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
+
   onBulkUpload(event: any): void {
     const file = event.target.files[0];
     if (!file) return;
@@ -930,18 +956,39 @@ export class MerchantRegistrationComponent implements OnInit {
     formData.append('file', file);
     this.merchantService.bulkMerchantOnboarding(formData).subscribe({
       next: (res: any) => {
-        if (res.responseCode.startsWith('S')) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          event.target.value = '';
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
+        this.bulkUploadResult = res;
+        this.showBulkUploadResult = true;
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+
+  closeBulkUploadResultDialog() {
+    this.showBulkUploadResult = false;
+    this.bulkUploadResult = null;
+  }
+  downloadBulkUploadFile(url: string): void {
+    if (!url) return;
+    // You may need to adjust IMAGE_BASE_URL import if needed
+    const token = sessionStorage.getItem('authtoken');
+    if (!token) {
+      this.alertService.showCommonAlertMessage('No token found', 'ERROR');
+      return;
+    }
+    this.merchantService.downloadBulkResult(url, token).subscribe({
+      next: (res: any) => {
+        this.downloadBulk(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }

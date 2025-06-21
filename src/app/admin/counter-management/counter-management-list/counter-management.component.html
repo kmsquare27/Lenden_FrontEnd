@@ -63,37 +63,26 @@
           <td>{{ data.email }}</td>
           <td>{{ data.mobileNo }}</td>
           <td>{{ getStatus(data.status) }}</td>
-          <td>{{ data.createdDate }}</td>
+          <td>{{ data.createdDate | date }}
+            <small class="text-muted d-block">{{
+              data?.createdDate | date : "h:mm a"
+              }}</small>
+          </td>
+          
           <td>{{ getSmsReceiverTypeName(data.smsReceiverType) }}</td>
           <td>
-            <div class="btn-wrapper text-left">
-              <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-eye"
-                pTooltip="Details" tooltipPosition="top"
-                class="p-button-rounded p-button-secondary p-button-text"
-                [routerLink]="['/admin/counter-management', 'details',data?.userName]"
-              ></button>
-              <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-pencil"
+            <div class="btn-wrapper">
+              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                pTooltip="View Details" tooltipPosition="top"
+                [routerLink]="['/admin/counter-management', 'details',data?.userName]"></p-button>
+              <p-button icon="fa-regular fa-pen-to-square"
+                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
                 pTooltip="Edit" tooltipPosition="top"
-                class="p-button-rounded p-button-secondary p-button-text"
-                [routerLink]="['/admin/counter-management', 'edit',data?.userName]"
-                ></button>
-                <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-key"
+                [routerLink]="['/admin/counter-management', 'edit',data?.userName]"></p-button>
+              <p-button icon="pi pi-key"
+                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
                 pTooltip="Change Password" tooltipPosition="top"
-                class="p-button-rounded p-button-danger p-button-text"
-                [routerLink]="['/admin/counter-management', 'counter-change-password',data?.userName]"
-                ></button>
+                [routerLink]="['/admin/counter-management', 'counter-change-password',data?.userName]"></p-button>
             </div>
           </td>
         </tr>

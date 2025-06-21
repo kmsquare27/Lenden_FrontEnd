@@ -637,6 +637,37 @@ const routes: Routes = [
         path: 'pra',
         loadChildren: () => import('./pra/pra.module').then((m) => m.PRAModule),
       },
+      {
+        path: 'menu',
+        loadChildren: () =>
+          import('./menu-add/menu-add.module').then((m) => m.MenuAddModule),
+      },
+      {
+        path: 'complain',
+        loadChildren: () =>
+          import('./dispute-management/dispute-management.module').then(
+            (m) => m.DisputeManagementModule
+          ),
+      },
+      {
+        path: 'ekyc',
+        loadChildren: () =>
+          import('./ekyc/ekyc.module').then((m) => m.EkycModule),
+      },
+      {
+        path: 'transaction-feature-mapping',
+        loadChildren: () =>
+          import(
+            './transaction-feature-mapping/transaction-feature-mapping.module'
+          ).then((m) => m.TransactionFeatureMappingModule),
+      },
+      {
+        path: 'fraud-management',
+        loadChildren: () =>
+          import('./fraud-management/fraud-management.module').then(
+            (m) => m.FraudManagementModule
+          ),
+      },
     ],
   },
 ];

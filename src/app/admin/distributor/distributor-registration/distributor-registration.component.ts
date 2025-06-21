@@ -21,7 +21,7 @@ import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { CommonService } from 'src/app/shared/services/common.service';
 import moment from 'moment';
 import * as saveAs from 'file-saver';
-
+import { DialogModule } from 'primeng/dialog';
 // First, define an interface for the branch structure
 interface Branch {
   branchName: string;
@@ -39,6 +39,7 @@ interface Branch {
     UIComponentModule,
     FileUploadModule,
     ImageModule,
+    DialogModule,
   ],
   templateUrl: './distributor-registration.component.html',
   styleUrls: ['./distributor-registration.component.scss'],
@@ -63,6 +64,7 @@ export class DistributorRegistrationComponent {
     'License Information',
     'Attachment',
   ];
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
   walletNo: string = '';
   divisionOptions: { label: string; value: string }[] = [];
   districtOptions: { label: string; value: string }[] = [];
@@ -99,6 +101,9 @@ export class DistributorRegistrationComponent {
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture, tradeLicense')
   fileUploads!: QueryList<any>;
+
+  showBulkUploadResult = false;
+  bulkUploadResult: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -294,13 +299,23 @@ export class DistributorRegistrationComponent {
     }
   }
 
-  logInvalidFields(form: any): void {
-    Object.keys(form.controls).forEach((controlName) => {
-      const control = form.get(controlName);
-      if (control?.invalid) {
-        console.log(`Field ${controlName} is invalid`);
-      }
-    });
+  private logInvalidFields(form: FormGroup): void {
+    const invalidFields = Object.keys(form.controls)
+      .filter((key) => form.get(key)?.invalid)
+      .map((key) => {
+        // Convert camelCase to readable format (e.g., fullName -> Full Name)
+        const readableKey = key
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/^./, (str) => str.toUpperCase());
+        return readableKey;
+      });
+
+    if (invalidFields.length > 0) {
+      const message = `Please fill in the following required fields: ${invalidFields.join(
+        ', '
+      )}`;
+      this.alertService.showAlertMessage(message, 'ERROR');
+    }
   }
 
   previousStep(): void {
@@ -895,26 +910,36 @@ export class DistributorRegistrationComponent {
   }
 
   exportDistributorOnboardingTemplate() {
-    this.distributorRegistration.exportDistributorOnboardingTemplate().subscribe({
-      next: (res: any) => {
-        this.downloadFile(res);
-        if (res.body.responseCode !== 'S100000') {
+    this.distributorRegistration
+      .exportDistributorOnboardingTemplate()
+      .subscribe({
+        next: (res: any) => {
+          this.downloadFile(res);
+          if (res.body.responseCode !== 'S100000') {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+        },
+        error: (err: any) => {
           this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
+            err.error.responseMessage,
+            err.error.responseCode
           );
-        }
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
+        },
+      });
   }
   downloadFile(res: any) {
     const fileName = 'Distributor-Onboarding-Template';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
+  downloadBulk(res: any) {
+    const fileName = 'Distributor-Onboarding-Bulk-Upload-Result';
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
     const file = new File([blob], fileName + '.xlsx', {
       type: 'application/vnd.ms.excel',
@@ -936,18 +961,38 @@ export class DistributorRegistrationComponent {
     formData.append('file', file);
     this.distributorRegistration.bulkDistributorOnboarding(formData).subscribe({
       next: (res: any) => {
-        if (res.responseCode.startsWith('S')) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          event.target.value = '';
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
+        this.bulkUploadResult = res;
+        this.showBulkUploadResult = true;
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+  closeBulkUploadResultDialog() {
+    this.showBulkUploadResult = false;
+    this.bulkUploadResult = null;
+  }
+  downloadBulkUploadFile(url: string): void {
+    if (!url) return;
+    // You may need to adjust IMAGE_BASE_URL import if needed
+    const token = sessionStorage.getItem('authtoken');
+    if (!token) {
+      this.alertService.showCommonAlertMessage('No token found', 'ERROR');
+      return;
+    }
+    this.distributorRegistration.downloadBulkResult(url, token).subscribe({
+      next: (res: any) => {
+        this.downloadBulk(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }

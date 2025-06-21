@@ -3,13 +3,13 @@ import { RouterModule, Routes } from '@angular/router';
 import { OnboardingComponent } from './onboarding/onboarding.component';
 import { AllPraComponent } from './all-pra/all-pra.component';
 import { PendingListComponent } from './pending-list/pending-list.component';
-import { ApprovedListComponent } from './approved-list/approved-list.component';
+// import { ApprovedListComponent } from './approved-list/approved-list.component';
 const routes: Routes = [
   { path: '', component: AllPraComponent },
   { path: 'pra-onboarding', component: OnboardingComponent },
   { path: 'all', component: AllPraComponent },
   { path: 'pending-list', component: PendingListComponent },
-  { path: 'approved-list', component: ApprovedListComponent },
+  // { path: 'approved-list', component: ApprovedListComponent },
 ];
 
 @NgModule({

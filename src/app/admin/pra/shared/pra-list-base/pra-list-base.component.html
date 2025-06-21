@@ -78,6 +78,7 @@
     </p-overlayPanel>
 
     <p-table
+      #dataTable
       [value]="PRAs"
       [lazy]="true"
       [paginator]="true"
@@ -127,29 +128,25 @@
               merchant.onboarderUserType
             }}</small>
           </td>
-          <td>{{ merchant.requstedAt | date : "MMM d, y, h:mm a" }}</td>
+          <td>{{ merchant.requstedAt | date }}
+            <small class="text-muted d-block">{{
+              merchant.requstedAt | date : "h:mm a"
+              }}</small>
+          </td>
           <td>
             <div class="btn-wrapper text-left">
-              <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-info-circle"
-                class="p-button-rounded p-button-success p-button-text"
+              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                pTooltip="View Details" tooltipPosition="top"
                 [routerLink]="['/admin/merchant/details', merchant.phoneNumber]"
-              ></button>
-              <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-clock"
-                class="p-button-rounded p-button-warning p-button-text"
-                [disabled]="
-                  merchant.userLevel === 'KYC_REJECTED' ||
-                  merchant.userLevel === 'KYC_APPROVED'
-                "
+              ></p-button>
+              <p-button
+                *ngIf="merchant.userLevel !== 'KYC_APPROVED' && merchant.userLevel !== 'KYC_REJECTED'" 
+                icon="fi fi-rs-memo-circle-check"
+                styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
+                pTooltip="Approve or Reject"
+                tooltipPosition="top"
                 (click)="updateMerchantStatus(merchant)"
-              ></button>
+              ></p-button>
             </div>
           </td>
         </tr>

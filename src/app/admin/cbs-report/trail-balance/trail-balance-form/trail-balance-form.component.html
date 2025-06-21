@@ -1,79 +1,118 @@
 <div class="col-12">
   <div class="card">
-    <div class="card-title">
-      <h3>Trial Balance</h3>
+    <div class="card-title flex justify-between items-center">
+      <p class="text-2xl text-black">Trial Balance</p>
+      <button
+        class="flex flex-row items-center gap-2 border border-[#D9DDE3] text-gray-600 bg-[#D9DDE3] px-3 py-2 rounded-lg"
+        *ngIf="isResponse"
+        [disabled]="trailBalanceList.length === 0"
+        (click)="exportReport()"
+      >
+        <img
+          src="assets/images/svg/cloud.svg"
+          alt="Export Icon"
+          class="w-4 h-4"
+        />
+        <span>Export</span>
+      </button>
     </div>
-    <div class="col-12 border-red">
+
+    <div class="border border-[#D9DDE3] rounded-md bg-[#F6F8FD] p-4">
       <form [formGroup]="trialBalanceForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
-          <div class="field col-6 md:col-12 p-2">
-            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-              <label htmlFor="startDate">Start Date<span class="required">*</span></label>
+        <div class="flex flex-col md:flex-row gap-4 items-center w-full">
+          <div class="flex flex-col md:flex-row gap-4 flex-grow w-full">
+            <!-- Start Date -->
+            <div class="flex flex-col flex-1">
+              <label htmlFor="startDate" class="mb-1 font-medium">
+                Start Date<span class="text-red-500">*</span>
+              </label>
               <p-calendar
                 [showIcon]="true"
                 inputId="startDate"
                 [maxDate]="maxFromDate"
                 formControlName="startDate"
-                (onSelect)="onDateSelect($event,'start')">
-              </p-calendar>
+                (onSelect)="onDateSelect($event, 'start')"
+                styleClass="w-full"
+              ></p-calendar>
             </div>
-            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-              <label htmlFor="endDate">End Date<span class="required">*</span></label>
+
+            <!-- End Date -->
+            <div class="flex flex-col flex-1">
+              <label htmlFor="endDate" class="mb-1 font-medium">
+                End Date<span class="text-red-500">*</span>
+              </label>
               <p-calendar
                 [showIcon]="true"
                 inputId="endDate"
                 [maxDate]="maxToDate"
                 [minDate]="minToDate"
                 formControlName="endDate"
-                (onSelect)="onDateSelect($event,'end')">
-              </p-calendar>
+                (onSelect)="onDateSelect($event, 'end')"
+                styleClass="w-full"
+              ></p-calendar>
             </div>
           </div>
-        </div>
 
+          <div class="flex flex-col md:flex-row gap-2 mt-3 md:mt-0">
+            <button
+              class="border border-[#0083CB] text-white bg-[#0083CB] px-3 py-[6px] rounded-md"
+              type="button"
+              [disabled]="trialBalanceForm.invalid"
+              (click)="searchTrailBalance()"
+            >
+              Search
+            </button>
 
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button
-            class="btn btn-primary m-1"
-            type="button"
-            [disabled]="trialBalanceForm.invalid"
-            (click)="searchTrailBalance()">
-            {{ "Search" }}
-          </button>
+            <img
+              src="assets/images/svg/refreshButton.svg"
+              alt="Refresh"
+              role="button"
+              tabindex="0"
+              class="w-[80px] h-[32px]"
+              (click)="window.location.reload()"
+              (keydown.enter)="window.location.reload()"
+            />
+          </div>
         </div>
       </form>
     </div>
-    <div *ngIf="isResponse">
-      <div class="user-list-header__action col-12 text-right">
-        <button class="btn btn-primary m-1 " [disabled]="trailBalanceList.length === 0" (click)="exportReport()">
-          Export
-        </button>
-      </div>
-      <p-table [value]="rows"
-      [lazy]="true"
-      (onLazyLoad)="loadData($event)"
-      [rows]="rowss"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="noOfRows"
-      [paginator]="true"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-      <!-- <p-table  [value]="rows"> -->
+
+    <div *ngIf="isResponse" class="border border-[#D9DDE3] rounded-md mt-4">
+      <p-table
+        [value]="rows"
+        [lazy]="true"
+        (onLazyLoad)="loadData($event)"
+        [rows]="rowss"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+        [totalRecords]="noOfRows"
+        [paginator]="true"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        styleClass="w-full"
+      >
         <ng-template pTemplate="header">
-          <tr>
-            <th>SL</th>
-            <th *ngFor="let columnName of columnNames">{{ columnName | keyToLabel }}</th>
+          <tr class="bg-[#EEF2FB]">
+            <th class="border-y border-[#D9DDE3] p-3">SL</th>
+            <th
+              *ngFor="let columnName of columnNames"
+              class="border-y border-[#D9DDE3] p-3"
+            >
+              {{ columnName | keyToLabel }}
+            </th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-rowData let-i="rowIndex">
-          <tr >
-            <td> {{i+1}} </td>
-            <td *ngFor="let rowValue of rowData">
-              {{rowValue}}
+          <tr class="{{ i % 2 === 0 ? 'bg-white' : 'bg-slate-500' }}">
+            <td class="border-b border-[#D9DDE3] p-3">{{ i + 1 }}</td>
+            <td
+              *ngFor="let rowValue of rowData"
+              class="border-b border-[#D9DDE3]p-3"
+            >
+              {{ rowValue }}
             </td>
           </tr>
         </ng-template>
       </p-table>
-  </div>
+    </div>
   </div>
 </div>

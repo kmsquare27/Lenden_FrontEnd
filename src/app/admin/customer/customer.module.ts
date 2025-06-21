@@ -34,7 +34,7 @@ import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { CustomerListBaseComponent } from './shared/customer-list-base/customer-list-base.component';
 import { AllCustomerComponent } from './all-customer/all-customer.component';
-import { ApprovedCustomerComponent } from './approved-customer/approved-customer.component';
+// import { ApprovedCustomerComponent } from './approved-customer/approved-customer.component';
 import { PendingCustomerComponent } from './pending-customer/pending-customer.component';
 import { FileUploadModule } from 'primeng/fileupload';
 import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './customer-access-details/customer-details.component';
@@ -59,8 +59,8 @@ import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './cu
     CustomerOnboardStepFourComponent,
     CustomerListBaseComponent,
     AllCustomerComponent,
-    ApprovedCustomerComponent,
-    PendingCustomerComponent,
+      // ApprovedCustomerComponent,
+      PendingCustomerComponent,
   ],
   imports: [
     CommonModule,

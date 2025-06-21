@@ -83,7 +83,11 @@
         <td>{{ request.branchName }}</td>
         <td>{{ request.accountName }}</td>
         <td>{{ request.routingNumber }}</td>
-        <td>{{ request.depositeDate }}</td>
+        <td>{{ request.depositeDate | date }}
+          <small class="text-muted d-block">{{
+            request.depositeDate | date : "h:mm a"
+            }}</small>
+        </td>
         <td>{{ request.transactionNumber }}</td>
         <td>{{ request.referenceNo }}</td>
         <td>{{ request.approvedDate | date }}</td>
@@ -124,15 +128,9 @@
         </td>
         <td>
           <!-- <button [disabled]=" request.status !== 1 || (request.status !== 1 || request.isEditable === false)" pButton pRipple type="button" icon="pi pi-pencil" -->
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-info-circle"
-            class="p-button-rounded p-button-secondary p-button-text"
-            [routerLink]="['/admin/distributor/e-money/details']"
-            [state]="{ selectedRequest: request }"
-          ></button>
+          <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+            pTooltip="Edit" tooltipPosition="top" [routerLink]="['/admin/distributor/e-money/details']"
+            [state]="{ selectedRequest: request }"></p-button>
         </td>
       </tr>
     </ng-template>

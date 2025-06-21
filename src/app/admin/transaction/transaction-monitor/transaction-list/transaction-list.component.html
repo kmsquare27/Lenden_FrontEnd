@@ -37,27 +37,30 @@
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="search">Transaction Feature</label>
-                <p-dropdown [options]="transactionFeatures" [filter]="false"
-                  placeholder="Select feature"
-                  optionLabel="transactionFeatureName" optionValue="transactionFeatureCode"
+                <p-dropdown [options]="transactionFeatures" [filter]="false" placeholder="Select feature"
+                  optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
                   [(ngModel)]="queryModel.transactionFeatureCode"></p-dropdown>
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="username">Sender</label>
-                <input pInputText id="username" type="text" [(ngModel)]="queryModel.senderWalletNo" (ngModelChange)="onFieldChange($event, 'senderWalletNo')" />
+                <input pInputText id="username" type="text" [(ngModel)]="queryModel.senderWalletNo"
+                  (ngModelChange)="onFieldChange($event, 'senderWalletNo')" />
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="search">Receiver</label>
-                <input pInputText id="search" type="text" [(ngModel)]="queryModel.receiverWalletNo" (ngModelChange)="onFieldChange($event, 'receiverWalletNo')"/>
+                <input pInputText id="search" type="text" [(ngModel)]="queryModel.receiverWalletNo"
+                  (ngModelChange)="onFieldChange($event, 'receiverWalletNo')" />
               </div>
 
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="username">Transaction Reference No</label>
-                <input pInputText id="username" type="text" [(ngModel)]="queryModel.transactionRefNo" (ngModelChange)="onFieldChange($event, 'transactionRefNo')"/>
+                <input pInputText id="username" type="text" [(ngModel)]="queryModel.transactionRefNo"
+                  (ngModelChange)="onFieldChange($event, 'transactionRefNo')" />
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="username">Transaction Amount</label>
-                <input pInputText id="amount" type="number" [(ngModel)]="queryModel.amount" (ngModelChange)="queryModel.amount= $event.trim()"/>
+                <input pInputText id="amount" type="number" [(ngModel)]="queryModel.amount"
+                  (ngModelChange)="queryModel.amount= $event.trim()" />
               </div>
               <div class="field col-6 md:col-12 p-2">
                 <label htmlFor="state">Status</label>
@@ -91,12 +94,11 @@
     </div>
 
     <p-table [value]="transactionList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-      [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="totalSize" [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+      [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
       <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
+        <tr>
+          <th>SL</th>
           <th>Wallet No.</th>
           <th>Transaction Reference</th>
           <th>Journal Entry Reference</th>
@@ -109,7 +111,7 @@
           <th>Charge</th>
           <th>Grand Total</th>
           <th>Charge Bearer</th>
-          <th>Dynamic Details</th> 
+          <!-- <th>Dynamic Details</th>  -->
           <th>Remarks</th>
           <th>Date</th>
           <th>Action</th>
@@ -117,7 +119,7 @@
       </ng-template>
       <ng-template pTemplate="body" let-i="rowIndex" let-transactionInfo>
         <tr>
-        <td>{{i + 1}}</td>
+          <td>{{i + 1}}</td>
           <td>{{ transactionInfo.userIdentity }}</td>
           <td>{{ transactionInfo.transactionRef }}</td>
           <td>{{ transactionInfo.journalEntryRef }}</td>
@@ -130,7 +132,7 @@
           <td>{{ transactionInfo.charge }}</td>
           <td>{{ transactionInfo.grandTotal }}</td>
           <td>{{ transactionInfo.chargeBearer }}</td>
-          <td> 
+          <!-- <td> 
             {{transactionInfo.dynamicDetails | slice: 0:20}}
             <span *ngIf="transactionInfo?.dynamicDetails?.length > 20">...</span>
             <span>
@@ -138,12 +140,13 @@
                       class="p-button-rounded p-button-secondary p-button-text"
                       (click)="show(transactionInfo?.dynamicDetails, transactionInfo.transactionRef)"></button>
             </span>
-          </td> 
+          </td>  -->
           <td>{{ transactionInfo.remarks }}</td>
           <td>{{ transactionInfo.transactionDate }}</td>
           <td>
-            <button [routerLink]="['./', 'details', transactionInfo.transactionRef]" pButton pRipple type="button"
-              icon="pi pi-info-circle" class="p-button-rounded p-button-success p-button-text"></button>
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
+              [routerLink]="['./', 'details', transactionInfo.transactionRef]"></p-button>
           </td>
         </tr>
       </ng-template>

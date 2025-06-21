@@ -1,5 +1,5 @@
 <div class="col-12">
-  <div class="card" *ngIf="userForm">
+  <div class="card min-h-screen" *ngIf="userForm">
     <div class="card-title">
       <h3>{{ userData ? "Edit User Info" : "Create User" }}</h3>
     </div>
@@ -8,30 +8,15 @@
         <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="firstname">Firstname <span class="required">*</span></label>
-            <input
-              pInputText
-              id="firstname"
-              type="text"
-              formControlName="firstName"
-            />
+            <input pInputText id="firstname" type="text" formControlName="firstName" />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="lastname">Lastname <span class="required">*</span></label>
-            <input
-              pInputText
-              id="lastname"
-              type="text"
-              formControlName="lastName"
-            />
+            <input pInputText id="lastname" type="text" formControlName="lastName" />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="userName">Username <span class="required">*</span></label>
-            <input
-              pInputText
-              id="userName"
-              type="text"
-              formControlName="userName"
-            />
+            <input pInputText id="userName" type="text" formControlName="userName" />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="email">Email <span class="required">*</span></label>
@@ -40,42 +25,30 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="role">Role <span class="required">*</span></label>
-            <p-multiSelect
-              [options]="roles"
-              placeholder="Select roles"
-              optionLabel="name"
-              optionValue="id"
-              formControlName="roleId"
-              [filter]="true"
-              filterBy="name"
-            ></p-multiSelect>
+            <p-dropdown [options]="roles" placeholder="Select role" optionLabel="name" optionValue="id"
+              formControlName="roleId" [filter]="true" filterBy="name"></p-dropdown>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="phone">Phone <span class="required">*</span></label>
             <input pInputText id="phoneNumber" type="text" formControlName="phoneNumber" />
           </div>
           <div *ngIf="userData" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox formControlName="isActive" inputId="isActive"
-            [binary]="true"></p-checkbox>
+            <p-checkbox formControlName="isActive" inputId="isActive" [binary]="true"></p-checkbox>
             <label for="isActive" class="mx-2">Is Active <span class="required">*</span></label>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <p-checkbox formControlName="twoFactorAuthEnabled" inputId="twoFactorAuthEnabled" [binary]="true"></p-checkbox>
             <label for="twoFactorAuthEnabled" class="mx-2">Two Factor Authentication</label>
-          </div>
+          </div> -->
 
         </div>
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
           <button class="btn btn-outline-danger m-1" [routerLink]="['./', '']">
             Cancel
           </button>
-          <button
-            class="btn btn-primary m-1"
-            type="button"
-            [disabled]="!userData && !userForm.valid"
-            (click)="userData ? editUserInfo() : AddNewUser()"
-          >
+          <button class="btn btn-primary m-1" type="button" [disabled]="!userData && !userForm.valid"
+            (click)="userData ? editUserInfo() : AddNewUser()">
             <i class="uil-user-plus"></i>
             {{ userData ? "Edit User Info" : "Create User" }}
           </button>

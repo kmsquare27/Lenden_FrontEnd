@@ -22,6 +22,7 @@ import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthval
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerService } from '../customer.service';
+import { DialogModule } from 'primeng/dialog';
 interface DropdownOption {
   label: string;
   value: string;
@@ -47,6 +48,7 @@ interface FileUploadConfig {
     UIComponentModule,
     FileUploadModule,
     ImageModule,
+    DialogModule,
   ],
   templateUrl: './customer-registration.component.html',
   styleUrls: ['./customer-registration.component.scss'],
@@ -60,6 +62,9 @@ export class CustomerRegistrationComponent implements OnInit {
   // Step Management
   currentStep = 0;
   readonly steps = ['Basic Information', 'Attachment'];
+
+  // Default Date for Calendar
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
 
   // Form Data
   walletNo: string = '';
@@ -84,7 +89,8 @@ export class CustomerRegistrationComponent implements OnInit {
 
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture') fileUploads!: QueryList<any>;
-
+  showBulkUploadResult = false;
+  bulkUploadResult: any = null;
   // Add this configuration array
   fileUploadConfigs: FileUploadConfig[] = [
     { fieldName: 'nidFront', label: 'Choose NID Front' },
@@ -173,10 +179,6 @@ export class CustomerRegistrationComponent implements OnInit {
     } else {
       currentForm.markAllAsTouched();
       this.logInvalidFields(currentForm);
-      this.alertService.showWarningMessage(
-        'Please fill the required fields',
-        `Step ${this.currentStep + 1}: ${this.steps[this.currentStep]}`
-      );
     }
   }
 
@@ -187,9 +189,21 @@ export class CustomerRegistrationComponent implements OnInit {
   }
 
   private logInvalidFields(form: FormGroup): void {
-    Object.keys(form.controls)
+    const invalidFields = Object.keys(form.controls)
       .filter((key) => form.get(key)?.invalid)
-      .forEach((key) => console.log(`Field ${key} is invalid`));
+      .map((key) => {
+        const readableKey = key
+          .replace(/([A-Z])/g, ' $1')
+          .replace(/^./, (str) => str.toUpperCase());
+        return readableKey;
+      });
+
+    if (invalidFields.length > 0) {
+      const message = `Please fill in the following required fields: ${invalidFields.join(
+        ', '
+      )}`;
+      this.alertService.showAlertMessage(message, 'ERROR');
+    }
   }
 
   previousStep(): void {
@@ -640,6 +654,15 @@ export class CustomerRegistrationComponent implements OnInit {
     saveAs(file);
   }
 
+  downloadBulk(res: any) {
+    const fileName = 'Customer-Onboarding-Bulk-Upload-Result';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
+
   // Add new method to handle bulk upload
   onBulkUpload(event: any): void {
     const file = event.target.files[0];
@@ -656,18 +679,38 @@ export class CustomerRegistrationComponent implements OnInit {
     formData.append('file', file);
     this.customerService.bulkCustomerOnboarding(formData).subscribe({
       next: (res: any) => {
-        if (res.responseCode.startsWith('S')) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          event.target.value = '';
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
+        this.bulkUploadResult = res;
+        this.showBulkUploadResult = true;
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+  closeBulkUploadResultDialog() {
+    this.showBulkUploadResult = false;
+    this.bulkUploadResult = null;
+  }
+  downloadBulkUploadFile(url: string): void {
+    if (!url) return;
+    // You may need to adjust IMAGE_BASE_URL import if needed
+    const token = sessionStorage.getItem('authtoken');
+    if (!token) {
+      this.alertService.showCommonAlertMessage('No token found', 'ERROR');
+      return;
+    }
+    this.customerService.downloadBulkResult(url, token).subscribe({
+      next: (res: any) => {
+        this.downloadBulk(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }

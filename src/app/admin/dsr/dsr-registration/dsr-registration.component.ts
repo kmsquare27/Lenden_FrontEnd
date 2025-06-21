@@ -6,23 +6,22 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { filter, take } from 'rxjs/operators';
-import { FileService } from 'src/app/core/services/file.service';
-import { AddressServiceService } from 'src/app/shared/services/address-service.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { DsrRegistrationService } from '../dsr-registration.service';
 import { Router } from '@angular/router';
-import { UserType } from 'src/app/shared/common/common.constant';
-import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import * as saveAs from 'file-saver';
+import moment from 'moment';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
+import { filter, take } from 'rxjs/operators';
+import { FileService } from 'src/app/core/services/file.service';
+import { UserType } from 'src/app/shared/common/common.constant';
+import { AddressServiceService } from 'src/app/shared/services/address-service.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import moment from 'moment';
-import * as saveAs from 'file-saver';
-
-
+import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { DsrRegistrationService } from '../dsr-registration.service';
+import { DialogModule } from 'primeng/dialog';
 interface DropdownOption {
   label: string;
   value: string;
@@ -43,6 +42,7 @@ interface District {
     UIComponentModule,
     FileUploadModule,
     ImageModule,
+    DialogModule
   ],
   templateUrl: './dsr-registration.component.html',
   styleUrls: ['./dsr-registration.component.scss'],
@@ -76,6 +76,7 @@ export class DSRRegistrationComponent implements OnInit {
   dropdownOptions: any = {
     GENDER: [],
   };
+  defaultCalendarDate = moment().subtract(18, 'years').toDate();
 
   imagePreview: { [key: string]: string } = {
     nidFront: '',
@@ -85,6 +86,9 @@ export class DSRRegistrationComponent implements OnInit {
   // Add ViewChildren to get references to p-fileUpload components
   @ViewChildren('nidFront, nidBack, picture')
   fileUploads!: QueryList<any>;
+
+  showBulkUploadResult = false;
+  bulkUploadResult: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -134,7 +138,7 @@ export class DSRRegistrationComponent implements OnInit {
       introducerWallet: [''],
       introducerName: [''],
       introducerNID: [''],
-      introducerPhone: [''],
+      introducerPhone: ['', [Validators.pattern('^[0-9]{11}$')]],
       introducerRelation: [''],
     });
 
@@ -297,6 +301,8 @@ export class DSRRegistrationComponent implements OnInit {
           this.distributorList = response.data.map((distributor: any) => ({
             label: `${distributor.walletNo} | ${distributor.fullName}`,
             value: distributor.walletNo,
+            walletNo: distributor.walletNo,
+            fullName: distributor.fullName,
           }));
         }
       },
@@ -567,6 +573,14 @@ export class DSRRegistrationComponent implements OnInit {
     });
     saveAs(file);
   }
+  downloadBulk(res: any) {
+    const fileName = 'DSR-Onboarding-Bulk-Upload-Result';
+    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
+    saveAs(file);
+  }
   onBulkUpload(event: any): void {
     const file = event.target.files[0];
     if (!file) return;
@@ -582,18 +596,37 @@ export class DSRRegistrationComponent implements OnInit {
     formData.append('file', file);
     this.dsrRegistration.bulkDSROnboarding(formData).subscribe({
       next: (res: any) => {
-        if (res.responseCode.startsWith('S')) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          event.target.value = '';
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        }
+        this.bulkUploadResult = res;
+        this.showBulkUploadResult = true;
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
+  }
+
+  closeBulkUploadResultDialog() {
+    this.showBulkUploadResult = false;
+    this.bulkUploadResult = null;
+  }
+
+  downloadBulkUploadFile(url: string): void {
+    if (!url) return;
+    // You may need to adjust IMAGE_BASE_URL import if needed
+    const token = sessionStorage.getItem('authtoken');
+    if (!token) {
+      this.alertService.showCommonAlertMessage('No token found', 'ERROR');
+      return;
+    }
+    this.dsrRegistration.downloadBulkResult(url, token).subscribe({
+      next: (res: any) => {
+        this.downloadBulk(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }

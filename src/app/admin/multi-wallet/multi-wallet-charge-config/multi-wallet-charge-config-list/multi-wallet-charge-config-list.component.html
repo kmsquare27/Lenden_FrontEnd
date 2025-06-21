@@ -55,17 +55,13 @@
           <td>{{ chargeInfo.chargeValueInPercent }}</td>
           <td>{{ chargeInfo.priority }}</td>
           <td>
-            <button
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-pencil"
-              class="p-button-rounded p-button-success p-button-text"
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Edit" tooltipPosition="top"
               [routerLink]="[
                 '/admin/multi-wallet/charge-config/details',
                 chargeInfo?.featureCode
               ]"
-            ></button>
+            ></p-button>
           </td>
         </tr>
       </ng-template>
@@ -104,8 +100,8 @@
                 [filter]="true"
                 placeholder="Select Feature"
                 [(ngModel)]="queryModel.featureCode"
-                optionLabel="value"
-                optionValue="key"
+                optionLabel="transactionFeatureDescription"
+                optionValue="transactionFeatureCode"
               ></p-dropdown>
             </div>
           </div>

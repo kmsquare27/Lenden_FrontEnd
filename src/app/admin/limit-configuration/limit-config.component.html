@@ -32,10 +32,10 @@
       <tr>
         <th scope="col">SL</th>
         <th scope="col">Transaction Title</th>
-        <th scope="col">Configuration Code</th>
+        <!-- <th scope="col">Configuration Code</th>
         <th scope="col">Category Code</th>
         <th scope="col">Feature Code</th>
-        <th scope="col">Group Code</th>
+        <th scope="col">Group Code</th> -->
         <th scope="col">Daily Limit</th>
         <th scope="col">Monthly Limit</th>
 
@@ -46,34 +46,26 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td>{{ limit.transactionTitle }}</td>
-        <td>{{ limit.transactionConfigCode }}</td>
+        <!-- <td>{{ limit.transactionConfigCode }}</td>
         <td>
           {{ limit.transactionCategoryName || limit.transactionCategoryCode }}
         </td>
         <td>
           {{ limit.transactionFeatureName || limit.transactionFeatureCode }}
         </td>
-        <td>{{ limit.groupCode }}</td>
+        <td>{{ limit.groupCode }}</td> -->
         <td>{{ limit.dailyTransactionAmountLimit }}</td>
         <td>{{ limit.monthlyTransactionAmountLimit }}</td>
 
         <td class="text-center">
-          <button
-            [routerLink]="['./', 'details', limit.transactionConfigCode]"
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-info-circle"
-            class="p-button-rounded p-button-success p-button-text"
-          ></button>
-          <button
-            [routerLink]="['./', 'edit', limit.transactionConfigCode]"
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-pencil"
-            class="p-button-rounded p-button-warning p-button-text"
-          ></button>
+          <div class="btn-wrapper">
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
+              [routerLink]="['./', 'details', limit.transactionConfigCode]"></p-button>
+            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit" tooltipPosition="top"
+              [routerLink]="['./', 'edit', limit.transactionConfigCode]"></p-button>
+          </div>
         </td>
       </tr>
     </ng-template>

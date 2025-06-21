@@ -77,7 +77,6 @@ export class MultiWalletChargeConfigListComponent {
     if (this.multiWalletChargeConfigList.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),
-        pageNumber: 0,
       };
       this.getList();
     }

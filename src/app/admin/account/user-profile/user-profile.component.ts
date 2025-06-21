@@ -8,25 +8,21 @@ import { AccountService } from 'src/app/auth/account.service';
   styleUrls: ['./user-profile.component.scss']
 })
 export class UserProfileComponent implements OnInit {
-
   account: Account | any;
 
-  constructor(
-    private accountService: AccountService
-  ) { }
+  constructor(private accountService: AccountService) {}
 
   ngOnInit() {
     this.getProfile();
   }
 
   getProfile() {
-    this.accountService.fetch()
-      .subscribe({
-        next: (res: any) => {
-          if (res.data !== null) {
-            this.account = res.data;
-          }
+    this.accountService.fetch().subscribe({
+      next: (res: any) => {
+        if (res.data !== null) {
+          this.account = res.data;
         }
-      })
+      },
+    });
   }
 }

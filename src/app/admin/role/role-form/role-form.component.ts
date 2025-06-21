@@ -1,16 +1,16 @@
-import { TempRequestService } from './../../../core/services/temp-request.service';
 import { HttpResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { finalize, Observable } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { TempRequestService } from './../../../core/services/temp-request.service';
 
+import { jwtDecode } from 'jwt-decode';
+import { DynamicMenuService } from '../../dynamic-menu/dynamic-menu.service';
 import { IRole, NewRole } from '../role.model';
 import { RoleService } from '../role.service';
-import { DynamicMenuService } from '../../dynamic-menu/dynamic-menu.service';
-
 type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<
   Omit<T, 'id'>
 > & { id: T['id'] };
@@ -25,7 +25,7 @@ type RoleFormDefaults = Pick<NewRole, 'id'>;
 
 type RoleFormGroupContent = {
   roleName: FormControl<IRole['roleName']>;
-  isActive: FormControl<IRole['isActive']>;
+  isAdmin: FormControl<IRole['isAdmin']>;
 };
 
 export type RoleFormGroup = FormGroup<RoleFormGroupContent>;
@@ -61,23 +61,54 @@ export class RoleFormComponent {
 
   ngOnInit(): void {
     const roleId = this.activatedRoute.snapshot.params['id'] || null;
-    console.log(roleId);
+    let decoded: any;
+
+    const token = sessionStorage.getItem('authtoken');
+    if (token) {
+      try {
+        decoded = jwtDecode<any>(token);
+      } catch (err) {
+        console.error('Invalid token', err);
+      }
+    }
+    // console.log(roleId);
     if (roleId !== null) {
-      this.getDetails(roleId);
+      this.getDetails(decoded.userRole[0]);
       this.isEditMode = true;
     }
 
     this.loadAllMenus();
   }
+  // loadMenuPermissions(roleId: string): void {
+  //   this.dynamicMenuService.menuByRole(roleId).subscribe({
+  //     next: (res) => {
+  //       this.menus = res.body.data.sort(
+  //         (a: any, b: any) => a.position - b.position
+  //       );
+  //       this.originalMenus = JSON.parse(JSON.stringify(this.menus));
+  //     },
+  //     error: (err) => {},
+  //   });
+  // }
+
   loadMenuPermissions(roleId: string): void {
     this.dynamicMenuService.menuByRole(roleId).subscribe({
       next: (res) => {
-        this.menus = res.body.data.sort(
-          (a: any, b: any) => a.position - b.position
-        );
+        this.menus = res.body.data.map((menu: any) => ({
+          ...menu,
+          subMenus: menu.subMenus.map((sub: any) => ({
+            ...sub,
+            browsePermission: sub.browsePermission === 'Y',
+            createPermission: sub.createPermission === 'Y',
+            modifyPermission: sub.modifyPermission === 'Y',
+            deletePermission: sub.deletePermission === 'Y',
+          })),
+        }));
         this.originalMenus = JSON.parse(JSON.stringify(this.menus));
       },
-      error: (err) => {},
+      error: (err) => {
+        console.error('Error loading menu permissions:', err);
+      },
     });
   }
 
@@ -88,13 +119,12 @@ export class RoleFormComponent {
           ...menu,
           subMenus: menu.subMenus.map((sub: any) => ({
             ...sub,
-            browsePermission: 'N',
-            createPermission: 'N',
-            modifyPermission: 'N',
-            deletePermission: 'N',
+            browsePermission: sub.browsePermission === null ? null : false,
+            createPermission: sub.createPermission === null ? null : false,
+            modifyPermission: sub.modifyPermission === null ? null : false,
+            deletePermission: sub.deletePermission === null ? null : false,
           })),
         }));
-
         this.originalMenus = JSON.parse(JSON.stringify(this.menus));
       },
       error: (err) => {
@@ -122,7 +152,7 @@ export class RoleFormComponent {
   }
 
   createRoleFormGroup(
-    role: RoleFormGroupInput = { id: null, isActive: true }
+    role: RoleFormGroupInput = { id: null, isAdmin: true }
   ): RoleFormGroup {
     const roleRawValue = {
       ...this.getFormDefaults(),
@@ -137,7 +167,7 @@ export class RoleFormComponent {
           Validators.minLength(3),
         ],
       }),
-      isActive: new FormControl(roleRawValue.isActive),
+      isAdmin: new FormControl(roleRawValue.isAdmin),
     });
   }
 
@@ -148,7 +178,7 @@ export class RoleFormComponent {
   loadData() {
     this.previousData = {
       name: this.role?.name,
-      isActive: this.role?.isActive,
+      isAdmin: this.role?.isAdmin,
     };
 
     this.updatedData = {
@@ -157,22 +187,55 @@ export class RoleFormComponent {
 
     this.displayData = JSON.stringify(this.updatedData);
   }
+
   collectMenuPermissions(): any[] {
     const permissions: any[] = [];
-    this.menus.forEach((menu) => {
-      menu.subMenus.forEach((subMenu: any) => {
-        const { roleId, ...filteredSubMenu } = subMenu;
-        permissions.push({
-          ...filteredSubMenu,
-          roleId: null,
-          menuLinkId: subMenu.menuLinkId,
-          browsePermission: subMenu.browsePermission === true ? 'Y' : 'N',
-          createPermission: subMenu.createPermission === true ? 'Y' : 'N',
-          modifyPermission: subMenu.modifyPermission === true ? 'Y' : 'N',
-          deletePermission: subMenu.deletePermission === true ? 'Y' : 'N',
-        });
+
+    this.menus.forEach((menu, menuIndex) => {
+      menu.subMenus.forEach((subMenu: any, subMenuIndex: number) => {
+        const originalSubMenu =
+          this.originalMenus[menuIndex]?.subMenus[subMenuIndex];
+        const hasChanges =
+          subMenu.browsePermission !== originalSubMenu?.browsePermission ||
+          subMenu.createPermission !== originalSubMenu?.createPermission ||
+          subMenu.modifyPermission !== originalSubMenu?.modifyPermission ||
+          subMenu.deletePermission !== originalSubMenu?.deletePermission;
+
+        if (hasChanges) {
+          const { roleId, ...filteredSubMenu } = subMenu;
+          permissions.push({
+            ...filteredSubMenu,
+            roleId: null,
+            menuLinkId: subMenu.menuLinkId,
+            browsePermission:
+              subMenu.browsePermission === null
+                ? null
+                : subMenu.browsePermission
+                ? 'Y'
+                : 'N',
+            createPermission:
+              subMenu.createPermission === null
+                ? null
+                : subMenu.createPermission
+                ? 'Y'
+                : 'N',
+            modifyPermission:
+              subMenu.modifyPermission === null
+                ? null
+                : subMenu.modifyPermission
+                ? 'Y'
+                : 'N',
+            deletePermission:
+              subMenu.deletePermission === null
+                ? null
+                : subMenu.deletePermission
+                ? 'Y'
+                : 'N',
+          });
+        }
       });
     });
+
     return permissions;
   }
 
@@ -246,12 +309,10 @@ export class RoleFormComponent {
 
   resetForm(form: RoleFormGroup, role: RoleFormGroupInput): void {
     const roleRawValue = { ...this.getFormDefaults(), ...role };
-    form.reset(
-      {
-        ...roleRawValue,
-        id: { value: roleRawValue.id, disabled: true },
-      } as any /* cast to workaround https://github.com/angular/angular/issues/46458 */
-    );
+    form.reset({
+      ...roleRawValue,
+      id: { value: roleRawValue.id, disabled: true },
+    } as any);
   }
 
   private getFormDefaults(): RoleFormDefaults {
