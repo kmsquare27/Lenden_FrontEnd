@@ -110,14 +110,18 @@
           <td>{{ merchant.fullName }}</td>
           <td>{{ merchant.nid }}</td>
           <td>
-            <span [ngClass]="{
-                            'bg-green-100 text-green-800':
-                              merchant.userLevel === 'KYC_APPROVED',
-                            'bg-yellow-100 text-yellow-800': merchant.userLevel === 'KYC_NOT_SUBMITTED',
-                            'bg-blue-100 text-blue-800':
-                              merchant.userLevel === 'KYC_SUBMITTED',
-                            'bg-red-100 text-red-800': merchant.userLevel === 'KYC_REJECTED'
-                          }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+            <span
+              [ngClass]="{
+                'bg-green-100 text-green-800':
+                  merchant.userLevel === 'KYC_APPROVED',
+                'bg-yellow-100 text-yellow-800':
+                  merchant.userLevel === 'KYC_NOT_SUBMITTED',
+                'bg-blue-100 text-blue-800':
+                  merchant.userLevel === 'KYC_SUBMITTED',
+                'bg-red-100 text-red-800': merchant.userLevel === 'KYC_REJECTED'
+              }"
+              class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+            >
               {{ merchant.userLevel }}
             </span>
           </td>
@@ -128,19 +132,23 @@
               merchant.onboarderUserType
             }}</small>
           </td>
-          <td>{{ merchant.requstedAt | date }}
+          <td>
+            {{ merchant.requstedAt | date }}
             <small class="text-muted d-block">{{
               merchant.requstedAt | date : "h:mm a"
-              }}</small>
+            }}</small>
           </td>
           <td>
             <div class="btn-wrapper text-left">
-              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-                pTooltip="View Details" tooltipPosition="top"
+              <p-button
+                icon="pi pi-eye"
+                styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                pTooltip="View Details"
+                tooltipPosition="top"
                 [routerLink]="['/admin/merchant/details', merchant.phoneNumber]"
               ></p-button>
               <p-button
-                *ngIf="merchant.userLevel !== 'KYC_APPROVED' && merchant.userLevel !== 'KYC_REJECTED'" 
+                *ngIf="merchant.userLevel !== 'KYC_APPROVED'"
                 icon="fi fi-rs-memo-circle-check"
                 styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
                 pTooltip="Approve or Reject"
