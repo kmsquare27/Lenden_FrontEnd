@@ -22,8 +22,9 @@
                 { label: 'Customer', value: userTypes.CUSTOMER },
                 { label: 'DSR', value: userTypes.DSR },
                 { label: 'Merchant', value: userTypes.MERCHANT },
-                { label: 'Retail Merchant', value: userTypes.RETAIL_MERCHANT },
-              ]" formControlName="userType" placeholder="Select User Type" [showClear]="true"></p-dropdown>
+                { label: 'Retail Merchant', value: userTypes.RETAIL_MERCHANT }
+              ]" formControlName="userType" placeholder="Select User Type" [showClear]="true"
+              [filter]="true"></p-dropdown>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionFeatureName">Feature Name (English)</label>
@@ -56,53 +57,65 @@
             <input pInputText id="sequence" type="number" formControlName="sequence" />
           </div>
 
+          <!-- Is Transactional Feature Dropdown -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isTransactionalFeature">Is Transactional Feature</label>
+            <p-dropdown [options]="yesNoOptions" formControlName="isTransactionalFeature" placeholder="Select Option"
+              [showClear]="true" [filter]="true"></p-dropdown>
+          </div>
+
           <!-- Visible in App Dropdown -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="isVisibleInApp">Visible in App</label>
-            <p-dropdown 
-              [options]="yesNoOptions" 
-              formControlName="isVisibleInApp" 
-              placeholder="Select Option" 
-              [showClear]="true">
+            <p-dropdown [options]="yesNoOptions" formControlName="isVisibleInApp" placeholder="Select Option"
+              [showClear]="true" [filter]="true">
             </p-dropdown>
           </div>
 
           <!-- Visible in Web Dropdown -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="isVisibleInWeb">Visible in Web</label>
-            <p-dropdown 
-              [options]="yesNoOptions" 
-              formControlName="isVisibleInWeb" 
-              placeholder="Select Option" 
-              [showClear]="true">
+            <p-dropdown [options]="yesNoOptions" formControlName="isVisibleInWeb" placeholder="Select Option"
+              [showClear]="true" [filter]="true">
             </p-dropdown>
           </div>
 
           <!-- Visible in USSD Dropdown -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="isVisibleInUssd">Visible in USSD</label>
-            <p-dropdown 
-              [options]="yesNoOptions" 
-              formControlName="isVisibleInUssd" 
-              placeholder="Select Option" 
-              [showClear]="true">
+            <p-dropdown [options]="yesNoOptions" formControlName="isVisibleInUssd" placeholder="Select Option"
+              [showClear]="true" [filter]="true">
             </p-dropdown>
           </div>
 
           <!-- Status Dropdown -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="isActive">Status</label>
-            <p-dropdown 
-              [options]="[
+            <p-dropdown [options]="[
                 { label: 'Active', value: true },
                 { label: 'Inactive', value: false }
-              ]" 
-              formControlName="isActive" 
-              placeholder="Select Status" 
-              [showClear]="true">
+              ]" formControlName="isActive" placeholder="Select Status" [showClear]="true" [filter]="true">
             </p-dropdown>
           </div>
-                    
+
+          <!-- Is Reversible Dropdown -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isReversible">Is Reversible</label>
+            <p-dropdown [options]="yesNoOptions" formControlName="isReversible" placeholder="Select Option"
+              [showClear]="true" [filter]="true"></p-dropdown>
+          </div>
+
+          <!-- Core Feature Id Input -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="coreFeatureId">Core Feature Id</label>
+            <input pInputText id="coreFeatureId" type="number" formControlName="coreFeatureId" />
+          </div>
+
+          <!-- Max Reversible Hours Input -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="maxReversibleHours">Reverse Time Limit (Hours)</label>
+            <input pInputText id="maxReversibleHours" type="number" formControlName="maxReversibleHours" />
+          </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="billerFeatureIcon">Feature Icon <span class="required">*</span></label>
@@ -125,6 +138,25 @@
               Copy Sample JSON
             </button>
           </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="agentCommissionRateCard">Agent Commission Rate Card</label>
+            <textarea pInputText id="agentCommissionRateCard" type="number" rows="7"
+              formControlName="agentCommissionRateCard" placeholder="{ Paste your JSON Here }"></textarea>
+            <button class="btn btn-secondary m-1" ngxClipboard [cbContent]="sampleJson" (click)="copyJson()"
+              pTooltip="Copy Sample JSON for Agent Commission Rate Card" tooltipPosition="top">
+              Copy Sample JSON
+            </button>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="distributorCommissionRateCard">Distributor Commission Rate Card</label>
+            <textarea pInputText id="distributorCommissionRateCard" type="number" rows="7"
+              formControlName="distributorCommissionRateCard" placeholder="{ Paste your JSON Here }"></textarea>
+            <button class="btn btn-secondary m-1" ngxClipboard [cbContent]="sampleJson" (click)="copyJson()"
+              pTooltip="Copy Sample JSON for Distributor Commission Rate Card" tooltipPosition="top">
+              Copy Sample JSON
+            </button>
+          </div>
+
 
           <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
             <button class="btn btn-outline-secondary m-1" (click)="previousState()">

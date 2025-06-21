@@ -44,13 +44,16 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td>{{ amountChargeSlab?.transactionFeatureDescription }}</td>
-        <td>{{ amountChargeSlab?.minAmount }}</td>
-        <td>{{ amountChargeSlab?.maxAmount }}</td>
-        <td>{{ amountChargeSlab?.fixedChargeValue }}</td>
+        <td>{{ formatNumberWithFourDecimals(amountChargeSlab?.minAmount || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(amountChargeSlab?.maxAmount || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(amountChargeSlab?.fixedChargeValue || '') }}</td>
         <td>
           <div class="btn-wrapper">
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit" tooltipPosition="top"
+            <p-button
+              icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit"
+              tooltipPosition="top"
               [routerLink]="['./', 'edit', amountChargeSlab.id]"
             ></p-button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
@@ -73,9 +76,10 @@
           <p-dropdown
             [options]="configSelectors"
             placeholder="Select Feature"
-            optionLabel="transactionFeatureName"
+            optionLabel="transactionFeatureDescription"
             optionValue="transactionFeatureCode"
             [(ngModel)]="queryModel.transactionFeatureCode"
+            [filter]="true"
           ></p-dropdown>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">

@@ -37,13 +37,13 @@
         <td>{{ transactionCategory?.transactionCategoryCode }}</td>
         <td>
           {{ isInfinityLimit(transactionCategory?.transactionAmountDailyMaxLimit)
-          ? 'Infinity'
-          : (transactionCategory?.transactionAmountDailyMaxLimit ?? '') }}
+          ? 'Unlimited'
+          : formatNumberWithFourDecimals(transactionCategory?.transactionAmountDailyMaxLimit || '') }}
         </td>
         <td>
           {{ isInfinityLimit(transactionCategory?.transactionAmountMonthlyMaxLimit)
-          ? 'Infinity'
-          : (transactionCategory?.transactionAmountMonthlyMaxLimit ?? '') }}
+          ? 'Unlimited'
+          : formatNumberWithFourDecimals(transactionCategory?.transactionAmountMonthlyMaxLimit || '') }}
         </td>
         <td>{{ transactionCategory.isActive ? "Yes" : "No" }}</td>
         <td>{{ transactionCategory?.createdDate | date }}
@@ -53,9 +53,9 @@
         </td>
         <td>
           <div class="btn-wrapper">
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit" tooltipPosition="top"
-              [routerLink]="['./','edit',transactionCategory.transactionCategoryCode]"></p-button>
+            <p-button icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+              tooltipPosition="top" [routerLink]="['./','edit',transactionCategory.transactionCategoryCode]"></p-button>
             <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                             class="p-button-rounded p-button-text p-button-danger"
                             (click)="delete(transactionCategory.id)"></button> -->

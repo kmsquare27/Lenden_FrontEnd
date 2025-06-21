@@ -23,7 +23,6 @@ export class DropDownServiceService {
       this.applicationConfigService.getEndpointFor('meta/branches/list');
   }
   getDropdownData(dropdownType: string) {
-    console.log('calling drop down data');
     const url = `${this.basedropdownUrl}?dropdownType=${dropdownType}`;
     return this.http.get(url);
   }

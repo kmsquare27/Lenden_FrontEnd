@@ -1,7 +1,11 @@
-<div class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:items-center p-4 bg-white shadow-sm">
+<div
+  class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:items-center p-4 bg-white shadow-sm"
+>
   <!-- Left side with title and subtitle -->
   <div class="flex flex-col space-y-2">
-    <h1 class="text-2xl font-bold text-gray-800">Distributor Registration</h1>
+    <h1 class="text-2xl font-bold text-gray-800">
+      {{ isEditMode ? "Edit Distributor" : "Distributor Registration" }}
+    </h1>
     <div class="flex items-center space-x-2 text-gray-600">
       <i class="fas fa-user-plus"></i>
       <span class="text-md">Account Creation – Distributor Registration</span>
@@ -10,7 +14,10 @@
 
   <!-- Right side with buttons -->
   <div class="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-3">
-    <button class="btn btn-primary btn-md" (click)="exportDistributorOnboardingTemplate()">
+    <button
+      class="btn btn-primary btn-md"
+      (click)="exportDistributorOnboardingTemplate()"
+    >
       <i class="fas fa-download mr-2"></i>
       <span>Download Template</span>
     </button>
@@ -18,10 +25,15 @@
       <i class="fas fa-upload mr-2"></i>
       <span>Bulk Upload</span>
     </button>
-    <input #fileInput type="file" (change)="onBulkUpload($event)" accept=".xlsx,.xls" class="hidden" />
+    <input
+      #fileInput
+      type="file"
+      (change)="onBulkUpload($event)"
+      accept=".xlsx,.xls"
+      class="hidden"
+    />
   </div>
 </div>
-
 
 <div class="flex flex-col space-y-4">
   <!-- Stepper Section -->
@@ -281,6 +293,7 @@
                 [placeholder]="'Select Gender'"
                 [showClear]="true"
                 styleClass="w-full"
+                [filter]="true"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['gender'].touched &&
@@ -355,6 +368,7 @@
                 [placeholder]="'Select Occupation'"
                 [showClear]="true"
                 styleClass="w-full"
+                [filter]="true"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['occupation'].touched &&
@@ -374,30 +388,44 @@
             </div>
 
             <!-- Date of Birth -->
-          <div class="field mb-0">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">
-              Date of Birth <span class="text-red-500">*</span>
-            </label>
-            <p-calendar formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full"
-              [defaultDate]="defaultCalendarDate" [maxDate]="defaultCalendarDate" [readonlyInput]="true" [ngClass]="{
-                            'ng-invalid ng-dirty':
-                              basicInfoForm.controls['dob'].touched &&
-                              basicInfoForm.controls['dob'].invalid
-                          }">
-            </p-calendar>
-            <small class="text-red-500 mt-1 block" *ngIf="
-                            basicInfoForm.controls['dob'].touched &&
-                            basicInfoForm.controls['dob'].hasError('required')
-                          ">
-              Please select Date of Birth
-            </small>
-            <small class="text-red-500 mt-1 block" *ngIf="
-                            basicInfoForm.controls['dob'].touched &&
-                            basicInfoForm.controls['dob'].hasError('underage')
-                          ">
-              You must be at least 18 years old to register
-            </small>
-          </div>
+            <div class="field mb-0">
+              <label class="block text-gray-700 text-sm font-semibold mb-2">
+                Date of Birth <span class="text-red-500">*</span>
+              </label>
+              <p-calendar
+                formControlName="dob"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                styleClass="w-full"
+                [defaultDate]="defaultCalendarDate"
+                [maxDate]="defaultCalendarDate"
+                [readonlyInput]="true"
+                [ngClass]="{
+                  'ng-invalid ng-dirty':
+                    basicInfoForm.controls['dob'].touched &&
+                    basicInfoForm.controls['dob'].invalid
+                }"
+              >
+              </p-calendar>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  basicInfoForm.controls['dob'].touched &&
+                  basicInfoForm.controls['dob'].hasError('required')
+                "
+              >
+                Please select Date of Birth
+              </small>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  basicInfoForm.controls['dob'].touched &&
+                  basicInfoForm.controls['dob'].hasError('underage')
+                "
+              >
+                Age must be between 18 and 100 years old to register
+              </small>
+            </div>
           </div>
         </div>
 
@@ -461,6 +489,7 @@
                   formControlName="presentDistrict"
                   [placeholder]="'Select District'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPresentDistrictChange()"
                   [ngClass]="{
@@ -495,6 +524,7 @@
                   formControlName="presentThana"
                   [placeholder]="'Select Present Thana'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPresentThanaChange()"
                   [ngClass]="{
@@ -526,6 +556,7 @@
                   formControlName="presentPostalcode"
                   [placeholder]="'Select Postal Code'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -594,6 +625,7 @@
                   formControlName="permanentDistrict"
                   [placeholder]="'Select District'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPermanentDistrictChange()"
                   [ngClass]="{
@@ -628,6 +660,7 @@
                   formControlName="permanentThana"
                   [placeholder]="'Select Permanent Thana'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPermanentThanaChange()"
                   [ngClass]="{
@@ -661,6 +694,7 @@
                   formControlName="permanentPostalcode"
                   [placeholder]="'Select Postal Code'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -767,6 +801,7 @@
                   formControlName="businessType"
                   [placeholder]="'Select Business Type'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -838,6 +873,7 @@
                   formControlName="businessDivision"
                   [placeholder]="'Select Business Division'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onBusinessDivisionChange($event.value.value)"
                   [ngClass]="{
@@ -871,6 +907,7 @@
                   formControlName="businessDistrict"
                   [placeholder]="'Select Business District'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onBusinessDistrictChange()"
                   [ngClass]="{
@@ -904,6 +941,7 @@
                   formControlName="businessThana"
                   [placeholder]="'Select Business Thana'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -1004,6 +1042,7 @@
                 formControlName="bankName"
                 [placeholder]="'Select Bank'"
                 [showClear]="true"
+                [filter]="true"
                 styleClass="w-full"
                 (onChange)="onBankNameChange()"
                 [ngClass]="{
@@ -1036,6 +1075,7 @@
                 [placeholder]="'Select Bank Branch'"
                 [showClear]="true"
                 styleClass="w-full"
+                [filter]="true"
                 (onChange)="onBranchChange($event)"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
@@ -1081,111 +1121,121 @@
       </div>
 
       <!-- Step 4: Introducer Information -->
-      <div
-        *ngIf="currentStep === 3"
-        [formGroup]="introducerInfoForm"
-        class="space-y-6"
-      >
+      <!-- Step 4: Introducer Information -->
+      <div *ngIf="currentStep === 3" [formGroup]="introducerInfoForm" class="space-y-6">
         <h1 class="text-2xl font-bold">Introducer Information</h1>
         <div class="p-6 bg-white border rounded-lg shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Wallet No -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Wallet No
+                Wallet No <span class="text-red-500">*</span>
               </label>
-              <input
-                pInputText
-                formControlName="introducerWallet"
-                type="text"
-                class="w-full"
-                [ngClass]="{
+              <input pInputText formControlName="introducerWallet" type="text" class="w-full" [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.controls['introducerWallet'].touched &&
                     introducerInfoForm.controls['introducerWallet'].invalid
-                }"
-              />
+                }" />
+              <small class="text-red-500 mt-1 block" *ngIf="
+                  introducerInfoForm.controls['introducerWallet'].touched &&
+                  introducerInfoForm.controls['introducerWallet'].hasError('required')
+                ">
+                Wallet No is required
+              </small>
             </div>
-
+      
             <!-- Name -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Name
+                Name <span class="text-red-500">*</span>
               </label>
-              <input
-                pInputText
-                formControlName="introducerName"
-                type="text"
-                class="w-full"
-                [ngClass]="{
+              <input pInputText formControlName="introducerName" type="text" class="w-full" [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.controls['introducerName'].touched &&
                     introducerInfoForm.controls['introducerName'].invalid
-                }"
-              />
+                }" />
+              <small class="text-red-500 mt-1 block" *ngIf="
+                  introducerInfoForm.controls['introducerName'].touched &&
+                  introducerInfoForm.controls['introducerName'].hasError('required')
+                ">
+                Name is required
+              </small>
             </div>
-
+      
             <!-- Phone -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Phone
+                Phone <span class="text-red-500">*</span>
               </label>
-              <input
-                pInputText
-                formControlName="introducerPhone"
-                type="text"
-                class="w-full"
-                [ngClass]="{
+              <input pInputText formControlName="introducerPhone" type="text" class="w-full" [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.controls['introducerPhone'].touched &&
                     introducerInfoForm.controls['introducerPhone'].invalid
-                }"
-              />
+                }" />
+              <div class="mt-1">
+                <small class="text-red-500 block" *ngIf="
+                    introducerInfoForm.controls['introducerPhone'].touched &&
+                    introducerInfoForm.controls['introducerPhone'].hasError('required')
+                  ">
+                  Phone is required
+                </small>
+                <small class="text-red-500 block" *ngIf="
+                    introducerInfoForm.controls['introducerPhone'].touched &&
+                    introducerInfoForm.controls['introducerPhone'].hasError('pattern')
+                  ">
+                  Phone must be 11 digits
+                </small>
+              </div>
             </div>
-
+      
             <!-- Introducer NID -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Introducer NID
+                Introducer NID <span class="text-red-500">*</span>
               </label>
-              <input
-                pInputText
-                formControlName="introducerNID"
-                type="text"
-                class="w-full"
-                [ngClass]="{
+              <input pInputText formControlName="introducerNID" type="text" class="w-full" [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.controls['introducerNID'].touched &&
                     introducerInfoForm.controls['introducerNID'].invalid
-                }"
-              />
-              <span
-                *ngIf="
-                  introducerInfoForm.get('introducerNID')?.touched &&
-                  introducerInfoForm.get('introducerNID')?.errors?.['invalidLength']
-                "
-                class="text-red-500 text-sm"
-              >
-                NID must be 10, 13, or 17 characters long
-              </span>
+                }" />
+              <div class="mt-1">
+                <small class="text-red-500 block" *ngIf="
+                    introducerInfoForm.controls['introducerNID'].touched &&
+                    introducerInfoForm.controls['introducerNID'].hasError('required')
+                  ">
+                  NID is required
+                </small>
+                <small class="text-red-500 block" *ngIf="
+                    introducerInfoForm.controls['introducerNID'].touched &&
+                    introducerInfoForm.controls['introducerNID'].hasError('pattern')
+                  ">
+                  Invalid NID
+                </small>
+                <small class="text-red-500 block" *ngIf="
+                    introducerInfoForm.controls['introducerNID'].touched &&
+                    introducerInfoForm.controls['introducerNID'].hasError('invalidLength')
+                  ">
+                  NID must be 10, 13, or 17 characters long
+                </small>
+              </div>
             </div>
-
+      
             <!-- Introducer Relation -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Introducer Relation
+                Introducer Relation <span class="text-red-500">*</span>
               </label>
-              <input
-                pInputText
-                formControlName="introducerRelation"
-                type="text"
-                class="w-full"
-                [ngClass]="{
+              <input pInputText formControlName="introducerRelation" type="text" class="w-full" [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.controls['introducerRelation'].touched &&
                     introducerInfoForm.controls['introducerRelation'].invalid
-                }"
-              />
+                }" />
+              <small class="text-red-500 mt-1 block" *ngIf="
+                  introducerInfoForm.controls['introducerRelation'].touched &&
+                  introducerInfoForm.controls['introducerRelation'].hasError('required')
+                ">
+                Introducer Relation is required
+              </small>
             </div>
           </div>
         </div>
@@ -1674,8 +1724,13 @@
     </form>
   </div>
 </div>
-<p-dialog header="Bulk Upload Result" [(visible)]="showBulkUploadResult" [modal]="true" [style]="{ width: '600px' }"
-  [closable]="false">
+<p-dialog
+  header="Bulk Upload Result"
+  [(visible)]="showBulkUploadResult"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  [closable]="false"
+>
   <div *ngIf="bulkUploadResult">
     <div class="mb-3 text-danger">
       <strong>Note:</strong> Closing this dialog will destroy the result data.
@@ -1693,9 +1748,16 @@
           <td class="text-left">Success</td>
           <td class="text-center">{{ bulkUploadResult?.successCount }}</td>
           <td class="text-center">
-            <button *ngIf="bulkUploadResult?.successEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.successEntriesExcelDownloadUrl)"
-              title="Download Success">
+            <button
+              *ngIf="bulkUploadResult?.successEntriesExcelDownloadUrl"
+              class="btn btn-link p-0 ml-2"
+              (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.successEntriesExcelDownloadUrl
+                )
+              "
+              title="Download Success"
+            >
               <i class="pi pi-download"></i>
             </button>
           </td>
@@ -1704,8 +1766,16 @@
           <td class="text-left">Duplicates</td>
           <td class="text-center">{{ bulkUploadResult?.duplicateCount }}</td>
           <td class="text-center">
-            <button *ngIf="bulkUploadResult?.duplicatesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.duplicatesExcelDownloadUrl)" title="Download Duplicates">
+            <button
+              *ngIf="bulkUploadResult?.duplicatesExcelDownloadUrl"
+              class="btn btn-link p-0 ml-2"
+              (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.duplicatesExcelDownloadUrl
+                )
+              "
+              title="Download Duplicates"
+            >
               <i class="pi pi-download"></i>
             </button>
           </td>
@@ -1714,9 +1784,16 @@
           <td class="text-left">Invalid</td>
           <td class="text-center">{{ bulkUploadResult?.invalidCount }}</td>
           <td class="text-center">
-            <button *ngIf="bulkUploadResult?.invalidEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.invalidEntriesExcelDownloadUrl)"
-              title="Download Invalid">
+            <button
+              *ngIf="bulkUploadResult?.invalidEntriesExcelDownloadUrl"
+              class="btn btn-link p-0 ml-2"
+              (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.invalidEntriesExcelDownloadUrl
+                )
+              "
+              title="Download Invalid"
+            >
               <i class="pi pi-download"></i>
             </button>
           </td>

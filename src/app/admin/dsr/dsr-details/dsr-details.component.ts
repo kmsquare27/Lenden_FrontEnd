@@ -95,4 +95,7 @@ export class DsrDetailsComponent {
   goBack(): void {
     this.location.back();
   }
+  navigateToEdit() {
+    this.route.navigate(['/admin/dsr/edit', this.dsr.phoneNo]);
+  }
 }

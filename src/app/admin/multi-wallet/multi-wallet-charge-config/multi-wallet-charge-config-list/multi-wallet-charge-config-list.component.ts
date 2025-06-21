@@ -7,6 +7,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { MultiWalletService } from '../../multi-wallet.service';
 import { MultiWalletChargeConfigFilter } from '../multi-wallet-charge-config.model';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-multi-wallet-charge-config-list',
@@ -25,7 +26,7 @@ export class MultiWalletChargeConfigListComponent {
   maxToDate: any = new Date();
   minToDate: any;
   ascending = true;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
   totalSize = 0;

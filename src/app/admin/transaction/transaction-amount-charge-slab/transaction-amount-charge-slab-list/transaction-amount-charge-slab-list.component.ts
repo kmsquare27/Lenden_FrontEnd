@@ -11,6 +11,7 @@ import {
   ITransactionAmountChargeSlab,
 } from '../transaction-amount-charge-slab.model';
 import { TransactionAmountChargeSlabService } from '../transaction-amount-charge-slab.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-transaction-amount-charge-slab-list',
@@ -23,7 +24,7 @@ export class TransactionAmountChargeSlabListComponent {
   transactionAmountChargeSlabs: ITransactionAmountChargeSlab[] | any[] = [];
   isLoading = false;
   configSelectors: any = [];
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   predicate = 'id';
   ascending = true;
 

@@ -1,16 +1,32 @@
-<div class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:items-center p-4 bg-white shadow-sm">
+<div
+  class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:items-center p-4 bg-white shadow-sm"
+>
   <!-- Left side with title and subtitle -->
   <div class="flex flex-col space-y-2">
-    <h1 class="text-2xl font-bold text-gray-800">DSR Registration</h1>
+    <h1 class="text-2xl font-bold text-gray-800">
+      {{ isEditMode ? "Edit DSR" : "DSR Registration" }}
+    </h1>
     <div class="flex items-center space-x-2 text-gray-600">
-      <i class="fas fa-user-plus"></i>
-      <span class="text-md">Account Creation – DSR Registration</span>
+      <i
+        class="fas"
+        [ngClass]="{ 'fa-user-plus': !isEditMode, 'fa-user-edit': isEditMode }"
+      ></i>
+      <span class="text-md">
+        {{
+          isEditMode
+            ? "Edit DSR Information"
+            : "Account Creation – DSR Registration"
+        }}
+      </span>
     </div>
   </div>
 
   <!-- Right side with buttons -->
   <div class="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-3">
-    <button class="btn btn-primary btn-md" (click)="exportDSROnboardingTemplate()">
+    <button
+      class="btn btn-primary btn-md"
+      (click)="exportDSROnboardingTemplate()"
+    >
       <i class="fas fa-download mr-2"></i>
       <span>Download Template</span>
     </button>
@@ -18,7 +34,13 @@
       <i class="fas fa-upload mr-2"></i>
       <span>Bulk Upload</span>
     </button>
-    <input #fileInput type="file" (change)="onBulkUpload($event)" accept=".xlsx,.xls" class="hidden" />
+    <input
+      #fileInput
+      type="file"
+      (change)="onBulkUpload($event)"
+      accept=".xlsx,.xls"
+      class="hidden"
+    />
   </div>
 </div>
 
@@ -49,7 +71,11 @@
             <button
               *ngIf="bulkUploadResult?.successEntriesExcelDownloadUrl"
               class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.successEntriesExcelDownloadUrl)"
+              (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.successEntriesExcelDownloadUrl
+                )
+              "
               title="Download Success"
             >
               <i class="pi pi-download"></i>
@@ -63,7 +89,11 @@
             <button
               *ngIf="bulkUploadResult?.duplicatesExcelDownloadUrl"
               class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.duplicatesExcelDownloadUrl)"
+              (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.duplicatesExcelDownloadUrl
+                )
+              "
               title="Download Duplicates"
             >
               <i class="pi pi-download"></i>
@@ -77,7 +107,11 @@
             <button
               *ngIf="bulkUploadResult?.invalidEntriesExcelDownloadUrl"
               class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.invalidEntriesExcelDownloadUrl)"
+              (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.invalidEntriesExcelDownloadUrl
+                )
+              "
               title="Download Invalid"
             >
               <i class="pi pi-download"></i>
@@ -236,9 +270,18 @@
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Distributor Wallet No <span class="text-red-500">*</span>
               </label>
-              <p-dropdown [options]="distributorList" optionLabel="label" [filter]="true" filterBy="label,value,walletNo,fullName"
-                [showClear]="true" formControlName="DistributorWalletNo" placeholder="Select a Distributor" [showClear]="true"
-                class="w-full border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"></p-dropdown>
+              <p-dropdown
+                [options]="distributorList"
+                optionLabel="label"
+                [filter]="true"
+                filterBy="label,value,walletNo,fullName"
+                [showClear]="true"
+                formControlName="DistributorWalletNo"
+                placeholder="Select a Distributor"
+                [showClear]="true"
+                [filter]="true"
+                class="w-full border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+              ></p-dropdown>
               <small
                 class="text-red-500 mt-1 block"
                 *ngIf="
@@ -385,6 +428,7 @@
                 formControlName="gender"
                 [placeholder]="'Select Gender'"
                 [showClear]="true"
+                [filter]="true"
                 styleClass="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
@@ -420,24 +464,38 @@
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Date of Birth <span class="text-red-500">*</span>
               </label>
-              <p-calendar formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd" styleClass="w-full"
-                [defaultDate]="defaultCalendarDate" [maxDate]="defaultCalendarDate" [readonlyInput]="true" [ngClass]="{
-                              'ng-invalid ng-dirty':
-                                basicInfoForm.controls['dob'].touched &&
-                                basicInfoForm.controls['dob'].invalid
-                            }">
+              <p-calendar
+                formControlName="dob"
+                [showIcon]="true"
+                dateFormat="yy-mm-dd"
+                styleClass="w-full"
+                [defaultDate]="defaultCalendarDate"
+                [maxDate]="defaultCalendarDate"
+                [readonlyInput]="true"
+                [ngClass]="{
+                  'ng-invalid ng-dirty':
+                    basicInfoForm.controls['dob'].touched &&
+                    basicInfoForm.controls['dob'].invalid
+                }"
+              >
               </p-calendar>
-              <small class="text-red-500 mt-1 block" *ngIf="
-                              basicInfoForm.controls['dob'].touched &&
-                              basicInfoForm.controls['dob'].hasError('required')
-                            ">
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  basicInfoForm.controls['dob'].touched &&
+                  basicInfoForm.controls['dob'].hasError('required')
+                "
+              >
                 Please select Date of Birth
               </small>
-              <small class="text-red-500 mt-1 block" *ngIf="
-                              basicInfoForm.controls['dob'].touched &&
-                              basicInfoForm.controls['dob'].hasError('underage')
-                            ">
-                You must be at least 18 years old to register
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  basicInfoForm.controls['dob'].touched &&
+                  basicInfoForm.controls['dob'].hasError('underage')
+                "
+              >
+                Age must be between 18 and 100 years old to register
               </small>
             </div>
           </div>
@@ -502,6 +560,7 @@
                   formControlName="presentDistrict"
                   [placeholder]="'Select District'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPresentDistrictChange()"
                   [ngClass]="{
@@ -536,6 +595,7 @@
                   formControlName="presentThana"
                   [placeholder]="'Select Present Thana'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPresentThanaChange()"
                   [ngClass]="{
@@ -567,6 +627,7 @@
                   formControlName="presentPostalcode"
                   [placeholder]="'Select Postal Code'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -635,6 +696,7 @@
                   formControlName="permanentDistrict"
                   [placeholder]="'Select District'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPermanentDistrictChange()"
                   [ngClass]="{
@@ -669,6 +731,7 @@
                   formControlName="permanentThana"
                   [placeholder]="'Select Permanent Thana'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   (onChange)="onPermanentThanaChange()"
                   [ngClass]="{
@@ -702,6 +765,7 @@
                   formControlName="permanentPostalcode"
                   [placeholder]="'Select Postal Code'"
                   [showClear]="true"
+                  [filter]="true"
                   styleClass="w-full"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -803,12 +867,17 @@
                   'ng-invalid ng-dirty':
                     introducerInfoForm.controls['introducerPhone'].touched &&
                     introducerInfoForm.controls['introducerPhone'].invalid
-                }"     
+                }"
               />
-              <span *ngIf="
+              <span
+                *ngIf="
                   introducerInfoForm.controls['introducerPhone'].touched &&
-                  introducerInfoForm.controls['introducerPhone'].hasError('pattern')
-                " class="text-red-500 text-sm">
+                  introducerInfoForm.controls['introducerPhone'].hasError(
+                    'pattern'
+                  )
+                "
+                class="text-red-500 text-sm"
+              >
                 Phone must be 11 digits
               </span>
             </div>
@@ -975,9 +1044,12 @@
           *ngIf="currentStep === steps.length - 1"
           type="submit"
           class="px-6 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white transition-colors duration-300"
-          [disabled]="registrationForm.invalid"
+          [disabled]="
+            !isEditMode ? registrationForm.invalid : !registrationForm.valid
+          "
         >
-          <i class="fas fa-check mr-2"></i> Submit
+          <i class="fas fa-check mr-2"></i>
+          {{ isEditMode ? "Update" : "Submit" }}
         </button>
       </div>
     </form>

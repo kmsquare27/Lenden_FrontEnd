@@ -17,6 +17,7 @@ export class MakerCheckerRequestDetailsComponent {
   isRawData = false;
   remarks: any = '';
   monthend_process = false;
+  isMerchantChargeConfig = false;
 
   hideButtons: boolean = false;
 
@@ -53,7 +54,16 @@ export class MakerCheckerRequestDetailsComponent {
     this.requestDetails = this.dialogConfig.data;
 
     // Parse the displayData which contains our payload
-    this.payload = JSON.parse(this.requestDetails?.displayData);
+    // this.payload = JSON.parse(this.requestDetails?.displayData);
+
+    try {
+      this.payload = JSON.parse(this.requestDetails?.displayData);
+    } catch (e) {
+      this.payload = this.requestDetails?.displayData; // Fallback to raw text
+    }
+
+    // Check if this is merchant charge configuration data
+    this.isMerchantChargeConfig = this.isMerchantChargeConfigData(this.payload);
 
     // Check if we have the new role permission structure
     if (this.payload && this.payload.menuPermissions) {
@@ -216,5 +226,30 @@ export class MakerCheckerRequestDetailsComponent {
       return this.payload.some((item: any) => item.subMenuName);
     }
     return false;
+  }
+
+  // Add new method to check if payload is merchant charge configuration
+  isMerchantChargeConfigData(data: any): boolean {
+    return (
+      data &&
+      typeof data === 'object' &&
+      'transactionFeatureCode' in data &&
+      'configurationType' in data &&
+      'configurationIdentity' in data &&
+      'chargeSlabAddRequestList' in data &&
+      'chargeSlabUpdateRequestList' in data &&
+      'chargeSlabDeleteList' in data
+    );
+  }
+
+  // Add helper method to format charge slab data
+  formatChargeSlabData(data: any): any {
+    return {
+      minAmount: data.minAmount,
+      maxAmount: data.maxAmount,
+      fixedCharge: data.fixedChargeValue,
+      percentageCharge: data.percentageCharge,
+      chargeSelector: data.chargeSelector,
+    };
   }
 }

@@ -7,7 +7,12 @@
             <span class="p-inputgroup-addon">
               <i class="pi pi-search"></i>
             </span>
-            <input type="text" pInputText formControlName="transactionRefNo" placeholder="Transaction Reference No" />
+            <input
+              type="text"
+              pInputText
+              formControlName="transactionRefNo"
+              placeholder="Transaction Reference No"
+            />
           </div>
         </div>
 
@@ -23,36 +28,71 @@
 
       <div class="p-col-12 flex flex-row gap-3 mb-4">
         <div class="flex-1">
-          <label for="transactionStatusDropdown" class="block text-sm font-medium text-gray-700">
+          <label
+            for="transactionStatusDropdown"
+            class="block text-sm font-medium text-gray-700"
+          >
             Transaction Status
           </label>
-          <p-dropdown [options]="statusOptions" formControlName="transactionStatus" optionLabel="label"
-            optionValue="value" placeholder="Transaction Status"></p-dropdown>
+          <p-dropdown
+            [options]="statusOptions"
+            formControlName="transactionStatus"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            placeholder="Transaction Status"
+          ></p-dropdown>
         </div>
         <div class="flex-1">
-          <label for="settlementStatusDropdown" class="block text-sm font-medium text-gray-700">
+          <label
+            for="settlementStatusDropdown"
+            class="block text-sm font-medium text-gray-700"
+          >
             Settlement Status
           </label>
-          <p-dropdown [options]="statusOptions" formControlName="settlementStatus" optionLabel="label"
-            optionValue="value" placeholder="Settlement Status"></p-dropdown>
+          <p-dropdown
+            [options]="statusOptions"
+            formControlName="settlementStatus"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            placeholder="Settlement Status"
+          ></p-dropdown>
         </div>
         <div class="flex-1">
-          <label for="transactionRefundStatusDropdown" class="block text-sm font-medium text-gray-700">
+          <label
+            for="transactionRefundStatusDropdown"
+            class="block text-sm font-medium text-gray-700"
+          >
             Refund Status
           </label>
-          <p-dropdown [options]="statusOptions" formControlName="transactionRefundStatus" optionLabel="label"
-            optionValue="value" placeholder="Refund Status"></p-dropdown>
+          <p-dropdown
+            [options]="statusOptions"
+            formControlName="transactionRefundStatus"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            placeholder="Refund Status"
+          ></p-dropdown>
         </div>
       </div>
 
       <div class="p-col-12 flex flex-row gap-3">
         <div class="flex-1">
-          <p-calendar formControlName="fromDate" [showIcon]="true" placeholder="From Date"
-            dateFormat="yy-mm-dd"></p-calendar>
+          <p-calendar
+            formControlName="fromDate"
+            [showIcon]="true"
+            placeholder="From Date"
+            dateFormat="yy-mm-dd"
+          ></p-calendar>
         </div>
         <div class="flex-1">
-          <p-calendar formControlName="toDate" [showIcon]="true" placeholder="To Date"
-            dateFormat="yy-mm-dd"></p-calendar>
+          <p-calendar
+            formControlName="toDate"
+            [showIcon]="true"
+            placeholder="To Date"
+            dateFormat="yy-mm-dd"
+          ></p-calendar>
         </div>
       </div>
     </div>
@@ -60,9 +100,17 @@
 </div>
 
 <div class="transaction-table">
-  <p-table [value]="transactions" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+  <p-table
+    [value]="transactions"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>Date</th>
@@ -80,7 +128,7 @@
         <td>{{ transaction.transactionRefNo }}</td>
         <td>{{ transaction.walletAccount }}</td>
         <td>{{ transaction.mobileRechargeNumber }}</td>
-        <td>{{ transaction.amount }}</td>
+        <td>{{ formatNumberWithFourDecimals(transaction.amount) }}</td>
         <td>{{ transaction.transactionStatus }}</td>
         <td>{{ transaction.settlementStatus }}</td>
       </tr>

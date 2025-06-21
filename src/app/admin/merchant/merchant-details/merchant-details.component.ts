@@ -1,11 +1,12 @@
 import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
+import { formatNumberWithFourDecimals, IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { MerchantDetailsService } from './merchant-details.service';
+
 @Component({
   selector: 'app-merchant-details',
   templateUrl: './merchant-details.component.html',
@@ -17,7 +18,9 @@ export class MerchantDetailsComponent {
   isLoading: boolean = false;
   imageUrls: { [key: string]: string } = {};
   bankInfo: any;
-
+  chargeConfigStatus: 'pending' | 'completed' | undefined = undefined;
+  isChargeConfigLoading: boolean = true;
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(
     private merchantDetailsService: MerchantDetailsService,
     private activatedRoute: ActivatedRoute,
@@ -32,7 +35,35 @@ export class MerchantDetailsComponent {
     if (mobile) {
       this.getMerchantDetails(mobile);
       this.getMerchantBankList(mobile);
+      this.checkChargeConfigStatus(mobile);
     }
+  }
+
+  checkChargeConfigStatus(mobile: string) {
+    this.isChargeConfigLoading = true;
+    this.merchantDetailsService
+      .getMerchantChargeConfigStatus(mobile)
+      .subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.chargeConfigStatus = res.body.data ? 'completed' : 'pending';
+          } else {
+            this.alertService.showAlertMessage(
+              res.body.responseCode,
+              res.body.responseMessage
+            );
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+        complete: () => {
+          this.isChargeConfigLoading = false;
+        },
+      });
   }
 
   getMerchantBankList(mobile: any) {
@@ -116,5 +147,14 @@ export class MerchantDetailsComponent {
   }
   goBack(): void {
     this.location.back();
+  }
+  navigateTo(route: string): void {
+    this.route.navigate([route, this.merchant.phoneNo]);
+  }
+  navigateToEdit() {
+    this.navigateTo('/admin/merchant/edit');
+  }
+  naviegateToPraEdit() {
+    this.navigateTo('/admin/pra/edit');
   }
 }

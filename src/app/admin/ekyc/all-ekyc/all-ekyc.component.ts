@@ -1,147 +1,159 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { KycFilter } from '../ekyc.model';
+import { KycFilter, IEkycStatResponse } from '../ekyc.model';
 import { EkycService } from '../ekyc.service';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { finalize } from 'rxjs/operators';
+
+interface EkycDetails {
+  data: Array<{
+    label: string;
+    ocrValue: string;
+    ecValue: string;
+    matchingScore: number;
+    referenceScore: number;
+    status: boolean;
+  }>;
+}
 
 @Component({
   selector: 'app-all-ekyc',
   templateUrl: './all-ekyc.component.html',
   styleUrls: ['./all-ekyc.component.scss'],
 })
-export class AllEkycComponent {
-  ekycList: any[] = [];
+export class AllEkycComponent implements OnInit {
+  ekycList: IEkycStatResponse[] = [];
   isLoading = false;
   isExporting = false;
-
   queryModel: KycFilter = new KycFilter(0, 10);
-
   itemsPerPage = ITEMS_PER_PAGE;
   totalSize = 0;
 
-  maxFromDate: any = new Date();
-  minFromDate: any;
-  maxToDate: any = new Date();
-  minToDate: any;
+  // Date range constraints
+  maxFromDate: Date = new Date();
+  minFromDate: Date | null = null;
+  maxToDate: Date = new Date();
+  minToDate: Date | null = null;
 
-  selectedEkyc: any = null;
-  displayDetailsDialog: boolean = false;
+  // Dialog state
+  selectedEkyc: IEkycStatResponse | null = null;
+  displayDetailsDialog = false;
 
   constructor(
-    public router: Router,
-    protected activatedRoute: ActivatedRoute,
+    private router: Router,
+    private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
-    protected confirmationService: ConfirmationService,
-    protected commonService: CommonService,
-    protected ekycService: EkycService
+    private confirmationService: ConfirmationService,
+    private commonService: CommonService,
+    private ekycService: EkycService
   ) {}
 
   ngOnInit(): void {
-    // Initial setup if needed
+    this.loadData({ first: 0, rows: this.itemsPerPage });
   }
 
-  setMinMaxDate() {
-    this.maxFromDate = new Date(this.queryModel.toDate);
-    this.minToDate = new Date(this.queryModel.fromDate);
-    this.minFromDate = new Date(this.queryModel.fromDate);
-  }
-
-  protected getList() {
+  loadData(event: LazyLoadEvent): void {
     this.isLoading = true;
-    this.ekycService.query(this.queryModel).subscribe({
-      next: (res: any) => {
-        if (res && res.data) {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalElements || res.data.totalItems;
-          this.ekycList = [...(res.data.data || res.data.content)];
-        } else {
-          // Handle direct array response if applicable
-          this.ekycList = [...res];
-          this.totalSize = res.length;
-        }
-        this.isLoading = false;
-      },
-      error: (err: any) => {
-        console.error('Error loading eKYC data:', err);
-        this.ekycList = [];
-        this.totalSize = 0;
-        this.isLoading = false;
-      },
-    });
-  }
-
-  protected loadData(event: LazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
-    console.log('Query Model:', this.queryModel);
-    this.getList();
+
+    this.ekycService.query(this.queryModel)
+      .pipe(finalize(() => this.isLoading = false))
+      .subscribe({
+        next: (response: any) => this.handleListResponse(response),
+        error: (error: any) => this.handleListError(error)
+      });
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
-    // Format dates if present
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
+  private handleListResponse(response: any): void {
+    if (response?.data) {
+      this.queryModel.pageNumber = response.data.currentPage;
+      this.queryModel.pageSize = response.data.pageSize;
+      this.totalSize = response.data.totalElements || response.data.totalItems;
+      this.ekycList = response.data.data || response.data.content;
+    } else {
+      this.ekycList = response;
+      this.totalSize = response.length;
+    }
+  }
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
+  private handleListError(error: any): void {
+    console.error('Error loading eKYC data:', error);
+    this.alertService.showErrorMessage('Failed to load eKYC data');
+    this.ekycList = [];
+    this.totalSize = 0;
+  }
+
+  onFilter(op: OverlayPanel, event: Event): void {
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      this.formatDateRange();
     }
 
-    // Check if any filter is applied
-    if (
-      this.queryModel.phoneNumber ||
-      this.queryModel.nid ||
-      this.queryModel.status ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
+    if (this.hasActiveFilters()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
-      this.getList();
+      this.loadData({ first: 0, rows: 10 });
       op.hide();
     }
   }
 
-  protected onReset(op: OverlayPanel, event: Event) {
-    this.maxFromDate = new Date();
-    this.maxToDate = new Date();
+  private formatDateRange(): void {
+    const fromDate = new Date(this.queryModel.fromDate!);
+    const toDate = new Date(this.queryModel.toDate!);
+
+    this.queryModel.fromDate = fromDate.toISOString().split('T')[0];
+    this.queryModel.toDate = toDate.toISOString().split('T')[0];
+  }
+
+  private hasActiveFilters(): boolean {
+    return !!(this.queryModel.phoneNumber || 
+              this.queryModel.nid || 
+              this.queryModel.status || 
+              (this.queryModel.fromDate && this.queryModel.toDate));
+  }
+
+  onReset(op: OverlayPanel, event: Event): void {
+    this.resetDateConstraints();
     this.queryModel = new KycFilter(0, 10);
-    this.getList();
+    this.loadData({ first: 0, rows: 10 });
     op.hide();
   }
 
-  exportEkycList() {
-    this.isExporting = true;
+  private resetDateConstraints(): void {
+    this.maxFromDate = new Date();
+    this.maxToDate = new Date();
+    this.minFromDate = null;
+    this.minToDate = null;
+  }
 
-    // Create export params
+  exportEkycList(): void {
+    this.isExporting = true;
     const exportParams = { ...this.queryModel, export: true };
 
-    this.ekycService.query(exportParams).subscribe({
-      next: (data) => {
-        // Handle the export data based on your API implementation
-        if (data instanceof Blob) {
-          this.downloadFile(data);
-        } else {
-          // Process data for export if needed
-          console.log('Export data received:', data);
-        }
-        this.isExporting = false;
-      },
-      error: (err) => {
-        console.error('Error exporting eKYC data:', err);
-        this.alertService.showErrorMessage('Failed to export eKYC data');
-        this.isExporting = false;
-      },
-    });
+    this.ekycService.query(exportParams)
+      .pipe(finalize(() => this.isExporting = false))
+      .subscribe({
+        next: (data: any) => this.handleExportResponse(data),
+        error: (error: any) => this.handleExportError(error)
+      });
+  }
+
+  private handleExportResponse(data: any): void {
+    if (data instanceof Blob) {
+      this.downloadFile(data);
+    } else {
+      console.log('Export data received:', data);
+    }
+  }
+
+  private handleExportError(error: any): void {
+    console.error('Error exporting eKYC data:', error);
+    this.alertService.showErrorMessage('Failed to export eKYC data');
   }
 
   private downloadFile(data: Blob): void {
@@ -153,21 +165,32 @@ export class AllEkycComponent {
     window.URL.revokeObjectURL(url);
   }
 
-  showDetailsDialog(ekyc: any) {
-    this.selectedEkyc = ekyc;
+  showDetailsDialog(ekyc: IEkycStatResponse): void {
+    if (!ekyc.verificationId) {
+      this.alertService.showErrorMessage('Missing required data for viewing details');
+      return;
+    }
 
-    // In a real application, you might want to fetch additional details for the selected eKYC
-    this.ekycService.getKycScoreMatchingDetails(ekyc.verificationId, ekyc.scoreConfigId).subscribe(
-      (details: any) => {
-        // Merge the details with the selected eKYC or replace it entirely
-        this.selectedEkyc = { ...this.selectedEkyc, ...details };
-        this.displayDetailsDialog = true;
-      },
-      (error) => {
-        console.error('Error fetching eKYC details:', error);
-        // Still show the dialog with the data we have
-        this.displayDetailsDialog = true;
-      }
-    );
+    this.selectedEkyc = ekyc;
+    this.ekycService.getKycScoreMatchingDetails(ekyc.verificationId, ekyc.scoreConfigId || null)
+      .subscribe({
+        next: (details: EkycDetails) => this.handleDetailsResponse(details),
+        error: (error: any) => this.handleDetailsError(error)
+      });
+  }
+
+  private handleDetailsResponse(details: EkycDetails): void {
+    if (details?.data) {
+      this.selectedEkyc = { ...this.selectedEkyc!, data: details.data };
+    } else {
+      this.selectedEkyc = { ...this.selectedEkyc!, data: [] };
+    }
+    this.displayDetailsDialog = true;
+  }
+
+  private handleDetailsError(error: any): void {
+    console.error('Error fetching eKYC details:', error);
+    this.alertService.showErrorMessage('Failed to load eKYC details');
+    this.displayDetailsDialog = true;
   }
 }

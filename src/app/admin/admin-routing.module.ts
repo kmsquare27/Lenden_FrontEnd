@@ -668,6 +668,21 @@ const routes: Routes = [
             (m) => m.FraudManagementModule
           ),
       },
+      {
+        path: 'app-configuration',
+        loadChildren: () =>
+          import('./app-configuration/app-configuration.module').then(
+            (m) => m.AppConfigurationModule
+          ),
+      },
+      {
+        path: 'message-config',
+        loadChildren: () =>
+          import('./message-config/message-config.module').then(
+            (m) => m.MessageConfigModule
+          ),
+        data: { breadcrumb: 'Message Config' },
+      },
     ],
   },
 ];

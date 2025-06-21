@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { DashboardService } from './dashboard.service';
@@ -8,20 +8,13 @@ import { DashboardService } from './dashboard.service';
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   getBalance: any[] = [];
-  userStats: any = null;
-  // getStats: any[] = [];
+  userStats: any;
+  transactionQuery: any;
+  combinedUserTypeData: any[] = [];
+  selectedUnit: 'K' | 'L' | 'M' | null = null;
 
-  // Icon and border color mapping by balance type
-  // iconMapping: { [key: string]: string } = {
-  //   'Customer Balance': '../../../assets/images/dashboard/customer_balance.png',
-  //   'Agent Balance': '../../../assets/images/dashboard/agent_balance.png',
-  //   'Distributor Balance': '../../../assets/images/dashboard/distributor_balance.png',
-  //   'Merchant Balance': '../../../assets/images/dashboard/merchant_balance.png',
-  //   'DSR Balance': '../../../assets/images/dashboard/dsr_balance.png',
-  //   'PRA Balance': '../../../assets/images/dashboard/pra_balance.png',
-  // };
   iconMapping: { [key: string]: string } = {
     'Customer Balance': 'assets/images/dashboard/customer_balance.png',
     'Agent Balance': 'assets/images/dashboard/agent_balance.png',
@@ -39,6 +32,11 @@ export class DashboardComponent {
     'PRA Balance': 'border-red-500',
     'Customer Balance': 'border-[#6F42C1]',
   };
+
+  private balanceLoaded = false;
+  private statsLoaded = false;
+  private tempBalance: any[] = [];
+  private tempStats: any = null;
 
   constructor(
     public router: Router,
@@ -66,12 +64,14 @@ export class DashboardComponent {
           ];
 
           // Sort the data based on the defined order
-          this.getBalance = res.data.sort((a: any, b: any) => {
+          this.tempBalance = res.data.sort((a: any, b: any) => {
             return (
               orderPriority.indexOf(a.balanceType) -
               orderPriority.indexOf(b.balanceType)
             );
           });
+          this.balanceLoaded = true;
+          this.tryCombineData();
         } else {
           this.alertService.showErrorMessage('Failed to load balance');
         }
@@ -81,11 +81,15 @@ export class DashboardComponent {
       },
     });
   }
+
   getStats() {
     this.dashboardService.getUserStatus().subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.userStats = res.data;
+          this.tempStats = res.data.additionalInfo;
+          this.statsLoaded = true;
+          this.tryCombineData();
         } else {
           this.alertService.showErrorMessage('Failed to load stats');
         }
@@ -96,8 +100,30 @@ export class DashboardComponent {
     });
   }
 
+  tryCombineData() {
+    if (this.balanceLoaded && this.statsLoaded) {
+      // Map balanceType to userType key in stats
+      const typeMap: { [key: string]: string } = {
+        'Distributor Balance': 'Distributor',
+        'DSR Balance': 'Dsr',
+        'Agent Balance': 'Agent',
+        'Merchant Balance': 'Merchant',
+        'PRA Balance': 'Personal Retail A/C',
+        'Customer Balance': 'Customer',
+      };
+
+      this.combinedUserTypeData = this.tempBalance.map((balance: any) => {
+        const stats = this.tempStats[typeMap[balance.balanceType]] || {};
+        return {
+          ...balance,
+          ...stats,
+          userType: typeMap[balance.balanceType],
+        };
+      });
+    }
+  }
+
   getIconPath(balanceType: string): string {
-    console.log(this.iconMapping[balanceType]);
     return (
       this.iconMapping[balanceType] ||
       '../../../assets/images/dashboard/default.png'
@@ -108,7 +134,48 @@ export class DashboardComponent {
     return this.colorMapping[balanceType] || 'border-indigo-500';
   }
 
-  formatBalance(balance: string): string {
-    return '৳ ' + balance;
+  numberFormat(value: number): string {
+    const valueStr = value.toString();
+    // Match integer part and up to 4 decimal places
+    const match = valueStr.match(/^(\d+)\.?(\d{0,4})/);
+    if (!match) return valueStr;
+
+    const [, integerPart, decimalPart] = match;
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decimalPart
+      ? `${formattedInteger}.${decimalPart}`
+      : formattedInteger;
+  }
+
+  setUnit(unit: 'K' | 'L' | 'M' | null) {
+    this.selectedUnit = unit;
+  }
+
+  formatBalance(balance: any): string {
+    if (balance === null || balance === undefined || balance === '') {
+      return '0.00';
+    }
+
+    const numericBalance = parseFloat(balance.toString().replace(/,/g, ''));
+
+    if (isNaN(numericBalance)) {
+      return '0.00';
+    }
+
+    let value = numericBalance;
+    let suffix = '';
+
+    if (this.selectedUnit === 'K') {
+      value = numericBalance / 1000;
+      suffix = ' K';
+    } else if (this.selectedUnit === 'L') {
+      value = numericBalance / 100000;
+      suffix = ' L';
+    } else if (this.selectedUnit === 'M') {
+      value = numericBalance / 1000000;
+      suffix = ' M';
+    }
+    
+    return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + suffix;
   }
 }

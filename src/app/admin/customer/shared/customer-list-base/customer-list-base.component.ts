@@ -19,6 +19,7 @@ import { CustomerListBaseService } from './customer-list-base.service';
 export class CustomerListBaseComponent implements OnInit {
   @Input() config!: CustomerListConfig;
   @ViewChild('dataTable') dataTable: any;
+  @ViewChild('op') filterPanel!: OverlayPanel;
 
   customers: any[] = [];
   totalSize: number = 0;
@@ -28,6 +29,7 @@ export class CustomerListBaseComponent implements OnInit {
   selectedCustomer: any;
   kycStatus = KycStatus;
   selectedStatus: KycStatus | null = null;
+  isExporting: boolean = false;
 
   constructor(
     protected customerListService: CustomerListBaseService,
@@ -45,16 +47,32 @@ export class CustomerListBaseComponent implements OnInit {
   }
 
   protected getList() {
-    if (this.selectedStatus) {
-      this.queryModel.status = this.selectedStatus;
+    const queryParams = {
+      ...this.queryModel,
+      status: this.selectedStatus,
+    };
+
+    if (this.dataTable && queryParams.pageNumber === 0) {
+      this.dataTable.first = 0;
     }
-    this.customerListService.getCustomerList(this.queryModel).subscribe({
+
+    this.customerListService.getCustomerList(queryParams).subscribe({
       next: (res: any) => {
         if (res.responseCode === 'S100000') {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.customers = [...res.data.data];
+
+          if (
+            this.dataTable &&
+            this.dataTable.first !== 0 &&
+            this.queryModel.pageNumber === 0
+          ) {
+            setTimeout(() => {
+              this.dataTable.first = 0;
+            });
+          }
         } else {
           this.alertService.showErrorMessage('Failed to load customers');
         }
@@ -119,20 +137,28 @@ export class CustomerListBaseComponent implements OnInit {
 
   onFilter(op: OverlayPanel, event: Event) {
     event.preventDefault();
-    this.getList();
+
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = 10;
+
     if (this.dataTable) {
-      this.dataTable.reset();
+      this.dataTable.first = 0;
     }
+
+    this.getList();
     op.hide();
   }
 
   onReset(op: OverlayPanel, event: Event) {
     event.preventDefault();
     this.queryModel = new CustomerFilter(0, 10);
-    this.getList();
+    this.selectedStatus = this.config.defaultStatus || null;
+
     if (this.dataTable) {
-      this.dataTable.reset();
+      this.dataTable.first = 0;
     }
+
+    this.getList();
     op.hide();
   }
 
@@ -146,49 +172,27 @@ export class CustomerListBaseComponent implements OnInit {
   }
 
   exportCustomerList() {
-    if (this.selectedStatus) {
-      this.customerListService
-        .exportCustomerList({ status: this.selectedStatus })
-        .subscribe({
-          next: (res: any) => {
-          if (res.body.responseCode !== 'S100000') {
-              this.alertService.showCommonAlertMessage(
-                res.body.responseMessage,
-                res.body.responseCode
-              );
-              return;
-            }
-            this.downloadFile(res);
-          },
-          error: (err: any) => {
-            console.log(err);
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
-    } else {
-      this.customerListService.exportCustomerList({}).subscribe({
-        next: (res: any) => {
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            return;
-          }
-          this.downloadFile(res);
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
-    }
+    if (this.isExporting) return;
+    this.isExporting = true;
+    const exportParams = {
+      ...this.queryModel,
+      status: this.selectedStatus,
+    };
+
+    this.customerListService.exportCustomerList(exportParams).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+      complete: () => {
+        this.isExporting = false;
+      },
+    });
   }
 
   downloadFile(res: any) {

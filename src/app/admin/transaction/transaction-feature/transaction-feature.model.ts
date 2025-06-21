@@ -21,6 +21,12 @@ export interface ITransactionFeature {
   approvedDate?: string | null;
   fileSource?: string | any;
   rateValueSystem?: string | null;
+  isTransactionalFeature?: Boolean;
+  agentCommissionRateCard?: string | null;
+  distributorCommissionRateCard?: string | null;
+  isReversible?: Boolean;
+  maxReversibleHours?: number | null;
+  coreFeatureId?: number | null;
 }
 
 export type NewTransactionFeature = Omit<ITransactionFeature, 'id'> & {
@@ -36,4 +42,3 @@ export class ITransactionFeatureFilter extends QueryModel {
   isActive?: boolean | null;
   userType?: number | null;
 }
-

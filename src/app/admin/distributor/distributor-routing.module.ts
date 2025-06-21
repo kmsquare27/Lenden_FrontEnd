@@ -16,15 +16,19 @@ import { PayoutDetailsComponent } from './payout-details/payout-details.componen
 
 const routes: Routes = [
   { path: 'registration', component: DistributorRegistrationComponent },
+  {
+    path: 'edit/:mobile',
+    component: DistributorRegistrationComponent,
+  },
   { path: 'details/:mobile', component: DistributorDetailsComponent },
   { path: 'all', component: AllDistributorComponent },
   // { path: 'approved', component: ApprovedDistributorComponent },
   { path: 'pending', component: PendingDistributorComponent },
-  // {
-  //   path: 'e-money/request',
-  //   component: CreateEMoneyRequestComponent,
-  //   data: { breadcrumb: null },
-  // },
+  {
+    path: 'e-money/request',
+    component: CreateEMoneyRequestComponent,
+    data: { breadcrumb: 'Create E-Money Request' },
+  },
   {
     path: 'e-money/all-request-list',
     component: EmoneyAllRequestListComponent,

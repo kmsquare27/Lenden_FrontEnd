@@ -1,26 +1,7 @@
-<!-- <ngx-spinner bdColor="rgba(0, 0, 0, 0.8)" size="medium" color="#fff" type="ball-clip-rotate-multiple"
-  [fullScreen]="true">
-  <p style="color: white"> Loading... </p>
-</ngx-spinner> -->
-<ngx-spinner
-  bdColor="rgba(0, 0, 0, 0.5)"
-  size="medium"
-  color="#fff"
-  type="square-spin"
-  [fullScreen]="true"
->
-  <div class="loader-container">
-    <div class="loader-text">
-      <span>T</span>
-      <span>e</span>
-      <span>l</span>
-      <span>e</span>
-      <span>C</span>
-      <span>a</span>
-      <span>s</span>
-      <span>h</span>
-    </div>
-    <div class="loader-line"></div>
+<ngx-spinner bdColor="rgba(0, 0, 0, 0.5)" size="medium" color="#fff" type="square-spin" [fullScreen]="true">
+  <div class="lottie-loader-container">
+    <div #lottieContainer class="lottie-animation" style="width: 300px; height: 300px;"></div>
+    <div class="loader-text">TeleCash</div>
   </div>
 </ngx-spinner>
 

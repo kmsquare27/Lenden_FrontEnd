@@ -1,81 +1,147 @@
 <div class="col-12">
-    <div class="card" *ngIf="pushNotificationForm">
-        <div class="card-title">
-            <h3>Create Push Notification</h3>
-        </div>
-        <div class="col-12 border-red">
-            <form [formGroup]="pushNotificationForm" class="form-container">
-                <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="userType">User Type <span class="required">*</span></label>
-                        <p-dropdown [options]="userTypeList" [filter]="false" placeholder="Select User Type"
-                            optionLabel="label" optionValue="value" formControlName="userType"></p-dropdown>
-                    </div>
-
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="topicName">Topic Name <span class="required">*</span></label>
-                        <p-dropdown [options]="topicDropdown" [filter]="false" placeholder="Select Topic"
-                            optionLabel="topicName" optionValue="topicName" formControlName="topicName"></p-dropdown>
-                    </div>
-
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="title">Title <span class="required">*</span></label>
-                        <input pInputText id="title" type="text" formControlName="title" />
-                    </div>
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="content">Content <span class="required">*</span></label>
-                        <textarea pInputTextarea id="editorContent" rows="10" formControlName="content"
-                            class="w-100"></textarea>
-                    </div>
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="imageUrl">
-                            Image <span class="required">*</span>
-                            <span style="font-size: 0.8em; color: #6c757d; margin-left: 5px;">(Size max 2MB)</span>
-                        </label>
-                        <div class="p-inputgroup">
-                            <input id="imageUrl" type="file" class="form-control"
-                                (change)="onFiledSourceChange($event)" />
-                        </div>
-                        <div *ngIf="pushNotificationForm.value.imageUrl">
-                            <p-image [src]="getImageUrl(pushNotificationForm.value.imageUrl)" alt="Banner Image"
-                                width="150" height="100" [preview]="true"></p-image>
-                        </div>
-                    </div>
-
-
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="bannerTitle">Banner Title</label>
-                        <input pInputText id="bannerTitle" type="text" formControlName="bannerTitle" />
-                    </div>
-
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="bannerContent">Banner Content</label>
-                        <textarea pInputTextarea id="editor" rows="10" formControlName="bannerContent" class="w-100"></textarea>
-                    </div>
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="linkedFeatureCode">Linked Feature Code</label>
-                        <input pInputText id="linkedFeatureCode" type="text" formControlName="linkedFeatureCode" />
-                    </div>
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="linkedUrl">Linked Url</label>
-                        <input pInputText id="linkedUrl" type="text" formControlName="linkedUrl" />
-                    </div>
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label htmlFor="type">Notification Type</label>
-                        <input pInputText id="type" type="text" formControlName="type" />
-                    </div>
-                </div>
-                <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-                    <button class="btn btn-outline-danger m-1"
-                        [routerLink]="['/admin/notification-template/push-notification']">
-                        Cancel
-                    </button>
-                    <button [disabled]="pushNotificationForm.invalid || isLimitExceeded || isLimitExceededBanner"
-                        class="btn btn-primary m-1" type="button" (click)="onSubmit()">
-                        Submit
-                    </button>
-                </div>
-            </form>
-        </div>
+  <div class="card" *ngIf="pushNotificationForm">
+    <div class="card-title">
+      <h3>Create Push Notification</h3>
     </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="pushNotificationForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="userType"
+              >Send Notification To <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="userTypeList"
+              [filter]="true"
+              placeholder="Select User Type"
+              optionLabel="label"
+              optionValue="value"
+              formControlName="userType"
+            ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="topicName">
+              User Group <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="topicDropdown"
+              [filter]="true"
+              placeholder="Select Topic"
+              optionLabel="topicName"
+              optionValue="topicName"
+              formControlName="topicName"
+            ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="title">Title <span class="required">*</span></label>
+            <input pInputText id="title" type="text" formControlName="title" />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="content"
+              >Content <span class="required">*</span></label
+            >
+            <textarea
+              pInputTextarea
+              id="editorContent"
+              rows="10"
+              formControlName="content"
+              class="w-100"
+            ></textarea>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="imageUrl">
+              Image <span class="required">*</span>
+              <span style="font-size: 0.8em; color: #6c757d; margin-left: 5px"
+                >(Size max 2MB)</span
+              >
+            </label>
+            <div class="p-inputgroup">
+              <input
+                id="imageUrl"
+                type="file"
+                class="form-control"
+                (change)="onFiledSourceChange($event)"
+              />
+            </div>
+            <div *ngIf="pushNotificationForm.value.imageUrl">
+              <p-image
+                [src]="getImageUrl(pushNotificationForm.value.imageUrl)"
+                alt="Banner Image"
+                width="150"
+                height="100"
+                [preview]="true"
+              ></p-image>
+            </div>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="bannerTitle">Banner Title</label>
+            <input
+              pInputText
+              id="bannerTitle"
+              type="text"
+              formControlName="bannerTitle"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="bannerContent">Banner Content</label>
+            <textarea
+              pInputTextarea
+              id="editor"
+              rows="10"
+              formControlName="bannerContent"
+              class="w-100"
+            ></textarea>
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="linkedFeatureCode">Linked Feature Code</label>
+            <input
+              pInputText
+              id="linkedFeatureCode"
+              type="text"
+              formControlName="linkedFeatureCode"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="linkedUrl">Linked Url</label>
+            <input
+              pInputText
+              id="linkedUrl"
+              type="text"
+              formControlName="linkedUrl"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="type">Notification Type</label>
+            <input pInputText id="type" type="text" formControlName="type" />
+          </div>
+        </div>
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button
+            class="btn btn-outline-danger m-1"
+            [routerLink]="['/admin/notification-template/push-notification']"
+          >
+            Cancel
+          </button>
+          <button
+            [disabled]="
+              pushNotificationForm.invalid ||
+              isLimitExceeded ||
+              isLimitExceededBanner
+            "
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="onSubmit()"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>

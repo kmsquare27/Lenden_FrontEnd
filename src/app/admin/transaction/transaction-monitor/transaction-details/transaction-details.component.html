@@ -25,17 +25,29 @@
           <h5 htmlFor="email">Transaction Amount</h5>
           <p>{{ transactionDetails.transactionAmount }}</p>
         </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12" *ngIf="transactionDetails.merchantCounterId">
+          <h5 htmlFor="email">Merchant Counter Name</h5>
+          <p>{{ transactionDetails?.merchantCounterName }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12" *ngIf="transactionDetails.merchantCounterId">
+          <h5 htmlFor="email">Merchant Counter ID</h5>
+          <p>{{ transactionDetails?.merchantCounterId }}</p>
+        </div>
+        <div class="field m-3 col-lg-6 col-md-12 col-sm-12" *ngIf="transactionDetails.merchantCounterId">
+          <h5 htmlFor="email">Merchant Counter No</h5>
+          <p>{{ transactionDetails?.merchantCounterNo }}</p>
+        </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="email">Charge</h5>
-          <p>{{ transactionDetails.charge }}</p>
+          <p>{{ formatNumberWithFourDecimals(transactionDetails.charge || '') }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="email">Fee</h5>
-          <p>{{ transactionDetails.fee }}</p>
+          <p>{{ formatNumberWithFourDecimals(transactionDetails.fee || '') }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="email">Grand Total</h5>
-          <p>{{ transactionDetails.grandTotal }}</p>
+          <p>{{ formatNumberWithFourDecimals(transactionDetails.grandTotal || '') }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="email">Charge Bearer</h5>
@@ -43,7 +55,7 @@
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="email">Vat</h5>
-          <p>{{ transactionDetails.vat }}</p>
+          <p>{{ formatNumberWithFourDecimals(transactionDetails.vat || '') }}</p>
         </div>
 
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">

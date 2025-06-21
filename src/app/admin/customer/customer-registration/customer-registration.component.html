@@ -1,10 +1,18 @@
 <div class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:items-center p-4 bg-white shadow-sm">
   <!-- Left side with title and subtitle -->
   <div class="flex flex-col space-y-2">
-    <h1 class="text-2xl font-bold text-gray-800">Customer Onboarding</h1>
+    <h1 class="text-2xl font-bold text-gray-800">
+      {{ isEditMode ? "Edit Customer" : "Customer Onboarding" }}
+    </h1>
     <div class="flex items-center space-x-2 text-gray-600">
-      <i class="fas fa-user-plus"></i>
-      <span class="text-md">Account Creation – Customer Onboarding</span>
+      <i class="fas" [ngClass]="{ 'fa-user-plus': !isEditMode, 'fa-user-edit': isEditMode }"></i>
+      <span class="text-md">
+        {{
+        isEditMode
+        ? "Edit Customer Information"
+        : "Account Creation – Customer Onboarding"
+        }}
+      </span>
     </div>
   </div>
 
@@ -245,7 +253,7 @@
                   basicInfoForm.controls['dob'].touched &&
                   basicInfoForm.controls['dob'].hasError('underage')
                 ">
-                You must be at least 18 years old to register
+                Age must be between 18 and 100 years old to register
               </small>
             </div>
           </div>
@@ -522,8 +530,11 @@
       Next
     </button>
     <button *ngIf="currentStep === steps.length - 1" type="submit" (click)="onSubmit()" [disabled]="!isFormValid()"
-      class="bg-green-500 text-white py-2 px-4 rounded">
-      Submit
+      [ngClass]="{
+        'bg-green-500': isFormValid(),
+        'bg-gray-400 cursor-not-allowed': !isFormValid()
+      }" class="text-white py-2 px-4 rounded">
+      {{isEditMode ? 'Update' : 'Create'}}
     </button>
   </div>
 </div>
@@ -547,9 +558,11 @@
           <td class="text-left">Success</td>
           <td class="text-center">{{ bulkUploadResult?.successCount }}</td>
           <td class="text-center">
-            <button *ngIf="bulkUploadResult?.successEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.successEntriesExcelDownloadUrl)"
-              title="Download Success">
+            <button *ngIf="bulkUploadResult?.successEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2" (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.successEntriesExcelDownloadUrl
+                )
+              " title="Download Success">
               <i class="pi pi-download"></i>
             </button>
           </td>
@@ -558,8 +571,11 @@
           <td class="text-left">Duplicates</td>
           <td class="text-center">{{ bulkUploadResult?.duplicateCount }}</td>
           <td class="text-center">
-            <button *ngIf="bulkUploadResult?.duplicatesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.duplicatesExcelDownloadUrl)" title="Download Duplicates">
+            <button *ngIf="bulkUploadResult?.duplicatesExcelDownloadUrl" class="btn btn-link p-0 ml-2" (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.duplicatesExcelDownloadUrl
+                )
+              " title="Download Duplicates">
               <i class="pi pi-download"></i>
             </button>
           </td>
@@ -568,9 +584,11 @@
           <td class="text-left">Invalid</td>
           <td class="text-center">{{ bulkUploadResult?.invalidCount }}</td>
           <td class="text-center">
-            <button *ngIf="bulkUploadResult?.invalidEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2"
-              (click)="downloadBulkUploadFile(bulkUploadResult.invalidEntriesExcelDownloadUrl)"
-              title="Download Invalid">
+            <button *ngIf="bulkUploadResult?.invalidEntriesExcelDownloadUrl" class="btn btn-link p-0 ml-2" (click)="
+                downloadBulkUploadFile(
+                  bulkUploadResult.invalidEntriesExcelDownloadUrl
+                )
+              " title="Download Invalid">
               <i class="pi pi-download"></i>
             </button>
           </td>

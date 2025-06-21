@@ -1,0 +1,34 @@
+<div class="pgw-details-container">
+    <!-- Logo Section -->
+    <div class="logo-section">
+        <div class="logo-wrapper">
+            <img [src]="getImageUrl(merchant.logo) || 'assets/images/merchant-placeholder.png'"
+                [alt]="displayName + ' logo'" class="merchant-logo">
+        </div>
+        <h2 class="merchant-name">{{displayName}}</h2>
+        <span class="merchant-code">{{merchant.merchantCode}}</span>
+    </div>
+
+    <!-- Details Section -->
+    <div class="details-section">
+        <div class="detail-group">
+            <label>Website URL</label>
+            <div class="url-container">
+                <a [href]="merchant.websiteUrl" target="_blank" rel="noopener noreferrer" class="website-url">
+                    {{merchant.websiteUrl}}
+                    <i class="pi pi-external-link"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="detail-group">
+            <label>Business Address</label>
+            <p class="business-address">{{merchant.businessAddress}}</p>
+        </div>
+
+        <div class="detail-group">
+            <label>Merchant Code</label>
+            <p class="merchant-code-text">{{merchant.merchantCode}}</p>
+        </div>
+    </div>
+</div>

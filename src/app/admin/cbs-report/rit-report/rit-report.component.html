@@ -34,7 +34,7 @@
                 <td>{{item.id}}</td>
                 <td>{{item.name}}</td>
                 <td>{{item.description}}</td>
-                <td class="text-right">{{item.value}}</td>
+                <td class="text-right">{{formatNumberWithFourDecimals(item.value)}}</td>
             </tr>
         </ng-template>
         <ng-template pTemplate="emptymessage">

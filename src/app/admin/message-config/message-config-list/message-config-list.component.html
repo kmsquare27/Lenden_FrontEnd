@@ -1,0 +1,82 @@
+<div class="card">
+    <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="user-list-header__title col-6 text-left">
+            <h3>Message Config List</h3>
+        </div>
+        <div class="user-list-header__action col-6 text-right">
+            <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+                <i class="pi pi-filter"></i> Filter
+            </button>
+            <button class="btn btn-primary" [routerLink]="['create']">
+                <i class="uil-plus"></i>
+                Create
+            </button>
+            <button class="btn btn-success mx-2" type="button" (click)="syncMessages()" [disabled]="loading">
+                <i class="pi pi-refresh"></i>
+                Sync
+            </button>
+        </div>
+    </section>
+
+    <p-table [value]="messageConfigList">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>SL</th>
+                <th>Locale</th>
+                <th>Key</th>
+                <th>Value</th>
+                <th class="text-center">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item let-i="rowIndex">
+            <tr>
+                <td>{{ i + 1 }}</td>
+                <td>{{ item.locale }}</td>
+                <td>{{ item.key }}</td>
+                <td>{{ item.value }}</td>
+                <td>
+                    <div class="btn-wrapper">
+                        <p-button icon="fa-regular fa-pen-to-square"
+                            styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+                            pTooltip="Edit" tooltipPosition="top" (onClick)="onEdit(item)"></p-button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="4" class="text-center">No data found</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '400px'}">
+    <ng-template pTemplate>
+        <div class="col-12 form-container">
+            <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+                <div class="form-group py-2 m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+                    <label for="locale">Locale</label>
+                    <p-dropdown [options]="localeList" placeholder="Select Locale" optionLabel="label"
+                        optionValue="value" [(ngModel)]="queryModel.locale" [showClear]="true"></p-dropdown>
+                </div>
+                <div class="form-group py-2 m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+                    <label for="key">Key</label>
+                    <input pInputText placeholder="Enter Key" id="key" type="text" [(ngModel)]="queryModel.key" />
+                </div>
+                <div class="form-group py-2 m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+                    <label for="value">Value</label>
+                    <input pInputText placeholder="Enter Value" id="value" type="text" [(ngModel)]="queryModel.value" />
+                </div>
+                <div class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 text-right">
+                    <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+                        Reset
+                    </button>
+                    <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>

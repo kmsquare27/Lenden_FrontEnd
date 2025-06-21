@@ -14,3 +14,22 @@
     color: #007e30;
   }
 }
+.elapsed-time {
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: #4a5568; // A neutral gray color
+  font-weight: 500;
+
+  &--recent {
+    color: #38a169; // Green for very recent times
+  }
+
+  &--old {
+    color: #e53e3e; // Red for older times
+  }
+
+  &--very-old {
+    color: #97266d; // Purple for very old times
+    font-weight: 600;
+  }
+}

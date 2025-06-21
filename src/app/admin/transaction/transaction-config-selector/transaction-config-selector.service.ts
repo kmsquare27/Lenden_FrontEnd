@@ -11,7 +11,7 @@ import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 
 @Injectable({ providedIn: 'root' })
 export class TransactionConfigSelectorService {
-  protected resourceUrl = 'assets/demo/data/transaction-category.json';
+  protected resourceUrl: string;
   protected requestUrl: any;
 
   constructor(
@@ -20,10 +20,13 @@ export class TransactionConfigSelectorService {
     protected tempRequestService: TempRequestService,
     protected applicationConfigService: ApplicationConfigService
   ) {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('charge-and-fee/transaction-config-selector');
-    this.requestUrl = this.applicationConfigService.getRequestUrlFor('charge-and-fee/transaction-config-selector');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor(
+      'charge-and-fee/transaction-config-selector'
+    );
+    this.requestUrl = this.applicationConfigService.getRequestUrlFor(
+      'charge-and-fee/transaction-config-selector'
+    );
   }
-
 
   create(data: any, displayData: any, remarksDetails: any): Observable<any> {
     const payload = {
@@ -33,8 +36,8 @@ export class TransactionConfigSelectorService {
       url: `${this.requestUrl}/add`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.ADD_TRANSACTION_CONFIG_SELECTOR,
-      remarks: FeatureCodeEnum.ADD_TRANSACTION_CONFIG_SELECTOR
-    }
+      remarks: FeatureCodeEnum.ADD_TRANSACTION_CONFIG_SELECTOR,
+    };
     return this.tempRequestService.makeRequest(payload);
   }
 
@@ -47,36 +50,48 @@ export class TransactionConfigSelectorService {
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.EDIT_TRANSACTION_CONFIG_SELECTOR,
       remarks: FeatureCodeEnum.EDIT_TRANSACTION_CONFIG_SELECTOR,
-    }
+    };
     return this.tempRequestService.makeRequest(payload);
   }
 
   partialUpdate(transactionCategory: any): Observable<any> {
     return this.http.patch<any>(
-      `${this.resourceUrl}/${this.getTransactionCategoryIdentifier(transactionCategory)}`,
+      `${this.resourceUrl}/${this.getTransactionCategoryIdentifier(
+        transactionCategory
+      )}`,
       transactionCategory,
       { observe: 'response' }
     );
   }
 
   find(id: string): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/details/${id}`, { observe: 'response' });
+    return this.http.get<any>(`${this.resourceUrl}/details/${id}`, {
+      observe: 'response',
+    });
   }
 
   query(query?: any): Observable<any[]> {
     const options: any = this.commonService.toQueryString(query);
+    console.log(options);
     return this.http.get<any[]>(`${this.resourceUrl}/all?${options}`);
   }
 
   channelTypes(): Observable<any> {
-    return this.http.get<any>(this.applicationConfigService.getEndpointFor(`meta/channel-type/list`), { observe: 'response' });
+    return this.http.get<any>(
+      this.applicationConfigService.getEndpointFor(`meta/channel-type/list`),
+      { observe: 'response' }
+    );
   }
 
   delete(id: number): Observable<HttpResponse<{}>> {
-    return this.http.delete(`${this.resourceUrl}/${id}`, { observe: 'response' });
+    return this.http.delete(`${this.resourceUrl}/${id}`, {
+      observe: 'response',
+    });
   }
 
-  getTransactionCategoryIdentifier(transactionCategory: Pick<any, 'id'>): number {
+  getTransactionCategoryIdentifier(
+    transactionCategory: Pick<any, 'id'>
+  ): number {
     return transactionCategory.id;
   }
 }

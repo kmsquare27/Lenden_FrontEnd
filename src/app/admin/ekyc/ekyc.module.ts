@@ -15,6 +15,8 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { ScoreListComponent } from './score-list/score-list.component';
 import { RouterModule } from '@angular/router';
 import { DropdownModule } from 'primeng/dropdown';
+import { ButtonModule } from 'primeng/button';
+import { RippleModule } from 'primeng/ripple';
 
 @NgModule({
   declarations: [AllEkycComponent, ScoreConfigComponent, ScoreListComponent],
@@ -32,6 +34,8 @@ import { DropdownModule } from 'primeng/dropdown';
     ReactiveFormsModule,
     RouterModule,
     DropdownModule,
+    ButtonModule,
+    RippleModule
   ],
 })
 export class EkycModule {}

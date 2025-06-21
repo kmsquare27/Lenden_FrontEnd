@@ -132,7 +132,8 @@ export class DistributorEmoneyRequestPendingListComponent {
   }
 
   closeCommentForm(op: OverlayPanel, event: any) {
-    op.toggle(event);
+    event.preventDefault();
+    op.hide();
     this.comments = '';
   }
 

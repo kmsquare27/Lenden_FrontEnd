@@ -22,6 +22,10 @@ export interface DistributorListConfig {
 export class DistributorFilter extends QueryModel {
   status?: KycStatus | null;
   userIdentity?: string | null;
+  nid?: string | null;
+  dob?: Date | null;
+  fromDate?: Date | null;
+  toDate?: Date | null;
 }
 
 export const DISTRIBUTOR_LIST_CONFIGS: {

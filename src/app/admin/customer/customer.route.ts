@@ -88,6 +88,10 @@ export const CUSTOMER_ROUTES = [
     component: CustomerRegistrationComponent,
   },
   {
+    path: 'edit/:mobile',
+    component: CustomerRegistrationComponent,
+  },
+  {
     path: 'feedback/list',
     component: CustomerFeedbackListComponent,
   },

@@ -1,7 +1,7 @@
 <div class="card min-h-screen" *ngIf="tcsReportTemp">
   <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
     <div class="limit-list-header__title col-6 text-left">
-      <h3>Day-Wise TCS Report</h3>
+      <h3>Date-Wise TCS Report</h3>
     </div>
   </section>
   <p-accordion>
@@ -95,12 +95,12 @@
     <ng-template pTemplate="body" let-item let-i="rowIndex">
       <tr>
         <td>{{ item.eodDate }}</td>
-        <td>{{ item.totalTCSACurrentBalance }}</td>
-        <td>{{ item.totalMoneyInTransitCurrentBalance }}</td>
-        <td>{{ item.totalInvestmentGovtSecuritiesCurrentBalance }}</td>
-        <td>{{ item.totalInvestmentFdrCurrentBalance }}</td>
-        <td>{{ item.walletBalance }}</td>
-        <td>{{ item.balanceDifference }}</td>
+        <td>{{ formatNumberWithFourDecimals(item.totalTCSACurrentBalance) }}</td>
+        <td>{{ formatNumberWithFourDecimals(item.totalMoneyInTransitCurrentBalance) }}</td>
+        <td>{{ formatNumberWithFourDecimals(item.totalInvestmentGovtSecuritiesCurrentBalance) }}</td>
+        <td>{{ formatNumberWithFourDecimals(item.totalInvestmentFdrCurrentBalance) }}</td>
+        <td>{{ formatNumberWithFourDecimals(item.walletBalance) }}</td>
+        <td>{{ formatNumberWithFourDecimals(item.balanceDifference) }}</td>
       </tr>
     </ng-template>
     <ng-template pTemplate="emptymessage">

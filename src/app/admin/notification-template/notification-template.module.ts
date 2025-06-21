@@ -16,6 +16,7 @@ import { PushNotificationDetailsComponent } from './push-notification/push-notif
 import { PushNotificationConfigListComponent } from './push-notification/push-notification-config-list/push-notification-config-list.component';
 import { PushNotificationConfigFormComponent } from './push-notification/push-notification-config-form/push-notification-config-form.component';
 import { TagModule } from 'primeng/tag';
+import { SMSHistoryComponent } from './sms-history/sms-history.component';
 @NgModule({
   declarations: [
     NotificationTemplateListComponent,
@@ -25,6 +26,7 @@ import { TagModule } from 'primeng/tag';
     PushNotificationDetailsComponent,
     PushNotificationConfigListComponent,
     PushNotificationConfigFormComponent,
+    SMSHistoryComponent,
   ],
   imports: [
     CommonModule,

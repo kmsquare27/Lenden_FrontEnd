@@ -17,6 +17,8 @@ export class ComplainformComponent implements OnInit {
 
   services: any[] = []; // Stores objects with transactionFeatureName and transactionFeatureCode
   problems: string[] = [];
+  wordCount = 0;
+  maxWords = 250;
 
   constructor(
     private fb: FormBuilder,
@@ -48,6 +50,9 @@ export class ComplainformComponent implements OnInit {
         problemDetailsControl?.reset();
       }
       problemDetailsControl?.updateValueAndValidity();
+    });
+    this.complainForm.get('problemDetails')?.valueChanges.subscribe(() => {
+      this.updateWordCount();
     });
   }
 
@@ -107,6 +112,17 @@ export class ComplainformComponent implements OnInit {
         this.filePreview = reader.result as string;
       };
       reader.readAsDataURL(file);
+    }
+  }
+  updateWordCount() {
+    const text = this.complainForm.get('problemDetails')?.value || '';
+    this.wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+
+    // Truncate text if exceeds word limit
+    if (this.wordCount > this.maxWords) {
+      const words = text.trim().split(/\s+/).slice(0, this.maxWords);
+      this.complainForm.get('problemDetails')?.setValue(words.join(' '));
+      this.wordCount = this.maxWords;
     }
   }
 

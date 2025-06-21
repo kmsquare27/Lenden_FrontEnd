@@ -7,6 +7,7 @@ import { PushNotificationFormComponent } from './push-notification/push-notifica
 import { PushNotificationDetailsComponent } from './push-notification/push-notification-details/push-notification-details.component';
 import { PushNotificationConfigListComponent } from './push-notification/push-notification-config-list/push-notification-config-list.component';
 import { PushNotificationConfigFormComponent } from './push-notification/push-notification-config-form/push-notification-config-form.component';
+import { SMSHistoryComponent } from './sms-history/sms-history.component';
 
 const routes: Routes = [
   {
@@ -45,10 +46,11 @@ const routes: Routes = [
     path: 'push-configure/edit/:id',
     component: PushNotificationConfigFormComponent,
   },
+  { path: 'SMS-history', component: SMSHistoryComponent },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class NotificationTemplateRoutingModule { }
+export class NotificationTemplateRoutingModule {}

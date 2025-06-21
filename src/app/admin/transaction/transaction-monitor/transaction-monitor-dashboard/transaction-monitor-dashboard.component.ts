@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ITransactionDashboardItem } from '../transaction-monitor.models';
 import { ITransactionDashboardFilter, TransactionService } from '../transaction.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-transaction-monitor-dashboard',
@@ -9,7 +10,7 @@ import { OverlayPanel } from 'primeng/overlaypanel';
   styleUrls: ['./transaction-monitor-dashboard.component.scss']
 })
 export class TransactionMonitorDashboardComponent implements OnInit{
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   queryModel: ITransactionDashboardFilter = new ITransactionDashboardFilter();
   dasboardData:ITransactionDashboardItem[] = [];
   maxFromDate: any = new Date();
