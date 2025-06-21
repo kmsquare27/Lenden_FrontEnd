@@ -143,7 +143,7 @@ export class AgentRegistrationService {
     });
     const payload = {
       data,
-      displayData: JSON.stringify(displayData),
+      displayData,
       remarksDetails: 'Customer information updated',
       url: `/api/v1/user/users/${walletNo}`,
       actionType: ActionTypeEnum.PUT,
