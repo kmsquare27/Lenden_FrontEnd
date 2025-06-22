@@ -65,6 +65,7 @@
         <th>Feature</th>
         <th>Aggregator Ref</th>
         <th>Biller Transaction Ref</th>
+        <th>Biller Type</th>
         <th>Biller Additional Info</th>
         <th>Bill Amount</th>
         <th>Service Charge</th>
@@ -152,6 +153,7 @@
             ></button>
           </span>
         </td>
+        <td>{{ transaction?.billerType }}</td>
 
         <td>
           {{ transaction?.billerAdditionalInfo | slice : 0 : 20 }}
