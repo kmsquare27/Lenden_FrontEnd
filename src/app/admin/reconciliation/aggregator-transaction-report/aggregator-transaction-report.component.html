@@ -69,6 +69,8 @@
         <th>Service Charge</th>
         <th>Vat</th>
         <th>Total Amount</th>
+        <th>Distributor Commission</th>
+        <th>Agent Commission</th>
         <th>Transaction Status</th>
         <th>Date</th>
         <th>Remarks</th>
@@ -173,6 +175,8 @@
         <td>{{ "BDT " + (transaction?.serviceCharge | number : ".2-4") }}</td>
         <td>{{ "BDT " + (transaction?.vat | number : ".2-4") }}</td>
         <td>{{ "BDT " + (transaction?.totalAmount | number : ".2-4") }}</td>
+        <td>{{ "BDT " + (transaction?.distributorCommissionTotalAmount | number : ".2-4") }}</td>
+        <td>{{ "BDT " + (transaction?.agentCommissionTotalAmount | number : ".2-4") }}</td>
 
         <td>
           {{ transaction?.transactionStatusStr | slice : 0 : 10 }}
