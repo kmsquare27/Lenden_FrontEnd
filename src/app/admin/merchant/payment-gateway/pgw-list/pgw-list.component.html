@@ -37,7 +37,7 @@
                 <td>{{merchant.merchantWalletNo}}</td>
                 <td>{{merchant.displayName}}</td>
                 <td>{{merchant.merchantCode}}</td>
-                <td>{{merchant.websiteUrl | slice: 0:10}}
+                <td>{{merchant.websiteUrl | slice: 0:20}}
                     <span *ngIf="merchant.websiteUrl.length > 10">...</span>
                     <span>
                         <button *ngIf="merchant.websiteUrl.length > 10" pButton pRipple type="button"
@@ -59,6 +59,10 @@
                 </td>
                 <td>
                     <div class="btn-wrapper">
+                        <p-button icon="pi pi-eye"
+                            styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                            pTooltip="View Details" tooltipPosition="top"
+                            (click)="show(merchant, 'Payment Gateway Merchant Details')"></p-button>
                         <p-button icon="fa-regular fa-pen-to-square"
                             styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
                             pTooltip="Edit" tooltipPosition="top"
