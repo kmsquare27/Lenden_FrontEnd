@@ -72,6 +72,9 @@ export class TrailBalanceFormComponent implements OnInit {
   today: Date = new Date();
   window = window;
 
+  selectedStartdate: any;
+  selectedEndDate: any;
+
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
@@ -83,13 +86,36 @@ export class TrailBalanceFormComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.initiateForm();
-  }
+    const today = new Date();
+    const thirtyDaysAgo = new Date();
+    const yesterday = new Date(today);
 
-  initiateForm() {
+    // Reset time to midnight to avoid time-related issues
+    today.setHours(0, 0, 0, 0);
+    yesterday.setHours(0, 0, 0, 0);
+    thirtyDaysAgo.setHours(0, 0, 0, 0);
+
+    yesterday.setDate(today.getDate() - 1);
+    thirtyDaysAgo.setDate(today.getDate() - 30);
+
+    this.maxToDate = today;
+    this.maxFromDate = today;
+
+    // Initialize form with Date objects
     this.trialBalanceForm = this.formBuilder.group({
-      endDate: ['', [Validators.required]],
-      startDate: ['', [Validators.required]],
+      startDate: [thirtyDaysAgo, [Validators.required]],
+      endDate: [today, [Validators.required]],
+    });
+
+    // Format dates for API calls
+    this.formattedStartDate = this.formatDate(thirtyDaysAgo);
+    this.formattedEndDate = this.formatDate(today);
+    this.selectedStartdate = thirtyDaysAgo;
+    this.selectedEndDate = today;
+
+    // Trigger initial search
+    setTimeout(() => {
+      this.searchTrailBalance();
     });
   }
 
@@ -101,6 +127,8 @@ export class TrailBalanceFormComponent implements OnInit {
 
   onDateSelect($event: any, type: string) {
     const selectedDateTime = new Date($event);
+    this.selectedStartdate = this.trialBalanceForm?.value.startDate;
+    this.selectedEndDate = this.trialBalanceForm?.value.endDate;
 
     if (!isNaN(selectedDateTime.getTime())) {
       if (type.toLowerCase() == 'start') {
@@ -111,8 +139,10 @@ export class TrailBalanceFormComponent implements OnInit {
       }
     }
   }
-
   private formatDate(date: Date): string {
+    if (!(date instanceof Date)) {
+      date = new Date(date);
+    }
     return this.datePipe.transform(date, 'yyyy-MM-dd') || '';
   }
 
@@ -169,44 +199,50 @@ export class TrailBalanceFormComponent implements OnInit {
       return;
     }
 
-    this.trialBalanceForm?.patchValue({
-      startDate: this.formattedStartDate,
-      endDate: this.formattedEndDate,
+    // Get current form values and format them for API
+    const formValues = this.trialBalanceForm.value;
+    const apiRequest = {
+      startDate: this.formatDate(formValues.startDate),
+      endDate: this.formatDate(formValues.endDate),
+    };
+
+    this.cbsReportService.getTrailBalance(apiRequest).subscribe({
+      next: (res: any) => {
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.isResponse = true;
+          this.trailBalanceList = res.data;
+          this.data = res.data.data;
+          data = res;
+
+          this.columnHeaders = res.data.columnHeaders;
+          this.columnNames = this.columnHeaders.map(
+            (column) => column.columnName
+          );
+          this.rows = this.data.map((column) => column.row);
+
+          this.colSize = this.columnNames.length;
+          this.noOfRows = this.rows.length;
+
+          // Store selected dates in the data object
+          data.selectedDates = {
+            startDate: formValues.startDate,
+            endDate: formValues.endDate,
+            formattedStartDate: apiRequest.startDate,
+            formattedEndDate: apiRequest.endDate,
+          };
+        }
+        this.alertService.showCommonAlertMessage(
+          res.responseMessage,
+          res.responseCode
+        );
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
     });
-
-    this.cbsReportService
-      .getTrailBalance(this.trialBalanceForm?.value)
-      .subscribe({
-        next: (res: any) => {
-          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.isResponse = true;
-            this.trailBalanceList = res.data;
-            this.data = res.data.data; // Store row data array
-
-            this.columnHeaders = res.data.columnHeaders;
-            // Store columnHeaders array
-            this.columnNames = this.columnHeaders.map(
-              (column) => column.columnName
-            ); // Store all columnName values
-            this.rows = this.data.map((column) => column.row); // Store all rows
-
-            this.colSize = this.columnNames.length;
-            this.noOfRows = this.rows.length;
-
-            // this.router.navigate(['/admin/cbs-report/balance-sheet/list'], {});
-          }
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
   }
 
   exportReport() {
