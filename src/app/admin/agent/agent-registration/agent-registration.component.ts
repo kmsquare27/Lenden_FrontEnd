@@ -303,8 +303,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           attachmentInfo: this.attachmentInfoForm.getRawValue(),
         };
 
-        console.log('this.initialFormValues', this.initialFormValues);
-
         // Mark form as pristine after population
         this.registrationForm.markAsPristine();
         this.registrationForm.markAsUntouched();
@@ -768,7 +766,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
 
       const changedFields = this.getChangedFields(this.originalData, payload);
-      console.log('Changed fields to submit:', changedFields);
 
       this.agentRegistration
         .updateAgent(changedFields, this.originalData)
@@ -790,7 +787,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
         res.body.responseMessage,
         res.body.responseCode
       );
-      this.router.navigate(['/admin/agent/list']);
+      this.router.navigate(['/admin/agent/all']);
     } else {
       this.alertService.showCommonAlertMessage(
         res.body?.responseMessage || 'Operation failed',
@@ -1169,9 +1166,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   }
 
   async populateFormWithAgentData(agentData: any): Promise<void> {
-    console.log('=== Starting Form Population in Edit Mode ===');
-    console.log('Raw Agent Data:', agentData);
-
     // Update validators for attachments in edit mode
     if (this.isEditMode) {
       ['nidFront', 'nidBack', 'picture', 'tradeLicense', 'signature'].forEach(
@@ -1449,16 +1443,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
         ? this.getImageUrl(agentData.ekycData.signatureImageData)
         : '',
     };
-
-    // Log form validation status
-    console.log('=== Form Validation Status ===');
-    console.log('Registration Form:', {
-      valid: this.registrationForm.valid,
-      invalid: this.registrationForm.invalid,
-      pristine: this.registrationForm.pristine,
-      dirty: this.registrationForm.dirty,
-      touched: this.registrationForm.touched,
-    });
 
     this.registrationForm.updateValueAndValidity();
   }
@@ -1852,8 +1836,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
         changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
       }
     }
-
-    console.log('Changed fields:', changes);
     return this.cleanObject(changes);
   }
   public isFormValid(form: FormGroup): boolean {

@@ -48,7 +48,6 @@ export class AgentRegistrationService {
     return this.http.get(url);
   }
   getBankList(): Observable<any> {
-    console.log('Fetching bank list data');
     return this.http.get<any>(this.basebankUrl);
   }
   getBranches(bankName: string): Observable<any> {
@@ -59,7 +58,6 @@ export class AgentRegistrationService {
     return this.http.get<any>(this.resourceUrlDistributor);
   }
   getDSRList(distributorWalletNo: string): Observable<any> {
-    console.log('Selected Distributor Wallet No:', distributorWalletNo);
     const endpoint = `${this.resourceUrlDSR}/${distributorWalletNo}/dsrs`;
     return this.http.get<any>(endpoint);
   }
