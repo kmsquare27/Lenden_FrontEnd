@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { TRANSACTION_STATUS } from 'src/app/shared/common/common.constant';
+import { formatNumberWithFourDecimals, TRANSACTION_STATUS } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { MerchantTransactionFilter, IMerchantTransaction } from '../../merchant-transaction/merchant-transaction-monitor/merchant-transaction-monitor.model';
@@ -20,7 +20,7 @@ export class MerchantSettlementComponent {
   transactionList: IMerchantTransaction[] = [];
   maxDate: any = new Date();
   minDate: any = new Date();
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(private merchantTransactionMonitorService: MerchantTransactionMonitorService,
     private commonService: CommonService,
     private alertService: AlertService) { }

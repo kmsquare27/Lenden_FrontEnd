@@ -4,11 +4,7 @@
       <h3>{{ config.title }}</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mr-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
       <button class="btn btn-primary m-1" (click)="exportMerchantList()">
@@ -35,17 +31,17 @@
                 [filter]="true">
               </p-dropdown>
             </div>
-    
+
             <div class="form-group m-1 col-12 w-100">
               <label>Mobile Number</label>
               <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.userIdentity" />
             </div>
-    
+
             <div class="form-group m-1 col-12 w-100">
               <label>NID</label>
               <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.nid" />
             </div>
-    
+
             <div class="form-group m-1 col-12 w-100">
               <label>Date of Birth</label>
               <p-calendar [(ngModel)]="queryModel.dob" [showIcon]="true" dateFormat="yy-mm-dd" [showButtonBar]="true"
@@ -59,12 +55,12 @@
                     [showButtonBar]="true" placeholder="From Date" class="w-100"></p-calendar>
                 </div>
                 <div>
-                  <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" dateFormat="yy-mm-dd" [showButtonBar]="true"
-                    placeholder="To Date" class="w-100"></p-calendar>
+                  <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" dateFormat="yy-mm-dd"
+                    [showButtonBar]="true" placeholder="To Date" class="w-100"></p-calendar>
                 </div>
               </div>
             </div>
-    
+
             <div class="m-1 col-12 w-100 text-right">
               <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
                 Reset
@@ -78,19 +74,10 @@
       </ng-template>
     </p-overlayPanel>
 
-    <p-table
-      #dataTable
-      [value]="merchants"
-      [lazy]="true"
-      [paginator]="true"
-      [rows]="queryModel.pageSize"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="totalSize"
-      (onLazyLoad)="loadData($event)"
-      [tableStyle]="{ 'min-width': '50rem' }"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    >
+    <p-table #dataTable [value]="merchants" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
+      [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
       <ng-template pTemplate="header">
         <tr>
           <th>SL</th>
@@ -113,8 +100,7 @@
           <td>{{ merchant.nid }}</td>
           <td>{{ merchant.dob | date }}</td>
           <td>
-            <span
-              [ngClass]="{
+            <span [ngClass]="{
                 'bg-green-100 text-green-800':
                   merchant.userLevel === 'KYC_APPROVED',
                 'bg-yellow-100 text-yellow-800':
@@ -122,9 +108,7 @@
                 'bg-blue-100 text-blue-800':
                   merchant.userLevel === 'KYC_SUBMITTED',
                 'bg-red-100 text-red-800': merchant.userLevel === 'KYC_REJECTED'
-              }"
-              class="px-3 py-1 text-xs font-medium rounded-full inline-block"
-            >
+              }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
               {{ merchant.userLevel }}
             </span>
           </td>
@@ -133,38 +117,28 @@
             {{ merchant.onboarderIdentity }}
             <small class="text-muted d-block">{{
               merchant.onboarderUserType
-            }}</small>
+              }}</small>
           </td>
           <td>
             {{ merchant.requstedAt | date }}
             <small class="text-muted d-block">{{
               merchant.requstedAt | date : "h:mm a"
-            }}</small>
+              }}</small>
           </td>
           <td>
             <div class="btn-wrapper">
-              <p-button
-                icon="pi pi-eye"
-                styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-                pTooltip="View Details"
-                tooltipPosition="top"
-                [routerLink]="['/admin/merchant/details', merchant.phoneNumber]"
-              ></p-button>
+              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                pTooltip="View Details" tooltipPosition="top"
+                [routerLink]="['/admin/merchant/details', merchant.phoneNumber]"></p-button>
               <p-button icon="fa-regular fa-pen-to-square"
-                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit" tooltipPosition="top"
-                [routerLink]="['/admin/merchant/edit', merchant.phoneNumber]">
+                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+                tooltipPosition="top" [routerLink]="['/admin/merchant/edit', merchant.phoneNumber]">
               </p-button>
-              <p-button
-                *ngIf="
-                  merchant.userLevel !== 'KYC_APPROVED' &&
-                  merchant.userLevel !== 'KYC_REJECTED'
-                "
-                icon="fi fi-rs-memo-circle-check"
+              <p-button *ngIf="
+                  merchant.userLevel !== 'KYC_APPROVED'
+                " icon="fi fi-rs-memo-circle-check"
                 styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
-                pTooltip="Approve or Reject"
-                tooltipPosition="top"
-                (click)="updateMerchantStatus(merchant)"
-              >
+                pTooltip="Approve or Reject" tooltipPosition="top" (click)="updateMerchantStatus(merchant)">
               </p-button>
             </div>
           </td>
@@ -175,9 +149,9 @@
         <tr>
           <td colspan="9" class="text-center p-4">
             {{
-              merchants.length === 0
-                ? "Use the filter to load merchant data"
-                : "No matching recordsfound"
+            merchants.length === 0
+            ? "Use the filter to load merchant data"
+            : "No matching recordsfound"
             }}
           </td>
         </tr>
@@ -187,18 +161,9 @@
 </div>
 
 <!-- Status Update Dialog -->
-<p-dialog
-  [(visible)]="displayDialog"
-  [style]="{ width: '90vw', maxWidth: '550px' }"
-  header="Merchant KYC Status"
-  [modal]="true"
-  [draggable]="false"
-  [resizable]="false"
-  styleClass="kyc-status-dialog"
-  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
-  [closeOnEscape]="true"
-  [dismissableMask]="true"
->
+<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }" header="Merchant KYC Status"
+  [modal]="true" [draggable]="false" [resizable]="false" styleClass="kyc-status-dialog"
+  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }" [closeOnEscape]="true" [dismissableMask]="true">
   <div class="p-fluid">
     <div class="merchant-info mb-2 border-round surface-ground">
       <div class="grid">
@@ -215,34 +180,15 @@
 
     <div class="field">
       <label for="remarks" class="font-medium required-field">Remarks</label>
-      <textarea
-        id="remarks"
-        pInputTextarea
-        [(ngModel)]="remarks"
-        rows="4"
-        [autoResize]="false"
-        placeholder="Please enter your remarks here..."
-        class="w-full"
-      ></textarea>
+      <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
+        placeholder="Please enter your remarks here..." class="w-full"></textarea>
     </div>
   </div>
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button
-        pButton
-        label="Reject"
-        class="p-button-danger"
-        (click)="onReject()"
-        [disabled]="!remarks"
-      ></button>
-      <button
-        pButton
-        label="Approve"
-        class="p-button-success"
-        (click)="onApprove()"
-        [disabled]="!remarks"
-      ></button>
+      <button pButton label="Reject" class="p-button-danger" (click)="onReject()" [disabled]="!remarks"></button>
+      <button pButton label="Approve" class="p-button-success" (click)="onApprove()" [disabled]="!remarks"></button>
     </div>
   </ng-template>
 </p-dialog>

@@ -5,7 +5,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CustomerDetailsService } from './customer-details.service';
-import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
+import { formatNumberWithFourDecimals, IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-customer-details',
@@ -17,6 +17,7 @@ export class CustomerDetailsComponent implements OnInit {
   imageLoadingStates: { [key: string]: boolean } = {};
   isLoading: boolean = false;
   imageUrls: { [key: string]: string } = {};
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   constructor(
     private customerDetailsService: CustomerDetailsService,

@@ -10,6 +10,7 @@ import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import * as saveAs from 'file-saver';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component'
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-emoney-report-list',
@@ -29,7 +30,7 @@ export class EmoneyReportListComponent {
   totalPending: any
   totalRejected: any;
   dataTable: any;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   ref: DynamicDialogRef | any;
 
   maxFromDate: any = new Date();

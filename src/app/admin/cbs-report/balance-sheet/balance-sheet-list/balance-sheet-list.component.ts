@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {CbsReportResponse} from "../../cbs-report-response.model";
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 // import { data } from "../balance-sheet-form/balance-sheet-form.component";
 
 
@@ -11,7 +12,7 @@ import {CbsReportResponse} from "../../cbs-report-response.model";
 })
 export class BalanceSheetListComponent implements OnInit {
   responseData: CbsReportResponse | any;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   rowsPerPageOptions = [10, 20, 30, 50, 100];
   first = 0;
   totalRecords: number = 0;
