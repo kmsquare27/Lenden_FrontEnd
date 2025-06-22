@@ -79,9 +79,9 @@ export class AuthTokenService {
               credentials.rememberMe
             );
             if (response.data.accountStatus !== 1) {
-              this.alertService.showAlertMessage(
-                response.responseCode,
-                response.data.accountStatusMessage
+              this.alertService.showCommonAlertMessage(
+                response.data.accountStatusMessage,
+                response.responseCode
               );
             }
           }

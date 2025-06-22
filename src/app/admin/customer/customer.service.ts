@@ -353,7 +353,6 @@ export class CustomerService {
       },
     });
   }
-  // In customer.service.ts
 
   updateCustomer(data: any, originalData: any): Observable<any> {
     const walletNo = originalData.phoneNo || '';
@@ -382,12 +381,15 @@ export class CustomerService {
               originalData
             );
 
-            const fieldName = key
-              .replace(/([A-Z])/g, ' $1')
-              .replace(/^./, (str) => str.toUpperCase());
-            changes.push(
-              `${fieldName}: ${value} (Previous: ${originalValue ?? ' '})`
-            );
+            // Only include if the value has changed
+            if (JSON.stringify(value) !== JSON.stringify(originalValue)) {
+              const fieldName = key
+                .replace(/([A-Z])/g, ' $1')
+                .replace(/^./, (str) => str.toUpperCase());
+              changes.push(
+                `${fieldName}: ${value} (Previous: ${originalValue ?? ' '})`
+              );
+            }
           }
         });
       };
@@ -397,9 +399,13 @@ export class CustomerService {
     };
 
     const changedFields = getChangedFieldsDescription(data);
-    const displayData =
-      `Wallet No: ${walletNo}, NID: ${nid}, Name: ${fullName}, DOB: ${dob}` +
-      (changedFields ? `; Changes: ${changedFields}` : '');
+    const displayData = {
+      walletNo,
+      nid,
+      fullName,
+      dob,
+      ...(changedFields && { changes: changedFields }),
+    };
     const payload = {
       data,
       displayData: JSON.stringify(displayData),

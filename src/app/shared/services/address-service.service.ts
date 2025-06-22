@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { CommonService } from './common.service';
+import { AddressResponse } from 'src/app/admin/agent/agent.model';
 @Injectable({
   providedIn: 'root',
 })
@@ -37,12 +38,12 @@ export class AddressServiceService {
     return this.http.get<string[]>(this.districtUrl);
   }
 
-  getThanas(district: string): Observable<string[]> {
-    return this.http.get<string[]>(`${this.thanaUrl}/${district}`);
+  getThanas(district: string): Observable<AddressResponse> {
+    return this.http.get<AddressResponse>(`${this.thanaUrl}/${district}`);
   }
 
-  getPostOffices(thana: string): Observable<string[]> {
-    return this.http.get<string[]>(`${this.postOfficeUrl}/${thana}`);
+  getPostOffices(thana: string): Observable<AddressResponse> {
+    return this.http.get<AddressResponse>(`${this.postOfficeUrl}/${thana}`);
   }
   getDistrictListunderDivision(Division: string) {
     console.log('from sevice function', Division);

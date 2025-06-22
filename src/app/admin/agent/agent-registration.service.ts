@@ -48,7 +48,6 @@ export class AgentRegistrationService {
     return this.http.get(url);
   }
   getBankList(): Observable<any> {
-    console.log('Fetching bank list data');
     return this.http.get<any>(this.basebankUrl);
   }
   getBranches(bankName: string): Observable<any> {
@@ -59,7 +58,6 @@ export class AgentRegistrationService {
     return this.http.get<any>(this.resourceUrlDistributor);
   }
   getDSRList(distributorWalletNo: string): Observable<any> {
-    console.log('Selected Distributor Wallet No:', distributorWalletNo);
     const endpoint = `${this.resourceUrlDSR}/${distributorWalletNo}/dsrs`;
     return this.http.get<any>(endpoint);
   }
@@ -93,7 +91,7 @@ export class AgentRegistrationService {
   }
 
   updateAgent(data: any, originalData: any): Observable<any> {
-    const walletNo = originalData.phoneNo || '';
+    const walletNo = originalData.phoneNo || originalData.walletNo || '';
     const nid = originalData.ekycData?.nid || '';
     const fullName = originalData.ekycData?.fullName || '';
     const dob = originalData.ekycData?.dob
@@ -134,12 +132,16 @@ export class AgentRegistrationService {
     };
 
     const changedFields = getChangedFieldsDescription(data);
-    const displayData =
-      `Wallet No: ${walletNo}, NID: ${nid}, Name: ${fullName}, DOB: ${dob}` +
-      (changedFields ? `; Changes: ${changedFields}` : '');
+    const displayData = JSON.stringify({
+      walletNo,
+      nid,
+      fullName,
+      dob,
+      ...(changedFields ? { changes: changedFields } : {}),
+    });
     const payload = {
       data,
-      displayData: JSON.stringify(displayData),
+      displayData,
       remarksDetails: 'Customer information updated',
       url: `/api/v1/user/users/${walletNo}`,
       actionType: ActionTypeEnum.PUT,

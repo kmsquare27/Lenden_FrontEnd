@@ -1,5 +1,11 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  QueryList,
+  ViewChildren,
+} from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -11,7 +17,14 @@ import * as saveAs from 'file-saver';
 import moment from 'moment';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
-import { filter, take } from 'rxjs/operators';
+import {
+  filter,
+  take,
+  debounceTime,
+  distinctUntilChanged,
+  tap,
+} from 'rxjs/operators';
+import { merge, Observable, Subscription } from 'rxjs'; // Added merge and Subscription
 import { FileService } from 'src/app/core/services/file.service';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
@@ -24,6 +37,9 @@ import { AgentRegistrationService } from '../agent-registration.service';
 import { DialogModule } from 'primeng/dialog';
 import { AgentDetailsService } from '../agent-details/agent-details.service';
 import { forkJoin } from 'rxjs';
+import { Thana, PostOffice, AddressResponse } from '../agent.model';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 interface DropdownOption {
   label: string;
@@ -51,11 +67,10 @@ interface Branch {
   templateUrl: './agent-registration.component.html',
   styleUrls: ['./agent-registration.component.scss'],
 })
-export class AgentRegistrationComponent implements OnInit {
+export class AgentRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups
   basicInfoForm!: FormGroup;
   businessInfoForm!: FormGroup;
-  // bankInfoForm!: FormGroup;
   introducerInfoForm!: FormGroup;
   nomineeInfoForm!: FormGroup;
   licenseInfoForm!: FormGroup;
@@ -72,6 +87,7 @@ export class AgentRegistrationComponent implements OnInit {
     'License Information',
     'Attachment',
   ];
+
   // Default Date for Calendar
   defaultCalendarDate = moment().subtract(18, 'years').toDate();
   walletNo = '';
@@ -115,8 +131,9 @@ export class AgentRegistrationComponent implements OnInit {
   isEditMode = false;
   agentId: string | null = null;
   originalData: any = null;
-  formChangesSubscription: any;
+  formChangesSubscription: Subscription | null = null; // Use Subscription type
   hasChanges: boolean = false;
+  initialFormValues: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -133,16 +150,21 @@ export class AgentRegistrationComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeForms();
-    this.loadInitialData();
-    this.trackFormChanges();
-
-    // Check if we're in edit mode
-    this.activatedRoute.params.subscribe((params) => {
-      if (params['mobile']) {
-        this.isEditMode = true;
-        this.loadAgentData(params['mobile']);
-      }
+    // Load initial data only once
+    this.loadInitialData().then(() => {
+      // Check if we're in edit mode after initial data is loaded
+      this.activatedRoute.params.subscribe((params) => {
+        if (params['mobile']) {
+          this.isEditMode = true;
+          this.loadAgentData(params['mobile']);
+        }
+      });
     });
+  }
+  ngOnDestroy(): void {
+    if (this.formChangesSubscription) {
+      this.formChangesSubscription.unsubscribe();
+    }
   }
 
   private initializeForms(): void {
@@ -176,26 +198,16 @@ export class AgentRegistrationComponent implements OnInit {
       permanentDistrict: ['', Validators.required],
       permanentThana: ['', Validators.required],
       occupation: ['', Validators.required],
-      // sourceOfIncome: ['', Validators.required],
     });
 
     this.businessInfoForm = this.fb.group({
       businessName: ['', Validators.required],
       businessType: ['', Validators.required],
       businessAddress: ['', Validators.required],
-      // businessServiceChannel: ['', Validators.required],
       businessDivision: ['', Validators.required],
       businessDistrict: ['', Validators.required],
       businessThana: ['', Validators.required],
     });
-
-    // this.bankInfoForm = this.fb.group({
-    //   accountNumber: ['', Validators.required],
-    //   accountName: ['', Validators.required],
-    //   bankName: ['', Validators.required],
-    //   branchName: ['', Validators.required],
-    //   routingNumber: ['', Validators.required],
-    // });
 
     this.introducerInfoForm = this.fb.group({
       introducerWallet: ['', Validators.required],
@@ -229,7 +241,6 @@ export class AgentRegistrationComponent implements OnInit {
     });
 
     this.licenseInfoForm = this.fb.group({
-      // tradeLicence: ['', Validators.required],
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
       tradeLicenseExpiryDate: [null, Validators.required],
@@ -237,17 +248,16 @@ export class AgentRegistrationComponent implements OnInit {
     });
 
     this.attachmentInfoForm = this.fb.group({
-      nidFront: [null, Validators.required],
-      nidBack: [null, Validators.required],
-      picture: [null, Validators.required],
-      tradeLicense: [null, Validators.required],
-      signature: ['', Validators.required],
+      nidFront: [null, this.isEditMode ? [] : [Validators.required]],
+      nidBack: [null, this.isEditMode ? [] : [Validators.required]],
+      picture: [null, this.isEditMode ? [] : [Validators.required]],
+      tradeLicense: [null, this.isEditMode ? [] : [Validators.required]],
+      signature: [null, this.isEditMode ? [] : [Validators.required]],
     });
 
     this.registrationForm = this.fb.group({
       basicInfo: this.basicInfoForm,
       businessInfo: this.businessInfoForm,
-      // bankInfo: this.bankInfoForm,
       introducerInfo: this.introducerInfoForm,
       nomineeInfo: this.nomineeInfoForm,
       licenseInfo: this.licenseInfoForm,
@@ -255,16 +265,130 @@ export class AgentRegistrationComponent implements OnInit {
     });
   }
 
-  private loadInitialData(): void {
-    this.loadDistricts();
-    this.getDistributorList();
-    this.loadDivisions();
-    this.fetchDropdownOptions('GENDER');
-    this.fetchDropdownOptions('OCCUPATION');
-    // this.fetchDropdownOptions('SOURCE_OF_INCOME');
-    this.fetchDropdownOptions('BusinessServiceChannel');
-    this.fetchDropdownOptions('BUSINESS_TYPE');
-    this.loadBankList();
+  async loadAgentData(mobile: string): Promise<void> {
+    try {
+      const [agentResponse, bankResponse] = await Promise.all([
+        this.agentDetailsService.getAgentDetails(mobile).toPromise(),
+        this.agentDetailsService.getAgentBankList(mobile).toPromise(),
+      ]);
+
+      if (agentResponse.body?.responseCode === 'S100000') {
+        this.originalData = agentResponse.body.data;
+        this.agentId = this.originalData.id;
+
+        if (
+          bankResponse.body?.responseCode === 'S100000' &&
+          bankResponse.body.data?.data?.[0]
+        ) {
+          this.originalData.bankInformation = bankResponse.body.data.data[0];
+        }
+
+        // Load DSR list if distributorWalletNo exists
+        if (this.originalData.userDetails?.distributorWalletNo) {
+          await this.getDSRList(
+            this.originalData.userDetails.distributorWalletNo
+          ).toPromise();
+        }
+
+        // Populate form after all data is loaded
+        await this.populateFormWithAgentData(this.originalData);
+
+        // Store initial form values and start tracking changes
+        this.initialFormValues = {
+          basicInfo: this.basicInfoForm.getRawValue(),
+          businessInfo: this.businessInfoForm.getRawValue(),
+          introducerInfo: this.introducerInfoForm.getRawValue(),
+          nomineeInfo: this.nomineeInfoForm.getRawValue(),
+          licenseInfo: this.licenseInfoForm.getRawValue(),
+          attachmentInfo: this.attachmentInfoForm.getRawValue(),
+        };
+
+        // Mark form as pristine after population
+        this.registrationForm.markAsPristine();
+        this.registrationForm.markAsUntouched();
+
+        // Start tracking form changes
+        this.trackFormChanges();
+      } else {
+        this.alertService.showErrorMessage(
+          'Error',
+          agentResponse.body?.responseMessage || 'Failed to load agent data'
+        );
+      }
+    } catch (error: any) {
+      this.alertService.showErrorMessage(
+        'Error',
+        error.error?.responseMessage || 'Failed to load agent data'
+      );
+    }
+  }
+
+  private loadInitialData(): Promise<void> {
+    return new Promise((resolve) => {
+      const requests = [
+        this.loadDivisions().pipe(
+          catchError((error) => {
+            console.error('Error loading divisions:', error);
+            return of(null); // Continue with null
+          })
+        ),
+        this.loadDistricts().pipe(
+          catchError((error) => {
+            console.error('Error loading districts:', error);
+            return of(null);
+          })
+        ),
+        this.getDistributorList().pipe(
+          catchError((error) => {
+            console.error('Error loading distributors:', error);
+            return of(null);
+          })
+        ),
+        this.fetchDropdownOptions('GENDER').pipe(
+          catchError((error) => {
+            console.error('Error loading GENDER options:', error);
+            return of(null);
+          })
+        ),
+        this.fetchDropdownOptions('OCCUPATION').pipe(
+          catchError((error) => {
+            console.error('Error loading OCCUPATION options:', error);
+            return of(null);
+          })
+        ),
+        this.fetchDropdownOptions('BusinessServiceChannel').pipe(
+          catchError((error) => {
+            console.error(
+              'Error loading BusinessServiceChannel options:',
+              error
+            );
+            return of(null);
+          })
+        ),
+        this.fetchDropdownOptions('BUSINESS_TYPE').pipe(
+          catchError((error) => {
+            console.error('Error loading BUSINESS_TYPE options:', error);
+            return of(null);
+          })
+        ),
+        this.loadBankList().pipe(
+          catchError((error) => {
+            console.error('Error loading bank list:', error);
+            return of(null);
+          })
+        ),
+      ];
+
+      forkJoin(requests).subscribe({
+        next: () => {
+          resolve();
+        },
+        error: (error) => {
+          console.error('Error in forkJoin:', error);
+          resolve(); // Resolve even if some requests fail
+        },
+      });
+    });
   }
 
   private getCurrentStepForm(): FormGroup {
@@ -359,66 +483,72 @@ export class AgentRegistrationComponent implements OnInit {
     this.basicInfoForm.patchValue({ walletNo: phoneValue });
   }
 
-  private loadDistricts(): void {
-    this.addressService.getDistricts().subscribe({
-      next: (response: any) => {
-        const districts = response?.data;
-        if (Array.isArray(districts)) {
-          this.districtOptions = districts.map((district) => ({
-            label: district.district,
-            value: district.district,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error loading districts:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load districts',
-          'ERROR'
-        );
-      },
-    });
+  private loadDistricts(): Observable<any> {
+    return this.addressService.getDistricts().pipe(
+      tap({
+        next: (response: any) => {
+          const districts = response?.data;
+          if (Array.isArray(districts)) {
+            this.districtOptions = districts.map((district) => ({
+              label: district.district,
+              value: district.district,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error loading districts:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load districts',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
-  private loadDivisions(): void {
-    this.addressService.getDivisions().subscribe({
-      next: (response: any) => {
-        const divisions = response?.data;
-        if (Array.isArray(divisions)) {
-          this.divisionOptions = divisions.map((division) => ({
-            label: division.division,
-            value: division.division,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error loading divisions:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load divisions',
-          'ERROR'
-        );
-      },
-    });
+  private loadDivisions(): Observable<any> {
+    return this.addressService.getDivisions().pipe(
+      tap({
+        next: (response: any) => {
+          const divisions = response?.data;
+          if (Array.isArray(divisions)) {
+            this.divisionOptions = divisions.map((division) => ({
+              label: division.division,
+              value: division.division,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error loading divisions:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load divisions',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
-  private getDistributorList(): void {
-    this.agentRegistration.getDistributorList().subscribe({
-      next: (response: any) => {
-        if (response.responseCode === 'S100000') {
-          this.distributorList = response.data.map((distributor: any) => ({
-            label: `${distributor.walletNo} | ${distributor.fullName}`,
-            value: distributor.walletNo,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error loading distributor list:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load distributors',
-          'ERROR'
-        );
-      },
-    });
+  private getDistributorList(): Observable<any> {
+    return this.agentRegistration.getDistributorList().pipe(
+      tap({
+        next: (response: any) => {
+          if (response.responseCode === 'S100000') {
+            this.distributorList = response.data.map((distributor: any) => ({
+              label: `${distributor.walletNo} | ${distributor.fullName}`,
+              value: distributor.walletNo,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error loading distributor list:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load distributors',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
   onDistributorChange(event: any): void {
     const selectedWalletNo = event.value;
@@ -427,56 +557,67 @@ export class AgentRegistrationComponent implements OnInit {
     }
   }
 
-  private getDSRList(distributorWalletNo: string): void {
-    this.agentRegistration.getDSRList(distributorWalletNo).subscribe({
-      next: (response: any) => {
-        if (response.responseCode === 'S100000') {
-          this.dsrList = response.data.map((dsr: any) => ({
-            label: `${dsr.walletNo} - ${dsr.fullName}`,
-            value: dsr.walletNo,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error fetching DSR list:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load DSR list',
-          'ERROR'
-        );
-      },
-    });
+  private getDSRList(distributorWalletNo: string): Observable<any> {
+    return this.agentRegistration.getDSRList(distributorWalletNo).pipe(
+      tap({
+        next: (response: any) => {
+          if (response.responseCode === 'S100000') {
+            this.dsrList = response.data.map((dsr: any) => ({
+              label: `${dsr.walletNo} - ${dsr.fullName}`,
+              value: dsr.walletNo,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error fetching DSR list:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load DSR list',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
-  private loadBankList(): void {
-    this.agentRegistration.getBankList().subscribe({
-      next: (response: any) => {
-        if (response.responseCode === 'S100000') {
-          this.bankList = response.data.map((bank: any) => ({
-            label: bank.bankName,
-            value: bank.bankName,
-          }));
-        }
-      },
-      error: (error) => {
-        console.error('Error loading bank list:', error);
-        this.alertService.showCommonAlertMessage(
-          'Failed to load banks',
-          'ERROR'
-        );
-      },
-    });
+  private loadBankList(): Observable<any> {
+    return this.agentRegistration.getBankList().pipe(
+      tap({
+        next: (response: any) => {
+          if (response.responseCode === 'S100000') {
+            this.bankList = response.data.map((bank: any) => ({
+              label: bank.bankName,
+              value: bank.bankName,
+            }));
+          }
+        },
+        error: (error) => {
+          console.error('Error loading bank list:', error);
+          this.alertService.showCommonAlertMessage(
+            'Failed to load banks',
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
-  fetchDropdownOptions(dropdownType: string): void {
-    this.agentRegistration.getDropdownData(dropdownType).subscribe({
-      next: (response: any) => {
-        if (response?.data) {
-          this.dropdownOptions[dropdownType] = response.data;
-        }
-      },
-      error: (error) =>
-        console.error(`Error fetching ${dropdownType} options:`, error),
-    });
+  private fetchDropdownOptions(dropdownType: string): Observable<any> {
+    return this.agentRegistration.getDropdownData(dropdownType).pipe(
+      tap({
+        next: (response: any) => {
+          if (response?.data) {
+            this.dropdownOptions[dropdownType] = response.data;
+          }
+        },
+        error: (error) => {
+          console.error(`Error fetching ${dropdownType} options:`, error);
+          this.alertService.showCommonAlertMessage(
+            `Failed to load ${dropdownType} options`,
+            'ERROR'
+          );
+        },
+      })
+    );
   }
 
   // Address change handlers
@@ -486,13 +627,11 @@ export class AgentRegistrationComponent implements OnInit {
 
     this.addressService.getThanas(district.label).subscribe({
       next: (response: any) => {
-        const thanas = response?.data?.data;
-        if (Array.isArray(thanas)) {
-          this.presentThanaOptions = thanas.map((thana) => ({
-            label: thana.thana,
-            value: thana.thana,
-          }));
-        }
+        const thanas = response?.data?.data || [];
+        this.presentThanaOptions = thanas.map((t: any) => ({
+          label: t.thana,
+          value: t.thana,
+        }));
       },
       error: (error) => {
         console.error('Error loading thanas:', error);
@@ -510,13 +649,11 @@ export class AgentRegistrationComponent implements OnInit {
 
     this.addressService.getThanas(district.label).subscribe({
       next: (response: any) => {
-        const thanas = response?.data?.data;
-        if (Array.isArray(thanas)) {
-          this.businessThanaOptions = thanas.map((thana) => ({
-            label: thana.thana,
-            value: thana.thana,
-          }));
-        }
+        const thanas = response?.data?.data || [];
+        this.businessThanaOptions = thanas.map((t: any) => ({
+          label: t.thana,
+          value: t.thana,
+        }));
       },
       error: (error) => {
         console.error('Error loading business thanas:', error);
@@ -527,39 +664,6 @@ export class AgentRegistrationComponent implements OnInit {
       },
     });
   }
-
-  // onBankChange(): void {
-  //   const bank = this.bankInfoForm.get('bankName')?.value;
-  //   if (!bank) return;
-
-  //   this.agentRegistration.getBranches(bank).subscribe({
-  //     next: (response: any) => {
-  //       console.log(response, 'branch--> response');
-  //       const branches = response?.data;
-  //       console.log(branches, 'branch--> branches');
-  //       if (response.responseCode === 'S100000' && Array.isArray(branches)) {
-  //         this.branchList = branches;
-  //         console.log(this.branchList, 'branch--> this.branchList');
-  //       }
-  //     },
-  //     error: (error) => {
-  //       console.error('Error loading bank branches:', error);
-  //       this.alertService.showCommonAlertMessage(
-  //         'Failed to load bank branches',
-  //         'ERROR'
-  //       );
-  //     },
-  //   });
-  // }
-
-  // onBranchChange(event: any): void {
-  //   if (event.value) {
-  //     const selectedBranch = event.value;
-  //     this.bankInfoForm.patchValue({
-  //       routingNumber: selectedBranch.routingNumber,
-  //     });
-  //   }
-  // }
 
   onAttachmentFileChange(event: any, fieldName: string): void {
     const file = event?.files?.[0];
@@ -635,7 +739,7 @@ export class AgentRegistrationComponent implements OnInit {
           key,
           value === null
             ? null
-            : typeof value === 'object'
+            : typeof value === 'object' && !(value instanceof Date)
             ? this.cleanObject(value)
             : value,
         ])
@@ -643,7 +747,15 @@ export class AgentRegistrationComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (!this.registrationForm.valid) return;
+    if (!this.registrationForm.valid) {
+      this.markFormGroupTouched(this.registrationForm);
+      this.logInvalidFields(this.registrationForm);
+      this.alertService.showErrorMessage(
+        'Error',
+        'Please fill all required fields correctly'
+      );
+      return;
+    }
 
     const payload = this.prepareRequestPayload();
 
@@ -653,57 +765,42 @@ export class AgentRegistrationComponent implements OnInit {
         return;
       }
 
-      // Only send changed fields in edit mode
       const changedFields = this.getChangedFields(this.originalData, payload);
 
       this.agentRegistration
         .updateAgent(changedFields, this.originalData)
         .subscribe({
-          next: (response: any) => {
-            if (response.success) {
-              this.alertService.showSuccessMessage(
-                'Success',
-                'Agent updated successfully'
-              );
-              this.router.navigate(['/admin/agent/list']);
-            } else {
-              this.alertService.showErrorMessage(
-                'Error',
-                response.message || 'Failed to update agent'
-              );
-            }
-          },
-          error: (error: any) => {
-            this.alertService.showErrorMessage(
-              'Error',
-              error.error?.message || 'Failed to update agent'
-            );
-          },
+          next: (res: any) => this.handleSubmitResponse(res),
+          error: (err: any) => this.handleError(err),
         });
     } else {
       this.agentRegistration.onSubmit(payload).subscribe({
-        next: (response: any) => {
-          if (response.success) {
-            this.alertService.showSuccessMessage(
-              'Success',
-              'Agent created successfully'
-            );
-            this.router.navigate(['/admin/agent/list']);
-          } else {
-            this.alertService.showErrorMessage(
-              'Error',
-              response.message || 'Failed to create agent'
-            );
-          }
-        },
-        error: (error: any) => {
-          this.alertService.showErrorMessage(
-            'Error',
-            error.error?.message || 'Failed to create agent'
-          );
-        },
+        next: (res: any) => this.handleSubmitResponse(res),
+        error: (err: any) => this.handleError(err),
       });
     }
+  }
+
+  private handleSubmitResponse(res: any): void {
+    if (res.body?.responseCode.startsWith('S')) {
+      this.alertService.showCommonAlertMessage(
+        res.body.responseMessage,
+        res.body.responseCode
+      );
+      this.router.navigate(['/admin/agent/all']);
+    } else {
+      this.alertService.showCommonAlertMessage(
+        res.body?.responseMessage || 'Operation failed',
+        res.body?.responseCode || 'ERROR'
+      );
+    }
+  }
+
+  private handleError(err: any): void {
+    this.alertService.showCommonAlertMessage(
+      err.error?.responseMessage || 'An error occurred',
+      err.error?.responseCode || 'ERROR'
+    );
   }
 
   private logInvalidFields(form: FormGroup): void {
@@ -740,47 +837,44 @@ export class AgentRegistrationComponent implements OnInit {
       : null;
 
     return {
-      userType: UserType.AGENT, // Agent type
+      userType: UserType.AGENT,
       phoneNo: basicInfo.phone,
       basicInformation: this.cleanObject({
         fullName: basicInfo.fullName,
         email: basicInfo.email,
         occupation: basicInfo.occupation,
-        // incomeSource: basicInfo.sourceOfIncome,
         presentDistrict: basicInfo.presentDistrict?.value,
-        presentThana: basicInfo.presentThana?.value,
+        presentThana: basicInfo.presentThana,
         presentPostalCode: basicInfo.presentPostalcode?.value,
         presentAddress: basicInfo.presentaddress,
         permanentDistrict: basicInfo.permanentDistrict?.value,
-        permanentThana: basicInfo.permanentThana?.value,
+        permanentThana: basicInfo.permanentThana,
         permanentPostalCode: basicInfo.permanentPostalcode?.value,
         permanentAddress: basicInfo.permanentaddress,
         nomineeName: nomineeInfo.nomineeName,
-        nomineeNID: nomineeInfo.nomineeNID,
-        nomineePhone: nomineeInfo.nomineePhone,
+        nomineeNidNumber: nomineeInfo.nomineeNID,
+        nomineePhoneNo: nomineeInfo.nomineePhone,
         nomineeRelation: nomineeInfo.nomineeRelation,
       }),
       userDetails: this.cleanObject({
         organizationName: businessInfo.businessName,
         businessName: businessInfo.businessName,
-        typeOfBusiness: businessInfo.businessType,
+        typeOfBusiness: basicInfo.businessType?.value,
         businessDivision: businessInfo.businessDivision?.value,
         businessDistrict: businessInfo.businessDistrict?.value,
-        businessThana: businessInfo.businessThana?.value,
+        businessThana: businessInfo.businessThana,
         businessAddress: businessInfo.businessAddress,
-        businessArea: businessInfo.businessArea,
         introducerWallet: introducerInfo.introducerWallet,
         introducerName: introducerInfo.introducerName,
-        introducerId: introducerInfo.introducerId,
+        introducerId: introducerInfo.introducerNID,
         introducerPhone: introducerInfo.introducerPhone,
         introducerRelation: introducerInfo.introducerRelation,
-
         tradeLicenseNumber: licenseInfo.tradeLicenseNumber,
         tradeLicenseAuthority: licenseInfo.tradeLicenseAuthority,
         tradeLicenseExpiryDate: formattedExpiryDate,
         taxIdNumber: licenseInfo.taxIdNumber,
-        distributorWalletNo: basicInfo.DistributorWalletNo,
-        dsrWalletNo: basicInfo.DSRWalletNo,
+        distributorWalletNo: basicInfo.DistributorWalletNo?.value,
+        dsrWalletNo: basicInfo.DSRWalletNo?.value,
         tradeLicenseAttachment: attachmentInfo.tradeLicense,
       }),
       ekycData: this.cleanObject({
@@ -791,23 +885,16 @@ export class AgentRegistrationComponent implements OnInit {
         presentAddress: basicInfo.presentaddress,
         permanentAddress: basicInfo.permanentaddress,
         presentDistrict: basicInfo.presentDistrict?.value,
-        presentThana: basicInfo.presentThana?.value,
+        presentThana: basicInfo.presentThana,
         presentPostalCode: basicInfo.presentPostalcode?.value,
         permanentDistrict: basicInfo.permanentDistrict?.value,
-        permanentThana: basicInfo.permanentThana?.value,
+        permanentThana: basicInfo.permanentThana,
         permanentPostalCode: basicInfo.permanentPostalcode?.value,
         nidFrontImageData: attachmentInfo.nidFront,
         nidBackImageData: attachmentInfo.nidBack,
         liveSelfieImageData: attachmentInfo.picture,
         signatureImageData: attachmentInfo.signature,
       }),
-      // bankInformation: this.cleanObject({
-      //   bankAccountNo: bankInfo.accountNumber,
-      //   bankAccountName: bankInfo.accountName,
-      //   bankName: bankInfo.bankName,
-      //   bankBranchName: bankInfo.branchName.branchName || null,
-      //   routingNumber: bankInfo.routingNumber,
-      // }),
     };
   }
 
@@ -818,13 +905,11 @@ export class AgentRegistrationComponent implements OnInit {
 
     this.addressService.getPostOffices(thana).subscribe({
       next: (response: any) => {
-        const postOffices = response?.data?.data;
-        if (Array.isArray(postOffices)) {
-          this.presentPostOfficeOptions = postOffices.map((po) => ({
-            label: po.postOffice,
-            value: po.postCode,
-          }));
-        }
+        const postOffices = response?.data?.data || [];
+        this.presentPostOfficeOptions = postOffices.map((po: any) => ({
+          label: po.postOffice,
+          value: po.postCode,
+        }));
       },
       error: (error) => {
         console.error('Error loading post offices:', error);
@@ -843,13 +928,11 @@ export class AgentRegistrationComponent implements OnInit {
 
     this.addressService.getThanas(district.label).subscribe({
       next: (response: any) => {
-        const thanas = response?.data?.data;
-        if (Array.isArray(thanas)) {
-          this.permanentThanaOptions = thanas.map((thana) => ({
-            label: thana.thana,
-            value: thana.thana,
-          }));
-        }
+        const thanas = response?.data?.data || [];
+        this.permanentThanaOptions = thanas.map((t: any) => ({
+          label: t.thana,
+          value: t.thana,
+        }));
       },
       error: (error) => {
         console.error('Error loading permanent thanas:', error);
@@ -867,13 +950,11 @@ export class AgentRegistrationComponent implements OnInit {
 
     this.addressService.getPostOffices(thana).subscribe({
       next: (response: any) => {
-        const postOffices = response?.data?.data;
-        if (Array.isArray(postOffices)) {
-          this.permanentPostOfficeOptions = postOffices.map((po) => ({
-            label: po.postOffice,
-            value: po.postCode,
-          }));
-        }
+        const postOffices = response?.data?.data || [];
+        this.permanentPostOfficeOptions = postOffices.map((po: any) => ({
+          label: po.postOffice,
+          value: po.postCode,
+        }));
       },
       error: (error) => {
         console.error('Error loading permanent post offices:', error);
@@ -1084,53 +1165,17 @@ export class AgentRegistrationComponent implements OnInit {
     });
   }
 
-  private loadAgentData(mobile: string): void {
-    // First get agent details
-    this.agentDetailsService.getAgentDetails(mobile).subscribe({
-      next: (agentResponse: any) => {
-        if (agentResponse.body?.responseCode === 'S100000') {
-          this.originalData = agentResponse.body.data;
-          this.agentId = this.originalData.id;
-
-          // Then get bank information
-          this.agentDetailsService.getAgentBankList(mobile).subscribe({
-            next: (bankResponse: any) => {
-              if (
-                bankResponse.body?.responseCode === 'S100000' &&
-                bankResponse.body.data?.data?.[0]
-              ) {
-                this.originalData.bankInformation =
-                  bankResponse.body.data.data[0];
-              }
-              // Populate form after both calls are complete
-              this.populateFormWithAgentData(this.originalData);
-              this.loadDependentData(this.originalData);
-            },
-            error: (bankError: any) => {
-              this.alertService.showErrorMessage(
-                'Error',
-                bankError.error?.responseMessage ||
-                  'Failed to load bank information'
-              );
-            },
-          });
-        } else {
-          this.alertService.showErrorMessage(
-            'Error',
-            agentResponse.body?.responseMessage || 'Failed to load agent data'
-          );
+  async populateFormWithAgentData(agentData: any): Promise<void> {
+    // Update validators for attachments in edit mode
+    if (this.isEditMode) {
+      ['nidFront', 'nidBack', 'picture', 'tradeLicense', 'signature'].forEach(
+        (field) => {
+          this.attachmentInfoForm.get(field)?.setValidators([]);
+          this.attachmentInfoForm.get(field)?.updateValueAndValidity();
         }
-      },
-      error: (agentError: any) => {
-        this.alertService.showErrorMessage(
-          'Error',
-          agentError.error?.responseMessage || 'Failed to load agent data'
-        );
-      },
-    });
-  }
+      );
+    }
 
-  private async populateFormWithAgentData(agentData: any): Promise<void> {
     // Find matching dropdown options
     const genderOption = this.dropdownOptions.GENDER.find(
       (opt: DropdownOption) => opt.value === agentData.ekycData?.gender
@@ -1138,6 +1183,10 @@ export class AgentRegistrationComponent implements OnInit {
     const occupationOption = this.dropdownOptions.OCCUPATION.find(
       (opt: DropdownOption) =>
         opt.value === agentData.basicInformation?.occupation
+    );
+    const businessTypeOption = this.dropdownOptions.BUSINESS_TYPE.find(
+      (opt: DropdownOption) =>
+        opt.value === agentData.userDetails?.typeOfBusiness
     );
 
     // Basic Info
@@ -1148,185 +1197,195 @@ export class AgentRegistrationComponent implements OnInit {
       fullName: agentData.ekycData?.fullName || '',
       nid: agentData.ekycData?.nid || '',
       email: agentData.basicInformation?.email || '',
-      gender: genderOption ? genderOption.value : '',
+      gender: genderOption ? genderOption.key : '',
       occupation: occupationOption ? occupationOption.value : '',
       dob: agentData.ekycData?.dob ? new Date(agentData.ekycData.dob) : null,
-      DistributorWalletNo: agentData.userDetails?.distributorWalletNo || '',
-      DSRWalletNo: agentData.userDetails?.dsrWalletNo || '',
+      DistributorWalletNo:
+        this.distributorList.find(
+          (d) => d.value === agentData.userDetails?.distributorWalletNo
+        )?.value || null,
+      DSRWalletNo:
+        this.dsrList.find((d) => d.value === agentData.userDetails?.dsrWalletNo)
+          ?.value || null,
       presentaddress: agentData.ekycData?.presentAddress || '',
       permanentaddress: agentData.ekycData?.permanentAddress || '',
+      presentDistrict:
+        this.districtOptions.find(
+          (d) => d.value === agentData.ekycData?.presentDistrict
+        ) || null,
+      permanentDistrict:
+        this.districtOptions.find(
+          (d) => d.value === agentData.ekycData?.permanentDistrict
+        ) || null,
     });
 
+    // Load present address details
     if (agentData.ekycData?.presentDistrict) {
-      this.addressService
+      const thanaResponse = (await this.addressService
         .getThanas(agentData.ekycData.presentDistrict)
-        .subscribe({
-          next: (response: any) => {
-            const thanas = response?.data?.data;
-            if (Array.isArray(thanas)) {
-              this.presentThanaOptions = thanas.map((thana) => ({
-                label: thana.thana,
-                value: thana.thana,
-              }));
+        .toPromise()) as AddressResponse;
+      const thanas = (thanaResponse?.data?.data as Thana[]) || [];
+      if (Array.isArray(thanas)) {
+        this.presentThanaOptions = thanas.map((t: Thana) => ({
+          label: t.thana,
+          value: t.thana,
+        }));
 
-              this.basicInfoForm.patchValue({
-                presentDistrict: {
-                  label: agentData.ekycData.presentDistrict,
-                  value: agentData.ekycData.presentDistrict,
-                },
-                presentThana: agentData.ekycData.presentThana
-                  ? {
-                      label: agentData.ekycData.presentThana,
-                      value: agentData.ekycData.presentThana,
-                    }
-                  : null,
-              });
-
-              // Load post offices for the thana
-              if (agentData.ekycData.presentThana) {
-                this.addressService
-                  .getPostOffices(agentData.ekycData.presentThana)
-                  .subscribe({
-                    next: (poResponse: any) => {
-                      const postOffices = poResponse?.data?.data;
-                      if (Array.isArray(postOffices)) {
-                        this.presentPostOfficeOptions = postOffices.map(
-                          (po) => ({
-                            label: po.postOffice,
-                            value: po.postCode,
-                          })
-                        );
-
-                        // Set postal code value
-                        if (agentData.ekycData.presentPostalCode) {
-                          this.basicInfoForm.patchValue({
-                            presentPostalcode: {
-                              label: agentData.ekycData.presentPostalCode,
-                              value: agentData.ekycData.presentPostalCode,
-                            },
-                          });
-                        }
-                      }
-                    },
-                  });
-              }
-            }
-          },
+        this.basicInfoForm.patchValue({
+          presentThana:
+            agentData.ekycData?.presentThana &&
+            this.presentThanaOptions.find(
+              (t) => t.value === agentData.ekycData?.presentThana
+            )?.value
+              ? agentData.ekycData.presentThana
+              : '',
         });
+
+        if (agentData.ekycData?.presentThana) {
+          const postOfficeResponse = (await this.addressService
+            .getPostOffices(agentData.ekycData.presentThana)
+            .toPromise()) as AddressResponse;
+          const postOffices =
+            (postOfficeResponse?.data?.data as PostOffice[]) || [];
+          if (Array.isArray(postOffices)) {
+            this.presentPostOfficeOptions = postOffices.map(
+              (p: PostOffice) => ({
+                label: p.postOffice,
+                value: p.postCode,
+              })
+            );
+
+            this.basicInfoForm.patchValue({
+              presentPostalcode:
+                this.presentPostOfficeOptions.find(
+                  (p) => p.value === agentData.ekycData?.presentPostalCode
+                )?.value || '',
+            });
+          }
+        } else {
+          this.basicInfoForm.patchValue({
+            presentPostalcode: agentData.ekycData?.presentPostalCode || '',
+          });
+        }
+      }
     }
 
-    // Handle permanent address dropdowns
+    // Load permanent address details
     if (agentData.ekycData?.permanentDistrict) {
-      this.addressService
+      const thanaResponse = (await this.addressService
         .getThanas(agentData.ekycData.permanentDistrict)
-        .subscribe({
-          next: (response: any) => {
-            const thanas = response?.data?.data;
-            if (Array.isArray(thanas)) {
-              this.permanentThanaOptions = thanas.map((thana) => ({
-                label: thana.thana,
-                value: thana.thana,
-              }));
+        .toPromise()) as AddressResponse;
+      const thanas = (thanaResponse?.data?.data as Thana[]) || [];
+      if (Array.isArray(thanas)) {
+        this.permanentThanaOptions = thanas.map((t: Thana) => ({
+          label: t.thana,
+          value: t.thana,
+        }));
 
-              // Set district and thana values
-              this.basicInfoForm.patchValue({
-                permanentDistrict: {
-                  label: agentData.ekycData.permanentDistrict,
-                  value: agentData.ekycData.permanentDistrict,
-                },
-                permanentThana: agentData.ekycData.permanentThana
-                  ? {
-                      label: agentData.ekycData.permanentThana,
-                      value: agentData.ekycData.permanentThana,
-                    }
-                  : null,
-              });
-
-              // Load post offices for the thana
-              if (agentData.ekycData.permanentThana) {
-                this.addressService
-                  .getPostOffices(agentData.ekycData.permanentThana)
-                  .subscribe({
-                    next: (poResponse: any) => {
-                      const postOffices = poResponse?.data?.data;
-                      if (Array.isArray(postOffices)) {
-                        this.permanentPostOfficeOptions = postOffices.map(
-                          (po) => ({
-                            label: po.postOffice,
-                            value: po.postCode,
-                          })
-                        );
-
-                        // Set postal code value
-                        if (agentData.ekycData.permanentPostalCode) {
-                          this.basicInfoForm.patchValue({
-                            permanentPostalcode: {
-                              label: agentData.ekycData.permanentPostalCode,
-                              value: agentData.ekycData.permanentPostalCode,
-                            },
-                          });
-                        }
-                      }
-                    },
-                  });
-              }
-            }
-          },
+        this.basicInfoForm.patchValue({
+          permanentThana:
+            agentData.ekycData?.permanentThana &&
+            this.permanentThanaOptions.find(
+              (t) => t.value === agentData.ekycData?.permanentThana
+            )?.value
+              ? agentData.ekycData.permanentThana
+              : '',
         });
+
+        if (agentData.ekycData?.permanentThana) {
+          const postOfficeResponse = (await this.addressService
+            .getPostOffices(agentData.ekycData.permanentThana)
+            .toPromise()) as AddressResponse;
+          const postOffices =
+            (postOfficeResponse?.data?.data as PostOffice[]) || [];
+          if (Array.isArray(postOffices)) {
+            this.permanentPostOfficeOptions = postOffices.map(
+              (p: PostOffice) => ({
+                label: p.postOffice,
+                value: p.postCode,
+              })
+            );
+
+            this.basicInfoForm.patchValue({
+              permanentPostalcode:
+                this.permanentPostOfficeOptions.find(
+                  (p) => p.value === agentData.ekycData?.permanentPostalCode
+                )?.value || '',
+            });
+          }
+        } else {
+          this.basicInfoForm.patchValue({
+            permanentPostalcode: agentData.ekycData?.permanentPostalCode || '',
+          });
+        }
+      }
     }
 
     // Business Info
     this.businessInfoForm.patchValue({
       businessName: agentData.userDetails?.businessName || '',
       businessAddress: agentData.userDetails?.businessAddress || '',
-      businessType: agentData.userDetails?.typeOfBusiness
-        ? {
-            label: agentData.userDetails.typeOfBusiness,
-            value: agentData.userDetails.typeOfBusiness,
-          }
-        : '',
-      businessDivision: agentData.userDetails?.businessDivision
-        ? {
-            label: agentData.userDetails.businessDivision,
-            value: agentData.userDetails.businessDivision,
-          }
-        : null,
-      businessDistrict: agentData.userDetails?.businessDistrict
-        ? {
-            label: agentData.userDetails.businessDistrict,
-            value: agentData.userDetails.businessDistrict,
-          }
-        : null,
-      businessThana: agentData.userDetails?.businessThana || '',
+      businessType: businessTypeOption ? businessTypeOption.value : '',
+      businessDivision:
+        this.divisionOptions.find(
+          (d) => d.value === agentData.userDetails?.businessDivision
+        )?.value || '',
     });
 
-    // Handle business address dropdowns
+    // Load business address details
     if (agentData.userDetails?.businessDivision) {
-      this.onBusinessDivisionChange(agentData.userDetails.businessDivision);
-      if (agentData.userDetails?.businessDistrict) {
+      // Load districts for the selected division
+      await new Promise<void>((resolve, reject) => {
         this.addressService
-          .getThanas(agentData.userDetails.businessDistrict)
+          .getDistrictListunderDivision(agentData.userDetails.businessDivision)
           .subscribe({
             next: (response: any) => {
-              const thanas = response?.data?.data;
-              if (Array.isArray(thanas)) {
-                this.businessThanaOptions = thanas.map((thana) => ({
-                  label: thana.thana,
-                  value: thana.thana,
+              if (response?.data) {
+                this.BusinessDistrict = response.data.map((item: any) => ({
+                  label: item.district,
+                  value: item.district,
                 }));
-
-                // Set business thana value
-                if (agentData.userDetails.businessThana) {
-                  this.businessInfoForm.patchValue({
-                    businessThana: {
-                      label: agentData.userDetails.businessThana,
-                      value: agentData.userDetails.businessThana,
-                    },
-                  });
-                }
+                resolve();
+              } else {
+                this.BusinessDistrict = [];
+                resolve();
               }
             },
+            error: (error) => {
+              console.error('Error fetching business districts:', error);
+              resolve(); // Continue even if there's an error
+            },
           });
+      });
+
+      // Set businessDistrict after districts are loaded
+      const selectedDistrict = this.BusinessDistrict.find(
+        (d) => d.value === agentData.userDetails?.businessDistrict
+      )?.value || '';
+      this.businessInfoForm.patchValue({
+        businessDistrict: selectedDistrict || '',
+      });
+
+      // Load thanas for the selected district
+      if (agentData.userDetails?.businessDistrict) {
+        const thanaResponse = (await this.addressService
+          .getThanas(agentData.userDetails.businessDistrict)
+          .toPromise()) as AddressResponse;
+        const thanas = (thanaResponse?.data?.data as Thana[]) || [];
+        if (Array.isArray(thanas)) {
+          this.businessThanaOptions = thanas.map((t: Thana) => ({
+            label: t.thana,
+            value: t.thana,
+          }));
+
+          // Set businessThana after thanas are loaded
+          this.businessInfoForm.patchValue({
+            businessThana:
+              this.businessThanaOptions.find(
+                (t) => t.value === agentData.userDetails?.businessThana
+              )?.value || '',
+          });
+        }
       }
     }
 
@@ -1334,7 +1393,7 @@ export class AgentRegistrationComponent implements OnInit {
     this.introducerInfoForm.patchValue({
       introducerWallet: agentData.userDetails?.introducerWallet || '',
       introducerName: agentData.userDetails?.introducerName || '',
-      introducerId: agentData.userDetails?.introducerId || '',
+      introducerNID: agentData.userDetails?.introducerId || '',
       introducerPhone: agentData.userDetails?.introducerPhone || '',
       introducerRelation: agentData.userDetails?.introducerRelation || '',
     });
@@ -1350,14 +1409,14 @@ export class AgentRegistrationComponent implements OnInit {
     // License Info
     this.licenseInfoForm.patchValue({
       tradeLicenseNumber: agentData.userDetails?.tradeLicenseNumber || '',
+      tradeLicenseAuthority: agentData.userDetails?.tradeLicenseAuthority || '',
       tradeLicenseExpiryDate: agentData.userDetails?.tradeLicenseExpiryDate
         ? new Date(agentData.userDetails.tradeLicenseExpiryDate)
         : null,
-      tradeLicenseAuthority: agentData.userDetails?.tradeLicenseAuthority || '',
       taxIdNumber: agentData.userDetails?.taxIdNumber || '',
     });
 
-    // Attachments
+    // Attachment Info
     this.attachmentInfoForm.patchValue({
       nidFront: agentData.ekycData?.nidFrontImageData || null,
       nidBack: agentData.ekycData?.nidBackImageData || null,
@@ -1367,33 +1426,46 @@ export class AgentRegistrationComponent implements OnInit {
     });
 
     // Set image previews
-    if (agentData.ekycData?.nidFrontImageData) {
-      this.imagePreview['nidFront'] = this.getImageUrl(
-        agentData.ekycData.nidFrontImageData
-      );
+    this.imagePreview = {
+      nidFront: agentData.ekycData?.nidFrontImageData
+        ? this.getImageUrl(agentData.ekycData.nidFrontImageData)
+        : '',
+      nidBack: agentData.ekycData?.nidBackImageData
+        ? this.getImageUrl(agentData.ekycData.nidBackImageData)
+        : '',
+      picture: agentData.ekycData?.liveSelfieImageData
+        ? this.getImageUrl(agentData.ekycData.liveSelfieImageData)
+        : '',
+      tradeLicense: agentData.userDetails?.tradeLicenseAttachment
+        ? this.getImageUrl(agentData.userDetails.tradeLicenseAttachment)
+        : '',
+      signature: agentData.ekycData?.signatureImageData
+        ? this.getImageUrl(agentData.ekycData.signatureImageData)
+        : '',
+    };
+
+    this.registrationForm.updateValueAndValidity();
+  }
+  private trackFormChanges(): void {
+    if (this.formChangesSubscription) {
+      this.formChangesSubscription.unsubscribe();
     }
-    if (agentData.ekycData?.nidBackImageData) {
-      this.imagePreview['nidBack'] = this.getImageUrl(
-        agentData.ekycData.nidBackImageData
-      );
-    }
-    if (agentData.userDetails?.tradeLicenseAttachment) {
-      this.imagePreview['tradeLicense'] = this.getImageUrl(
-        agentData.userDetails.tradeLicenseAttachment
-      );
-    }
-    if (agentData.ekycData?.liveSelfieImageData) {
-      this.imagePreview['picture'] = this.getImageUrl(
-        agentData.ekycData.liveSelfieImageData
-      );
-    }
-    if (agentData.ekycData?.signatureImageData) {
-      this.imagePreview['signature'] = this.getImageUrl(
-        agentData.ekycData.signatureImageData
-      );
+
+    if (this.initialFormValues) {
+      this.formChangesSubscription = merge(
+        this.basicInfoForm.valueChanges,
+        this.businessInfoForm.valueChanges,
+        this.introducerInfoForm.valueChanges,
+        this.nomineeInfoForm.valueChanges,
+        this.licenseInfoForm.valueChanges,
+        this.attachmentInfoForm.valueChanges
+      )
+        .pipe(debounceTime(300), distinctUntilChanged())
+        .subscribe(() => {
+          this.checkForChanges();
+        });
     }
   }
-
   private async loadDependentData(agentData: any): Promise<void> {
     // Load districts
     await this.loadDistricts();
@@ -1418,37 +1490,354 @@ export class AgentRegistrationComponent implements OnInit {
     }
   }
 
-  private trackFormChanges(): void {
-    this.formChangesSubscription = this.registrationForm.valueChanges.subscribe(
-      () => {
-        this.checkForChanges();
-      }
-    );
-  }
-
   private checkForChanges(): void {
-    if (this.isEditMode && this.originalData) {
-      const currentData = this.prepareRequestPayload();
-      const changedFields = this.getChangedFields(
-        this.originalData,
-        currentData
-      );
-      this.hasChanges = Object.keys(changedFields).length > 0;
+    if (!this.isEditMode || !this.originalData || !this.initialFormValues) {
+      this.hasChanges = true;
+      return;
     }
+
+    const currentData = this.prepareRequestPayload();
+    const changedProperties = this.getChangedFields(
+      this.originalData,
+      currentData
+    );
+    this.hasChanges = Object.keys(changedProperties).length > 0;
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
-    for (const key in currentData) {
-      if (
-        JSON.stringify(originalData[key]) !== JSON.stringify(currentData[key])
-      ) {
-        changes[key] = currentData[key];
+
+    // Helper function to normalize values
+    const normalizeValue = (value: any): any => {
+      if (value === null || value === undefined || value === '') {
+        return '';
+      }
+      if (typeof value === 'string') {
+        return value.trim();
+      }
+      if (typeof value === 'object' && value?.value) {
+        return value.value; // Handle dropdown objects
+      }
+      return value;
+    };
+
+    // Helper function to normalize date strings
+    const normalizeDate = (value: any): string => {
+      if (!value) return '';
+      const date = new Date(value);
+      return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
+    };
+
+    // Get current form values
+    const currentFormValues = {
+      basicInfo: this.basicInfoForm.getRawValue(),
+      businessInfo: this.businessInfoForm.getRawValue(),
+      introducerInfo: this.introducerInfoForm.getRawValue(),
+      nomineeInfo: this.nomineeInfoForm.getRawValue(),
+      licenseInfo: this.licenseInfoForm.getRawValue(),
+      attachmentInfo: this.attachmentInfoForm.getRawValue(),
+    };
+
+    // Identify changed form fields
+    const formChanges: any = {
+      basicInfo: {},
+      businessInfo: {},
+      introducerInfo: {},
+      nomineeInfo: {},
+      licenseInfo: {},
+      attachmentInfo: {},
+    };
+
+    // Compare basicInfo
+    for (const key of Object.keys(currentFormValues.basicInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.basicInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.basicInfo[key]);
+
+      if (key === 'dob') {
+        if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
+          formChanges.basicInfo[key] = currentValue;
+        }
+      } else if (initialValue !== currentValue) {
+        formChanges.basicInfo[key] = currentValue;
       }
     }
-    return changes;
-  }
 
+    // Compare businessInfo
+    for (const key of Object.keys(currentFormValues.businessInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.businessInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.businessInfo[key]);
+      if (initialValue !== currentValue) {
+        formChanges.businessInfo[key] = currentValue;
+      }
+    }
+
+    // Compare introducerInfo
+    for (const key of Object.keys(currentFormValues.introducerInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.introducerInfo?.[key]
+      );
+      const currentValue = normalizeValue(
+        currentFormValues.introducerInfo[key]
+      );
+      if (initialValue !== currentValue) {
+        formChanges.introducerInfo[key] = currentValue;
+      }
+    }
+
+    // Compare nomineeInfo
+    for (const key of Object.keys(currentFormValues.nomineeInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.nomineeInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.nomineeInfo[key]);
+      if (initialValue !== currentValue) {
+        formChanges.nomineeInfo[key] = currentValue;
+      }
+    }
+
+    // Compare licenseInfo
+    for (const key of Object.keys(currentFormValues.licenseInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.licenseInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.licenseInfo[key]);
+      if (key === 'tradeLicenseExpiryDate') {
+        if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
+          formChanges.licenseInfo[key] = currentValue;
+        }
+      } else if (initialValue !== currentValue) {
+        formChanges.licenseInfo[key] = currentValue;
+      }
+    }
+
+    // Compare attachmentInfo
+    for (const key of Object.keys(currentFormValues.attachmentInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.attachmentInfo?.[key]
+      );
+      const currentValue = normalizeValue(
+        currentFormValues.attachmentInfo[key]
+      );
+      if (initialValue !== currentValue) {
+        formChanges.attachmentInfo[key] = currentValue;
+      }
+    }
+
+    // Map form changes to the currentData structure
+    if (
+      Object.keys(formChanges.basicInfo).length > 0 ||
+      Object.keys(formChanges.businessInfo).length > 0 ||
+      Object.keys(formChanges.introducerInfo).length > 0 ||
+      Object.keys(formChanges.nomineeInfo).length > 0 ||
+      Object.keys(formChanges.licenseInfo).length > 0 ||
+      Object.keys(formChanges.attachmentInfo).length > 0
+    ) {
+      const basicInfoChanges: any = {};
+      const userDetailsChanges: any = {};
+      const ekycDataChanges: any = {};
+
+      // Map basicInfo changes
+      if (formChanges.basicInfo.phone) {
+        changes.phoneNo = currentData.phoneNo;
+      }
+      if (formChanges.basicInfo.fullName) {
+        basicInfoChanges.fullName = currentData.basicInformation.fullName;
+        ekycDataChanges.fullName = currentData.ekycData.fullName;
+      }
+      if (formChanges.basicInfo.email) {
+        basicInfoChanges.email = currentData.basicInformation.email;
+      }
+      if (formChanges.basicInfo.gender) {
+        ekycDataChanges.gender = normalizeValue(
+          currentFormValues.basicInfo.gender
+        );
+      }
+      if (formChanges.basicInfo.nid) {
+        ekycDataChanges.nid = currentData.ekycData.nid;
+      }
+      if (formChanges.basicInfo.dob) {
+        ekycDataChanges.dob = currentData.ekycData.dob;
+      }
+      if (formChanges.basicInfo.occupation) {
+        basicInfoChanges.occupation = currentData.basicInformation.occupation;
+      }
+      if (formChanges.basicInfo.presentaddress) {
+        basicInfoChanges.presentAddress =
+          currentData.basicInformation.presentAddress;
+        ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
+      }
+      if (formChanges.basicInfo.presentDistrict) {
+        basicInfoChanges.presentDistrict =
+          currentData.basicInformation.presentDistrict;
+        ekycDataChanges.presentDistrict = currentData.ekycData.presentDistrict;
+      }
+      if (formChanges.basicInfo.presentThana) {
+        basicInfoChanges.presentThana =
+          currentData.basicInformation.presentThana;
+        ekycDataChanges.presentThana = currentData.ekycData.presentThana;
+      }
+      if (formChanges.basicInfo.presentPostalcode) {
+        basicInfoChanges.presentPostalCode =
+          currentData.basicInformation.presentPostalCode;
+        ekycDataChanges.presentPostalCode =
+          currentData.ekycData.presentPostalCode;
+      }
+      if (formChanges.basicInfo.permanentaddress) {
+        basicInfoChanges.permanentAddress =
+          currentData.basicInformation.permanentAddress;
+        ekycDataChanges.permanentAddress =
+          currentData.ekycData.permanentAddress;
+      }
+      if (formChanges.basicInfo.permanentDistrict) {
+        basicInfoChanges.permanentDistrict =
+          currentData.basicInformation.permanentDistrict;
+        ekycDataChanges.permanentDistrict =
+          currentData.ekycData.permanentDistrict;
+      }
+      if (formChanges.basicInfo.permanentThana) {
+        basicInfoChanges.permanentThana =
+          currentData.basicInformation.permanentThana;
+        ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
+      }
+      if (formChanges.basicInfo.permanentPostalcode) {
+        basicInfoChanges.permanentPostalCode =
+          currentData.basicInformation.permanentPostalCode;
+        ekycDataChanges.permanentPostalCode =
+          currentData.ekycData.permanentPostalCode;
+      }
+      if (formChanges.basicInfo.DistributorWalletNo) {
+        userDetailsChanges.distributorWalletNo =
+          currentData.userDetails.distributorWalletNo;
+      }
+      if (formChanges.basicInfo.DSRWalletNo) {
+        userDetailsChanges.dsrWalletNo = currentData.userDetails.dsrWalletNo;
+      }
+
+      // Map businessInfo changes
+      if (formChanges.businessInfo.businessName) {
+        userDetailsChanges.businessName = currentData.userDetails.businessName;
+        userDetailsChanges.organizationName =
+          currentData.userDetails.organizationName;
+      }
+      if (formChanges.businessInfo.businessType) {
+        userDetailsChanges.typeOfBusiness =
+          currentData.userDetails.typeOfBusiness;
+      }
+      if (formChanges.businessInfo.businessAddress) {
+        userDetailsChanges.businessAddress =
+          currentData.userDetails.businessAddress;
+      }
+      if (formChanges.businessInfo.businessDivision) {
+        userDetailsChanges.businessDivision =
+          currentData.userDetails.businessDivision;
+      }
+      if (formChanges.businessInfo.businessDistrict) {
+        userDetailsChanges.businessDistrict =
+          currentData.userDetails.businessDistrict;
+      }
+      if (formChanges.businessInfo.businessThana) {
+        userDetailsChanges.businessThana =
+          currentData.userDetails.businessThana;
+      }
+
+      // Map introducerInfo changes
+      if (formChanges.introducerInfo.introducerWallet) {
+        userDetailsChanges.introducerWallet =
+          currentData.userDetails.introducerWallet;
+      }
+      if (formChanges.introducerInfo.introducerName) {
+        userDetailsChanges.introducerName =
+          currentData.userDetails.introducerName;
+      }
+      if (formChanges.introducerInfo.introducerNID) {
+        userDetailsChanges.introducerId = currentData.userDetails.introducerId;
+      }
+      if (formChanges.introducerInfo.introducerPhone) {
+        userDetailsChanges.introducerPhone =
+          currentData.userDetails.introducerPhone;
+      }
+      if (formChanges.introducerInfo.introducerRelation) {
+        userDetailsChanges.introducerRelation =
+          currentData.userDetails.introducerRelation;
+      }
+
+      // Map nomineeInfo changes
+      if (formChanges.nomineeInfo.nomineeName) {
+        basicInfoChanges.nomineeName = currentData.basicInformation.nomineeName;
+      }
+      if (formChanges.nomineeInfo.nomineeNID) {
+        basicInfoChanges.nomineeNidNumber =
+          currentData.basicInformation.nomineeNID;
+      }
+      if (formChanges.nomineeInfo.nomineePhone) {
+        basicInfoChanges.nomineePhoneNo =
+          currentData.basicInformation.nomineePhone;
+      }
+      if (formChanges.nomineeInfo.nomineeRelation) {
+        basicInfoChanges.nomineeRelation =
+          currentData.basicInformation.nomineeRelation;
+      }
+
+      // Map licenseInfo changes
+      if (formChanges.licenseInfo.tradeLicenseNumber) {
+        userDetailsChanges.tradeLicenseNumber =
+          currentData.userDetails.tradeLicenseNumber;
+      }
+      if (formChanges.licenseInfo.tradeLicenseAuthority) {
+        userDetailsChanges.tradeLicenseAuthority =
+          currentData.userDetails.tradeLicenseAuthority;
+      }
+      if (formChanges.licenseInfo.tradeLicenseExpiryDate) {
+        userDetailsChanges.tradeLicenseExpiryDate =
+          currentData.userDetails.tradeLicenseExpiryDate;
+      }
+      if (formChanges.licenseInfo.taxIdNumber) {
+        userDetailsChanges.taxIdNumber = currentData.userDetails.taxIdNumber;
+      }
+
+      // Map attachmentInfo changes
+      const attachmentChanges: any = {};
+      ['nidFront', 'nidBack', 'picture', 'tradeLicense', 'signature'].forEach(
+        (field) => {
+          const formField =
+            field === 'picture'
+              ? 'liveSelfieImageData'
+              : field === 'tradeLicense'
+              ? 'tradeLicenseAttachment'
+              : field === 'signature'
+              ? 'signatureImageData'
+              : `${field}ImageData`;
+          if (
+            normalizeValue(
+              originalData[
+                field === 'tradeLicense' ? 'userDetails' : 'ekycData'
+              ]?.[formField]
+            ) !== normalizeValue(currentData.ekycData[formField])
+          ) {
+            attachmentChanges[formField] = currentData.ekycData[formField];
+          }
+        }
+      );
+
+      if (Object.keys(basicInfoChanges).length > 0) {
+        changes.basicInformation = basicInfoChanges;
+      }
+      if (Object.keys(userDetailsChanges).length > 0) {
+        changes.userDetails = userDetailsChanges;
+      }
+      if (
+        Object.keys(ekycDataChanges).length > 0 ||
+        Object.keys(attachmentChanges).length > 0
+      ) {
+        changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
+      }
+    }
+    return this.cleanObject(changes);
+  }
   public isFormValid(form: FormGroup): boolean {
     if (!form.valid) {
       return false;

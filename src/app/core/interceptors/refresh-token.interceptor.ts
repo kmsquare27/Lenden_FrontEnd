@@ -32,10 +32,23 @@ export class RefreshTokenInterceptor implements HttpInterceptor {
     return next.handle(request).pipe(
       catchError((error) => {
         if (error instanceof HttpErrorResponse) {
-          console.log(error.error.responseCode);
+          const logoutErrorCodes = [
+            'ER10000', // Session timeout
+            'GE1000', // SESSION_TIMEOUT
+            'GE1001', // SESSION_TIMEOUT_IN_REDIS
+            'GE1002', // TOKEN_MISS_MATCH_IN_REDIS
+            'GE1003', // AUTH_HEADER_MISSING
+            'GE1004', // AUTH_HEADER_MISS_MATCH
+            'GE1005', // INVALID_AUTH_TOKEN
+            'GE4001', // UNAUTHORIZED_RESOURCE_ACCESS
+            'GE4022', // GATEWAY_ERROR
+          ];
+
           if (
-            error.error.responseCode === 'GE1002' ||
-            error.error.responseCode === 'ER10000'
+            error.status === 401 &&
+            error.error &&
+            error.error.responseCode &&
+            logoutErrorCodes.includes(error.error.responseCode)
           ) {
             this.authTokenService.logout().subscribe();
             return throwError(() => error);
