@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LimitConfigModel } from '../limit-config.model';
 import { LimitConfigService } from '../limit-config.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-limit-config-details',
@@ -10,6 +11,7 @@ import { LimitConfigService } from '../limit-config.service';
 })
 export class LimitConfigDetailsComponent implements OnInit{
   limitDetails : LimitConfigModel | null = null;
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(private activatedRoute : ActivatedRoute, private route: Router, private limitConfigService: LimitConfigService) {}
 
   ngOnInit(): void {

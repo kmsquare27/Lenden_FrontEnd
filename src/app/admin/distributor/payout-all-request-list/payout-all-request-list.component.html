@@ -75,7 +75,7 @@
         <td>{{ request.portalIdentity }}</td>
         <td>{{ request.approvedBy }}</td>
         <td>{{ request.approvedBy }}</td>
-        <td>{{ request.amount }}</td>
+        <td>{{ formatNumberWithFourDecimals(request.amount || '') }}</td>
         <td>{{ request.bankName }}</td>
         <td>{{ request.branchName }}</td>
         <td>{{ request.accountName }}</td>

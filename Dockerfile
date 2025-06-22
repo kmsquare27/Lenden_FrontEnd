@@ -4,18 +4,14 @@ ARG APP_ENV=prod
 RUN apt-get update && apt-get install -y git
 WORKDIR /app
 
-# Set Node.js memory limit
-ENV NODE_OPTIONS="--max-old-space-size=4096"
-
 COPY package.json package-lock.json ./
-RUN npm install -g @angular/cli@15.0.4
 RUN npm install --legacy-peer-deps
 
 COPY . .
 RUN rm -f src/environments/environment.*
 COPY src/environments/env.${APP_ENV} src/environments/environment.ts
 RUN cat src/environments/environment.ts
-RUN ng build
+RUN npm run build
 
 
 ### Step 2: Use NGINX image to serve the Angular app ###

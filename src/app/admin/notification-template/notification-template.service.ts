@@ -6,14 +6,19 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IPushNotificationConfigFilter, IPushNotificationFilter } from './notification-template.model';
+import {
+  IPushNotificationConfigFilter,
+  IPushNotificationFilter,
+} from './notification-template.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class NotificationTemplateService {
-  resourceUrl: any;
-  requestUrl: any;
+  resourceUrl: string;
+  requestUrl: string;
+  SMShistory: string;
+  SMShistoryExport: string;
 
   constructor(
     protected http: HttpClient,
@@ -25,6 +30,12 @@ export class NotificationTemplateService {
       this.applicationConfigService.getEndpointFor('notification/admin');
     this.requestUrl =
       this.applicationConfigService.getRequestUrlFor('notification/admin');
+    this.SMShistory = this.applicationConfigService.getEndpointFor(
+      'notification/sms-history-report/search'
+    );
+    this.SMShistoryExport = this.applicationConfigService.getEndpointFor(
+      'notification/sms-history-report/download-xlsx'
+    );
   }
 
   find(id: any, templateType?: any): Observable<any> {
@@ -81,7 +92,11 @@ export class NotificationTemplateService {
     return this.http.get(`${resourceUrl}/${userType}`);
   }
 
-  createPushNotification(data: any, displayData: any, remarksDetails: any): Observable<any> {
+  createPushNotification(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -99,7 +114,9 @@ export class NotificationTemplateService {
     );
     return this.http.get(`${resourceUrl}/${id}`);
   }
-  getPushNotificationConfigList(query: IPushNotificationConfigFilter): Observable<any> {
+  getPushNotificationConfigList(
+    query: IPushNotificationConfigFilter
+  ): Observable<any> {
     const queryStr = this.commonService.toQueryString(query);
     const resourceUrl = this.applicationConfigService.getEndpointFor(
       'notification/push-notification/topic-config/list'
@@ -112,7 +129,11 @@ export class NotificationTemplateService {
     );
     return this.http.get(`${resourceUrl}/${id}`);
   }
-  createPushNotificationConfig(data: any, displayData: any, remarksDetails: any): Observable<any> {
+  createPushNotificationConfig(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -126,7 +147,11 @@ export class NotificationTemplateService {
     console.log('payload', payload);
     return this.tempRequestService.makeRequest(payload);
   }
-  updatePushNotificationConfig(data: any, displayData: any, remarksDetails: any): Observable<any> {
+  updatePushNotificationConfig(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,
@@ -138,5 +163,17 @@ export class NotificationTemplateService {
     };
     console.log('payload', payload);
     return this.tempRequestService.makeRequest(payload);
+  }
+
+  getSMSHistory(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any>(`${this.SMShistory}?${options}`);
+  }
+
+  exportSMSHistory(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get(`${this.SMShistoryExport}?${options}`, {
+      responseType: 'blob',
+    });
   }
 }

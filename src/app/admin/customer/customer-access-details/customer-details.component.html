@@ -104,7 +104,7 @@
 
                   <p class="text-muted" *ngIf="customerInfo?.fullName">
                     <strong>Account Balance :</strong>
-                    <span class="ms-2">৳ {{customerInfo?.accountBalance}}</span>
+                    <span class="ms-2">৳ {{formatNumberWithFourDecimals(customerInfo?.accountBalance)}}</span>
                   </p>
 
                 </div>

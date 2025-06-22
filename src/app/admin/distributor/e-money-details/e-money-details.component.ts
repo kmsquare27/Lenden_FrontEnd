@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-e-money-details',
@@ -8,7 +9,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 })
 export class EMoneyDetailsComponent {
   selectedRequest: any;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(private route: ActivatedRoute, private router: Router) {
     const navigation = this.router.getCurrentNavigation();
     const state = navigation?.extras?.state as { selectedRequest: any };

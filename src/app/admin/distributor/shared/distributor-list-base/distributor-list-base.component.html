@@ -134,12 +134,12 @@
                   distributor.phoneNumber
                 ]"></p-button>
               <p-button icon="fa-regular fa-pen-to-square"
-                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit" tooltipPosition="top"
-                [routerLink]="['/admin/distributor/registration']" [queryParams]="{ mobile: distributor.phoneNumber, mode: 'edit' }">
+                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+                tooltipPosition="top" [routerLink]="['/admin/distributor/registration']"
+                [queryParams]="{ mobile: distributor.phoneNumber, mode: 'edit' }">
               </p-button>
               <p-button *ngIf="
-                  distributor.userLevel !== 'KYC_APPROVED' &&
-                  distributor.userLevel !== 'KYC_REJECTED'
+                  distributor.userLevel !== 'KYC_APPROVED'
                 " icon="fi fi-rs-memo-circle-check"
                 styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
                 pTooltip="Approve or Reject" tooltipPosition="top" (click)="updateDistributorStatus(distributor)">
