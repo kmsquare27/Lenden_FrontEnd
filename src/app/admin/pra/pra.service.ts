@@ -94,12 +94,16 @@ export class PraService {
     };
 
     const changedFields = getChangedFieldsDescription(data);
-    const displayData =
-      `Wallet No: ${walletNo}, NID: ${nid}, Name: ${fullName}, DOB: ${dob}` +
-      (changedFields ? `; Changes: ${changedFields}` : '');
+    const displayData = JSON.stringify({
+      walletNo,
+      nid,
+      fullName,
+      dob,
+      ...(changedFields ? { changes: changedFields } : {}),
+    });
     const payload = {
       data,
-      displayData: JSON.stringify(displayData),
+      displayData,
       remarksDetails: 'PRA User Infromation Updated',
       url: `/api/v1/user/users/${walletNo}`,
       actionType: ActionTypeEnum.PUT,

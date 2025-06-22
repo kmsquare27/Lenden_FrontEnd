@@ -5,6 +5,9 @@ import { ApplicationConfigService } from 'src/app/core/config/application-config
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { BASE_URL, UserType } from 'src/app/shared/common/common.constant';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import * as moment from 'moment';
 
 @Injectable({
   providedIn: 'root',
@@ -97,5 +100,67 @@ export class DistributorRegistrationService {
         Authorization: `Bearer ${token}`,
       },
     });
+  }
+  updateDistributor(data: any, originalData: any): Observable<any> {
+    const walletNo = originalData.phoneNo || originalData.walletNo || '';
+    const nid = originalData.ekycData?.nid || '';
+    const fullName = originalData.ekycData?.fullName || '';
+    const dob = originalData.ekycData?.dob
+      ? moment(originalData.ekycData.dob).format('YYYY-MM-DD')
+      : '';
+
+    const getChangedFieldsDescription = (changedData: any): string => {
+      const changes: string[] = [];
+
+      const traverse = (obj: any, path: string[] = []) => {
+        Object.keys(obj).forEach((key) => {
+          const currentPath = [...path, key];
+          const value = obj[key];
+          if (
+            typeof value === 'object' &&
+            value !== null &&
+            !Array.isArray(value)
+          ) {
+            traverse(value, currentPath);
+          } else {
+            const originalValue = currentPath.reduce(
+              (acc, part) => acc?.[part],
+              originalData
+            );
+
+            const fieldName = key
+              .replace(/([A-Z])/g, ' $1')
+              .replace(/^./, (str) => str.toUpperCase());
+            changes.push(
+              `${fieldName}: ${value} (Previous: ${originalValue ?? ' '})`
+            );
+          }
+        });
+      };
+
+      if (changedData) traverse(changedData);
+      return changes.join(', ');
+    };
+
+    const changedFields = getChangedFieldsDescription(data);
+    const displayDataObj = {
+      walletNo,
+      nid,
+      fullName,
+      dob,
+      ...(changedFields && { changes: changedFields }),
+    };
+    const displayData = JSON.stringify(displayDataObj);
+    const payload = {
+      data,
+      displayData,
+      remarksDetails: 'Customer information updated',
+      url: `/api/v1/user/users/${walletNo}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.UPDATE_DISTRIBUTOR,
+      remarks: FeatureCodeEnum.UPDATE_DISTRIBUTOR,
+    };
+
+    return this.tempRequestService.makeRequest(payload);
   }
 }

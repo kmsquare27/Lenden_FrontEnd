@@ -1,5 +1,11 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  QueryList,
+  ViewChildren,
+} from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -26,9 +32,9 @@ import { DsrDetailsService } from '../dsr-details/dsr-details.service';
 import { ActivatedRoute } from '@angular/router';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { removeNullAndUndefined } from 'src/app/shared/common/common.constant';
-import { lastValueFrom, Observable, Subject } from 'rxjs';
-import { tap, merge, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
+import { lastValueFrom, Observable, Subject, merge } from 'rxjs';
+import { tap, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 interface DropdownOption {
   label: string;
@@ -79,7 +85,7 @@ interface BulkUploadResponse {
   templateUrl: './dsr-registration.component.html',
   styleUrls: ['./dsr-registration.component.scss'],
 })
-export class DSRRegistrationComponent implements OnInit {
+export class DSRRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups
   basicInfoForm!: FormGroup;
   introducerInfoForm!: FormGroup;
@@ -126,6 +132,7 @@ export class DSRRegistrationComponent implements OnInit {
 
   showBulkUploadResult = false;
   bulkUploadResult: any = null;
+  initialFormValues: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -148,7 +155,6 @@ export class DSRRegistrationComponent implements OnInit {
     if (mobile) {
       this.isEditMode = true;
       await this.loadDsrData(mobile);
-      this.trackFormChanges();
     }
   }
 
@@ -277,6 +283,7 @@ export class DSRRegistrationComponent implements OnInit {
         this.originalData = removeNullAndUndefined(res.body.data);
         console.log(this.originalData);
         await this.populateFormWithDsrData(this.originalData);
+        this.trackFormChanges(); // Start tracking changes after population
       }
     } catch (err: unknown) {
       const error = err as {
@@ -372,7 +379,6 @@ export class DSRRegistrationComponent implements OnInit {
 
           // Set thana after options are loaded
           if (dsrData.ekycData.presentThana) {
-            // Find the thana by matching the label
             const thana = this.presentThanaOptions.find(
               (t) =>
                 t.label.toLowerCase() ===
@@ -406,6 +412,13 @@ export class DSRRegistrationComponent implements OnInit {
                     this.basicInfoForm.patchValue({
                       presentPostalcode: postalCode,
                     });
+                  } else {
+                    this.basicInfoForm.patchValue({
+                      presentPostalcode: {
+                        label: dsrData.ekycData.presentPostalCode,
+                        value: dsrData.ekycData.presentPostalCode,
+                      },
+                    });
                   }
                 }
               }
@@ -423,7 +436,6 @@ export class DSRRegistrationComponent implements OnInit {
 
     // Permanent Address - Handle in sequence
     if (dsrData.ekycData?.permanentDistrict) {
-      // First set the district
       const permanentDistrict = this.districtOptions.find(
         (district) => district.label === dsrData.ekycData.permanentDistrict
       );
@@ -445,7 +457,6 @@ export class DSRRegistrationComponent implements OnInit {
 
           // Set thana after options are loaded
           if (dsrData.ekycData.permanentThana) {
-            // Find the thana by matching the label
             const thana = this.permanentThanaOptions.find(
               (t) =>
                 t.label.toLowerCase() ===
@@ -478,6 +489,13 @@ export class DSRRegistrationComponent implements OnInit {
                   if (postalCode) {
                     this.basicInfoForm.patchValue({
                       permanentPostalcode: postalCode,
+                    });
+                  } else {
+                    this.basicInfoForm.patchValue({
+                      permanentPostalcode: {
+                        label: dsrData.ekycData.permanentPostalCode,
+                        value: dsrData.ekycData.permanentPostalCode,
+                      },
                     });
                   }
                 }
@@ -593,6 +611,13 @@ export class DSRRegistrationComponent implements OnInit {
     this.attachmentInfoForm.updateValueAndValidity();
     this.registrationForm.updateValueAndValidity();
 
+    // Set initial form values after all fields are populated
+    this.initialFormValues = {
+      basicInfo: this.basicInfoForm.getRawValue(),
+      introducerInfo: this.introducerInfoForm.getRawValue(),
+      attachmentInfo: this.attachmentInfoForm.getRawValue(),
+    };
+
     // Mark form as pristine after population
     this.registrationForm.markAsPristine();
     this.registrationForm.markAsUntouched();
@@ -666,41 +691,37 @@ export class DSRRegistrationComponent implements OnInit {
   }
 
   private trackFormChanges(): void {
-    const formChanges$ = new Subject<any>();
+    if (this.formChangesSubscription) {
+      this.formChangesSubscription.unsubscribe();
+    }
 
-    // Subscribe to individual form changes
-    this.basicInfoForm.valueChanges.subscribe((value) =>
-      formChanges$.next(value)
-    );
-    this.introducerInfoForm.valueChanges.subscribe((value) =>
-      formChanges$.next(value)
-    );
-    this.attachmentInfoForm.valueChanges.subscribe((value) =>
-      formChanges$.next(value)
-    );
-
-    // Subscribe to combined changes with debounce
-    this.formChangesSubscription = formChanges$
-      .pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe(() => {
-        this.checkForChanges();
-      });
+    // Only track changes if initialFormValues is set
+    if (this.initialFormValues) {
+      this.formChangesSubscription = merge(
+        this.basicInfoForm.valueChanges,
+        this.introducerInfoForm.valueChanges,
+        this.attachmentInfoForm.valueChanges
+      )
+        .pipe(debounceTime(300), distinctUntilChanged())
+        .subscribe(() => {
+          this.checkForChanges();
+        });
+    }
   }
 
   private checkForChanges(): void {
-    if (!this.isEditMode || !this.originalData) {
+    if (!this.isEditMode || !this.originalData || !this.initialFormValues) {
       this.hasChanges = true;
       return;
     }
 
     const currentData = this.prepareRequestPayload();
-    this.hasChanges = !this.deepEqual(this.originalData, currentData);
+    const changedProperties = this.getChangedFields(
+      this.originalData,
+      currentData
+    );
+    this.hasChanges = Object.keys(changedProperties).length > 0;
   }
-
-  private deepEqual(obj1: any, obj2: any): boolean {
-    return JSON.stringify(obj1) === JSON.stringify(obj2);
-  }
-
   private getFileUploadComponent(fieldName: string): any {
     const components = this.fileUploads.toArray();
     switch (fieldName) {
@@ -887,23 +908,6 @@ export class DSRRegistrationComponent implements OnInit {
   }
 
   onSubmit(): void {
-    console.log('Submit button clicked');
-
-    // Log complete form status
-    console.log('=== Complete Form Status ===');
-    console.log('Registration Form:', {
-      valid: this.registrationForm.valid,
-      invalid: this.registrationForm.invalid,
-      pristine: this.registrationForm.pristine,
-      dirty: this.registrationForm.dirty,
-      touched: this.registrationForm.touched,
-      errors: this.registrationForm.errors,
-    });
-
-    // Check and log invalid fields in each form group
-    console.log('=== Invalid Fields Check ===');
-
-    // Basic Info Form
     const invalidBasicFields = Object.keys(this.basicInfoForm.controls)
       .filter((key) => this.basicInfoForm.get(key)?.invalid)
       .map((key) => ({
@@ -944,26 +948,6 @@ export class DSRRegistrationComponent implements OnInit {
       console.log('Invalid Attachment Fields:', invalidAttachmentFields);
     }
 
-    // Log form group validity
-    console.log('=== Form Group Validity ===');
-    console.log('Basic Info Form:', {
-      valid: this.basicInfoForm.valid,
-      invalid: this.basicInfoForm.invalid,
-      errors: this.basicInfoForm.errors,
-    });
-    console.log('Introducer Info Form:', {
-      valid: this.introducerInfoForm.valid,
-      invalid: this.introducerInfoForm.invalid,
-      errors: this.introducerInfoForm.errors,
-    });
-    console.log('Attachment Info Form:', {
-      valid: this.attachmentInfoForm.valid,
-      invalid: this.attachmentInfoForm.invalid,
-      errors: this.attachmentInfoForm.errors,
-    });
-
-    // Log individual attachment fields status
-    console.log('=== Attachment Fields Status ===');
     ['nidFront', 'nidBack', 'picture', 'signature'].forEach((field) => {
       const control = this.attachmentInfoForm.get(field);
       console.log(`${field}:`, {
@@ -976,19 +960,6 @@ export class DSRRegistrationComponent implements OnInit {
       });
     });
 
-    if (!this.registrationForm.valid) {
-      console.log('Form is invalid - checking each form group:');
-
-      // Log invalid fields from each form group
-      this.logInvalidFields(this.basicInfoForm);
-      this.logInvalidFields(this.introducerInfoForm);
-      this.logInvalidFields(this.attachmentInfoForm);
-
-      // Mark all fields as touched to show validation errors
-      this.markFormGroupTouched(this.registrationForm);
-      return;
-    }
-
     const payload = this.prepareRequestPayload();
 
     if (this.isEditMode) {
@@ -997,11 +968,13 @@ export class DSRRegistrationComponent implements OnInit {
         return;
       }
 
+      const changedFields = removeNullAndUndefined(
+        this.getChangedFields(this.originalData, payload)
+      );
+      console.log('Changed fields to submit:', changedFields);
+
       this.dsrRegistration
-        .updateDsr(
-          this.originalData.phoneNo,
-          this.getChangedFields(this.originalData, payload)
-        )
+        .updateDsr(this.originalData.phoneNo, changedFields, this.originalData)
         .subscribe({
           next: (res: any) => this.handleSubmitResponse(res),
           error: (err: any) => this.handleError(err),
@@ -1013,7 +986,6 @@ export class DSRRegistrationComponent implements OnInit {
       });
     }
   }
-
   private markFormGroupTouched(formGroup: FormGroup) {
     Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
@@ -1040,16 +1012,229 @@ export class DSRRegistrationComponent implements OnInit {
     });
   }
 
-  private getChangedFields(original: any, current: any): any {
+  private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
-    Object.keys(current).forEach((key) => {
-      if (JSON.stringify(original[key]) !== JSON.stringify(current[key])) {
-        changes[key] = current[key];
+
+    // Helper function to normalize values
+    function normalizeValue(value: any): any {
+      if (value === null || value === undefined || value === '') {
+        return '';
       }
-    });
+      if (typeof value === 'string') {
+        return value.trim();
+      }
+      if (typeof value === 'object' && value?.value) {
+        return value.value; // Handle dropdown objects (e.g., presentDistrict)
+      }
+      return value;
+    }
+
+    // Helper function to normalize date strings
+    function normalizeDate(value: any): string {
+      if (!value) return '';
+      const date = new Date(value);
+      return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
+    }
+
+    // Ensure initialFormValues exists
+    if (!this.initialFormValues) {
+      return changes; // Return empty changes if initial values are not set
+    }
+
+    // Get current form values
+    const currentFormValues = {
+      basicInfo: this.basicInfoForm.getRawValue(),
+      introducerInfo: this.introducerInfoForm.getRawValue(),
+      attachmentInfo: this.attachmentInfoForm.getRawValue(),
+    };
+
+    // Identify changed form fields by comparing with initial values
+    const formChanges: any = {
+      basicInfo: {},
+      introducerInfo: {},
+      attachmentInfo: {},
+    };
+
+    // Compare basicInfo
+    for (const key of Object.keys(currentFormValues.basicInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.basicInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.basicInfo[key]);
+
+      if (key === 'dob') {
+        if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
+          formChanges.basicInfo[key] = currentValue;
+        }
+      } else if (initialValue !== currentValue) {
+        formChanges.basicInfo[key] = currentValue;
+      }
+    }
+
+    // Compare introducerInfo
+    for (const key of Object.keys(currentFormValues.introducerInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.introducerInfo?.[key]
+      );
+      const currentValue = normalizeValue(
+        currentFormValues.introducerInfo[key]
+      );
+
+      if (initialValue !== currentValue) {
+        formChanges.introducerInfo[key] = currentValue;
+      }
+    }
+
+    // Compare attachmentInfo
+    for (const key of Object.keys(currentFormValues.attachmentInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.attachmentInfo?.[key]
+      );
+      const currentValue = normalizeValue(
+        currentFormValues.attachmentInfo[key]
+      );
+
+      if (initialValue !== currentValue) {
+        formChanges.attachmentInfo[key] = currentValue;
+      }
+    }
+
+    // Map form changes to the currentData structure
+    if (
+      Object.keys(formChanges.basicInfo).length > 0 ||
+      Object.keys(formChanges.introducerInfo).length > 0 ||
+      Object.keys(formChanges.attachmentInfo).length > 0
+    ) {
+      const basicInfoChanges: any = {};
+      const userDetailsChanges: any = {};
+      const ekycDataChanges: any = {};
+
+      // Map basicInfo changes
+      if (formChanges.basicInfo.phone) {
+        changes.phoneNo = currentData.phoneNo;
+      }
+      if (formChanges.basicInfo.DistributorWalletNo) {
+        userDetailsChanges.distributorWalletNo =
+          currentData.userDetails.distributorWalletNo;
+      }
+      if (formChanges.basicInfo.fullName) {
+        ekycDataChanges.fullName = currentData.ekycData.fullName;
+      }
+      if (formChanges.basicInfo.dob) {
+        ekycDataChanges.dob = currentData.ekycData.dob;
+      }
+      if (formChanges.basicInfo.nid) {
+        ekycDataChanges.nid = currentData.ekycData.nid;
+      }
+      if (formChanges.basicInfo.gender) {
+        const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
+        ekycDataChanges.gender =
+          genderValue === 'Male'
+            ? 'M'
+            : genderValue === 'Female'
+            ? 'F'
+            : genderValue;
+      }
+      if (formChanges.basicInfo.presentaddress) {
+        ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
+        basicInfoChanges.presentAddress =
+          currentData.basicInformation.presentAddress;
+      }
+      if (formChanges.basicInfo.presentDistrict) {
+        ekycDataChanges.presentDistrict = currentData.ekycData.presentDistrict;
+        basicInfoChanges.presentDistrict =
+          currentData.basicInformation.presentDistrict;
+      }
+      if (formChanges.basicInfo.presentThana) {
+        ekycDataChanges.presentThana = currentData.ekycData.presentThana;
+        basicInfoChanges.presentThana =
+          currentData.basicInformation.presentThana;
+      }
+      if (formChanges.basicInfo.presentPostalcode) {
+        ekycDataChanges.presentPostalCode =
+          currentData.ekycData.presentPostalCode;
+        basicInfoChanges.presentPostalCode =
+          currentData.basicInformation.presentPostalCode;
+      }
+      if (formChanges.basicInfo.permanentaddress) {
+        ekycDataChanges.permanentAddress =
+          currentData.ekycData.permanentAddress;
+        basicInfoChanges.permanentAddress =
+          currentData.basicInformation.permanentAddress;
+      }
+      if (formChanges.basicInfo.permanentDistrict) {
+        ekycDataChanges.permanentDistrict =
+          currentData.ekycData.permanentDistrict;
+        basicInfoChanges.permanentDistrict =
+          currentData.basicInformation.permanentDistrict;
+      }
+      if (formChanges.basicInfo.permanentThana) {
+        ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
+        basicInfoChanges.permanentThana =
+          currentData.basicInformation.permanentThana;
+      }
+      if (formChanges.basicInfo.permanentPostalcode) {
+        ekycDataChanges.permanentPostalCode =
+          currentData.ekycData.permanentPostalCode;
+        basicInfoChanges.permanentPostalCode =
+          currentData.basicInformation.permanentPostalCode;
+      }
+
+      // Map introducerInfo changes
+      if (formChanges.introducerInfo.introducerWallet) {
+        userDetailsChanges.introducerWallet =
+          currentData.userDetails.introducerWallet;
+      }
+      if (formChanges.introducerInfo.introducerName) {
+        userDetailsChanges.introducerName =
+          currentData.userDetails.introducerName;
+      }
+      if (formChanges.introducerInfo.introducerNID) {
+        userDetailsChanges.introducerId = currentData.userDetails.introducerId;
+      }
+      if (formChanges.introducerInfo.introducerPhone) {
+        userDetailsChanges.introducerPhone =
+          currentData.userDetails.introducerPhone;
+      }
+      if (formChanges.introducerInfo.introducerRelation) {
+        userDetailsChanges.introducerRelation =
+          currentData.userDetails.introducerRelation;
+      }
+
+      // Map attachmentInfo changes
+      const attachmentChanges: any = {};
+      ['nidFront', 'nidBack', 'picture', 'signature'].forEach((field) => {
+        const formField =
+          field === 'picture'
+            ? 'liveSelfieImageData'
+            : field === 'signature'
+            ? 'signatureImageData'
+            : `${field}ImageData`;
+        if (
+          normalizeValue(originalData.ekycData?.[formField]) !==
+          normalizeValue(currentData.ekycData[formField])
+        ) {
+          attachmentChanges[formField] = currentData.ekycData[formField];
+        }
+      });
+
+      if (Object.keys(basicInfoChanges).length > 0) {
+        changes.basicInformation = basicInfoChanges;
+      }
+      if (Object.keys(userDetailsChanges).length > 0) {
+        changes.userDetails = userDetailsChanges;
+      }
+      if (
+        Object.keys(ekycDataChanges).length > 0 ||
+        Object.keys(attachmentChanges).length > 0
+      ) {
+        changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
+      }
+    }
+
+    console.log('Changed fields:', changes);
     return changes;
   }
-
   private handleSubmitResponse(res: any): void {
     if (res.body?.responseCode.startsWith('S')) {
       this.alertService.showCommonAlertMessage(
@@ -1308,5 +1493,10 @@ export class DSRRegistrationComponent implements OnInit {
         );
       },
     });
+  }
+  ngOnDestroy(): void {
+    if (this.formChangesSubscription) {
+      this.formChangesSubscription.unsubscribe();
+    }
   }
 }
