@@ -128,7 +128,7 @@
         <td>{{ transaction.transactionRefNo }}</td>
         <td>{{ transaction.walletAccount }}</td>
         <td>{{ transaction.mobileRechargeNumber }}</td>
-        <td>{{ transaction.amount }}</td>
+        <td>{{ formatNumberWithFourDecimals(transaction.amount) }}</td>
         <td>{{ transaction.transactionStatus }}</td>
         <td>{{ transaction.settlementStatus }}</td>
       </tr>

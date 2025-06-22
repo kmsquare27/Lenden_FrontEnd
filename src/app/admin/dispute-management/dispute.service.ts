@@ -16,6 +16,7 @@ export class DisputeService {
   private getServiceCategory: string;
   private submitComplaintUrl: string;
   private updateStatus: string;
+  private exportComplainList: string;
 
   constructor(
     private http: HttpClient,
@@ -37,19 +38,41 @@ export class DisputeService {
     this.updateStatus = this.applicationService.getEndpointFor(
       'user/complains/update'
     );
+    this.exportComplainList = this.applicationService.getEndpointFor(
+      'admin/complains/export'
+    );
   }
 
   getDisputes(queryModel: ComplainFilter): Observable<any> {
     const params: { [key: string]: string } = {};
 
-    Object.entries(queryModel).forEach(([key, value]) => {
-      if (value !== null && value !== undefined && value !== '') {
-        params[key] = String(value); // ensure value is a string
-      }
-    });
+    // Add required parameters
+    params['pageNumber'] = String(queryModel.pageNumber || 1);
+    params['pageSize'] = String(queryModel.pageSize || 10);
+    params['sortBy'] = 'id';
+    params['sortOrder'] = 'desc';
 
-    console.log('Query Params:', params); // debug: check if role appears
+    // Add optional parameters if they exist
+    if (queryModel.complainStatus) {
+      params['complainStatus'] = String(queryModel.complainStatus);
+    }
 
+    if (queryModel.fromDate) {
+      params['fromDate'] = String(queryModel.fromDate);
+    }
+    if (queryModel.toDate) {
+      params['toDate'] = String(queryModel.toDate);
+    }
+
+    // Add search parameters
+    if (queryModel.complainRefNo) {
+      params['complainRefNo'] = queryModel.complainRefNo;
+    }
+    if (queryModel.transactionRefNo) {
+      params['transactionRefNo'] = queryModel.transactionRefNo;
+    }
+
+    console.log('Final API Params:', params);
     return this.http.get(this.disputeListUrl, { params });
   }
 
@@ -68,5 +91,12 @@ export class DisputeService {
   }
   updateComplaint(payload: any): Observable<any> {
     return this.http.put(this.updateStatus, payload);
+  }
+
+  exportDisputes(params: any) {
+    return this.http.get(`${this.exportComplainList}`, {
+      params: params,
+      responseType: 'blob',
+    });
   }
 }

@@ -10,6 +10,7 @@ import {
   ITransactionCategoryFilter,
 } from '../transaction-category.model';
 import { TransactionCategoryService } from '../transaction-category.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-transaction-category-list',
@@ -23,7 +24,7 @@ export class TransactionCategoryListComponent {
   );
   transactionCategories: ITransactionCategory[] | any[] = [];
   isLoading = false;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   predicate = 'id';
   ascending = true;
 

@@ -1,16 +1,17 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { CbsReportService } from '../../cbs-report.service';
-import { DatePipe } from '@angular/common';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { ALL_ITEMS, ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { ErrorMessage } from '../../../../shared/Entity/error-message.enum';
+import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { ITrailBalance } from '../../cbs-report-response.model';
+import { CbsReportService } from '../../cbs-report.service';
 
 export let data: any;
 @Component({
@@ -20,7 +21,7 @@ export let data: any;
 })
 export class TrailBalanceFormComponent implements OnInit {
   queryModel: ITrailBalance = new ITrailBalance(0, 10);
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();
@@ -270,7 +271,6 @@ export class TrailBalanceFormComponent implements OnInit {
           }
         },
         error: (err: any) => {
-          console.log(err);
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode
@@ -286,5 +286,14 @@ export class TrailBalanceFormComponent implements OnInit {
       type: 'application/vnd.ms.excel',
     });
     saveAs(file);
+  }
+
+  formatCellValue(value: any, columnIndex: number): string {
+    if (this.columnHeaders && this.columnHeaders[columnIndex]) {
+      return this.columnHeaders[columnIndex].columnType === 'numeric'
+        ? this.formatNumberWithFourDecimals(value)
+        : value;
+    }
+    return value;
   }
 }

@@ -86,6 +86,9 @@ type TransactionFeatureFormGroupContent = {
   distributorCommissionRateCard: FormControl<
     ITransactionFeature['distributorCommissionRateCard']
   >;
+  isReversible: FormControl<ITransactionFeature['isReversible']>;
+  maxReversibleHours: FormControl<ITransactionFeature['maxReversibleHours']>;
+  coreFeatureId: FormControl<ITransactionFeature['coreFeatureId']>;
 };
 
 export type TransactionFeatureFormGroup =
@@ -214,6 +217,9 @@ export class TransactionFeatureFormComponent implements OnInit {
       isVisibleInUssd: this.transactionFeature?.isVisibleInUssd,
       isActive: this.transactionFeature?.isActive,
       isTransactionalFeature: this.transactionFeature?.isTransactionalFeature,
+      isReversible: this.transactionFeature?.isReversible,
+      maxReversibleHours: this.transactionFeature?.maxReversibleHours,
+      coreFeatureId: this.transactionFeature?.coreFeatureId,
     };
 
     this.updatedData = {
@@ -239,6 +245,9 @@ export class TransactionFeatureFormComponent implements OnInit {
       isVisibleInUssd: this.editForm?.value.isVisibleInUssd,
       isActive: this.editForm?.value.isActive,
       isTransactionalFeature: this.editForm?.value.isTransactionalFeature,
+      isReversible: this.editForm?.value.isReversible,
+      maxReversibleHours: this.editForm?.value.maxReversibleHours,
+      coreFeatureId: this.editForm?.value.coreFeatureId,
     };
   }
 
@@ -419,6 +428,16 @@ export class TransactionFeatureFormComponent implements OnInit {
       ),
       distributorCommissionRateCard: new FormControl(
         transactionFeatureRawValue.distributorCommissionRateCard ?? null
+      ),
+      isReversible: new FormControl(
+        transactionFeatureRawValue.isReversible ?? false,
+        { nonNullable: true }
+      ),
+      maxReversibleHours: new FormControl<number | null>(
+        transactionFeatureRawValue.maxReversibleHours ?? null
+      ),
+      coreFeatureId: new FormControl<number | null>(
+        transactionFeatureRawValue.coreFeatureId ?? null
       ),
     });
   }

@@ -11,6 +11,7 @@ import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { ErrorMessage } from '../../../../shared/Entity/error-message.enum';
 import { IIncomeStatement } from '../../cbs-report-response.model';
 import * as XLSX from 'xlsx';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 export let data: any;
 @Component({
@@ -19,8 +20,8 @@ export let data: any;
   styleUrls: ['./income-statement-form.component.scss'],
 })
 export class IncomeStatementFormComponent implements OnInit {
-  queryModel: IIncomeStatement = new IIncomeStatement(0, 10);
-
+  queryModel: IIncomeStatement = new IIncomeStatement(0,10);
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();

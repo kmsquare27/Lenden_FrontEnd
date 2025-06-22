@@ -73,12 +73,17 @@ export class AuthTokenService {
               response.responseCode
             );
           } else {
-            console.log('response-->>>', response);
             this.authenticateSuccess(
               response.data.token,
               response.data.refreshToken,
               credentials.rememberMe
             );
+            if (response.data.accountStatus !== 1) {
+              this.alertService.showAlertMessage(
+                response.responseCode,
+                response.data.accountStatusMessage
+              );
+            }
           }
         })
       );

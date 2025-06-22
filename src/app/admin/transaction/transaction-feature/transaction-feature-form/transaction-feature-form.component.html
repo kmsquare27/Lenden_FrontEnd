@@ -98,6 +98,25 @@
             </p-dropdown>
           </div>
 
+          <!-- Is Reversible Dropdown -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isReversible">Is Reversible</label>
+            <p-dropdown [options]="yesNoOptions" formControlName="isReversible" placeholder="Select Option"
+              [showClear]="true" [filter]="true"></p-dropdown>
+          </div>
+
+          <!-- Core Feature Id Input -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="coreFeatureId">Core Feature Id</label>
+            <input pInputText id="coreFeatureId" type="number" formControlName="coreFeatureId" />
+          </div>
+
+          <!-- Max Reversible Hours Input -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="maxReversibleHours">Reverse Time Limit (Hours)</label>
+            <input pInputText id="maxReversibleHours" type="number" formControlName="maxReversibleHours" />
+          </div>
+
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="billerFeatureIcon">Feature Icon <span class="required">*</span></label>
             <div class="p-inputgroup">

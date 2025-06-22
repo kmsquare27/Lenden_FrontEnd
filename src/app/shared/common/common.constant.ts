@@ -110,3 +110,22 @@ export function removeNullAndUndefined<T extends object>(
   ) as NonNullableObject<T>;
 }
 
+export const LOCALE_LIST = [
+  { value: 'en', label: 'English' },
+  { value: 'bn', label: 'Bangla' },
+];
+
+
+export function formatNumberWithFourDecimals(value: string | number): string {
+  if (
+    _.isNil(value) ||
+    _.isNaN(Number(value)) ||
+    _.isEmpty(value.toString().trim())
+  )
+    return '';
+  const num = Number(value);
+  const [intPart, decPart] = num.toFixed(4).split('.');
+  if (_.toNumber(decPart) === 0) return intPart;
+  const trimmedDec = decPart.replace(/0+$/, '');
+  return trimmedDec ? `${intPart}.${trimmedDec}` : intPart;
+}

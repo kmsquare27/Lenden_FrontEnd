@@ -44,9 +44,9 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td>{{ amountChargeSlab?.transactionFeatureDescription }}</td>
-        <td>{{ amountChargeSlab?.minAmount }}</td>
-        <td>{{ amountChargeSlab?.maxAmount }}</td>
-        <td>{{ amountChargeSlab?.fixedChargeValue }}</td>
+        <td>{{ formatNumberWithFourDecimals(amountChargeSlab?.minAmount || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(amountChargeSlab?.maxAmount || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(amountChargeSlab?.fixedChargeValue || '') }}</td>
         <td>
           <div class="btn-wrapper">
             <p-button

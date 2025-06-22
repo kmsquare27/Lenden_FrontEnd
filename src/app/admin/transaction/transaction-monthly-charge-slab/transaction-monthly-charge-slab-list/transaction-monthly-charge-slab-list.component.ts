@@ -11,6 +11,7 @@ import {
   ITransactionMonthlyChargeSlabFilter,
 } from '../transaction-monthly-charge-slab.model';
 import { TransactionMonthlyChargeSlabService } from '../transaction-monthly-charge-slab.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-transaction-monthly-charge-slab-list',
@@ -23,7 +24,7 @@ export class TransactionMonthlyChargeSlabListComponent {
   transactionMonthlyChargeSlabs: ITransactionMonthlyChargeSlab[] | any[] = [];
   isLoading = false;
   configSelectors: any = [];
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   predicate = 'id';
   ascending = true;
 
@@ -72,6 +73,7 @@ export class TransactionMonthlyChargeSlabListComponent {
     this.transactionConfigSelectorService.query(model).subscribe({
       next: (res: any) => {
         this.configSelectors = [...res.data.data];
+        console.log(this.configSelectors);
       },
       error: (err: any) => {
         console.log(err);

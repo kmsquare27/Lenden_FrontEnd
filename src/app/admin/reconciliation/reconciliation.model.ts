@@ -27,7 +27,7 @@ export class ITcsReconciliationFilter extends QueryModel {
 export class IAggregatorReportFilter extends QueryModel {
   fromWalletAccount?: string | null;
   transactionCategoryCode?: string | null;
-  featureCode?: string | null;
+  transactionFeatureCode?: string | null;
   fromDate?: string = formatDate(
     new Date(new Date().setDate(new Date().getDate() - 30))
   );

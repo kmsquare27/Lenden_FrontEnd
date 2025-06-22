@@ -9,7 +9,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { BankManagementService } from '../../bank-management/bank-management.service';
 import { ChargeService } from '../../charges-fees/charge.service';
 import { CustomerService } from '../customer.service';
-import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
+import { formatNumberWithFourDecimals, IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-customer-details',
@@ -33,7 +33,7 @@ export class CustomerDetailsComponent {
     { value: 11, name: 'Device Binding Needed' },
     { value: 12, name: 'Customer PIN Reset' },
   ];
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   isShowDeviceDetails: boolean = false;
 
   eKYCStatus = [

@@ -5,6 +5,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { limitFilter } from './limit-config.model';
 import { LimitConfigService } from './limit-config.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-limit-config',
@@ -17,7 +18,7 @@ export class LimitConfigComponent implements OnInit {
   totalSize: number = 0;
   limitList: any[] = [];
   isLoading: boolean = false;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(
     private limitService: LimitConfigService,
     private commonService: CommonService,

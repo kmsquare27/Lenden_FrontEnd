@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DialogService } from 'primeng/dynamicdialog';
-import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
+import { formatNumberWithFourDecimals, IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -21,7 +21,7 @@ export class AgentDetailsComponent {
   isLoading: boolean = false;
   imageUrls: { [key: string]: string } = {};
   bankInfo: any;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(
     private activatedRoute: ActivatedRoute,
     private agentDetailsService: AgentDetailsService,

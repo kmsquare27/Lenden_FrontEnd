@@ -35,7 +35,7 @@
             <span class="text-xl font-bold text-gray-800">
               {{
                 distributor?.currentBalance
-                  ? distributor.currentBalance + " ৳"
+                  ? formatNumberWithFourDecimals(distributor.currentBalance || '') + " ৳"
                   : "0.00 ৳"
               }}
             </span>

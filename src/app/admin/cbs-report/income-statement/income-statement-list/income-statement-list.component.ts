@@ -7,6 +7,7 @@ import * as saveAs from 'file-saver';
 import {CbsReportService} from "../../cbs-report.service";
 import {CbsReportResponse, IIncomeStatement} from "../../cbs-report-response.model";
 import { data } from "../income-statement-form/income-statement-form.component";
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 
 @Component({
@@ -17,7 +18,7 @@ import { data } from "../income-statement-form/income-statement-form.component";
 export class IncomeStatementListComponent implements OnInit {
   responseData: CbsReportResponse | any;
   queryModel: IIncomeStatement = new IIncomeStatement(0,10);
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   totalIncome = 0;
   totalExpense = 0;
 

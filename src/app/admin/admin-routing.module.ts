@@ -675,6 +675,14 @@ const routes: Routes = [
             (m) => m.AppConfigurationModule
           ),
       },
+      {
+        path: 'message-config',
+        loadChildren: () =>
+          import('./message-config/message-config.module').then(
+            (m) => m.MessageConfigModule
+          ),
+        data: { breadcrumb: 'Message Config' },
+      },
     ],
   },
 ];
