@@ -129,3 +129,27 @@ export function formatNumberWithFourDecimals(value: string | number): string {
   const trimmedDec = decPart.replace(/0+$/, '');
   return trimmedDec ? `${intPart}.${trimmedDec}` : intPart;
 }
+
+export enum LogoutErrorCode {
+  SessionTimeout = 'ER10000', // Session timeout
+  SESSION_TIMEOUT = 'GE1000',
+  SESSION_TIMEOUT_IN_REDIS = 'GE1001',
+  TOKEN_MISS_MATCH_IN_REDIS = 'GE1002',
+  AUTH_HEADER_MISSING = 'GE1003',
+  AUTH_HEADER_MISS_MATCH = 'GE1004',
+  INVALID_AUTH_TOKEN = 'GE1005',
+  UNAUTHORIZED_RESOURCE_ACCESS = 'GE4001',
+  GATEWAY_ERROR = 'GE4022',
+}
+
+export const LOGOUT_ERROR_CODES = [
+  LogoutErrorCode.SessionTimeout,
+  LogoutErrorCode.SESSION_TIMEOUT,
+  LogoutErrorCode.SESSION_TIMEOUT_IN_REDIS,
+  LogoutErrorCode.TOKEN_MISS_MATCH_IN_REDIS,
+  LogoutErrorCode.AUTH_HEADER_MISSING,
+  LogoutErrorCode.AUTH_HEADER_MISS_MATCH,
+  LogoutErrorCode.INVALID_AUTH_TOKEN,
+  LogoutErrorCode.UNAUTHORIZED_RESOURCE_ACCESS,
+  LogoutErrorCode.GATEWAY_ERROR,
+];

@@ -10,6 +10,7 @@ import { catchError, Observable, throwError } from 'rxjs';
 import { AuthService } from 'src/app/auth/auth.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LoadingService } from '../services/loading.service';
+import { LOGOUT_ERROR_CODES } from 'src/app/shared/common/common.constant';
 
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
@@ -45,6 +46,13 @@ export class ErrorInterceptor implements HttpInterceptor {
               );
               break;
             case 401:
+              if (
+                error.error &&
+                error.error.responseCode &&
+                LOGOUT_ERROR_CODES.includes(error.error.responseCode)
+              ) {
+                this.authService.logout();
+              }
               break;
             case 404:
               this.alertService.showErrorMessage('Not found', error.status);
