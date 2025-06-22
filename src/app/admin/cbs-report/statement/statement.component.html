@@ -1,70 +1,192 @@
-<div class="col-12">
-  <div class="card">
-    <div class="card-title">
-      <h3>Account Statement</h3>
-    </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="statementForm" class="form-container">
-        <div class="flex flex-row items-end justify-between w-full">
-          <div class="flex flex-row gap-4 flex-grow">
-            <div class="form-group flex-1">
-              <label htmlFor="phoneNo" class="block mb-1"
-                >User Identity <span class="required">*</span></label
-              >
-              <input
-                pInputText
-                id="phoneNo"
-                type="text"
-                placeholder="Enter User Identity"
-                formControlName="userIdentity"
-                class="w-full"
-              />
-            </div>
-
-            <div class="form-group flex-1">
-              <label htmlFor="startDate" class="block mb-1"
-                >Start Date <span class="required">*</span></label
-              >
-              <p-calendar
-                [showIcon]="true"
-                inputId="startDate"
-                [maxDate]="maxFromDate"
-                formControlName="startDate"
-                (onSelect)="onDateSelect($event, 'start')"
-                style="width: 100%"
-              >
-              </p-calendar>
-            </div>
-
-            <div class="form-group flex-1">
-              <label htmlFor="endDate" class="block mb-1"
-                >End Date<span class="required">*</span></label
-              >
-              <p-calendar
-                [showIcon]="true"
-                inputId="endDate"
-                [maxDate]="maxToDate"
-                [minDate]="minToDate"
-                formControlName="endDate"
-                (onSelect)="onDateSelect($event, 'end')"
-                style="width: 100%"
-              >
-              </p-calendar>
-            </div>
+<div class="card">
+  <div class="card-title">
+    <h3>Account Statement</h3>
+  </div>
+  <div>
+    <form [formGroup]="statementForm" class="form-container">
+      <div
+        class="flex flex-wrap md:flex-nowrap justify-between items-end gap-4"
+      >
+        <!-- Left Section -->
+        <div class="flex flex-wrap md:flex-nowrap gap-4 items-end flex-grow">
+          <!-- User Identity -->
+          <div class="form-group" style="width: 220px; min-width: 180px">
+            <label htmlFor="phoneNo" class="block mb-1 text-sm font-medium">
+              User Identity <span class="required">*</span>
+            </label>
+            <input
+              pInputText
+              id="phoneNo"
+              type="text"
+              placeholder="Enter User Identity"
+              formControlName="userIdentity"
+              class="w-full h-10 border rounded-md px-3"
+            />
           </div>
 
-          <div class="flex items-end ml-4">
+          <!-- Start Date -->
+          <div class="form-group">
+            <label htmlFor="startDate" class="block mb-1 text-sm font-medium">
+              Start Date <span class="required">*</span>
+            </label>
+            <p-calendar
+              [showIcon]="true"
+              inputId="startDate"
+              [maxDate]="maxFromDate"
+              formControlName="startDate"
+              (onSelect)="onDateSelect($event, 'start')"
+              class="w-full"
+              inputStyleClass="h-10 border rounded-md px-3"
+            ></p-calendar>
+          </div>
+
+          <!-- End Date -->
+          <div class="form-group">
+            <label htmlFor="endDate" class="block mb-1 text-sm font-medium">
+              End Date <span class="required">*</span>
+            </label>
+            <p-calendar
+              [showIcon]="true"
+              inputId="endDate"
+              [maxDate]="maxToDate"
+              [minDate]="minToDate"
+              formControlName="endDate"
+              (onSelect)="onDateSelect($event, 'end')"
+              class="w-full"
+              inputStyleClass="h-10 border rounded-md px-3"
+            ></p-calendar>
+          </div>
+
+          <!-- Filter Button -->
+          <div>
             <button
-              class="btn btn-primary"
+              class="btn btn-primary flex items-center h-10 px-4 text-sm"
               type="button"
               [disabled]="statementForm.invalid"
-              (click)="export()"
+              (click)="searchStatement()"
             >
-              {{ "Export" }}
+              <i class="pi pi-filter mr-2"></i>
+              Filter
             </button>
           </div>
         </div>
-      </form>
+
+        <!-- Right Section (Export) -->
+        <div class="flex justify-end">
+          <button
+            class="btn btn-primary h-10 px-4 text-sm"
+            type="button"
+            [disabled]="statementForm.invalid"
+            (click)="export()"
+          >
+            Export
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card mt-4" *ngIf="statementData">
+  <div class="mb-3">
+    <h4 class="text-xl text-gray-500 mb-4">Account Summary</h4>
+    <div class="row">
+      <div class="col-md-4">
+        <b>Wallet Number:</b>
+        <span class="summary-value">{{ statementData.walletNumber }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Account Holder: </b>
+        <span class="summary-value">{{ statementData.accountHolderName }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Wallet Title: </b>
+        <span class="summary-value">{{ statementData.walletTitle }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Currency: </b>
+        <span class="summary-value">{{ statementData.currency }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Account Opening Date: </b>
+        <span class="summary-value">{{
+          statementData.accountOpeningDate
+        }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Address:</b>
+        <span class="summary-value">{{ statementData.address }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Date Range: </b>
+        <span class="summary-value">{{
+          statementData.statementDateRange
+        }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Opening Balance: </b>
+        <span class="summary-value">{{ statementData.openingBalance }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Current Balance: </b>
+        <span class="summary-value">{{ statementData.currentBalance }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Total Credit:</b>
+        <span class="summary-value">{{ statementData.sumCreditAmount }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Total Debit:</b>
+        <span class="summary-value">{{ statementData.sumDebitAmount }}</span>
+      </div>
+      <div class="col-md-4">
+        <b>Closing Balance:</b>
+        <span class="summary-value">{{ statementData.closingBalance }}</span>
+      </div>
     </div>
   </div>
+</div>
+
+<div class="card mt-4" *ngIf="statementData">
+  <h4>Transaction History</h4>
+  <p-table
+    [value]="statementData.transactionHistory"
+    [paginator]="true"
+    [rows]="10"
+    [responsiveLayout]="'scroll'"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Date & Time</th>
+        <th>Transaction Type</th>
+        <th>From Account</th>
+        <th>To Account</th>
+        <th>Transaction ID</th>
+        <th>Credit Amount</th>
+        <th>Debit Amount</th>
+        <th>Balance</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row>
+      <tr>
+        <td>{{ row.sl }}</td>
+        <td>
+          {{
+            row.date && row.time
+              ? (combineDateTime(row.date, row.time)
+                | date : "MMM d, y, h:mm:ss a")
+              : ""
+          }}
+        </td>
+        <td>{{ row.transactionType }}</td>
+        <td>{{ row.fromAccount }}</td>
+        <td>{{ row.toAccount }}</td>
+        <td>{{ row.transactionId }}</td>
+        <td>{{ row.creditAmount }}</td>
+        <td>{{ row.debitAmount }}</td>
+        <td>{{ row.balance }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
 </div>

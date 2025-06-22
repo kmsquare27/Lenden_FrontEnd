@@ -36,6 +36,8 @@ export class StatementComponent {
 
   today: Date = new Date();
 
+  statementData: any = null;
+
   constructor(
     private activatedRoute: ActivatedRoute,
     private router: Router,
@@ -171,5 +173,40 @@ export class StatementComponent {
       link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 70000);
     });
+  }
+
+  searchStatement() {
+    if (this.statementForm?.invalid) {
+      return;
+    }
+    const userIdentity = this.statementForm.value.userIdentity;
+    const fromDate = this.formatDate(this.statementForm.value.startDate);
+    const toDate = this.formatDate(this.statementForm.value.endDate);
+    this.cbsReportService
+      .getUserStatement(userIdentity, fromDate, toDate)
+      .subscribe({
+        next: (res) => {
+          this.statementData = res?.data || null;
+          this.alertService.showSuccessMessage(
+            'Statement data loaded',
+            'Success'
+          );
+        },
+        error: (err) => {
+          this.statementData = null;
+          this.alertService.showCommonAlertMessage(
+            err.error?.responseMessage || 'Error loading statement',
+            err.error?.responseCode || 'ERROR'
+          );
+        },
+      });
+  }
+
+  combineDateTime(date: string, time: string): Date | null {
+    if (!date || !time) return null;
+    // Convert '22-06-2025' to '2025-06-22'
+    const [day, month, year] = date.split('-');
+    const isoString = `${year}-${month}-${day}T${time}`;
+    return new Date(isoString);
   }
 }

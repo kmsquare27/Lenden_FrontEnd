@@ -223,7 +223,9 @@ export class CbsReportService {
     const params = new HttpParams().set('endDate', data.endDate);
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('send-money');
-    return this.http.get(`${resourceUrl}/trust-fund/start-multiple-eod`, { params });
+    return this.http.get(`${resourceUrl}/trust-fund/start-multiple-eod`, {
+      params,
+    });
   }
 
   startGLAccountEod(): Observable<any> {
@@ -236,19 +238,38 @@ export class CbsReportService {
     const params = new HttpParams().set('endDate', data.endDate);
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('send-money');
-    return this.http.get(`${resourceUrl}/trust-fund/core/gl-account/start-multiple-eod`, { params });
+    return this.http.get(
+      `${resourceUrl}/trust-fund/core/gl-account/start-multiple-eod`,
+      { params }
+    );
   }
 
   startSavingAndGLAccountEod(): Observable<any> {
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('send-money');
-    return this.http.get(`${resourceUrl}/trust-fund/core/savings-gl-account/start-eod`);
+    return this.http.get(
+      `${resourceUrl}/trust-fund/core/savings-gl-account/start-eod`
+    );
   }
 
   startMultipleSavingAndGLAccountEod(data: any): Observable<any> {
     const params = new HttpParams().set('endDate', data.endDate);
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('send-money');
-    return this.http.get(`${resourceUrl}/trust-fund/core/savings-gl-account/start-multiple-eod`, { params });
+    return this.http.get(
+      `${resourceUrl}/trust-fund/core/savings-gl-account/start-multiple-eod`,
+      { params }
+    );
+  }
+
+  getUserStatement(
+    userIdentity: string,
+    fromDate: string,
+    toDate: string
+  ): Observable<any> {
+    const url = this.applicationConfigService.getEndpointFor(
+      `user/transaction-history/statement/${userIdentity}/read`
+    );
+    return this.http.get<any>(`${url}?fromDate=${fromDate}&toDate=${toDate}`);
   }
 }
