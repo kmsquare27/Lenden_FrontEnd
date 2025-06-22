@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
@@ -6,6 +6,7 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -17,7 +18,6 @@ import {
   TRANSACTION_STATUS,
 } from '../reconciliation.model';
 import { ReconciliationService } from '../reconciliation.service';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 @Component({
   selector: 'app-aggregator-transaction-report',
   templateUrl: './aggregator-transaction-report.component.html',
@@ -25,6 +25,7 @@ import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.const
   providers: [DialogService, DynamicDialogRef],
 })
 export class AggregatorTransactionReportComponent {
+  @ViewChild('dataTable') dataTable: any;
   queryModel: IAggregatorReportFilter = new IAggregatorReportFilter(0, 10);
   totalSize: number = 0;
   aggregatorTransactionReport: any[] = [];
@@ -37,6 +38,7 @@ export class AggregatorTransactionReportComponent {
   transactionStatus: any[] | any = [...TRANSACTION_STATUS];
   ref: DynamicDialogRef | undefined;
   isExporting: boolean = false;
+  private isResetting = false;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(
     private reconciliationService: ReconciliationService,
@@ -92,7 +94,6 @@ export class AggregatorTransactionReportComponent {
       categories: this.chargeService
         .getCategoryCodeDropDown()
         .pipe(catchError((error) => of(error))),
-    
     }).subscribe((res: any) => {
       this.transactionCategories = [
         { transactionCategoryName: 'All', transactionCategoryCode: null },
@@ -125,7 +126,6 @@ export class AggregatorTransactionReportComponent {
     }
   }
   show(content: string) {
-    console.log('content', content);
     this.ref = this.dialogService.open(
       AggregatorTransactionReportDetailsComponent,
       {
@@ -140,43 +140,6 @@ export class AggregatorTransactionReportComponent {
       }
     );
   }
-  // calculateGroupwiseSummary() {
-  //   const summary = this.aggregatorTransactionReport.reduce(
-  //     (acc, transaction) => {
-  //       const {
-  //         transactionFeatureCode,
-  //         transactionFeatureName,
-  //         transactionAmount,
-  //       } = transaction;
-
-  //       // Skip if feature code is null/undefined or transaction amount is null
-  //       if (!transactionFeatureCode || transactionAmount == null) {
-  //         return acc;
-  //       }
-
-  //       // Initialize group if it doesn't exist
-  //       if (!acc[transactionFeatureCode]) {
-  //         acc[transactionFeatureCode] = {
-  //           transactionFeatureCode,
-  //           transactionFeatureName: transactionFeatureName || 'Unknown',
-  //           totalAmount: 0,
-  //           count: 0,
-  //         };
-  //       }
-
-  //       // Update group totals
-  //       acc[transactionFeatureCode].totalAmount += transactionAmount;
-  //       acc[transactionFeatureCode].count += 1;
-
-  //       return acc;
-  //     },
-  //     {}
-  //   );
-
-  //   this.groupwiseSummary = Object.values(summary);
-  //   console.log('Groupwise summary:', this.groupwiseSummary);
-  //   return this.groupwiseSummary;
-  // }
 
   getAggregatorTransactionReport() {
     this.reconciliationService
@@ -198,6 +161,11 @@ export class AggregatorTransactionReportComponent {
   }
 
   loadData(event: LazyLoadEvent) {
+    // Skip if we're in the middle of a reset operation
+    if (this.isResetting) {
+      return;
+    }
+
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -211,12 +179,15 @@ export class AggregatorTransactionReportComponent {
       this.queryModel.toDate ||
       this.queryModel.fromWalletAccount ||
       this.queryModel.transactionCategoryCode ||
-      this.queryModel.featureCode ||
+      this.queryModel.transactionFeatureCode ||
       this.queryModel.transactionStatus ||
       this.queryModel.amount
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
+      if (this.dataTable) {
+        this.dataTable.first = 0;
+      }
       this.getAggregatorTransactionReport();
     }
     op.hide();
@@ -224,8 +195,13 @@ export class AggregatorTransactionReportComponent {
 
   onReset(op: OverlayPanel, event: any) {
     event.preventDefault();
+    this.isResetting = true;
     this.queryModel = new IAggregatorReportFilter(0, 10);
     this.getAggregatorTransactionReport();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+    this.isResetting = false;
     op.hide();
   }
 
