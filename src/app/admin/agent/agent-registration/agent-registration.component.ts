@@ -303,6 +303,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           attachmentInfo: this.attachmentInfoForm.getRawValue(),
         };
 
+        console.log('this.initialFormValues', this.initialFormValues);
+
         // Mark form as pristine after population
         this.registrationForm.markAsPristine();
         this.registrationForm.markAsUntouched();
@@ -769,7 +771,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       console.log('Changed fields to submit:', changedFields);
 
       this.agentRegistration
-        .updateAgent(this.originalData.phoneNo, changedFields)
+        .updateAgent(changedFields, this.originalData)
         .subscribe({
           next: (res: any) => this.handleSubmitResponse(res),
           error: (err: any) => this.handleError(err),
@@ -1201,7 +1203,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       fullName: agentData.ekycData?.fullName || '',
       nid: agentData.ekycData?.nid || '',
       email: agentData.basicInformation?.email || '',
-      gender: genderOption ? genderOption.value : '',
+      gender: genderOption ? genderOption.key : '',
       occupation: occupationOption ? occupationOption.value : '',
       dob: agentData.ekycData?.dob ? new Date(agentData.ekycData.dob) : null,
       DistributorWalletNo:
@@ -1333,7 +1335,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       businessDivision:
         this.divisionOptions.find(
           (d) => d.value === agentData.userDetails?.businessDivision
-        ) || null,
+        )?.value || '',
     });
 
     // Load business address details
@@ -1365,9 +1367,9 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       // Set businessDistrict after districts are loaded
       const selectedDistrict = this.BusinessDistrict.find(
         (d) => d.value === agentData.userDetails?.businessDistrict
-      );
+      )?.value || '';
       this.businessInfoForm.patchValue({
-        businessDistrict: selectedDistrict || null,
+        businessDistrict: selectedDistrict || '',
       });
 
       // Load thanas for the selected district

@@ -93,7 +93,7 @@ export class AgentRegistrationService {
   }
 
   updateAgent(data: any, originalData: any): Observable<any> {
-    const walletNo = originalData.phoneNo || '';
+    const walletNo = originalData.phoneNo || originalData.walletNo || '';
     const nid = originalData.ekycData?.nid || '';
     const fullName = originalData.ekycData?.fullName || '';
     const dob = originalData.ekycData?.dob
