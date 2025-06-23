@@ -767,7 +767,11 @@ export class OnboardingComponent implements OnInit, OnDestroy {
 
     try {
       const basicInformation = {
-        occupation: formValue.basicInfo?.occupation?.key || null,
+        occupation:
+          formValue.basicInfo?.occupation?.key ||
+          formValue.basicInfo?.occupation ||
+          null,
+        email: formValue.basicInfo?.email || null,
       };
 
       const licenseExpiryDate = formValue.licenseInfo?.tradeLicenseExpiryDate;
