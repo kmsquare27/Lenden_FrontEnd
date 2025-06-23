@@ -20,6 +20,7 @@ import { PsdReportSectionAComponent } from './psd-report-section-a/psd-report-se
 import { PsdReportSectionBComponent } from './psd-report-section-b/psd-report-section-b.component';
 import { PsdReportGovernmentPaymentComponent } from './psd-report-government-payment/psd-report-government-payment.component';
 import { EODComponent } from './eod/eod.component';
+import { StatisticalDashboardComponent } from './statistical-dashboard/statistical-dashboard.component';
 
 const routes: Routes = [
   {
@@ -85,6 +86,10 @@ const routes: Routes = [
   {
     path: 'eod',
     component: EODComponent,
+  },
+  {
+    path: 'statistical-dashboard',
+    component: StatisticalDashboardComponent,
   },
 ];
 

@@ -1,0 +1,102 @@
+<!-- Main Header -->
+<div class="card">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between p-4 bg-white rounded-t-lg">
+        <h2 class="text-xl font-semibold">Business Summary</h2>
+        <div class="flex gap-2 mt-2 md:mt-0">
+            <span
+                class="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-medium">Originals</span>
+            <span
+                class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">Thousand</span>
+            <span
+                class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">Lakh</span>
+            <span
+                class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">100</span>
+        </div>
+    </div>
+
+    <!-- Table Header -->
+    <div class="grid grid-cols-12 items-center bg-gray-50 px-4 py-2 border-b text-sm font-medium">
+        <div class="col-span-4">Description</div>
+        <div class="col-span-2 flex items-center gap-2">
+            Amount in
+            <p-calendar [showIcon]="true" class="w-28" inputStyleClass="text-xs" />
+        </div>
+        <div class="col-span-2 flex items-center gap-2">
+            Amount in
+            <p-calendar [showIcon]="true" class="w-28" inputStyleClass="text-xs" />
+        </div>
+        <div class="col-span-4 text-right">% Changed</div>
+    </div>
+
+    <!-- Accordion Data -->
+    <p-accordion [multiple]="true" class="border-none shadow-none">
+        <ng-container *ngFor="let topLevel of data">
+            <p-accordionTab>
+                <ng-template pTemplate="header">
+                    <div class="flex justify-between w-full font-semibold">
+                        <span>{{ topLevel.name }}</span>
+                    </div>
+                </ng-template>
+                <ng-container
+                    *ngTemplateOutlet="segmentTemplate; context: { segments: topLevel.segments, level: 1 }"></ng-container>
+            </p-accordionTab>
+        </ng-container>
+    </p-accordion>
+
+    <!-- Recursive Segment Template -->
+    <ng-template #segmentTemplate let-segments="segments" let-level="level">
+        <div *ngFor="let item of segments" [ngClass]="'pl-' + (level * 4)">
+            <ng-container *ngIf="item.segments?.length; else lastSegment">
+                <p-accordion [multiple]="true" class="border-none shadow-none">
+                    <p-accordionTab>
+                        <ng-template pTemplate="header">
+                            <div class="grid grid-cols-12 items-center w-full text-sm">
+                                <div class="col-span-4 flex items-center gap-2">
+                                    <span>{{ item.name }}</span>
+                                </div>
+                                <div class="col-span-2">{{ item.startValue }}</div>
+                                <div class="col-span-2">{{ item.endValue }}</div>
+                                <div class="col-span-4 flex justify-end">
+                                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
+                                        [ngClass]="{
+                                        'bg-green-100 text-green-700': item.changed && !item.changed.startsWith('-'),
+                                        'bg-red-100 text-red-700': item.changed && item.changed.startsWith('-')
+                                    }">
+                                        <i class="pi" [ngClass]="{
+                                        'pi-arrow-up': item.changed && !item.changed.startsWith('-'),
+                                        'pi-arrow-down': item.changed && item.changed.startsWith('-')
+                                    }"></i>
+                                        {{ item.changed }}
+                                    </span>
+                                </div>
+                            </div>
+                        </ng-template>
+                        <ng-container
+                            *ngTemplateOutlet="segmentTemplate; context: { segments: item.segments, level: (level || 1) + 1 }"></ng-container>
+                    </p-accordionTab>
+                </p-accordion>
+            </ng-container>
+            <ng-template #lastSegment>
+                <div class="grid grid-cols-12 items-center text-sm border-b last:border-b-0 py-2">
+                    <div class="col-span-4 flex items-center gap-2">
+                        <span>{{ item.name }}</span>
+                    </div>
+                    <div class="col-span-2">{{ item.startValue }}</div>
+                    <div class="col-span-2">{{ item.endValue }}</div>
+                    <div class="col-span-4 flex justify-end">
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium" [ngClass]="{
+                  'bg-green-100 text-green-700': item.changed && !item.changed.startsWith('-'),
+                  'bg-red-100 text-red-700': item.changed && item.changed.startsWith('-')
+                }">
+                            <i class="pi" [ngClass]="{
+                    'pi-arrow-up': item.changed && !item.changed.startsWith('-'),
+                    'pi-arrow-down': item.changed && item.changed.startsWith('-')
+                  }"></i>
+                            {{ item.changed }}
+                        </span>
+                    </div>
+                </div>
+            </ng-template>
+        </div>
+    </ng-template>
+</div>
