@@ -551,13 +551,17 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     );
   }
   onDistributorChange(event: any): void {
+    console.log('allhahhakkkdd');
     const selectedWalletNo = event.value;
+    console.log('distributor number set.');
+    console.log(selectedWalletNo);
     if (selectedWalletNo) {
       this.getDSRList(selectedWalletNo);
     }
   }
 
   private getDSRList(distributorWalletNo: string): Observable<any> {
+    console.log('dsr list call for api');
     return this.agentRegistration.getDSRList(distributorWalletNo).pipe(
       tap({
         next: (response: any) => {
@@ -1359,9 +1363,10 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       });
 
       // Set businessDistrict after districts are loaded
-      const selectedDistrict = this.BusinessDistrict.find(
-        (d) => d.value === agentData.userDetails?.businessDistrict
-      )?.value || '';
+      const selectedDistrict =
+        this.BusinessDistrict.find(
+          (d) => d.value === agentData.userDetails?.businessDistrict
+        )?.value || '';
       this.businessInfoForm.patchValue({
         businessDistrict: selectedDistrict || '',
       });

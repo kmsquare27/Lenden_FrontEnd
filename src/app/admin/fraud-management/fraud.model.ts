@@ -12,13 +12,17 @@ export interface IFraudRule {
   amount: number;
   userType: number;
   timeInterval: number;
-  unitOfTime: number; // Assuming this is an enum or a number representing the unit of time, e.g., 1 for days, 2 for months, etc.
+  unitOfTime: number;
   amountCondition: number;
   isRatio: boolean;
   isSameSender: boolean;
   isSameReceiver: boolean;
   isSameAmount: boolean;
   isActive: boolean;
+  sendSMS?: boolean;
+  sendEmail?: boolean;
+  fraudType?: string;
+  isLoginActivity?: boolean;
   createdBy?: string;
   updatedBy?: string;
   approvedBy?: string;

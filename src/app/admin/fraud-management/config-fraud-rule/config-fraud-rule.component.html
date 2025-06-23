@@ -8,8 +8,42 @@
         <div
           class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
         >
+          <!-- Fraud Type Radio Buttons -->
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            style="background: #f5f5f5; border-radius: 6px; padding: 10px"
+          >
+            <label style="color: #333; font-weight: 500"
+              >Fraud Type <span style="color: red">*</span></label
+            >
+            <div>
+              <input
+                type="radio"
+                id="transactionalFraud"
+                name="fraudType"
+                value="transactional"
+                formControlName="fraudType"
+                (change)="onFraudTypeChange({ value: 'transactional' })"
+              />
+              <label for="transactionalFraud" style="margin-right: 15px"
+                >Transactional Fraudulence</label
+              >
+              <input
+                type="radio"
+                id="accountFraud"
+                name="fraudType"
+                value="account"
+                formControlName="fraudType"
+                (change)="onFraudTypeChange({ value: 'account' })"
+              />
+              <label for="accountFraud">Account Activity Fraudulence</label>
+            </div>
+          </div>
+
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="ruleName">Rule Name *</label>
+            <label htmlFor="ruleName"
+              >Rule Name <span style="color: red">*</span></label
+            >
             <input
               pInputText
               id="ruleName"
@@ -20,7 +54,7 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label class="mb-2 block" htmlFor="description"
-              >Description *</label
+              >Description <span style="color: red">*</span></label
             >
             <textarea
               pInputTextarea
@@ -31,8 +65,12 @@
             ></textarea>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userType">User Type</label>
+          <!-- User Type - Only for Transactional -->
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="fraudType === 'transactional'"
+          >
+            <label htmlFor="userType">User Type </label>
             <p-dropdown
               id="userType"
               [options]="userTypes"
@@ -43,15 +81,19 @@
               (onChange)="onUserTypeChange($event)"
               [showClear]="true"
               [autoDisplayFirst]="false"
-            >
-            </p-dropdown>
+            ></p-dropdown>
           </div>
 
+          <!-- Service Name - Only for Transactional -->
           <div
             class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-            *ngIf="editForm.get('userType')?.value"
+            *ngIf="
+              editForm.get('userType')?.value && fraudType === 'transactional'
+            "
           >
-            <label htmlFor="transactionFeatureCode">Service Name *</label>
+            <label htmlFor="transactionFeatureCode"
+              >Service Name <span style="color: red">*</span></label
+            >
             <p-dropdown
               id="transactionFeatureCode"
               [options]="transactionFeatures"
@@ -60,12 +102,14 @@
               optionValue="transactionFeatureCode"
               placeholder="Select Service"
               (onChange)="onServiceChange($event)"
-            >
-            </p-dropdown>
+            ></p-dropdown>
           </div>
 
+          <!-- Common Fields -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="startDate">Start Date *</label>
+            <label htmlFor="startDate"
+              >Start Date <span style="color: red">*</span></label
+            >
             <input
               pInputText
               type="date"
@@ -75,7 +119,9 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="endDate">End Date *</label>
+            <label htmlFor="endDate"
+              >End Date <span style="color: red">*</span></label
+            >
             <input
               pInputText
               type="date"
@@ -83,19 +129,45 @@
               formControlName="endDate"
             />
           </div>
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="fraudType === 'account'"
+          >
+            <p-checkbox
+              formControlName="isLoginActivity"
+              inputId="isLoginActivity"
+              [(ngModel)]="isLoginActivity"
+              [binary]="true"
+            ></p-checkbox>
+            <label for="isLoginActivity" class="mx-2"
+              >Login Activity Check <span style="color: red">*</span></label
+            >
+          </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <!-- Geolocation Check - Only for Transactional -->
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="fraudType === 'transactional'"
+          >
             <p-checkbox
               formControlName="isGeoLocationActive"
               inputId="isGeoLocationActive"
               [(ngModel)]="isGeoLocationActive"
               [binary]="true"
             ></p-checkbox>
-            <label for="isGeoLocationActive" class="mx-2">Geolocation Check</label>
+            <label for="isGeoLocationActive" class="mx-2"
+              >Geolocation Check</label
+            >
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="isGeoLocationActive">
-            <label htmlFor="distance">Distance (in km) *</label>
+          <!-- Distance - Only for Transactional with Geolocation -->
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="isGeoLocationActive && fraudType === 'transactional'"
+          >
+            <label htmlFor="distance"
+              >Distance (in km) <span style="color: red">*</span></label
+            >
             <input
               pInputText
               id="distance"
@@ -106,8 +178,15 @@
           </div>
 
           <ng-container *ngIf="!isGeoLocationActive">
+            <!-- Time Limit -->
             <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-              <label htmlFor="timeInterval">Transaction Time Limit</label>
+              <label htmlFor="timeInterval">
+                {{
+                  fraudType === "account"
+                    ? "Time Limit"
+                    : "Transaction Time Limit"
+                }}
+              </label>
               <input
                 pInputText
                 id="timeInterval"
@@ -118,8 +197,14 @@
               />
             </div>
 
-            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="showUnitOfTime">
-              <label htmlFor="unitOfTime">Unit of Time *</label>
+            <!-- Unit of Time -->
+            <div
+              class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+              *ngIf="showUnitOfTime"
+            >
+              <label htmlFor="unitOfTime"
+                >Unit of Time <span style="color: red">*</span></label
+              >
               <p-dropdown
                 id="unitOfTime"
                 [options]="timeUnits"
@@ -127,11 +212,14 @@
                 optionLabel="name"
                 optionValue="value"
                 placeholder="Select time"
-              >
-              </p-dropdown>
+              ></p-dropdown>
             </div>
 
-            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <!-- Transaction Ratio Check - Only for Transactional -->
+            <div
+              class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+              *ngIf="fraudType === 'transactional'"
+            >
               <p-checkbox
                 formControlName="isRatio"
                 inputId="isRatio"
@@ -141,26 +229,34 @@
               <label for="isRatio" class="mx-2">Transaction Ratio Check</label>
             </div>
 
+            <!-- Transaction Count/Volume -->
             <div
               class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
               *ngIf="!isRatio"
             >
-              <label htmlFor="transactionCount">Transaction Count *</label>
+              <label htmlFor="transactionCount">
+                {{
+                  fraudType === "account" ? "Total Count" : "Transaction Count"
+                }}
+                <span style="color: red">*</span>
+              </label>
               <input
                 pInputText
                 id="transactionCount"
                 type="number"
                 formControlName="transactionCount"
-                placeholder="Enter Transaction Count"
+                placeholder="Enter Count"
               />
             </div>
 
+            <!-- Transaction Volume - Only for Transactional -->
             <div
               class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-              *ngIf="isRatio"
+              *ngIf="isRatio && fraudType === 'transactional'"
             >
               <label htmlFor="transactionVolume"
-                >Transaction Volume (Percentage) *</label
+                >Transaction Volume (Percentage)
+                <span style="color: red">*</span></label
               >
               <input
                 pInputText
@@ -171,9 +267,10 @@
               />
             </div>
 
+            <!-- Amount Condition - Only for Transactional -->
             <div
               class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-              *ngIf="!isRatio"
+              *ngIf="!isRatio && fraudType === 'transactional'"
             >
               <label htmlFor="amountCondition">Amount Condition</label>
               <p-dropdown
@@ -185,13 +282,15 @@
                 placeholder="Select an option"
                 (onChange)="onAmountConditionChange($event)"
                 [showClear]="true"
-              >
-              </p-dropdown>
+              ></p-dropdown>
             </div>
 
+            <!-- Amount - Only for Transactional -->
             <div
               class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-              *ngIf="!isRatio && showAmountField"
+              *ngIf="
+                !isRatio && showAmountField && fraudType === 'transactional'
+              "
             >
               <label htmlFor="amount">Amount</label>
               <input
@@ -203,10 +302,15 @@
               />
             </div>
 
+            <!-- Checkbox Group -->
             <div
-              class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex align-items-center"
+              class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex align-items-center flex-wrap"
             >
-              <div class="d-flex align-items-center">
+              <!-- Same Sender - Only for Transactional -->
+              <div
+                class="d-flex align-items-center mx-2"
+                *ngIf="fraudType === 'transactional'"
+              >
                 <p-checkbox
                   formControlName="isSameSender"
                   inputId="isSameSender"
@@ -216,7 +320,11 @@
                 <label for="isSameSender" class="mx-2">Same Sender</label>
               </div>
 
-              <div class="d-flex align-items-center mx-3">
+              <!-- Same Receiver - Only for Transactional -->
+              <div
+                class="d-flex align-items-center mx-2"
+                *ngIf="fraudType === 'transactional'"
+              >
                 <p-checkbox
                   formControlName="isSameReceiver"
                   inputId="isSameReceiver"
@@ -226,9 +334,12 @@
                 <label for="isSameReceiver" class="mx-2">Same Receiver</label>
               </div>
 
+              <!-- Same Amount - Only for Transactional -->
               <div
-                class="d-flex align-items-center mx-3"
-                *ngIf="!isRatio && !showAmountField"
+                class="d-flex align-items-center mx-2"
+                *ngIf="
+                  !isRatio && !showAmountField && fraudType === 'transactional'
+                "
               >
                 <p-checkbox
                   formControlName="isSameAmount"
@@ -239,7 +350,8 @@
                 <label for="isSameAmount" class="mx-2">Same Amount</label>
               </div>
 
-              <div class="d-flex align-items-center mx-3">
+              <!-- Active -->
+              <div class="d-flex align-items-center mx-2">
                 <p-checkbox
                   formControlName="isActive"
                   inputId="isActive"
@@ -247,6 +359,28 @@
                   [binary]="true"
                 ></p-checkbox>
                 <label for="isActive" class="mx-2">Active</label>
+              </div>
+
+              <!-- SMS Notification -->
+              <div class="d-flex align-items-center mx-2">
+                <p-checkbox
+                  formControlName="sendSMS"
+                  inputId="sendSMS"
+                  [(ngModel)]="sendSMS"
+                  [binary]="true"
+                ></p-checkbox>
+                <label for="sendSMS" class="mx-2">Send SMS</label>
+              </div>
+
+              <!-- Email Notification -->
+              <div class="d-flex align-items-center mx-2">
+                <p-checkbox
+                  formControlName="sendEmail"
+                  inputId="sendEmail"
+                  [(ngModel)]="sendEmail"
+                  [binary]="true"
+                ></p-checkbox>
+                <label for="sendEmail" class="mx-2">Send Email</label>
               </div>
             </div>
           </ng-container>
