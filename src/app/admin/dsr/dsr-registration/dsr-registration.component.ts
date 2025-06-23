@@ -5,6 +5,7 @@ import {
   OnDestroy,
   QueryList,
   ViewChildren,
+  ChangeDetectorRef,
 } from '@angular/core';
 import {
   FormBuilder,
@@ -144,7 +145,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     private router: Router,
     private commonService: CommonService,
     private activatedRoute: ActivatedRoute,
-    private dsrDetailsService: DsrDetailsService
+    private dsrDetailsService: DsrDetailsService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -856,7 +858,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       });
     });
   }
-
   onAttachmentFileChange(event: any, fieldName: string): void {
     const file = event?.files?.[0];
     if (!file) return;
@@ -880,17 +881,17 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
         if (res.body?.data) {
-          // Update form control and preview
-          this.attachmentInfoForm.get(fieldName)?.setValue(res.body.data);
+          // Extract file id robustly (string or object)
+          const fileId =
+            typeof res.body.data === 'string'
+              ? res.body.data
+              : res.body.data?.fileId || res.body.data?.id || '';
+          this.attachmentInfoForm.get(fieldName)?.setValue(fileId);
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
-          this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
+          this.imagePreview[fieldName] = this.getImageUrl(fileId);
+          console.log('Upload response:', res.body);
+          console.log('Preview URL:', this.imagePreview[fieldName]);
           this.attachmentInfoForm.markAsDirty();
-
-          // Clear the file input
-          const fileUpload = this.getFileUploadComponent(fieldName);
-          if (fileUpload) {
-            fileUpload.clear();
-          }
 
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
@@ -899,6 +900,17 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         }
       },
       error: (err: any) => {
+        if (this.isEditMode && this.originalData?.ekycData) {
+          const originalField = `${fieldName.toLowerCase()}ImageData`;
+          if (this.originalData.ekycData[originalField]) {
+            this.imagePreview[fieldName] = this.getImageUrl(
+              this.originalData.ekycData[originalField]
+            );
+            this.attachmentInfoForm
+              .get(fieldName)
+              ?.setValue(this.originalData.ekycData[originalField]);
+          }
+        }
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode
@@ -906,7 +918,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       },
     });
   }
-
   onSubmit(): void {
     const invalidBasicFields = Object.keys(this.basicInfoForm.controls)
       .filter((key) => this.basicInfoForm.get(key)?.invalid)
@@ -1399,11 +1410,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     });
   }
   getImageUrl(imageData: string): string {
-    if (!imageData) return '';
-    const baseUrl = environment.imageBaseUrl;
-    const imageUrl = `${baseUrl}/api/v1/file-server/public/${imageData}`;
-    console.log('Constructed image URL:', imageUrl);
-    return imageUrl;
+    return this.commonService.getImageUrl(imageData);
   }
   exportDSROnboardingTemplate() {
     this.dsrRegistration.exportDSROnboardingTemplate().subscribe({
