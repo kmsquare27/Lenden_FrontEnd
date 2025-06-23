@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -25,23 +25,20 @@ enum MerchantStatus {
   providers: [DialogService, DynamicDialogRef],
 })
 export class PgwListComponent {
+  @ViewChild('dataTable') dataTable: any;
   ref: DynamicDialogRef | undefined;
   queryModel: PgwMerchantFilter = new PgwMerchantFilter(0, 10);
   pgwMerchantList: any[] = [];
   totalSize: number = 0;
+  private isResetting = false;
   constructor(
     public router: Router,
-    private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private commonService: CommonService,
     private merchantService: MerchantService,
     public dialogService: DialogService,
     public ref2: DynamicDialogRef
   ) {}
-
-  ngOnInit() {
-    this.getPaymentGatewayList();
-  }
 
   getPaymentGatewayList() {
     this.merchantService.getPaymentGatewayList(this.queryModel).subscribe({
@@ -67,31 +64,42 @@ export class PgwListComponent {
     });
   }
   protected loadData(event: LazyLoadEvent) {
+    if (this.isResetting) {
+      return;
+    }
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
     this.getPaymentGatewayList();
   }
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.merchantName) {
+    if (this.queryModel.merchantName || this.queryModel.merchantWalletNo) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
+      if (this.dataTable) {
+        this.dataTable.first = 0;
+      }
       this.getPaymentGatewayList();
-      op.hide();
     }
+    op.hide();
   }
   protected onReset(op: OverlayPanel, event: Event) {
+    this.isResetting = true;
     this.queryModel = new PgwMerchantFilter(0, 10);
     this.getPaymentGatewayList();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+    this.isResetting = false;
     op.hide();
   }
 
-  show(merchant: any) {
+  show(merchant: any, header: string = 'Payment Website URL') {
     this.ref = this.dialogService.open(PgwDetailsComponent, {
       data: {
         merchant: merchant,
       },
-      header: 'Payment Website URL',
+      header: header,
       width: '60%',
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,

@@ -1,8 +1,9 @@
-import { MenuService } from './app.menu.service';
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { MenuItem } from 'primeng/api';
-import { LayoutService } from './service/app.layout.service';
 import { AccountService } from '../auth/account.service';
+import { AuthService } from '../auth/auth.service';
+import { MenuService } from './app.menu.service';
+import { LayoutService } from './service/app.layout.service';
 
 @Component({
   selector: 'app-topbar',
@@ -22,7 +23,8 @@ export class AppTopBarComponent {
   constructor(
     public layoutService: LayoutService,
     private accountService: AccountService,
-    private menuService: MenuService
+    private menuService: MenuService,
+    private authService: AuthService
   ) {}
 
   ngOnInit() {
@@ -41,6 +43,17 @@ export class AppTopBarComponent {
         if (res.data !== null) {
           this.user = res.data;
         }
+      },
+    });
+  }
+
+  logout() {
+    this.authService.logout().subscribe({
+      next: () => {
+        console.log('User logged out successfully');
+      },
+      error: (error) => {
+        console.error('Logout error:', error);
       },
     });
   }

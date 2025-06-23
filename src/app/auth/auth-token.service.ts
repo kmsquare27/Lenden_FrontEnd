@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { CookieService } from 'ngx-cookie';
 import { LocalStorageService, SessionStorageService } from 'ngx-webstorage';
 import { Observable } from 'rxjs';
@@ -21,7 +22,8 @@ export class AuthTokenService {
     private cookieService: CookieService,
     private localStorageService: LocalStorageService,
     private sessionStorageService: SessionStorageService,
-    private applicationConfigService: ApplicationConfigService
+    private applicationConfigService: ApplicationConfigService,
+    private router: Router
   ) {}
 
   getToken(): { token: string; refreshToken: string } {
@@ -91,9 +93,10 @@ export class AuthTokenService {
 
   logout(): Observable<void> {
     return new Observable((observer) => {
-      this.localStorageService.clear('authtoken');
-      this.sessionStorageService.clear('authtoken');
-      this.cookieService.remove('authtoken');
+      this.localStorageService.clear();
+      this.sessionStorageService.clear();
+      this.cookieService.removeAll();
+      this.router.navigate(['/auth/login']);
       observer.complete();
     });
   }
