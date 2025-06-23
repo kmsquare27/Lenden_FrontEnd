@@ -416,9 +416,18 @@ export class ConfigFraudRuleComponent implements OnInit {
     this.sendSMS = fraudRule.sendSMS || false;
     this.sendEmail = fraudRule.sendEmail || false;
     this.isLoginActivity = fraudRule.isLoginActivity || false;
-    this.fraudType = fraudRule.fraudType ?? 'transactional';
 
-    this.editForm.patchValue(fraudRule);
+    // Set fraudType based on accountActivityFraud/transactionalFraud
+    if (fraudRule.accountActivityFraud) {
+      this.fraudType = 'account';
+    } else if (fraudRule.transactionalFraud) {
+      this.fraudType = 'transactional';
+    } else {
+      this.fraudType = fraudRule.fraudType ?? 'transactional';
+    }
+
+    // Patch the form value for fraudType as well
+    this.editForm.patchValue({ ...fraudRule, fraudType: this.fraudType });
 
     if (fraudRule.isRatio && fraudRule.transactionCount) {
       this.editForm

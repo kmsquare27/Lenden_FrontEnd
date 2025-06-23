@@ -29,6 +29,8 @@ export interface IFraudRule {
   createdDate?: string;
   updatedDate?: string;
   approvedDate?: string;
+  accountActivityFraud?: boolean;
+  transactionalFraud?: boolean;
 }
 
 export interface IFraudRuleFilter {
