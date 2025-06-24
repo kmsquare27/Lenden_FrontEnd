@@ -1,4 +1,6 @@
+import moment from 'moment';
 import { QueryModel } from 'src/app/shared/common/query.model';
+
 export interface CbsColumnHeader {
   columnName: string;
   columnType: string;
@@ -49,6 +51,17 @@ function formatDate(today: any) {
   return `${year}-${month}-${day}`;
 }
 
+function getLastMonthDates() {
+  const today = new Date();
+  const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  const lastMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
+
+  return {
+    startDate: formatDate(lastMonth),
+    endDate: formatDate(lastMonthEnd),
+  };
+}
+
 export class IRitReportFilter extends QueryModel {
   month?: any;
 }
@@ -63,4 +76,9 @@ export interface ITcsReportFilterDate {
 export class IEodReportFilter {
   year?: any;
   month?: any;
+}
+
+export class IStatisticalDashboard {
+  fromDate?: any = moment().subtract(1, 'day').format('YYYY-MM-DD');
+  toDate?: any = moment().format('YYYY-MM-DD');
 }
