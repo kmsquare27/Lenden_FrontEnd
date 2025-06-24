@@ -32,8 +32,6 @@ export const USER_TYPE_LIST = [
   { value: '3', label: 'Agent' },
   { value: '4', label: 'Distributor' },
   { value: '5', label: 'Dsr' },
-  { value: '6', label: 'Self' },
-  { value: '7', label: 'Admin' },
   { value: '8', label: 'Retail Merchant' },
 ];
 
