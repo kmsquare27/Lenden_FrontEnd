@@ -73,7 +73,7 @@ export class PgwListComponent {
     this.getPaymentGatewayList();
   }
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.merchantName || this.queryModel.merchantWalletNo) {
+    if (this.queryModel.merchantWalletNo || this.queryModel.merchantCode) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       if (this.dataTable) {

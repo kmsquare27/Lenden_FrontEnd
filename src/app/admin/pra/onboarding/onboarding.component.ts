@@ -767,7 +767,11 @@ export class OnboardingComponent implements OnInit, OnDestroy {
 
     try {
       const basicInformation = {
-        occupation: formValue.basicInfo?.occupation?.key || null,
+        occupation:
+          formValue.basicInfo?.occupation?.key ||
+          formValue.basicInfo?.occupation ||
+          null,
+        email: formValue.basicInfo?.email || null,
       };
 
       const licenseExpiryDate = formValue.licenseInfo?.tradeLicenseExpiryDate;
@@ -817,7 +821,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         permanentThana: formValue.basicInfo?.permanentThana || null,
         permanentPostalCode:
           formValue.basicInfo?.permanentPostalcode?.value || null,
-        gender: formValue.basicInfo?.gender?.key || null,
+        gender: formValue.basicInfo?.gender || null,
         nidFrontImageData: formValue.attachmentInfo?.nidFront || null,
         nidBackImageData: formValue.attachmentInfo?.nidBack || null,
         liveSelfieImageData: formValue.attachmentInfo?.picture || null,
@@ -827,7 +831,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         bankAccountNo: formValue.bankInfo?.accountNumber || null,
         bankAccountName: formValue.bankInfo?.accountName || null,
         bankName: formValue.bankInfo?.bankName || null,
-        bankBranchName: formValue.bankInfo?.branchName || null,
+        bankBranchName: formValue.bankInfo?.branchName?.value || null,
         routingNumber: formValue.bankInfo?.routingNumber || null,
       };
 
@@ -927,7 +931,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       const changedFields = removeNullAndUndefined(
         this.getChangedFields(this.originalData, formData)
       );
-
+      
       this.registrationService
         .updatePra(changedFields, this.originalData)
         .subscribe({
