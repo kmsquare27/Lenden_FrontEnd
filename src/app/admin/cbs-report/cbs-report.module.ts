@@ -27,6 +27,7 @@ import { RitReportComponent } from './rit-report/rit-report.component';
 import { StatementComponent } from './statement/statement.component';
 import { TrailBalanceFormComponent } from './trail-balance/trail-balance-form/trail-balance-form.component';
 import { TrailBalanceListComponent } from './trail-balance/trail-balance-list/trail-balance-list.component';
+import { StatisticalDashboardComponent } from './statistical-dashboard/statistical-dashboard.component';
 
 @NgModule({
   declarations: [
@@ -49,6 +50,7 @@ import { TrailBalanceListComponent } from './trail-balance/trail-balance-list/tr
     PsdReportSectionBComponent,
     PsdReportGovernmentPaymentComponent,
     EODComponent,
+    StatisticalDashboardComponent,
   ],
   imports: [
     CommonModule,

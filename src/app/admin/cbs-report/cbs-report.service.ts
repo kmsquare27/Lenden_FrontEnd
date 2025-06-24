@@ -251,4 +251,11 @@ export class CbsReportService {
       this.applicationConfigService.getEndpointFor('send-money');
     return this.http.get(`${resourceUrl}/trust-fund/core/savings-gl-account/start-multiple-eod`, { params });
   }
+
+  getStatisticalDashboard(query: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get(
+      `${this.applicationConfigService.getEndpointFor('user/statistical-dashboard')}?${options}`
+    );
+  }
 }
