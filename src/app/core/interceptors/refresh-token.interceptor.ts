@@ -9,9 +9,9 @@ import {
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { catchError, filter, switchMap, take } from 'rxjs/operators';
-import { LOGOUT_ERROR_CODES } from 'src/app/shared/common/common.constant';
 import { AuthTokenService } from '../../auth/auth-token.service';
 import { ApplicationConfigService } from '../config/application-config.service';
+import { LOGOUT_ERROR_CODES } from 'src/app/shared/common/common.constant';
 
 @Injectable()
 export class RefreshTokenInterceptor implements HttpInterceptor {
@@ -45,14 +45,16 @@ export class RefreshTokenInterceptor implements HttpInterceptor {
 
           if (
             error.status === 401 &&
-            error.error &&
-            error.error.responseCode === 'GEXP1011'
+            (error.error && error.error.responseCode === 'GEXP1011')
           ) {
             return this.handle401Error(request, next);
           }
 
           // Check if error is 403 or responseCode starts with 'E'
-          if (error.status === 403) {
+          if (
+            error.status === 403 &&
+            (error.error && error.error.responseCode?.startsWith('E'))
+          ) {
             this.authTokenService.logout().subscribe();
             return throwError(() => error);
           }
