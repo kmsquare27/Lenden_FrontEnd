@@ -439,7 +439,19 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           businessDistrict: businessDistrictValue,
         });
         await this.loadBusinessThanas(businessDistrictValue.value);
+        console.log(
+          'distribct value to set the thana ',
+          businessDistrictValue.value
+        );
+        console.log(
+          distributorData.userDetails?.businessThana,
+          'thana from response'
+        );
         if (distributorData.userDetails?.businessThana) {
+          console.log(
+            'inside the if',
+            distributorData.userDetails.businessThana
+          );
           this.setBusinessThanaWithRetry(
             distributorData.userDetails.businessThana
           );
@@ -535,10 +547,12 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     maxRetries = 3,
     retryInterval = 100
   ): void {
+    console.log('called to set business thana');
     const attemptSetThana = (retries: number) => {
       const matchingThana = this.businessThanaOptions.find(
         (option) => option.value === thanaValue
       );
+      console.log('matching thana found', matchingThana);
       if (matchingThana) {
         this.businessInfoForm.patchValue({
           businessThana: matchingThana,
@@ -1257,7 +1271,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         null,
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
-      businessThana: formValue.businessInfo.businessThana?.value || null,
+      businessThana: formValue.businessInfo.businessThana || null,
       businessAddress: formValue.businessInfo.businessAddress || null,
       introducerWallet: formValue.introducerInfo.introducerWallet || null,
       introducerName: formValue.introducerInfo.introducerName || null,

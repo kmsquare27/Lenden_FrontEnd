@@ -27,27 +27,53 @@ export class RitReportComponent implements OnInit {
   first: number = 0;
   ritReportTemp: any[] = [];
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-  filterCriteria: IRitReportFilter = {
+  filterCriteria: IRitReportFilter & { year?: number } = {
     month: null,
+    year: undefined,
     pageNumber: 1,
     pageSize: 10,
     sortBy: 'id',
     sortOrder: 'asc',
   };
+  selectedYear: number = new Date().getFullYear();
+  yearOptions: { label: string; value: number }[] = [];
 
   ngOnInit() {
-    const currentMonth = moment().format('MMMM'); // e.g., "January"
-    this.selectedMonth = this.month.find(m => m.name === currentMonth) || null;
-    if (this.selectedMonth) {
+    const currentMonth = moment().format('MMMM');
+    this.selectedMonth =
+      this.month.find((m) => m.name === currentMonth) || null;
+    this.selectedYear = new Date().getFullYear();
+    this.yearOptions = this.getYearOptions();
+    if (this.selectedMonth && this.selectedYear) {
       this.filterCriteria.month = this.selectedMonth.name;
+      this.filterCriteria.year = this.selectedYear;
       this.loadRitReport();
     }
+  }
+
+  getYearOptions(): { label: string; value: number }[] {
+    const currentYear = new Date().getFullYear();
+    const years = [];
+    for (let i = currentYear; i >= currentYear - 10; i--) {
+      years.push({ label: i.toString(), value: i });
+    }
+    return years;
   }
 
   onMonthChange(event: Month): void {
     this.selectedMonth = event;
     this.filterCriteria.month = event.name;
+    this.filterCriteria.year = this.selectedYear;
     this.loadRitReport();
+  }
+
+  onYearChange(year: number): void {
+    this.selectedYear = year;
+    this.filterCriteria.year = year;
+    if (this.selectedMonth) {
+      this.filterCriteria.month = this.selectedMonth.name;
+      this.loadRitReport();
+    }
   }
 
   protected loadRitReport() {
@@ -71,8 +97,8 @@ export class RitReportComponent implements OnInit {
   }
 
   exportRitReport() {
-    // ?format=xlsx&month=January
     this.filterCriteria.pageSize = -1;
+    this.filterCriteria.year = this.selectedYear;
     this.cbsReportService
       .exportRitReport({
         ...this.filterCriteria,
@@ -82,7 +108,7 @@ export class RitReportComponent implements OnInit {
         next: (res: any) => {
           this.downloadFile(res);
           this.filterCriteria.pageSize = 10;
-          if (res.body.responseCode !== 'S100000') {
+          if (res.body && res.body.responseCode !== 'S100000') {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode

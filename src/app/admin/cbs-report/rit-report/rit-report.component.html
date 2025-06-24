@@ -1,46 +1,76 @@
 <div class="card min-h-screen" *ngIf="ritReportTemp">
-    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
-        <div class="limit-list-header__title col-6 text-left">
-            <h3>RIT Report</h3>
-        </div>
-    </section>
-    <div class="row mb-4">
-        <div class="col-12 col-md-4 mx-auto">
-            <label class="block mb-2">Month<span class="text-red-500">*</span></label>
-            <p-dropdown [options]="month" [(ngModel)]="selectedMonth" optionLabel="name" placeholder="Select Month"
-                [required]="true" styleClass="w-full" (onChange)="onMonthChange($event.value)">
-            </p-dropdown>
-        </div>
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3>RIT Report</h3>
     </div>
-    <!-- Export button - only show when month is selected -->
-    <div class="flex justify-end mb-2" *ngIf="selectedMonth && ritReportTemp?.length">
-        <button class="btn btn-primary" (click)="exportRitReport()">
-            Export
-        </button>
+  </section>
+  <div class="row mb-4">
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Month<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="month"
+        [(ngModel)]="selectedMonth"
+        optionLabel="name"
+        placeholder="Select Month"
+        [required]="true"
+        styleClass="w-full"
+        (onChange)="onMonthChange($event.value)"
+      >
+      </p-dropdown>
     </div>
-    <p-table *ngIf="ritReportTemp?.length" [value]="ritReportTemp" [rows]="rows" [totalRecords]="totalRecords"
-        [rowsPerPageOptions]="[5, 10, 20, 50, 100, 200, 300]" [lazy]="true" (onLazyLoad)="onLazyLoad($event)"
-        [paginator]="true" [first]="first" styleClass="p-datatable-sm">
-        <ng-template pTemplate="header">
-            <tr>
-                <th>SL</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th class="text-right">Value</th>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-item let-i="rowIndex">
-            <tr>
-                <td>{{item.id}}</td>
-                <td>{{item.name}}</td>
-                <td>{{item.description}}</td>
-                <td class="text-right">{{formatNumberWithFourDecimals(item.value)}}</td>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="emptymessage">
-            <tr>
-                <td colspan="5" class="text-center p-4">No records found</td>
-            </tr>
-        </ng-template>
-    </p-table>
+    <div class="col-12 col-md-4 mx-auto">
+      <label class="block mb-2">Year<span class="text-red-500">*</span></label>
+      <p-dropdown
+        [options]="yearOptions"
+        [(ngModel)]="selectedYear"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select Year"
+        [required]="true"
+        styleClass="w-full"
+        (onChange)="onYearChange($event.value)"
+      >
+      </p-dropdown>
+    </div>
+  </div>
+  <!-- Export button - only show when month and year are selected -->
+  <div class="flex justify-end mb-2" *ngIf="selectedMonth && selectedYear">
+    <button class="btn btn-primary" (click)="exportRitReport()">Export</button>
+  </div>
+  <p-table
+    *ngIf="ritReportTemp?.length"
+    [value]="ritReportTemp"
+    [rows]="rows"
+    [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="[5, 10, 20, 50, 100, 200, 300]"
+    [lazy]="true"
+    (onLazyLoad)="onLazyLoad($event)"
+    [paginator]="true"
+    [first]="first"
+    styleClass="p-datatable-sm"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th class="text-right">Value</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item let-i="rowIndex">
+      <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.name }}</td>
+        <td>{{ item.description }}</td>
+        <td class="text-right">
+          {{ formatNumberWithFourDecimals(item.value) }}
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="text-center p-4">No records found</td>
+      </tr>
+    </ng-template>
+  </p-table>
 </div>
