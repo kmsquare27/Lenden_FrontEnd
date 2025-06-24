@@ -1379,7 +1379,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       email: formValue.basicInfo.email || null,
       walletNo: formValue.basicInfo.walletNo || null,
     };
-
     const licenseExpiryDate = formValue.licenseInfo.tradeLicenseExpiryDate;
     const formattedExpiryDate = licenseExpiryDate
       ? moment(licenseExpiryDate).format('YYYY-MM-DD')
