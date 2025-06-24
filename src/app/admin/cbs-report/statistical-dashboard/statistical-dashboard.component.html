@@ -1,54 +1,42 @@
 <!-- Main Dashboard Content -->
- <div class="col-12">
+<div class="col-12">
   <div class="card">
-    <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between p-4 bg-white rounded-t-lg">
-      <h2 class="text-xl font-semibold text-center md:text-left">Business Summary</h2>
-      <div class="flex flex-wrap gap-2 justify-center md:justify-end">
-        <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-sm font-medium">Originals</span>
-        <span class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">Thousand</span>
-        <span class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">Lakh</span>
-        <span class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">100</span>
+    <div class="flex flex-col space-y-2 md:space-y-0 md:flex-row md:items-center md:justify-between mb-5">
+      <h2 class="text-xl font-semibold">Business Summary</h2>
+      <div class="flex flex-wrap gap-2">
+        <span
+          class="inline-flex items-center px-3 py-1 rounded-full bg-[#0083CB] text-white text-sm font-medium">Originals</span>
+        <span
+          class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">Thousand</span>
+        <span
+          class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">Lakh</span>
+        <span
+          class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">100</span>
       </div>
     </div>
 
     <!-- Table Header with dynamic dates -->
     <div
-      class="grid grid-cols-12 items-center bg-gray-50 px-2 md:px-4 py-2 border-b text-sm font-medium"
-      [formGroup]="statisticalFrom"
-    >
-      <div class="col-span-12 md:col-span-2 mb-2 md:mb-0">Description</div>
-      <div class="col-span-12 md:col-span-3 flex flex-col md:flex-row items-stretch md:items-center mb-2 md:mb-0">
-        <p-calendar
-          [showIcon]="true"
-          inputId="startDate"
-          [maxDate]="maxFromDate"
-          formControlName="startDate"
-          (onSelect)="onDateSelect($event, 'start')"
-          styleClass="w-full"
-          dateFormat="yy-mm-dd"
-          style="min-width: 160px; height: 40px;"
-        ></p-calendar>
+      class="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 items-center bg-[#E6EDFA] px-2 md:px-4 py-2 border-b text-sm font-medium rounded-t-lg gap-y-2"
+      [formGroup]="statisticalFrom">
+      <div class="flex items-center justify-start w-full mb-2 md:mb-0">Description</div>
+      <div class="flex flex-col items-start justify-center space-y-1 w-full mb-2 md:mb-0">
+        <p class="text-sm font-medium text-left">Amount in</p>
+        <p-calendar [showIcon]="true" inputId="fromDate" [maxDate]="maxFromDate" formControlName="fromDate"
+          (onSelect)="onDateSelect($event, 'from')" styleClass="w-full" dateFormat="yy-mm-dd"
+          style="min-width: 160px; height: 40px;"></p-calendar>
       </div>
-      <div class="col-span-12 md:col-span-1 flex justify-center items-center mb-2 md:mb-0">
-        <span class="mx-0 md:mx-2 text-gray-500">to</span>
+      <div class="flex flex-col items-start justify-center space-y-1 w-full mb-2 md:mb-0">
+        <p class="text-sm font-medium text-left">Amount in</p>
+        <p-calendar [showIcon]="true" inputId="toDate" [maxDate]="maxToDate" [minDate]="minToDate"
+          formControlName="toDate" (onSelect)="onDateSelect($event, 'to')" styleClass="w-full" dateFormat="yy-mm-dd"
+          style="min-width: 160px; height: 40px;"></p-calendar>
       </div>
-      <div class="col-span-12 md:col-span-3 flex flex-col md:flex-row items-stretch md:items-center mb-2 md:mb-0">
-        <p-calendar
-          [showIcon]="true"
-          inputId="endDate"
-          [maxDate]="maxToDate"
-          [minDate]="minToDate"
-          formControlName="endDate"
-          (onSelect)="onDateSelect($event, 'end')"
-          styleClass="w-full"
-          dateFormat="yy-mm-dd"
-          style="min-width: 160px; height: 40px;"
-        ></p-calendar>
-      </div>
-      <div class="col-span-12 md:col-span-2 text-right">% Changed</div>
-      <div class="col-span-12" *ngIf="statisticalFrom.hasError('invalidDateRange')">
+      <div class="flex items-center w-full mb-2 md:mb-0 justify-start lg:justify-end">% Changed</div>
+      <div class="col-span-1 sm:col-span-1 md:col-span-2 lg:col-span-4"
+        *ngIf="statisticalFrom.hasError('invalidDateRange')">
         <span class="text-red-500 text-xs block mt-1 ml-2">
-          Start date cannot be greater than or equal to end date
+          From date cannot be greater than or equal to to date
         </span>
       </div>
     </div>
@@ -82,14 +70,15 @@
                   <div class="col-span-2">{{ item.startValue }}</div>
                   <div class="col-span-2">{{ item.endValue }}</div>
                   <div class="col-span-4 flex justify-end">
-                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
-                      [ngClass]="{
-                        'bg-green-100 text-green-700': item.changed && !item.changed.startsWith('-'),
-                        'bg-red-100 text-red-700': item.changed && item.changed.startsWith('-')
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium" [ngClass]="{
+                        'bg-green-100 text-green-700': item.incrementStatus === true,
+                        'bg-red-100 text-red-700': item.incrementStatus === false,
+                        'bg-gray-100 text-gray-700': item.incrementStatus === null || item.incrementStatus === undefined
                       }">
                       <i class="pi" [ngClass]="{
-                        'pi-arrow-up': item.changed && !item.changed.startsWith('-'),
-                        'pi-arrow-down': item.changed && item.changed.startsWith('-')
+                        'pi-arrow-up': item.incrementStatus === true,
+                        'pi-arrow-down': item.incrementStatus === false,
+                        'pi-minus': item.incrementStatus === null || item.incrementStatus === undefined
                       }"></i>
                       {{ item.changed }}
                     </span>
@@ -110,12 +99,14 @@
             <div class="col-span-2">{{ item.endValue }}</div>
             <div class="col-span-4 flex justify-end">
               <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium" [ngClass]="{
-                'bg-green-100 text-green-700': item.changed && !item.changed.startsWith('-'),
-                'bg-red-100 text-red-700': item.changed && item.changed.startsWith('-')
-              }">
+                  'bg-green-100 text-green-700': item.incrementStatus === true,
+                  'bg-red-100 text-red-700': item.incrementStatus === false,
+                  'bg-gray-100 text-gray-700': item.incrementStatus === null || item.incrementStatus === undefined
+                }">
                 <i class="pi" [ngClass]="{
-                  'pi-arrow-up': item.changed && !item.changed.startsWith('-'),
-                  'pi-arrow-down': item.changed && item.changed.startsWith('-')
+                  'pi-arrow-up': item.incrementStatus === true,
+                  'pi-arrow-down': item.incrementStatus === false,
+                  'pi-minus': item.incrementStatus === null || item.incrementStatus === undefined
                 }"></i>
                 {{ item.changed }}
               </span>

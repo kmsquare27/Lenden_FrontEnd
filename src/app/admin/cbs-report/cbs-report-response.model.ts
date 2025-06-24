@@ -1,4 +1,6 @@
+import moment from 'moment';
 import { QueryModel } from 'src/app/shared/common/query.model';
+
 export interface CbsColumnHeader {
   columnName: string;
   columnType: string;
@@ -76,7 +78,7 @@ export class IEodReportFilter {
   month?: any;
 }
 
-export class IStatisticalDashboard extends QueryModel {
-  endDate?: any = getLastMonthDates().endDate;
-  startDate?: any = getLastMonthDates().startDate;
+export class IStatisticalDashboard {
+  fromDate?: any = moment().subtract(1, 'day').format('YYYY-MM-DD');
+  toDate?: any = moment().format('YYYY-MM-DD');
 }

@@ -6,6 +6,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import moment from 'moment';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IStatisticalDashboard } from '../cbs-report-response.model';
@@ -17,7 +18,7 @@ import { CbsReportService } from '../cbs-report.service';
   styleUrls: ['./statistical-dashboard.component.scss'],
 })
 export class StatisticalDashboardComponent {
-  queryModel: IStatisticalDashboard = new IStatisticalDashboard(0, 10);
+  queryModel: IStatisticalDashboard = new IStatisticalDashboard();
   statisticalDashboardData: any[] = [];
   isResponse = false;
 
@@ -29,8 +30,8 @@ export class StatisticalDashboardComponent {
   statisticalFrom: FormGroup;
 
   // Flags to track user changes
-  private userChangedStartDate = false;
-  private userChangedEndDate = false;
+  private userChangedFromDate = false;
+  private userChangedToDate = false;
   private initialLoad = true;
 
   constructor(
@@ -40,8 +41,8 @@ export class StatisticalDashboardComponent {
   ) {
     this.statisticalFrom = this.formBuilder.group(
       {
-        startDate: [this.queryModel.startDate, [Validators.required]],
-        endDate: [this.queryModel.endDate, [Validators.required]],
+        fromDate: [this.queryModel.fromDate, [Validators.required]],
+        toDate: [this.queryModel.toDate, [Validators.required]],
       },
       { validators: this.dateRangeValidator }
     );
@@ -54,42 +55,40 @@ export class StatisticalDashboardComponent {
   }
 
   // Called when user selects a date
-  onDateSelect(event: any, type: 'start' | 'end'): void {
-    if (type === 'start') {
-      this.userChangedStartDate = true;
+  onDateSelect(event: any, type: 'from' | 'to'): void {
+    if (type === 'from') {
+      this.userChangedFromDate = true;
       this.updateMinToDate();
-      const endDate = this.statisticalFrom.get('endDate')?.value;
-      if (endDate && new Date(endDate) <= new Date(event)) {
-        this.statisticalFrom.patchValue({ endDate: event });
+      const toDate = this.statisticalFrom.get('toDate')?.value;
+      if (toDate && moment(event).isSameOrAfter(moment(toDate))) {
+        this.statisticalFrom.patchValue({ toDate: event });
       }
     }
-    if (type === 'end') {
-      this.userChangedEndDate = true;
+    if (type === 'to') {
+      this.userChangedToDate = true;
     }
 
     // Call API only if both dates have been changed by the user (not on initial load)
     if (
       !this.initialLoad &&
-      this.userChangedStartDate &&
-      this.userChangedEndDate &&
+      this.userChangedFromDate &&
+      this.userChangedToDate &&
       this.statisticalFrom.valid
     ) {
       this.callStatisticalDashboardAPI();
-      this.userChangedStartDate = false;
-      this.userChangedEndDate = false;
+      this.userChangedFromDate = false;
+      this.userChangedToDate = false;
     }
   }
 
   // Form-level validator for date range
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
-    const startDate = control.get('startDate')?.value;
-    const endDate = control.get('endDate')?.value;
-    if (startDate && endDate) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      start.setHours(0, 0, 0, 0);
-      end.setHours(0, 0, 0, 0);
-      if (start >= end) {
+    const fromDate = control.get('fromDate')?.value;
+    const toDate = control.get('toDate')?.value;
+    if (fromDate && toDate) {
+      const from = moment(fromDate);
+      const to = moment(toDate);
+      if (from.isSameOrAfter(to)) {
         return { invalidDateRange: true };
       }
     }
@@ -103,21 +102,24 @@ export class StatisticalDashboardComponent {
   }
 
   updateMinToDate(): void {
-    const startDate = this.statisticalFrom.get('startDate')?.value;
-    if (startDate) {
-      this.minToDate = new Date(startDate);
+    const fromDate = this.statisticalFrom.get('fromDate')?.value;
+    if (fromDate) {
+      this.minToDate = moment(fromDate).toDate();
     }
   }
 
   callStatisticalDashboardAPI(): void {
     if (
       this.statisticalFrom.valid &&
-      this.statisticalFrom.get('startDate')?.value &&
-      this.statisticalFrom.get('endDate')?.value
+      this.statisticalFrom.get('fromDate')?.value &&
+      this.statisticalFrom.get('toDate')?.value
     ) {
-      const { startDate, endDate } = this.statisticalFrom.value;
-      this.queryModel.startDate = startDate;
-      this.queryModel.endDate = endDate;
+      const { fromDate, toDate } = this.statisticalFrom.value;
+
+      // Format dates using moment.js to ensure proper YYYY-MM-DD format
+      this.queryModel.fromDate = moment(fromDate).format('YYYY-MM-DD');
+      this.queryModel.toDate = moment(toDate).format('YYYY-MM-DD');
+
       this.cbsReportService
         .getStatisticalDashboard(this.queryModel)
         .subscribe((res) => {
