@@ -19,6 +19,8 @@ export interface IFraudRule {
   isSameReceiver: boolean;
   isSameAmount: boolean;
   isActive: boolean;
+  checkLoginActivity: boolean;
+  sendSms: boolean;
   sendSMS?: boolean;
   sendEmail?: boolean;
   fraudType?: string;
