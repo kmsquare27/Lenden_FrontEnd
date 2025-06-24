@@ -821,7 +821,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         permanentThana: formValue.basicInfo?.permanentThana || null,
         permanentPostalCode:
           formValue.basicInfo?.permanentPostalcode?.value || null,
-        gender: formValue.basicInfo?.gender?.key || null,
+        gender: formValue.basicInfo?.gender || null,
         nidFrontImageData: formValue.attachmentInfo?.nidFront || null,
         nidBackImageData: formValue.attachmentInfo?.nidBack || null,
         liveSelfieImageData: formValue.attachmentInfo?.picture || null,
@@ -831,7 +831,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         bankAccountNo: formValue.bankInfo?.accountNumber || null,
         bankAccountName: formValue.bankInfo?.accountName || null,
         bankName: formValue.bankInfo?.bankName || null,
-        bankBranchName: formValue.bankInfo?.branchName || null,
+        bankBranchName: formValue.bankInfo?.branchName?.value || null,
         routingNumber: formValue.bankInfo?.routingNumber || null,
       };
 
@@ -920,45 +920,46 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     if (!this.registrationForm.valid) return;
 
     const formData = this.prepareRequestPayload();
+    console.log('formData--->', formData);
 
-    if (this.isEditMode) {
-      if (!this.hasChanges) {
-        this.alertService.showAlertMessage('No changes detected', 'WARNING');
-        return;
-      }
+    // if (this.isEditMode) {
+    //   if (!this.hasChanges) {
+    //     this.alertService.showAlertMessage('No changes detected', 'WARNING');
+    //     return;
+    //   }
 
-      // Only send changed fields in edit mode
-      const changedFields = removeNullAndUndefined(
-        this.getChangedFields(this.originalData, formData)
-      );
+    //   // Only send changed fields in edit mode
+    //   const changedFields = removeNullAndUndefined(
+    //     this.getChangedFields(this.originalData, formData)
+    //   );
 
-      this.registrationService
-        .updatePra(changedFields, this.originalData)
-        .subscribe({
-          next: (res: any) => {
-            console.log('res--->', res);
-            this.handleSubmitResponse(res);
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
-    } else {
-      this.registrationService.onSubmit(formData).subscribe({
-        next: (res: any) => {
-          this.handleSubmitResponse(res);
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
-    }
+    //   this.registrationService
+    //     .updatePra(changedFields, this.originalData)
+    //     .subscribe({
+    //       next: (res: any) => {
+    //         console.log('res--->', res);
+    //         this.handleSubmitResponse(res);
+    //       },
+    //       error: (err: any) => {
+    //         this.alertService.showCommonAlertMessage(
+    //           err.error.responseMessage,
+    //           err.error.responseCode
+    //         );
+    //       },
+    //     });
+    // } else {
+    //   this.registrationService.onSubmit(formData).subscribe({
+    //     next: (res: any) => {
+    //       this.handleSubmitResponse(res);
+    //     },
+    //     error: (err: any) => {
+    //       this.alertService.showCommonAlertMessage(
+    //         err.error.responseMessage,
+    //         err.error.responseCode
+    //       );
+    //     },
+    //   });
+    // }
   }
 
   private handleSubmitResponse(res: any): void {
