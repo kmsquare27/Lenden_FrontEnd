@@ -555,10 +555,10 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       console.log('matching thana found', matchingThana);
       if (matchingThana) {
         this.businessInfoForm.patchValue({
-          businessThana: matchingThana,
+          businessThana: matchingThana.value,
         });
         this.businessInfoForm.get('businessThana')?.updateValueAndValidity();
-        console.log('Business Thana set successfully:', matchingThana);
+        console.log('Business Thana set successfully:', matchingThana.value);
       } else if (retries > 0) {
         console.warn(`Retrying to set businessThana (${retries} retries left)`);
         setTimeout(() => attemptSetThana(retries - 1), retryInterval);
@@ -1247,14 +1247,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     const formValue = this.registrationForm.value;
 
     const basicInformation = {
-      occupation:
-        formValue.basicInfo.occupation?.key ||
-        formValue.basicInfo.occupation ||
-        null,
+      occupation: formValue.basicInfo.occupation || null,
       nomineeName: formValue.nomineeInfo.nomineeName || null,
       nomineeNidNumber: formValue.nomineeInfo.nomineeNID || null,
       nomineePhoneNo: formValue.nomineeInfo.nomineePhone || null,
       nomineeRelation: formValue.nomineeInfo.nomineeRelation || null,
+      email: formValue.basicInfo.email || null,
+      walletNo: formValue.basicInfo.walletNo || null,
     };
 
     const licenseExpiryDate = formValue.licenseInfo.tradeLicenseExpiryDate;
@@ -1317,6 +1316,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       bankBranchName: formValue.bankInfo.branchName || null,
       routingNumber: formValue.bankInfo.routingNumber || null,
     };
+    console.log(basicInformation, 'before clean in prepayload');
 
     return {
       userType: UserType.DISTRIBUTOR,

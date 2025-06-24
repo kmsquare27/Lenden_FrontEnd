@@ -1363,13 +1363,14 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     const formValue = this.registrationForm.value;
 
     const basicInformation = {
-      occupation: formValue.basicInfo.occupation?.key || null,
+      occupation: formValue.basicInfo.occupation || null,
       nomineeName: formValue.nomineeInfo.nomineeName || null,
       nomineeNidNumber: formValue.nomineeInfo.nomineeNID || null,
       nomineePhoneNo: formValue.nomineeInfo.nomineePhone || null,
       nomineeRelation: formValue.nomineeInfo.nomineeRelation || null,
+      email: formValue.basicInfo.email || null,
+      walletNo: formValue.basicInfo.walletNo || null,
     };
-
     const licenseExpiryDate = formValue.licenseInfo.tradeLicenseExpiryDate;
     const formattedExpiryDate = licenseExpiryDate
       ? moment(licenseExpiryDate).format('YYYY-MM-DD')
