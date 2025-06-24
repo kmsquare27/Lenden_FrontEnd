@@ -78,15 +78,16 @@
     <ng-template pTemplate>
         <div class="col-12 form-container p-fluid p-formgrid grid">
             <div class="form-group m-1 col-12">
-                <label for="merchantName">Merchant Name</label>
-                <input id="merchantName" type="text" pInputText [(ngModel)]="queryModel.merchantName"
-                    placeholder="Search by merchant name">
-            </div>
-            <div class="form-group m-1 col-12">
                 <label for="merchantWalletNo">Wallet No</label>
                 <input id="merchantWalletNo" type="text" pInputText [(ngModel)]="queryModel.merchantWalletNo"
                     placeholder="Search by wallet no">
             </div>
+            <div class="form-group m-1 col-12">
+                <label for="merchantCode">Merchant Code</label>
+                <input id="merchantCode" type="text" pInputText [(ngModel)]="queryModel.merchantCode"
+                    placeholder="Search by merchant code">
+            </div>
+           
             <div class="m-1 col-12 text-right">
                 <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
                     Reset
