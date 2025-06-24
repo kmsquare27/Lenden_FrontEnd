@@ -84,12 +84,24 @@
         <td>{{ transaction?.transactionRefNo }}</td>
         <td>{{ transaction?.walletAccount }}</td>
         <td>{{ transaction?.requestId }}</td>
-        <td>{{ transaction?.postSettlementJournalEntryRef }}</td>
+        <td>
+          <a
+            *ngIf="transaction?.postSettlementJournalEntryRef"
+            [routerLink]="[
+              '/admin/journal',
+              transaction?.postSettlementJournalEntryRef
+            ]"
+            style="cursor: pointer; color: #007bff; text-decoration: underline"
+          >
+            {{ transaction?.postSettlementJournalEntryRef }}
+          </a>
+          <span *ngIf="!transaction?.postSettlementJournalEntryRef">-</span>
+        </td>
 
         <td>
           {{ transaction?.transactionCategoryName | slice : 0 : 20 }}
           <span *ngIf="transaction?.transactionCategoryName.length > 20"
-          >...</span
+            >...</span
           >
           <span>
             <button
@@ -173,13 +185,34 @@
           </span>
         </td>
 
-
-        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.billAmount)) }}</td>
-        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.serviceCharge)) }}</td>
-        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.vat)) }}</td>
-        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.totalAmount)) }}</td>
-        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.distributorCommissionTotalAmount)) }}</td>
-        <td>{{ "BDT " + (formatNumberWithFourDecimals(transaction?.agentCommissionTotalAmount)) }}</td>
+        <td>
+          {{ "BDT " + formatNumberWithFourDecimals(transaction?.billAmount) }}
+        </td>
+        <td>
+          {{
+            "BDT " + formatNumberWithFourDecimals(transaction?.serviceCharge)
+          }}
+        </td>
+        <td>{{ "BDT " + formatNumberWithFourDecimals(transaction?.vat) }}</td>
+        <td>
+          {{ "BDT " + formatNumberWithFourDecimals(transaction?.totalAmount) }}
+        </td>
+        <td>
+          {{
+            "BDT " +
+              formatNumberWithFourDecimals(
+                transaction?.distributorCommissionTotalAmount
+              )
+          }}
+        </td>
+        <td>
+          {{
+            "BDT " +
+              formatNumberWithFourDecimals(
+                transaction?.agentCommissionTotalAmount
+              )
+          }}
+        </td>
 
         <td>
           {{ transaction?.transactionStatusStr | slice : 0 : 10 }}
@@ -199,14 +232,13 @@
           </span>
         </td>
 
-
         <td>
           {{ transaction?.transactionDate | date }}
           <small class="text-muted d-block">
             {{ transaction?.transactionDate | date : "h:mm a" }}
           </small>
         </td>
-        <td>{{transaction?.transactionRemarks}}</td>
+        <td>{{ transaction?.transactionRemarks }}</td>
       </tr>
     </ng-template>
   </p-table>

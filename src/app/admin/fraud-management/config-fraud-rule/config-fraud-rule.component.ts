@@ -30,11 +30,10 @@ type FraudRuleFormGroupContent = {
   isSameReceiver: FormControl<boolean | null>;
   isSameAmount: FormControl<boolean | null>;
   isActive: FormControl<boolean | null>;
-  accountActivityFraud: FormControl<boolean | null>;
-  transactionalFraud: FormControl<boolean | null>;
-  checkLoginActivity: FormControl<boolean | null>;
-  sendSms: FormControl<boolean | null>;
+  sendSMS: FormControl<boolean | null>;
   sendEmail: FormControl<boolean | null>;
+  fraudType: FormControl<string | null>;
+  isLoginActivity: FormControl<boolean | null>;
 };
 
 export type FraudRuleFormGroup = FormGroup<FraudRuleFormGroupContent>;
@@ -54,19 +53,7 @@ export class ConfigFraudRuleComponent implements OnInit {
   displayData: any;
   remarksDetails: any;
   isGeoLocationActive = false;
-  isActive: any;
-  isSameReceiver: any;
-  isSameSender: any;
-  isRatio: any;
-  isSameAmount: any;
-  accountActivityFraud: boolean = false;
-  transactionalFraud: boolean = false;
-  checkLoginActivity: boolean = false;
-  sendSms: boolean = false;
-  sendEmail: boolean = false;
-  minDate: Date = new Date();
-  showAmountField: boolean = false;
-  showUnitOfTime: boolean = false;
+  fraudType: string = 'transactional';
 
   transactionFeatures: any[] = [];
   timeUnits = [
@@ -93,6 +80,19 @@ export class ConfigFraudRuleComponent implements OnInit {
     { name: 'Admin', code: 7 },
     { name: 'Personal Retail A/C', code: 8 },
   ];
+  fraudTypes = [
+    { name: 'Transactional Fraudulence', value: 'transactional' },
+    { name: 'Account Activity Fraudulence', value: 'account' },
+  ];
+  isActive: any;
+  isSameReceiver: any;
+  isSameSender: any;
+  isRatio: any;
+  minDate: Date = new Date();
+  isSameAmount: any;
+  sendSMS: boolean = false;
+  sendEmail: boolean = false;
+  isLoginActivity: boolean = false;
 
   constructor(
     protected activatedRoute: ActivatedRoute,
@@ -107,13 +107,103 @@ export class ConfigFraudRuleComponent implements OnInit {
     if (id) {
       this.getDetails(id);
       this.isEditMode = true;
+    } else {
+      this.editForm.patchValue({ fraudType: 'transactional' });
+      this.updateFormValidations();
     }
-    // this.loadTransactionFeatures();
     this.updateValidationBasedOnRatio();
     this.setupGeolocationCheckListener();
+    this.setupFraudTypeChangeListener();
+  }
+
+  onFraudTypeChange(event: any): void {
+    const value = event.value;
+    this.fraudType = value;
+    this.editForm.get('fraudType')?.setValue(value);
+    this.updateFormValidations();
+  }
+
+  setupFraudTypeChangeListener(): void {
+    this.editForm.get('fraudType')?.valueChanges.subscribe((fraudType) => {
+      this.fraudType = fraudType ?? 'transactional';
+      this.updateFormValidations();
+    });
+  }
+
+  updateFormValidations(): void {
+    const userTypeControl = this.editForm.get('userType');
+    const transactionFeatureCodeControl = this.editForm.get(
+      'transactionFeatureCode'
+    );
+    const isGeoLocationActiveControl = this.editForm.get('isGeoLocationActive');
+    const distanceControl = this.editForm.get('distance');
+    const amountControl = this.editForm.get('amount');
+    const amountConditionControl = this.editForm.get('amountCondition');
+    const isRatioControl = this.editForm.get('isRatio');
+    const isSameSenderControl = this.editForm.get('isSameSender');
+    const isSameReceiverControl = this.editForm.get('isSameReceiver');
+    const isLoginActivityControl = this.editForm.get('isLoginActivity');
+
+    if (this.fraudType === 'account') {
+      // Clear validators and reset values for account activity fraudulence
+      userTypeControl?.clearValidators();
+      userTypeControl?.setValue(null);
+      transactionFeatureCodeControl?.clearValidators();
+      isGeoLocationActiveControl?.clearValidators();
+      distanceControl?.clearValidators();
+      amountControl?.clearValidators();
+      amountConditionControl?.clearValidators();
+      isRatioControl?.clearValidators();
+      isSameSenderControl?.clearValidators();
+      isSameReceiverControl?.clearValidators();
+
+      transactionFeatureCodeControl?.setValue(null);
+      isGeoLocationActiveControl?.setValue(false);
+      distanceControl?.setValue(null);
+      amountControl?.setValue(null);
+      amountConditionControl?.setValue(null);
+      isRatioControl?.setValue(false);
+      isSameSenderControl?.setValue(false);
+      isSameReceiverControl?.setValue(false);
+
+      isLoginActivityControl?.setValidators([Validators.required]);
+    } else {
+      // Make userType optional for transactional fraudulence
+      userTypeControl?.clearValidators();
+      transactionFeatureCodeControl?.setValidators([Validators.required]);
+      isGeoLocationActiveControl?.setValidators([]);
+      distanceControl?.setValidators(
+        this.isGeoLocationActive ? [Validators.required] : []
+      );
+      amountControl?.setValidators(
+        this.showAmountField ? [Validators.required] : []
+      );
+      amountConditionControl?.setValidators([]);
+      isRatioControl?.setValidators([]);
+      isSameSenderControl?.setValidators([]);
+      isSameReceiverControl?.setValidators([]);
+      isLoginActivityControl?.clearValidators();
+      isLoginActivityControl?.setValue(false);
+    }
+
+    // Update all affected controls
+    [
+      userTypeControl,
+      transactionFeatureCodeControl,
+      isGeoLocationActiveControl,
+      distanceControl,
+      amountControl,
+      amountConditionControl,
+      isRatioControl,
+      isSameSenderControl,
+      isSameReceiverControl,
+      isLoginActivityControl,
+    ].forEach((control) => control?.updateValueAndValidity());
   }
 
   loadTransactionFeatures(userTypeCode: number): void {
+    if (this.fraudType !== 'transactional') return;
+
     this.fraudService.getTransactionFeatures(userTypeCode).subscribe({
       next: (res: any) => {
         this.transactionFeatures = res.data;
@@ -123,7 +213,7 @@ export class ConfigFraudRuleComponent implements OnInit {
   }
 
   onUserTypeChange(event: any): void {
-    if (event.value) {
+    if (event.value && this.fraudType === 'transactional') {
       this.loadTransactionFeatures(event.value);
     }
   }
@@ -148,7 +238,9 @@ export class ConfigFraudRuleComponent implements OnInit {
         validators: [Validators.required],
         nonNullable: true,
       }),
-      isGeoLocationActive: new FormControl<boolean>(false, { nonNullable: true }),
+      isGeoLocationActive: new FormControl<boolean>(false, {
+        nonNullable: true,
+      }),
       distance: new FormControl(null, { nonNullable: true }),
       transactionCount: new FormControl(null, { nonNullable: true }),
       transactionFeatureName: new FormControl<string>('', {
@@ -158,31 +250,74 @@ export class ConfigFraudRuleComponent implements OnInit {
       amount: new FormControl(null, { nonNullable: true }),
       amountCondition: new FormControl(null, { nonNullable: true }),
       timeInterval: new FormControl(null, { nonNullable: true }),
-      unitOfTime: new FormControl(null, {
-        nonNullable: true,
-      }),
+      unitOfTime: new FormControl(null, { nonNullable: true }),
       isRatio: new FormControl<boolean>(false, { nonNullable: true }),
       isSameSender: new FormControl<boolean>(false, { nonNullable: true }),
       isSameReceiver: new FormControl<boolean>(false, { nonNullable: true }),
       isSameAmount: new FormControl<boolean>(false, { nonNullable: true }),
       isActive: new FormControl<boolean>(true, { nonNullable: true }),
-      accountActivityFraud: new FormControl<boolean>(false, { nonNullable: true }),
-      transactionalFraud: new FormControl<boolean>(false, { nonNullable: true }),
-      checkLoginActivity: new FormControl<boolean>(false, { nonNullable: true }),
-      sendSms: new FormControl<boolean>(false, { nonNullable: true }),
+      sendSMS: new FormControl<boolean>(false, { nonNullable: true }),
       sendEmail: new FormControl<boolean>(false, { nonNullable: true }),
+      fraudType: new FormControl<string>('transactional', {
+        nonNullable: true,
+      }),
+      isLoginActivity: new FormControl<boolean>(false, { nonNullable: true }),
     });
   }
 
   loadData(): void {
     this.previousData = { ...this.fraudRule };
-    this.updatedData = this.editForm.getRawValue();
+    const formValue = this.editForm.getRawValue();
+
+    // Helper to ensure boolean values
+    const toBool = (val: any) => val === true || val === 'true';
+
+    // Helper to format date for Account Activity Fraud
+    const formatAccountDate = (date: string | null, isStart: boolean) => {
+      if (!date) return null;
+      return date + (isStart ? 'T00:00:00' : 'T23:59:59');
+    };
+
+    let startDate = formValue.startDate ?? null;
+    let endDate = formValue.endDate ?? null;
+
+    if (formValue.fraudType === 'account') {
+      startDate = formatAccountDate(formValue.startDate, true);
+      endDate = formatAccountDate(formValue.endDate, false);
+    }
+
+    this.updatedData = {
+      accountActivityFraud: toBool(formValue.fraudType === 'account'),
+      transactionalFraud: toBool(formValue.fraudType === 'transactional'),
+      ruleName: formValue.ruleName ?? null,
+      description: formValue.description ?? null,
+      startDate: startDate,
+      endDate: endDate,
+      transactionCount: formValue.transactionCount ?? null,
+      transactionFeatureName: formValue.transactionFeatureName ?? null,
+      transactionFeatureCode: formValue.transactionFeatureCode ?? null,
+      amount: formValue.amount ?? null,
+      amountCondition: formValue.amountCondition ?? null,
+      timeInterval: formValue.timeInterval ?? null,
+      unitOfTime: formValue.unitOfTime ?? null,
+      isRatio: toBool(formValue.isRatio),
+      isSameSender: toBool(formValue.isSameSender),
+      isSameReceiver: toBool(formValue.isSameReceiver),
+      isSameAmount: toBool(formValue.isSameAmount),
+      isActive: toBool(formValue.isActive),
+      sendEmail: toBool(formValue.sendEmail),
+      sendSms: toBool(formValue.sendSMS),
+      checkLoginActivity: toBool(formValue.isLoginActivity),
+    };
+
+    this.displayData = JSON.stringify(this.updatedData);
   }
 
   submit(): void {
     this.isSaving = true;
     this.loadData();
-    this.displayData = JSON.stringify(this.updatedData);
+
+    console.log('Fraud Rule Payload:', this.updatedData);
 
     if (this.isEditMode) {
       this.remarksDetails = this.tempRequestService.compareChanges(
@@ -220,12 +355,14 @@ export class ConfigFraudRuleComponent implements OnInit {
       next: (res: any) => {
         this.fraudRule = res.body.data;
         if (this.fraudRule) {
-          // First load transaction features for the user type
-          if (this.fraudRule.userType) {
+          this.fraudType = this.fraudRule.fraudType ?? 'transactional';
+
+          if (this.fraudRule.userType && this.fraudType === 'transactional') {
             this.loadTransactionFeatures(this.fraudRule.userType);
           }
-          // Then update the form
+
           this.updateForm(this.fraudRule);
+          this.updateFormValidations();
         }
       },
       error: (err: any) => console.error(err),
@@ -256,47 +393,57 @@ export class ConfigFraudRuleComponent implements OnInit {
 
   protected updateForm(fraudRule: IFraudRule): void {
     this.fraudRule = fraudRule;
-    this.showUnitOfTime = fraudRule.timeInterval !== null && fraudRule.timeInterval !== undefined && fraudRule.timeInterval > 0;
-    // Format dates properly before patching the form
+    this.showUnitOfTime =
+      fraudRule.timeInterval !== null &&
+      fraudRule.timeInterval !== undefined &&
+      fraudRule.timeInterval > 0;
+
     if (fraudRule.startDate) {
-      // Convert ISO string to Date object
       const startDate = new Date(fraudRule.startDate);
-      fraudRule.startDate = startDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+      fraudRule.startDate = startDate.toISOString().split('T')[0];
     }
 
     if (fraudRule.endDate) {
-      // Convert ISO string to Date object
       const endDate = new Date(fraudRule.endDate);
-      fraudRule.endDate = endDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+      fraudRule.endDate = endDate.toISOString().split('T')[0];
     }
 
-    // Set isRatio value to component property to trigger UI updates
     this.isRatio = fraudRule.isRatio;
     this.isSameSender = fraudRule.isSameSender;
     this.isSameReceiver = fraudRule.isSameReceiver;
     this.isSameAmount = fraudRule.isSameAmount;
     this.isActive = fraudRule.isActive;
+    this.sendSMS = fraudRule.sendSMS || false;
+    this.sendEmail = fraudRule.sendEmail || false;
+    this.isLoginActivity = fraudRule.isLoginActivity || false;
 
-    // Now patch the form with the formatted data
-    this.editForm.patchValue(fraudRule);
+    // Set fraudType based on accountActivityFraud/transactionalFraud
+    if (fraudRule.accountActivityFraud) {
+      this.fraudType = 'account';
+    } else if (fraudRule.transactionalFraud) {
+      this.fraudType = 'transactional';
+    } else {
+      this.fraudType = fraudRule.fraudType ?? 'transactional';
+    }
 
-    // If it's a ratio rule, make sure to set the transaction volume
+    // Patch the form value for fraudType as well
+    this.editForm.patchValue({ ...fraudRule, fraudType: this.fraudType });
+
     if (fraudRule.isRatio && fraudRule.transactionCount) {
       this.editForm
         .get('transactionCount')
         ?.setValue(fraudRule.transactionCount);
     }
-
-    // Log the form values for debugging
-    console.log('Form values after patch:', this.editForm.value);
   }
 
   previousState(): void {
     window.history.back();
   }
 
+  showAmountField: boolean = false;
+  showUnitOfTime: boolean = false;
+
   onAmountConditionChange(event: any) {
-    // Show amount field when any amount condition is selected
     this.showAmountField = event.value !== null;
   }
 
@@ -306,17 +453,20 @@ export class ConfigFraudRuleComponent implements OnInit {
   }
 
   updateValidationBasedOnRatio(): void {
-    this.editForm.get('isRatio')?.valueChanges.subscribe(isRatio => {
+    this.editForm.get('isRatio')?.valueChanges.subscribe((isRatio) => {
       const transactionCountControl = this.editForm.get('transactionCount');
-      
+      const amountControl = this.editForm.get('amount');
+      const amountConditionControl = this.editForm.get('amountCondition');
+      // Add any other controls you want to clear
+
       if (isRatio) {
-        // If Transaction Ratio Check is checked, keep transactionCount required
-        transactionCountControl?.setValidators([Validators.required]);
-      } else {
-        // If Transaction Ratio Check is not checked, keep transactionCount required
-        transactionCountControl?.setValidators([Validators.required]);
+        // When checked, clear the fields that are hidden
+        transactionCountControl?.setValue(null);
+        amountControl?.setValue(null);
+        amountConditionControl?.setValue(null);
       }
-      
+      // You can keep your validator logic as needed
+      transactionCountControl?.setValidators([Validators.required]);
       transactionCountControl?.updateValueAndValidity();
     });
   }
@@ -326,7 +476,6 @@ export class ConfigFraudRuleComponent implements OnInit {
     const selectedFeature = this.transactionFeatures.find(
       (item) => item.transactionFeatureCode === selectedCode
     );
-
     if (selectedFeature) {
       this.editForm
         .get('transactionFeatureName')
@@ -335,25 +484,21 @@ export class ConfigFraudRuleComponent implements OnInit {
   }
 
   private setupGeolocationCheckListener(): void {
-    this.editForm.get('isGeoLocationActive')?.valueChanges.subscribe(isChecked => {
-      this.isGeoLocationActive = isChecked ?? false;
-      const distanceControl = this.editForm.get('distance');
-      
-      if (isChecked) {
-        // Make distance required when geolocation check is enabled
-        distanceControl?.setValidators([Validators.required]);
-        // Clear other field validations
-        this.clearOtherFieldValidations();
-      } else {
-        // Remove distance validation when geolocation check is disabled
-        distanceControl?.clearValidators();
-        // Restore other field validations
-        this.restoreOtherFieldValidations();
-      }
-      
-      distanceControl?.updateValueAndValidity();
-      this.editForm.updateValueAndValidity();
-    });
+    this.editForm
+      .get('isGeoLocationActive')
+      ?.valueChanges.subscribe((isChecked) => {
+        this.isGeoLocationActive = isChecked ?? false;
+        const distanceControl = this.editForm.get('distance');
+        if (isChecked) {
+          distanceControl?.setValidators([Validators.required]);
+          this.clearOtherFieldValidations();
+        } else {
+          distanceControl?.clearValidators();
+          this.restoreOtherFieldValidations();
+        }
+        distanceControl?.updateValueAndValidity();
+        this.editForm.updateValueAndValidity();
+      });
   }
 
   private clearOtherFieldValidations(): void {
@@ -362,22 +507,26 @@ export class ConfigFraudRuleComponent implements OnInit {
       'unitOfTime',
       'transactionCount',
       'amount',
-      'amountCondition'
+      'amountCondition',
     ];
-    
-    controls.forEach(controlName => {
+    controls.forEach((controlName) => {
       const control = this.editForm.get(controlName);
       if (control) {
         control.clearValidators();
+        control.setValue(null);
         control.updateValueAndValidity();
       }
     });
   }
 
   private restoreOtherFieldValidations(): void {
-    // Restore required validations for essential fields
-    const requiredControls = ['ruleName', 'description', 'startDate', 'endDate'];
-    requiredControls.forEach(controlName => {
+    const requiredControls = [
+      'ruleName',
+      'description',
+      'startDate',
+      'endDate',
+    ];
+    requiredControls.forEach((controlName) => {
       const control = this.editForm.get(controlName);
       if (control) {
         control.setValidators([Validators.required]);
