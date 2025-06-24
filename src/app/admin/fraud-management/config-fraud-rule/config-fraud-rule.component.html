@@ -150,82 +150,32 @@
             <!-- Checkbox Group -->
             <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex align-items-center flex-wrap">
               <!-- Same Sender - Only for Transactional -->
-<<<<<<< HEAD
               <div class="d-flex align-items-center mx-2" *ngIf="fraudType === 'transactional'">
                 <p-checkbox formControlName="isSameSender" inputId="isSameSender" [(ngModel)]="isSameSender"
                   [binary]="true"></p-checkbox>
-=======
-              <div
-                class="d-flex align-items-center mx-2"
-                *ngIf="fraudType === 'transactional'"
-              >
-                <p-checkbox
-                  formControlName="isSameSender"
-                  inputId="isSameSender"
-                  [(ngModel)]="isSameSender"
-                  [binary]="true"
-                ></p-checkbox>
->>>>>>> 81728066d8795ab655f8c8e31ac9834794749ce8
                 <label for="isSameSender" class="mx-2">Same Sender</label>
               </div>
 
               <!-- Same Receiver - Only for Transactional -->
-<<<<<<< HEAD
               <div class="d-flex align-items-center mx-2" *ngIf="fraudType === 'transactional'">
                 <p-checkbox formControlName="isSameReceiver" inputId="isSameReceiver" [(ngModel)]="isSameReceiver"
                   [binary]="true"></p-checkbox>
-=======
-              <div
-                class="d-flex align-items-center mx-2"
-                *ngIf="fraudType === 'transactional'"
-              >
-                <p-checkbox
-                  formControlName="isSameReceiver"
-                  inputId="isSameReceiver"
-                  [(ngModel)]="isSameReceiver"
-                  [binary]="true"
-                ></p-checkbox>
->>>>>>> 81728066d8795ab655f8c8e31ac9834794749ce8
                 <label for="isSameReceiver" class="mx-2">Same Receiver</label>
               </div>
 
               <!-- Same Amount - Only for Transactional -->
-<<<<<<< HEAD
               <div class="d-flex align-items-center mx-2" *ngIf="
                   !isRatio && !showAmountField && fraudType === 'transactional'
                 ">
                 <p-checkbox formControlName="isSameAmount" inputId="isSameAmount" [(ngModel)]="isSameAmount"
                   [binary]="true"></p-checkbox>
-=======
-              <div
-                class="d-flex align-items-center mx-2"
-                *ngIf="
-                  !isRatio && !showAmountField && fraudType === 'transactional'
-                "
-              >
-                <p-checkbox
-                  formControlName="isSameAmount"
-                  inputId="isSameAmount"
-                  [(ngModel)]="isSameAmount"
-                  [binary]="true"
-                ></p-checkbox>
->>>>>>> 81728066d8795ab655f8c8e31ac9834794749ce8
                 <label for="isSameAmount" class="mx-2">Same Amount</label>
               </div>
 
               <!-- Active -->
               <div class="d-flex align-items-center mx-2">
-<<<<<<< HEAD
                 <p-checkbox formControlName="isActive" inputId="isActive" [(ngModel)]="isActive"
                   [binary]="true"></p-checkbox>
-=======
-                <p-checkbox
-                  formControlName="isActive"
-                  inputId="isActive"
-                  [(ngModel)]="isActive"
-                  [binary]="true"
-                ></p-checkbox>
->>>>>>> 81728066d8795ab655f8c8e31ac9834794749ce8
                 <label for="isActive" class="mx-2">Active</label>
               </div>
 
@@ -238,17 +188,8 @@
 
               <!-- Email Notification -->
               <div class="d-flex align-items-center mx-2">
-<<<<<<< HEAD
                 <p-checkbox formControlName="sendEmail" inputId="sendEmail" [(ngModel)]="sendEmail"
                   [binary]="true"></p-checkbox>
-=======
-                <p-checkbox
-                  formControlName="sendEmail"
-                  inputId="sendEmail"
-                  [(ngModel)]="sendEmail"
-                  [binary]="true"
-                ></p-checkbox>
->>>>>>> 81728066d8795ab655f8c8e31ac9834794749ce8
                 <label for="sendEmail" class="mx-2">Send Email</label>
               </div>
             </div>
