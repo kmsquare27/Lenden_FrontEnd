@@ -553,11 +553,12 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   onDistributorChange(event: any): void {
     const selectedWalletNo = event.value;
     if (selectedWalletNo) {
-      this.getDSRList(selectedWalletNo);
+      this.getDSRList(selectedWalletNo).subscribe();
     }
   }
 
   private getDSRList(distributorWalletNo: string): Observable<any> {
+    console.log('dsr list call for api');
     return this.agentRegistration.getDSRList(distributorWalletNo).pipe(
       tap({
         next: (response: any) => {
@@ -644,10 +645,12 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   }
 
   onBusinessDistrictChange(): void {
+    console.log('thana value changed');
     const district = this.businessInfoForm.get('businessDistrict')?.value;
-    if (!district?.label) return;
+    if (!district) return;
+    console.log('after if condition');
 
-    this.addressService.getThanas(district.label).subscribe({
+    this.addressService.getThanas(district).subscribe({
       next: (response: any) => {
         const thanas = response?.data?.data || [];
         this.businessThanaOptions = thanas.map((t: any) => ({
@@ -782,16 +785,17 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private handleSubmitResponse(res: any): void {
-    if (res.body?.responseCode.startsWith('S')) {
-      this.alertService.showCommonAlertMessage(
-        res.body.responseMessage,
-        res.body.responseCode
+    console.log(res);
+    if (res.responseCode.startsWith('S')) {
+      this.alertService.showSuccessMessage(
+        res.responseMessage,
+        res.responseCode
       );
       this.router.navigate(['/admin/agent/all']);
     } else {
       this.alertService.showCommonAlertMessage(
-        res.body?.responseMessage || 'Operation failed',
-        res.body?.responseCode || 'ERROR'
+        res.responseMessage || 'Operation failed',
+        res.responseCode || 'ERROR'
       );
     }
   }
@@ -1359,9 +1363,10 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       });
 
       // Set businessDistrict after districts are loaded
-      const selectedDistrict = this.BusinessDistrict.find(
-        (d) => d.value === agentData.userDetails?.businessDistrict
-      )?.value || '';
+      const selectedDistrict =
+        this.BusinessDistrict.find(
+          (d) => d.value === agentData.userDetails?.businessDistrict
+        )?.value || '';
       this.businessInfoForm.patchValue({
         businessDistrict: selectedDistrict || '',
       });

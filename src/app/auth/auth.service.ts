@@ -1,15 +1,16 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { CookieService } from 'ngx-cookie';
+import { LocalStorageService, SessionStorageService } from 'ngx-webstorage';
 import { BehaviorSubject, mergeMap, Observable, ReplaySubject } from 'rxjs';
 import { AdminUser } from '../admin/user/user.model';
 import { ApplicationConfigService } from '../core/config/application-config.service';
 import { Account } from './account.model';
 import { AccountService } from './account.service';
 import { AuthTokenService } from './auth-token.service';
-import { Login } from './login/login.model';
-
 import { IAuthenticatedUserInfo } from './auth.model';
+import { Login } from './login/login.model';
 @Injectable({
   providedIn: 'root',
 })
@@ -28,7 +29,10 @@ export class AuthService {
     private appConfigService: ApplicationConfigService,
     private router: Router,
     private accountService: AccountService,
-    private authTokenService: AuthTokenService
+    private authTokenService: AuthTokenService,
+    private localStorageService: LocalStorageService,
+    private sessionStorageService: SessionStorageService,
+    private cookieService: CookieService
   ) {
     this.currentUserSourceForSignatory.next(
       JSON.parse(localStorage.getItem('userInfo')!)
@@ -44,14 +48,13 @@ export class AuthService {
       .pipe(mergeMap(() => this.accountService.identity(true)));
   }
 
-  logout(): void {
-    this.authTokenService.logout().subscribe({
-      complete: () => {
-        localStorage.removeItem('userAssignedMenus');
-        this.accountService.authenticate(null);
-        sessionStorage.clear();
-        this.router.navigate(['/auth/login']);
-      },
+  logout(): Observable<void> {
+    return new Observable((observer) => {
+      this.localStorageService.clear();
+      this.sessionStorageService.clear();
+      this.cookieService.removeAll();
+      this.router.navigate(['/auth/login']);
+      observer.complete();
     });
   }
 

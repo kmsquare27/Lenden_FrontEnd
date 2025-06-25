@@ -11,6 +11,7 @@ import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { catchError, filter, switchMap, take } from 'rxjs/operators';
 import { AuthTokenService } from '../../auth/auth-token.service';
 import { ApplicationConfigService } from '../config/application-config.service';
+import { LOGOUT_ERROR_CODES } from 'src/app/shared/common/common.constant';
 
 @Injectable()
 export class RefreshTokenInterceptor implements HttpInterceptor {
@@ -32,30 +33,18 @@ export class RefreshTokenInterceptor implements HttpInterceptor {
     return next.handle(request).pipe(
       catchError((error) => {
         if (error instanceof HttpErrorResponse) {
-          const logoutErrorCodes = [
-            'ER10000', // Session timeout
-            'GE1000', // SESSION_TIMEOUT
-            'GE1001', // SESSION_TIMEOUT_IN_REDIS
-            'GE1002', // TOKEN_MISS_MATCH_IN_REDIS
-            'GE1003', // AUTH_HEADER_MISSING
-            'GE1004', // AUTH_HEADER_MISS_MATCH
-            'GE1005', // INVALID_AUTH_TOKEN
-            'GE4001', // UNAUTHORIZED_RESOURCE_ACCESS
-            'GE4022', // GATEWAY_ERROR
-          ];
-
           if (
             error.status === 401 &&
             error.error &&
             error.error.responseCode &&
-            logoutErrorCodes.includes(error.error.responseCode)
+            LOGOUT_ERROR_CODES.includes(error.error.responseCode)
           ) {
             this.authTokenService.logout().subscribe();
             return throwError(() => error);
           }
 
           if (
-            error.status === 401 ||
+            error.status === 401 &&
             (error.error && error.error.responseCode === 'GEXP1011')
           ) {
             return this.handle401Error(request, next);
@@ -63,7 +52,7 @@ export class RefreshTokenInterceptor implements HttpInterceptor {
 
           // Check if error is 403 or responseCode starts with 'E'
           if (
-            error.status === 403 ||
+            error.status === 403 &&
             (error.error && error.error.responseCode?.startsWith('E'))
           ) {
             this.authTokenService.logout().subscribe();

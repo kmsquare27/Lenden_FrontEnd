@@ -21,8 +21,7 @@
     <p-button [label]="user?.username || 'Profile'" routerLink="/admin/account/me"
       pTooltip="View Profile & Change Password" tooltipPosition="bottom"
       styleClass="p-button-rounded p-button-raised p-button-text p-button-info p-button-sm"></p-button>
-    <button class="p-link layout-topbar-button" pTooltip="Logout" tooltipPosition="bottom"
-      [routerLink]="'/auth/logout'">
+    <button class="p-link layout-topbar-button" pTooltip="Logout" tooltipPosition="bottom" (click)="logout()">
       <i class="pi pi-power-off"></i>
       <span>Logout</span>
     </button>
