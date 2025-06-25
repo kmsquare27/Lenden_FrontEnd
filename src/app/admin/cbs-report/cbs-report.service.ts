@@ -140,7 +140,14 @@ export class CbsReportService {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('admin/report');
-    return this.http.get(`${resourceUrl}/rit?${options}`, {
+    return this.http.get(`${resourceUrl}/rit/view?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
+  getRitReportWithCustomQuery(queryString: string) {
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/rit/view?${queryString}`, {
       responseType: 'arraybuffer',
     });
   }
@@ -167,6 +174,13 @@ export class CbsReportService {
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('admin/report');
     return this.http.get(`${resourceUrl}/rit/export?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
+  exportRitReportWithCustomQuery(queryString: string) {
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/rit/export?${queryString}`, {
       responseType: 'arraybuffer',
     });
   }
@@ -265,7 +279,9 @@ export class CbsReportService {
   getStatisticalDashboard(query: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get(
-      `${this.applicationConfigService.getEndpointFor('user/statistical-dashboard')}?${options}`
+      `${this.applicationConfigService.getEndpointFor(
+        'user/statistical-dashboard'
+      )}?${options}`
     );
   }
 }
