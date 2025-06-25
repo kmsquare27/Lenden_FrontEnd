@@ -47,7 +47,6 @@ export class AggregatorListComponent {
           this.queryModel.pageSize = res.body.data.pageSize;
           this.totalSize = res.body.data.totalItems;
           this.aggregatorList = [...res.body.data.data];
-          console.log(this.aggregatorList);
         },
         error: (err: any) => {
           console.log(err);

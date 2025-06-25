@@ -76,9 +76,7 @@ export class ConfigFraudRuleComponent implements OnInit {
     { name: 'Agent', code: 3 },
     { name: 'Distributor', code: 4 },
     { name: 'Dsr', code: 5 },
-    { name: 'Self', code: 6 },
-    { name: 'Admin', code: 7 },
-    { name: 'Personal Retail A/C', code: 8 },
+    { name: 'Personal Retail A/C', code: 6 },
   ];
   fraudTypes = [
     { name: 'Transactional Fraudulence', value: 'transactional' },

@@ -933,6 +933,15 @@
                   </div>
                 </ng-template>
               </p-fileUpload>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  attachmentInfoForm.controls['nidFront'].touched &&
+                  attachmentInfoForm.controls['nidFront'].invalid
+                "
+              >
+                NID Front is required
+              </small>
             </div>
 
             <!-- NID Back -->
@@ -962,7 +971,17 @@
                   </div>
                 </ng-template>
               </p-fileUpload>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  attachmentInfoForm.controls['nidBack'].touched &&
+                  attachmentInfoForm.controls['nidBack'].invalid
+                "
+              >
+                NID Back is required
+              </small>
             </div>
+
             <!-- Picture -->
             <div class="w-full">
               <label class="block font-semibold mb-2">
@@ -990,7 +1009,18 @@
                   </div>
                 </ng-template>
               </p-fileUpload>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  attachmentInfoForm.controls['picture'].touched &&
+                  attachmentInfoForm.controls['picture'].invalid
+                "
+              >
+                Picture is required
+              </small>
             </div>
+
+            <!-- Signature -->
             <div class="w-full">
               <label class="block font-semibold mb-2">
                 Signature <span class="text-red-400">*</span>
@@ -1017,6 +1047,15 @@
                   </div>
                 </ng-template>
               </p-fileUpload>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  attachmentInfoForm.controls['signature'].touched &&
+                  attachmentInfoForm.controls['signature'].invalid
+                "
+              >
+                Signature is required
+              </small>
             </div>
           </div>
         </div>

@@ -681,7 +681,7 @@ export class CustomerRegistrationComponent implements OnInit {
     } else {
       this.customerService.onSubmit(formData).subscribe({
         next: (res: any) => {
-          this.alertService.showCommonAlertMessage(
+          this.alertService.showSuccessMessage(
             res?.responseMessage,
             res?.responseCode
           );
@@ -701,7 +701,7 @@ export class CustomerRegistrationComponent implements OnInit {
     const responseBody = res.body ? res.body : res;
 
     if (responseBody.responseCode.startsWith('S')) {
-      this.alertService.showCommonAlertMessage(
+      this.alertService.showSuccessMessage(
         responseBody.responseMessage,
         responseBody.responseCode
       );

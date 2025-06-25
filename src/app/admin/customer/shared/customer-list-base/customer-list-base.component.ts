@@ -98,6 +98,11 @@ export class CustomerListBaseComponent implements OnInit {
             this.alertService.showSuccessMessage(
               'Customer approved successfully'
             );
+            // Reset pagination to first page
+            this.queryModel.pageNumber = 0;
+            if (this.dataTable) {
+              this.dataTable.first = 0;
+            }
             this.getList();
           } else {
             this.alertService.showErrorMessage('Failed to approve customer');
@@ -121,6 +126,11 @@ export class CustomerListBaseComponent implements OnInit {
             this.alertService.showSuccessMessage(
               'Customer rejected successfully'
             );
+            // Reset pagination to first page
+            this.queryModel.pageNumber = 0;
+            if (this.dataTable) {
+              this.dataTable.first = 0;
+            }
             this.getList();
           } else {
             this.alertService.showErrorMessage('Failed to reject customer');

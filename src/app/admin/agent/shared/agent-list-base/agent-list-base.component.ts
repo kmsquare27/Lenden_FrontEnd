@@ -96,6 +96,11 @@ export class AgentListBaseComponent implements OnInit {
         next: (res) => {
           if (res.responseCode === 'S100000') {
             this.alertService.showSuccessMessage('Agent approved successfully');
+             // Reset pagination to first page
+            this.queryModel.pageNumber = 0;
+            if (this.dataTable) {
+              this.dataTable.first = 0;
+            }
             this.getList();
           } else {
             this.alertService.showErrorMessage('Failed to approve agent');
@@ -117,6 +122,11 @@ export class AgentListBaseComponent implements OnInit {
         next: (res) => {
           if (res.responseCode === 'S100000') {
             this.alertService.showSuccessMessage('Agent rejected successfully');
+            // Reset pagination to first page
+            this.queryModel.pageNumber = 0;
+            if (this.dataTable) {
+              this.dataTable.first = 0;
+            }
             this.getList();
           } else {
             this.alertService.showErrorMessage('Failed to reject agent');

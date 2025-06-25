@@ -2,9 +2,9 @@ import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 import {
   DistributorFilter,
   DistributorListConfig,
@@ -105,6 +105,11 @@ export class DistributorListBaseComponent implements OnInit {
             this.alertService.showSuccessMessage(
               'Distributor approved successfully'
             );
+            // Reset pagination to first page
+            this.queryModel.pageNumber = 0;
+            if (this.dataTable) {
+              this.dataTable.first = 0;
+            }
             this.getList();
           } else {
             this.alertService.showErrorMessage('Failed to approve distributor');
@@ -128,6 +133,11 @@ export class DistributorListBaseComponent implements OnInit {
             this.alertService.showSuccessMessage(
               'Distributor rejected successfully'
             );
+            // Reset pagination to first page
+            this.queryModel.pageNumber = 0;
+            if (this.dataTable) {
+              this.dataTable.first = 0;
+            }
             this.getList();
           } else {
             this.alertService.showErrorMessage('Failed to reject distributor');

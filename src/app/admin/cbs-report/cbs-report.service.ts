@@ -272,4 +272,13 @@ export class CbsReportService {
     );
     return this.http.get<any>(`${url}?fromDate=${fromDate}&toDate=${toDate}`);
   }
+
+  getStatisticalDashboard(query: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/statistical-dashboard'
+      )}?${options}`
+    );
+  }
 }

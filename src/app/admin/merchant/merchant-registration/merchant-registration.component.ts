@@ -45,7 +45,6 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 interface DropdownOption {
   label: string;
   value: string;
-  key?: string;
 }
 
 @Component({
@@ -147,17 +146,16 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     private merchantDetailsService: MerchantDetailsService
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.initializeForms();
-    this.loadInitialData();
+    await this.loadInitialData();
 
     const mobile = this.activatedRoute.snapshot.params['mobile'];
     if (mobile) {
       this.isEditMode = true;
-      this.loadMerchantData(mobile);
+      await this.loadMerchantData(mobile);
     }
   }
-
   private setAttachmentValidators(required: boolean): void {
     const attachmentControls = this.attachmentInfoForm.controls;
     Object.keys(attachmentControls).forEach((controlName) => {
@@ -277,13 +275,44 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadInitialData(): void {
-    this.loadDistricts();
-    this.loadDivisions();
-    Object.keys(this.dropdownOptions).forEach((type) =>
-      this.fetchDropdownOptions(type)
+  private async loadInitialData(): Promise<void> {
+    try {
+      const districtPromise = this.loadDistricts();
+      const divisionPromise = this.loadDivisions();
+      const bankListPromise = this.loadBankList();
+      const dropdownTypes = Object.keys(this.dropdownOptions);
+      const dropdownPromises = dropdownTypes.map((type) =>
+        this.fetchDropdownOptions(type)
+      );
+
+      await Promise.all([
+        districtPromise,
+        divisionPromise,
+        bankListPromise,
+        ...dropdownPromises,
+      ]);
+    } catch (error) {
+      console.error('Error loading initial data:', error);
+      this.alertService.showErrorMessage('Failed to load initial data');
+    }
+  }
+
+  fetchDropdownOptions(dropdownType: string): void {
+    this.dropdownservice.getDropdownData(dropdownType).subscribe(
+      (response: any) => {
+        if (response?.data) {
+          this.dropdownOptions[dropdownType] = response.data.map(
+            (item: any) => ({
+              label: item.value,
+              value: item.key,
+            })
+          );
+        }
+      },
+      (error) => {
+        this.alertService.showErrorMessage('Failed to load Dropdown data');
+      }
     );
-    this.loadBankList();
   }
 
   private loadMerchantData(mobile: string): void {
@@ -316,24 +345,27 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
   private async populateFormWithMerchantData(merchantData: any): Promise<void> {
     const genderOption = this.dropdownOptions.GENDER.find(
-      (opt: DropdownOption) => opt.value === merchantData.ekycData?.gender
+      (opt: DropdownOption) => opt.label === merchantData.ekycData?.gender
     );
+    console.log(genderOption, 'from populate merchant data');
     const occupationOption = this.dropdownOptions.OCCUPATION.find(
       (opt: DropdownOption) =>
-        opt.value === merchantData.basicInformation?.occupation
+        opt.label === merchantData.basicInformation?.occupation
     );
+    console.log(occupationOption, 'from populate merchant data');
     const businessTypeOption = this.dropdownOptions.BUSINESS_TYPE.find(
       (opt: DropdownOption) =>
-        opt.value === merchantData.userDetails?.typeOfBusiness
+        opt.label === merchantData.userDetails?.typeOfBusiness
     );
+    console.log(businessTypeOption, 'from populate merchant data');
 
     this.basicInfoForm.patchValue({
       userType: UserType.MERCHANT,
       phone: merchantData.phoneNo,
       walletNo: merchantData.phoneNo,
       fullName: merchantData.ekycData?.fullName || '',
-      occupation: occupationOption ? occupationOption.key : '',
-      gender: genderOption ? genderOption.key : '',
+      occupation: occupationOption.value || null,
+      gender: genderOption.value || null,
       nid: merchantData.ekycData?.nid || '',
       email: merchantData.basicInformation?.email || '',
       dob: merchantData.ekycData?.dob
@@ -406,7 +438,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     this.businessInfoForm.patchValue({
       businessName: merchantData.userDetails?.businessName || '',
-      businessType: businessTypeOption ? businessTypeOption.key : '',
+      businessType: businessTypeOption.value || null,
       businessAddress: merchantData.userDetails?.businessAddress || '',
     });
 
@@ -428,9 +460,17 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           businessDistrict: businessDistrictValue,
         });
         await this.loadBusinessThanas(businessDistrictValue.value);
+        console.log(
+          merchantData.userDetails?.businessThana,
+          'call for thana value in patching'
+        );
         if (merchantData.userDetails?.businessThana) {
+          const businessThanaValue = {
+            label: merchantData.userDetails.businessThana,
+            value: merchantData.userDetails.businessThana,
+          };
           this.businessInfoForm.patchValue({
-            businessThana: merchantData.userDetails.businessThana,
+            businessThana: businessThanaValue,
           });
         }
       }
@@ -507,9 +547,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     this.registrationForm.markAsPristine();
     this.registrationForm.markAsUntouched();
-
-    console.log('=== Form Population Complete ===');
-    console.log('Initial Form Values:', this.initialFormValues);
   }
 
   private async loadThanas(prefix: string, district: string): Promise<void> {
@@ -583,11 +620,9 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.bankInfo = res?.body?.data?.data[0];
-          console.log('bankInfo', this.bankInfo);
-          console.log('bankList', this.bankList);
 
           if (this.bankInfo) {
-            console.log('Patching bank info form with:', {
+            ({
               accountNumber: this.bankInfo.bankAccountNumber,
               accountName: this.bankInfo.bankAccountName,
               routingNumber: this.bankInfo.routingNumber,
@@ -601,7 +636,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
             const bankName = this.bankList.find(
               (bank) => bank.label === this.bankInfo.bankName
             );
-            console.log('Found bank:', bankName);
 
             if (bankName) {
               this.bankInfoForm.patchValue({
@@ -625,7 +659,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
                     );
 
                     if (branch) {
-                      console.log('branch value', branch);
                       this.bankInfoForm.patchValue({
                         branchName: branch.value,
                         routingNumber:
@@ -640,14 +673,9 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
                     this.initialFormValues.bankInfo =
                       this.bankInfoForm.getRawValue();
                     this.bankInfoForm.markAsPristine();
-                    console.log(
-                      'Updated initial bankInfo values:',
-                      this.initialFormValues.bankInfo
-                    );
                   }
                 },
                 error: (error) => {
-                  console.error('Error loading bank branches:', error);
                   this.bankInfoForm.patchValue({
                     routingNumber: this.bankInfo.routingNumber,
                   });
@@ -655,10 +683,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
                   this.initialFormValues.bankInfo =
                     this.bankInfoForm.getRawValue();
                   this.bankInfoForm.markAsPristine();
-                  console.log(
-                    'Updated initial bankInfo values (error case):',
-                    this.initialFormValues.bankInfo
-                  );
                 },
               });
             } else {
@@ -668,10 +692,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
               this.initialFormValues.bankInfo = this.bankInfoForm.getRawValue();
               this.bankInfoForm.markAsPristine();
-              console.log(
-                'Updated initial bankInfo values (no bank found):',
-                this.initialFormValues.bankInfo
-              );
             }
           }
         } else {
@@ -819,7 +839,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     this.dropdownservice.getBranches(bank).subscribe({
       next: (response: any) => {
-        console.log(response);
         if (
           response.responseCode === 'S100000' &&
           Array.isArray(response.data)
@@ -837,7 +856,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        console.error('Error loading bank branches:', error);
         this.alertService.showCommonAlertMessage(
           'Failed to load branches',
           'ERROR'
@@ -946,26 +964,12 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         }
       },
       error: (error) => {
-        console.error('Error loading bank list:', error);
         this.alertService.showCommonAlertMessage(
           'Failed to load banks',
           'ERROR'
         );
       },
     });
-  }
-
-  fetchDropdownOptions(dropdownType: string): void {
-    this.dropdownservice.getDropdownData(dropdownType).subscribe(
-      (response: any) => {
-        if (response?.data) {
-          this.dropdownOptions[dropdownType] = response.data;
-        }
-      },
-      (error) => {
-        console.error(`Error fetching options for ${dropdownType}:`, error);
-      }
-    );
   }
 
   private trackFormChanges(): void {
@@ -1171,6 +1175,10 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       }
       if (formChanges.basicInfo.gender) {
         const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
+        console.log(
+          'prepareRequestPayload - gender value to be sent:',
+          genderValue
+        );
         ekycDataChanges.gender =
           genderValue === 'Male'
             ? 'M'
@@ -1363,13 +1371,14 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     const formValue = this.registrationForm.value;
 
     const basicInformation = {
-      occupation: formValue.basicInfo.occupation?.key || null,
+      occupation: formValue.basicInfo.occupation || null,
       nomineeName: formValue.nomineeInfo.nomineeName || null,
       nomineeNidNumber: formValue.nomineeInfo.nomineeNID || null,
       nomineePhoneNo: formValue.nomineeInfo.nomineePhone || null,
       nomineeRelation: formValue.nomineeInfo.nomineeRelation || null,
+      email: formValue.basicInfo.email || null,
+      walletNo: formValue.basicInfo.walletNo || null,
     };
-
     const licenseExpiryDate = formValue.licenseInfo.tradeLicenseExpiryDate;
     const formattedExpiryDate = licenseExpiryDate
       ? moment(licenseExpiryDate).format('YYYY-MM-DD')
@@ -1378,7 +1387,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     const userDetails = {
       organizationName: formValue.businessInfo.businessName || null,
       businessName: formValue.businessInfo.businessName || null,
-      typeOfBusiness: formValue.businessInfo.businessType?.key || null,
+      typeOfBusiness: formValue.businessInfo.businessType || null,
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,
@@ -1412,7 +1421,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       permanentThana: formValue.basicInfo.permanentThana || null,
       permanentPostalCode:
         formValue.basicInfo.permanentPostalcode?.value || null,
-      gender: formValue.basicInfo.gender?.key || null,
+      gender: formValue.basicInfo.gender || null,
       nidFrontImageData: formValue.attachmentInfo.nidFront || null,
       nidBackImageData: formValue.attachmentInfo.nidBack || null,
       liveSelfieImageData: formValue.attachmentInfo.picture || null,
@@ -1426,6 +1435,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       bankBranchName: formValue.bankInfo.branchName || null,
       routingNumber: formValue.bankInfo.routingNumber || null,
     };
+    console.log('ekycData before cleanObject:', ekycData);
 
     return {
       userType: UserType.MERCHANT,
