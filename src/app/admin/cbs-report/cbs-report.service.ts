@@ -140,7 +140,14 @@ export class CbsReportService {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('admin/report');
-    return this.http.get(`${resourceUrl}/rit?${options}`, {
+    return this.http.get(`${resourceUrl}/rit/view?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
+  getRitReportWithCustomQuery(queryString: string) {
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/rit/view?${queryString}`, {
       responseType: 'arraybuffer',
     });
   }
@@ -167,6 +174,13 @@ export class CbsReportService {
     const resourceUrl =
       this.applicationConfigService.getEndpointFor('admin/report');
     return this.http.get(`${resourceUrl}/rit/export?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
+  exportRitReportWithCustomQuery(queryString: string) {
+    const resourceUrl =
+      this.applicationConfigService.getEndpointFor('admin/report');
+    return this.http.get(`${resourceUrl}/rit/export?${queryString}`, {
       responseType: 'arraybuffer',
     });
   }

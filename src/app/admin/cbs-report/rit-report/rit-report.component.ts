@@ -78,32 +78,64 @@ export class RitReportComponent implements OnInit {
 
   protected loadRitReport() {
     this.isLoading = true;
-    this.cbsReportService.getRitReport(this.filterCriteria).subscribe({
-      next: (res: any) => {
-        const decoder = new TextDecoder('utf-8');
-        const jsonString = decoder.decode(res);
-        const data = JSON.parse(jsonString);
+    const customQueryString = this.buildCustomQueryString();
+    this.cbsReportService
+      .getRitReportWithCustomQuery(customQueryString)
+      .subscribe({
+        next: (res: any) => {
+          const decoder = new TextDecoder('utf-8');
+          const jsonString = decoder.decode(res);
+          const data = JSON.parse(jsonString);
 
-        this.ritReport = data.data || [];
-        this.ritReportTemp = this.ritReport;
-        this.totalRecords = this.ritReport.length;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.isLoading = false;
-        console.error('Error loading RIT report:', error);
-      },
-    });
+          this.ritReport = data.data || [];
+          this.ritReportTemp = this.ritReport;
+          this.totalRecords = this.ritReport.length;
+          this.isLoading = false;
+        },
+        error: (error: any) => {
+          this.isLoading = false;
+          // console.error('Error loading RIT report:', error);
+        },
+      });
+  }
+
+  private buildCustomQueryString(): string {
+    const params = [];
+    if (this.filterCriteria.month) {
+      params.push(`month=${encodeURIComponent(this.filterCriteria.month)}`);
+    }
+    if (this.filterCriteria.year) {
+      params.push(`year=${encodeURIComponent(this.filterCriteria.year)}`);
+    }
+    params.push(`format=${encodeURIComponent(this.selectedFormat)}`);
+    if (this.filterCriteria.pageNumber) {
+      params.push(
+        `pageNumber=${encodeURIComponent(this.filterCriteria.pageNumber)}`
+      );
+    }
+    if (this.filterCriteria.pageSize) {
+      params.push(
+        `pageSize=${encodeURIComponent(this.filterCriteria.pageSize)}`
+      );
+    }
+    if (this.filterCriteria.sortBy) {
+      params.push(`sortBy=${encodeURIComponent(this.filterCriteria.sortBy)}`);
+    }
+    if (this.filterCriteria.sortOrder) {
+      params.push(
+        `sortOrder=${encodeURIComponent(this.filterCriteria.sortOrder)}`
+      );
+    }
+
+    return params.join('&');
   }
 
   exportRitReport() {
     this.filterCriteria.pageSize = -1;
     this.filterCriteria.year = this.selectedYear;
+    const customQueryString = this.buildCustomQueryString();
     this.cbsReportService
-      .exportRitReport({
-        ...this.filterCriteria,
-        format: this.selectedFormat,
-      })
+      .exportRitReportWithCustomQuery(customQueryString)
       .subscribe({
         next: (res: any) => {
           this.downloadFile(res);
