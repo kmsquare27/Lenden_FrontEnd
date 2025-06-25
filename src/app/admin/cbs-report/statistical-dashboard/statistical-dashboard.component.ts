@@ -122,7 +122,7 @@ export class StatisticalDashboardComponent {
 
       this.cbsReportService
         .getStatisticalDashboard(this.queryModel)
-        .subscribe((res) => {
+        .subscribe((res: any) => {
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.statisticalDashboardData = res.data;
             this.isResponse = true;
@@ -137,76 +137,76 @@ export class StatisticalDashboardComponent {
   }
 
   // Example static data (can be removed if not needed)
-  data = [
-    {
-      name: 'Basic Info',
-      segments: [
-        {
-          name: 'No of Customer',
-          startValue: '43434',
-          endValue: '998',
-          changed: '3.3%',
-          segments: [
-            {
-              name: 'No of Customer',
-              startValue: '43434',
-              endValue: '998',
-              changed: '3.3%',
-              segments: [
-                {
-                  name: 'urban',
-                  startValue: '43434',
-                  endValue: '998',
-                  changed: '3.3%',
-                  segments: [],
-                },
-                {
-                  name: 'Rural',
-                  startValue: '43434',
-                  endValue: '998',
-                  changed: '3.3%',
-                  segments: [],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'Product Wise Info',
-      segments: [
-        {
-          name: 'Utility Bill',
-          startValue: '43434',
-          endValue: '998',
-          changed: '3.3%',
-          segments: [
-            {
-              name: 'No of Customer',
-              startValue: '43434',
-              endValue: '998',
-              changed: '3.3%',
-              segments: [
-                {
-                  name: 'urban',
-                  startValue: '43434',
-                  endValue: '998',
-                  changed: '3.3%',
-                  segments: [],
-                },
-                {
-                  name: 'Rural',
-                  startValue: '43434',
-                  endValue: '998',
-                  changed: '3.3%',
-                  segments: [],
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    },
-  ];
+  // data = [
+  //   {
+  //     name: 'Basic Info',
+  //     segments: [
+  //       {
+  //         name: 'No of Customer',
+  //         startValue: '43434',
+  //         endValue: '998',
+  //         changed: '3.3%',
+  //         segments: [
+  //           {
+  //             name: 'No of Customer',
+  //             startValue: '43434',
+  //             endValue: '998',
+  //             changed: '3.3%',
+  //             segments: [
+  //               {
+  //                 name: 'urban',
+  //                 startValue: '43434',
+  //                 endValue: '998',
+  //                 changed: '3.3%',
+  //                 segments: [],
+  //               },
+  //               {
+  //                 name: 'Rural',
+  //                 startValue: '43434',
+  //                 endValue: '998',
+  //                 changed: '3.3%',
+  //                 segments: [],
+  //               },
+  //             ],
+  //           },
+  //         ],
+  //       },
+  //     ],
+  //   },
+  //   {
+  //     name: 'Product Wise Info',
+  //     segments: [
+  //       {
+  //         name: 'Utility Bill',
+  //         startValue: '43434',
+  //         endValue: '998',
+  //         changed: '3.3%',
+  //         segments: [
+  //           {
+  //             name: 'No of Customer',
+  //             startValue: '43434',
+  //             endValue: '998',
+  //             changed: '3.3%',
+  //             segments: [
+  //               {
+  //                 name: 'urban',
+  //                 startValue: '43434',
+  //                 endValue: '998',
+  //                 changed: '3.3%',
+  //                 segments: [],
+  //               },
+  //               {
+  //                 name: 'Rural',
+  //                 startValue: '43434',
+  //                 endValue: '998',
+  //                 changed: '3.3%',
+  //                 segments: [],
+  //               },
+  //             ],
+  //           },
+  //         ],
+  //       },
+  //     ],
+  //   },
+  // ];
 }
