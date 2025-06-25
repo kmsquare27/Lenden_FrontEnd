@@ -1,8 +1,8 @@
 <!-- Main Dashboard Content -->
 <div class="col-12">
-  <div class="card bg-[#f5f8fd] p-2 rounded-xl">
-    <div class="flex flex-col space-y-2 md:space-y-0 md:flex-row md:items-center md:justify-between mb-5">
-      <h2 class="text-xl font-semibold">Business Summary</h2>
+  <div class="card bg-[#f5f8fd] p-2 rounded-xl min-h-screen">
+    <div class="flex flex-col space-y-2 md:space-y-0 md:flex-row md:items-center md:justify-between">
+      <h2 class="text-2xl font-semibold  my-3 pb-2">Business Summary</h2>
       <!-- <div class="flex flex-wrap gap-2">
         <span
           class="inline-flex items-center px-3 py-1 rounded-full bg-[#0083CB] text-white text-sm font-medium">Originals</span>
@@ -78,6 +78,15 @@
                       'border-red-400 text-red-400 bg-red-50': topLevel.incrementStatus === false,
                       'border-gray-400 text-gray-400 bg-gray-50': topLevel.incrementStatus === null || topLevel.incrementStatus === undefined
                     }">
+                    <ng-container *ngIf="topLevel.incrementStatus === true">
+                      <i class="fi fi-tr-arrow-trend-up mr-2"></i>
+                    </ng-container>
+                    <ng-container *ngIf="topLevel.incrementStatus === false">
+                      <i class="fi fi-tr-arrow-trend-down mr-2"></i>
+                    </ng-container>
+                    <ng-container *ngIf="topLevel.incrementStatus === null || topLevel.incrementStatus === undefined">
+                      <i class="pi pi-minus mr-2"></i>
+                    </ng-container>
                     {{ topLevel.changed }}
                   </span>
                 </div>
@@ -107,6 +116,15 @@
                       'border-red-400 text-red-400 bg-red-50': topLevel.incrementStatus === false,
                       'border-gray-400 text-gray-400 bg-gray-50': topLevel.incrementStatus === null || topLevel.incrementStatus === undefined
                     }">
+                    <ng-container *ngIf="topLevel.incrementStatus === true">
+                      <i class="fi fi-tr-arrow-trend-up mr-2"></i>
+                    </ng-container>
+                    <ng-container *ngIf="topLevel.incrementStatus === false">
+                      <i class="fi fi-tr-arrow-trend-down mr-2"></i>
+                    </ng-container>
+                    <ng-container *ngIf="topLevel.incrementStatus === null || topLevel.incrementStatus === undefined">
+                      <i class="pi pi-minus mr-2"></i>
+                    </ng-container>
                     {{ topLevel.changed }}
                   </span>
                 </div>
@@ -150,6 +168,15 @@
                 'border-red-400 text-red-400 bg-red-50': item.incrementStatus === false,
                 'border-gray-400 text-gray-400 bg-gray-50': item.incrementStatus === null || item.incrementStatus === undefined
               }">
+              <ng-container *ngIf="item.incrementStatus === true">
+                <i class="fi fi-tr-arrow-trend-up mr-2"></i>
+              </ng-container>
+              <ng-container *ngIf="item.incrementStatus === false">
+                <i class="fi fi-tr-arrow-trend-down mr-2"></i>
+              </ng-container>
+              <ng-container *ngIf="item.incrementStatus === null || item.incrementStatus === undefined">
+                <i class="pi pi-minus mr-2"></i>
+              </ng-container>
               {{ item.changed }}
             </span>
           </div>
@@ -184,6 +211,15 @@
                 'border-red-400 text-red-400 bg-red-50': item.incrementStatus === false,
                 'border-gray-400 text-gray-400 bg-gray-50': item.incrementStatus === null || item.incrementStatus === undefined
               }">
+              <ng-container *ngIf="item.incrementStatus === true">
+                <i class="fi fi-tr-arrow-trend-up mr-2"></i>
+              </ng-container>
+              <ng-container *ngIf="item.incrementStatus === false">
+                <i class="fi fi-tr-arrow-trend-down mr-2"></i>
+              </ng-container>
+              <ng-container *ngIf="item.incrementStatus === null || item.incrementStatus === undefined">
+                <i class="pi pi-minus mr-2"></i>
+              </ng-container>
               {{ item.changed }}
             </span>
           </div>
