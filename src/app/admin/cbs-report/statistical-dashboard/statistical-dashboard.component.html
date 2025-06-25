@@ -1,9 +1,7 @@
 <!-- Main Dashboard Content -->
 <div class="col-12">
-  <div class="card">
-    <div
-      class="flex flex-col space-y-2 md:space-y-0 md:flex-row md:items-center md:justify-between mb-5"
-    >
+  <div class="card bg-[#f5f8fd] p-2 rounded-xl">
+    <div class="flex flex-col space-y-2 md:space-y-0 md:flex-row md:items-center md:justify-between mb-5">
       <h2 class="text-xl font-semibold">Business Summary</h2>
       <!-- <div class="flex flex-wrap gap-2">
         <span
@@ -18,173 +16,179 @@
     </div>
 
     <!-- Table Header with dynamic dates -->
-    <div
-      class="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 items-center bg-[#E6EDFA] px-2 md:px-4 py-2 border-b text-sm font-medium rounded-t-lg gap-y-2"
-      [formGroup]="statisticalFrom"
-    >
-      <div class="flex items-center justify-start w-full mb-2 md:mb-0 ps-2">
-        Description
+    <div class="grid grid-cols-4 items-center bg-[#e6edfa] px-2 py-3 border-b text-sm font-semibold rounded-t-xl"
+      [formGroup]="statisticalFrom">
+      <div class="px-6 flex items-center h-12">Description</div>
+      <div class="px-6 flex flex-col items-start justify-center h-12">
+        <span class="text-xs text-gray-500 mb-1">Amount in</span>
+        <p-calendar [showIcon]="true" inputId="fromDate" [maxDate]="maxFromDate" formControlName="fromDate"
+          (onSelect)="onDateSelect($event, 'from')" styleClass="w-full" dateFormat="yy-mm-dd"
+          style="min-width: 120px; height: 36px"></p-calendar>
       </div>
-      <div
-        class="flex flex-col items-start justify-center space-y-1 w-full mb-2 md:mb-0"
-      >
-        <p class="text-sm font-medium text-left">Amount in</p>
-        <p-calendar
-          [showIcon]="true"
-          inputId="fromDate"
-          [maxDate]="maxFromDate"
-          formControlName="fromDate"
-          (onSelect)="onDateSelect($event, 'from')"
-          styleClass="w-full"
-          dateFormat="yy-mm-dd"
-          style="min-width: 160px; height: 40px"
-        ></p-calendar>
+      <div class="px-6 flex flex-col items-start justify-center h-12">
+        <span class="text-xs text-gray-500 mb-1">Amount in</span>
+        <p-calendar [showIcon]="true" inputId="toDate" [maxDate]="maxToDate" [minDate]="minToDate"
+          formControlName="toDate" (onSelect)="onDateSelect($event, 'to')" styleClass="w-full" dateFormat="yy-mm-dd"
+          style="min-width: 120px; height: 36px"></p-calendar>
       </div>
-      <div
-        class="flex flex-col items-start justify-center space-y-1 w-full mb-2 md:mb-0"
-      >
-        <p class="text-sm font-medium text-left">Amount in</p>
-        <p-calendar
-          [showIcon]="true"
-          inputId="toDate"
-          [maxDate]="maxToDate"
-          [minDate]="minToDate"
-          formControlName="toDate"
-          (onSelect)="onDateSelect($event, 'to')"
-          styleClass="w-full"
-          dateFormat="yy-mm-dd"
-          style="min-width: 160px; height: 40px"
-        ></p-calendar>
-      </div>
-      <div
-        class="flex items-center w-full mb-2 md:mb-0 justify-start lg:justify-end min-w-[100px]"
-      >
-        % Changed
-      </div>
-      <div
-        class="col-span-1 sm:col-span-1 md:col-span-2 lg:col-span-4"
-        *ngIf="statisticalFrom.hasError('invalidDateRange')"
-      >
-        <span class="text-red-500 text-xs block mt-1 ml-2">
-          From date cannot be greater than or equal to to date
-        </span>
-      </div>
+      <div class="px-6 flex items-center justify-end h-12">% Changed</div>
+    </div>
+    <div class="col-span-4" *ngIf="statisticalFrom.hasError('invalidDateRange')">
+      <span class="text-red-500 text-xs block mt-1 ml-2">
+        From date cannot be greater than or equal to to date
+      </span>
     </div>
 
     <!-- Accordion Data -->
-    <p-accordion [multiple]="true" class="border-none shadow-none">
-      <ng-container *ngFor="let topLevel of statisticalDashboardData">
-        <p-accordionTab>
-          <ng-template pTemplate="header">
-            <div class="flex justify-between w-full font-semibold">
-              <span>{{ topLevel.name }}</span>
-            </div>
-          </ng-template>
-          <ng-container
-            *ngTemplateOutlet="
-              segmentTemplate;
-              context: { segments: topLevel.segments, level: 1 }
-            "
-          ></ng-container>
-        </p-accordionTab>
-      </ng-container>
-    </p-accordion>
-
-    <!-- Recursive Segment Template -->
-    <ng-template #segmentTemplate let-segments="segments" let-level="level">
-      <div *ngFor="let item of segments">
-        <ng-container *ngIf="item.segments?.length; else lastSegment">
-          <p-accordion [multiple]="true" class="border-none shadow-none">
-            <p-accordionTab>
-              <ng-template pTemplate="header">
-                <div class="grid grid-cols-4 items-center w-full text-sm">
-                  <div class="flex items-center gap-2 text-left">
-                    <span>{{ item.name }}</span>
-                  </div>
-                  <div class="text-center pr-2">{{ item.startValue }}</div>
-                  <div class="text-center pr-2">{{ item.endValue }}</div>
-                  <div class="flex justify-end min-w-[100px]">
-                    <span
-                      class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
-                      [ngClass]="{
-                        'border-green-600 text-green-600':
-                          item.incrementStatus === true,
-                        'border-red-600 text-red-600':
-                          item.incrementStatus === false,
-                        'border-gray-600 text-gray-600':
-                          item.incrementStatus === null ||
-                          item.incrementStatus === undefined
-                      }"
-                    >
-                      <ng-container *ngIf="item.incrementStatus === true">
-                        <i class="fi fi-tr-arrow-trend-up mr-2"></i>
-                      </ng-container>
-                      <ng-container *ngIf="item.incrementStatus === false">
-                        <i class="fi fi-tr-arrow-trend-down mr-2"></i>
-                      </ng-container>
-                      <ng-container
-                        *ngIf="
-                          item.incrementStatus === null ||
-                          item.incrementStatus === undefined
-                        "
-                      >
-                        <i class="pi pi-minus mr-2"></i>
-                      </ng-container>
-                      {{ item.changed }}
-                    </span>
-                  </div>
-                </div>
-              </ng-template>
-              <ng-container
-                *ngTemplateOutlet="
-                  segmentTemplate;
-                  context: { segments: item.segments, level: (level || 1) + 1 }
-                "
-              ></ng-container>
-            </p-accordionTab>
-          </p-accordion>
-        </ng-container>
-        <ng-template #lastSegment>
-          <div
-            class="grid grid-cols-4 items-center text-sm border-b last:border-b-0 py-2"
-          >
-            <div class="flex items-center gap-2 text-left">
-              <span>{{ item.name }}</span>
-            </div>
-            <div class="text-center">{{ item.startValue }}</div>
-            <div class="text-center">{{ item.endValue }}</div>
-            <div class="flex justify-end min-w-[100px]">
-              <span
-                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
-                [ngClass]="{
-                  'border-green-600 text-green-600':
-                    item.incrementStatus === true,
-                  'border-red-600 text-red-600': item.incrementStatus === false,
-                  'border-gray-600 text-gray-600':
-                    item.incrementStatus === null ||
-                    item.incrementStatus === undefined
-                }"
-              >
-                <ng-container *ngIf="item.incrementStatus === true">
-                  <i class="fi fi-tr-arrow-trend-up mr-2"></i>
-                </ng-container>
-                <ng-container *ngIf="item.incrementStatus === false">
-                  <i class="fi fi-tr-arrow-trend-down mr-2"></i>
-                </ng-container>
-                <ng-container
-                  *ngIf="
-                    item.incrementStatus === null ||
-                    item.incrementStatus === undefined
-                  "
-                >
-                  <i class="pi pi-minus mr-2"></i>
-                </ng-container>
-                {{ item.changed }}
-              </span>
-            </div>
-          </div>
-        </ng-template>
+    <div *ngFor="let section of statisticalDashboardData">
+      <!-- Section Title -->
+      <div class="bg-[#e6edfa] px-6 py-3 font-semibold text-base border-b flex items-center cursor-pointer"
+        (click)="section.open = !section.open">
+        <i class="fi" [ngClass]="{
+            'fi-tr-angle-small-down': section.open,
+            'fi-tr-angle-small-right': !section.open
+          }"></i>
+        <span class="ml-2">{{ section.name }}</span>
       </div>
-    </ng-template>
+      <div *ngIf="section.open">
+        <ng-container *ngFor="let topLevel of section.segments">
+          <div>
+            <ng-container *ngIf="topLevel.segments && topLevel.segments.length > 0; else nonCollapsibleRow">
+              <button type="button"
+                class="w-full grid grid-cols-4 text-left py-3 border-b bg-white hover:bg-[#f5f8fd] focus:outline-none"
+                (click)="topLevel.open = !topLevel.open">
+                <div class="flex items-center gap-2 px-6">
+                  <i class="fi" [ngClass]="{
+                      'fi-tr-angle-small-down': topLevel.open,
+                      'fi-tr-angle-small-right': !topLevel.open
+                    }"></i>
+                  <span class="font-medium text-gray-700">{{ topLevel.name }}</span>
+                </div>
+                <div class="px-6 text-center text-gray-700">
+                  {{ formatZero(topLevel.startValue) }}
+                </div>
+                <div class="px-6 text-center text-gray-700">
+                  {{ formatZero(topLevel.endValue) }}
+                </div>
+                <div class="px-6 flex justify-end min-w-[100px]">
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
+                    [ngClass]="{
+                      'border-green-500 text-green-500 bg-green-50': topLevel.incrementStatus === true,
+                      'border-red-400 text-red-400 bg-red-50': topLevel.incrementStatus === false,
+                      'border-gray-400 text-gray-400 bg-gray-50': topLevel.incrementStatus === null || topLevel.incrementStatus === undefined
+                    }">
+                    {{ topLevel.changed }}
+                  </span>
+                </div>
+              </button>
+              <!-- Only add pl-4 and white bg when open -->
+              <div *ngIf="topLevel.open && topLevel.segments?.length" class="bg-[#F8F9FA] pl-4">
+                <ng-container
+                  *ngTemplateOutlet="segmentTemplate; context: { segments: topLevel.segments, level: 2 }"></ng-container>
+              </div>
+            </ng-container>
+            <ng-template #nonCollapsibleRow>
+              <div class="grid grid-cols-4 items-center text-sm border-b last:border-b-0 py-3 bg-[#F8F9FA]">
+                <div class="flex items-center gap-2 text-left px-6">
+                  <span class="text-gray-700">{{ topLevel.name }}</span>
+                </div>
+                <div class="px-6 text-center text-gray-700">
+                  {{ formatZero(topLevel.startValue) }}
+                </div>
+                <div class="px-6 text-center text-gray-700">
+                  {{ formatZero(topLevel.endValue) }}
+                </div>
+                <div class="px-6 flex justify-end min-w-[100px]">
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
+                    [ngClass]="{
+                      'border-green-500 text-green-500 bg-green-50': topLevel.incrementStatus === true,
+                      'border-red-400 text-red-400 bg-red-50': topLevel.incrementStatus === false,
+                      'border-gray-400 text-gray-400 bg-gray-50': topLevel.incrementStatus === null || topLevel.incrementStatus === undefined
+                    }">
+                    {{ topLevel.changed }}
+                  </span>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </ng-container>
+      </div>
+    </div>
   </div>
 </div>
+
+<!-- Recursive Segment Template -->
+<ng-template #segmentTemplate let-segments="segments" let-level="level">
+  <div *ngFor="let item of segments">
+    <div>
+      <ng-container *ngIf="item.segments && item.segments.length > 0; else nonCollapsibleSegment">
+        <button type="button"
+          class="w-full grid grid-cols-4 text-left py-3 border-b bg-white hover:bg-[#f5f8fd] focus:outline-none"
+          (click)="item.open = !item.open">
+          <div class="flex items-center gap-2 px-6">
+            <i class="fi" [ngClass]="{
+                'fi-tr-angle-small-down': item.open,
+                'fi-tr-angle-small-right': !item.open
+              }"></i>
+            <span [ngStyle]="{ 'padding-left.px': level > 1 ? getSegmentPadding(level) : 0 }" class="text-gray-700">
+              {{ item.name }}
+            </span>
+          </div>
+          <div class="px-6 text-center text-gray-700">
+            {{ formatZero(item.startValue) }}
+          </div>
+          <div class="px-6 text-center text-gray-700">
+            {{ formatZero(item.endValue) }}
+          </div>
+          <div class="px-6 flex justify-end min-w-[100px]">
+            <span
+              class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
+              [ngClass]="{
+                'border-green-500 text-green-500 bg-green-50': item.incrementStatus === true,
+                'border-red-400 text-red-400 bg-red-50': item.incrementStatus === false,
+                'border-gray-400 text-gray-400 bg-gray-50': item.incrementStatus === null || item.incrementStatus === undefined
+              }">
+              {{ item.changed }}
+            </span>
+          </div>
+        </button>
+        <!-- Indent background: only render when open -->
+        <ng-container *ngIf="item.segments?.length && item.open">
+          <div class="pl-4 bg-[#F8F9FA]">
+            <ng-container
+              *ngTemplateOutlet="segmentTemplate; context: { segments: item.segments, level: (level || 1) + 1 }">
+            </ng-container>
+          </div>
+        </ng-container>
+      </ng-container>
+      <ng-template #nonCollapsibleSegment>
+        <div class="grid grid-cols-4 items-center text-sm border-b last:border-b-0 py-3 bg-[#F8F9FA]">
+          <div class="flex items-center gap-2 text-left px-6">
+            <span [ngStyle]="{ 'padding-left.px': level > 1 ? getSegmentPadding(level) : 0 }" class="text-gray-700">
+              {{ item.name }}
+            </span>
+          </div>
+          <div class="px-6 text-center text-gray-700">
+            {{ formatZero(item.startValue) }}
+          </div>
+          <div class="px-6 text-center text-gray-700">
+            {{ formatZero(item.endValue) }}
+          </div>
+          <div class="px-6 flex justify-end min-w-[100px]">
+            <span
+              class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
+              [ngClass]="{
+                'border-green-500 text-green-500 bg-green-50': item.incrementStatus === true,
+                'border-red-400 text-red-400 bg-red-50': item.incrementStatus === false,
+                'border-gray-400 text-gray-400 bg-gray-50': item.incrementStatus === null || item.incrementStatus === undefined
+              }">
+              {{ item.changed }}
+            </span>
+          </div>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</ng-template>

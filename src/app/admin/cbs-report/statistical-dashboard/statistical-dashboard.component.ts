@@ -81,6 +81,19 @@ export class StatisticalDashboardComponent {
     }
   }
 
+  getSegmentPadding(level: number): number {
+    // Level 1: 40px, Level 2: 30px, Level 3: 20px, Level 4+: 10px
+    return Math.max(40 - (level - 1) * 10, 10);
+  }
+
+  formatZero(value: string | number): string | number {
+    // Handles both string and number types
+    if (value === '0.00' || value === 0 || value === '0') {
+      return '0';
+    }
+    return value;
+  }
+
   // Form-level validator for date range
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
     const fromDate = control.get('fromDate')?.value;
@@ -126,6 +139,7 @@ export class StatisticalDashboardComponent {
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.statisticalDashboardData = res.data;
             this.isResponse = true;
+            this.setAllClosed(this.statisticalDashboardData);
           } else {
             this.alertService.showAlertMessage(
               res.responseCode,
@@ -133,6 +147,22 @@ export class StatisticalDashboardComponent {
             );
           }
         });
+    }
+  }
+
+  setAllClosed(data: any[]) {
+    data.forEach((section) => {
+      section.open = false;
+      if (section.segments) {
+        section.segments.forEach((seg: any) => this.setSegmentClosed(seg));
+      }
+    });
+  }
+
+  setSegmentClosed(seg: any) {
+    seg.open = false;
+    if (seg.segments) {
+      seg.segments.forEach((child: any) => this.setSegmentClosed(child));
     }
   }
 
