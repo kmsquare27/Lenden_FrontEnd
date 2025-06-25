@@ -38,7 +38,6 @@
     <button class="btn btn-primary" (click)="exportRitReport()">Export</button>
   </div>
   <p-table
-    *ngIf="ritReportTemp?.length"
     [value]="ritReportTemp"
     [rows]="rows"
     [totalRecords]="totalRecords"
@@ -69,7 +68,9 @@
     </ng-template>
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="5" class="text-center p-4">No records found</td>
+        <td colspan="5" class="text-center p-4">
+          No data found for this month
+        </td>
       </tr>
     </ng-template>
   </p-table>
