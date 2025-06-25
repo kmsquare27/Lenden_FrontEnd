@@ -101,6 +101,11 @@ export class MerchantListBaseComponent implements OnInit {
             this.alertService.showSuccessMessage(
               'Merchant approved successfully'
             );
+            // Reset pagination to first page
+            this.queryModel.pageNumber = 0;
+            if (this.dataTable) {
+              this.dataTable.first = 0;
+            }
             this.getList();
           } else {
             this.alertService.showErrorMessage(res.responseMessage);
@@ -124,6 +129,11 @@ export class MerchantListBaseComponent implements OnInit {
             this.alertService.showSuccessMessage(
               'Merchant rejected successfully'
             );
+            // Reset pagination to first page
+            this.queryModel.pageNumber = 0;
+            if (this.dataTable) {
+              this.dataTable.first = 0;
+            }
             this.getList();
           } else {
             this.alertService.showErrorMessage('Failed to reject merchant');
