@@ -1247,8 +1247,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     return changes;
   }
   private handleSubmitResponse(res: any): void {
-    if (res.body?.responseCode.startsWith('S')) {
-      this.alertService.showCommonAlertMessage(
+    if (res.responseCode.startsWith('S')) {
+      this.alertService.showSuccessMessage(
         res.body.responseMessage,
         res.body.responseCode
       );
