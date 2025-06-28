@@ -228,8 +228,7 @@ export class CustomerRegistrationComponent implements OnInit {
     );
 
     this.basicInfoForm.patchValue({
-      userType:
-        customerData.userType === 1 ? 'Customer' : customerData.userType,
+      userType: UserType.CUSTOMER,
       phone: customerData.phoneNo,
       walletNo: customerData.phoneNo,
       fullName: customerData.ekycData?.fullName || '',
