@@ -165,7 +165,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       userType: [{ value: 'DSR', disabled: true }, Validators.required],
       DistributorWalletNo: ['', Validators.required],
       fullName: ['', Validators.required],
-      walletNo: ['', Validators.required],
+      walletNo: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       phone: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       gender: ['', Validators.required],
       nid: [
@@ -189,9 +189,15 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: [''],
+      introducerWallet: ['', [Validators.pattern('^[0-9]{11}$')]],
       introducerName: [''],
-      introducerNID: [''],
+      introducerNID: [
+        '',
+        [
+          Validators.pattern('^[0-9]+$'),
+          this.nidlengthvalidation.nidLengthValidator(),
+        ],
+      ],
       introducerPhone: ['', [Validators.pattern('^[0-9]{11}$')]],
       introducerRelation: [''],
     });
@@ -1247,16 +1253,16 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     return changes;
   }
   private handleSubmitResponse(res: any): void {
-    if (res.responseCode.startsWith('S')) {
+    if (res.responseCode === 'S100000') {
       this.alertService.showSuccessMessage(
-        res.body.responseMessage,
-        res.body.responseCode
+        res.responseMessage,
+        res.responseCode
       );
       this.router.navigate(['/admin/dsr/all']);
     } else {
       this.alertService.showCommonAlertMessage(
-        res.body?.responseMessage || 'Operation failed',
-        res.body?.responseCode || 'ERROR'
+        res.responseMessage || 'Operation failed',
+        res.responseCode || 'ERROR'
       );
     }
   }

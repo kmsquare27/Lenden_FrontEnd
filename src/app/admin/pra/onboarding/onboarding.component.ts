@@ -227,7 +227,10 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       routingNumber: [''],
     });
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: ['', Validators.required],
+      introducerWallet: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
       introducerName: ['', Validators.required],
       introducerNID: [
         '',
@@ -762,97 +765,82 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       }
     );
   }
-  prepareRequestPayload(): PraRegistrationPayload | null {
+  prepareRequestPayload(): any {
     const formValue = this.registrationForm.value;
 
-    try {
-      const basicInformation = {
-        occupation:
-          formValue.basicInfo?.occupation?.key ||
-          formValue.basicInfo?.occupation ||
-          null,
-        email: formValue.basicInfo?.email || null,
-      };
+    const basicInformation = {
+      occupation:
+        formValue.basicInfo?.occupation?.key ||
+        formValue.basicInfo?.occupation ||
+        null,
+      email: formValue.basicInfo?.email || null,
+    };
 
-      const licenseExpiryDate = formValue.licenseInfo?.tradeLicenseExpiryDate;
-      const formattedExpiryDate = licenseExpiryDate
-        ? moment(licenseExpiryDate).format('YYYY-MM-DD')
-        : null;
+    const licenseExpiryDate = formValue.licenseInfo?.tradeLicenseExpiryDate;
+    const formattedExpiryDate = licenseExpiryDate
+      ? moment(licenseExpiryDate).format('YYYY-MM-DD')
+      : null;
 
-      const userDetails = {
-        organizationName: formValue.businessInfo?.businessName || null,
-        businessName: formValue.businessInfo?.businessName || null,
-        typeOfBusiness: formValue.businessInfo?.businessType?.key || null,
-        businessDivision:
-          formValue.businessInfo?.businessDivision?.value || null,
-        businessDistrict:
-          formValue.businessInfo?.businessDistrict?.value || null,
-        businessThana: formValue.businessInfo?.businessThana?.value || null,
-        businessAddress: formValue.businessInfo?.businessAddress || null,
-        tradeLicenseNumber: formValue.licenseInfo?.tradeLicenseNumber || null,
-        tradeLicenseAuthority:
-          formValue.licenseInfo?.tradeLicenseAuthority || null,
-        tradeLicenseAttachment: formValue.attachmentInfo?.tradeLicense || null,
-        taxIdNumber: formValue.licenseInfo?.taxIdNumber || null,
-        tradeLicenseExpiryDate: formattedExpiryDate || null,
-        distributorWalletNo: formValue.basicInfo?.phone || null,
-        introducerWallet: formValue.introducerInfo?.introducerWallet || null,
-        introducerName: formValue.introducerInfo?.introducerName || null,
-        introducerId: formValue.introducerInfo?.introducerNID || null,
-        introducerPhone: formValue.introducerInfo?.introducerPhone || null,
-        introducerRelation:
-          formValue.introducerInfo?.introducerRelation || null,
-      };
+    const userDetails = {
+      organizationName: formValue.businessInfo?.businessName || null,
+      businessName: formValue.businessInfo?.businessName || null,
+      typeOfBusiness: formValue.businessInfo?.businessType?.key || null,
+      businessDivision: formValue.businessInfo?.businessDivision?.value || null,
+      businessDistrict: formValue.businessInfo?.businessDistrict?.value || null,
+      businessThana: formValue.businessInfo?.businessThana?.value || null,
+      businessAddress: formValue.businessInfo?.businessAddress || null,
+      introducerWallet: formValue.introducerInfo?.introducerWallet || null,
+      introducerName: formValue.introducerInfo?.introducerName || null,
+      introducerId: formValue.introducerInfo?.introducerNID || null,
+      introducerPhone: formValue.introducerInfo?.introducerPhone || null,
+      introducerRelation: formValue.introducerInfo?.introducerRelation || null,
+      tradeLicenseNumber: formValue.licenseInfo?.tradeLicenseNumber || null,
+      tradeLicenseAuthority:
+        formValue.licenseInfo?.tradeLicenseAuthority || null,
+      tradeLicenseAttachment: formValue.attachmentInfo?.tradeLicense || null,
+      taxIdNumber: formValue.licenseInfo?.taxIdNumber || null,
+      tradeLicenseExpiryDate: formattedExpiryDate || null,
+      distributorWalletNo: formValue.basicInfo?.phone || null,
+    };
 
-      const ekycData = {
-        fullName: formValue.basicInfo?.fullName || null,
-        dob: formValue.basicInfo?.dob
-          ? moment(formValue.basicInfo.dob).format('YYYY-MM-DD')
-          : null,
-        nid: formValue.basicInfo?.nid || null,
-        presentAddress: formValue.basicInfo?.presentaddress || null,
-        permanentAddress: formValue.basicInfo?.permanentaddress || null,
-        presentDistrict: formValue.basicInfo?.presentDistrict?.value || null,
-        presentThana: formValue.basicInfo?.presentThana || null,
-        presentPostalCode:
-          formValue.basicInfo?.presentPostalcode?.value || null,
-        permanentDistrict:
-          formValue.basicInfo?.permanentDistrict?.value || null,
-        permanentThana: formValue.basicInfo?.permanentThana || null,
-        permanentPostalCode:
-          formValue.basicInfo?.permanentPostalcode?.value || null,
-        gender: formValue.basicInfo?.gender || null,
-        nidFrontImageData: formValue.attachmentInfo?.nidFront || null,
-        nidBackImageData: formValue.attachmentInfo?.nidBack || null,
-        liveSelfieImageData: formValue.attachmentInfo?.picture || null,
-      };
+    const ekycData = {
+      fullName: formValue.basicInfo?.fullName || null,
+      dob: formValue.basicInfo?.dob
+        ? moment(formValue.basicInfo.dob).format('YYYY-MM-DD')
+        : null,
+      nid: formValue.basicInfo?.nid || null,
+      presentAddress: formValue.basicInfo?.presentaddress || null,
+      permanentAddress: formValue.basicInfo?.permanentaddress || null,
+      presentDistrict: formValue.basicInfo?.presentDistrict?.value || null,
+      presentThana: formValue.basicInfo?.presentThana || null,
+      presentPostalCode: formValue.basicInfo?.presentPostalcode?.value || null,
+      permanentDistrict: formValue.basicInfo?.permanentDistrict?.value || null,
+      permanentThana: formValue.basicInfo?.permanentThana || null,
+      permanentPostalCode:
+        formValue.basicInfo?.permanentPostalcode?.value || null,
+      gender: formValue.basicInfo?.gender || null,
+      nidFrontImageData: formValue.attachmentInfo?.nidFront || null,
+      nidBackImageData: formValue.attachmentInfo?.nidBack || null,
+      liveSelfieImageData: formValue.attachmentInfo?.picture || null,
+    };
 
-      const bankInformation = {
-        bankAccountNo: formValue.bankInfo?.accountNumber || null,
-        bankAccountName: formValue.bankInfo?.accountName || null,
-        bankName: formValue.bankInfo?.bankName || null,
-        bankBranchName: formValue.bankInfo?.branchName?.value || null,
-        routingNumber: formValue.bankInfo?.routingNumber || null,
-      };
+    const bankInformation = {
+      bankAccountNo: formValue.bankInfo?.accountNumber || null,
+      bankAccountName: formValue.bankInfo?.accountName || null,
+      bankName: formValue.bankInfo?.bankName || null,
+      bankBranchName: formValue.bankInfo?.branchName?.branchName || null,
+      routingNumber: formValue.bankInfo?.routingNumber || null,
+    };
+    console.log(bankInformation, 'bankinfo before cean');
 
-      const payload: PraRegistrationPayload = {
-        userType: UserType.RETAIL_MERCHANT,
-        phoneNo: formValue.basicInfo?.phone || null,
-        basicInformation: this.cleanObject(basicInformation),
-        userDetails: this.cleanObject(userDetails),
-        ekycData: this.cleanObject(ekycData),
-      };
-
-      const cleanedBankInfo = this.cleanObject(bankInformation);
-      if (Object.keys(cleanedBankInfo).length > 0) {
-        payload.bankInformation = cleanedBankInfo;
-      }
-
-      return payload;
-    } catch (error) {
-      console.error('Error in prepareRequestPayload:', error);
-      return null;
-    }
+    return {
+      userType: UserType.RETAIL_MERCHANT,
+      phoneNo: formValue.basicInfo?.phone,
+      basicInformation: this.cleanObject(basicInformation),
+      userDetails: this.cleanObject(userDetails),
+      ekycData: this.cleanObject(ekycData),
+      bankInformation: this.cleanObject(bankInformation),
+    };
   }
 
   cleanObject(obj: any): any {
@@ -931,7 +919,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       const changedFields = removeNullAndUndefined(
         this.getChangedFields(this.originalData, formData)
       );
-      
+
       this.registrationService
         .updatePra(changedFields, this.originalData)
         .subscribe({
@@ -962,16 +950,16 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   }
 
   private handleSubmitResponse(res: any): void {
-    if (res.body.responseCode.startsWith('S')) {
-      this.alertService.showCommonAlertMessage(
-        res.body.responseMessage,
-        res.body.responseCode
+    if (res.responseCode === 'S100000') {
+      this.alertService.showSuccessMessage(
+        res.responseMessage,
+        res.responseCode
       );
-      this.router.navigate(['/admin/pra/all']);
+      this.router.navigate(['/admin/dsr/all']);
     } else {
       this.alertService.showCommonAlertMessage(
-        res.body.responseMessage,
-        res.body.responseCode
+        res.responseMessage || 'Operation failed',
+        res.responseCode || 'ERROR'
       );
     }
   }
@@ -984,11 +972,16 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   }
 
   onBranchChange(event: any): void {
+    console.log('inside the branch change');
     if (event.value) {
+      console.log(event.value, 'this event');
       const selectedBranch = event.value;
-      this.bankInfoForm.patchValue({
-        routingNumber: selectedBranch.routingNumber,
-      });
+      console.log(selectedBranch);
+      if (selectedBranch) {
+        this.bankInfoForm.patchValue({
+          routingNumber: selectedBranch.routingNumber,
+        });
+      }
     }
   }
   copyPresentToPermanent(event: any) {
