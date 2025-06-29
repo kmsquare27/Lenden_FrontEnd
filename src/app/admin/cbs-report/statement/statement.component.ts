@@ -1,11 +1,11 @@
+import { DatePipe } from '@angular/common';
 import { Component, NgZone } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { DatePipe } from '@angular/common';
-import { CbsReportService } from '../cbs-report.service';
-import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { CbsReportService } from '../cbs-report.service';
 
 @Component({
   selector: 'app-statement',
@@ -135,6 +135,14 @@ export class StatementComponent {
         next: (res: any) => {
           if (res.byteLength == 79) {
             this.alertService.showCommonAlertMessage('User not found', '404');
+          } else if (res.byteLength == 80) {
+            const parsedJson = JSON.parse(
+              new TextDecoder().decode(res as ArrayBuffer)
+            );
+            this.alertService.showCommonAlertMessage(
+              parsedJson.responseMessage,
+              parsedJson.responseCode
+            );
           } else if (res.byteLength == 87) {
             this.alertService.showCommonAlertMessage(
               'No Transaction History Found',

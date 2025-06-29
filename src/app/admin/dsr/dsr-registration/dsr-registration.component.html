@@ -815,6 +815,17 @@
                     introducerInfoForm.controls['introducerWallet'].invalid
                 }"
               />
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  introducerInfoForm.controls['introducerWallet'].touched &&
+                  introducerInfoForm.controls['introducerWallet'].hasError(
+                    'pattern'
+                  )
+                "
+              >
+                Wallet number must be 11 digits
+              </small>
             </div>
 
             <!-- Introducer Name -->
@@ -842,15 +853,37 @@
               </label>
               <input
                 pInputText
-                formControlName="introducerId"
+                formControlName="introducerNID"
                 type="text"
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    introducerInfoForm.controls['introducerId'].touched &&
-                    introducerInfoForm.controls['introducerId'].invalid
+                    introducerInfoForm.controls['introducerNID'].touched &&
+                    introducerInfoForm.controls['introducerNID'].invalid
                 }"
               />
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  introducerInfoForm.controls['introducerNID'].touched &&
+                  introducerInfoForm.controls['introducerNID'].hasError(
+                    'pattern'
+                  )
+                "
+              >
+                NID must contain only numbers
+              </small>
+              <small
+                class="text-red-500 mt-1 block"
+                *ngIf="
+                  introducerInfoForm.controls['introducerNID'].touched &&
+                  introducerInfoForm.controls['introducerNID'].hasError(
+                    'invalidLength'
+                  )
+                "
+              >
+                NID must be 10, 13, or 17 characters long
+              </small>
             </div>
 
             <!-- Introducer Phone -->
@@ -869,17 +902,17 @@
                     introducerInfoForm.controls['introducerPhone'].invalid
                 }"
               />
-              <span
+              <small
+                class="text-red-500 mt-1 block"
                 *ngIf="
                   introducerInfoForm.controls['introducerPhone'].touched &&
                   introducerInfoForm.controls['introducerPhone'].hasError(
                     'pattern'
                   )
                 "
-                class="text-red-500 text-sm"
               >
-                Phone must be 11 digits
-              </span>
+                Phone number must be 11 digits
+              </small>
             </div>
 
             <!-- Introducer Relation -->

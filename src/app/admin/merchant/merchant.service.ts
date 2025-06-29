@@ -432,7 +432,7 @@ export class MerchantService {
       data,
       displayData,
       remarksDetails: 'Customer information updated',
-      url: `/api/v1/user/users/${walletNo}`,
+      url: `/api/v1/user/${walletNo}`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.UPDATE_MERCHANT,
       remarks: FeatureCodeEnum.UPDATE_MERCHANT,

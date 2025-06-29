@@ -112,6 +112,7 @@ export class ConfigFraudRuleComponent implements OnInit {
     this.updateValidationBasedOnRatio();
     this.setupGeolocationCheckListener();
     this.setupFraudTypeChangeListener();
+    this.setupUserTypeChangeListener(); // Add listener for userType changes
   }
 
   onFraudTypeChange(event: any): void {
@@ -125,6 +126,22 @@ export class ConfigFraudRuleComponent implements OnInit {
     this.editForm.get('fraudType')?.valueChanges.subscribe((fraudType) => {
       this.fraudType = fraudType ?? 'transactional';
       this.updateFormValidations();
+    });
+  }
+
+  setupUserTypeChangeListener(): void {
+    this.editForm.get('userType')?.valueChanges.subscribe((userType) => {
+      const transactionFeatureCodeControl = this.editForm.get(
+        'transactionFeatureCode'
+      );
+      if (userType && this.fraudType === 'transactional') {
+        transactionFeatureCodeControl?.setValidators([Validators.required]);
+        this.loadTransactionFeatures(userType);
+      } else {
+        transactionFeatureCodeControl?.clearValidators();
+        transactionFeatureCodeControl?.setValue(null);
+      }
+      transactionFeatureCodeControl?.updateValueAndValidity();
     });
   }
 
@@ -143,60 +160,86 @@ export class ConfigFraudRuleComponent implements OnInit {
     const isLoginActivityControl = this.editForm.get('isLoginActivity');
 
     if (this.fraudType === 'account') {
-      // Clear validators and reset values for account activity fraudulence
       userTypeControl?.clearValidators();
       userTypeControl?.setValue(null);
-      transactionFeatureCodeControl?.clearValidators();
-      isGeoLocationActiveControl?.clearValidators();
-      distanceControl?.clearValidators();
-      amountControl?.clearValidators();
-      amountConditionControl?.clearValidators();
-      isRatioControl?.clearValidators();
-      isSameSenderControl?.clearValidators();
-      isSameReceiverControl?.clearValidators();
+      userTypeControl?.updateValueAndValidity();
 
+      transactionFeatureCodeControl?.clearValidators();
       transactionFeatureCodeControl?.setValue(null);
+      transactionFeatureCodeControl?.updateValueAndValidity();
+
+      isGeoLocationActiveControl?.clearValidators();
       isGeoLocationActiveControl?.setValue(false);
+      isGeoLocationActiveControl?.updateValueAndValidity();
+
+      distanceControl?.clearValidators();
       distanceControl?.setValue(null);
+      distanceControl?.updateValueAndValidity();
+
+      amountControl?.clearValidators();
       amountControl?.setValue(null);
+      amountControl?.updateValueAndValidity();
+
+      amountConditionControl?.clearValidators();
       amountConditionControl?.setValue(null);
+      amountConditionControl?.updateValueAndValidity();
+
+      isRatioControl?.clearValidators();
       isRatioControl?.setValue(false);
+      isRatioControl?.updateValueAndValidity();
+
+      isSameSenderControl?.clearValidators();
       isSameSenderControl?.setValue(false);
+      isSameSenderControl?.updateValueAndValidity();
+
+      isSameReceiverControl?.clearValidators();
       isSameReceiverControl?.setValue(false);
+      isSameReceiverControl?.updateValueAndValidity();
 
       isLoginActivityControl?.setValidators([Validators.required]);
+      isLoginActivityControl?.updateValueAndValidity();
     } else {
-      // Make userType optional for transactional fraudulence
-      userTypeControl?.clearValidators();
-      transactionFeatureCodeControl?.setValidators([Validators.required]);
+      userTypeControl部分: userTypeControl?.clearValidators();
+      userTypeControl?.updateValueAndValidity();
+
+      // Set transactionFeatureCode validators based on userType
+      if (userTypeControl?.value) {
+        transactionFeatureCodeControl?.setValidators([Validators.required]);
+      } else {
+        transactionFeatureCodeControl?.clearValidators();
+        transactionFeatureCodeControl?.setValue(null);
+      }
+      transactionFeatureCodeControl?.updateValueAndValidity();
+
       isGeoLocationActiveControl?.setValidators([]);
+      isGeoLocationActiveControl?.updateValueAndValidity();
+
       distanceControl?.setValidators(
         this.isGeoLocationActive ? [Validators.required] : []
       );
+      distanceControl?.updateValueAndValidity();
+
       amountControl?.setValidators(
         this.showAmountField ? [Validators.required] : []
       );
+      amountControl?.updateValueAndValidity();
+
       amountConditionControl?.setValidators([]);
+      amountConditionControl?.updateValueAndValidity();
+
       isRatioControl?.setValidators([]);
+      isRatioControl?.updateValueAndValidity();
+
       isSameSenderControl?.setValidators([]);
+      isSameSenderControl?.updateValueAndValidity();
+
       isSameReceiverControl?.setValidators([]);
+      isSameReceiverControl?.updateValueAndValidity();
+
       isLoginActivityControl?.clearValidators();
       isLoginActivityControl?.setValue(false);
+      isLoginActivityControl?.updateValueAndValidity();
     }
-
-    // Update all affected controls
-    [
-      userTypeControl,
-      transactionFeatureCodeControl,
-      isGeoLocationActiveControl,
-      distanceControl,
-      amountControl,
-      amountConditionControl,
-      isRatioControl,
-      isSameSenderControl,
-      isSameReceiverControl,
-      isLoginActivityControl,
-    ].forEach((control) => control?.updateValueAndValidity());
   }
 
   loadTransactionFeatures(userTypeCode: number): void {
@@ -211,7 +254,7 @@ export class ConfigFraudRuleComponent implements OnInit {
   }
 
   onUserTypeChange(event: any): void {
-    if (event.value && this.fraudType === 'transactional') {
+    if (this.fraudType === 'transactional') {
       this.loadTransactionFeatures(event.value);
     }
   }
@@ -267,10 +310,8 @@ export class ConfigFraudRuleComponent implements OnInit {
     this.previousData = { ...this.fraudRule };
     const formValue = this.editForm.getRawValue();
 
-    // Helper to ensure boolean values
     const toBool = (val: any) => val === true || val === 'true';
 
-    // Helper to format date for Account Activity Fraud
     const formatAccountDate = (date: string | null, isStart: boolean) => {
       if (!date) return null;
       return date + (isStart ? 'T00:00:00' : 'T23:59:59');
@@ -415,7 +456,6 @@ export class ConfigFraudRuleComponent implements OnInit {
     this.sendEmail = fraudRule.sendEmail || false;
     this.isLoginActivity = fraudRule.isLoginActivity || false;
 
-    // Set fraudType based on accountActivityFraud/transactionalFraud
     if (fraudRule.accountActivityFraud) {
       this.fraudType = 'account';
     } else if (fraudRule.transactionalFraud) {
@@ -424,7 +464,6 @@ export class ConfigFraudRuleComponent implements OnInit {
       this.fraudType = fraudRule.fraudType ?? 'transactional';
     }
 
-    // Patch the form value for fraudType as well
     this.editForm.patchValue({ ...fraudRule, fraudType: this.fraudType });
 
     if (fraudRule.isRatio && fraudRule.transactionCount) {
@@ -455,15 +494,12 @@ export class ConfigFraudRuleComponent implements OnInit {
       const transactionCountControl = this.editForm.get('transactionCount');
       const amountControl = this.editForm.get('amount');
       const amountConditionControl = this.editForm.get('amountCondition');
-      // Add any other controls you want to clear
 
       if (isRatio) {
-        // When checked, clear the fields that are hidden
         transactionCountControl?.setValue(null);
         amountControl?.setValue(null);
         amountConditionControl?.setValue(null);
       }
-      // You can keep your validator logic as needed
       transactionCountControl?.setValidators([Validators.required]);
       transactionCountControl?.updateValueAndValidity();
     });

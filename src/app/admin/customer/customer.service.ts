@@ -410,7 +410,7 @@ export class CustomerService {
       data,
       displayData: JSON.stringify(displayData),
       remarksDetails: 'Customer information updated',
-      url: `/api/v1/user/users/${walletNo}`,
+      url: `/api/v1/user/${walletNo}`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.UPDATE_CUSTOMER,
       remarks: FeatureCodeEnum.UPDATE_CUSTOMER,

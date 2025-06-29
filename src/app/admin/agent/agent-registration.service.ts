@@ -143,7 +143,7 @@ export class AgentRegistrationService {
       data,
       displayData,
       remarksDetails: 'Customer information updated',
-      url: `/api/v1/user/users/${walletNo}`,
+      url: `/api/v1/user/${walletNo}`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.UPDATE_AGENT,
       remarks: FeatureCodeEnum.UPDATE_AGENT,
