@@ -105,7 +105,7 @@ export class PraService {
       data,
       displayData,
       remarksDetails: 'PRA User Infromation Updated',
-      url: `/api/v1/user/users/${walletNo}`,
+      url: `/api/v1/user/${walletNo}`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.UPDATE_PRA,
       remarks: FeatureCodeEnum.UPDATE_PRA,

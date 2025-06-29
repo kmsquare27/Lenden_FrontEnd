@@ -155,7 +155,7 @@ export class DistributorRegistrationService {
       data,
       displayData,
       remarksDetails: 'Customer information updated',
-      url: `/api/v1/user/users/${walletNo}`,
+      url: `/api/v1/user/${walletNo}`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.UPDATE_DISTRIBUTOR,
       remarks: FeatureCodeEnum.UPDATE_DISTRIBUTOR,

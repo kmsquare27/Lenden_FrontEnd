@@ -128,7 +128,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     picture: '',
   };
   // Add ViewChildren to get references to p-fileUpload components
-  @ViewChildren('nidFront, nidBack, picture')
+  @ViewChildren('nidFront, nidBack, picture, signature')
   fileUploads!: QueryList<any>;
 
   showBulkUploadResult = false;
@@ -529,12 +529,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       introducerRelation: dsrData.userDetails?.introducerRelation,
     });
 
-    // Get full URL for previews
-    const getFullImageUrl = (imageData: string) => {
-      if (!imageData) return '';
-      return `${environment.imageBaseUrl}/api/v1/file-server/public/${imageData}`;
-    };
-
     // Extract image data
     const nidFrontData = dsrData.ekycData?.nidFrontImageData;
     const nidBackData = dsrData.ekycData?.nidBackImageData;
@@ -581,12 +575,32 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       signature: this.attachmentInfoForm.get('signature')?.errors,
     });
 
+    // Set image previews using the existing getImageUrl method
     this.imagePreview = {
-      nidFront: nidFrontData ? getFullImageUrl(nidFrontData) : '',
-      nidBack: nidBackData ? getFullImageUrl(nidBackData) : '',
-      picture: pictureData ? getFullImageUrl(pictureData) : '',
-      signature: signatureData ? getFullImageUrl(signatureData) : '',
+      nidFront: nidFrontData ? this.getImageUrl(nidFrontData) : '',
+      nidBack: nidBackData ? this.getImageUrl(nidBackData) : '',
+      picture: pictureData ? this.getImageUrl(pictureData) : '',
+      signature: signatureData ? this.getImageUrl(signatureData) : '',
     };
+
+    // Log image preview URLs for debugging
+    console.log('=== Image Preview URLs ===');
+    console.log('nidFront:', this.imagePreview['nidFront']);
+    console.log('nidBack:', this.imagePreview['nidBack']);
+    console.log('picture:', this.imagePreview['picture']);
+    console.log('signature:', this.imagePreview['signature']);
+
+    // Force change detection to update the UI
+    this.cdr.detectChanges();
+
+    // In edit mode, if there are images, automatically go to attachment step
+    if (
+      this.isEditMode &&
+      (nidFrontData || nidBackData || pictureData || signatureData)
+    ) {
+      this.currentStep = 2; // Attachment step
+      console.log('Automatically navigating to attachment step in edit mode');
+    }
 
     // Log form validation status
     console.log('=== Form Validation Status ===');
@@ -739,6 +753,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         return components[1];
       case 'picture':
         return components[2];
+      case 'signature':
+        return components[3];
       default:
         return null;
     }
@@ -993,8 +1009,16 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       this.dsrRegistration
         .updateDsr(this.originalData.phoneNo, changedFields, this.originalData)
         .subscribe({
-          next: (res: any) => this.handleSubmitResponse(res),
-          error: (err: any) => this.handleError(err),
+          next: (res: any) => {
+            this.alertService.showSuccessMessage(res.responseMessage);
+            this.router.navigate(['/admin/agent/all']);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error?.responseMessage || 'An error occurred',
+              err.error?.responseCode || 'ERROR'
+            );
+          },
         });
     } else {
       this.dsrRegistration.onSubmit(payload).subscribe({
@@ -1301,6 +1325,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       basicInformation: this.cleanObject({
         incomeSource: null,
         occupation: null,
+        email: basicInfo.email,
       }),
       userDetails: this.cleanObject({
         organizationName: null,
@@ -1315,6 +1340,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         introducerName: introducerInfo.introducerName,
         introducerPhone: introducerInfo.introducerPhone,
         introducerRelation: introducerInfo.introducerRelation,
+        introducerId: introducerInfo.introducerNID,
         tradeLicenseNumber: null,
         tradeLicenseAuthority: null,
         tradeLicenseAttachment: null,

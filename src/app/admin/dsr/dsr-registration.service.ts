@@ -132,7 +132,7 @@ export class DsrRegistrationService {
       data: changedData,
       displayData: JSON.stringify(displayData),
       remarksDetails: 'DSR information updated',
-      url: `/api/v1/user/users/${walletNo}`,
+      url: `/api/v1/user/${walletNo}`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.UPDATE_DSR,
       remarks: FeatureCodeEnum.UPDATE_DSR,
