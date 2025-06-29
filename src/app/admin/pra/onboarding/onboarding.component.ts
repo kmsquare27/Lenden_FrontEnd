@@ -398,11 +398,16 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       }
 
       // Business Info
+      console.log('businessTypeOption:', businessTypeOption);
       this.businessInfoForm.patchValue({
         businessName: merchantData.userDetails?.businessName || '',
-        businessType: businessTypeOption ? businessTypeOption.key : '',
+        businessType: businessTypeOption ? businessTypeOption : '',
         businessAddress: merchantData.userDetails?.businessAddress || '',
       });
+      console.log(
+        'businessType set to:',
+        businessTypeOption ? businessTypeOption : ''
+      );
 
       // Business Address
       if (merchantData.userDetails?.businessDivision) {
@@ -423,7 +428,15 @@ export class OnboardingComponent implements OnInit, OnDestroy {
             businessDistrict: businessDistrictValue,
           });
           await this.loadBusinessThanas(businessDistrictValue.value);
+          console.log(
+            businessDistrictValue.value,
+            'bussiness distice in edit mode.'
+          );
           if (merchantData.userDetails?.businessThana) {
+            console.log(
+              merchantData.userDetails.businessThana,
+              'inside the if for bussines thant'
+            );
             this.businessInfoForm.patchValue({
               businessThana: merchantData.userDetails.businessThana,
             });
@@ -784,7 +797,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     const userDetails = {
       organizationName: formValue.businessInfo?.businessName || null,
       businessName: formValue.businessInfo?.businessName || null,
-      typeOfBusiness: formValue.businessInfo?.businessType?.key || null,
+      typeOfBusiness: formValue.businessInfo?.businessType || null,
       businessDivision: formValue.businessInfo?.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo?.businessDistrict?.value || null,
       businessThana: formValue.businessInfo?.businessThana?.value || null,

@@ -839,6 +839,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     const formattedExpiryDate = licenseExpiryDate
       ? moment(licenseExpiryDate).format('YYYY-MM-DD')
       : null;
+    console.log(businessInfo.businessType, 'business type');
 
     return {
       userType: UserType.AGENT,
@@ -863,7 +864,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       userDetails: this.cleanObject({
         organizationName: businessInfo.businessName,
         businessName: businessInfo.businessName,
-        typeOfBusiness: basicInfo.businessType?.value,
+        typeOfBusiness: businessInfo.businessType,
         businessDivision: businessInfo.businessDivision?.value,
         businessDistrict: businessInfo.businessDistrict?.value,
         businessThana: businessInfo.businessThana,
@@ -877,8 +878,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
         tradeLicenseAuthority: licenseInfo.tradeLicenseAuthority,
         tradeLicenseExpiryDate: formattedExpiryDate,
         taxIdNumber: licenseInfo.taxIdNumber,
-        distributorWalletNo: basicInfo.DistributorWalletNo?.value,
-        dsrWalletNo: basicInfo.DSRWalletNo?.value,
+        distributorWalletNo: basicInfo.DistributorWalletNo,
+        dsrWalletNo: basicInfo.DSRWalletNo,
         tradeLicenseAttachment: attachmentInfo.tradeLicense,
       }),
       ekycData: this.cleanObject({
