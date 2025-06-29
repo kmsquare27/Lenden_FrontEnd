@@ -153,7 +153,6 @@ export class ReconciliationService {
     return this.http.get(`${resourceUrl}?${options}`);
   }
 
-
   downloadAggregatorTransactionReport(query: any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl = this.applicationConfigService.getEndpointFor(
@@ -162,5 +161,38 @@ export class ReconciliationService {
     return this.http.get(`${resourceUrl}?${options}`, {
       responseType: 'arraybuffer',
     });
+  }
+
+  getFeatureCodeDropDown() {
+    return this.http.get(
+      this.applicationConfigService.getEndpointFor(
+        `charge-and-fee/transaction-config/transaction-feature-list`
+      )
+    );
+  }
+
+  getLastSettledTransactionDate(transactionFeatureCode: string) {
+    return this.http.get(
+      this.applicationConfigService.getEndpointFor(
+        `payment/settlement/last-settled-transaction-date?transactionFeatureCode=${transactionFeatureCode}`
+      )
+    );
+  }
+
+  getAllGlAccounts() {
+    return this.http.get(
+      this.applicationConfigService.getEndpointFor(
+        `admin/cbs-report/get-gl-accounts`
+      )
+    );
+  }
+  // /api/v1/payment/settlement/get-transaction-count-with-amount?transactionFeatureCode=EU_BILL_PAY_NPOLY_FITINGS&toDate=2025-06-27
+  getTransactionCountWithAmount(transactionFeatureCode?: string, toDate?: string) {
+    const options: any = this.commonService.toQueryString({ transactionFeatureCode, toDate }) ?? '';
+    return this.http.get(
+      this.applicationConfigService.getEndpointFor(
+        `payment/settlement/get-transaction-count-with-amount?${options}`
+      )
+    );
   }
 }
