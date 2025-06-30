@@ -624,7 +624,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
                 );
                 // Optionally set branchName to a fallback value or keep it empty
                 this.bankInfoForm.patchValue({
-                  branchName: null, // or bankInfo.bankBranchName if you want to allow free text
+                  branchName: bankInfo.bankBranchName, // or bankInfo.bankBranchName if you want to allow free text
                   routingNumber: bankInfo.routingNumber,
                 });
               }
@@ -1045,6 +1045,9 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       }
       if (formChanges.basicInfo.nid) {
         ekycDataChanges.nid = currentData.ekycData.nid;
+      }
+      if (formChanges.basicInfo.email) {
+        basicInfoChanges.email = currentData.basicInformation.email;
       }
       if (formChanges.basicInfo.gender) {
         const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
@@ -1481,14 +1484,18 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     );
   }
   onBranchChange(event: any): void {
+    const branchValue = event.value || event;
     if (event.value) {
       const selectedBranch = this.branchList.find(
         (b) => b.value === event.value
       );
       if (selectedBranch) {
-        this.bankInfoForm.patchValue({
-          routingNumber: selectedBranch.routingNumber,
-        });
+        this.bankInfoForm.patchValue(
+          {
+            routingNumber: selectedBranch.routingNumber,
+          },
+          { emitEvent: false }
+        );
       }
     }
   }
