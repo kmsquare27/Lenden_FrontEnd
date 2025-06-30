@@ -6,32 +6,37 @@ import { ReconciliationMerchantDetailsComponent } from './merchant/reconciliatio
 import { ReconciliationAggregatorDetailsComponent } from './aggregator/reconciliation-aggregator-details/reconciliation-aggregator-details.component';
 import { TcsReconciliationComponent } from './tcs-reconciliation/tcs-reconciliation.component';
 import { AggregatorTransactionReportComponent } from './aggregator-transaction-report/aggregator-transaction-report.component';
+import { SettlementComponent } from './settlement/settlement.component';
 
 const routes: Routes = [
   {
     path: 'tcs',
-    component: TcsReconciliationComponent
+    component: TcsReconciliationComponent,
   },
   {
     path: 'merchant',
-    component: ReconciliationMerchantListComponent
+    component: ReconciliationMerchantListComponent,
   },
   {
     path: 'aggregator',
-    component: ReconciliationAggregatorListComponent
+    component: ReconciliationAggregatorListComponent,
   },
   {
     path: 'merchant/details/:id',
-    component: ReconciliationMerchantDetailsComponent
+    component: ReconciliationMerchantDetailsComponent,
   },
   {
     path: 'aggregator/details/:id',
-    component: ReconciliationAggregatorDetailsComponent
+    component: ReconciliationAggregatorDetailsComponent,
   },
   {
     path: 'aggregator-transaction',
-    component: AggregatorTransactionReportComponent
-  }
+    component: AggregatorTransactionReportComponent,
+  },
+  {
+    path: 'settlement',
+    component: SettlementComponent,
+  },
 ];
 
 @NgModule({
