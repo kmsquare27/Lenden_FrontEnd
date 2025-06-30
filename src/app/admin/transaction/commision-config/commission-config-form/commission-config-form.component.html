@@ -13,24 +13,6 @@
           class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
         >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userType"
-              >User Type <span class="required">*</span></label
-            >
-            <p-dropdown
-              [options]="[
-                { label: 'Distributor', value: userTypes.Distributor },
-                { label: 'Agent', value: userTypes.Agent }
-              ]"
-              formControlName="userType"
-              placeholder="Select User Type"
-              [filter]="true"
-            >
-            </p-dropdown>
-            <small class="text-danger" *ngIf="hasError('userType', 'required')">
-              User Type is required
-            </small>
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="transactionFeatureCode"
               >Transaction Feature <span class="required">*</span></label
             >
@@ -51,6 +33,69 @@
               Transaction Feature is required
             </small>
           </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <div class="mb-2">
+              <p-checkbox
+                inputId="isWalletTransferRequired"
+                formControlName="isWalletTransferRequired"
+                [binary]="true"
+              ></p-checkbox>
+              <label for="isWalletTransferRequired" class="mx-2"
+                >Wallet Transfer Required?</label
+              >
+            </div>
+          </div>
+
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="commissionConfigForm.get('isWalletTransferRequired')?.value"
+          >
+            <label htmlFor="userType"
+              >User Type <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="[
+                { label: 'Distributor', value: userTypes.Distributor },
+                { label: 'Agent', value: userTypes.Agent }
+              ]"
+              formControlName="userType"
+              placeholder="Select User Type"
+              [filter]="true"
+            >
+            </p-dropdown>
+            <small class="text-danger" *ngIf="hasError('userType', 'required')">
+              User Type is required
+            </small>
+          </div>
+
+          <div
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            *ngIf="
+              commissionConfigForm.get('isWalletTransferRequired')?.value &&
+              commissionConfigForm.get('userType')?.value
+            "
+          >
+            <label htmlFor="multiWalletId"
+              >Wallet Type <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="walletTypes"
+              [filter]="true"
+              placeholder="Select Wallet Type"
+              optionLabel="value"
+              optionValue="key"
+              formControlName="multiWalletId"
+            >
+            </p-dropdown>
+            <small
+              class="text-danger"
+              *ngIf="hasError('multiWalletId', 'required')"
+            >
+              Wallet Type is required
+            </small>
+          </div>
+
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="slabMinimumAmount">
               Min. Transaction Amount <span class="required">*</span></label
@@ -207,6 +252,9 @@
               ]"
               formControlName="paymentType"
               placeholder="Select Payment Type"
+              styleClass="readonly-dropdown"
+              [ngModel]="paymentTypes.Instant"
+              [disabled]="true"
             >
             </p-dropdown>
             <small
@@ -245,6 +293,24 @@
             <span *ngIf="hasError('paymentDays', 'min')">
               Minimum value is 1
             </span>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="commissionRateCard">Commission Rate Card</label>
+            <textarea
+              pInputTextarea
+              id="commissionRateCard"
+              rows="4"
+              placeholder="Enter JSON configuration object"
+              formControlName="commissionRateCard"
+              class="w-100"
+            ></textarea>
+            <small
+              class="text-danger"
+              *ngIf="hasError('commissionRateCard', 'invalidJson')"
+            >
+              Please enter a valid JSON object
+            </small>
           </div>
         </div>
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">

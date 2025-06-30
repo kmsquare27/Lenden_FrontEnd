@@ -4,6 +4,7 @@ variables:
   GIT_STRATEGY: clone
   DOCKER_BUILDKIT: 1  
   GIT_DEPTH: 0
+  DISCORD_WEBHOOK_URL: https://discord.com/api/webhooks/1386997303956738069/Ob7pPlqKeTMU4RCpi-fDRucrq1Fsr-trdMyI6CrikBe069Iitjy4hZiob6o01bmYvM1_
 
 workflow:
   rules:
@@ -16,6 +17,7 @@ stages:
 - scan
 - clean-scan
 - deploy
+- notify
 
 #######################################################################
 ######                        BUILD IMAGE                          ####
@@ -143,21 +145,6 @@ deploy:
       APP_ENV: dev
       ENV: $APP_ENV
 
-deploy_pre-prod:
-  <<: *deploy_definition
-  variables:
-    APP_ENV: prod
-    ENV: preprod
-    HELM_NAMESPACE: preprod
-    HELM_REPO_URL: $CHARTREPO
-    HELM_KUBECONTEXT: kubernetes-admin@telecash-production
-    TARGET_NAME: "PreProd"
-  tags:
-    - prod-builder
-  when: manual
-  only:
-    - telecash/development/prod
-
 deploy_prod:
   <<: *deploy_definition
   variables:
@@ -175,7 +162,59 @@ deploy_prod:
         HELM_REPO_URL: $DR_CHARTREPO
         HELM_KUBECONTEXT: telecash-dr@telecash-dr
   when: manual
+  only:
+    - telecash/development/prod
+
+
+#######################################################################
+######                           Notify                            ####
+#######################################################################
+
+.notify_template: &notify_template
+  stage: notify
+  tags:
+    - dr-builder
+  script:
+    - |
+      curl -H "Content-Type: application/json" \
+           -X POST \
+           -d "{
+             \"embeds\": [{
+               \"title\": \"${TITLE}- ${CI_PROJECT_NAME}\",
+               \"description\": \"Pipeline #${CI_PIPELINE_ID} ${DESCRIPTION_SUFFIX}\",
+               \"color\": ${COLOR},
+               \"fields\": [
+                 {\"name\": \"Project\", \"value\": \"${CI_PROJECT_NAME}\", \"inline\": true},
+                 {\"name\": \"Branch\", \"value\": \"${CI_COMMIT_REF_NAME}\", \"inline\": true},
+                 {\"name\": \"Commit\", \"value\": \"[${CI_COMMIT_SHORT_SHA}](${CI_PROJECT_URL}/-/commit/${CI_COMMIT_SHA})\", \"inline\": true},
+                 {\"name\": \"Author\", \"value\": \"${CI_COMMIT_AUTHOR%% <*}\", \"inline\": true},
+                 {\"name\": \"Pipeline\", \"value\": \"[View Pipeline](${CI_PIPELINE_URL})\", \"inline\": true}
+               ],
+               \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%S.000Z)\"
+             }]
+           }" \
+           $DISCORD_WEBHOOK_URL
+
+notify_success:
+  <<: *notify_template
+  variables:
+    TITLE: "✅ Pipeline Success"
+    DESCRIPTION_SUFFIX: "completed successfully"
+    COLOR: "65280"
   needs:
-    - deploy_pre-prod
+    - deploy_prod
+  when: on_success
+  only:
+    - telecash/development/prod
+
+notify_failure:
+  <<: *notify_template
+  variables:
+    TITLE: "❌ Pipeline Failed"
+    DESCRIPTION_SUFFIX: "failed"
+    COLOR: "16711680"
+  needs:
+    - deploy_prod
+  when: on_failure
   only:
     - telecash/development/prod

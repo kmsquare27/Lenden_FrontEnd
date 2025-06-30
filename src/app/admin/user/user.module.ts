@@ -11,6 +11,7 @@ import { ConfirmationService } from 'primeng/api';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { DevicelistComponent } from './devicelist/devicelist.component';
 import { InputTextareaModule } from 'primeng/inputtextarea';
+import { FileUploadModule } from 'primeng/fileupload';
 @NgModule({
   declarations: [
     UserManagementComponent,
@@ -27,6 +28,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
     FormsModule,
     SharedModule,
     InputTextareaModule,
+    FileUploadModule,
   ],
   providers: [ConfirmationService],
 })

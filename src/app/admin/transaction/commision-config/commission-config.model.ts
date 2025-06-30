@@ -1,4 +1,4 @@
-import { QueryModel } from "src/app/shared/common/query.model";
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 export interface ICommissionConfig {
   id: number;
@@ -11,6 +11,11 @@ export interface ICommissionConfig {
   paymentType: number;
   paymentDays: number;
   isActive: boolean;
+  slabMinimumAmount: number;
+  slabMaximumAmount: number;
+  isWalletTransferRequired: boolean;
+  multiWalletId: number | null;
+  commissionRateCard: string | null;
 }
 
 export class ICommissionConfigFilter extends QueryModel {
@@ -19,7 +24,6 @@ export class ICommissionConfigFilter extends QueryModel {
   selectorName?: any | null;
   selectorCode?: any | null;
 }
-
 
 export enum UserType {
   Distributor = 4,

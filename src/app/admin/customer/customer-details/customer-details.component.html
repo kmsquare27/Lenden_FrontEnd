@@ -7,12 +7,6 @@
       <i class="pi pi-arrow-left mr-2"></i>
       Back
     </button>
-    <button
-      (click)="navigateToEdit()"
-      class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-    >
-      Edit Customer
-    </button>
   </div>
 
   <!-- Header Section -->
@@ -34,7 +28,9 @@
             <span class="text-xl font-bold text-gray-800">
               {{
                 customer?.currentBalance
-                  ? formatNumberWithFourDecimals(customer.currentBalance || '') + " ৳"
+                  ? formatNumberWithFourDecimals(
+                      customer.currentBalance || ""
+                    ) + " ৳"
                   : "0.00 ৳"
               }}
             </span>
