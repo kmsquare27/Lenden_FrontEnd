@@ -13,6 +13,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 export class CommissionConfigService {
   protected resourceUrl: string;
   protected requestUrl: string;
+  protected multiWalletUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -26,6 +27,8 @@ export class CommissionConfigService {
     this.requestUrl = this.applicationConfigService.getRequestUrlFor(
       'charge-and-fee/commission-config'
     );
+    this.multiWalletUrl =
+      this.applicationConfigService.getEndpointFor('multi-wallet');
   }
 
   create(data: any, displayData: any, remarksDetails: any): Observable<any> {
@@ -55,11 +58,18 @@ export class CommissionConfigService {
   }
 
   find(id: string): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/details/${id}`, { observe: 'response' });
+    return this.http.get<any>(`${this.resourceUrl}/details/${id}`, {
+      observe: 'response',
+    });
   }
 
   query(query?: any): Observable<any[]> {
     const options: any = this.commonService.toQueryString(query);
     return this.http.get<any[]>(`${this.resourceUrl}/all?${options}`);
+  }
+
+  getWalletListByUserType(userType: number): Observable<any> {
+    const api = `${this.multiWalletUrl}/wallet/get-list-by-user-type/${userType}`;
+    return this.http.get<any>(api);
   }
 }

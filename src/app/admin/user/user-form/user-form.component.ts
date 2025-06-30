@@ -16,6 +16,8 @@ import { RoleService } from '../../role/role.service';
 import { UserManagementService } from '../user-management.service';
 import { AdminUser } from '../user.model';
 import { TempRequestService } from './../../../core/services/temp-request.service';
+import { FileService } from 'src/app/core/services/file.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
   selector: 'app-user-form',
@@ -34,6 +36,7 @@ export class UserFormComponent implements OnInit {
   dropdownOptions: any = {
     GENDER: [],
   };
+  imagePreview: string = '';
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -43,7 +46,9 @@ export class UserFormComponent implements OnInit {
     private roleService: RoleService,
     private tempRequestService: TempRequestService,
     private nidlengthvalidator: NidlengthvalidationService,
-    private dropdownservice: DropDownServiceService
+    private dropdownservice: DropDownServiceService,
+    private commonService: CommonService,
+    private fileService: FileService
   ) {}
 
   ngOnInit(): void {
@@ -160,6 +165,7 @@ export class UserFormComponent implements OnInit {
       presentAddress: new FormControl(this.userData?.presentAddress ?? '', [
         Validators.required,
       ]),
+      picture: new FormControl(null),
       permanentAddress: new FormControl(this.userData?.permanentAddress ?? '', [
         Validators.required,
       ]),
@@ -303,5 +309,46 @@ export class UserFormComponent implements OnInit {
     return AgeValidatorService.getErrorMessage(
       this.userForm?.get('dob') || null
     );
+  }
+
+  onPictureFileChange(event: any): void {
+    const file =
+      event && event.files && event.files.length > 0 ? event.files[0] : null;
+    if (!file) return;
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    const allowedTypes = ['image/jpeg', 'image/png'];
+    if (file.size > maxSize || !allowedTypes.includes(file.type)) {
+      this.alertService.showCommonAlertMessage(
+        'Invalid file type or size',
+        'ERROR'
+      );
+      return;
+    }
+    this.imagePreview = '';
+    if (!this.userForm) return;
+    this.userForm.get('picture')!.setValue(null);
+    const formData = new FormData();
+    formData.append('file', file);
+    this.fileService.public(formData).subscribe({
+      next: (res: any) => {
+        if (res.body?.data) {
+          if (!this.userForm) return;
+          this.userForm.get('picture')!.setValue(res.body.data);
+          this.userForm.get('picture')!.markAsTouched();
+          this.imagePreview = this.commonService.getImageUrl(res.body.data);
+          this.userForm.markAsDirty();
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 }

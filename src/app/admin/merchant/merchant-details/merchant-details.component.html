@@ -1,56 +1,74 @@
 <div class="container mx-auto px-2 py-2">
   <!-- Back Button -->
   <div class="mb-2 flex justify-between">
-    <button (click)="goBack()"
-      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
+    <button
+      (click)="goBack()"
+      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
+    >
       <i class="pi pi-arrow-left mr-2"></i>
       Back
     </button>
-    <button *ngIf="merchant?.userType === 2" (click)="navigateTo('/admin/merchant/edit')"
+    <!-- <button *ngIf="merchant?.userType === 2" (click)="navigateTo('/admin/merchant/edit')"
       class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
       Edit Merchant
     </button>
     <button *ngIf="merchant?.userType === 8" (click)="navigateTo('/admin/pra/edit')"
       class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
       Edit PRA
-    </button>
+    </button> -->
   </div>
-  <div *ngIf="merchant?.userType === 2" class="bg-[#FAF2DB] p-2 mb-4 rounded-md flex items-center justify-between">
+  <div
+    *ngIf="merchant?.userType === 2"
+    class="bg-[#FAF2DB] p-2 mb-4 rounded-md flex items-center justify-between"
+  >
     <p class="text-black text-lg font-inter">Charge Configuration</p>
 
     <div class="flex flex-row space-x-4">
       <div class="flex items-center gap-2">
-        <img [src]="
+        <img
+          [src]="
             chargeConfigStatus === 'pending'
               ? 'assets/images/svg/warning.svg'
               : 'assets/images/svg/check-1.svg'
-          " class="w-5 h-5" alt="status icon" />
+          "
+          class="w-5 h-5"
+          alt="status icon"
+        />
         <p class="text-black font-medium">
           Charge Configuration Status:
-          <span [ngClass]="{
+          <span
+            [ngClass]="{
               'text-red-600 font-semibold': chargeConfigStatus === 'pending',
               'text-[#17A15F] font-semibold': chargeConfigStatus === 'completed'
-            }">
+            }"
+          >
             {{ chargeConfigStatus === "pending" ? "Pending" : "Completed" }}
           </span>
         </p>
       </div>
 
-      <button class="bg-[#0083CB] px-2 py-1 text-white flex rounded-md items-center"
-        [routerLink]="['/admin/merchant/charge-config', merchant?.phoneNo]" [queryParams]="{
+      <button
+        class="bg-[#0083CB] px-2 py-1 text-white flex rounded-md items-center"
+        [routerLink]="['/admin/merchant/charge-config', merchant?.phoneNo]"
+        [queryParams]="{
           businessName: merchant?.userDetails?.businessName,
           organizationName: merchant?.userDetails?.organizationName,
           mode: chargeConfigStatus === 'completed' ? 'edit' : 'create'
-        }">
-        <img [src]="
+        }"
+      >
+        <img
+          [src]="
             chargeConfigStatus === 'pending'
               ? 'assets/images/svg/setting-1.svg'
               : 'assets/images/svg/eye.svg'
-          " class="w-4 h-4 mr-1" alt="button icon" />
+          "
+          class="w-4 h-4 mr-1"
+          alt="button icon"
+        />
         {{
-        chargeConfigStatus === "pending"
-        ? "Charge Config"
-        : "View Charge Config"
+          chargeConfigStatus === "pending"
+            ? "Charge Config"
+            : "View Charge Config"
         }}
       </button>
     </div>
@@ -65,29 +83,41 @@
         <div class="flex items-center gap-4">
           <!-- Balance Display -->
           <div
-            class="ring-2 ring-blue-100 rounded-lg px-6 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 shadow-sm hover:shadow-md transition-all duration-300">
+            class="ring-2 ring-blue-100 rounded-lg px-6 py-2 bg-gradient-to-r from-blue-50 to-indigo-50 shadow-sm hover:shadow-md transition-all duration-300"
+          >
             <div class="flex items-center gap-3">
-              <span class="text-sm text-blue-600 font-medium uppercase tracking-wide">Account Balance:</span>
+              <span
+                class="text-sm text-blue-600 font-medium uppercase tracking-wide"
+                >Account Balance:</span
+              >
               <span class="text-xl font-bold text-gray-800">
                 {{
-                merchant?.currentBalance
-                ? formatNumberWithFourDecimals(merchant.currentBalance || '') + " ৳"
-                : "0.00 ৳"
+                  merchant?.currentBalance
+                    ? formatNumberWithFourDecimals(
+                        merchant.currentBalance || ""
+                      ) + " ৳"
+                    : "0.00 ৳"
                 }}
               </span>
             </div>
           </div>
           <!-- Status Badge -->
-          <span class="px-4 py-2 rounded-full font-medium shadow-sm transition-all duration-300" [ngClass]="{
+          <span
+            class="px-4 py-2 rounded-full font-medium shadow-sm transition-all duration-300"
+            [ngClass]="{
               'bg-gradient-to-r from-green-100 to-green-200 text-green-800 hover:shadow-md':
                 merchant?.basicInformation?.isActive,
               'bg-gradient-to-r from-red-100 to-red-200 text-red-800 hover:shadow-md':
                 !merchant?.basicInformation?.isActive
-            }">
-            <i class="pi" [ngClass]="{
+            }"
+          >
+            <i
+              class="pi"
+              [ngClass]="{
                 'pi-check-circle mr-1': merchant?.basicInformation?.isActive,
                 'pi-times-circle mr-1': !merchant?.basicInformation?.isActive
-              }"></i>
+              }"
+            ></i>
             {{ merchant?.basicInformation?.isActive ? "Active" : "Inactive" }}
           </span>
         </div>
@@ -368,13 +398,19 @@
             NID Front Side
           </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div *ngIf="isImageLoading(merchant?.ekycData?.nidFrontImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+            <div
+              *ngIf="isImageLoading(merchant?.ekycData?.nidFrontImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
+            >
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image *ngIf="merchant?.ekycData?.nidFrontImageData"
-              [src]="getImageUrl(merchant?.ekycData?.nidFrontImageData)" alt="NID Front" [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg">
+            <p-image
+              *ngIf="merchant?.ekycData?.nidFrontImageData"
+              [src]="getImageUrl(merchant?.ekycData?.nidFrontImageData)"
+              alt="NID Front"
+              [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg"
+            >
             </p-image>
           </div>
         </div>
@@ -384,13 +420,19 @@
             NID Back Side
           </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div *ngIf="isImageLoading(merchant?.ekycData?.nidBackImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+            <div
+              *ngIf="isImageLoading(merchant?.ekycData?.nidBackImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
+            >
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image *ngIf="merchant?.ekycData?.nidBackImageData"
-              [src]="getImageUrl(merchant?.ekycData?.nidBackImageData)" alt="NID Back" [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg">
+            <p-image
+              *ngIf="merchant?.ekycData?.nidBackImageData"
+              [src]="getImageUrl(merchant?.ekycData?.nidBackImageData)"
+              alt="NID Back"
+              [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg"
+            >
             </p-image>
           </div>
         </div>
@@ -400,13 +442,19 @@
             Signature
           </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div *ngIf="isImageLoading(merchant?.ekycData?.signatureImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+            <div
+              *ngIf="isImageLoading(merchant?.ekycData?.signatureImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
+            >
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image *ngIf="merchant?.ekycData?.signatureImageData"
-              [src]="getImageUrl(merchant?.ekycData?.signatureImageData)" alt="Signature" [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg">
+            <p-image
+              *ngIf="merchant?.ekycData?.signatureImageData"
+              [src]="getImageUrl(merchant?.ekycData?.signatureImageData)"
+              alt="Signature"
+              [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg"
+            >
             </p-image>
           </div>
         </div>
@@ -414,30 +462,46 @@
         <div *ngIf="merchant?.ekycData?.liveSelfieImageData" class="space-y-2">
           <h3 class="text-lg font-medium text-gray-700 text-center">Photo</h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div *ngIf="isImageLoading(merchant?.ekycData?.liveSelfieImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+            <div
+              *ngIf="isImageLoading(merchant?.ekycData?.liveSelfieImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
+            >
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image *ngIf="merchant?.ekycData?.liveSelfieImageData"
-              [src]="getImageUrl(merchant?.ekycData?.liveSelfieImageData)" alt="Photo" [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg">
+            <p-image
+              *ngIf="merchant?.ekycData?.liveSelfieImageData"
+              [src]="getImageUrl(merchant?.ekycData?.liveSelfieImageData)"
+              alt="Photo"
+              [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg"
+            >
             </p-image>
           </div>
         </div>
         <!-- Trade License -->
-        <div *ngIf="merchant?.userDetails?.tradeLicenseAttachment" class="space-y-2">
+        <div
+          *ngIf="merchant?.userDetails?.tradeLicenseAttachment"
+          class="space-y-2"
+        >
           <h3 class="text-lg font-medium text-gray-700 text-center">
             Trade License
           </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div *ngIf="
+            <div
+              *ngIf="
                 isImageLoading(merchant?.userDetails?.tradeLicenseAttachment)
-              " class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+              "
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
+            >
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image *ngIf="merchant?.userDetails?.tradeLicenseAttachment"
-              [src]="getImageUrl(merchant?.userDetails?.tradeLicenseAttachment)" alt="Trade License" [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg">
+            <p-image
+              *ngIf="merchant?.userDetails?.tradeLicenseAttachment"
+              [src]="getImageUrl(merchant?.userDetails?.tradeLicenseAttachment)"
+              alt="Trade License"
+              [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg"
+            >
             </p-image>
           </div>
         </div>

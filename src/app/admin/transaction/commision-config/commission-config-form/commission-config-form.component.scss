@@ -1,0 +1,8 @@
+::ng-deep {
+  .readonly-dropdown {
+    .p-dropdown {
+      pointer-events: none;
+      background-color: #f9f9f9; // optional: gray it out
+    }
+  }
+}

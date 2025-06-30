@@ -1417,12 +1417,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         .updateDistributor(changedFields, this.originalData)
         .subscribe({
           next: (res: any) => {
-            this.handleSubmitResponse(res);
+            this.alertService.showSuccessMessage(res.responseMessage);
+            this.router.navigate(['/admin/agent/all']);
           },
           error: (err: any) => {
             this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
+              err.error?.responseMessage || 'An error occurred',
+              err.error?.responseCode || 'ERROR'
             );
           },
         });

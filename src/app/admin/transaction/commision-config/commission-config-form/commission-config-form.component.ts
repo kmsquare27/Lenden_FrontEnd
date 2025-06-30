@@ -24,6 +24,13 @@ interface CommissionSelectorType {
   selectorType: string;
 }
 
+interface WalletType {
+  key: number;
+  value: string;
+  code?: string;
+  description?: string;
+}
+
 @Component({
   selector: 'app-commission-config-form',
   templateUrl: './commission-config-form.component.html',
@@ -35,6 +42,7 @@ export class CommissionConfigFormComponent implements OnInit {
   isEditMode = false;
   transactionFeatures: TransactionFeature[] = [];
   commissionSelectors: CommissionSelectorType[] = [];
+  walletTypes: WalletType[] = [];
   previousData: any;
   updatedData: any;
   remarksDetails: any;
@@ -82,9 +90,6 @@ export class CommissionConfigFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // this.initForm();
-    // this.loadDropDownData();
-    // this.setupFormValidation();
     this.getConfigSelectors();
     const id = this.activatedRoute.snapshot.params['id'] || null;
     if (id !== null) {
@@ -101,21 +106,25 @@ export class CommissionConfigFormComponent implements OnInit {
       userType: this.commissionConfigDetails?.userType,
       transactionFeatureCode:
         this.commissionConfigDetails?.transactionFeatureCode,
-      slabMinimumAmount: this.commissionConfigDetails?.slabMinimumAmount, // New field
-      slabMaximumAmount: this.commissionConfigDetails?.slabMaximumAmount, // New field
+      slabMinimumAmount: this.commissionConfigDetails?.slabMinimumAmount,
+      slabMaximumAmount: this.commissionConfigDetails?.slabMaximumAmount,
       fixedCommissionValue: this.commissionConfigDetails?.fixedCommissionValue,
       commissionSelector: this.commissionConfigDetails?.commissionSelector,
       paymentType: this.commissionConfigDetails?.paymentType,
       paymentDays: this.commissionConfigDetails?.paymentDays,
       percentageCommission: this.commissionConfigDetails?.percentageCommission,
       isActive: this.commissionConfigDetails?.isActive,
+      isWalletTransferRequired:
+        this.commissionConfigDetails?.isWalletTransferRequired,
+      multiWalletId: this.commissionConfigDetails?.multiWalletId,
+      commissionRateCard: this.commissionConfigDetails?.commissionRateCard,
     };
     this.updatedData = {
       userType: this.commissionConfigForm?.value?.userType,
       transactionFeatureCode:
         this.commissionConfigForm?.value?.transactionFeatureCode,
-      slabMinimumAmount: this.commissionConfigForm?.value?.slabMinimumAmount, // New field
-      slabMaximumAmount: this.commissionConfigForm?.value?.slabMaximumAmount, // New field
+      slabMinimumAmount: this.commissionConfigForm?.value?.slabMinimumAmount,
+      slabMaximumAmount: this.commissionConfigForm?.value?.slabMaximumAmount,
       fixedCommissionValue:
         this.commissionConfigForm?.value?.fixedCommissionValue,
       commissionSelector: this.commissionConfigForm?.value?.commissionSelector,
@@ -124,15 +133,21 @@ export class CommissionConfigFormComponent implements OnInit {
       percentageCommission:
         this.commissionConfigForm?.value?.percentageCommission,
       isActive: this.commissionConfigForm?.value?.isActive,
+      isWalletTransferRequired:
+        this.commissionConfigForm?.value?.isWalletTransferRequired,
+      multiWalletId: this.commissionConfigForm?.value?.multiWalletId,
+      commissionRateCard: this.commissionConfigForm?.value?.commissionRateCard,
     };
   }
 
   private initForm(): void {
     this.commissionConfigForm = this.fb.group({
-      userType: [UserType.Distributor, [Validators.required]],
       transactionFeatureCode: ['', [Validators.required]],
-      slabMinimumAmount: [null, [Validators.required, Validators.min(0)]], // New field
-      slabMaximumAmount: [null, [Validators.required, Validators.min(0)]], // New field
+      isWalletTransferRequired: [false],
+      userType: [null],
+      multiWalletId: [null],
+      slabMinimumAmount: [null, [Validators.required, Validators.min(0)]],
+      slabMaximumAmount: [null, [Validators.required, Validators.min(0)]],
       fixedCommissionValue: [null, [Validators.required, Validators.min(0)]],
       commissionSelector: [CommissionSelector.Fixed, [Validators.required]],
       paymentType: [PaymentType.Instant, [Validators.required]],
@@ -142,11 +157,24 @@ export class CommissionConfigFormComponent implements OnInit {
         [Validators.required, Validators.min(0), Validators.max(100)],
       ],
       isActive: [true, [Validators.required]],
+      commissionRateCard: [null, [this.jsonValidator()]],
     });
 
-    // Only monitor paymentType for paymentDays dependency
+    // Monitor paymentType for paymentDays dependency
     this.commissionConfigForm.get('paymentType')?.valueChanges.subscribe(() => {
       this.updatePaymentDaysValidation();
+    });
+
+    // Monitor isWalletTransferRequired for wallet fields dependency
+    this.commissionConfigForm
+      .get('isWalletTransferRequired')
+      ?.valueChanges.subscribe(() => {
+        this.updateWalletFieldsValidation();
+      });
+
+    // Monitor userType for wallet type dependency
+    this.commissionConfigForm.get('userType')?.valueChanges.subscribe(() => {
+      this.onUserTypeChange();
     });
   }
 
@@ -165,8 +193,11 @@ export class CommissionConfigFormComponent implements OnInit {
   }
 
   private setupFormValidation(): void {
-    // Combine all form control subscriptions
-    const formControls = ['paymentType', 'commissionSelector'];
+    const formControls = [
+      'paymentType',
+      'commissionSelector',
+      'isWalletTransferRequired',
+    ];
     formControls.forEach((control) => {
       this.commissionConfigForm.get(control)?.valueChanges.subscribe(() => {
         this.updateValidators();
@@ -190,9 +221,87 @@ export class CommissionConfigFormComponent implements OnInit {
     paymentDaysControl?.updateValueAndValidity();
   }
 
+  private updateWalletFieldsValidation(): void {
+    const isWalletTransferRequired = this.commissionConfigForm.get(
+      'isWalletTransferRequired'
+    )?.value;
+    const userTypeControl = this.commissionConfigForm.get('userType');
+    const multiWalletIdControl = this.commissionConfigForm.get('multiWalletId');
+
+    if (isWalletTransferRequired) {
+      userTypeControl?.setValidators([Validators.required]);
+      multiWalletIdControl?.setValidators([Validators.required]);
+    } else {
+      userTypeControl?.clearValidators();
+      multiWalletIdControl?.clearValidators();
+      userTypeControl?.setValue(null);
+      multiWalletIdControl?.setValue(null);
+      this.walletTypes = [];
+    }
+
+    userTypeControl?.updateValueAndValidity();
+    multiWalletIdControl?.updateValueAndValidity();
+  }
+
   private updateValidators(): void {
     this.updatePaymentDaysValidation();
-    // Add any other validation updates here if needed
+    this.updateWalletFieldsValidation();
+  }
+
+  onUserTypeChange(): void {
+    const userType = this.commissionConfigForm.get('userType')?.value;
+    const multiWalletIdControl = this.commissionConfigForm.get('multiWalletId');
+
+    if (
+      userType &&
+      this.commissionConfigForm.get('isWalletTransferRequired')?.value
+    ) {
+      this.loadWalletTypes(userType);
+      multiWalletIdControl?.setValue(null);
+    } else {
+      this.walletTypes = [];
+      multiWalletIdControl?.setValue(null);
+    }
+  }
+
+  loadWalletTypes(userType: number): void {
+    this.commissionConfigService.getWalletListByUserType(userType).subscribe({
+      next: (response: any) => {
+        if (response?.data && response.data.length > 0) {
+          this.walletTypes = response.data.map((item: any) => ({
+            key: item.key,
+            value: item.value,
+            code: item.code,
+            description: item.description,
+          }));
+        } else {
+          this.walletTypes = [];
+        }
+      },
+      error: (error: any) => {
+        console.error('Error loading wallet types:', error);
+        this.walletTypes = [];
+        this.alertService.showCommonAlertMessage(
+          'Error loading wallet types',
+          'ERROR'
+        );
+      },
+    });
+  }
+
+  jsonValidator() {
+    return (control: any) => {
+      if (!control.value) {
+        return null;
+      }
+
+      try {
+        JSON.parse(control.value);
+        return null;
+      } catch (e) {
+        return { invalidJson: true };
+      }
+    };
   }
 
   onSubmit(): void {
@@ -254,7 +363,7 @@ export class CommissionConfigFormComponent implements OnInit {
       .create(formValue, this.displayData, this.remarksDetails)
       .subscribe({
         next: (res: any) => {
-          this.alertService.showCommonAlertMessage(
+          this.alertService.showSuccessMessage(
             res.body.responseMessage,
             res.body.responseCode
           );
