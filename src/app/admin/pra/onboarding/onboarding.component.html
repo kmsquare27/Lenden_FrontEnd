@@ -925,7 +925,8 @@
               <p-dropdown
                 id="bank"
                 [options]="branchList"
-                optionLabel="branchName"
+                optionLabel="label"
+                optionValue="value"
                 formControlName="branchName"
                 (onChange)="onBranchChange($event)"
                 [placeholder]="'Select Bank'"

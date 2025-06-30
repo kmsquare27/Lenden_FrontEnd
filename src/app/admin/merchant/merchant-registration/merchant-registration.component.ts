@@ -357,7 +357,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       (opt: DropdownOption) =>
         opt.label === merchantData.userDetails?.typeOfBusiness
     );
-    console.log(businessTypeOption, 'from populate merchant data');
 
     this.basicInfoForm.patchValue({
       userType: UserType.MERCHANT,
@@ -1188,6 +1187,9 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       }
       if (formChanges.basicInfo.occupation) {
         basicInfoChanges.occupation = currentData.basicInformation.occupation;
+      }
+      if (formChanges.basicInfo.email) {
+        basicInfoChanges.email = currentData.basicInformation.email;
       }
       if (formChanges.basicInfo.presentaddress) {
         ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;

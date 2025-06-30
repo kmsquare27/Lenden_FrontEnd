@@ -397,19 +397,12 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         }
       }
 
-      // Business Info
-      console.log('businessTypeOption:', businessTypeOption);
       this.businessInfoForm.patchValue({
         businessName: merchantData.userDetails?.businessName || '',
-        businessType: businessTypeOption ? businessTypeOption : '',
+        businessType: businessTypeOption ? businessTypeOption.key : '',
         businessAddress: merchantData.userDetails?.businessAddress || '',
       });
-      console.log(
-        'businessType set to:',
-        businessTypeOption ? businessTypeOption : ''
-      );
 
-      // Business Address
       if (merchantData.userDetails?.businessDivision) {
         const businessDivisionValue = {
           label: merchantData.userDetails.businessDivision,
@@ -429,16 +422,16 @@ export class OnboardingComponent implements OnInit, OnDestroy {
           });
           await this.loadBusinessThanas(businessDistrictValue.value);
           console.log(
-            businessDistrictValue.value,
-            'bussiness distice in edit mode.'
+            merchantData.userDetails?.businessThana,
+            'call for thana value in patching'
           );
           if (merchantData.userDetails?.businessThana) {
-            console.log(
-              merchantData.userDetails.businessThana,
-              'inside the if for bussines thant'
-            );
+            const businessThanaValue = {
+              label: merchantData.userDetails.businessThana,
+              value: merchantData.userDetails.businessThana,
+            };
             this.businessInfoForm.patchValue({
-              businessThana: merchantData.userDetails.businessThana,
+              businessThana: businessThanaValue,
             });
           }
         }
@@ -501,9 +494,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       // Mark form as pristine and untouched
       this.registrationForm.markAsPristine();
       this.registrationForm.markAsUntouched();
-
-      console.log('=== Form Population Complete ===');
-      console.log('Initial Form Values:', this.initialFormValues);
     } catch (error) {
       console.error('Error populating form:', error);
       this.alertService.showCommonAlertMessage(
@@ -635,13 +625,23 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   onBankChange(): void {
     const bank = this.bankInfoForm.get('bankName')?.value;
     if (!bank) return;
+    this.bankInfoForm.patchValue({
+      branchName: null,
+      routingNumber: null,
+    });
+
+    this.branchList = [];
     this.dropdownservice.getBranches(bank).subscribe({
       next: (response: any) => {
         if (
           response.responseCode === 'S100000' &&
           Array.isArray(response.data)
         ) {
-          this.branchList = response.data;
+          this.branchList = response.data.map((b: any) => ({
+            label: b.branchName,
+            value: b.branchName,
+            routingNumber: b.routingNumber,
+          }));
         } else {
           this.alertService.showCommonAlertMessage(
             'Failed to load branches',
@@ -815,6 +815,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       tradeLicenseExpiryDate: formattedExpiryDate || null,
       distributorWalletNo: formValue.basicInfo?.phone || null,
     };
+    console.log(userDetails, 'before clean');
 
     const ekycData = {
       fullName: formValue.basicInfo?.fullName || null,
@@ -841,7 +842,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       bankAccountNo: formValue.bankInfo?.accountNumber || null,
       bankAccountName: formValue.bankInfo?.accountName || null,
       bankName: formValue.bankInfo?.bankName || null,
-      bankBranchName: formValue.bankInfo?.branchName?.branchName || null,
+      bankBranchName: formValue.bankInfo?.branchName || null,
       routingNumber: formValue.bankInfo?.routingNumber || null,
     };
     console.log(bankInformation, 'bankinfo before cean');
@@ -937,13 +938,13 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         .updatePra(changedFields, this.originalData)
         .subscribe({
           next: (res: any) => {
-            console.log('res--->', res);
-            this.handleSubmitResponse(res);
+            this.alertService.showSuccessMessage(res.responseMessage);
+            this.router.navigate(['/admin/agent/all']);
           },
           error: (err: any) => {
             this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
+              err.error?.responseMessage || 'An error occurred',
+              err.error?.responseCode || 'ERROR'
             );
           },
         });
@@ -985,15 +986,21 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   }
 
   onBranchChange(event: any): void {
-    console.log('inside the branch change');
-    if (event.value) {
-      console.log(event.value, 'this event');
-      const selectedBranch = event.value;
-      console.log(selectedBranch);
+    const selectedBranchValue = event.value;
+    if (selectedBranchValue) {
+      // Find the complete branch object from branchList
+      const selectedBranch = this.branchList.find(
+        (b) => b.value === selectedBranchValue
+      );
+
       if (selectedBranch) {
-        this.bankInfoForm.patchValue({
-          routingNumber: selectedBranch.routingNumber,
-        });
+        this.bankInfoForm.patchValue(
+          {
+            branchName: selectedBranch.value,
+            routingNumber: selectedBranch.routingNumber || '',
+          },
+          { emitEvent: false }
+        ); // Prevent infinite loops
       }
     }
   }
@@ -1275,31 +1282,26 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.bankInfo = res?.body?.data?.data[0];
-          console.log('bankInfo', this.bankInfo);
-          console.log('bankList', this.bankList);
 
           if (this.bankInfo) {
-            console.log('Patching bank info form with:', {
-              accountNumber: this.bankInfo.bankAccountNumber,
-              accountName: this.bankInfo.bankAccountName,
-              routingNumber: this.bankInfo.routingNumber,
-            });
+            // First patch the basic fields
             this.bankInfoForm.patchValue({
               accountNumber: this.bankInfo.bankAccountNumber,
               accountName: this.bankInfo.bankAccountName,
               routingNumber: this.bankInfo.routingNumber,
             });
 
+            // Find and set the bank
             const bankName = this.bankList.find(
               (bank) => bank.label === this.bankInfo.bankName
             );
-            console.log('Found bank:', bankName);
 
             if (bankName) {
               this.bankInfoForm.patchValue({
                 bankName: bankName.value,
               });
 
+              // Load branches for this bank
               this.dropdownservice.getBranches(bankName.value).subscribe({
                 next: (branchResponse: any) => {
                   if (
@@ -1312,19 +1314,21 @@ export class OnboardingComponent implements OnInit, OnDestroy {
                       routingNumber: b.routingNumber,
                     }));
 
+                    // After branches are loaded, find and set the branch
                     const branch = this.branchList.find(
                       (b) => b.label === this.bankInfo.bankBranchName
                     );
 
                     if (branch) {
-                      console.log('branch value', branch);
                       this.bankInfoForm.patchValue({
                         branchName: branch.value,
                         routingNumber:
                           this.bankInfo.routingNumber || branch.routingNumber,
                       });
                     } else {
+                      // If branch not found, keep the routing number from API
                       this.bankInfoForm.patchValue({
+                        branchName: this.bankInfo.bankBranchName,
                         routingNumber: this.bankInfo.routingNumber,
                       });
                     }
@@ -1332,38 +1336,26 @@ export class OnboardingComponent implements OnInit, OnDestroy {
                     this.initialFormValues.bankInfo =
                       this.bankInfoForm.getRawValue();
                     this.bankInfoForm.markAsPristine();
-                    console.log(
-                      'Updated initial bankInfo values:',
-                      this.initialFormValues.bankInfo
-                    );
                   }
                 },
                 error: (error) => {
-                  console.error('Error loading bank branches:', error);
+                  console.error('Error loading branches:', error);
+                  // If branch loading fails, keep the routing number from API
                   this.bankInfoForm.patchValue({
                     routingNumber: this.bankInfo.routingNumber,
                   });
-
                   this.initialFormValues.bankInfo =
                     this.bankInfoForm.getRawValue();
                   this.bankInfoForm.markAsPristine();
-                  console.log(
-                    'Updated initial bankInfo values (error case):',
-                    this.initialFormValues.bankInfo
-                  );
                 },
               });
             } else {
+              // If bank not found, keep the routing number from API
               this.bankInfoForm.patchValue({
                 routingNumber: this.bankInfo.routingNumber,
               });
-
               this.initialFormValues.bankInfo = this.bankInfoForm.getRawValue();
               this.bankInfoForm.markAsPristine();
-              console.log(
-                'Updated initial bankInfo values (no bank found):',
-                this.initialFormValues.bankInfo
-              );
             }
           }
         } else {
@@ -1381,7 +1373,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       },
     });
   }
-
   private trackFormChanges(): void {
     if (this.formChangesSubscription) {
       this.formChangesSubscription.unsubscribe();
@@ -1588,6 +1579,9 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       if (formChanges.basicInfo.occupation) {
         basicInfoChanges.occupation = currentData.basicInformation.occupation;
       }
+      if (formChanges.basicInfo.email) {
+        basicInfoChanges.email = currentData.basicInformation.email;
+      }
       if (formChanges.basicInfo.presentaddress) {
         ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
       }
@@ -1748,7 +1742,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       }
     }
 
-    console.log('Changed fields:', changes);
     return changes;
   }
   private loadInitialData(): void {

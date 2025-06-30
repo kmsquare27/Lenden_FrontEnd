@@ -1167,6 +1167,9 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       if (formChanges.basicInfo.nid) {
         ekycDataChanges.nid = currentData.ekycData.nid;
       }
+      if (formChanges.basicInfo.email) {
+        basicInfoChanges.email = currentData.basicInformation.email;
+      }
       if (formChanges.basicInfo.gender) {
         const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
         ekycDataChanges.gender =

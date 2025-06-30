@@ -294,22 +294,20 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
         // Populate form after all data is loaded
         await this.populateFormWithAgentData(this.originalData);
 
-        // Store initial form values and start tracking changes
-        this.initialFormValues = {
-          basicInfo: this.basicInfoForm.getRawValue(),
-          businessInfo: this.businessInfoForm.getRawValue(),
-          introducerInfo: this.introducerInfoForm.getRawValue(),
-          nomineeInfo: this.nomineeInfoForm.getRawValue(),
-          licenseInfo: this.licenseInfoForm.getRawValue(),
-          attachmentInfo: this.attachmentInfoForm.getRawValue(),
-        };
-
-        // Mark form as pristine after population
-        this.registrationForm.markAsPristine();
-        this.registrationForm.markAsUntouched();
-
-        // Start tracking form changes
-        this.trackFormChanges();
+        // Wait for all async patching to finish
+        setTimeout(() => {
+          this.initialFormValues = {
+            basicInfo: this.basicInfoForm.getRawValue(),
+            businessInfo: this.businessInfoForm.getRawValue(),
+            introducerInfo: this.introducerInfoForm.getRawValue(),
+            nomineeInfo: this.nomineeInfoForm.getRawValue(),
+            licenseInfo: this.licenseInfoForm.getRawValue(),
+            attachmentInfo: this.attachmentInfoForm.getRawValue(),
+          };
+          this.registrationForm.markAsPristine();
+          this.registrationForm.markAsUntouched();
+          this.trackFormChanges();
+        }, 0);
       } else {
         this.alertService.showErrorMessage(
           'Error',
@@ -1294,10 +1292,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       businessType: businessTypeOption ? businessTypeOption.value : '',
     });
 
-    console.log(
-      agentData.userDetails?.businessDivision,
-      'agent division found'
-    );
     if (agentData.userDetails?.businessDivision) {
       const businessDivisionValue = {
         label: agentData.userDetails.businessDivision,
@@ -1322,10 +1316,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           'district value to set the thana ',
           businessDistrictValue.value
         );
-        console.log(
-          agentData.userDetails?.businessThana,
-          'thana from response'
-        );
+
         if (agentData.userDetails?.businessThana) {
           console.log('inside the if', agentData.userDetails.businessThana);
           this.setBusinessThanaWithRetry(agentData.userDetails.businessThana);
@@ -1387,8 +1378,21 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
         ? this.getImageUrl(agentData.ekycData.signatureImageData)
         : '',
     };
+    this.registrationForm.markAsPristine();
+    this.registrationForm.markAsUntouched();
 
-    this.registrationForm.updateValueAndValidity();
+    // Store initial form values AFTER all fields are populated
+    this.initialFormValues = {
+      basicInfo: this.basicInfoForm.getRawValue(),
+      businessInfo: this.businessInfoForm.getRawValue(),
+      introducerInfo: this.introducerInfoForm.getRawValue(),
+      nomineeInfo: this.nomineeInfoForm.getRawValue(),
+      licenseInfo: this.licenseInfoForm.getRawValue(),
+      attachmentInfo: this.attachmentInfoForm.getRawValue(),
+    };
+
+    // this.registrationForm.updateValueAndValidity();
+    this.trackFormChanges();
   }
   private trackFormChanges(): void {
     if (this.formChangesSubscription) {
@@ -1451,6 +1455,15 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
+    if (!originalData || !currentData) {
+      return changes;
+    }
+
+    // Helper function to check if a value should be considered for comparison
+    const shouldCompare = (value: any) => {
+      return value !== null && value !== undefined && value !== '';
+    };
+
     // Helper function to normalize values
     const normalizeValue = (value: any): any => {
       if (value === null || value === undefined || value === '') {
@@ -1491,6 +1504,24 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       licenseInfo: {},
       attachmentInfo: {},
     };
+
+    for (const key of Object.keys(currentFormValues.basicInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.basicInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.basicInfo[key]);
+      if (initialValue === '' && currentValue !== '') {
+        continue;
+      }
+
+      if (key === 'dob') {
+        if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
+          formChanges.basicInfo[key] = currentValue;
+        }
+      } else if (initialValue !== currentValue) {
+        formChanges.basicInfo[key] = currentValue;
+      }
+    }
 
     // Compare basicInfo
     for (const key of Object.keys(currentFormValues.basicInfo)) {
