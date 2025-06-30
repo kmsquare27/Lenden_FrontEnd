@@ -5,18 +5,41 @@
     </div>
     <div class="col-12 border-red">
       <form [formGroup]="userForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="firstname">Firstname <span class="required">*</span></label>
-            <input pInputText id="firstname" type="text" formControlName="firstName" />
+            <label htmlFor="firstname"
+              >Firstname <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="firstname"
+              type="text"
+              formControlName="firstName"
+            />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="lastname">Lastname <span class="required">*</span></label>
-            <input pInputText id="lastname" type="text" formControlName="lastName" />
+            <label htmlFor="lastname"
+              >Lastname <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="lastname"
+              type="text"
+              formControlName="lastName"
+            />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userName">Username <span class="required">*</span></label>
-            <input pInputText id="userName" type="text" formControlName="userName" />
+            <label htmlFor="userName"
+              >Username <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="userName"
+              type="text"
+              formControlName="userName"
+            />
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="email">Email <span class="required">*</span></label>
@@ -25,16 +48,37 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="role">Role <span class="required">*</span></label>
-            <p-dropdown [options]="roles" placeholder="Select role" optionLabel="name" optionValue="id"
-              formControlName="roleId" [filter]="true" filterBy="name"></p-dropdown>
+            <p-dropdown
+              [options]="roles"
+              placeholder="Select role"
+              optionLabel="name"
+              optionValue="id"
+              formControlName="roleId"
+              [filter]="true"
+              filterBy="name"
+            ></p-dropdown>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="phone">Phone <span class="required">*</span></label>
-            <input pInputText id="phoneNumber" type="text" formControlName="phoneNumber" />
+            <input
+              pInputText
+              id="phoneNumber"
+              type="text"
+              formControlName="phoneNumber"
+            />
           </div>
-          <div *ngIf="userData" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox formControlName="isActive" inputId="isActive" [binary]="true"></p-checkbox>
-            <label for="isActive" class="mx-2">Is Active <span class="required">*</span></label>
+          <div
+            *ngIf="userData"
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
+            <p-checkbox
+              formControlName="isActive"
+              inputId="isActive"
+              [binary]="true"
+            ></p-checkbox>
+            <label for="isActive" class="mx-2"
+              >Is Active <span class="required">*</span></label
+            >
           </div>
 
           <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
@@ -44,15 +88,34 @@
 
           <!-- Date of Birth -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="dob">Date of Birth <span class="required">*</span></label>
-            <p-calendar id="dob" formControlName="dob" [showIcon]="true" dateFormat="yy-mm-dd"
-              [defaultDate]="defaultCalendarDate" [maxDate]="defaultCalendarDate" [readonlyInput]="true"></p-calendar>
-            <span *ngIf="userForm.controls['dob'].touched && userForm.controls['dob'].hasError('required')"
-              class="text-danger">
+            <label htmlFor="dob"
+              >Date of Birth <span class="required">*</span></label
+            >
+            <p-calendar
+              id="dob"
+              formControlName="dob"
+              [showIcon]="true"
+              dateFormat="yy-mm-dd"
+              [defaultDate]="defaultCalendarDate"
+              [maxDate]="defaultCalendarDate"
+              [readonlyInput]="true"
+            ></p-calendar>
+            <span
+              *ngIf="
+                userForm.controls['dob'].touched &&
+                userForm.controls['dob'].hasError('required')
+              "
+              class="text-danger"
+            >
               Please select Date of Birth
             </span>
-            <span *ngIf="userForm.controls['dob'].touched && userForm.controls['dob'].hasError('underage')"
-              class="text-danger">
+            <span
+              *ngIf="
+                userForm.controls['dob'].touched &&
+                userForm.controls['dob'].hasError('underage')
+              "
+              class="text-danger"
+            >
               {{ dobError }}
             </span>
           </div>
@@ -61,62 +124,152 @@
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="nid">NID <span class="required">*</span></label>
             <input pInputText id="nid" type="text" formControlName="nid" />
-            <span *ngIf="userForm.controls['nid'].touched && userForm.controls['nid'].hasError('required')"
-              class="text-danger">
+            <span
+              *ngIf="
+                userForm.controls['nid'].touched &&
+                userForm.controls['nid'].hasError('required')
+              "
+              class="text-danger"
+            >
               NID is required
             </span>
-            <span *ngIf="userForm.controls['nid'].touched && userForm.controls['nid'].hasError('pattern')"
-              class="text-danger">
+            <span
+              *ngIf="
+                userForm.controls['nid'].touched &&
+                userForm.controls['nid'].hasError('pattern')
+              "
+              class="text-danger"
+            >
               Invalid NID
             </span>
-            <span *ngIf="userForm.controls['nid'].touched && userForm.controls['nid'].hasError('invalidLength')"
-              class="text-danger">
+            <span
+              *ngIf="
+                userForm.controls['nid'].touched &&
+                userForm.controls['nid'].hasError('invalidLength')
+              "
+              class="text-danger"
+            >
               NID must be 10, 13, or 17 characters long
             </span>
           </div>
 
           <!-- Gender -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="gender">Gender <span class="required">*</span></label>
-            <p-dropdown id="gender" [options]="dropdownOptions.GENDER" optionLabel="value" optionValue="key"
-              formControlName="gender" [placeholder]="'Select Gender'" [showClear]="true" [filter]="true"></p-dropdown>
-            <span *ngIf="userForm.controls['gender'].touched && userForm.controls['gender'].hasError('required')"
-              class="text-danger">
+            <label htmlFor="gender"
+              >Gender <span class="required">*</span></label
+            >
+            <p-dropdown
+              id="gender"
+              [options]="dropdownOptions.GENDER"
+              optionLabel="value"
+              optionValue="key"
+              formControlName="gender"
+              [placeholder]="'Select Gender'"
+              [showClear]="true"
+              [filter]="true"
+            ></p-dropdown>
+            <span
+              *ngIf="
+                userForm.controls['gender'].touched &&
+                userForm.controls['gender'].hasError('required')
+              "
+              class="text-danger"
+            >
               Please select Gender
             </span>
           </div>
 
           <!-- Present Address -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="presentAddress">Present Address <span class="required">*</span></label>
-            <textarea id="presentAddress" pInputTextarea [rows]="3" [autoResize]="true" formControlName="presentAddress"
-              class="w-100"></textarea>
+            <label htmlFor="presentAddress"
+              >Present Address <span class="required">*</span></label
+            >
+            <textarea
+              id="presentAddress"
+              pInputTextarea
+              [rows]="3"
+              [autoResize]="true"
+              formControlName="presentAddress"
+              class="w-100"
+            ></textarea>
             <span
-              *ngIf="userForm.controls['presentAddress'].touched && userForm.controls['presentAddress'].hasError('required')"
-              class="text-danger">
+              *ngIf="
+                userForm.controls['presentAddress'].touched &&
+                userForm.controls['presentAddress'].hasError('required')
+              "
+              class="text-danger"
+            >
               Present Address is required
             </span>
           </div>
-
           <!-- Permanent Address -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="permanentAddress">Permanent Address <span class="required">*</span></label>
-            <textarea id="permanentAddress" pInputTextarea [rows]="3" [autoResize]="true"
-              formControlName="permanentAddress" class="w-100"></textarea>
+            <label htmlFor="permanentAddress"
+              >Permanent Address <span class="required">*</span></label
+            >
+            <textarea
+              id="permanentAddress"
+              pInputTextarea
+              [rows]="3"
+              [autoResize]="true"
+              formControlName="permanentAddress"
+              class="w-100"
+            ></textarea>
             <span
-              *ngIf="userForm.controls['permanentAddress'].touched && userForm.controls['permanentAddress'].hasError('required')"
-              class="text-danger">
+              *ngIf="
+                userForm.controls['permanentAddress'].touched &&
+                userForm.controls['permanentAddress'].hasError('required')
+              "
+              class="text-danger"
+            >
               Permanent Address is required
             </span>
           </div>
 
+          <!-- Picture Upload -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label class="block font-semibold mb-2">
+              Picture <span class="text-red-400">*</span>
+            </label>
+            <p-fileUpload
+              [showUploadButton]="false"
+              [showCancelButton]="false"
+              (onSelect)="onPictureFileChange($event)"
+              accept="image/*"
+              chooseLabel="Choose Picture"
+              class="custom-upload w-100"
+            >
+              <ng-template pTemplate="content">
+                <div *ngIf="imagePreview" class="mt-4 w-100">
+                  <img
+                    [src]="imagePreview"
+                    alt="User Picture"
+                    class="w-100 h-auto max-h-300px object-contain rounded shadow"
+                  />
+                </div>
+              </ng-template>
+            </p-fileUpload>
+            <span
+              *ngIf="
+                userForm.controls['picture'].touched &&
+                userForm.controls['picture'].invalid
+              "
+              class="text-danger"
+            >
+              Picture is required
+            </span>
+          </div>
         </div>
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
           <button class="btn btn-outline-danger m-1" [routerLink]="['./', '']">
             Cancel
           </button>
-          <button class="btn btn-primary m-1" type="button" [disabled]="!userData && !userForm.valid"
-            (click)="userData ? editUserInfo() : AddNewUser()">
+          <button
+            class="btn btn-primary m-1"
+            type="button"
+            [disabled]="!userData && !userForm.valid"
+            (click)="userData ? editUserInfo() : AddNewUser()"
+          >
             <i class="uil-user-plus"></i>
             {{ userData ? "Update User Info" : "Create User" }}
           </button>

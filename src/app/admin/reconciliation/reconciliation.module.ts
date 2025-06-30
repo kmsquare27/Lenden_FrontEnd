@@ -12,6 +12,8 @@ import { TcsReconciliationComponent } from './tcs-reconciliation/tcs-reconciliat
 import { SharedModule } from 'src/app/shared/shared.module';
 import { AggregatorTransactionReportComponent } from './aggregator-transaction-report/aggregator-transaction-report.component';
 import { AggregatorTransactionReportDetailsComponent } from './aggregator-transaction-report-details/aggregator-transaction-report-details.component';
+import { SettlementComponent } from './settlement/settlement.component';
+import { CheckboxModule } from 'primeng/checkbox';
 
 @NgModule({
   declarations: [
@@ -22,8 +24,10 @@ import { AggregatorTransactionReportDetailsComponent } from './aggregator-transa
     TcsReconciliationComponent,
     AggregatorTransactionReportComponent,
     AggregatorTransactionReportDetailsComponent,
+    SettlementComponent,
   ],
   imports: [
+    CheckboxModule,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

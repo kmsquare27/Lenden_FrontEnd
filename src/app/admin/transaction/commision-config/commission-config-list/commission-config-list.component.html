@@ -26,13 +26,13 @@
       <tr>
         <th>ID</th>
         <th>Feature Name</th>
-        <th>Feature Code</th>
         <th>User Type</th>
-        <th>Slab Min Amount</th>
-        <th>Slab Max Amount</th>
+        <th>Commission Selector</th>
+
         <th>Fixed Commission</th>
         <th>Percentage (%)</th>
-        <th>Commission Selector</th>
+        <th>Slab Min Amount</th>
+        <th>Slab Max Amount</th>
         <th>Payment Type</th>
         <th>Payment Days</th>
         <th>Status</th>
@@ -44,13 +44,23 @@
       <tr>
         <td>{{ config.id }}</td>
         <td>{{ config.transactionFeatureName }}</td>
-        <td>{{ config.transactionFeatureCode }}</td>
+
         <td>{{ getUserType(config.userType) }}</td>
-        <td>{{ formatNumberWithFourDecimals(config.slabMinimumAmount || '') }}</td>
-        <td>{{ formatNumberWithFourDecimals(config.slabMaximumAmount || '') }}</td>
-        <td>{{ formatNumberWithFourDecimals(config.fixedCommissionValue || '') }}</td>
-        <td>{{ formatNumberWithFourDecimals(config.percentageCommission || '') }}</td>
         <td>{{ getCommissionSelector(config.commissionSelector) }}</td>
+
+        <td>
+          {{ formatNumberWithFourDecimals(config.fixedCommissionValue || "") }}
+        </td>
+        <td>
+          {{ formatNumberWithFourDecimals(config.percentageCommission || "") }}
+        </td>
+        <td>
+          {{ formatNumberWithFourDecimals(config.slabMinimumAmount || "") }}
+        </td>
+        <td>
+          {{ formatNumberWithFourDecimals(config.slabMaximumAmount || "") }}
+        </td>
+
         <td>{{ getPaymentType(config.paymentType) }}</td>
         <td>{{ config.paymentDays }}</td>
         <td>
@@ -61,8 +71,11 @@
           </button>
         </td>
         <td>
-          <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit" tooltipPosition="top"
+          <p-button
+            icon="fa-regular fa-pen-to-square"
+            styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+            pTooltip="Edit"
+            tooltipPosition="top"
             [routerLink]="['edit', config.id]"
           ></p-button>
         </td>
