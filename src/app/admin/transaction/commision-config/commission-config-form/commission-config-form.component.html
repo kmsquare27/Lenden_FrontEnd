@@ -252,6 +252,9 @@
               ]"
               formControlName="paymentType"
               placeholder="Select Payment Type"
+              styleClass="readonly-dropdown"
+              [ngModel]="paymentTypes.Instant"
+              [disabled]="true"
             >
             </p-dropdown>
             <small

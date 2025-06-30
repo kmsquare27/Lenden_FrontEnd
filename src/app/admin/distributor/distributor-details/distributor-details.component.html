@@ -8,12 +8,6 @@
       <i class="pi pi-arrow-left mr-2"></i>
       Back
     </button>
-    <button
-      (click)="navigateToEdit()"
-      class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-    >
-      Edit Distributor
-    </button>
   </div>
 
   <!-- Header Section -->
@@ -35,7 +29,9 @@
             <span class="text-xl font-bold text-gray-800">
               {{
                 distributor?.currentBalance
-                  ? formatNumberWithFourDecimals(distributor.currentBalance || '') + " ৳"
+                  ? formatNumberWithFourDecimals(
+                      distributor.currentBalance || ""
+                    ) + " ৳"
                   : "0.00 ৳"
               }}
             </span>
