@@ -64,7 +64,8 @@
                 }
               ],
               "outputHashing": "all",
-              "outputPath": "dist/abg-admin-prod"
+              "outputPath": "dist/abg-admin-prod",
+              "sourceMap": false
             },
             "preprod": {
               "budgets": [
@@ -159,7 +160,7 @@
               "optimization": false,
               "vendorChunk": true,
               "extractLicenses": false,
-              "sourceMap": true,
+              "sourceMap": false,
               "namedChunks": true
             }
           },
