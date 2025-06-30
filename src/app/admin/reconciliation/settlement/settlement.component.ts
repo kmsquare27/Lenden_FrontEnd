@@ -9,6 +9,7 @@ import moment from 'moment';
 import { forkJoin, of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ReconciliationService } from '../reconciliation.service';
@@ -30,6 +31,7 @@ export class SettlementComponent implements OnInit {
   maxTransactionID: number = 0;
   totalAmount: number = 0;
   transactionCount: number = 0;
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(
     private fb: FormBuilder,
     private reconciliationService: ReconciliationService,
@@ -168,16 +170,33 @@ export class SettlementComponent implements OnInit {
           response &&
           response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
         ) {
-          console.log('Transaction count and amount:', response.data);
-          // Handle the response data as needed
+          this.transactionCount = response.data.transactionCount;
+          this.totalAmount = response.data.totalAmount;
+          this.maxTransactionID = response.data.maxTransactionID;
         }
       });
+  }
+
+  private cleanObject(obj: any): any {
+    return Object.fromEntries(
+      Object.entries(obj)
+        .filter(([_, value]) => value !== undefined && value !== '')
+        .map(([key, value]) => [
+          key,
+          value === null
+            ? null
+            : typeof value === 'object'
+            ? this.cleanObject(value)
+            : value,
+        ])
+    );
   }
 
   onSubmit() {
     if (this.settlementForm.invalid) {
       return;
     }
+    const remarksDetails = 'Settlement has been processed';
     const formValue = this.settlementForm.value;
     const payload = {
       transactionFeatureCode: formValue.transactionFeatureCode,
@@ -199,6 +218,28 @@ export class SettlementComponent implements OnInit {
         ? moment(formValue.toDate).format('YYYY-MM-DD')
         : '',
     };
-    console.log('Settlement Payload:', payload);
+    const cleanedPayload = JSON.stringify(this.cleanObject(payload));
+    this.reconciliationService
+      .create(payload, cleanedPayload, remarksDetails)
+      .subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+  }
+
+  get toDate() {
+    return moment(this.settlementForm?.get('toDate')?.value).format(
+      'DD MMMM YYYY'
+    );
   }
 }

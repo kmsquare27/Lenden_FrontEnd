@@ -186,13 +186,30 @@ export class ReconciliationService {
       )
     );
   }
-  // /api/v1/payment/settlement/get-transaction-count-with-amount?transactionFeatureCode=EU_BILL_PAY_NPOLY_FITINGS&toDate=2025-06-27
-  getTransactionCountWithAmount(transactionFeatureCode?: string, toDate?: string) {
-    const options: any = this.commonService.toQueryString({ transactionFeatureCode, toDate }) ?? '';
+  getTransactionCountWithAmount(
+    transactionFeatureCode?: string,
+    toDate?: string
+  ) {
+    const options: any =
+      this.commonService.toQueryString({ transactionFeatureCode, toDate }) ??
+      '';
     return this.http.get(
       this.applicationConfigService.getEndpointFor(
         `payment/settlement/get-transaction-count-with-amount?${options}`
       )
     );
+  }
+
+  create(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/payment/settlement`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.SETTLEMENT_PROCESS,
+      remarks: FeatureCodeEnum.SETTLEMENT_PROCESS,
+    };
+    return this.tempRequestService.makeRequest(payload);
   }
 }
