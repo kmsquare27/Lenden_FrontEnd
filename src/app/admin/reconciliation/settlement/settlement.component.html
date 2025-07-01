@@ -118,20 +118,33 @@
         <div class="w-full md:w-1/3">
             <div class="border rounded-lg p-6 bg-[#F9FAFB] shadow">
                 <h4 class="font-semibold mb-2">Payment Details</h4>
-                <ng-container *ngIf="formattedLastSettledDate || toDate">
+                <ng-container
+                    *ngIf="formattedLastSettledDate !== null && formattedLastSettledDate !== undefined && toDate !== null && toDate !== undefined; else upToDate">
                     <div class="mb-2 text-sm">
-                        <ng-container *ngIf="formattedLastSettledDate; else uptoDateOnly">
-                            Period: <span class="font-semibold">{{formattedLastSettledDate}}</span> to <span
-                                class="font-semibold">{{toDate}}</span>
-                        </ng-container>
+                        Period: <span class="font-semibold">{{ formattedLastSettledDate }}</span> to <span
+                            class="font-semibold">{{ toDate }}</span>
                     </div>
-                    <ng-template #uptoDateOnly>
-                        Upto: <span class="font-semibold">{{toDate | date:'dd MMMM yyyy'}}</span>
-                    </ng-template>
                 </ng-container>
+                <ng-template #upToDate>
+                    <div class="mb-2 text-sm" *ngIf="toDate !== null && toDate !== undefined">
+                        Period: Upto <span class="font-semibold">{{ toDate }}</span>
+                    </div>
+                </ng-template>
                 <div class="mb-2 text-sm">
                     Total Transaction: <span class="font-semibold">{{transactionCount === null ? 'N/A' :
                         transactionCount}}</span>
+                </div>
+                <div class="mb-2 text-sm"
+                    *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
+                    After Transaction Fees Total:
+                    <span class="font-semibold">
+                        {{
+                        (totalAmount !== null && totalAmount !== undefined)
+                        ? formatNumberWithFourDecimals(totalAmount - (totalAmount *
+                        settlementForm.get('transactionFee')?.value / 100))
+                        : 'N/A'
+                        }}
+                    </span>
                 </div>
                 <div class="bg-blue-50 border border-blue-200 rounded p-3 mb-4">
                     <div class="text-xs text-blue-500">Total due amount</div>
@@ -139,7 +152,9 @@
                         {{ totalAmount === null ? 'N/A' : ('৳ ' + formatNumberWithFourDecimals(totalAmount)) }}
                     </div>
                 </div>
-                <button pButton type="button" [disabled]="settlementForm.invalid" (click)="onSubmit()"
+                <button pButton type="button"
+                    [disabled]="settlementForm.invalid || totalAmount === null || totalAmount === 0"
+                    (click)="showConfirmationDialog()"
                     class="w-full bg-blue-600 border-blue-600 hover:bg-blue-700 flex items-center justify-center gap-2">
                     <i class="fi fi-rr-credit-card text-white text-lg"></i>
                     <span class="text-white font-semibold">Process Payment</span>
@@ -148,3 +163,59 @@
         </div>
     </div>
 </div>
+
+<p-dialog [(visible)]="displayConfirmationDialog" [style]="{ width: '90vw', maxWidth: '600px' }"
+    header="Confirm Settlement Process" [modal]="true" [draggable]="false" [resizable]="false"
+    styleClass="settlement-confirmation-dialog" [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
+    [closeOnEscape]="true" [dismissableMask]="true">
+
+    <div class="p-fluid">
+        <!-- Settlement Summary -->
+        <div class="p-4 max-w-md mx-auto mb-3">
+            <h5 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Settlement Summary
+            </h5>
+            <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <dt class="font-medium text-gray-500">Total Transactions</dt>
+                <dd class="font-semibold text-gray-800 text-right">{{ transactionCount }}</dd>
+
+                <dt class="font-medium text-gray-500">Transaction Feature</dt>
+                <dd class="font-semibold text-gray-800 text-right">{{ selectedTransactionFeatureDescription }}</dd>
+
+                <dt class="font-medium text-gray-500">Total Amount</dt>
+                <dd class="font-extrabold text-blue-600 text-right">৳ {{ formatNumberWithFourDecimals(totalAmount) }}
+                </dd>
+
+                <dt class="font-medium text-gray-500">Period</dt>
+                <dd class="font-semibold text-gray-800 text-right">
+                    <ng-container *ngIf="formattedLastSettledDate; else uptoDate">
+                        {{ formattedLastSettledDate }} to {{ toDate }}
+                    </ng-container>
+                    <ng-template #uptoDate>
+                        Up to {{ toDate }}
+                    </ng-template>
+                </dd>
+
+                <ng-container *ngIf="settlementForm.get('hasTransactionFee')?.value">
+                    <dt class="font-medium text-gray-500">Transaction Fee</dt>
+                    <dd class="font-semibold text-gray-800 text-right">{{ settlementForm.get('transactionFee')?.value
+                        }}%</dd>
+                </ng-container>
+            </dl>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-content-end gap-2">
+            <button pButton label="Cancel" class="p-button-danger" (click)="onCancelSettlement()">
+            </button>
+            <button pButton label="Confirm Settlement" class="p-button-success" (click)="onConfirmSettlement()">
+            </button>
+        </div>
+    </ng-template>
+</p-dialog>

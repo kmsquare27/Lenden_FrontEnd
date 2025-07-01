@@ -86,7 +86,17 @@ export class CommissionConfigFormComponent implements OnInit {
   }
 
   updateForm(data: any) {
+    // Check if userType exists in edit mode and set isWalletTransferRequired to true
+    if (this.isEditMode && data.userType) {
+      data.isWalletTransferRequired = true;
+    }
+
     this.commissionConfigForm.patchValue(data);
+
+    // Handle wallet loading for edit mode
+    if (this.isEditMode && data.userType && data.multiWalletId) {
+      this.loadWalletTypesForEditMode(data.userType, data.multiWalletId);
+    }
   }
 
   ngOnInit(): void {
@@ -234,9 +244,12 @@ export class CommissionConfigFormComponent implements OnInit {
     } else {
       userTypeControl?.clearValidators();
       multiWalletIdControl?.clearValidators();
-      userTypeControl?.setValue(null);
-      multiWalletIdControl?.setValue(null);
-      this.walletTypes = [];
+      // Only clear values if not in edit mode
+      if (!this.isEditMode) {
+        userTypeControl?.setValue(null);
+        multiWalletIdControl?.setValue(null);
+        this.walletTypes = [];
+      }
     }
 
     userTypeControl?.updateValueAndValidity();
@@ -251,16 +264,23 @@ export class CommissionConfigFormComponent implements OnInit {
   onUserTypeChange(): void {
     const userType = this.commissionConfigForm.get('userType')?.value;
     const multiWalletIdControl = this.commissionConfigForm.get('multiWalletId');
+    const currentMultiWalletId = multiWalletIdControl?.value;
 
     if (
       userType &&
       this.commissionConfigForm.get('isWalletTransferRequired')?.value
     ) {
       this.loadWalletTypes(userType);
-      multiWalletIdControl?.setValue(null);
+      // Only clear multiWalletId if not in edit mode or if user type changed
+      if (!this.isEditMode) {
+        multiWalletIdControl?.setValue(null);
+      }
     } else {
       this.walletTypes = [];
-      multiWalletIdControl?.setValue(null);
+      // Only clear multiWalletId if not in edit mode
+      if (!this.isEditMode) {
+        multiWalletIdControl?.setValue(null);
+      }
     }
   }
 
@@ -274,12 +294,62 @@ export class CommissionConfigFormComponent implements OnInit {
             code: item.code,
             description: item.description,
           }));
+
+          // If in edit mode and we have a multiWalletId, check if it's still valid
+          if (this.isEditMode) {
+            const currentMultiWalletId =
+              this.commissionConfigForm.get('multiWalletId')?.value;
+            if (currentMultiWalletId) {
+              const walletExists = this.walletTypes.find(
+                (wallet) => wallet.key === currentMultiWalletId
+              );
+              if (!walletExists) {
+                // If the current wallet doesn't exist in the new list, clear it
+                this.commissionConfigForm.patchValue({ multiWalletId: null });
+              }
+            }
+          }
         } else {
           this.walletTypes = [];
         }
       },
       error: (error: any) => {
         console.error('Error loading wallet types:', error);
+        this.walletTypes = [];
+        this.alertService.showCommonAlertMessage(
+          'Error loading wallet types',
+          'ERROR'
+        );
+      },
+    });
+  }
+
+  loadWalletTypesForEditMode(userType: number, multiWalletId: number): void {
+    this.commissionConfigService.getWalletListByUserType(userType).subscribe({
+      next: (response: any) => {
+        if (response?.data && response.data.length > 0) {
+          this.walletTypes = response.data.map((item: any) => ({
+            key: item.key,
+            value: item.value,
+            code: item.code,
+            description: item.description,
+          }));
+
+          // Find and select the wallet that matches the multiWalletId
+          const selectedWallet = this.walletTypes.find(
+            (wallet) => wallet.key === multiWalletId
+          );
+          if (selectedWallet) {
+            this.commissionConfigForm.patchValue({
+              multiWalletId: selectedWallet.key,
+            });
+          }
+        } else {
+          this.walletTypes = [];
+        }
+      },
+      error: (error: any) => {
+        console.error('Error loading wallet types for edit mode:', error);
         this.walletTypes = [];
         this.alertService.showCommonAlertMessage(
           'Error loading wallet types',

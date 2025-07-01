@@ -10,18 +10,10 @@
     </div>
   </section>
 
-  <p-table
-    [value]="commissionConfigs"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table [value]="commissionConfigs" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>ID</th>
@@ -34,50 +26,44 @@
         <th>Slab Min Amount</th>
         <th>Slab Max Amount</th>
         <th>Payment Type</th>
-        <th>Payment Days</th>
+        <!-- <th>Payment Days</th> -->
         <th>Status</th>
         <th>Actions</th>
       </tr>
     </ng-template>
 
-    <ng-template pTemplate="body" let-config>
+    <ng-template pTemplate="body" let-config let-i="rowIndex">
       <tr>
-        <td>{{ config.id }}</td>
+        <td>{{ i + 1 }}</td>
         <td>{{ config.transactionFeatureName }}</td>
 
         <td>{{ getUserType(config.userType) }}</td>
         <td>{{ getCommissionSelector(config.commissionSelector) }}</td>
 
         <td>
-          {{ formatNumberWithFourDecimals(config.fixedCommissionValue || "") }}
+          {{ formatNumberWithFourDecimals(config.fixedCommissionValue) }}
         </td>
         <td>
-          {{ formatNumberWithFourDecimals(config.percentageCommission || "") }}
+          {{ formatNumberWithFourDecimals(config.percentageCommission) }}
         </td>
         <td>
-          {{ formatNumberWithFourDecimals(config.slabMinimumAmount || "") }}
+          {{ formatNumberWithFourDecimals(config.slabMinimumAmount) }}
         </td>
         <td>
-          {{ formatNumberWithFourDecimals(config.slabMaximumAmount || "") }}
+          {{ formatNumberWithFourDecimals(config.slabMaximumAmount) }}
         </td>
 
         <td>{{ getPaymentType(config.paymentType) }}</td>
-        <td>{{ config.paymentDays }}</td>
+        <!-- <td>{{ config.paymentDays }}</td> -->
         <td>
-          <button
-            [ngClass]="config.isActive ? 'custom-button' : 'inactive-button'"
-          >
+          <button [ngClass]="config.isActive ? 'custom-button' : 'inactive-button'">
             {{ config.isActive ? "Active" : "Inactive" }}
           </button>
         </td>
         <td>
-          <p-button
-            icon="fa-regular fa-pen-to-square"
-            styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit"
-            tooltipPosition="top"
-            [routerLink]="['edit', config.id]"
-          ></p-button>
+          <p-button icon="fa-regular fa-pen-to-square"
+            styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+            tooltipPosition="top" [routerLink]="['edit', config.id]"></p-button>
         </td>
       </tr>
     </ng-template>

@@ -37,16 +37,16 @@
         <tr>
           <th>SL</th>
           <th>Wallet Name</th>
-          <th>Wallet Code</th>
+          <th>User Type</th>
           <th>Description</th>
-          <th>Configure</th>
+          <th>Action</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-i="rowIndex" let-walletInfo>
         <tr>
           <td>{{ i + 1 }}</td>
           <td>{{ walletInfo.value }}</td>
-          <td>{{ walletInfo.code }}</td>
+          <td>{{ walletInfo.userTypeName }}</td>
           <td>{{ walletInfo.description || "" }}</td>
           <td>
             <p-button

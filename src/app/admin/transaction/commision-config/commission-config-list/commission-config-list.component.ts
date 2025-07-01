@@ -61,7 +61,7 @@ export class CommissionConfigListComponent {
   }
 
   getUserType(type: number): string {
-    return UserType[type] || 'Unknown';
+    return UserType[type] || 'Third Party - Aggregator';
   }
 
   getCommissionSelector(selector: number): string {

@@ -147,7 +147,6 @@ export class CustomerRegistrationComponent implements OnInit {
     if (mobile) {
       this.isEditMode = true;
       this.loadCustomerData(mobile);
-      this.trackFormChanges();
     }
   }
 
@@ -346,7 +345,10 @@ export class CustomerRegistrationComponent implements OnInit {
     }
 
     // Set initial form values after all fields are populated
-    this.initialFormValues = this.basicInfoForm.getRawValue();
+    this.initialFormValues = {
+      basicInfo: this.basicInfoForm.getRawValue(),
+      attachmentInfo: this.attachmentInfoForm.getRawValue(),
+    };
   }
 
   private loadThanas(prefix: string, district: string): Promise<void> {
@@ -902,12 +904,15 @@ export class CustomerRegistrationComponent implements OnInit {
       return;
     }
 
-    const currentFormData = this.prepareRequestPayload();
-    const changedProperties = this.getChangedFields(
-      this.originalData,
-      currentFormData
-    );
-    this.hasChanges = Object.keys(changedProperties).length > 0;
+    const currentFormData = {
+      basicInfo: this.basicInfoForm.getRawValue(),
+      attachmentInfo: this.attachmentInfoForm.getRawValue(),
+    };
+
+    // Compare currentFormData to this.initialFormValues
+    this.hasChanges =
+      JSON.stringify(currentFormData) !==
+      JSON.stringify(this.initialFormValues);
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
@@ -932,148 +937,172 @@ export class CustomerRegistrationComponent implements OnInit {
       return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
     }
 
+    // Use initialFormValues for comparison
+    const initialBasicInfo = this.initialFormValues?.basicInfo || {};
+    const initialAttachmentInfo = this.initialFormValues?.attachmentInfo || {};
     const currentFormValues = this.basicInfoForm.getRawValue();
+    const currentAttachmentValues = this.attachmentInfoForm.getRawValue();
 
     if (!this.initialFormValues) {
       return changes;
     }
 
-    const formChanges: any = {};
-    for (const key of Object.keys(currentFormValues)) {
-      const initialValue = normalizeValue(this.initialFormValues?.[key]);
-      const currentValue = normalizeValue(currentFormValues[key]);
+    const basicInfoChanges: any = {};
+    const ekycDataChanges: any = {};
 
-      if (key === 'dob') {
-        if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
-          formChanges[key] = currentValue;
-        }
-      } else if (initialValue !== currentValue) {
-        formChanges[key] = currentValue;
+    const addressFields = [
+      'presentaddress',
+      'presentDistrict',
+      'presentThana',
+      'presentPostalcode',
+      'permanentaddress',
+      'permanentDistrict',
+      'permanentThana',
+      'permanentPostalcode',
+    ];
+
+    // Helper function to check if a field has changed
+    const hasFieldChanged = (
+      formKey: string,
+      originalValue: any,
+      currentValue: any
+    ): boolean => {
+      const normalizedOriginal = normalizeValue(originalValue);
+      const normalizedCurrent = normalizeValue(currentValue);
+      if (formKey === 'dob') {
+        return (
+          normalizeDate(normalizedOriginal) !== normalizeDate(normalizedCurrent)
+        );
       }
-    }
+      return normalizedOriginal !== normalizedCurrent;
+    };
 
-    // Map form changes to the currentData structure
-    if (formChanges.phone) {
+    // Map form fields to basicInformation and ekycData, checking against initialFormValues
+    const fieldsToCheck = [
+      { formKey: 'fullName', basicKey: 'fullName', ekycKey: 'fullName' },
+      { formKey: 'occupation', basicKey: 'occupation', ekycKey: null },
+      {
+        formKey: 'presentaddress',
+        basicKey: 'presentAddress',
+        ekycKey: 'presentAddress',
+      },
+      {
+        formKey: 'presentDistrict',
+        basicKey: 'presentDistrict',
+        ekycKey: 'presentDistrict',
+      },
+      {
+        formKey: 'presentThana',
+        basicKey: 'presentThana',
+        ekycKey: 'presentThana',
+      },
+      {
+        formKey: 'presentPostalcode',
+        basicKey: 'presentPostalCode',
+        ekycKey: 'presentPostalCode',
+      },
+      {
+        formKey: 'permanentaddress',
+        basicKey: 'permanentAddress',
+        ekycKey: 'permanentAddress',
+      },
+      {
+        formKey: 'permanentDistrict',
+        basicKey: 'permanentDistrict',
+        ekycKey: 'permanentDistrict',
+      },
+      {
+        formKey: 'permanentThana',
+        basicKey: 'permanentThana',
+        ekycKey: 'permanentThana',
+      },
+      {
+        formKey: 'permanentPostalcode',
+        basicKey: 'permanentPostalCode',
+        ekycKey: 'permanentPostalCode',
+      },
+      { formKey: 'nid', basicKey: null, ekycKey: 'nid' },
+      { formKey: 'dob', basicKey: null, ekycKey: 'dob' },
+      { formKey: 'gender', basicKey: null, ekycKey: 'gender' },
+    ];
+
+    fieldsToCheck.forEach(({ formKey, basicKey, ekycKey }) => {
+      const currentValue = currentFormValues[formKey];
+      const initialValue = initialBasicInfo[formKey];
+
+     
+      if (
+        normalizeValue(currentValue) === '' &&
+        normalizeValue(initialValue) === ''
+      )
+        return;
+
+      
+      if (addressFields.includes(formKey)) {
+        if (ekycKey) {
+          if (hasFieldChanged(formKey, initialValue, currentValue)) {
+            ekycDataChanges[ekycKey] = currentData.ekycData[ekycKey];
+          }
+        }
+      } else {
+        // Check basicInformation
+        if (basicKey) {
+          if (hasFieldChanged(formKey, initialValue, currentValue)) {
+            basicInfoChanges[basicKey] = currentData.basicInformation[basicKey];
+          }
+        }
+        // Check ekycData
+        if (ekycKey) {
+          if (hasFieldChanged(formKey, initialValue, currentValue)) {
+            if (formKey === 'gender') {
+              const genderValue = normalizeValue(currentValue);
+              ekycDataChanges[ekycKey] =
+                genderValue === 'Male'
+                  ? 'M'
+                  : genderValue === 'Female'
+                  ? 'F'
+                  : genderValue;
+            } else if (formKey === 'dob') {
+              ekycDataChanges[ekycKey] = currentData.ekycData[ekycKey];
+            } else {
+              ekycDataChanges[ekycKey] = currentData.ekycData[ekycKey];
+            }
+          }
+        }
+      }
+    });
+
+    // Check phone number
+    if (
+      hasFieldChanged('phone', initialBasicInfo.phone, currentFormValues.phone)
+    ) {
       changes.phoneNo = currentData.phoneNo;
     }
 
-    if (Object.keys(formChanges).length > 0) {
-      const basicInfoChanges: any = {};
-      const ekycDataChanges: any = {};
-
-      // Map relevant form fields to basicInformation
-      if (formChanges.fullName) {
-        basicInfoChanges.fullName = currentData.basicInformation.fullName;
-      }
-      if (formChanges.occupation) {
-        basicInfoChanges.occupation = currentData.basicInformation.occupation;
-      }
-      if (formChanges.presentaddress) {
-        basicInfoChanges.presentAddress =
-          currentData.basicInformation.presentAddress;
-      }
-      if (formChanges.presentDistrict) {
-        basicInfoChanges.presentDistrict =
-          currentData.basicInformation.presentDistrict;
-      }
-      if (formChanges.presentThana) {
-        basicInfoChanges.presentThana =
-          currentData.basicInformation.presentThana;
-      }
-      if (formChanges.presentPostalcode) {
-        basicInfoChanges.presentPostalCode =
-          currentData.basicInformation.presentPostalCode;
-      }
-      if (formChanges.permanentaddress) {
-        basicInfoChanges.permanentAddress =
-          currentData.basicInformation.permanentAddress;
-      }
-      if (formChanges.permanentDistrict) {
-        basicInfoChanges.permanentDistrict =
-          currentData.basicInformation.permanentDistrict;
-      }
-      if (formChanges.permanentThana) {
-        basicInfoChanges.permanentThana =
-          currentData.basicInformation.permanentThana;
-      }
-      if (formChanges.permanentPostalcode) {
-        basicInfoChanges.permanentPostalCode =
-          currentData.basicInformation.permanentPostalCode;
-      }
-
-      // Map relevant form fields to ekycData
-      if (formChanges.fullName) {
-        ekycDataChanges.fullName = currentData.ekycData.fullName;
-      }
-      if (formChanges.dob) {
-        ekycDataChanges.dob = currentData.ekycData.dob;
-      }
-      if (formChanges.nid) {
-        ekycDataChanges.nid = currentData.ekycData.nid;
-      }
-      if (formChanges.gender) {
-        const genderValue = normalizeValue(currentFormValues.gender);
-        ekycDataChanges.gender =
-          genderValue === 'Male'
-            ? 'M'
-            : genderValue === 'Female'
-            ? 'F'
-            : genderValue;
-      }
-      if (formChanges.presentaddress) {
-        ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
-      }
-      if (formChanges.presentDistrict) {
-        ekycDataChanges.presentDistrict = currentData.ekycData.presentDistrict;
-      }
-      if (formChanges.presentThana) {
-        ekycDataChanges.presentThana = currentData.ekycData.presentThana;
-      }
-      if (formChanges.presentPostalcode) {
-        ekycDataChanges.presentPostalCode =
-          currentData.ekycData.presentPostalCode;
-      }
-      if (formChanges.permanentaddress) {
-        ekycDataChanges.permanentAddress =
-          currentData.ekycData.permanentAddress;
-      }
-      if (formChanges.permanentDistrict) {
-        ekycDataChanges.permanentDistrict =
-          currentData.ekycData.permanentDistrict;
-      }
-      if (formChanges.permanentThana) {
-        ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
-      }
-      if (formChanges.permanentPostalcode) {
-        ekycDataChanges.permanentPostalCode =
-          currentData.ekycData.permanentPostalCode;
-      }
-
-      // Include attachment changes if any
-      const attachmentChanges: any = {};
-      ['nidFront', 'nidBack', 'picture'].forEach((field) => {
+    // Check attachments
+    const attachmentChanges: any = {};
+    ['nidFront', 'nidBack', 'picture'].forEach((field) => {
+      if (
+        normalizeValue(initialAttachmentInfo[field]) !==
+        normalizeValue(currentAttachmentValues[field])
+      ) {
         const formField =
           field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
-        if (
-          normalizeValue(originalData.ekycData?.[formField]) !==
-          normalizeValue(currentData.ekycData[formField])
-        ) {
-          attachmentChanges[formField] = currentData.ekycData[formField];
-        }
-      });
+        attachmentChanges[formField] = currentData.ekycData[formField];
+      }
+    });
 
-      if (Object.keys(basicInfoChanges).length > 0) {
-        changes.basicInformation = basicInfoChanges;
-      }
-      if (
-        Object.keys(ekycDataChanges).length > 0 ||
-        Object.keys(attachmentChanges).length > 0
-      ) {
-        changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
-      }
+    // Include non-empty change objects
+    if (Object.keys(basicInfoChanges).length > 0) {
+      changes.basicInformation = basicInfoChanges;
+    }
+    if (
+      Object.keys(ekycDataChanges).length > 0 ||
+      Object.keys(attachmentChanges).length > 0
+    ) {
+      changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
     }
 
-    console.log(changes);
     return changes;
   }
 
