@@ -32,6 +32,7 @@ export class SettlementComponent implements OnInit {
   totalAmount: number = 0;
   transactionCount: number = 0;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  displayConfirmationDialog = false;
   constructor(
     private fb: FormBuilder,
     private reconciliationService: ReconciliationService,
@@ -192,19 +193,33 @@ export class SettlementComponent implements OnInit {
     );
   }
 
-  onSubmit() {
+  showConfirmationDialog() {
     if (this.settlementForm.invalid) {
       return;
     }
+    this.displayConfirmationDialog = true;
+  }
+
+  onConfirmSettlement() {
+    this.displayConfirmationDialog = false;
+    this.processSettlement();
+  }
+
+  onCancelSettlement() {
+    this.displayConfirmationDialog = false;
+    this.resetForm();
+  }
+
+  private processSettlement() {
     const remarksDetails = 'Settlement has been processed';
     const formValue = this.settlementForm.value;
     const payload = {
       transactionFeatureCode: formValue.transactionFeatureCode,
       liabilityAccountId: formValue.liabilityAccountId,
       tcsAccountId: formValue.tcsAccountId,
-      totalAmount: this.totalAmount, // you may want to calculate or fetch this
-      maxTransactionID: this.maxTransactionID, // you may want to calculate or fetch this
-      transactionCount: this.transactionCount, // you may want to calculate or fetch this
+      totalAmount: this.totalAmount,
+      maxTransactionID: this.maxTransactionID,
+      transactionCount: this.transactionCount,
       transactionFee: formValue.hasTransactionFee
         ? formValue.transactionFee
         : 0,
@@ -227,6 +242,7 @@ export class SettlementComponent implements OnInit {
             res.body.responseMessage,
             res.body.responseCode
           );
+          this.resetForm();
         },
         error: (err: any) => {
           this.alertService.showCommonAlertMessage(
@@ -237,9 +253,36 @@ export class SettlementComponent implements OnInit {
       });
   }
 
-  get toDate() {
-    return moment(this.settlementForm?.get('toDate')?.value).format(
-      'DD MMMM YYYY'
+  private resetForm() {
+    this.settlementForm.reset();
+    this.lastSettledDate = null;
+    this.formattedLastSettledDate = null;
+    this.liabilityAccount = null;
+    this.tcsAccount = null;
+    this.maxTransactionID = 0;
+    this.totalAmount = 0;
+    this.transactionCount = 0;
+
+    // Reset the hasTransactionFee checkbox
+    this.settlementForm.patchValue({
+      hasTransactionFee: false,
+    });
+  }
+
+  get toDate(): string | null {
+    const toDateValue = this.settlementForm?.get('toDate')?.value;
+    if (!toDateValue) {
+      return null;
+    }
+    return moment(toDateValue).format('DD MMMM YYYY');
+  }
+
+  get selectedTransactionFeatureDescription(): string {
+    const code = this.settlementForm.get('transactionFeatureCode')?.value;
+    if (!code) return 'N/A';
+    const feature = this.transactionFeatures.find(
+      (f) => f.transactionFeatureCode === code
     );
+    return feature?.transactionFeatureDescription || 'N/A';
   }
 }
