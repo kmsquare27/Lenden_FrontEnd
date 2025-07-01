@@ -156,20 +156,31 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     private merchantDetailsService: MerchantDetailsService,
     private activatedRoute: ActivatedRoute
   ) {}
-
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.initializeForms();
-    this.loadInitialData();
-
+    await this.loadInitialData(); // Make loadInitialData return a Promise
     const mobile = this.activatedRoute.snapshot.params['mobile'];
     if (mobile) {
       this.isEditMode = true;
-      this.setAttachmentValidators(false); // Clear validators in edit mode
-      this.loadMerchantData(mobile);
+      this.setAttachmentValidators(false);
+      await this.loadMerchantData(mobile);
     } else {
-      this.setAttachmentValidators(true); // Set validators in create mode
+      this.setAttachmentValidators(true);
     }
   }
+  private async loadInitialData(): Promise<void> {
+    await Promise.all([
+      this.loadDistricts(),
+      this.loadDivisions(),
+      Promise.all(
+        Object.keys(this.dropdownOptions).map((type) =>
+          this.fetchDropdownOptions(type)
+        )
+      ),
+      this.loadBankList(),
+    ]);
+  }
+
   private setAttachmentValidators(required: boolean): void {
     const attachmentControls = this.attachmentInfoForm.controls;
     Object.keys(attachmentControls).forEach((controlName) => {
@@ -1277,100 +1288,133 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     );
   }
 
-  getMerchantBankList(mobile: any) {
-    this.merchantDetailsService.getMerchantBankList(mobile).subscribe({
-      next: (res: any) => {
-        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.bankInfo = res?.body?.data?.data[0];
+  getMerchantBankList(mobile: any): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.merchantDetailsService.getMerchantBankList(mobile).subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.bankInfo = res?.body?.data?.data[0];
 
-          if (this.bankInfo) {
-            // First patch the basic fields
-            this.bankInfoForm.patchValue({
-              accountNumber: this.bankInfo.bankAccountNumber,
-              accountName: this.bankInfo.bankAccountName,
-              routingNumber: this.bankInfo.routingNumber,
-            });
-
-            // Find and set the bank
-            const bankName = this.bankList.find(
-              (bank) => bank.label === this.bankInfo.bankName
-            );
-
-            if (bankName) {
+            if (this.bankInfo) {
+              // First patch the basic fields
               this.bankInfoForm.patchValue({
-                bankName: bankName.value,
+                accountNumber: this.bankInfo.bankAccountNumber,
+                accountName: this.bankInfo.bankAccountName,
+                routingNumber: this.bankInfo.routingNumber,
               });
 
-              // Load branches for this bank
-              this.dropdownservice.getBranches(bankName.value).subscribe({
-                next: (branchResponse: any) => {
-                  if (
-                    branchResponse.responseCode === 'S100000' &&
-                    Array.isArray(branchResponse.data)
-                  ) {
-                    this.branchList = branchResponse.data.map((b: any) => ({
-                      label: b.branchName,
-                      value: b.branchName,
-                      routingNumber: b.routingNumber,
-                    }));
+              // Find and set the bank
+              const bankName = this.bankList.find(
+                (bank) => bank.label === this.bankInfo.bankName
+              );
 
-                    // After branches are loaded, find and set the branch
-                    const branch = this.branchList.find(
-                      (b) => b.label === this.bankInfo.bankBranchName
-                    );
+              if (bankName) {
+                this.bankInfoForm.patchValue({
+                  bankName: bankName.value,
+                });
 
-                    if (branch) {
-                      this.bankInfoForm.patchValue({
-                        branchName: branch.value,
-                        routingNumber:
-                          this.bankInfo.routingNumber || branch.routingNumber,
-                      });
-                    } else {
-                      // If branch not found, keep the routing number from API
-                      this.bankInfoForm.patchValue({
-                        branchName: this.bankInfo.bankBranchName,
-                        routingNumber: this.bankInfo.routingNumber,
-                      });
+                // Load branches for this bank
+                this.dropdownservice.getBranches(bankName.value).subscribe({
+                  next: (branchResponse: any) => {
+                    if (
+                      branchResponse.responseCode === 'S100000' &&
+                      Array.isArray(branchResponse.data)
+                    ) {
+                      this.branchList = branchResponse.data.map((b: any) => ({
+                        label: b.branchName,
+                        value: b.branchName,
+                        routingNumber: b.routingNumber,
+                      }));
+
+                      // After branches are loaded, find and set the branch
+                      const branch = this.branchList.find(
+                        (b) => b.label === this.bankInfo.bankBranchName
+                      );
+
+                      if (branch) {
+                        this.bankInfoForm.patchValue({
+                          branchName: branch.value,
+                          routingNumber:
+                            this.bankInfo.routingNumber || branch.routingNumber,
+                        });
+                      } else {
+                        // If branch not found, keep the routing number from API
+                        this.bankInfoForm.patchValue({
+                          branchName: this.bankInfo.bankBranchName,
+                          routingNumber: this.bankInfo.routingNumber,
+                        });
+                      }
+
+                      // Set initialFormValues.bankInfo after all fields are populated
+                      this.initialFormValues.bankInfo =
+                        this.bankInfoForm.getRawValue();
+                      this.bankInfoForm.markAsPristine();
+
+                      // Also update originalData to match the form structure
+                      if (
+                        this.originalData &&
+                        this.originalData.bankInformation
+                      ) {
+                        this.originalData.bankInformation.bankName = bankName
+                          ? bankName.value
+                          : this.bankInfo.bankName;
+                        this.originalData.bankInformation.branchName = branch
+                          ? branch.value
+                          : this.bankInfo.bankBranchName;
+                        this.originalData.bankInformation.routingNumber =
+                          this.bankInfo.routingNumber ||
+                          (branch ? branch.routingNumber : '');
+                      }
+
+                      resolve(); // Resolve the promise after all operations
                     }
-
+                  },
+                  error: (error) => {
+                    console.error('Error loading branches:', error);
+                    // If branch loading fails, keep the routing number from API
+                    this.bankInfoForm.patchValue({
+                      routingNumber: this.bankInfo.routingNumber,
+                    });
+                    // Set initialFormValues.bankInfo even if branches fail to load
                     this.initialFormValues.bankInfo =
                       this.bankInfoForm.getRawValue();
                     this.bankInfoForm.markAsPristine();
-                  }
-                },
-                error: (error) => {
-                  console.error('Error loading branches:', error);
-                  // If branch loading fails, keep the routing number from API
-                  this.bankInfoForm.patchValue({
-                    routingNumber: this.bankInfo.routingNumber,
-                  });
-                  this.initialFormValues.bankInfo =
-                    this.bankInfoForm.getRawValue();
-                  this.bankInfoForm.markAsPristine();
-                },
-              });
+                    resolve();
+                  },
+                });
+              } else {
+                // If bank not found, keep the routing number from API
+                this.bankInfoForm.patchValue({
+                  routingNumber: this.bankInfo.routingNumber,
+                });
+                // Set initialFormValues.bankInfo for non-bank fields
+                this.initialFormValues.bankInfo =
+                  this.bankInfoForm.getRawValue();
+                this.bankInfoForm.markAsPristine();
+                resolve(); // Resolve the promise
+              }
             } else {
-              // If bank not found, keep the routing number from API
-              this.bankInfoForm.patchValue({
-                routingNumber: this.bankInfo.routingNumber,
-              });
+              // If no bankInfo, initialize with empty values
               this.initialFormValues.bankInfo = this.bankInfoForm.getRawValue();
               this.bankInfoForm.markAsPristine();
+              resolve(); // Resolve the promise
             }
+          } else {
+            this.alertService.showAlertMessage(
+              res.responseCode,
+              res.responseMessage
+            );
+            resolve(); // Resolve the promise
           }
-        } else {
-          this.alertService.showAlertMessage(
-            res.responseCode,
-            res.responseMessage
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(
+            err.error.responseMessage,
+            err.error.responseCode
           );
-        }
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
+          reject(err); // Reject the promise on error
+        },
+      });
     });
   }
   private trackFormChanges(): void {
@@ -1438,11 +1482,9 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       if (typeof value === 'string') {
         return value.trim();
       }
-      if (typeof value === 'object' && value?.value) {
-        return value.value;
-      }
-      if (typeof value === 'object' && value?.label) {
-        return value.label;
+      if (typeof value === 'object') {
+        if ('value' in value) return value.value;
+        if ('label' in value) return value.label;
       }
       return value;
     }
@@ -1493,10 +1535,16 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       const initialValue = normalizeValue(
         this.initialFormValues.bankInfo?.[key]
       );
-      const currentValue = normalizeValue(currentFormValues.bankInfo[key]);
-      if (initialValue !== currentValue) {
-        formChanges.bankInfo[key] = currentValue;
-      }
+      const currentValue = formChanges.bankInfo[key];
+
+      // Store as separate properties
+      changes.bankInformation = {
+        ...changes.bankInformation,
+        [key]: { newValue: currentValue, previousValue: initialValue },
+      };
+
+      // For display/logging
+      console.log(`New Value: ${currentValue} (Previous: ${initialValue})`);
     }
 
     // Compare introducerInfo
@@ -1638,25 +1686,26 @@ export class OnboardingComponent implements OnInit, OnDestroy {
           currentData.userDetails.businessThana;
       }
 
-      // Bank Info Changes
-      if (formChanges.bankInfo.accountNumber) {
-        bankInfoChanges.bankAccountNo =
-          currentData.bankInformation?.bankAccountNo;
-      }
-      if (formChanges.bankInfo.accountName) {
-        bankInfoChanges.bankAccountName =
-          currentData.bankInformation?.bankAccountName;
-      }
-      if (formChanges.bankInfo.bankName) {
-        bankInfoChanges.bankName = currentData.bankInformation?.bankName;
-      }
-      if (formChanges.bankInfo.branchName) {
-        bankInfoChanges.bankBranchName =
-          currentData.bankInformation?.bankBranchName;
-      }
-      if (formChanges.bankInfo.routingNumber) {
-        bankInfoChanges.routingNumber =
-          currentData.bankInformation?.routingNumber;
+      if (formChanges.bankInfo) {
+        if (!changes.bankInformation) {
+          changes.bankInformation = {};
+        }
+
+        for (const key of Object.keys(formChanges.bankInfo)) {
+          const initialValue = normalizeValue(
+            this.initialFormValues.bankInfo?.[key]
+          );
+          const currentValue = formChanges.bankInfo[key];
+
+          changes.bankInformation[key] = {
+            newValue: currentValue,
+            previousValue: initialValue,
+          };
+
+          console.log(
+            `New Value: ${changes.bankInformation[key].newValue} (Previous: ${changes.bankInformation[key].previousValue})`
+          );
+        }
       }
 
       // Introducer Info Changes
@@ -1744,14 +1793,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
 
     return changes;
   }
-  private loadInitialData(): void {
-    this.loadDistricts();
-    this.loadDivisions();
-    Object.keys(this.dropdownOptions).forEach((type) =>
-      this.fetchDropdownOptions(type)
-    );
-    this.loadBankList();
-  }
+
   public isFormValid(form: FormGroup): boolean {
     if (this.isEditMode) {
       return (

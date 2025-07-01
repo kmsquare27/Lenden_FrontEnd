@@ -106,6 +106,8 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   bankList: { label: string; value: string }[] = [];
   branchList: Branch[] = [];
 
+  originalBankInfo: any = null;
+
   imagePreview: { [key: string]: string } = {
     nidFront: '',
     nidBack: '',
@@ -140,21 +142,20 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     // Check for edit mode first
-    this.activatedRoute.queryParams.pipe(take(1)).subscribe((params) => {
+    this.activatedRoute.queryParams.pipe(take(1)).subscribe(async (params) => {
       if (params['mobile'] && params['mode'] === 'edit') {
         this.isEditMode = true;
       }
-      // Initialize forms after determining edit mode
+
       this.initializeForms();
-      // Load initial data
-      this.loadInitialData();
-      // Load distributor data if in edit mode
+
+      await this.loadInitialData();
+
       if (this.isEditMode && params['mobile']) {
-        this.loadDistributorData(params['mobile']);
+        await this.loadDistributorData(params['mobile']);
       }
     });
   }
-
   private initializeForms(): void {
     // Initialize all form groups
     this.basicInfoForm = this.fb.group({
@@ -314,7 +315,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       }
     } catch (error) {
       this.alertService.showErrorMessage('Failed to load distributor data');
-      console.error('Error loading distributor data:', error);
     }
   }
 
@@ -442,19 +442,8 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           businessDistrict: businessDistrictValue,
         });
         await this.loadBusinessThanas(businessDistrictValue.value);
-        console.log(
-          'distribct value to set the thana ',
-          businessDistrictValue.value
-        );
-        console.log(
-          distributorData.userDetails?.businessThana,
-          'thana from response'
-        );
+
         if (distributorData.userDetails?.businessThana) {
-          console.log(
-            'inside the if',
-            distributorData.userDetails.businessThana
-          );
           this.setBusinessThanaWithRetry(
             distributorData.userDetails.businessThana
           );
@@ -541,34 +530,25 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     // Mark forms as pristine to avoid false dirty state
     this.registrationForm.markAsPristine();
     this.registrationForm.markAsUntouched();
-
-    console.log('=== Form Population Complete ===');
-    console.log('Initial Form Values:', this.initialFormValues);
   }
   private setBusinessThanaWithRetry(
     thanaValue: string,
     maxRetries = 3,
     retryInterval = 100
   ): void {
-    console.log('called to set business thana');
     const attemptSetThana = (retries: number) => {
       const matchingThana = this.businessThanaOptions.find(
         (option) => option.value === thanaValue
       );
-      console.log('matching thana found', matchingThana);
+
       if (matchingThana) {
         this.businessInfoForm.patchValue({
           businessThana: matchingThana.value,
         });
         this.businessInfoForm.get('businessThana')?.updateValueAndValidity();
-        console.log('Business Thana set successfully:', matchingThana.value);
       } else if (retries > 0) {
-        console.warn(`Retrying to set businessThana (${retries} retries left)`);
         setTimeout(() => attemptSetThana(retries - 1), retryInterval);
       } else {
-        console.warn(
-          `No matching thana found for ${thanaValue}, setting raw value`
-        );
         this.businessInfoForm.patchValue({
           businessThana: thanaValue,
         });
@@ -589,7 +569,9 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         response?.body?.data?.data
       ) {
         const bankInfo = response.body.data.data[0];
-        console.log('Bank Info:', bankInfo);
+
+        // Store original bank information
+        this.originalBankInfo = { ...bankInfo };
 
         if (bankInfo) {
           this.bankInfoForm.patchValue({
@@ -609,7 +591,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
 
             try {
               await this.loadBranches(bankName.value);
-              console.log('Branch List after load:', this.branchList); // Debug log
 
               const branch = this.branchList.find(
                 (b) => b.label === bankInfo.bankBranchName
@@ -620,19 +601,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
                   branchName: branch.value,
                   routingNumber: bankInfo.routingNumber || branch.routingNumber,
                 });
-                console.log('Selected Branch:', branch); // Debug log
               } else {
-                console.warn(
-                  `Branch ${bankInfo.bankBranchName} not found in branchList`
-                );
-                // Optionally set branchName to a fallback value or keep it empty
                 this.bankInfoForm.patchValue({
-                  branchName: bankInfo.bankBranchName, // or bankInfo.bankBranchName if you want to allow free text
+                  branchName: bankInfo.bankBranchName,
                   routingNumber: bankInfo.routingNumber,
                 });
               }
             } catch (error) {
-              console.error('Error loading branches:', error);
               this.alertService.showCommonAlertMessage(
                 'Failed to load branches',
                 'ERROR'
@@ -647,10 +622,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           // Update initial bank info values
           this.initialFormValues.bankInfo = this.bankInfoForm.getRawValue();
           this.bankInfoForm.markAsPristine();
-          console.log(
-            'Updated initial bankInfo values:',
-            this.initialFormValues.bankInfo
-          );
         }
       } else {
         this.alertService.showCommonAlertMessage(
@@ -659,14 +630,12 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         );
       }
     } catch (error) {
-      console.error('Error loading bank information:', error);
       this.alertService.showCommonAlertMessage(
         'Failed to load bank information',
         'ERROR'
       );
     }
   }
-
   private async loadThanas(prefix: string, district: string): Promise<void> {
     return lastValueFrom(
       this.addressService.getThanas(district).pipe(
@@ -742,17 +711,14 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     return lastValueFrom(
       this.distributorRegistration.getBranches(bankName).pipe(
         tap((response: any) => {
-          console.log(`Branches API response for ${bankName}:`, response); // Debug log
           if (response?.data) {
             this.branchList = response.data.map((b: any) => ({
               label: b.branchName,
               value: b.branchName,
               routingNumber: b.routingNumber,
             }));
-            console.log('Populated branchList:', this.branchList); // Debug log
           } else {
             this.branchList = [];
-            console.warn(`No branches found for bank ${bankName}`);
           }
         })
       )
@@ -776,7 +742,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       )
     ).catch((error) => {
       this.alertService.showAlertMessage('Error fetching districts', 'ERROR');
-      console.error('Error fetching districts:', error);
     });
   }
 
@@ -798,7 +763,10 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         })
       )
     ).catch((error) => {
-      console.error('Error fetching divisions:', error);
+      this.alertService.showCommonAlertMessage(
+        'Failed to load Divisions',
+        'ERROR'
+      );
     });
   }
 
@@ -820,7 +788,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         })
       )
     ).catch((error) => {
-      console.error('Error loading bank list:', error);
       this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
     });
   }
@@ -835,7 +802,10 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         })
       )
     ).catch((error) => {
-      console.error(`Error fetching options for ${dropdownType}:`, error);
+      this.alertService.showCommonAlertMessage(
+        'Failed to load dropdown options',
+        'ERROR'
+      );
     });
   }
 
@@ -862,9 +832,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   private checkForChanges(): void {
     if (!this.isEditMode || !this.originalData || !this.initialFormValues) {
       this.hasChanges = true;
-      console.log(
-        'Change detection skipped: missing isEditMode, originalData, or initialFormValues'
-      );
+
       return;
     }
 
@@ -874,19 +842,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       currentData
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
-    console.log(
-      'Has changes:',
-      this.hasChanges,
-      'Changed properties:',
-      changedProperties
-    );
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
-    if (!this.initialFormValues) {
-      console.warn('Initial form values not set');
+    if (!this.initialFormValues || !this.originalBankInfo) {
+      console.warn('Initial form values or original bank info not set');
       return changes;
     }
 
@@ -907,11 +869,16 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       if (typeof value === 'string') {
         return value.trim();
       }
-      if (typeof value === 'object' && value?.value) {
-        return value.value;
-      }
-      if (typeof value === 'object' && value?.label) {
-        return value.label;
+      if (typeof value === 'object' && value !== null) {
+        // Handle dropdown objects with label/value
+        if (value.label !== undefined) {
+          return value.label;
+        }
+        if (value.value !== undefined) {
+          return value.value;
+        }
+        // Fallback for unexpected objects
+        return String(value);
       }
       return value;
     }
@@ -940,10 +907,18 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       const currentValue = normalizeValue(currentFormValues.basicInfo[key]);
       if (key === 'dob') {
         if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
-          formChanges.basicInfo[key] = currentValue;
+          formChanges.basicInfo[key] = {
+            change: currentValue
+              ? `${currentValue} (Previous: ${initialValue})`
+              : `${currentValue}`,
+          };
         }
       } else if (initialValue !== currentValue) {
-        formChanges.basicInfo[key] = currentValue;
+        formChanges.basicInfo[key] = {
+          change: currentValue
+            ? `${currentValue} (Previous: ${initialValue})`
+            : `${currentValue}`,
+        };
       }
     }
 
@@ -954,25 +929,27 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       );
       const currentValue = normalizeValue(currentFormValues.businessInfo[key]);
       if (initialValue !== currentValue) {
-        formChanges.businessInfo[key] = currentValue;
+        formChanges.businessInfo[key] = {
+          change: currentValue
+            ? `${currentValue} (Previous: ${initialValue})`
+            : `${currentValue}`,
+        };
       }
     }
 
     // Check Bank Info
-    if (formChanges.bankInfo.accountNumber !== undefined) {
-      changes.bankAccountNo = currentData.bankInformation.bankAccountNo;
-    }
-    if (formChanges.bankInfo.accountName !== undefined) {
-      changes.bankAccountName = currentData.bankInformation.bankAccountName;
-    }
-    if (formChanges.bankInfo.bankName !== undefined) {
-      changes.bankName = currentData.bankInformation.bankName;
-    }
-    if (formChanges.bankInfo.branchName !== undefined) {
-      changes.bankBranchName = currentData.bankInformation.bankBranchName;
-    }
-    if (formChanges.bankInfo.routingNumber !== undefined) {
-      changes.routingNumber = currentData.bankInformation.routingNumber;
+    for (const key of Object.keys(currentFormValues.bankInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.bankInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.bankInfo[key]);
+      if (initialValue !== currentValue) {
+        formChanges.bankInfo[key] = {
+          change: currentValue
+            ? `${currentValue} (Previous: ${initialValue})`
+            : `${currentValue}`,
+        };
+      }
     }
 
     // Introducer Info Changes
@@ -984,7 +961,11 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         currentFormValues.introducerInfo[key]
       );
       if (initialValue !== currentValue) {
-        formChanges.introducerInfo[key] = currentValue;
+        formChanges.introducerInfo[key] = {
+          change: currentValue
+            ? `${currentValue} (Previous: ${initialValue})`
+            : `${currentValue}`,
+        };
       }
     }
 
@@ -995,7 +976,11 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       );
       const currentValue = normalizeValue(currentFormValues.nomineeInfo[key]);
       if (initialValue !== currentValue) {
-        formChanges.nomineeInfo[key] = currentValue;
+        formChanges.nomineeInfo[key] = {
+          change: currentValue
+            ? `${currentValue} (Previous: ${initialValue})`
+            : `${currentValue}`,
+        };
       }
     }
 
@@ -1007,10 +992,18 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       const currentValue = normalizeValue(currentFormValues.licenseInfo[key]);
       if (key === 'tradeLicenseExpiryDate') {
         if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
-          formChanges.licenseInfo[key] = currentValue;
+          formChanges.licenseInfo[key] = {
+            change: currentValue
+              ? `${currentValue} (Previous: ${initialValue})`
+              : `${currentValue}`,
+          };
         }
       } else if (initialValue !== currentValue) {
-        formChanges.licenseInfo[key] = currentValue;
+        formChanges.licenseInfo[key] = {
+          change: currentValue
+            ? `${currentValue} (Previous: ${initialValue})`
+            : `${currentValue}`,
+        };
       }
     }
 
@@ -1023,7 +1016,11 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         currentFormValues.attachmentInfo[key]
       );
       if (initialValue !== currentValue) {
-        formChanges.attachmentInfo[key] = currentValue;
+        formChanges.attachmentInfo[key] = {
+          change: currentValue
+            ? `${currentValue} (Previous: ${initialValue})`
+            : `${currentValue}`,
+        };
       }
     }
 
@@ -1044,162 +1041,441 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
 
       // Basic Info Changes
       if (formChanges.basicInfo.phone) {
-        changes.phoneNo = currentData.phoneNo;
+        changes.phoneNo = {
+          change: currentData.phoneNo
+            ? `${currentData.phoneNo} (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.phone
+              )})`
+            : `${currentData.phoneNo}`,
+        };
       }
       if (formChanges.basicInfo.fullName) {
-        ekycDataChanges.fullName = currentData.ekycData.fullName;
+        ekycDataChanges.fullName = {
+          change: currentData.ekycData.fullName
+            ? `${currentData.ekycData.fullName} (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.fullName
+              )})`
+            : `${currentData.ekycData.fullName}`,
+        };
       }
       if (formChanges.basicInfo.dob) {
-        ekycDataChanges.dob = currentData.ekycData.dob;
+        ekycDataChanges.dob = {
+          change: currentData.ekycData.dob
+            ? `${currentData.ekycData.dob} (Previous: ${normalizeDate(
+                this.initialFormValues.basicInfo.dob
+              )})`
+            : `${currentData.ekycData.dob}`,
+        };
       }
       if (formChanges.basicInfo.nid) {
-        ekycDataChanges.nid = currentData.ekycData.nid;
+        ekycDataChanges.nid = {
+          change: currentData.ekycData.nid
+            ? `${currentData.ekycData.nid} (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.nid
+              )})`
+            : `${currentData.ekycData.nid}`,
+        };
       }
       if (formChanges.basicInfo.email) {
-        basicInfoChanges.email = currentData.basicInformation.email;
+        basicInfoChanges.email = {
+          change: currentData.basicInformation.email
+            ? `${
+                currentData.basicInformation.email
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.email
+              )})`
+            : `${currentData.basicInformation.email}`,
+        };
       }
       if (formChanges.basicInfo.gender) {
         const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
-        ekycDataChanges.gender =
-          genderValue === 'Male'
-            ? 'M'
-            : genderValue === 'Female'
-            ? 'F'
-            : genderValue;
+        ekycDataChanges.gender = {
+          change: genderValue
+            ? `${genderValue} (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.gender
+              )})`
+            : genderValue,
+        };
       }
       if (formChanges.basicInfo.occupation) {
-        basicInfoChanges.occupation = currentData.basicInformation.occupation;
+        basicInfoChanges.occupation = {
+          change: currentData.basicInformation.occupation
+            ? `${
+                currentData.basicInformation.occupation
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.occupation
+              )})`
+            : `${currentData.basicInformation.occupation}`,
+        };
       }
       if (formChanges.basicInfo.presentaddress) {
-        ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
+        ekycDataChanges.presentAddress = {
+          change: currentData.ekycData.presentAddress
+            ? `${
+                currentData.ekycData.presentAddress
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.presentaddress
+              )})`
+            : `${currentData.ekycData.presentAddress}`,
+        };
       }
       if (formChanges.basicInfo.presentDistrict) {
-        ekycDataChanges.presentDistrict = currentData.ekycData.presentDistrict;
+        ekycDataChanges.presentDistrict = {
+          change: currentData.ekycData.presentDistrict
+            ? `${
+                currentData.ekycData.presentDistrict
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.presentDistrict
+              )})`
+            : `${currentData.ekycData.presentDistrict}`,
+        };
       }
       if (formChanges.basicInfo.presentThana) {
-        ekycDataChanges.presentThana = currentData.ekycData.presentThana;
+        ekycDataChanges.presentThana = {
+          change: currentData.ekycData.presentThana
+            ? `${currentData.ekycData.presentThana} (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.presentThana
+              )})`
+            : `${currentData.ekycData.presentThana}`,
+        };
       }
       if (formChanges.basicInfo.presentPostalcode) {
-        ekycDataChanges.presentPostalCode =
-          currentData.ekycData.presentPostalCode;
+        ekycDataChanges.presentPostalCode = {
+          change: currentData.ekycData.presentPostalCode
+            ? `${
+                currentData.ekycData.presentPostalCode
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.presentPostalcode
+              )})`
+            : `${currentData.ekycData.presentPostalCode}`,
+        };
       }
       if (formChanges.basicInfo.permanentaddress) {
-        ekycDataChanges.permanentAddress =
-          currentData.ekycData.permanentAddress;
+        ekycDataChanges.permanentAddress = {
+          change: currentData.ekycData.permanentAddress
+            ? `${
+                currentData.ekycData.permanentAddress
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.permanentaddress
+              )})`
+            : `${currentData.ekycData.permanentAddress}`,
+        };
       }
       if (formChanges.basicInfo.permanentDistrict) {
-        ekycDataChanges.permanentDistrict =
-          currentData.ekycData.permanentDistrict;
+        ekycDataChanges.permanentDistrict = {
+          change: currentData.ekycData.permanentDistrict
+            ? `${
+                currentData.ekycData.permanentDistrict
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.permanentDistrict
+              )})`
+            : `${currentData.ekycData.permanentDistrict}`,
+        };
       }
       if (formChanges.basicInfo.permanentThana) {
-        ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
+        ekycDataChanges.permanentThana = {
+          change: currentData.ekycData.permanentThana
+            ? `${
+                currentData.ekycData.permanentThana
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.permanentThana
+              )})`
+            : `${currentData.ekycData.permanentThana}`,
+        };
       }
       if (formChanges.basicInfo.permanentPostalcode) {
-        ekycDataChanges.permanentPostalCode =
-          currentData.ekycData.permanentPostalCode;
+        ekycDataChanges.permanentPostalCode = {
+          change: currentData.ekycData.permanentPostalCode
+            ? `${
+                currentData.ekycData.permanentPostalCode
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.basicInfo.permanentPostalcode
+              )})`
+            : `${currentData.ekycData.permanentPostalCode}`,
+        };
       }
 
       // Business Info Changes
       if (formChanges.businessInfo.businessName) {
-        userDetailsChanges.businessName = currentData.userDetails.businessName;
-        userDetailsChanges.organizationName =
-          currentData.userDetails.businessName;
+        userDetailsChanges.businessName = {
+          change: currentData.userDetails.businessName
+            ? `${
+                currentData.userDetails.businessName
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.businessInfo.businessName
+              )})`
+            : `${currentData.userDetails.businessName}`,
+        };
+        userDetailsChanges.organizationName = {
+          change: currentData.userDetails.businessName
+            ? `${
+                currentData.userDetails.businessName
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.businessInfo.businessName
+              )})`
+            : `${currentData.userDetails.businessName}`,
+        };
       }
       if (formChanges.businessInfo.businessType) {
-        userDetailsChanges.typeOfBusiness =
-          currentData.userDetails.typeOfBusiness;
+        userDetailsChanges.typeOfBusiness = {
+          change: currentData.userDetails.typeOfBusiness
+            ? `${
+                currentData.userDetails.typeOfBusiness
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.businessInfo.businessType
+              )})`
+            : `${currentData.userDetails.typeOfBusiness}`,
+        };
       }
       if (formChanges.businessInfo.businessAddress) {
-        userDetailsChanges.businessAddress =
-          currentData.userDetails.businessAddress;
+        userDetailsChanges.businessAddress = {
+          change: currentData.userDetails.businessAddress
+            ? `${
+                currentData.userDetails.businessAddress
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.businessInfo.businessAddress
+              )})`
+            : `${currentData.userDetails.businessAddress}`,
+        };
       }
       if (formChanges.businessInfo.businessDivision) {
-        userDetailsChanges.businessDivision =
-          currentData.userDetails.businessDivision;
+        userDetailsChanges.businessDivision = {
+          change: currentData.userDetails.businessDivision
+            ? `${
+                currentData.userDetails.businessDivision
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.businessInfo.businessDivision
+              )})`
+            : `${currentData.userDetails.businessDivision}`,
+        };
       }
       if (formChanges.businessInfo.businessDistrict) {
-        userDetailsChanges.businessDistrict =
-          currentData.userDetails.businessDistrict;
+        userDetailsChanges.businessDistrict = {
+          change: currentData.userDetails.businessDistrict
+            ? `${
+                currentData.userDetails.businessDistrict
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.businessInfo.businessDistrict
+              )})`
+            : `${currentData.userDetails.businessDistrict}`,
+        };
       }
       if (formChanges.businessInfo.businessThana) {
-        userDetailsChanges.businessThana =
-          currentData.userDetails.businessThana;
+        userDetailsChanges.businessThana = {
+          change: currentData.userDetails.businessThana
+            ? `${
+                currentData.userDetails.businessThana
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.businessInfo.businessThana
+              )})`
+            : `${currentData.userDetails.businessThana}`,
+        };
       }
 
       // Bank Info Changes
-      if (formChanges.bankInfo.accountNumber !== undefined) {
-        bankInfoChanges.bankAccountNo =
-          currentData.bankInformation.bankAccountNo;
+      if (formChanges.bankInfo.accountNumber) {
+        bankInfoChanges.bankAccountNo = {
+          change: currentData.bankInformation.bankAccountNo
+            ? `${
+                currentData.bankInformation.bankAccountNo
+              } (Previous: ${normalizeValue(
+                this.originalBankInfo?.bankAccountNumber || ''
+              )})`
+            : `${currentData.bankInformation.bankAccountNo}`,
+        };
       }
-      if (formChanges.bankInfo.accountName !== undefined) {
-        bankInfoChanges.bankAccountName =
-          currentData.bankInformation.bankAccountName;
+      if (formChanges.bankInfo.accountName) {
+        bankInfoChanges.bankAccountName = {
+          change: currentData.bankInformation.bankAccountName
+            ? `${
+                currentData.bankInformation.bankAccountName
+              } (Previous: ${normalizeValue(
+                this.originalBankInfo?.bankAccountName || ''
+              )})`
+            : `${currentData.bankInformation.bankAccountName}`,
+        };
       }
-      if (formChanges.bankInfo.bankName !== undefined) {
-        bankInfoChanges.bankName = currentData.bankInformation.bankName;
+      if (formChanges.bankInfo.bankName) {
+        bankInfoChanges.bankName = {
+          change: currentData.bankInformation.bankName
+            ? `${
+                currentData.bankInformation.bankName
+              } (Previous: ${normalizeValue(
+                this.originalBankInfo?.bankName || ''
+              )})`
+            : `${currentData.bankInformation.bankName}`,
+        };
       }
-      if (formChanges.bankInfo.branchName !== undefined) {
-        bankInfoChanges.bankBranchName =
-          currentData.bankInformation.bankBranchName;
+      if (formChanges.bankInfo.branchName) {
+        bankInfoChanges.bankBranchName = {
+          change: currentData.bankInformation.bankBranchName
+            ? `${
+                currentData.bankInformation.bankBranchName
+              } (Previous: ${normalizeValue(
+                this.originalBankInfo?.bankBranchName || ''
+              )})`
+            : `${currentData.bankInformation.bankBranchName}`,
+        };
       }
-      if (formChanges.bankInfo.routingNumber !== undefined) {
-        bankInfoChanges.routingNumber =
-          currentData.bankInformation.routingNumber;
+      if (formChanges.bankInfo.routingNumber) {
+        bankInfoChanges.routingNumber = {
+          change: currentData.bankInformation.routingNumber
+            ? `${
+                currentData.bankInformation.routingNumber
+              } (Previous: ${normalizeValue(
+                this.originalBankInfo?.routingNumber || ''
+              )})`
+            : `${currentData.bankInformation.routingNumber}`,
+        };
       }
 
       // Introducer Info Changes
       if (formChanges.introducerInfo.introducerWallet) {
-        userDetailsChanges.introducerWallet =
-          currentData.userDetails.introducerWallet;
+        userDetailsChanges.introducerWallet = {
+          change: currentData.userDetails.introducerWallet
+            ? `${
+                currentData.userDetails.introducerWallet
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.introducerInfo.introducerWallet
+              )})`
+            : `${currentData.userDetails.introducerWallet}`,
+        };
       }
       if (formChanges.introducerInfo.introducerName) {
-        userDetailsChanges.introducerName =
-          currentData.userDetails.introducerName;
+        userDetailsChanges.introducerName = {
+          change: currentData.userDetails.introducerName
+            ? `${
+                currentData.userDetails.introducerName
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.introducerInfo.introducerName
+              )})`
+            : `${currentData.userDetails.introducerName}`,
+        };
       }
       if (formChanges.introducerInfo.introducerNID) {
-        userDetailsChanges.introducerId = currentData.userDetails.introducerId;
+        userDetailsChanges.introducerId = {
+          change: currentData.userDetails.introducerId
+            ? `${
+                currentData.userDetails.introducerId
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.introducerInfo.introducerNID
+              )})`
+            : `${currentData.userDetails.introducerId}`,
+        };
       }
       if (formChanges.introducerInfo.introducerPhone) {
-        userDetailsChanges.introducerPhone =
-          currentData.userDetails.introducerPhone;
+        userDetailsChanges.introducerPhone = {
+          change: currentData.userDetails.introducerPhone
+            ? `${
+                currentData.userDetails.introducerPhone
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.introducerInfo.introducerPhone
+              )})`
+            : `${currentData.userDetails.introducerPhone}`,
+        };
       }
       if (formChanges.introducerInfo.introducerRelation) {
-        userDetailsChanges.introducerRelation =
-          currentData.userDetails.introducerRelation;
+        userDetailsChanges.introducerRelation = {
+          change: currentData.userDetails.introducerRelation
+            ? `${
+                currentData.userDetails.introducerRelation
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.introducerInfo.introducerRelation
+              )})`
+            : `${currentData.userDetails.introducerRelation}`,
+        };
       }
 
       // Nominee Info Changes
       if (formChanges.nomineeInfo.nomineeName) {
-        basicInfoChanges.nomineeName = currentData.basicInformation.nomineeName;
+        basicInfoChanges.nomineeName = {
+          change: currentData.basicInformation.nomineeName
+            ? `${
+                currentData.basicInformation.nomineeName
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.nomineeInfo.nomineeName
+              )})`
+            : `${currentData.basicInformation.nomineeName}`,
+        };
       }
       if (formChanges.nomineeInfo.nomineeNID) {
-        basicInfoChanges.nomineeNidNumber =
-          currentData.basicInformation.nomineeNidNumber;
+        basicInfoChanges.nomineeNidNumber = {
+          change: currentData.basicInformation.nomineeNidNumber
+            ? `${
+                currentData.basicInformation.nomineeNidNumber
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.nomineeInfo.nomineeNID
+              )})`
+            : `${currentData.basicInformation.nomineeNidNumber}`,
+        };
       }
       if (formChanges.nomineeInfo.nomineePhone) {
-        basicInfoChanges.nomineePhoneNo =
-          currentData.basicInformation.nomineePhoneNo;
+        basicInfoChanges.nomineePhoneNo = {
+          change: currentData.basicInformation.nomineePhoneNo
+            ? `${
+                currentData.basicInformation.nomineePhoneNo
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.nomineeInfo.nomineePhone
+              )})`
+            : `${currentData.basicInformation.nomineePhoneNo}`,
+        };
       }
       if (formChanges.nomineeInfo.nomineeRelation) {
-        basicInfoChanges.nomineeRelation =
-          currentData.basicInformation.nomineeRelation;
+        basicInfoChanges.nomineeRelation = {
+          change: currentData.basicInformation.nomineeRelation
+            ? `${
+                currentData.basicInformation.nomineeRelation
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.nomineeInfo.nomineeRelation
+              )})`
+            : `${currentData.basicInformation.nomineeRelation}`,
+        };
       }
 
       // License Info Changes
       if (formChanges.licenseInfo.tradeLicenseNumber) {
-        userDetailsChanges.tradeLicenseNumber =
-          currentData.userDetails.tradeLicenseNumber;
+        userDetailsChanges.tradeLicenseNumber = {
+          change: currentData.userDetails.tradeLicenseNumber
+            ? `${
+                currentData.userDetails.tradeLicenseNumber
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.licenseInfo.tradeLicenseNumber
+              )})`
+            : `${currentData.userDetails.tradeLicenseNumber}`,
+        };
       }
       if (formChanges.licenseInfo.tradeLicenseAuthority) {
-        userDetailsChanges.tradeLicenseAuthority =
-          currentData.userDetails.tradeLicenseAuthority;
+        userDetailsChanges.tradeLicenseAuthority = {
+          change: currentData.userDetails.tradeLicenseAuthority
+            ? `${
+                currentData.userDetails.tradeLicenseAuthority
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.licenseInfo.tradeLicenseAuthority
+              )})`
+            : `${currentData.userDetails.tradeLicenseAuthority}`,
+        };
       }
       if (formChanges.licenseInfo.taxIdNumber) {
-        userDetailsChanges.taxIdNumber = currentData.userDetails.taxIdNumber;
+        userDetailsChanges.taxIdNumber = {
+          change: currentData.userDetails.taxIdNumber
+            ? `${
+                currentData.userDetails.taxIdNumber
+              } (Previous: ${normalizeValue(
+                this.initialFormValues.licenseInfo.taxIdNumber
+              )})`
+            : `${currentData.userDetails.taxIdNumber}`,
+        };
       }
       if (formChanges.licenseInfo.tradeLicenseExpiryDate) {
-        userDetailsChanges.tradeLicenseExpiryDate =
-          currentData.userDetails.tradeLicenseExpiryDate;
+        userDetailsChanges.tradeLicenseExpiryDate = {
+          change: currentData.userDetails.tradeLicenseExpiryDate
+            ? `${
+                currentData.userDetails.tradeLicenseExpiryDate
+              } (Previous: ${normalizeDate(
+                this.initialFormValues.licenseInfo.tradeLicenseExpiryDate
+              )})`
+            : `${currentData.userDetails.tradeLicenseExpiryDate}`,
+        };
       }
 
       // Attachment Changes
@@ -1225,9 +1501,27 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
             )
           ) {
             if (field === 'tradeLicense') {
-              attachmentChanges[formField] = currentData.userDetails[formField];
+              attachmentChanges[formField] = {
+                change: currentData.userDetails[formField]
+                  ? `${
+                      currentData.userDetails[formField]
+                    } (Previous: ${normalizeValue(
+                      originalData.userDetails?.[formField] ||
+                        this.initialFormValues.attachmentInfo[field]
+                    )})`
+                  : `${currentData.userDetails[formField]}`,
+              };
             } else {
-              attachmentChanges[formField] = currentData.ekycData[formField];
+              attachmentChanges[formField] = {
+                change: currentData.ekycData[formField]
+                  ? `${
+                      currentData.ekycData[formField]
+                    } (Previous: ${normalizeValue(
+                      originalData.ekycData?.[formField] ||
+                        this.initialFormValues.attachmentInfo[field]
+                    )})`
+                  : `${currentData.ekycData[formField]}`,
+              };
             }
           }
         }
@@ -1251,7 +1545,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    console.log('Changed fields:', changes);
+    console.log('Changed fields with change format:', changes);
     return changes;
   }
 
@@ -1328,7 +1622,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       bankBranchName: formValue.bankInfo.branchName || null,
       routingNumber: formValue.bankInfo.routingNumber || null,
     };
-    console.log(basicInformation, 'before clean in prepayload');
 
     return {
       userType: UserType.DISTRIBUTOR,
@@ -1423,7 +1716,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       const changedFields = removeNullAndUndefined(
         this.getChangedFields(this.originalData, formData)
       );
-      console.log('Submitting changed fields:', changedFields);
 
       this.distributorRegistration
         .updateDistributor(changedFields, this.originalData)
@@ -1531,7 +1823,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching thanas:', error);
           this.alertService.showCommonAlertMessage(
             'Error fetching thanas',
             'ERROR'
@@ -1557,7 +1848,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching post offices:', error);
           this.alertService.showCommonAlertMessage(
             'Error fetching post offices',
             'ERROR'
@@ -1607,7 +1897,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching post offices:', error);
           this.alertService.showCommonAlertMessage(
             'Error fetching post offices',
             'ERROR'
@@ -1631,7 +1920,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching thanas:', error);
           this.alertService.showCommonAlertMessage(
             'Error fetching thanas',
             'ERROR'
@@ -1657,7 +1945,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
               value: b.branchName,
               routingNumber: b.routingNumber,
             }));
-            console.log('Branch List updated:', this.branchList); // Debug log
           } else {
             this.branchList = [];
             this.alertService.showCommonAlertMessage(
@@ -1667,7 +1954,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          console.error('Error loading bank branches:', error);
           this.alertService.showCommonAlertMessage(
             'Failed to load branches',
             'ERROR'
@@ -1789,7 +2075,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
             }
           },
           (error) => {
-            console.error('Error fetching districts:', error);
             this.alertService.showCommonAlertMessage(
               'Error fetching districts',
               'ERROR'
