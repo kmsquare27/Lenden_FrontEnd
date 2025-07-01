@@ -202,7 +202,10 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: ['', Validators.required],
+      introducerWallet: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
       introducerName: ['', Validators.required],
       introducerNID: [
         '',
@@ -956,17 +959,23 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     }
 
     // Check Bank Info
-    for (const key of Object.keys(currentFormValues.bankInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.bankInfo?.[key]
-      );
-      const currentValue = normalizeValue(currentFormValues.bankInfo[key]);
-      if (initialValue !== currentValue) {
-        formChanges.bankInfo[key] = currentValue;
-      }
+    if (formChanges.bankInfo.accountNumber !== undefined) {
+      changes.bankAccountNo = currentData.bankInformation.bankAccountNo;
+    }
+    if (formChanges.bankInfo.accountName !== undefined) {
+      changes.bankAccountName = currentData.bankInformation.bankAccountName;
+    }
+    if (formChanges.bankInfo.bankName !== undefined) {
+      changes.bankName = currentData.bankInformation.bankName;
+    }
+    if (formChanges.bankInfo.branchName !== undefined) {
+      changes.bankBranchName = currentData.bankInformation.bankBranchName;
+    }
+    if (formChanges.bankInfo.routingNumber !== undefined) {
+      changes.routingNumber = currentData.bankInformation.routingNumber;
     }
 
-    // Check Introducer Info
+    // Introducer Info Changes
     for (const key of Object.keys(currentFormValues.introducerInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.introducerInfo?.[key]
@@ -1118,22 +1127,22 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       }
 
       // Bank Info Changes
-      if (formChanges.bankInfo.accountNumber) {
+      if (formChanges.bankInfo.accountNumber !== undefined) {
         bankInfoChanges.bankAccountNo =
           currentData.bankInformation.bankAccountNo;
       }
-      if (formChanges.bankInfo.accountName) {
+      if (formChanges.bankInfo.accountName !== undefined) {
         bankInfoChanges.bankAccountName =
           currentData.bankInformation.bankAccountName;
       }
-      if (formChanges.bankInfo.bankName) {
+      if (formChanges.bankInfo.bankName !== undefined) {
         bankInfoChanges.bankName = currentData.bankInformation.bankName;
       }
-      if (formChanges.bankInfo.branchName) {
+      if (formChanges.bankInfo.branchName !== undefined) {
         bankInfoChanges.bankBranchName =
           currentData.bankInformation.bankBranchName;
       }
-      if (formChanges.bankInfo.routingNumber) {
+      if (formChanges.bankInfo.routingNumber !== undefined) {
         bankInfoChanges.routingNumber =
           currentData.bankInformation.routingNumber;
       }

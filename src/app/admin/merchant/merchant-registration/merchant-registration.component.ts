@@ -215,7 +215,10 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: ['', Validators.required],
+      introducerWallet: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
       introducerName: ['', Validators.required],
       introducerNID: [
         '',
@@ -1506,8 +1509,24 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   }
 
   hasError(controlName: string, errorName: string): boolean {
-    const control = this.registrationForm.get(controlName);
-    return (control?.touched && control?.hasError(errorName)) || false;
+    // Check in all form groups for the control
+    const forms = [
+      this.basicInfoForm,
+      this.businessInfoForm,
+      this.bankInfoForm,
+      this.introducerInfoForm,
+      this.nomineeInfoForm,
+      this.licenseInfoForm,
+      this.attachmentInfoForm,
+    ];
+
+    for (const form of forms) {
+      const control = form.get(controlName);
+      if (control && control.touched && control.hasError(errorName)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   onSubmit(): void {
