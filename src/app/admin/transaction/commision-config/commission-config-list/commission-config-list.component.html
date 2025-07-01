@@ -34,7 +34,7 @@
         <th>Slab Min Amount</th>
         <th>Slab Max Amount</th>
         <th>Payment Type</th>
-        <th>Payment Days</th>
+
         <th>Status</th>
         <th>Actions</th>
       </tr>
@@ -62,7 +62,7 @@
         </td>
 
         <td>{{ getPaymentType(config.paymentType) }}</td>
-        <td>{{ config.paymentDays }}</td>
+
         <td>
           <button
             [ngClass]="config.isActive ? 'custom-button' : 'inactive-button'"

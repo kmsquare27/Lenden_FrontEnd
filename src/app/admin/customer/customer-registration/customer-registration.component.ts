@@ -1030,14 +1030,14 @@ export class CustomerRegistrationComponent implements OnInit {
       const currentValue = currentFormValues[formKey];
       const initialValue = initialBasicInfo[formKey];
 
-      // Skip if current value is empty
+     
       if (
         normalizeValue(currentValue) === '' &&
         normalizeValue(initialValue) === ''
       )
         return;
 
-      // For address fields, only check and update in ekycData
+      
       if (addressFields.includes(formKey)) {
         if (ekycKey) {
           if (hasFieldChanged(formKey, initialValue, currentValue)) {
