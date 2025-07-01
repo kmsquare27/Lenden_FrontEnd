@@ -14,7 +14,7 @@ import { AggregatorTransactionReportComponent } from './aggregator-transaction-r
 import { AggregatorTransactionReportDetailsComponent } from './aggregator-transaction-report-details/aggregator-transaction-report-details.component';
 import { SettlementComponent } from './settlement/settlement.component';
 import { CheckboxModule } from 'primeng/checkbox';
-
+import { DialogModule } from 'primeng/dialog';
 @NgModule({
   declarations: [
     ReconciliationMerchantListComponent,
@@ -34,6 +34,7 @@ import { CheckboxModule } from 'primeng/checkbox';
     UIComponentModule,
     ReconciliationRoutingModule,
     SharedModule,
+    DialogModule,
   ],
 })
 export class ReconciliationModule {}
