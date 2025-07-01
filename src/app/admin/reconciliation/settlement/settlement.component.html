@@ -119,15 +119,32 @@
             <div class="border rounded-lg p-6 bg-[#F9FAFB] shadow">
                 <h4 class="font-semibold mb-2">Payment Details</h4>
                 <ng-container
-                    *ngIf="formattedLastSettledDate !== null && formattedLastSettledDate !== undefined && toDate !== null && toDate !== undefined">
+                    *ngIf="formattedLastSettledDate !== null && formattedLastSettledDate !== undefined && toDate !== null && toDate !== undefined; else upToDate">
                     <div class="mb-2 text-sm">
-                        Period: <span class="font-semibold">{{formattedLastSettledDate}}</span> to <span
-                            class="font-semibold">{{toDate}}</span>
+                        Period: <span class="font-semibold">{{ formattedLastSettledDate }}</span> to <span
+                            class="font-semibold">{{ toDate }}</span>
                     </div>
                 </ng-container>
+                <ng-template #upToDate>
+                    <div class="mb-2 text-sm" *ngIf="toDate !== null && toDate !== undefined">
+                        Period: Upto <span class="font-semibold">{{ toDate }}</span>
+                    </div>
+                </ng-template>
                 <div class="mb-2 text-sm">
                     Total Transaction: <span class="font-semibold">{{transactionCount === null ? 'N/A' :
                         transactionCount}}</span>
+                </div>
+                <div class="mb-2 text-sm"
+                    *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
+                    After Transaction Fees Total:
+                    <span class="font-semibold">
+                        {{
+                        (totalAmount !== null && totalAmount !== undefined)
+                        ? formatNumberWithFourDecimals(totalAmount - (totalAmount *
+                        settlementForm.get('transactionFee')?.value / 100))
+                        : 'N/A'
+                        }}
+                    </span>
                 </div>
                 <div class="bg-blue-50 border border-blue-200 rounded p-3 mb-4">
                     <div class="text-xs text-blue-500">Total due amount</div>
@@ -154,8 +171,8 @@
 
     <div class="p-fluid">
         <!-- Settlement Summary -->
-        <div class="p-6 max-w-md mx-auto mb-8">
-            <h5 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+        <div class="p-4 max-w-md mx-auto mb-3">
+            <h5 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
                     viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -163,59 +180,33 @@
                 </svg>
                 Settlement Summary
             </h5>
-            <div class="space-y-5">
-                <!-- Transaction Feature -->
-                <div>
-                    <div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Transaction Feature</div>
-                    <div class="text-base text-gray-700 font-semibold">{{ selectedTransactionFeatureDescription }}</div>
-                </div>
-                <!-- Period -->
-                <div>
-                    <div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Period</div>
-                    <div class="flex items-center gap-2">
-                        <ng-container *ngIf="formattedLastSettledDate; else uptoDate">
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold">
-                                <svg class="w-4 h-4 mr-1 text-blue-400" fill="none" stroke="currentColor"
-                                    stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                {{ formattedLastSettledDate }} <span class="mx-1 text-gray-400">to</span> {{ toDate }}
-                            </span>
-                        </ng-container>
-                        <ng-template #uptoDate>
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold">
-                                <svg class="w-4 h-4 mr-1 text-blue-400" fill="none" stroke="currentColor"
-                                    stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                Up to {{ toDate }}
-                            </span>
-                        </ng-template>
-                    </div>
-                </div>
-                <!-- Total Transactions & Amount -->
-                <div class="flex justify-between items-center">
-                    <div>
-                        <div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Total Transactions</div>
-                        <div class="text-lg text-gray-700 font-semibold">{{ transactionCount }}</div>
-                    </div>
-                    <div>
-                        <div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Total Amount</div>
-                        <div class="text-2xl font-extrabold text-blue-600">৳ {{
-                            formatNumberWithFourDecimals(totalAmount) }}</div>
-                    </div>
-                </div>
-                <!-- Transaction Fee -->
-                <div *ngIf="settlementForm.get('hasTransactionFee')?.value">
-                    <div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Transaction Fee</div>
-                    <div class="text-base text-gray-700 font-semibold">{{ settlementForm.get('transactionFee')?.value
-                        }}%</div>
-                </div>
-            </div>
+            <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <dt class="font-medium text-gray-500">Total Transactions</dt>
+                <dd class="font-semibold text-gray-800 text-right">{{ transactionCount }}</dd>
+
+                <dt class="font-medium text-gray-500">Transaction Feature</dt>
+                <dd class="font-semibold text-gray-800 text-right">{{ selectedTransactionFeatureDescription }}</dd>
+
+                <dt class="font-medium text-gray-500">Total Amount</dt>
+                <dd class="font-extrabold text-blue-600 text-right">৳ {{ formatNumberWithFourDecimals(totalAmount) }}
+                </dd>
+
+                <dt class="font-medium text-gray-500">Period</dt>
+                <dd class="font-semibold text-gray-800 text-right">
+                    <ng-container *ngIf="formattedLastSettledDate; else uptoDate">
+                        {{ formattedLastSettledDate }} to {{ toDate }}
+                    </ng-container>
+                    <ng-template #uptoDate>
+                        Up to {{ toDate }}
+                    </ng-template>
+                </dd>
+
+                <ng-container *ngIf="settlementForm.get('hasTransactionFee')?.value">
+                    <dt class="font-medium text-gray-500">Transaction Fee</dt>
+                    <dd class="font-semibold text-gray-800 text-right">{{ settlementForm.get('transactionFee')?.value
+                        }}%</dd>
+                </ng-container>
+            </dl>
         </div>
     </div>
 

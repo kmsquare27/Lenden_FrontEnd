@@ -8,7 +8,6 @@ import {
 import moment from 'moment';
 import { forkJoin, of } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
-import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -37,7 +36,6 @@ export class SettlementComponent implements OnInit {
     private fb: FormBuilder,
     private reconciliationService: ReconciliationService,
     private alertService: AlertService,
-    private tempRequestService: TempRequestService
   ) {}
 
   ngOnInit() {
