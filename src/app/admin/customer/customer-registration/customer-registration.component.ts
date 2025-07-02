@@ -950,6 +950,13 @@ export class CustomerRegistrationComponent implements OnInit {
     const basicInfoChanges: any = {};
     const ekycDataChanges: any = {};
 
+    const currentFullName = normalizeValue(currentFormValues.fullName);
+    const initialFullName = normalizeValue(initialBasicInfo.fullName);
+
+    if (currentFullName !== initialFullName) {
+      ekycDataChanges.fullName = currentData.ekycData.fullName;
+    }
+
     const addressFields = [
       'presentaddress',
       'presentDistrict',
@@ -977,9 +984,7 @@ export class CustomerRegistrationComponent implements OnInit {
       return normalizedOriginal !== normalizedCurrent;
     };
 
-    // Map form fields to basicInformation and ekycData, checking against initialFormValues
     const fieldsToCheck = [
-      { formKey: 'fullName', basicKey: 'fullName', ekycKey: 'fullName' },
       { formKey: 'occupation', basicKey: 'occupation', ekycKey: null },
       {
         formKey: 'presentaddress',
@@ -1030,14 +1035,12 @@ export class CustomerRegistrationComponent implements OnInit {
       const currentValue = currentFormValues[formKey];
       const initialValue = initialBasicInfo[formKey];
 
-     
       if (
         normalizeValue(currentValue) === '' &&
         normalizeValue(initialValue) === ''
       )
         return;
 
-      
       if (addressFields.includes(formKey)) {
         if (ekycKey) {
           if (hasFieldChanged(formKey, initialValue, currentValue)) {
@@ -1079,7 +1082,6 @@ export class CustomerRegistrationComponent implements OnInit {
       changes.phoneNo = currentData.phoneNo;
     }
 
-    // Check attachments
     const attachmentChanges: any = {};
     ['nidFront', 'nidBack', 'picture'].forEach((field) => {
       if (
