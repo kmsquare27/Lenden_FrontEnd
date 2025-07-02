@@ -185,18 +185,12 @@
                 (input)="onPhoneChange()"
               />
               <span
-                *ngIf="
-                  basicInfoForm.controls['phone'].touched &&
-                  basicInfoForm.controls['phone'].hasError('required')
-                "
+                *ngIf="hasError('phone', 'required')"
                 class="text-red-500 text-sm"
                 >Phone is required</span
               >
               <span
-                *ngIf="
-                  basicInfoForm.controls['phone'].touched &&
-                  basicInfoForm.controls['phone'].hasError('pattern')
-                "
+                *ngIf="hasError('phone', 'pattern')"
                 class="text-red-500 text-sm"
                 >Invalid Phone Number</span
               >
@@ -227,10 +221,7 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
               <span
-                *ngIf="
-                  basicInfoForm.controls['fullName'].touched &&
-                  basicInfoForm.controls['fullName'].hasError('required')
-                "
+                *ngIf="hasError('fullName', 'required')"
                 class="text-red-500 text-sm"
                 >Full Name is required</span
               >
@@ -247,28 +238,19 @@
               />
 
               <span
-                *ngIf="
-                  basicInfoForm.controls['nid'].touched &&
-                  basicInfoForm.controls['nid'].hasError('required')
-                "
+                *ngIf="hasError('nid', 'required')"
                 class="text-red-500 text-sm"
                 >NID is required</span
               >
 
               <span
-                *ngIf="
-                  basicInfoForm.controls['nid'].touched &&
-                  basicInfoForm.controls['nid'].hasError('pattern')
-                "
+                *ngIf="hasError('nid', 'pattern')"
                 class="text-red-500 text-sm"
                 >Invalid NID</span
               >
 
               <span
-                *ngIf="
-                  basicInfoForm.controls['nid'].touched &&
-                  basicInfoForm.controls['nid'].hasError('invalidLength')
-                "
+                *ngIf="hasError('nid', 'invalidLength')"
                 class="text-red-500 text-sm"
                 >NID must be 10, 13, or 17 characters long</span
               >
@@ -288,10 +270,7 @@
                 [filter]="true"
               ></p-dropdown>
               <span
-                *ngIf="
-                  basicInfoForm.controls['gender'].touched &&
-                  basicInfoForm.controls['gender'].hasError('required')
-                "
+                *ngIf="hasError('gender', 'required')"
                 class="text-red-500 text-sm"
                 >please select Gender</span
               >
@@ -343,10 +322,7 @@
                 placeholder="Select Occupation"
               ></p-dropdown>
               <span
-                *ngIf="
-                  basicInfoForm.controls['occupation'].touched &&
-                  basicInfoForm.controls['occupation'].hasError('required')
-                "
+                *ngIf="hasError('occupation', 'required')"
                 class="text-red-500 text-sm"
                 >please select a Occupation</span
               >
@@ -367,26 +343,20 @@
                 [readonlyInput]="true"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    basicInfoForm.controls['dob'].touched &&
-                    basicInfoForm.controls['dob'].invalid
+                    basicInfoForm.get('dob')?.touched &&
+                    basicInfoForm.get('dob')?.invalid
                 }"
               >
               </p-calendar>
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  basicInfoForm.controls['dob'].touched &&
-                  basicInfoForm.controls['dob'].hasError('required')
-                "
+                *ngIf="hasError('dob', 'required')"
               >
                 Please select Date of Birth
               </small>
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  basicInfoForm.controls['dob'].touched &&
-                  basicInfoForm.controls['dob'].hasError('underage')
-                "
+                *ngIf="hasError('dob', 'underage')"
               >
                 Age must be between 18 and 100 years old to register
               </small>
@@ -1072,20 +1042,21 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    introducerInfoForm.controls['introducerWallet'].touched &&
-                    introducerInfoForm.controls['introducerWallet'].invalid
+                    introducerInfoForm.get('introducerWallet')?.touched &&
+                    introducerInfoForm.get('introducerWallet')?.invalid
                 }"
               />
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  introducerInfoForm.controls['introducerWallet'].touched &&
-                  introducerInfoForm.controls['introducerWallet'].hasError(
-                    'required'
-                  )
-                "
+                *ngIf="hasError('introducerWallet', 'required')"
               >
                 Wallet No is required
+              </small>
+              <small
+                class="text-red-500 block"
+                *ngIf="hasError('introducerWallet', 'pattern')"
+              >
+                Wallet must be 11 digits
               </small>
             </div>
 
@@ -1101,18 +1072,13 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    introducerInfoForm.controls['introducerName'].touched &&
-                    introducerInfoForm.controls['introducerName'].invalid
+                    introducerInfoForm.get('introducerName')?.touched &&
+                    introducerInfoForm.get('introducerName')?.invalid
                 }"
               />
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  introducerInfoForm.controls['introducerName'].touched &&
-                  introducerInfoForm.controls['introducerName'].hasError(
-                    'required'
-                  )
-                "
+                *ngIf="hasError('introducerName', 'required')"
               >
                 Name is required
               </small>
@@ -1130,30 +1096,20 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    introducerInfoForm.controls['introducerPhone'].touched &&
-                    introducerInfoForm.controls['introducerPhone'].invalid
+                    introducerInfoForm.get('introducerPhone')?.touched &&
+                    introducerInfoForm.get('introducerPhone')?.invalid
                 }"
               />
               <div class="mt-1">
                 <small
                   class="text-red-500 block"
-                  *ngIf="
-                    introducerInfoForm.controls['introducerPhone'].touched &&
-                    introducerInfoForm.controls['introducerPhone'].hasError(
-                      'required'
-                    )
-                  "
+                  *ngIf="hasError('introducerPhone', 'required')"
                 >
                   Phone is required
                 </small>
                 <small
                   class="text-red-500 block"
-                  *ngIf="
-                    introducerInfoForm.controls['introducerPhone'].touched &&
-                    introducerInfoForm.controls['introducerPhone'].hasError(
-                      'pattern'
-                    )
-                  "
+                  *ngIf="hasError('introducerPhone', 'pattern')"
                 >
                   Phone must be 11 digits
                 </small>
@@ -1172,41 +1128,26 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    introducerInfoForm.controls['introducerNID'].touched &&
-                    introducerInfoForm.controls['introducerNID'].invalid
+                    introducerInfoForm.get('introducerNID')?.touched &&
+                    introducerInfoForm.get('introducerNID')?.invalid
                 }"
               />
               <div class="mt-1">
                 <small
                   class="text-red-500 block"
-                  *ngIf="
-                    introducerInfoForm.controls['introducerNID'].touched &&
-                    introducerInfoForm.controls['introducerNID'].hasError(
-                      'required'
-                    )
-                  "
+                  *ngIf="hasError('introducerNID', 'required')"
                 >
                   NID is required
                 </small>
                 <small
                   class="text-red-500 block"
-                  *ngIf="
-                    introducerInfoForm.controls['introducerNID'].touched &&
-                    introducerInfoForm.controls['introducerNID'].hasError(
-                      'pattern'
-                    )
-                  "
+                  *ngIf="hasError('introducerNID', 'pattern')"
                 >
                   Invalid NID
                 </small>
                 <small
                   class="text-red-500 block"
-                  *ngIf="
-                    introducerInfoForm.controls['introducerNID'].touched &&
-                    introducerInfoForm.controls['introducerNID'].hasError(
-                      'invalidLength'
-                    )
-                  "
+                  *ngIf="hasError('introducerNID', 'invalidLength')"
                 >
                   NID must be 10, 13, or 17 characters long
                 </small>
@@ -1225,18 +1166,13 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    introducerInfoForm.controls['introducerRelation'].touched &&
-                    introducerInfoForm.controls['introducerRelation'].invalid
+                    introducerInfoForm.get('introducerRelation')?.touched &&
+                    introducerInfoForm.get('introducerRelation')?.invalid
                 }"
               />
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  introducerInfoForm.controls['introducerRelation'].touched &&
-                  introducerInfoForm.controls['introducerRelation'].hasError(
-                    'required'
-                  )
-                "
+                *ngIf="hasError('introducerRelation', 'required')"
               >
                 Introducer Relation is required
               </small>
@@ -1264,16 +1200,13 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    nomineeInfoForm.controls['nomineeName'].touched &&
-                    nomineeInfoForm.controls['nomineeName'].invalid
+                    nomineeInfoForm.get('nomineeName')?.touched &&
+                    nomineeInfoForm.get('nomineeName')?.invalid
                 }"
               />
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  nomineeInfoForm.controls['nomineeName'].touched &&
-                  nomineeInfoForm.controls['nomineeName'].hasError('required')
-                "
+                *ngIf="hasError('nomineeName', 'required')"
               >
                 Nominee Name is required
               </small>
@@ -1291,37 +1224,26 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    nomineeInfoForm.controls['nomineeNID'].touched &&
-                    nomineeInfoForm.controls['nomineeNID'].invalid
+                    nomineeInfoForm.get('nomineeNID')?.touched &&
+                    nomineeInfoForm.get('nomineeNID')?.invalid
                 }"
               />
               <div class="mt-1">
                 <small
                   class="text-red-500 block"
-                  *ngIf="
-                    nomineeInfoForm.controls['nomineeNID'].touched &&
-                    nomineeInfoForm.controls['nomineeNID'].hasError('required')
-                  "
+                  *ngIf="hasError('nomineeNID', 'required')"
                 >
                   NID is required
                 </small>
                 <small
                   class="text-red-500 block"
-                  *ngIf="
-                    nomineeInfoForm.controls['nomineeNID'].touched &&
-                    nomineeInfoForm.controls['nomineeNID'].hasError('pattern')
-                  "
+                  *ngIf="hasError('nomineeNID', 'pattern')"
                 >
                   Invalid NID
                 </small>
                 <small
                   class="text-red-500 block"
-                  *ngIf="
-                    nomineeInfoForm.controls['nomineeNID'].touched &&
-                    nomineeInfoForm.controls['nomineeNID'].hasError(
-                      'invalidLength'
-                    )
-                  "
+                  *ngIf="hasError('nomineeNID', 'invalidLength')"
                 >
                   NID must be 10, 13, or 17 characters long
                 </small>
@@ -1340,16 +1262,13 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    nomineeInfoForm.controls['nomineePhone'].touched &&
-                    nomineeInfoForm.controls['nomineePhone'].invalid
+                    nomineeInfoForm.get('nomineePhone')?.touched &&
+                    nomineeInfoForm.get('nomineePhone')?.invalid
                 }"
               />
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  nomineeInfoForm.controls['nomineePhone'].touched &&
-                  nomineeInfoForm.controls['nomineePhone'].hasError('required')
-                "
+                *ngIf="hasError('nomineePhone', 'required')"
               >
                 Nominee Phone is required
               </small>
@@ -1367,18 +1286,13 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    nomineeInfoForm.controls['nomineeRelation'].touched &&
-                    nomineeInfoForm.controls['nomineeRelation'].invalid
+                    nomineeInfoForm.get('nomineeRelation')?.touched &&
+                    nomineeInfoForm.get('nomineeRelation')?.invalid
                 }"
               />
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  nomineeInfoForm.controls['nomineeRelation'].touched &&
-                  nomineeInfoForm.controls['nomineeRelation'].hasError(
-                    'required'
-                  )
-                "
+                *ngIf="hasError('nomineeRelation', 'required')"
               >
                 Nominee Relation is required
               </small>
@@ -1433,18 +1347,13 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    licenseInfoForm.controls['tradeLicenseNumber'].touched &&
-                    licenseInfoForm.controls['tradeLicenseNumber'].invalid
+                    licenseInfoForm.get('tradeLicenseNumber')?.touched &&
+                    licenseInfoForm.get('tradeLicenseNumber')?.invalid
                 }"
               />
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  licenseInfoForm.controls['tradeLicenseNumber'].touched &&
-                  licenseInfoForm.controls['tradeLicenseNumber'].hasError(
-                    'required'
-                  )
-                "
+                *ngIf="hasError('tradeLicenseNumber', 'required')"
               >
                 Trade License Number is required
               </small>
@@ -1493,18 +1402,13 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    licenseInfoForm.controls['tradeLicenseAuthority'].touched &&
-                    licenseInfoForm.controls['tradeLicenseAuthority'].invalid
+                    licenseInfoForm.get('tradeLicenseAuthority')?.touched &&
+                    licenseInfoForm.get('tradeLicenseAuthority')?.invalid
                 }"
               />
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  licenseInfoForm.controls['tradeLicenseAuthority'].touched &&
-                  licenseInfoForm.controls['tradeLicenseAuthority'].hasError(
-                    'required'
-                  )
-                "
+                *ngIf="hasError('tradeLicenseAuthority', 'required')"
               >
                 Trade License Authority is required
               </small>
@@ -1522,16 +1426,13 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    licenseInfoForm.controls['taxIdNumber'].touched &&
-                    licenseInfoForm.controls['taxIdNumber'].invalid
+                    licenseInfoForm.get('taxIdNumber')?.touched &&
+                    licenseInfoForm.get('taxIdNumber')?.invalid
                 }"
               />
               <small
                 class="text-red-500 mt-1 block"
-                *ngIf="
-                  licenseInfoForm.controls['taxIdNumber'].touched &&
-                  licenseInfoForm.controls['taxIdNumber'].hasError('required')
-                "
+                *ngIf="hasError('taxIdNumber', 'required')"
               >
                 Tax ID Number is required
               </small>

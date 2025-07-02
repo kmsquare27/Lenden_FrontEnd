@@ -1,46 +1,46 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
 import {
   Component,
-  OnInit,
   OnDestroy,
+  OnInit,
   QueryList,
   ViewChildren,
 } from '@angular/core';
-import * as saveAs from 'file-saver';
 import {
   FormBuilder,
   FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { FileService } from 'src/app/core/services/file.service';
-import { AddressServiceService } from 'src/app/shared/services/address-service.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
-import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { MerchantService } from '../merchant.service';
-import { Router } from '@angular/router';
-import {
-  take,
-  filter,
-  tap,
-  debounceTime,
-  distinctUntilChanged,
-} from 'rxjs/operators';
-import { UserType } from 'src/app/shared/common/common.constant';
-import { FileUploadModule } from 'primeng/fileupload';
-import { ImageModule } from 'primeng/image';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import { ActivatedRoute, Router } from '@angular/router';
+import * as saveAs from 'file-saver';
 import moment from 'moment';
 import { DialogModule } from 'primeng/dialog';
-import { MerchantDetailsService } from '../merchant-details/merchant-details.service';
-import { removeNullAndUndefined } from 'src/app/shared/common/common.constant';
-import { ActivatedRoute } from '@angular/router';
-import { merge } from 'rxjs';
-import { lastValueFrom } from 'rxjs';
+import { FileUploadModule } from 'primeng/fileupload';
+import { ImageModule } from 'primeng/image';
+import { lastValueFrom, merge } from 'rxjs';
+import {
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  take,
+  tap,
+} from 'rxjs/operators';
+import { FileService } from 'src/app/core/services/file.service';
+import {
+  removeNullAndUndefined,
+  UserType,
+} from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AddressServiceService } from 'src/app/shared/services/address-service.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
+import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { MerchantDetailsService } from '../merchant-details/merchant-details.service';
+import { MerchantService } from '../merchant.service';
 
 interface DropdownOption {
   label: string;
@@ -104,6 +104,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   bankList: { label: string; value: string }[] = [];
   branchList: { label: string; value: string; routingNumber?: string }[] = [];
   bankInfo: any = null;
+  previousBankInfo: any = null;
 
   markFormGroupTouched(formGroup: FormGroup): void {
     Object.values(formGroup.controls).forEach((control) => {
@@ -215,7 +216,10 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: ['', Validators.required],
+      introducerWallet: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
       introducerName: ['', Validators.required],
       introducerNID: [
         '',
@@ -621,11 +625,16 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           this.bankInfo = res?.body?.data?.data[0];
 
           if (this.bankInfo) {
-            ({
-              accountNumber: this.bankInfo.bankAccountNumber,
-              accountName: this.bankInfo.bankAccountName,
-              routingNumber: this.bankInfo.routingNumber,
-            });
+            // Store previous bank information
+            this.previousBankInfo = {
+              bankAccountNumber: this.bankInfo.bankAccountNumber || '',
+              bankAccountName: this.bankInfo.bankAccountName || '',
+              bankName: this.bankInfo.bankName || '',
+              bankBranchName: this.bankInfo.bankBranchName || '',
+              routingNumber: this.bankInfo.routingNumber || '',
+            };
+
+            // Patch the form with current values
             this.bankInfoForm.patchValue({
               accountNumber: this.bankInfo.bankAccountNumber,
               accountName: this.bankInfo.bankAccountName,
@@ -1013,12 +1022,11 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       changedProperties
     );
   }
-
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
-    if (!this.initialFormValues) {
-      console.warn('Initial form values not set');
+    if (!this.initialFormValues || !this.previousBankInfo) {
+      console.warn('Initial form values or original bank info not set');
       return changes;
     }
 
@@ -1039,11 +1047,16 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       if (typeof value === 'string') {
         return value.trim();
       }
-      if (typeof value === 'object' && value?.value) {
-        return value.value;
-      }
-      if (typeof value === 'object' && value?.label) {
-        return value.label;
+      if (typeof value === 'object' && value !== null) {
+        // Handle dropdown objects with label/value
+        if (value.label !== undefined) {
+          return value.label;
+        }
+        if (value.value !== undefined) {
+          return value.value;
+        }
+        // Fallback for unexpected objects
+        return String(value);
       }
       return value;
     }
@@ -1064,6 +1077,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       attachmentInfo: {},
     };
 
+    // Check Basic Info
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.basicInfo?.[key]
@@ -1078,6 +1092,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
+    // Check Business Info
     for (const key of Object.keys(currentFormValues.businessInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.businessInfo?.[key]
@@ -1088,6 +1103,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
+    // Check Bank Info
     for (const key of Object.keys(currentFormValues.bankInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.bankInfo?.[key]
@@ -1098,6 +1114,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
+    // Introducer Info Changes
     for (const key of Object.keys(currentFormValues.introducerInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.introducerInfo?.[key]
@@ -1110,6 +1127,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
+    // Check Nominee Info
     for (const key of Object.keys(currentFormValues.nomineeInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.nomineeInfo?.[key]
@@ -1120,6 +1138,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
+    // Check License Info
     for (const key of Object.keys(currentFormValues.licenseInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.licenseInfo?.[key]
@@ -1127,13 +1146,18 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       const currentValue = normalizeValue(currentFormValues.licenseInfo[key]);
       if (key === 'tradeLicenseExpiryDate') {
         if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
-          formChanges.licenseInfo[key] = currentValue;
+          formChanges.licenseInfo[key] = {
+            change: currentValue
+              ? `${currentValue} (Previous: ${initialValue})`
+              : `${currentValue}`,
+          };
         }
       } else if (initialValue !== currentValue) {
         formChanges.licenseInfo[key] = currentValue;
       }
     }
 
+    // Check Attachment Info
     for (const key of Object.keys(currentFormValues.attachmentInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.attachmentInfo?.[key]
@@ -1146,6 +1170,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
+    // Map form changes to API payload structure
     if (
       Object.keys(formChanges.basicInfo).length > 0 ||
       Object.keys(formChanges.businessInfo).length > 0 ||
@@ -1160,10 +1185,12 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       const ekycDataChanges: any = {};
       const bankInfoChanges: any = {};
 
+      // Basic Info Changes
       if (formChanges.basicInfo.phone) {
         changes.phoneNo = currentData.phoneNo;
       }
       if (formChanges.basicInfo.fullName) {
+        basicInfoChanges.fullName = currentData.basicInformation.fullName;
         ekycDataChanges.fullName = currentData.ekycData.fullName;
       }
       if (formChanges.basicInfo.dob) {
@@ -1172,24 +1199,15 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       if (formChanges.basicInfo.nid) {
         ekycDataChanges.nid = currentData.ekycData.nid;
       }
+      if (formChanges.basicInfo.email) {
+        basicInfoChanges.email = currentData.basicInformation.email;
+      }
       if (formChanges.basicInfo.gender) {
         const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
-        console.log(
-          'prepareRequestPayload - gender value to be sent:',
-          genderValue
-        );
-        ekycDataChanges.gender =
-          genderValue === 'Male'
-            ? 'M'
-            : genderValue === 'Female'
-            ? 'F'
-            : genderValue;
+        ekycDataChanges.gender = genderValue;
       }
       if (formChanges.basicInfo.occupation) {
         basicInfoChanges.occupation = currentData.basicInformation.occupation;
-      }
-      if (formChanges.basicInfo.email) {
-        basicInfoChanges.email = currentData.basicInformation.email;
       }
       if (formChanges.basicInfo.presentaddress) {
         ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
@@ -1220,6 +1238,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           currentData.ekycData.permanentPostalCode;
       }
 
+      // Business Info Changes
       if (formChanges.businessInfo.businessName) {
         userDetailsChanges.businessName = currentData.userDetails.businessName;
         userDetailsChanges.organizationName =
@@ -1246,6 +1265,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           currentData.userDetails.businessThana;
       }
 
+      // Bank Info Changes
       if (formChanges.bankInfo.accountNumber) {
         bankInfoChanges.bankAccountNo =
           currentData.bankInformation.bankAccountNo;
@@ -1266,6 +1286,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           currentData.bankInformation.routingNumber;
       }
 
+      // Introducer Info Changes
       if (formChanges.introducerInfo.introducerWallet) {
         userDetailsChanges.introducerWallet =
           currentData.userDetails.introducerWallet;
@@ -1286,6 +1307,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           currentData.userDetails.introducerRelation;
       }
 
+      // Nominee Info Changes
       if (formChanges.nomineeInfo.nomineeName) {
         basicInfoChanges.nomineeName = currentData.basicInformation.nomineeName;
       }
@@ -1302,6 +1324,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           currentData.basicInformation.nomineeRelation;
       }
 
+      // License Info Changes
       if (formChanges.licenseInfo.tradeLicenseNumber) {
         userDetailsChanges.tradeLicenseNumber =
           currentData.userDetails.tradeLicenseNumber;
@@ -1318,6 +1341,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           currentData.userDetails.tradeLicenseExpiryDate;
       }
 
+      // Attachment Changes
       const attachmentChanges: any = {};
       ['nidFront', 'nidBack', 'picture', 'signature', 'tradeLicense'].forEach(
         (field) => {
@@ -1348,6 +1372,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         }
       );
 
+      // Combine changes
       if (Object.keys(basicInfoChanges).length > 0) {
         changes.basicInformation = basicInfoChanges;
       }
@@ -1365,10 +1390,9 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    console.log('Changed fields:', changes);
+    console.log('Changed fields with change format:', changes);
     return changes;
   }
-
   prepareRequestPayload(): any {
     const formValue = this.registrationForm.value;
 
@@ -1506,8 +1530,24 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   }
 
   hasError(controlName: string, errorName: string): boolean {
-    const control = this.registrationForm.get(controlName);
-    return (control?.touched && control?.hasError(errorName)) || false;
+    // Check in all form groups for the control
+    const forms = [
+      this.basicInfoForm,
+      this.businessInfoForm,
+      this.bankInfoForm,
+      this.introducerInfoForm,
+      this.nomineeInfoForm,
+      this.licenseInfoForm,
+      this.attachmentInfoForm,
+    ];
+
+    for (const form of forms) {
+      const control = form.get(controlName);
+      if (control && control.touched && control.hasError(errorName)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   onSubmit(): void {

@@ -106,6 +106,8 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   bankList: { label: string; value: string }[] = [];
   branchList: Branch[] = [];
 
+  originalBankInfo: any = null;
+
   imagePreview: { [key: string]: string } = {
     nidFront: '',
     nidBack: '',
@@ -140,21 +142,20 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     // Check for edit mode first
-    this.activatedRoute.queryParams.pipe(take(1)).subscribe((params) => {
+    this.activatedRoute.queryParams.pipe(take(1)).subscribe(async (params) => {
       if (params['mobile'] && params['mode'] === 'edit') {
         this.isEditMode = true;
       }
-      // Initialize forms after determining edit mode
+
       this.initializeForms();
-      // Load initial data
-      this.loadInitialData();
-      // Load distributor data if in edit mode
+
+      await this.loadInitialData();
+
       if (this.isEditMode && params['mobile']) {
-        this.loadDistributorData(params['mobile']);
+        await this.loadDistributorData(params['mobile']);
       }
     });
   }
-
   private initializeForms(): void {
     // Initialize all form groups
     this.basicInfoForm = this.fb.group({
@@ -202,7 +203,10 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: ['', Validators.required],
+      introducerWallet: [
+        '',
+        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      ],
       introducerName: ['', Validators.required],
       introducerNID: [
         '',
@@ -311,7 +315,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       }
     } catch (error) {
       this.alertService.showErrorMessage('Failed to load distributor data');
-      console.error('Error loading distributor data:', error);
     }
   }
 
@@ -439,19 +442,8 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           businessDistrict: businessDistrictValue,
         });
         await this.loadBusinessThanas(businessDistrictValue.value);
-        console.log(
-          'distribct value to set the thana ',
-          businessDistrictValue.value
-        );
-        console.log(
-          distributorData.userDetails?.businessThana,
-          'thana from response'
-        );
+
         if (distributorData.userDetails?.businessThana) {
-          console.log(
-            'inside the if',
-            distributorData.userDetails.businessThana
-          );
           this.setBusinessThanaWithRetry(
             distributorData.userDetails.businessThana
           );
@@ -538,34 +530,25 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     // Mark forms as pristine to avoid false dirty state
     this.registrationForm.markAsPristine();
     this.registrationForm.markAsUntouched();
-
-    console.log('=== Form Population Complete ===');
-    console.log('Initial Form Values:', this.initialFormValues);
   }
   private setBusinessThanaWithRetry(
     thanaValue: string,
     maxRetries = 3,
     retryInterval = 100
   ): void {
-    console.log('called to set business thana');
     const attemptSetThana = (retries: number) => {
       const matchingThana = this.businessThanaOptions.find(
         (option) => option.value === thanaValue
       );
-      console.log('matching thana found', matchingThana);
+
       if (matchingThana) {
         this.businessInfoForm.patchValue({
           businessThana: matchingThana.value,
         });
         this.businessInfoForm.get('businessThana')?.updateValueAndValidity();
-        console.log('Business Thana set successfully:', matchingThana.value);
       } else if (retries > 0) {
-        console.warn(`Retrying to set businessThana (${retries} retries left)`);
         setTimeout(() => attemptSetThana(retries - 1), retryInterval);
       } else {
-        console.warn(
-          `No matching thana found for ${thanaValue}, setting raw value`
-        );
         this.businessInfoForm.patchValue({
           businessThana: thanaValue,
         });
@@ -586,7 +569,9 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         response?.body?.data?.data
       ) {
         const bankInfo = response.body.data.data[0];
-        console.log('Bank Info:', bankInfo);
+
+        // Store original bank information
+        this.originalBankInfo = { ...bankInfo };
 
         if (bankInfo) {
           this.bankInfoForm.patchValue({
@@ -606,7 +591,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
 
             try {
               await this.loadBranches(bankName.value);
-              console.log('Branch List after load:', this.branchList); // Debug log
 
               const branch = this.branchList.find(
                 (b) => b.label === bankInfo.bankBranchName
@@ -617,19 +601,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
                   branchName: branch.value,
                   routingNumber: bankInfo.routingNumber || branch.routingNumber,
                 });
-                console.log('Selected Branch:', branch); // Debug log
               } else {
-                console.warn(
-                  `Branch ${bankInfo.bankBranchName} not found in branchList`
-                );
-                // Optionally set branchName to a fallback value or keep it empty
                 this.bankInfoForm.patchValue({
-                  branchName: bankInfo.bankBranchName, // or bankInfo.bankBranchName if you want to allow free text
+                  branchName: bankInfo.bankBranchName,
                   routingNumber: bankInfo.routingNumber,
                 });
               }
             } catch (error) {
-              console.error('Error loading branches:', error);
               this.alertService.showCommonAlertMessage(
                 'Failed to load branches',
                 'ERROR'
@@ -644,10 +622,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           // Update initial bank info values
           this.initialFormValues.bankInfo = this.bankInfoForm.getRawValue();
           this.bankInfoForm.markAsPristine();
-          console.log(
-            'Updated initial bankInfo values:',
-            this.initialFormValues.bankInfo
-          );
         }
       } else {
         this.alertService.showCommonAlertMessage(
@@ -656,14 +630,12 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         );
       }
     } catch (error) {
-      console.error('Error loading bank information:', error);
       this.alertService.showCommonAlertMessage(
         'Failed to load bank information',
         'ERROR'
       );
     }
   }
-
   private async loadThanas(prefix: string, district: string): Promise<void> {
     return lastValueFrom(
       this.addressService.getThanas(district).pipe(
@@ -739,17 +711,14 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     return lastValueFrom(
       this.distributorRegistration.getBranches(bankName).pipe(
         tap((response: any) => {
-          console.log(`Branches API response for ${bankName}:`, response); // Debug log
           if (response?.data) {
             this.branchList = response.data.map((b: any) => ({
               label: b.branchName,
               value: b.branchName,
               routingNumber: b.routingNumber,
             }));
-            console.log('Populated branchList:', this.branchList); // Debug log
           } else {
             this.branchList = [];
-            console.warn(`No branches found for bank ${bankName}`);
           }
         })
       )
@@ -773,7 +742,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       )
     ).catch((error) => {
       this.alertService.showAlertMessage('Error fetching districts', 'ERROR');
-      console.error('Error fetching districts:', error);
     });
   }
 
@@ -795,7 +763,10 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         })
       )
     ).catch((error) => {
-      console.error('Error fetching divisions:', error);
+      this.alertService.showCommonAlertMessage(
+        'Failed to load Divisions',
+        'ERROR'
+      );
     });
   }
 
@@ -817,7 +788,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         })
       )
     ).catch((error) => {
-      console.error('Error loading bank list:', error);
       this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
     });
   }
@@ -832,7 +802,10 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         })
       )
     ).catch((error) => {
-      console.error(`Error fetching options for ${dropdownType}:`, error);
+      this.alertService.showCommonAlertMessage(
+        'Failed to load dropdown options',
+        'ERROR'
+      );
     });
   }
 
@@ -859,9 +832,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   private checkForChanges(): void {
     if (!this.isEditMode || !this.originalData || !this.initialFormValues) {
       this.hasChanges = true;
-      console.log(
-        'Change detection skipped: missing isEditMode, originalData, or initialFormValues'
-      );
+
       return;
     }
 
@@ -871,19 +842,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       currentData
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
-    console.log(
-      'Has changes:',
-      this.hasChanges,
-      'Changed properties:',
-      changedProperties
-    );
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
-    if (!this.initialFormValues) {
-      console.warn('Initial form values not set');
+    if (!this.initialFormValues || !this.originalBankInfo) {
+      console.warn('Initial form values or original bank info not set');
       return changes;
     }
 
@@ -904,11 +869,16 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       if (typeof value === 'string') {
         return value.trim();
       }
-      if (typeof value === 'object' && value?.value) {
-        return value.value;
-      }
-      if (typeof value === 'object' && value?.label) {
-        return value.label;
+      if (typeof value === 'object' && value !== null) {
+        // Handle dropdown objects with label/value
+        if (value.label !== undefined) {
+          return value.label;
+        }
+        if (value.value !== undefined) {
+          return value.value;
+        }
+        // Fallback for unexpected objects
+        return String(value);
       }
       return value;
     }
@@ -950,9 +920,9 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         this.initialFormValues.businessInfo?.[key]
       );
       const currentValue = normalizeValue(currentFormValues.businessInfo[key]);
-      if (initialValue !== currentValue) {
-        formChanges.businessInfo[key] = currentValue;
-      }
+     if (initialValue !== currentValue) {
+       formChanges.businessInfo[key] = currentValue;
+     }
     }
 
     // Check Bank Info
@@ -962,11 +932,11 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       );
       const currentValue = normalizeValue(currentFormValues.bankInfo[key]);
       if (initialValue !== currentValue) {
-        formChanges.bankInfo[key] = currentValue;
+        formChanges.introducerInfo[key] = currentValue;
       }
     }
 
-    // Check Introducer Info
+    // Introducer Info Changes
     for (const key of Object.keys(currentFormValues.introducerInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.introducerInfo?.[key]
@@ -998,7 +968,11 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       const currentValue = normalizeValue(currentFormValues.licenseInfo[key]);
       if (key === 'tradeLicenseExpiryDate') {
         if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
-          formChanges.licenseInfo[key] = currentValue;
+          formChanges.licenseInfo[key] = {
+            change: currentValue
+              ? `${currentValue} (Previous: ${initialValue})`
+              : `${currentValue}`,
+          };
         }
       } else if (initialValue !== currentValue) {
         formChanges.licenseInfo[key] = currentValue;
@@ -1038,6 +1012,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         changes.phoneNo = currentData.phoneNo;
       }
       if (formChanges.basicInfo.fullName) {
+        basicInfoChanges.fullName = currentData.basicInformation.fullName;
         ekycDataChanges.fullName = currentData.ekycData.fullName;
       }
       if (formChanges.basicInfo.dob) {
@@ -1051,12 +1026,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       }
       if (formChanges.basicInfo.gender) {
         const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
-        ekycDataChanges.gender =
-          genderValue === 'Male'
-            ? 'M'
-            : genderValue === 'Female'
-            ? 'F'
-            : genderValue;
+        ekycDataChanges.gender = genderValue;
       }
       if (formChanges.basicInfo.occupation) {
         basicInfoChanges.occupation = currentData.basicInformation.occupation;
@@ -1071,92 +1041,74 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         ekycDataChanges.presentThana = currentData.ekycData.presentThana;
       }
       if (formChanges.basicInfo.presentPostalcode) {
-        ekycDataChanges.presentPostalCode =
-          currentData.ekycData.presentPostalCode;
+        ekycDataChanges.presentPostalCode = currentData.ekycData.presentPostalCode;
       }
       if (formChanges.basicInfo.permanentaddress) {
-        ekycDataChanges.permanentAddress =
-          currentData.ekycData.permanentAddress;
+        ekycDataChanges.permanentAddress = currentData.ekycData.permanentAddress;
       }
       if (formChanges.basicInfo.permanentDistrict) {
-        ekycDataChanges.permanentDistrict =
-          currentData.ekycData.permanentDistrict;
+        ekycDataChanges.permanentDistrict = currentData.ekycData.permanentDistrict;
       }
       if (formChanges.basicInfo.permanentThana) {
         ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
       }
       if (formChanges.basicInfo.permanentPostalcode) {
-        ekycDataChanges.permanentPostalCode =
-          currentData.ekycData.permanentPostalCode;
+        ekycDataChanges.permanentPostalCode = currentData.ekycData.permanentPostalCode;
       }
 
       // Business Info Changes
       if (formChanges.businessInfo.businessName) {
         userDetailsChanges.businessName = currentData.userDetails.businessName;
-        userDetailsChanges.organizationName =
-          currentData.userDetails.businessName;
+        userDetailsChanges.organizationName = currentData.userDetails.businessName;
       }
       if (formChanges.businessInfo.businessType) {
-        userDetailsChanges.typeOfBusiness =
-          currentData.userDetails.typeOfBusiness;
+        userDetailsChanges.typeOfBusiness = currentData.userDetails.typeOfBusiness;
       }
       if (formChanges.businessInfo.businessAddress) {
-        userDetailsChanges.businessAddress =
-          currentData.userDetails.businessAddress;
+        userDetailsChanges.businessAddress = currentData.userDetails.businessAddress;
       }
       if (formChanges.businessInfo.businessDivision) {
-        userDetailsChanges.businessDivision =
-          currentData.userDetails.businessDivision;
+        userDetailsChanges.businessDivision = currentData.userDetails.businessDivision;
       }
       if (formChanges.businessInfo.businessDistrict) {
-        userDetailsChanges.businessDistrict =
-          currentData.userDetails.businessDistrict;
+        userDetailsChanges.businessDistrict = currentData.userDetails.businessDistrict;
       }
       if (formChanges.businessInfo.businessThana) {
-        userDetailsChanges.businessThana =
-          currentData.userDetails.businessThana;
+        userDetailsChanges.businessThana = currentData.userDetails.businessThana;
       }
 
       // Bank Info Changes
       if (formChanges.bankInfo.accountNumber) {
-        bankInfoChanges.bankAccountNo =
-          currentData.bankInformation.bankAccountNo;
+        bankInfoChanges.bankAccountNo = currentData.bankInformation.bankAccountNo;
       }
       if (formChanges.bankInfo.accountName) {
-        bankInfoChanges.bankAccountName =
-          currentData.bankInformation.bankAccountName;
+        bankInfoChanges.bankAccountName = currentData.bankInformation.bankAccountName;
       }
       if (formChanges.bankInfo.bankName) {
         bankInfoChanges.bankName = currentData.bankInformation.bankName;
       }
       if (formChanges.bankInfo.branchName) {
-        bankInfoChanges.bankBranchName =
-          currentData.bankInformation.bankBranchName;
+        bankInfoChanges.bankBranchName = currentData.bankInformation.bankBranchName;
       }
       if (formChanges.bankInfo.routingNumber) {
-        bankInfoChanges.routingNumber =
-          currentData.bankInformation.routingNumber;
+        bankInfoChanges.routingNumber = currentData.bankInformation.routingNumber;
       }
 
       // Introducer Info Changes
       if (formChanges.introducerInfo.introducerWallet) {
-        userDetailsChanges.introducerWallet =
-          currentData.userDetails.introducerWallet;
+        userDetailsChanges.introducerWallet = currentData.userDetails.introducerWallet;
       }
       if (formChanges.introducerInfo.introducerName) {
-        userDetailsChanges.introducerName =
-          currentData.userDetails.introducerName;
+        userDetailsChanges.introducerName = currentData.userDetails.introducerName;
       }
       if (formChanges.introducerInfo.introducerNID) {
         userDetailsChanges.introducerId = currentData.userDetails.introducerId;
       }
       if (formChanges.introducerInfo.introducerPhone) {
-        userDetailsChanges.introducerPhone =
-          currentData.userDetails.introducerPhone;
+        userDetailsChanges.introducerPhone = currentData.userDetails.introducerPhone;
       }
       if (formChanges.introducerInfo.introducerRelation) {
-        userDetailsChanges.introducerRelation =
-          currentData.userDetails.introducerRelation;
+        userDetailsChanges.introducerRelation = currentData.userDetails.introducerRelation;
       }
 
       // Nominee Info Changes
@@ -1164,33 +1116,27 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         basicInfoChanges.nomineeName = currentData.basicInformation.nomineeName;
       }
       if (formChanges.nomineeInfo.nomineeNID) {
-        basicInfoChanges.nomineeNidNumber =
-          currentData.basicInformation.nomineeNidNumber;
+        basicInfoChanges.nomineeNidNumber = currentData.basicInformation.nomineeNidNumber;
       }
       if (formChanges.nomineeInfo.nomineePhone) {
-        basicInfoChanges.nomineePhoneNo =
-          currentData.basicInformation.nomineePhoneNo;
+        basicInfoChanges.nomineePhoneNo = currentData.basicInformation.nomineePhoneNo;
       }
       if (formChanges.nomineeInfo.nomineeRelation) {
-        basicInfoChanges.nomineeRelation =
-          currentData.basicInformation.nomineeRelation;
+        basicInfoChanges.nomineeRelation = currentData.basicInformation.nomineeRelation;
       }
 
       // License Info Changes
       if (formChanges.licenseInfo.tradeLicenseNumber) {
-        userDetailsChanges.tradeLicenseNumber =
-          currentData.userDetails.tradeLicenseNumber;
+        userDetailsChanges.tradeLicenseNumber = currentData.userDetails.tradeLicenseNumber;
       }
       if (formChanges.licenseInfo.tradeLicenseAuthority) {
-        userDetailsChanges.tradeLicenseAuthority =
-          currentData.userDetails.tradeLicenseAuthority;
+        userDetailsChanges.tradeLicenseAuthority = currentData.userDetails.tradeLicenseAuthority;
       }
       if (formChanges.licenseInfo.taxIdNumber) {
         userDetailsChanges.taxIdNumber = currentData.userDetails.taxIdNumber;
       }
       if (formChanges.licenseInfo.tradeLicenseExpiryDate) {
-        userDetailsChanges.tradeLicenseExpiryDate =
-          currentData.userDetails.tradeLicenseExpiryDate;
+        userDetailsChanges.tradeLicenseExpiryDate = currentData.userDetails.tradeLicenseExpiryDate;
       }
 
       // Attachment Changes
@@ -1242,7 +1188,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    console.log('Changed fields:', changes);
+    console.log('Changed fields with change format:', changes);
     return changes;
   }
 
@@ -1319,7 +1265,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       bankBranchName: formValue.bankInfo.branchName || null,
       routingNumber: formValue.bankInfo.routingNumber || null,
     };
-    console.log(basicInformation, 'before clean in prepayload');
 
     return {
       userType: UserType.DISTRIBUTOR,
@@ -1414,14 +1359,17 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       const changedFields = removeNullAndUndefined(
         this.getChangedFields(this.originalData, formData)
       );
-      console.log('Submitting changed fields:', changedFields);
+
+      console.log("changedFields", changedFields);
+      console.log("originalData", this.originalData);
+      console.log("formData", formData);
 
       this.distributorRegistration
         .updateDistributor(changedFields, this.originalData)
         .subscribe({
           next: (res: any) => {
             this.alertService.showSuccessMessage(res.responseMessage);
-            this.router.navigate(['/admin/agent/all']);
+            this.router.navigate(['/admin/distributor/all']);
           },
           error: (err: any) => {
             this.alertService.showCommonAlertMessage(
@@ -1522,7 +1470,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching thanas:', error);
           this.alertService.showCommonAlertMessage(
             'Error fetching thanas',
             'ERROR'
@@ -1548,7 +1495,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching post offices:', error);
           this.alertService.showCommonAlertMessage(
             'Error fetching post offices',
             'ERROR'
@@ -1598,7 +1544,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching post offices:', error);
           this.alertService.showCommonAlertMessage(
             'Error fetching post offices',
             'ERROR'
@@ -1622,7 +1567,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching thanas:', error);
           this.alertService.showCommonAlertMessage(
             'Error fetching thanas',
             'ERROR'
@@ -1648,7 +1592,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
               value: b.branchName,
               routingNumber: b.routingNumber,
             }));
-            console.log('Branch List updated:', this.branchList); // Debug log
           } else {
             this.branchList = [];
             this.alertService.showCommonAlertMessage(
@@ -1658,7 +1601,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          console.error('Error loading bank branches:', error);
           this.alertService.showCommonAlertMessage(
             'Failed to load branches',
             'ERROR'
@@ -1780,7 +1722,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
             }
           },
           (error) => {
-            console.error('Error fetching districts:', error);
             this.alertService.showCommonAlertMessage(
               'Error fetching districts',
               'ERROR'

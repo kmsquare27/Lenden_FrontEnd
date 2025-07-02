@@ -291,23 +291,27 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           ).toPromise();
         }
 
+        // --- CRITICAL: Unsubscribe before populating ---
+        if (this.formChangesSubscription) {
+          this.formChangesSubscription.unsubscribe();
+          this.formChangesSubscription = null;
+        }
+
         // Populate form after all data is loaded
         await this.populateFormWithAgentData(this.originalData);
 
-        // Wait for all async patching to finish
-        setTimeout(() => {
-          this.initialFormValues = {
-            basicInfo: this.basicInfoForm.getRawValue(),
-            businessInfo: this.businessInfoForm.getRawValue(),
-            introducerInfo: this.introducerInfoForm.getRawValue(),
-            nomineeInfo: this.nomineeInfoForm.getRawValue(),
-            licenseInfo: this.licenseInfoForm.getRawValue(),
-            attachmentInfo: this.attachmentInfoForm.getRawValue(),
-          };
-          this.registrationForm.markAsPristine();
-          this.registrationForm.markAsUntouched();
-          this.trackFormChanges();
-        }, 0);
+        // Set initialFormValues after population
+        this.initialFormValues = {
+          basicInfo: this.basicInfoForm.getRawValue(),
+          businessInfo: this.businessInfoForm.getRawValue(),
+          introducerInfo: this.introducerInfoForm.getRawValue(),
+          nomineeInfo: this.nomineeInfoForm.getRawValue(),
+          licenseInfo: this.licenseInfoForm.getRawValue(),
+          attachmentInfo: this.attachmentInfoForm.getRawValue(),
+        };
+
+        // Now start tracking changes
+        this.trackFormChanges();
       } else {
         this.alertService.showErrorMessage(
           'Error',
@@ -1380,19 +1384,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     };
     this.registrationForm.markAsPristine();
     this.registrationForm.markAsUntouched();
-
-    // Store initial form values AFTER all fields are populated
-    this.initialFormValues = {
-      basicInfo: this.basicInfoForm.getRawValue(),
-      businessInfo: this.businessInfoForm.getRawValue(),
-      introducerInfo: this.introducerInfoForm.getRawValue(),
-      nomineeInfo: this.nomineeInfoForm.getRawValue(),
-      licenseInfo: this.licenseInfoForm.getRawValue(),
-      attachmentInfo: this.attachmentInfoForm.getRawValue(),
-    };
-
-    // this.registrationForm.updateValueAndValidity();
-    this.trackFormChanges();
   }
   private trackFormChanges(): void {
     if (this.formChangesSubscription) {
@@ -1455,37 +1446,11 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
-    if (!originalData || !currentData) {
+    if (!this.initialFormValues) {
+      console.warn('Initial form values not set');
       return changes;
     }
 
-    // Helper function to check if a value should be considered for comparison
-    const shouldCompare = (value: any) => {
-      return value !== null && value !== undefined && value !== '';
-    };
-
-    // Helper function to normalize values
-    const normalizeValue = (value: any): any => {
-      if (value === null || value === undefined || value === '') {
-        return '';
-      }
-      if (typeof value === 'string') {
-        return value.trim();
-      }
-      if (typeof value === 'object' && value?.value) {
-        return value.value; // Handle dropdown objects
-      }
-      return value;
-    };
-
-    // Helper function to normalize date strings
-    const normalizeDate = (value: any): string => {
-      if (!value) return '';
-      const date = new Date(value);
-      return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
-    };
-
-    // Get current form values
     const currentFormValues = {
       basicInfo: this.basicInfoForm.getRawValue(),
       businessInfo: this.businessInfoForm.getRawValue(),
@@ -1495,7 +1460,28 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       attachmentInfo: this.attachmentInfoForm.getRawValue(),
     };
 
-    // Identify changed form fields
+    function normalizeValue(value: any): any {
+      if (value === null || value === undefined || value === '') {
+        return '';
+      }
+      if (typeof value === 'string') {
+        return value.trim();
+      }
+      if (typeof value === 'object' && value?.value) {
+        return value.value;
+      }
+      if (typeof value === 'object' && value?.label) {
+        return value.label;
+      }
+      return value;
+    }
+
+    function normalizeDate(value: any): string {
+      if (!value) return '';
+      const date = new Date(value);
+      return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
+    }
+
     const formChanges: any = {
       basicInfo: {},
       businessInfo: {},
@@ -1505,15 +1491,12 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       attachmentInfo: {},
     };
 
+    // Check Basic Info
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.basicInfo?.[key]
       );
       const currentValue = normalizeValue(currentFormValues.basicInfo[key]);
-      if (initialValue === '' && currentValue !== '') {
-        continue;
-      }
-
       if (key === 'dob') {
         if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
           formChanges.basicInfo[key] = currentValue;
@@ -1523,23 +1506,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Compare basicInfo
-    for (const key of Object.keys(currentFormValues.basicInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.basicInfo?.[key]
-      );
-      const currentValue = normalizeValue(currentFormValues.basicInfo[key]);
-
-      if (key === 'dob') {
-        if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
-          formChanges.basicInfo[key] = currentValue;
-        }
-      } else if (initialValue !== currentValue) {
-        formChanges.basicInfo[key] = currentValue;
-      }
-    }
-
-    // Compare businessInfo
+    // Check Business Info
     for (const key of Object.keys(currentFormValues.businessInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.businessInfo?.[key]
@@ -1550,7 +1517,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Compare introducerInfo
+    // Check Introducer Info
     for (const key of Object.keys(currentFormValues.introducerInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.introducerInfo?.[key]
@@ -1563,7 +1530,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Compare nomineeInfo
+    // Check Nominee Info
     for (const key of Object.keys(currentFormValues.nomineeInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.nomineeInfo?.[key]
@@ -1574,7 +1541,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Compare licenseInfo
+    // Check License Info
     for (const key of Object.keys(currentFormValues.licenseInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.licenseInfo?.[key]
@@ -1589,7 +1556,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Compare attachmentInfo
+    // Check Attachment Info
     for (const key of Object.keys(currentFormValues.attachmentInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.attachmentInfo?.[key]
@@ -1602,7 +1569,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Map form changes to the currentData structure
+    // Map formChanges to API payload structure
     if (
       Object.keys(formChanges.basicInfo).length > 0 ||
       Object.keys(formChanges.businessInfo).length > 0 ||
@@ -1615,7 +1582,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       const userDetailsChanges: any = {};
       const ekycDataChanges: any = {};
 
-      // Map basicInfo changes
+      // Map basicInfo changes (exclude address fields to avoid duplication)
       if (formChanges.basicInfo.phone) {
         changes.phoneNo = currentData.phoneNo;
       }
@@ -1640,56 +1607,42 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       if (formChanges.basicInfo.occupation) {
         basicInfoChanges.occupation = currentData.basicInformation.occupation;
       }
-      if (formChanges.basicInfo.presentaddress) {
-        basicInfoChanges.presentAddress =
-          currentData.basicInformation.presentAddress;
-        ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
-      }
-      if (formChanges.basicInfo.presentDistrict) {
-        basicInfoChanges.presentDistrict =
-          currentData.basicInformation.presentDistrict;
-        ekycDataChanges.presentDistrict = currentData.ekycData.presentDistrict;
-      }
-      if (formChanges.basicInfo.presentThana) {
-        basicInfoChanges.presentThana =
-          currentData.basicInformation.presentThana;
-        ekycDataChanges.presentThana = currentData.ekycData.presentThana;
-      }
-      if (formChanges.basicInfo.presentPostalcode) {
-        basicInfoChanges.presentPostalCode =
-          currentData.basicInformation.presentPostalCode;
-        ekycDataChanges.presentPostalCode =
-          currentData.ekycData.presentPostalCode;
-      }
-      if (formChanges.basicInfo.permanentaddress) {
-        basicInfoChanges.permanentAddress =
-          currentData.basicInformation.permanentAddress;
-        ekycDataChanges.permanentAddress =
-          currentData.ekycData.permanentAddress;
-      }
-      if (formChanges.basicInfo.permanentDistrict) {
-        basicInfoChanges.permanentDistrict =
-          currentData.basicInformation.permanentDistrict;
-        ekycDataChanges.permanentDistrict =
-          currentData.ekycData.permanentDistrict;
-      }
-      if (formChanges.basicInfo.permanentThana) {
-        basicInfoChanges.permanentThana =
-          currentData.basicInformation.permanentThana;
-        ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
-      }
-      if (formChanges.basicInfo.permanentPostalcode) {
-        basicInfoChanges.permanentPostalCode =
-          currentData.basicInformation.permanentPostalCode;
-        ekycDataChanges.permanentPostalCode =
-          currentData.ekycData.permanentPostalCode;
-      }
       if (formChanges.basicInfo.DistributorWalletNo) {
         userDetailsChanges.distributorWalletNo =
           currentData.userDetails.distributorWalletNo;
       }
       if (formChanges.basicInfo.DSRWalletNo) {
         userDetailsChanges.dsrWalletNo = currentData.userDetails.dsrWalletNo;
+      }
+
+      // Map address fields only to ekycDataChanges
+      if (formChanges.basicInfo.presentaddress) {
+        ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
+      }
+      if (formChanges.basicInfo.presentDistrict) {
+        ekycDataChanges.presentDistrict = currentData.ekycData.presentDistrict;
+      }
+      if (formChanges.basicInfo.presentThana) {
+        ekycDataChanges.presentThana = currentData.ekycData.presentThana;
+      }
+      if (formChanges.basicInfo.presentPostalcode) {
+        ekycDataChanges.presentPostalCode =
+          currentData.ekycData.presentPostalCode;
+      }
+      if (formChanges.basicInfo.permanentaddress) {
+        ekycDataChanges.permanentAddress =
+          currentData.ekycData.permanentAddress;
+      }
+      if (formChanges.basicInfo.permanentDistrict) {
+        ekycDataChanges.permanentDistrict =
+          currentData.ekycData.permanentDistrict;
+      }
+      if (formChanges.basicInfo.permanentThana) {
+        ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
+      }
+      if (formChanges.basicInfo.permanentPostalcode) {
+        ekycDataChanges.permanentPostalCode =
+          currentData.ekycData.permanentPostalCode;
       }
 
       // Map businessInfo changes
@@ -1811,6 +1764,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
         changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
       }
     }
+
     return this.cleanObject(changes);
   }
   public isFormValid(form: FormGroup): boolean {

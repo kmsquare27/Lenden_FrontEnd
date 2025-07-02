@@ -74,6 +74,7 @@
         <th>Distributor Commission</th>
         <th>Agent Commission</th>
         <th>Transaction Status</th>
+        <th>Settlement Status</th>
         <th>Date</th>
         <th>Remarks</th>
       </tr>
@@ -231,6 +232,7 @@
             ></button>
           </span>
         </td>
+        <td>{{ getSettlementStatusDisplay(transaction?.settlementStatus) }}</td>
 
         <td>
           {{ transaction?.transactionDate | date }}

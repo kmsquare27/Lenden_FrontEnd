@@ -1159,6 +1159,17 @@
               >
                 Wallet No is required
               </small>
+              <small
+                class="text-red-500 block"
+                *ngIf="
+                  introducerInfoForm.controls['introducerWallet'].touched &&
+                  introducerInfoForm.controls['introducerWallet'].hasError(
+                    'pattern'
+                  )
+                "
+              >
+                Phone must be 11 digits
+              </small>
             </div>
 
             <!-- Name -->
