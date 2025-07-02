@@ -141,6 +141,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   hasChanges: boolean = false;
   formChangesSubscription: Subscription | null = null;
   private initialFormValues: any = null;
+  private previousBankInfo: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -1296,14 +1297,22 @@ export class OnboardingComponent implements OnInit, OnDestroy {
             this.bankInfo = res?.body?.data?.data[0];
 
             if (this.bankInfo) {
-              // First patch the basic fields
+              // Store previous bank information
+              this.previousBankInfo = {
+                bankAccountNumber: this.bankInfo.bankAccountNumber || '',
+                bankAccountName: this.bankInfo.bankAccountName || '',
+                bankName: this.bankInfo.bankName || '',
+                bankBranchName: this.bankInfo.bankBranchName || '',
+                routingNumber: this.bankInfo.routingNumber || '',
+              };
+
+              // Patch the form with current values
               this.bankInfoForm.patchValue({
                 accountNumber: this.bankInfo.bankAccountNumber,
                 accountName: this.bankInfo.bankAccountName,
                 routingNumber: this.bankInfo.routingNumber,
               });
 
-              // Find and set the bank
               const bankName = this.bankList.find(
                 (bank) => bank.label === this.bankInfo.bankName
               );
@@ -1313,7 +1322,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
                   bankName: bankName.value,
                 });
 
-                // Load branches for this bank
                 this.dropdownservice.getBranches(bankName.value).subscribe({
                   next: (branchResponse: any) => {
                     if (
@@ -1326,7 +1334,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
                         routingNumber: b.routingNumber,
                       }));
 
-                      // After branches are loaded, find and set the branch
                       const branch = this.branchList.find(
                         (b) => b.label === this.bankInfo.bankBranchName
                       );
@@ -1338,44 +1345,22 @@ export class OnboardingComponent implements OnInit, OnDestroy {
                             this.bankInfo.routingNumber || branch.routingNumber,
                         });
                       } else {
-                        // If branch not found, keep the routing number from API
                         this.bankInfoForm.patchValue({
-                          branchName: this.bankInfo.bankBranchName,
                           routingNumber: this.bankInfo.routingNumber,
                         });
                       }
 
-                      // Set initialFormValues.bankInfo after all fields are populated
                       this.initialFormValues.bankInfo =
                         this.bankInfoForm.getRawValue();
                       this.bankInfoForm.markAsPristine();
-
-                      // Also update originalData to match the form structure
-                      if (
-                        this.originalData &&
-                        this.originalData.bankInformation
-                      ) {
-                        this.originalData.bankInformation.bankName = bankName
-                          ? bankName.value
-                          : this.bankInfo.bankName;
-                        this.originalData.bankInformation.branchName = branch
-                          ? branch.value
-                          : this.bankInfo.bankBranchName;
-                        this.originalData.bankInformation.routingNumber =
-                          this.bankInfo.routingNumber ||
-                          (branch ? branch.routingNumber : '');
-                      }
-
-                      resolve(); // Resolve the promise after all operations
+                      resolve();
                     }
                   },
                   error: (error) => {
-                    console.error('Error loading branches:', error);
-                    // If branch loading fails, keep the routing number from API
                     this.bankInfoForm.patchValue({
                       routingNumber: this.bankInfo.routingNumber,
                     });
-                    // Set initialFormValues.bankInfo even if branches fail to load
+
                     this.initialFormValues.bankInfo =
                       this.bankInfoForm.getRawValue();
                     this.bankInfoForm.markAsPristine();
@@ -1383,28 +1368,26 @@ export class OnboardingComponent implements OnInit, OnDestroy {
                   },
                 });
               } else {
-                // If bank not found, keep the routing number from API
                 this.bankInfoForm.patchValue({
                   routingNumber: this.bankInfo.routingNumber,
                 });
-                // Set initialFormValues.bankInfo for non-bank fields
+
                 this.initialFormValues.bankInfo =
                   this.bankInfoForm.getRawValue();
                 this.bankInfoForm.markAsPristine();
-                resolve(); // Resolve the promise
+                resolve();
               }
             } else {
-              // If no bankInfo, initialize with empty values
               this.initialFormValues.bankInfo = this.bankInfoForm.getRawValue();
               this.bankInfoForm.markAsPristine();
-              resolve(); // Resolve the promise
+              resolve();
             }
           } else {
             this.alertService.showAlertMessage(
               res.responseCode,
               res.responseMessage
             );
-            resolve(); // Resolve the promise
+            resolve();
           }
         },
         error: (err: any) => {
@@ -1412,7 +1395,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
             err.error.responseMessage,
             err.error.responseCode
           );
-          reject(err); // Reject the promise on error
+          reject(err);
         },
       });
     });
@@ -1461,8 +1444,8 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
-    if (!this.initialFormValues) {
-      console.warn('Initial form values not set');
+    if (!this.initialFormValues || !this.previousBankInfo) {
+      console.warn('Initial form values or original bank info not set');
       return changes;
     }
 
@@ -1482,9 +1465,16 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       if (typeof value === 'string') {
         return value.trim();
       }
-      if (typeof value === 'object') {
-        if ('value' in value) return value.value;
-        if ('label' in value) return value.label;
+      if (typeof value === 'object' && value !== null) {
+        // Handle dropdown objects with label/value
+        if (value.label !== undefined) {
+          return value.label;
+        }
+        if (value.value !== undefined) {
+          return value.value;
+        }
+        // Fallback for unexpected objects
+        return String(value);
       }
       return value;
     }
@@ -1504,7 +1494,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       attachmentInfo: {},
     };
 
-    // Compare basicInfo
+    // Check Basic Info
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.basicInfo?.[key]
@@ -1519,7 +1509,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Compare businessInfo
+    // Check Business Info
     for (const key of Object.keys(currentFormValues.businessInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.businessInfo?.[key]
@@ -1530,24 +1520,18 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Compare bankInfo
+    // Check Bank Info
     for (const key of Object.keys(currentFormValues.bankInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.bankInfo?.[key]
       );
-      const currentValue = formChanges.bankInfo[key];
-
-      // Store as separate properties
-      changes.bankInformation = {
-        ...changes.bankInformation,
-        [key]: { newValue: currentValue, previousValue: initialValue },
-      };
-
-      // For display/logging
-      console.log(`New Value: ${currentValue} (Previous: ${initialValue})`);
+      const currentValue = normalizeValue(currentFormValues.bankInfo[key]);
+      if (initialValue !== currentValue) {
+        formChanges.bankInfo[key] = currentValue;
+      }
     }
 
-    // Compare introducerInfo
+    // Introducer Info Changes
     for (const key of Object.keys(currentFormValues.introducerInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.introducerInfo?.[key]
@@ -1560,7 +1544,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Compare licenseInfo
+    // Check License Info
     for (const key of Object.keys(currentFormValues.licenseInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.licenseInfo?.[key]
@@ -1568,14 +1552,18 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       const currentValue = normalizeValue(currentFormValues.licenseInfo[key]);
       if (key === 'tradeLicenseExpiryDate') {
         if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
-          formChanges.licenseInfo[key] = currentValue;
+          formChanges.licenseInfo[key] = {
+            change: currentValue
+              ? `${currentValue} (Previous: ${initialValue})`
+              : `${currentValue}`,
+          };
         }
       } else if (initialValue !== currentValue) {
         formChanges.licenseInfo[key] = currentValue;
       }
     }
 
-    // Compare attachmentInfo
+    // Check Attachment Info
     for (const key of Object.keys(currentFormValues.attachmentInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.attachmentInfo?.[key]
@@ -1588,7 +1576,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Map changes to payload structure
+    // Map form changes to API payload structure
     if (
       Object.keys(formChanges.basicInfo).length > 0 ||
       Object.keys(formChanges.businessInfo).length > 0 ||
@@ -1615,20 +1603,15 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       if (formChanges.basicInfo.nid) {
         ekycDataChanges.nid = currentData.ekycData.nid;
       }
+      if (formChanges.basicInfo.email) {
+        basicInfoChanges.email = currentData.basicInformation.email;
+      }
       if (formChanges.basicInfo.gender) {
         const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
-        ekycDataChanges.gender =
-          genderValue === 'Male'
-            ? 'M'
-            : genderValue === 'Female'
-            ? 'F'
-            : genderValue;
+        ekycDataChanges.gender = genderValue;
       }
       if (formChanges.basicInfo.occupation) {
         basicInfoChanges.occupation = currentData.basicInformation.occupation;
-      }
-      if (formChanges.basicInfo.email) {
-        basicInfoChanges.email = currentData.basicInformation.email;
       }
       if (formChanges.basicInfo.presentaddress) {
         ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
@@ -1686,26 +1669,25 @@ export class OnboardingComponent implements OnInit, OnDestroy {
           currentData.userDetails.businessThana;
       }
 
-      if (formChanges.bankInfo) {
-        if (!changes.bankInformation) {
-          changes.bankInformation = {};
-        }
-
-        for (const key of Object.keys(formChanges.bankInfo)) {
-          const initialValue = normalizeValue(
-            this.initialFormValues.bankInfo?.[key]
-          );
-          const currentValue = formChanges.bankInfo[key];
-
-          changes.bankInformation[key] = {
-            newValue: currentValue,
-            previousValue: initialValue,
-          };
-
-          console.log(
-            `New Value: ${changes.bankInformation[key].newValue} (Previous: ${changes.bankInformation[key].previousValue})`
-          );
-        }
+      // Bank Info Changes
+      if (formChanges.bankInfo.accountNumber) {
+        bankInfoChanges.bankAccountNo =
+          currentData.bankInformation.bankAccountNo;
+      }
+      if (formChanges.bankInfo.accountName) {
+        bankInfoChanges.bankAccountName =
+          currentData.bankInformation.bankAccountName;
+      }
+      if (formChanges.bankInfo.bankName) {
+        bankInfoChanges.bankName = currentData.bankInformation.bankName;
+      }
+      if (formChanges.bankInfo.branchName) {
+        bankInfoChanges.bankBranchName =
+          currentData.bankInformation.bankBranchName;
+      }
+      if (formChanges.bankInfo.routingNumber) {
+        bankInfoChanges.routingNumber =
+          currentData.bankInformation.routingNumber;
       }
 
       // Introducer Info Changes
@@ -1773,7 +1755,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         }
       });
 
-      // Assign changes to payload
+      // Combine changes
       if (Object.keys(basicInfoChanges).length > 0) {
         changes.basicInformation = basicInfoChanges;
       }
@@ -1791,6 +1773,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       }
     }
 
+    console.log('Changed fields with change format:', changes);
     return changes;
   }
 

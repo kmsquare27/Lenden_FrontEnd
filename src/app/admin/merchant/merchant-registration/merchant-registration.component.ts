@@ -1,46 +1,46 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
 import {
   Component,
-  OnInit,
   OnDestroy,
+  OnInit,
   QueryList,
   ViewChildren,
 } from '@angular/core';
-import * as saveAs from 'file-saver';
 import {
   FormBuilder,
   FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { FileService } from 'src/app/core/services/file.service';
-import { AddressServiceService } from 'src/app/shared/services/address-service.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
-import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { MerchantService } from '../merchant.service';
-import { Router } from '@angular/router';
-import {
-  take,
-  filter,
-  tap,
-  debounceTime,
-  distinctUntilChanged,
-} from 'rxjs/operators';
-import { UserType } from 'src/app/shared/common/common.constant';
-import { FileUploadModule } from 'primeng/fileupload';
-import { ImageModule } from 'primeng/image';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import { ActivatedRoute, Router } from '@angular/router';
+import * as saveAs from 'file-saver';
 import moment from 'moment';
 import { DialogModule } from 'primeng/dialog';
-import { MerchantDetailsService } from '../merchant-details/merchant-details.service';
-import { removeNullAndUndefined } from 'src/app/shared/common/common.constant';
-import { ActivatedRoute } from '@angular/router';
-import { merge } from 'rxjs';
-import { lastValueFrom } from 'rxjs';
+import { FileUploadModule } from 'primeng/fileupload';
+import { ImageModule } from 'primeng/image';
+import { lastValueFrom, merge } from 'rxjs';
+import {
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  take,
+  tap,
+} from 'rxjs/operators';
+import { FileService } from 'src/app/core/services/file.service';
+import {
+  removeNullAndUndefined,
+  UserType,
+} from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AddressServiceService } from 'src/app/shared/services/address-service.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
+import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
+import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { MerchantDetailsService } from '../merchant-details/merchant-details.service';
+import { MerchantService } from '../merchant.service';
 
 interface DropdownOption {
   label: string;
@@ -1025,6 +1025,21 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
+    if (!this.initialFormValues || !this.previousBankInfo) {
+      console.warn('Initial form values or original bank info not set');
+      return changes;
+    }
+
+    const currentFormValues = {
+      basicInfo: this.basicInfoForm.getRawValue(),
+      businessInfo: this.businessInfoForm.getRawValue(),
+      bankInfo: this.bankInfoForm.getRawValue(),
+      introducerInfo: this.introducerInfoForm.getRawValue(),
+      nomineeInfo: this.nomineeInfoForm.getRawValue(),
+      licenseInfo: this.licenseInfoForm.getRawValue(),
+      attachmentInfo: this.attachmentInfoForm.getRawValue(),
+    };
+
     function normalizeValue(value: any): any {
       if (value === null || value === undefined || value === '') {
         return '';
@@ -1032,11 +1047,16 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       if (typeof value === 'string') {
         return value.trim();
       }
-      if (typeof value === 'object' && value?.value) {
-        return value.value; // Handle dropdown values (e.g., bankName, branchName)
-      }
-      if (typeof value === 'object' && value?.label) {
-        return value.label; // Handle cases where label is needed
+      if (typeof value === 'object' && value !== null) {
+        // Handle dropdown objects with label/value
+        if (value.label !== undefined) {
+          return value.label;
+        }
+        if (value.value !== undefined) {
+          return value.value;
+        }
+        // Fallback for unexpected objects
+        return String(value);
       }
       return value;
     }
@@ -1047,451 +1067,330 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
     }
 
-    // Compare basic information
-    if (
-      normalizeValue(originalData.phoneNo) !==
-      normalizeValue(currentData.phoneNo)
-    ) {
-      changes.phoneNo = {
-        current: normalizeValue(currentData.phoneNo),
-        previous: normalizeValue(originalData.phoneNo),
-      };
+    const formChanges: any = {
+      basicInfo: {},
+      businessInfo: {},
+      bankInfo: {},
+      introducerInfo: {},
+      nomineeInfo: {},
+      licenseInfo: {},
+      attachmentInfo: {},
+    };
+
+    // Check Basic Info
+    for (const key of Object.keys(currentFormValues.basicInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.basicInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.basicInfo[key]);
+      if (key === 'dob') {
+        if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
+          formChanges.basicInfo[key] = currentValue;
+        }
+      } else if (initialValue !== currentValue) {
+        formChanges.basicInfo[key] = currentValue;
+      }
     }
 
-    // Compare basicInformation
-    const basicInfoChanges: any = {};
-    const originalBasicInfo = originalData.basicInformation || {};
-    const currentBasicInfo = currentData.basicInformation || {};
-
-    if (
-      normalizeValue(originalBasicInfo.occupation) !==
-      normalizeValue(currentBasicInfo.occupation)
-    ) {
-      basicInfoChanges.occupation = {
-        current: normalizeValue(currentBasicInfo.occupation),
-        previous: normalizeValue(originalBasicInfo.occupation),
-      };
-    }
-    if (
-      normalizeValue(originalBasicInfo.email) !==
-      normalizeValue(currentBasicInfo.email)
-    ) {
-      basicInfoChanges.email = {
-        current: normalizeValue(currentBasicInfo.email),
-        previous: normalizeValue(originalBasicInfo.email),
-      };
-    }
-    if (
-      normalizeValue(originalBasicInfo.nomineeName) !==
-      normalizeValue(currentBasicInfo.nomineeName)
-    ) {
-      basicInfoChanges.nomineeName = {
-        current: normalizeValue(currentBasicInfo.nomineeName),
-        previous: normalizeValue(originalBasicInfo.nomineeName),
-      };
-    }
-    if (
-      normalizeValue(originalBasicInfo.nomineeNidNumber) !==
-      normalizeValue(currentBasicInfo.nomineeNidNumber)
-    ) {
-      basicInfoChanges.nomineeNidNumber = {
-        current: normalizeValue(currentBasicInfo.nomineeNidNumber),
-        previous: normalizeValue(originalBasicInfo.nomineeNidNumber),
-      };
-    }
-    if (
-      normalizeValue(originalBasicInfo.nomineePhoneNo) !==
-      normalizeValue(currentBasicInfo.nomineePhoneNo)
-    ) {
-      basicInfoChanges.nomineePhoneNo = {
-        current: normalizeValue(currentBasicInfo.nomineePhoneNo),
-        previous: normalizeValue(originalBasicInfo.nomineePhoneNo),
-      };
-    }
-    if (
-      normalizeValue(originalBasicInfo.nomineeRelation) !==
-      normalizeValue(currentBasicInfo.nomineeRelation)
-    ) {
-      basicInfoChanges.nomineeRelation = {
-        current: normalizeValue(currentBasicInfo.nomineeRelation),
-        previous: normalizeValue(originalBasicInfo.nomineeRelation),
-      };
+    // Check Business Info
+    for (const key of Object.keys(currentFormValues.businessInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.businessInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.businessInfo[key]);
+      if (initialValue !== currentValue) {
+        formChanges.businessInfo[key] = currentValue;
+      }
     }
 
-    if (Object.keys(basicInfoChanges).length > 0) {
-      changes.basicInformation = basicInfoChanges;
+    // Check Bank Info
+    for (const key of Object.keys(currentFormValues.bankInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.bankInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.bankInfo[key]);
+      if (initialValue !== currentValue) {
+        formChanges.bankInfo[key] = currentValue;
+      }
     }
 
-    // Compare userDetails
-    const userDetailsChanges: any = {};
-    const originalUserDetails = originalData.userDetails || {};
-    const currentUserDetails = currentData.userDetails || {};
-
-    if (
-      normalizeValue(originalUserDetails.businessName) !==
-      normalizeValue(currentUserDetails.businessName)
-    ) {
-      userDetailsChanges.businessName = {
-        current: normalizeValue(currentUserDetails.businessName),
-        previous: normalizeValue(originalUserDetails.businessName),
-      };
-      userDetailsChanges.organizationName = {
-        current: normalizeValue(currentUserDetails.businessName),
-        previous: normalizeValue(originalUserDetails.businessName),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.typeOfBusiness) !==
-      normalizeValue(currentUserDetails.typeOfBusiness)
-    ) {
-      userDetailsChanges.typeOfBusiness = {
-        current: normalizeValue(currentUserDetails.typeOfBusiness),
-        previous: normalizeValue(originalUserDetails.typeOfBusiness),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.businessAddress) !==
-      normalizeValue(currentUserDetails.businessAddress)
-    ) {
-      userDetailsChanges.businessAddress = {
-        current: normalizeValue(currentUserDetails.businessAddress),
-        previous: normalizeValue(originalUserDetails.businessAddress),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.businessDivision) !==
-      normalizeValue(currentUserDetails.businessDivision)
-    ) {
-      userDetailsChanges.businessDivision = {
-        current: normalizeValue(currentUserDetails.businessDivision),
-        previous: normalizeValue(originalUserDetails.businessDivision),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.businessDistrict) !==
-      normalizeValue(currentUserDetails.businessDistrict)
-    ) {
-      userDetailsChanges.businessDistrict = {
-        current: normalizeValue(currentUserDetails.businessDistrict),
-        previous: normalizeValue(originalUserDetails.businessDistrict),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.businessThana) !==
-      normalizeValue(currentUserDetails.businessThana)
-    ) {
-      userDetailsChanges.businessThana = {
-        current: normalizeValue(currentUserDetails.businessThana),
-        previous: normalizeValue(originalUserDetails.businessThana),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.introducerWallet) !==
-      normalizeValue(currentUserDetails.introducerWallet)
-    ) {
-      userDetailsChanges.introducerWallet = {
-        current: normalizeValue(currentUserDetails.introducerWallet),
-        previous: normalizeValue(originalUserDetails.introducerWallet),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.introducerName) !==
-      normalizeValue(currentUserDetails.introducerName)
-    ) {
-      userDetailsChanges.introducerName = {
-        current: normalizeValue(currentUserDetails.introducerName),
-        previous: normalizeValue(originalUserDetails.introducerName),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.introducerId) !==
-      normalizeValue(currentUserDetails.introducerId)
-    ) {
-      userDetailsChanges.introducerId = {
-        current: normalizeValue(currentUserDetails.introducerId),
-        previous: normalizeValue(originalUserDetails.introducerId),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.introducerPhone) !==
-      normalizeValue(currentUserDetails.introducerPhone)
-    ) {
-      userDetailsChanges.introducerPhone = {
-        current: normalizeValue(currentUserDetails.introducerPhone),
-        previous: normalizeValue(originalUserDetails.introducerPhone),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.introducerRelation) !==
-      normalizeValue(currentUserDetails.introducerRelation)
-    ) {
-      userDetailsChanges.introducerRelation = {
-        current: normalizeValue(currentUserDetails.introducerRelation),
-        previous: normalizeValue(originalUserDetails.introducerRelation),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.tradeLicenseNumber) !==
-      normalizeValue(currentUserDetails.tradeLicenseNumber)
-    ) {
-      userDetailsChanges.tradeLicenseNumber = {
-        current: normalizeValue(currentUserDetails.tradeLicenseNumber),
-        previous: normalizeValue(originalUserDetails.tradeLicenseNumber),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.tradeLicenseAuthority) !==
-      normalizeValue(currentUserDetails.tradeLicenseAuthority)
-    ) {
-      userDetailsChanges.tradeLicenseAuthority = {
-        current: normalizeValue(currentUserDetails.tradeLicenseAuthority),
-        previous: normalizeValue(originalUserDetails.tradeLicenseAuthority),
-      };
-    }
-    if (
-      normalizeValue(originalUserDetails.taxIdNumber) !==
-      normalizeValue(currentUserDetails.taxIdNumber)
-    ) {
-      userDetailsChanges.taxIdNumber = {
-        current: normalizeValue(currentUserDetails.taxIdNumber),
-        previous: normalizeValue(originalUserDetails.taxIdNumber),
-      };
-    }
-    if (
-      normalizeDate(originalUserDetails.tradeLicenseExpiryDate) !==
-      normalizeDate(currentUserDetails.tradeLicenseExpiryDate)
-    ) {
-      userDetailsChanges.tradeLicenseExpiryDate = {
-        current: normalizeDate(currentUserDetails.tradeLicenseExpiryDate),
-        previous: normalizeDate(originalUserDetails.tradeLicenseExpiryDate),
-      };
+    // Introducer Info Changes
+    for (const key of Object.keys(currentFormValues.introducerInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.introducerInfo?.[key]
+      );
+      const currentValue = normalizeValue(
+        currentFormValues.introducerInfo[key]
+      );
+      if (initialValue !== currentValue) {
+        formChanges.introducerInfo[key] = currentValue;
+      }
     }
 
-    if (Object.keys(userDetailsChanges).length > 0) {
-      changes.userDetails = userDetailsChanges;
+    // Check Nominee Info
+    for (const key of Object.keys(currentFormValues.nomineeInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.nomineeInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.nomineeInfo[key]);
+      if (initialValue !== currentValue) {
+        formChanges.nomineeInfo[key] = currentValue;
+      }
     }
 
-    // Compare ekycData
-    const ekycDataChanges: any = {};
-    const originalEkycData = originalData.ekycData || {};
-    const currentEkycData = currentData.ekycData || {};
-
-    if (
-      normalizeValue(originalEkycData.fullName) !==
-      normalizeValue(currentEkycData.fullName)
-    ) {
-      ekycDataChanges.fullName = {
-        current: normalizeValue(currentEkycData.fullName),
-        previous: normalizeValue(originalEkycData.fullName),
-      };
-    }
-    if (
-      normalizeDate(originalEkycData.dob) !== normalizeDate(currentEkycData.dob)
-    ) {
-      ekycDataChanges.dob = {
-        current: normalizeDate(currentEkycData.dob),
-        previous: normalizeDate(originalEkycData.dob),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.nid) !==
-      normalizeValue(currentEkycData.nid)
-    ) {
-      ekycDataChanges.nid = {
-        current: normalizeValue(currentEkycData.nid),
-        previous: normalizeValue(originalEkycData.nid),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.presentAddress) !==
-      normalizeValue(currentEkycData.presentAddress)
-    ) {
-      ekycDataChanges.presentAddress = {
-        current: normalizeValue(currentEkycData.presentAddress),
-        previous: normalizeValue(originalEkycData.presentAddress),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.permanentAddress) !==
-      normalizeValue(currentEkycData.permanentAddress)
-    ) {
-      ekycDataChanges.permanentAddress = {
-        current: normalizeValue(currentEkycData.permanentAddress),
-        previous: normalizeValue(originalEkycData.permanentAddress),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.presentDistrict) !==
-      normalizeValue(currentEkycData.presentDistrict)
-    ) {
-      ekycDataChanges.presentDistrict = {
-        current: normalizeValue(currentEkycData.presentDistrict),
-        previous: normalizeValue(originalEkycData.presentDistrict),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.presentThana) !==
-      normalizeValue(currentEkycData.presentThana)
-    ) {
-      ekycDataChanges.presentThana = {
-        current: normalizeValue(currentEkycData.presentThana),
-        previous: normalizeValue(originalEkycData.presentThana),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.presentPostalCode) !==
-      normalizeValue(currentEkycData.presentPostalCode)
-    ) {
-      ekycDataChanges.presentPostalCode = {
-        current: normalizeValue(currentEkycData.presentPostalCode),
-        previous: normalizeValue(originalEkycData.presentPostalCode),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.permanentDistrict) !==
-      normalizeValue(currentEkycData.permanentDistrict)
-    ) {
-      ekycDataChanges.permanentDistrict = {
-        current: normalizeValue(currentEkycData.permanentDistrict),
-        previous: normalizeValue(originalEkycData.permanentDistrict),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.permanentThana) !==
-      normalizeValue(currentEkycData.permanentThana)
-    ) {
-      ekycDataChanges.permanentThana = {
-        current: normalizeValue(currentEkycData.permanentThana),
-        previous: normalizeValue(originalEkycData.permanentThana),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.permanentPostalCode) !==
-      normalizeValue(currentEkycData.permanentPostalCode)
-    ) {
-      ekycDataChanges.permanentPostalCode = {
-        current: normalizeValue(currentEkycData.permanentPostalCode),
-        previous: normalizeValue(originalEkycData.permanentPostalCode),
-      };
-    }
-    if (
-      normalizeValue(originalEkycData.gender) !==
-      normalizeValue(currentEkycData.gender)
-    ) {
-      ekycDataChanges.gender = {
-        current: normalizeValue(currentEkycData.gender),
-        previous: normalizeValue(originalEkycData.gender),
-      };
-    }
-
-    // Compare attachments
-    const attachmentFields = [
-      {
-        field: 'nidFrontImageData',
-        original: originalEkycData.nidFrontImageData,
-        current: currentEkycData.nidFrontImageData,
-      },
-      {
-        field: 'nidBackImageData',
-        original: originalEkycData.nidBackImageData,
-        current: currentEkycData.nidBackImageData,
-      },
-      {
-        field: 'liveSelfieImageData',
-        original: originalEkycData.liveSelfieImageData,
-        current: currentEkycData.liveSelfieImageData,
-      },
-      {
-        field: 'signatureImageData',
-        original: originalEkycData.signatureImageData,
-        current: currentEkycData.signatureImageData,
-      },
-      {
-        field: 'tradeLicenseAttachment',
-        original: originalUserDetails.tradeLicenseAttachment,
-        current: currentUserDetails.tradeLicenseAttachment,
-      },
-    ];
-
-    attachmentFields.forEach(({ field, original, current }) => {
-      if (normalizeValue(original) !== normalizeValue(current)) {
-        if (field === 'tradeLicenseAttachment') {
-          userDetailsChanges[field] = {
-            current: normalizeValue(current),
-            previous: normalizeValue(original),
-          };
-        } else {
-          ekycDataChanges[field] = {
-            current: normalizeValue(current),
-            previous: normalizeValue(original),
+    // Check License Info
+    for (const key of Object.keys(currentFormValues.licenseInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.licenseInfo?.[key]
+      );
+      const currentValue = normalizeValue(currentFormValues.licenseInfo[key]);
+      if (key === 'tradeLicenseExpiryDate') {
+        if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
+          formChanges.licenseInfo[key] = {
+            change: currentValue
+              ? `${currentValue} (Previous: ${initialValue})`
+              : `${currentValue}`,
           };
         }
+      } else if (initialValue !== currentValue) {
+        formChanges.licenseInfo[key] = currentValue;
       }
-    });
-
-    if (Object.keys(ekycDataChanges).length > 0) {
-      changes.ekycData = ekycDataChanges;
     }
 
-    // Compare bankInformation
-    const bankInfoChanges: any = {};
-    const originalBankInfo =
-      this.isEditMode && this.previousBankInfo
-        ? this.previousBankInfo
-        : originalData.bankInformation || {};
-    const currentBankInfo = currentData.bankInformation || {};
-
-    if (
-      normalizeValue(originalBankInfo.bankAccountNumber) !==
-      normalizeValue(currentBankInfo.bankAccountNumber)
-    ) {
-      bankInfoChanges.bankAccountNumber = {
-        current: normalizeValue(currentBankInfo.bankAccountNumber),
-        previous: normalizeValue(originalBankInfo.bankAccountNumber),
-      };
-    }
-    if (
-      normalizeValue(originalBankInfo.bankAccountName) !==
-      normalizeValue(currentBankInfo.bankAccountName)
-    ) {
-      bankInfoChanges.bankAccountName = {
-        current: normalizeValue(currentBankInfo.bankAccountName),
-        previous: normalizeValue(originalBankInfo.bankAccountName),
-      };
-    }
-    if (
-      normalizeValue(originalBankInfo.bankName) !==
-      normalizeValue(currentBankInfo.bankName)
-    ) {
-      bankInfoChanges.bankName = {
-        current: normalizeValue(currentBankInfo.bankName),
-        previous: normalizeValue(originalBankInfo.bankName),
-      };
-    }
-    if (
-      normalizeValue(originalBankInfo.bankBranchName) !==
-      normalizeValue(currentBankInfo.bankBranchName)
-    ) {
-      bankInfoChanges.bankBranchName = {
-        current: normalizeValue(currentBankInfo.bankBranchName),
-        previous: normalizeValue(originalBankInfo.bankBranchName),
-      };
-    }
-    if (
-      normalizeValue(originalBankInfo.routingNumber) !==
-      normalizeValue(currentBankInfo.routingNumber)
-    ) {
-      bankInfoChanges.routingNumber = {
-        current: normalizeValue(currentBankInfo.routingNumber),
-        previous: normalizeValue(originalBankInfo.routingNumber),
-      };
+    // Check Attachment Info
+    for (const key of Object.keys(currentFormValues.attachmentInfo)) {
+      const initialValue = normalizeValue(
+        this.initialFormValues.attachmentInfo?.[key]
+      );
+      const currentValue = normalizeValue(
+        currentFormValues.attachmentInfo[key]
+      );
+      if (initialValue !== currentValue) {
+        formChanges.attachmentInfo[key] = currentValue;
+      }
     }
 
-    if (Object.keys(bankInfoChanges).length > 0) {
-      changes.bankInformation = bankInfoChanges;
+    // Map form changes to API payload structure
+    if (
+      Object.keys(formChanges.basicInfo).length > 0 ||
+      Object.keys(formChanges.businessInfo).length > 0 ||
+      Object.keys(formChanges.bankInfo).length > 0 ||
+      Object.keys(formChanges.introducerInfo).length > 0 ||
+      Object.keys(formChanges.nomineeInfo).length > 0 ||
+      Object.keys(formChanges.licenseInfo).length > 0 ||
+      Object.keys(formChanges.attachmentInfo).length > 0
+    ) {
+      const basicInfoChanges: any = {};
+      const userDetailsChanges: any = {};
+      const ekycDataChanges: any = {};
+      const bankInfoChanges: any = {};
+
+      // Basic Info Changes
+      if (formChanges.basicInfo.phone) {
+        changes.phoneNo = currentData.phoneNo;
+      }
+      if (formChanges.basicInfo.fullName) {
+        basicInfoChanges.fullName = currentData.basicInformation.fullName;
+        ekycDataChanges.fullName = currentData.ekycData.fullName;
+      }
+      if (formChanges.basicInfo.dob) {
+        ekycDataChanges.dob = currentData.ekycData.dob;
+      }
+      if (formChanges.basicInfo.nid) {
+        ekycDataChanges.nid = currentData.ekycData.nid;
+      }
+      if (formChanges.basicInfo.email) {
+        basicInfoChanges.email = currentData.basicInformation.email;
+      }
+      if (formChanges.basicInfo.gender) {
+        const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
+        ekycDataChanges.gender = genderValue;
+      }
+      if (formChanges.basicInfo.occupation) {
+        basicInfoChanges.occupation = currentData.basicInformation.occupation;
+      }
+      if (formChanges.basicInfo.presentaddress) {
+        ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
+      }
+      if (formChanges.basicInfo.presentDistrict) {
+        ekycDataChanges.presentDistrict = currentData.ekycData.presentDistrict;
+      }
+      if (formChanges.basicInfo.presentThana) {
+        ekycDataChanges.presentThana = currentData.ekycData.presentThana;
+      }
+      if (formChanges.basicInfo.presentPostalcode) {
+        ekycDataChanges.presentPostalCode =
+          currentData.ekycData.presentPostalCode;
+      }
+      if (formChanges.basicInfo.permanentaddress) {
+        ekycDataChanges.permanentAddress =
+          currentData.ekycData.permanentAddress;
+      }
+      if (formChanges.basicInfo.permanentDistrict) {
+        ekycDataChanges.permanentDistrict =
+          currentData.ekycData.permanentDistrict;
+      }
+      if (formChanges.basicInfo.permanentThana) {
+        ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
+      }
+      if (formChanges.basicInfo.permanentPostalcode) {
+        ekycDataChanges.permanentPostalCode =
+          currentData.ekycData.permanentPostalCode;
+      }
+
+      // Business Info Changes
+      if (formChanges.businessInfo.businessName) {
+        userDetailsChanges.businessName = currentData.userDetails.businessName;
+        userDetailsChanges.organizationName =
+          currentData.userDetails.businessName;
+      }
+      if (formChanges.businessInfo.businessType) {
+        userDetailsChanges.typeOfBusiness =
+          currentData.userDetails.typeOfBusiness;
+      }
+      if (formChanges.businessInfo.businessAddress) {
+        userDetailsChanges.businessAddress =
+          currentData.userDetails.businessAddress;
+      }
+      if (formChanges.businessInfo.businessDivision) {
+        userDetailsChanges.businessDivision =
+          currentData.userDetails.businessDivision;
+      }
+      if (formChanges.businessInfo.businessDistrict) {
+        userDetailsChanges.businessDistrict =
+          currentData.userDetails.businessDistrict;
+      }
+      if (formChanges.businessInfo.businessThana) {
+        userDetailsChanges.businessThana =
+          currentData.userDetails.businessThana;
+      }
+
+      // Bank Info Changes
+      if (formChanges.bankInfo.accountNumber) {
+        bankInfoChanges.bankAccountNo =
+          currentData.bankInformation.bankAccountNo;
+      }
+      if (formChanges.bankInfo.accountName) {
+        bankInfoChanges.bankAccountName =
+          currentData.bankInformation.bankAccountName;
+      }
+      if (formChanges.bankInfo.bankName) {
+        bankInfoChanges.bankName = currentData.bankInformation.bankName;
+      }
+      if (formChanges.bankInfo.branchName) {
+        bankInfoChanges.bankBranchName =
+          currentData.bankInformation.bankBranchName;
+      }
+      if (formChanges.bankInfo.routingNumber) {
+        bankInfoChanges.routingNumber =
+          currentData.bankInformation.routingNumber;
+      }
+
+      // Introducer Info Changes
+      if (formChanges.introducerInfo.introducerWallet) {
+        userDetailsChanges.introducerWallet =
+          currentData.userDetails.introducerWallet;
+      }
+      if (formChanges.introducerInfo.introducerName) {
+        userDetailsChanges.introducerName =
+          currentData.userDetails.introducerName;
+      }
+      if (formChanges.introducerInfo.introducerNID) {
+        userDetailsChanges.introducerId = currentData.userDetails.introducerId;
+      }
+      if (formChanges.introducerInfo.introducerPhone) {
+        userDetailsChanges.introducerPhone =
+          currentData.userDetails.introducerPhone;
+      }
+      if (formChanges.introducerInfo.introducerRelation) {
+        userDetailsChanges.introducerRelation =
+          currentData.userDetails.introducerRelation;
+      }
+
+      // Nominee Info Changes
+      if (formChanges.nomineeInfo.nomineeName) {
+        basicInfoChanges.nomineeName = currentData.basicInformation.nomineeName;
+      }
+      if (formChanges.nomineeInfo.nomineeNID) {
+        basicInfoChanges.nomineeNidNumber =
+          currentData.basicInformation.nomineeNidNumber;
+      }
+      if (formChanges.nomineeInfo.nomineePhone) {
+        basicInfoChanges.nomineePhoneNo =
+          currentData.basicInformation.nomineePhoneNo;
+      }
+      if (formChanges.nomineeInfo.nomineeRelation) {
+        basicInfoChanges.nomineeRelation =
+          currentData.basicInformation.nomineeRelation;
+      }
+
+      // License Info Changes
+      if (formChanges.licenseInfo.tradeLicenseNumber) {
+        userDetailsChanges.tradeLicenseNumber =
+          currentData.userDetails.tradeLicenseNumber;
+      }
+      if (formChanges.licenseInfo.tradeLicenseAuthority) {
+        userDetailsChanges.tradeLicenseAuthority =
+          currentData.userDetails.tradeLicenseAuthority;
+      }
+      if (formChanges.licenseInfo.taxIdNumber) {
+        userDetailsChanges.taxIdNumber = currentData.userDetails.taxIdNumber;
+      }
+      if (formChanges.licenseInfo.tradeLicenseExpiryDate) {
+        userDetailsChanges.tradeLicenseExpiryDate =
+          currentData.userDetails.tradeLicenseExpiryDate;
+      }
+
+      // Attachment Changes
+      const attachmentChanges: any = {};
+      ['nidFront', 'nidBack', 'picture', 'signature', 'tradeLicense'].forEach(
+        (field) => {
+          const formField =
+            field === 'picture'
+              ? 'liveSelfieImageData'
+              : field === 'signature'
+              ? 'signatureImageData'
+              : field === 'tradeLicense'
+              ? 'tradeLicenseAttachment'
+              : `${field}ImageData`;
+          if (
+            normalizeValue(
+              originalData.ekycData?.[formField] ||
+                originalData.userDetails?.[formField]
+            ) !==
+            normalizeValue(
+              currentData.ekycData?.[formField] ||
+                currentData.userDetails?.[formField]
+            )
+          ) {
+            if (field === 'tradeLicense') {
+              attachmentChanges[formField] = currentData.userDetails[formField];
+            } else {
+              attachmentChanges[formField] = currentData.ekycData[formField];
+            }
+          }
+        }
+      );
+
+      // Combine changes
+      if (Object.keys(basicInfoChanges).length > 0) {
+        changes.basicInformation = basicInfoChanges;
+      }
+      if (Object.keys(userDetailsChanges).length > 0) {
+        changes.userDetails = userDetailsChanges;
+      }
+      if (
+        Object.keys(ekycDataChanges).length > 0 ||
+        Object.keys(attachmentChanges).length > 0
+      ) {
+        changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
+      }
+      if (Object.keys(bankInfoChanges).length > 0) {
+        changes.bankInformation = bankInfoChanges;
+      }
     }
 
-    console.log('Changed fields:', changes);
+    console.log('Changed fields with change format:', changes);
     return changes;
   }
   prepareRequestPayload(): any {
