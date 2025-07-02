@@ -215,4 +215,11 @@ export class AggregatorTransactionReportComponent {
     });
     saveAs(file);
   }
+
+  getSettlementStatusDisplay(settlementStatus: boolean | null): string {
+    if (settlementStatus === null || settlementStatus === undefined) {
+      return '⏳ Pending';
+    }
+    return settlementStatus ? 'Settled' : 'Not Settled';
+  }
 }
