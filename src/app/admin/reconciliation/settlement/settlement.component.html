@@ -147,7 +147,7 @@
                     </span>
                 </div>
                 <div class="bg-blue-50 border border-blue-200 rounded p-3 mb-4">
-                    <div class="text-xs text-blue-500">Total due amount</div>
+                    <div class="text-xl text-blue-500">Total due amount</div>
                     <div class="text-2xl font-bold text-black">
                         {{ totalAmount === null ? 'N/A' : ('৳ ' + formatNumberWithFourDecimals(totalAmount)) }}
                     </div>
@@ -186,11 +186,6 @@
 
                 <dt class="font-medium text-gray-500">Transaction Feature</dt>
                 <dd class="font-semibold text-gray-800 text-right">{{ selectedTransactionFeatureDescription }}</dd>
-
-                <dt class="font-medium text-gray-500">Total Amount</dt>
-                <dd class="font-extrabold text-blue-600 text-right">৳ {{ formatNumberWithFourDecimals(totalAmount) }}
-                </dd>
-
                 <dt class="font-medium text-gray-500">Period</dt>
                 <dd class="font-semibold text-gray-800 text-right">
                     <ng-container *ngIf="formattedLastSettledDate; else uptoDate">
@@ -201,10 +196,25 @@
                     </ng-template>
                 </dd>
 
+                <dt class="font-medium text-gray-500">Total Amount</dt>
+                <dd class="font-extrabold text-blue-600 text-right">৳ {{ formatNumberWithFourDecimals(totalAmount) }}
+                </dd>
                 <ng-container *ngIf="settlementForm.get('hasTransactionFee')?.value">
                     <dt class="font-medium text-gray-500">Transaction Fee</dt>
-                    <dd class="font-semibold text-gray-800 text-right">{{ settlementForm.get('transactionFee')?.value
+                    <dd class="font-extrabold text-blue-600 text-right">{{ settlementForm.get('transactionFee')?.value
                         }}%</dd>
+                    <dt *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined"
+                        class="font-medium text-gray-500">After Transaction Fees Total</dt>
+                    <dd class="text-blue-600 text-right font-extrabold">
+                        <span class="font-extrabold text-blue-600">৳</span>
+                        {{
+                        (totalAmount !== null && totalAmount !== undefined)
+                        ? formatNumberWithFourDecimals(totalAmount - (totalAmount *
+                        settlementForm.get('transactionFee')?.value / 100))
+                        : 'N/A'
+                        }}
+                    </dd>
+
                 </ng-container>
             </dl>
         </div>

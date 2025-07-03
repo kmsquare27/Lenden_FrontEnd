@@ -222,4 +222,13 @@ export class AggregatorTransactionReportComponent {
     }
     return settlementStatus ? 'Settled' : 'Not Settled';
   }
+
+  getSettlementStatusClass(settlementStatus: boolean | null): string {
+    if (settlementStatus === null || settlementStatus === undefined) {
+      return '';
+    }
+    return settlementStatus
+      ? 'text-green-600 font-semibold'
+      : 'text-yellow-600 font-semibold';
+  }
 }
