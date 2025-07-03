@@ -1,3 +1,4 @@
+import { TreeTableModule } from 'primeng/treetable';
 import { CommonModule, DatePipe } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -62,6 +63,7 @@ import { StatisticalDashboardComponent } from './statistical-dashboard/statistic
     SharedModule,
     TableModule,
     AccordionModule,
+    TreeTableModule,
   ],
   providers: [DatePipe, KeyToLabelPipe],
 })
