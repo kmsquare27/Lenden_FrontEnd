@@ -4,18 +4,10 @@
       <h3>Aggregator Transaction Report</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mr-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
-      <button
-        class="btn btn-primary m-1"
-        (click)="exportAggregatorTransactionReport()"
-        [disabled]="isExporting"
-      >
+      <button class="btn btn-primary m-1" (click)="exportAggregatorTransactionReport()" [disabled]="isExporting">
         Export
       </button>
     </div>
@@ -42,18 +34,10 @@
         </p-table>
     </div> -->
 
-  <p-table
-    #dataTable
-    [value]="aggregatorTransactionReport"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table #dataTable [value]="aggregatorTransactionReport" [lazy]="true" (onLazyLoad)="loadData($event)"
+    [paginator]="true" [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -86,14 +70,10 @@
         <td>{{ transaction?.walletAccount }}</td>
         <td>{{ transaction?.requestId }}</td>
         <td>
-          <a
-            *ngIf="transaction?.postSettlementJournalEntryRef"
-            [routerLink]="[
+          <a *ngIf="transaction?.postSettlementJournalEntryRef" [routerLink]="[
               '/admin/journal',
               transaction?.postSettlementJournalEntryRef
-            ]"
-            style="cursor: pointer; color: #007bff; text-decoration: underline"
-          >
+            ]" style="cursor: pointer; color: #007bff; text-decoration: underline">
             {{ transaction?.postSettlementJournalEntryRef }}
           </a>
           <span *ngIf="!transaction?.postSettlementJournalEntryRef">-</span>
@@ -101,88 +81,50 @@
 
         <td>
           {{ transaction?.transactionCategoryName | slice : 0 : 20 }}
-          <span *ngIf="transaction?.transactionCategoryName.length > 20"
-            >...</span
-          >
+          <span *ngIf="transaction?.transactionCategoryName.length > 20">...</span>
           <span>
-            <button
-              *ngIf="transaction?.transactionCategoryName?.length > 20"
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-arrow-up-right"
-              class="p-button-rounded p-button-secondary p-button-text"
-              (click)="show(transaction?.transactionCategoryName)"
-            ></button>
+            <button *ngIf="transaction?.transactionCategoryName?.length > 20" pButton pRipple type="button"
+              icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(transaction?.transactionCategoryName)"></button>
           </span>
         </td>
 
         <td>
           {{ transaction?.transactionFeatureName | slice : 0 : 20 }}
-          <span *ngIf="transaction?.transactionFeatureName.length > 20"
-            >...</span
-          >
+          <span *ngIf="transaction?.transactionFeatureName.length > 20">...</span>
           <span>
-            <button
-              *ngIf="transaction?.transactionFeatureName?.length > 20"
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-arrow-up-right"
-              class="p-button-rounded p-button-secondary p-button-text"
-              (click)="show(transaction?.transactionFeatureName)"
-            ></button>
+            <button *ngIf="transaction?.transactionFeatureName?.length > 20" pButton pRipple type="button"
+              icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(transaction?.transactionFeatureName)"></button>
           </span>
         </td>
         <td>
           {{ transaction?.aggregatorRefId | slice : 0 : 20 }}
           <span *ngIf="transaction?.aggregatorRefId?.length > 20">...</span>
           <span>
-            <button
-              *ngIf="transaction?.aggregatorRefId?.length > 20"
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-arrow-up-right"
-              class="p-button-rounded p-button-secondary p-button-text"
-              (click)="show(transaction?.aggregatorRefId)"
-            ></button>
+            <button *ngIf="transaction?.aggregatorRefId?.length > 20" pButton pRipple type="button"
+              icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(transaction?.aggregatorRefId)"></button>
           </span>
         </td>
         <td>
           {{ transaction?.billerTransactionRefNo | slice : 0 : 20 }}
-          <span *ngIf="transaction?.billerTransactionRefNo?.length > 20"
-            >...</span
-          >
+          <span *ngIf="transaction?.billerTransactionRefNo?.length > 20">...</span>
           <span>
-            <button
-              *ngIf="transaction?.billerTransactionRefNo?.length > 20"
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-arrow-up-right"
-              class="p-button-rounded p-button-secondary p-button-text"
-              (click)="show(transaction?.billerTransactionRefNo)"
-            ></button>
+            <button *ngIf="transaction?.billerTransactionRefNo?.length > 20" pButton pRipple type="button"
+              icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(transaction?.billerTransactionRefNo)"></button>
           </span>
         </td>
         <td>{{ transaction?.billerType }}</td>
 
         <td>
           {{ transaction?.billerAdditionalInfo | slice : 0 : 20 }}
-          <span *ngIf="transaction?.billerAdditionalInfo?.length > 20"
-            >...</span
-          >
+          <span *ngIf="transaction?.billerAdditionalInfo?.length > 20">...</span>
           <span>
-            <button
-              *ngIf="transaction?.billerAdditionalInfo?.length > 20"
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-arrow-up-right"
-              class="p-button-rounded p-button-secondary p-button-text"
-              (click)="show(transaction?.billerAdditionalInfo)"
-            ></button>
+            <button *ngIf="transaction?.billerAdditionalInfo?.length > 20" pButton pRipple type="button"
+              icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(transaction?.billerAdditionalInfo)"></button>
           </span>
         </td>
 
@@ -191,7 +133,7 @@
         </td>
         <td>
           {{
-            "BDT " + formatNumberWithFourDecimals(transaction?.serviceCharge)
+          "BDT " + formatNumberWithFourDecimals(transaction?.serviceCharge)
           }}
         </td>
         <td>{{ "BDT " + formatNumberWithFourDecimals(transaction?.vat) }}</td>
@@ -200,39 +142,35 @@
         </td>
         <td>
           {{
-            "BDT " +
-              formatNumberWithFourDecimals(
-                transaction?.distributorCommissionTotalAmount
-              )
+          "BDT " +
+          formatNumberWithFourDecimals(
+          transaction?.distributorCommissionTotalAmount
+          )
           }}
         </td>
         <td>
           {{
-            "BDT " +
-              formatNumberWithFourDecimals(
-                transaction?.agentCommissionTotalAmount
-              )
+          "BDT " +
+          formatNumberWithFourDecimals(
+          transaction?.agentCommissionTotalAmount
+          )
           }}
         </td>
 
         <td>
           {{ transaction?.transactionStatusStr | slice : 0 : 10 }}
-          <span *ngIf="transaction?.transactionStatusStr?.length > 10"
-            >...</span
-          >
+          <span *ngIf="transaction?.transactionStatusStr?.length > 10">...</span>
           <span>
-            <button
-              *ngIf="transaction?.transactionStatusStr?.length > 10"
-              pButton
-              pRipple
-              type="button"
-              icon="pi pi-arrow-up-right"
-              class="p-button-rounded p-button-secondary p-button-text"
-              (click)="show(transaction?.transactionStatusStr)"
-            ></button>
+            <button *ngIf="transaction?.transactionStatusStr?.length > 10" pButton pRipple type="button"
+              icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(transaction?.transactionStatusStr)"></button>
           </span>
         </td>
-        <td>{{ getSettlementStatusDisplay(transaction?.settlementStatus) }}</td>
+        <td>
+          <span [ngClass]="getSettlementStatusClass(transaction?.settlementStatus)">
+            {{ getSettlementStatusDisplay(transaction?.settlementStatus) }}
+          </span>
+        </td>
 
         <td>
           {{ transaction?.transactionDate | date }}
@@ -252,87 +190,47 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="fromWalletAccount">From Account</label>
-          <input
-            pInputText
-            placeholder="Filter by account number"
-            id="fromWalletAccount"
-            type="text"
-            [(ngModel)]="queryModel.fromWalletAccount"
-            (ngModelChange)="queryModel.fromWalletAccount = $event.trim()"
-          />
+          <input pInputText placeholder="Filter by account number" id="fromWalletAccount" type="text"
+            [(ngModel)]="queryModel.fromWalletAccount" (ngModelChange)="queryModel.fromWalletAccount = $event.trim()" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="search">Transaction Category</label>
-          <p-dropdown
-            [options]="transactionCategories"
-            [filter]="false"
-            (onChange)="getTransactionFeaturesByCategory($event.value)"
-            placeholder="All"
-            optionLabel="transactionCategoryName"
-            optionValue="transactionCategoryCode"
-            [(ngModel)]="queryModel.transactionCategoryCode"
-          ></p-dropdown>
+          <p-dropdown [options]="transactionCategories" [filter]="false"
+            (onChange)="getTransactionFeaturesByCategory($event.value)" placeholder="All"
+            optionLabel="transactionCategoryName" optionValue="transactionCategoryCode"
+            [(ngModel)]="queryModel.transactionCategoryCode"></p-dropdown>
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="search">Transaction Feature</label>
-          <p-dropdown
-            [options]="transactionFeatures"
-            [filter]="false"
-            placeholder="Select feature"
-            optionLabel="transactionFeatureDescription"
-            optionValue="transactionFeatureCode"
-            [(ngModel)]="queryModel.transactionFeatureCode"
-          ></p-dropdown>
+          <p-dropdown [options]="transactionFeatures" [filter]="false" placeholder="Select feature"
+            optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
+            [(ngModel)]="queryModel.transactionFeatureCode"></p-dropdown>
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="transactionStatus">Status</label>
-          <p-dropdown
-            [options]="transactionStatus"
-            [filter]="false"
-            placeholder="Select status"
-            optionLabel="label"
-            optionValue="value"
-            [(ngModel)]="queryModel.transactionStatus"
-          ></p-dropdown>
+          <p-dropdown [options]="transactionStatus" [filter]="false" placeholder="Select status" optionLabel="label"
+            optionValue="value" [(ngModel)]="queryModel.transactionStatus"></p-dropdown>
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="amount">Amount</label>
-          <input
-            pInputText
-            placeholder="Filter by amount"
-            id="amount"
-            type="number"
-            [(ngModel)]="queryModel.amount"
-          />
+          <input pInputText placeholder="Filter by amount" id="amount" type="number" [(ngModel)]="queryModel.amount" />
         </div>
         <div class="p-fluid p-formgrid grid d-flex flex-wrap">
           <div class="field col-6 md:col-12 p-2">
             <label htmlFor="fromDate">From Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="from"
-            ></app-custom-calendar>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
           </div>
 
           <div class="field col-6 md:col-12 p-2">
             <label htmlFor="toDate">To Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="to"
-            ></app-custom-calendar>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
           </div>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
-          <button
-            class="btn btn-outline-primary m-1"
-            (click)="onFilter(op, $event)"
-          >
+          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
             Apply
           </button>
         </div>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -7,236 +7,211 @@ import {
   Validators,
 } from '@angular/forms';
 import moment from 'moment';
+import { TreeNode } from 'primeng/api';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IStatisticalDashboard } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-statistical-dashboard',
   templateUrl: './statistical-dashboard.component.html',
   styleUrls: ['./statistical-dashboard.component.scss'],
 })
-export class StatisticalDashboardComponent {
+export class StatisticalDashboardComponent implements OnInit {
   queryModel: IStatisticalDashboard = new IStatisticalDashboard();
   statisticalDashboardData: any[] = [];
+  treeData: TreeNode[] = [];
   isResponse = false;
-
+  isLoading = false;
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   // Date constraints
   maxFromDate = new Date();
   maxToDate = new Date();
   minToDate = new Date();
 
-  statisticalFrom: FormGroup;
+  statisticalFrom!: FormGroup;
 
-  // Flags to track user changes
-  private userChangedFromDate = false;
-  private userChangedToDate = false;
-  private initialLoad = true;
+  cols = [
+    { field: 'name', header: 'Description', width: '40%' },
+    { field: 'startValue', header: 'Start Value', width: '20%' },
+    { field: 'endValue', header: 'End Value', width: '20%' },
+    { field: 'changed', header: '% Changed', width: '20%' },
+  ];
 
   constructor(
     private formBuilder: FormBuilder,
     private cbsReportService: CbsReportService,
     private alertService: AlertService
   ) {
-    this.statisticalFrom = this.formBuilder.group(
-      {
-        fromDate: [this.queryModel.fromDate, [Validators.required]],
-        toDate: [this.queryModel.toDate, [Validators.required]],
-      },
-      { validators: this.dateRangeValidator }
-    );
+    this.initializeForm();
     this.setupDateConstraints();
   }
 
   ngOnInit(): void {
+    this.initializeDefaultDates();
     this.callStatisticalDashboardAPI();
-    this.initialLoad = false;
   }
 
-  // Called when user selects a date
-  onDateSelect(event: any, type: 'from' | 'to'): void {
-    if (type === 'from') {
-      this.userChangedFromDate = true;
-      this.updateMinToDate();
-      const toDate = this.statisticalFrom.get('toDate')?.value;
-      if (toDate && moment(event).isSameOrAfter(moment(toDate))) {
-        this.statisticalFrom.patchValue({ toDate: event });
+  private initializeForm(): void {
+    this.statisticalFrom = this.formBuilder.group(
+      {
+        fromDate: [null, [Validators.required]],
+        toDate: [null, [Validators.required]],
+      },
+      { validators: this.dateRangeValidator }
+    );
+
+    // Listen to form changes
+    this.statisticalFrom.valueChanges.subscribe(() => {
+      if (this.statisticalFrom.valid && this.statisticalFrom.dirty) {
+        this.callStatisticalDashboardAPI();
       }
-    }
-    if (type === 'to') {
-      this.userChangedToDate = true;
-    }
-
-    // Call API only if both dates have been changed by the user (not on initial load)
-    if (
-      !this.initialLoad &&
-      this.userChangedFromDate &&
-      this.userChangedToDate &&
-      this.statisticalFrom.valid
-    ) {
-      this.callStatisticalDashboardAPI();
-      this.userChangedFromDate = false;
-      this.userChangedToDate = false;
-    }
+    });
   }
 
-  getSegmentPadding(level: number): number {
-    // Level 1: 40px, Level 2: 30px, Level 3: 20px, Level 4+: 10px
-    return Math.max(40 - (level - 1) * 10, 10);
+  private initializeDefaultDates(): void {
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+
+    this.statisticalFrom.patchValue(
+      {
+        fromDate: yesterday,
+        toDate: today,
+      },
+      { emitEvent: false }
+    );
   }
 
-  formatZero(value: string | number): string | number {
-    // Handles both string and number types
-    if (value === '0.00' || value === 0 || value === '0') {
-      return '0';
-    }
-    return value;
-  }
-
-  // Form-level validator for date range
-  dateRangeValidator(control: AbstractControl): ValidationErrors | null {
-    const fromDate = control.get('fromDate')?.value;
-    const toDate = control.get('toDate')?.value;
-    if (fromDate && toDate) {
-      const from = moment(fromDate);
-      const to = moment(toDate);
-      if (from.isSameOrAfter(to)) {
-        return { invalidDateRange: true };
-      }
-    }
-    return null;
-  }
-
-  setupDateConstraints(): void {
+  private setupDateConstraints(): void {
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
-    this.updateMinToDate();
   }
 
-  updateMinToDate(): void {
+  onDateSelect(event: any, type: 'from' | 'to'): void {
+    if (type === 'from') {
+      this.updateMinToDate();
+      const fromDate = this.statisticalFrom.get('fromDate')?.value;
+      const toDate = this.statisticalFrom.get('toDate')?.value;
+      if (fromDate && toDate && moment(fromDate).isSame(toDate)) {
+        this.statisticalFrom.patchValue({ toDate: null }, { emitEvent: false });
+      }
+    }
+  }
+
+  private updateMinToDate(): void {
     const fromDate = this.statisticalFrom.get('fromDate')?.value;
     if (fromDate) {
       this.minToDate = moment(fromDate).toDate();
     }
   }
 
-  callStatisticalDashboardAPI(): void {
-    if (
-      this.statisticalFrom.valid &&
-      this.statisticalFrom.get('fromDate')?.value &&
-      this.statisticalFrom.get('toDate')?.value
-    ) {
-      const { fromDate, toDate } = this.statisticalFrom.value;
-
-      // Format dates using moment.js to ensure proper YYYY-MM-DD format
-      this.queryModel.fromDate = moment(fromDate).format('YYYY-MM-DD');
-      this.queryModel.toDate = moment(toDate).format('YYYY-MM-DD');
-
-      this.cbsReportService
-        .getStatisticalDashboard(this.queryModel)
-        .subscribe((res: any) => {
-          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.statisticalDashboardData = res.data;
-            this.isResponse = true;
-            this.setAllClosed(this.statisticalDashboardData);
-          } else {
-            this.alertService.showAlertMessage(
-              res.responseCode,
-              res.responseMessage
-            );
-          }
-        });
+  formatZero(value: string | number): string | number {
+    if (value === '0.00' || value === 0 || value === '0') {
+      return '0';
     }
+    return value;
   }
 
-  setAllClosed(data: any[]) {
-    data.forEach((section) => {
-      section.open = false;
-      if (section.segments) {
-        section.segments.forEach((seg: any) => this.setSegmentClosed(seg));
+  dateRangeValidator(control: AbstractControl): ValidationErrors | null {
+    const fromDate = control.get('fromDate')?.value;
+    const toDate = control.get('toDate')?.value;
+    if (fromDate && toDate) {
+      const from = moment(fromDate);
+      const to = moment(toDate);
+      if (from.isSame(to, 'day')) {
+        return { sameDate: true };
       }
+      if (from.isAfter(to)) {
+        return { invalidDateRange: true };
+      }
+    }
+    return null;
+  }
+
+  private callStatisticalDashboardAPI(): void {
+    if (
+      !this.statisticalFrom.valid ||
+      this.statisticalFrom.hasError('sameDate')
+    ) {
+      return;
+    }
+
+    const { fromDate, toDate } = this.statisticalFrom.value;
+    if (!fromDate || !toDate) {
+      return;
+    }
+
+    this.isLoading = true;
+    this.isResponse = false;
+
+    this.queryModel.fromDate = moment(fromDate).format('YYYY-MM-DD');
+    this.queryModel.toDate = moment(toDate).format('YYYY-MM-DD');
+
+    this.cbsReportService.getStatisticalDashboard(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.isLoading = false;
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.statisticalDashboardData = res.data || [];
+          this.isResponse = true;
+          this.convertToTreeData();
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
+        }
+      },
+      error: (error) => {
+        this.isLoading = false;
+      },
     });
   }
 
-  setSegmentClosed(seg: any) {
-    seg.open = false;
-    if (seg.segments) {
-      seg.segments.forEach((child: any) => this.setSegmentClosed(child));
-    }
+  private convertToTreeData(): void {
+    this.treeData = this.statisticalDashboardData.map((section) => ({
+      data: {
+        name: section.name,
+        startValue: '',
+        endValue: '',
+        changed: '',
+        incrementStatus: null,
+        isSection: true,
+      },
+      children: this.convertSegmentsToTreeNodes(section.segments || []),
+    }));
   }
 
-  // Example static data (can be removed if not needed)
-  // data = [
-  //   {
-  //     name: 'Basic Info',
-  //     segments: [
-  //       {
-  //         name: 'No of Customer',
-  //         startValue: '43434',
-  //         endValue: '998',
-  //         changed: '3.3%',
-  //         segments: [
-  //           {
-  //             name: 'No of Customer',
-  //             startValue: '43434',
-  //             endValue: '998',
-  //             changed: '3.3%',
-  //             segments: [
-  //               {
-  //                 name: 'urban',
-  //                 startValue: '43434',
-  //                 endValue: '998',
-  //                 changed: '3.3%',
-  //                 segments: [],
-  //               },
-  //               {
-  //                 name: 'Rural',
-  //                 startValue: '43434',
-  //                 endValue: '998',
-  //                 changed: '3.3%',
-  //                 segments: [],
-  //               },
-  //             ],
-  //           },
-  //         ],
-  //       },
-  //     ],
-  //   },
-  //   {
-  //     name: 'Product Wise Info',
-  //     segments: [
-  //       {
-  //         name: 'Utility Bill',
-  //         startValue: '43434',
-  //         endValue: '998',
-  //         changed: '3.3%',
-  //         segments: [
-  //           {
-  //             name: 'No of Customer',
-  //             startValue: '43434',
-  //             endValue: '998',
-  //             changed: '3.3%',
-  //             segments: [
-  //               {
-  //                 name: 'urban',
-  //                 startValue: '43434',
-  //                 endValue: '998',
-  //                 changed: '3.3%',
-  //                 segments: [],
-  //               },
-  //               {
-  //                 name: 'Rural',
-  //                 startValue: '43434',
-  //                 endValue: '998',
-  //                 changed: '3.3%',
-  //                 segments: [],
-  //               },
-  //             ],
-  //           },
-  //         ],
-  //       },
-  //     ],
-  //   },
-  // ];
+  private convertSegmentsToTreeNodes(segments: any[]): TreeNode[] {
+    return segments.map((segment) => ({
+      data: {
+        name: segment.name,
+        startValue: this.formatZero(segment.startValue),
+        endValue: this.formatZero(segment.endValue),
+        changed: segment.changed,
+        incrementStatus: segment.incrementStatus,
+        isSection: false,
+      },
+      children:
+        segment.segments && segment.segments.length > 0
+          ? this.convertSegmentsToTreeNodes(segment.segments)
+          : undefined,
+    }));
+  }
+
+  get hasData(): boolean {
+    return this.isResponse && this.statisticalDashboardData.length > 0;
+  }
+
+  get hasNoData(): boolean {
+    return this.isResponse && this.statisticalDashboardData.length === 0;
+  }
+
+  get isFormValid(): boolean {
+    return (
+      this.statisticalFrom.valid && !this.statisticalFrom.hasError('sameDate')
+    );
+  }
 }
