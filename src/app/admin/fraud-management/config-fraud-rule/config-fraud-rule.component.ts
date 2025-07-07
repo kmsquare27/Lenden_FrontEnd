@@ -8,6 +8,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { FraudService } from '../fraud.service';
 import { IFraudRule } from '../fraud.model';
+import { FormsModule } from '@angular/forms';
 
 type FraudRuleFormGroupContent = {
   id: FormControl<number | null>;
@@ -54,6 +55,8 @@ export class ConfigFraudRuleComponent implements OnInit {
   remarksDetails: any;
   isGeoLocationActive = false;
   fraudType: string = 'transactional';
+  selectedTransactionType: string = ''; // 'ratio', 'geolocation', or ''
+  transactionType: string = '';
 
   transactionFeatures: any[] = [];
   timeUnits = [
@@ -110,7 +113,6 @@ export class ConfigFraudRuleComponent implements OnInit {
       this.updateFormValidations();
     }
     this.updateValidationBasedOnRatio();
-    this.setupGeolocationCheckListener();
     this.setupFraudTypeChangeListener();
     this.setupUserTypeChangeListener(); // Add listener for userType changes
   }
@@ -119,6 +121,25 @@ export class ConfigFraudRuleComponent implements OnInit {
     const value = event.value;
     this.fraudType = value;
     this.editForm.get('fraudType')?.setValue(value);
+    this.updateFormValidations();
+  }
+
+  onTransactionTypeChange(type: string): void {
+    this.transactionType = type;
+    this.selectedTransactionType = type;
+
+    if (type === 'ratio') {
+      this.isRatio = true;
+      this.isGeoLocationActive = false;
+      this.editForm.get('isRatio')?.setValue(true);
+      this.editForm.get('isGeoLocationActive')?.setValue(false);
+    } else if (type === 'geolocation') {
+      this.isRatio = false;
+      this.isGeoLocationActive = true;
+      this.editForm.get('isRatio')?.setValue(false);
+      this.editForm.get('isGeoLocationActive')?.setValue(true);
+    }
+
     this.updateFormValidations();
   }
 
@@ -359,6 +380,10 @@ export class ConfigFraudRuleComponent implements OnInit {
     console.log('Fraud Rule Payload:', this.updatedData);
 
     if (this.isEditMode) {
+      // Ensure ruleId is set to the current fraudRule.id in edit mode
+      if (this.fraudRule && this.fraudRule.id) {
+        this.updatedData.ruleId = this.fraudRule.id;
+      }
       this.remarksDetails = this.tempRequestService.compareChanges(
         this.previousData,
         this.updatedData
@@ -454,7 +479,8 @@ export class ConfigFraudRuleComponent implements OnInit {
     this.isActive = fraudRule.isActive;
     this.sendSMS = fraudRule.sendSMS || false;
     this.sendEmail = fraudRule.sendEmail || false;
-    this.isLoginActivity = fraudRule.isLoginActivity || false;
+    this.isLoginActivity =
+      fraudRule.isLoginActivity || fraudRule.checkLoginActivity || false;
 
     if (fraudRule.accountActivityFraud) {
       this.fraudType = 'account';
@@ -464,7 +490,26 @@ export class ConfigFraudRuleComponent implements OnInit {
       this.fraudType = fraudRule.fraudType ?? 'transactional';
     }
 
-    this.editForm.patchValue({ ...fraudRule, fraudType: this.fraudType });
+    // Set the selected transaction type based on existing values
+    if (fraudRule.isGeoLocationActive) {
+      this.selectedTransactionType = 'geolocation';
+    } else if (fraudRule.isRatio) {
+      this.selectedTransactionType = 'ratio';
+    } else {
+      this.selectedTransactionType = '';
+    }
+
+    this.editForm.patchValue({
+      ...fraudRule,
+      fraudType: this.fraudType,
+      isLoginActivity:
+        fraudRule.isLoginActivity || fraudRule.checkLoginActivity || false,
+    });
+
+    // Ensure amount field is shown if amountCondition is present
+    this.showAmountField =
+      fraudRule.amountCondition !== null &&
+      fraudRule.amountCondition !== undefined;
 
     if (fraudRule.isRatio && fraudRule.transactionCount) {
       this.editForm
@@ -482,6 +527,8 @@ export class ConfigFraudRuleComponent implements OnInit {
 
   onAmountConditionChange(event: any) {
     this.showAmountField = event.value !== null;
+    // Clear amount field when amount condition changes
+    this.editForm.get('amount')?.setValue(null);
   }
 
   onTimeIntervalChange(event: any): void {
@@ -515,6 +562,9 @@ export class ConfigFraudRuleComponent implements OnInit {
         .get('transactionFeatureName')
         ?.setValue(selectedFeature.transactionFeatureName);
     }
+    // Clear amount condition and amount fields when service changes
+    this.editForm.get('amountCondition')?.setValue(null);
+    this.editForm.get('amount')?.setValue(null);
   }
 
   private setupGeolocationCheckListener(): void {
@@ -567,5 +617,37 @@ export class ConfigFraudRuleComponent implements OnInit {
         control.updateValueAndValidity();
       }
     });
+  }
+
+  toggleTransactionType(type: string): void {
+    if (this.transactionType === type) {
+      this.transactionType = '';
+      this.selectedTransactionType = '';
+      this.isRatio = false;
+      this.isGeoLocationActive = false;
+      this.editForm.get('isRatio')?.setValue(false);
+      this.editForm.get('isGeoLocationActive')?.setValue(false);
+    } else {
+      this.transactionType = type;
+      this.selectedTransactionType = type;
+      if (type === 'ratio') {
+        this.isRatio = true;
+        this.isGeoLocationActive = false;
+        this.editForm.get('isRatio')?.setValue(true);
+        this.editForm.get('isGeoLocationActive')?.setValue(false);
+      } else if (type === 'geolocation') {
+        this.isRatio = false;
+        this.isGeoLocationActive = true;
+        this.editForm.get('isRatio')?.setValue(false);
+        this.editForm.get('isGeoLocationActive')?.setValue(true);
+      }
+    }
+    this.updateFormValidations();
+  }
+
+  // Add this method to handle transaction count changes
+  onTransactionCountChange(event: any): void {
+    const value = event.target.value;
+    this.showUnitOfTime = value !== null && value !== '' && Number(value) > 0;
   }
 }

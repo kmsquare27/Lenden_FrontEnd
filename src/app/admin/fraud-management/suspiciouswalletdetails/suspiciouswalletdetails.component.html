@@ -1,0 +1,124 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3 class="text-2xl font-semibold text-gray-400 font-serif">
+        Details View
+      </h3>
+    </div>
+  </section>
+  <hr />
+
+  <!-- Summary Card -->
+  <div class="summary-card p-4 mb-4 bg-[#E4EAF1] rounded-sm mt-4">
+    <div class="row mb-2">
+      <div class="col-md-4">
+        <strong>Wallet No.:</strong> {{ walletDetails?.userIdentity }}
+      </div>
+      <div class="col-md-4">
+        <strong>Rule Name:</strong> {{ walletDetails?.ruleName }}
+      </div>
+      <div class="col-md-4">
+        <strong>Status: </strong>
+        <ng-container *ngIf="walletDetails?.status === 2">
+          <span class="badge badge-success-light">Action Taken</span>
+        </ng-container>
+        <ng-container
+          *ngIf="walletDetails?.status === 1 && !walletDetails?.remarks"
+        >
+          <span class="pending-text">Pending</span>
+        </ng-container>
+      </div>
+    </div>
+    <div class="row mb-2">
+      <div class="col-md-4">
+        <strong>Service:</strong> {{ walletDetails?.transactionFeatureName }}
+      </div>
+      <div class="col-md-4">
+        <strong>Date:</strong>
+        {{ walletDetails?.createdAt | date : "dd'th' MMM,yyyy" }}
+      </div>
+    </div>
+    <div class="w-full mt-2">
+      <ng-container
+        *ngIf="walletDetails?.status !== 2 && !walletDetails?.remarks"
+      >
+        <div class="remarks-row">
+          <form (ngSubmit)="submitAction()">
+            <label for="remarks" class="form-label text-gray-400 mb-1"
+              >Remarks</label
+            >
+            <textarea
+              [(ngModel)]="remarks"
+              name="remarks"
+              rows="2"
+              class="form-control"
+              style="background: #fff; min-width: 180px; margin-right: 10px"
+              placeholder="Enter remarks..."
+              required
+              [disabled]="isLoading"
+            ></textarea>
+            <div class="is-action-row">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="isActionTaken"
+                  [(ngModel)]="isActionTaken"
+                  name="isActionTaken"
+                  [disabled]="isLoading"
+                  required
+                />
+                <label class="form-check-label" for="isActionTaken">
+                  Is Action taken
+                </label>
+              </div>
+            </div>
+            <button
+              type="submit"
+              class="btn btn-primary btn-sm mt-2"
+              [disabled]="!isActionTaken || !remarks.trim() || isLoading"
+            >
+              Save
+            </button>
+          </form>
+        </div>
+      </ng-container>
+      <ng-container
+        *ngIf="walletDetails?.status === 2 || walletDetails?.remarks"
+      >
+        <strong>Remarks:</strong> {{ walletDetails?.remarks }}
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="mt-2 flex items-center justify-between mb-4">
+    <p class="mb-0 font-semibold text-base">All Suspicious Transactions</p>
+    <button class="btn btn-primary m-0">Export</button>
+  </div>
+  <p-table
+    [value]="walletDetails?.matchedTransactions"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    *ngIf="walletDetails?.matchedTransactions?.length"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Transaction Ref No.</th>
+        <th>From Wallet</th>
+        <th>To Wallet</th>
+        <th>Amount</th>
+        <th>Date</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-tx let-i="rowIndex">
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ tx.transactionRefNo }}</td>
+        <td>{{ tx.fromWalletAccount }}</td>
+        <td>{{ tx.toAccount }}</td>
+        <td>{{ tx.transactionAmount }}</td>
+        <td>{{ tx.transactionDate | date : "short" }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
