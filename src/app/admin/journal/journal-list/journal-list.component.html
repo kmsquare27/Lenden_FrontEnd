@@ -18,7 +18,7 @@
   </section>
 
   <p-table #dataTable [value]="journalList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, { showAll: 'All' }]" [totalRecords]="totalSize"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
     [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
 
     <ng-template pTemplate="header">
@@ -48,7 +48,7 @@
         <td>{{ journal.createdDateTime | date }}
           <small class="text-muted d-block">{{
             journal.createdDateTime | date:'h:mm a'
-          }}</small>
+            }}</small>
         </td>
         <td>{{ formatNumberWithFourDecimals(journal.glAccountCode || '') }}</td>
         <td>{{ journal.glAccountName }}</td>

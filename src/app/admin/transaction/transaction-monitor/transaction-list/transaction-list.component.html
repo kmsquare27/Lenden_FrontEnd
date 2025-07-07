@@ -176,6 +176,7 @@
           <th>Journal Entry Reference</th>
           <th>Feature</th>
           <th>Sender</th>
+          <th>Sender Account</th>
           <th>Receiver</th>
           <th>Receiver Account</th>
           <th>Status</th>
@@ -197,12 +198,13 @@
           <td>{{ transactionInfo.journalEntryRef }}</td>
           <td>{{ transactionInfo.transactionFeatureName }}</td>
           <td>{{ transactionInfo.senderName }}</td>
+          <td>{{ transactionInfo.fromWalletAccount }}</td>
           <td>{{ transactionInfo.receiverName }}</td>
           <td>{{ transactionInfo.receiverWalletAccount }}</td>
           <td>{{ transactionInfo.transactionStatus }}</td>
-          <td>{{ formatNumberWithFourDecimals(transactionInfo.transactionAmount || '') }}</td>
-          <td>{{ formatNumberWithFourDecimals(transactionInfo.charge || '') }}</td>
-          <td>{{ formatNumberWithFourDecimals(transactionInfo.grandTotal || '') }}</td>
+          <td>{{ formatNumberWithFourDecimals(transactionInfo.transactionAmount) }}</td>
+          <td>{{ formatNumberWithFourDecimals(transactionInfo.charge) }}</td>
+          <td>{{ formatNumberWithFourDecimals(transactionInfo.grandTotal) }}</td>
           <td>{{ transactionInfo.chargeBearer }}</td>
           <!-- <td> 
             {{transactionInfo.dynamicDetails | slice: 0:20}}
@@ -214,7 +216,11 @@
             </span>
           </td>  -->
           <td>{{ transactionInfo.remarks }}</td>
-          <td>{{ transactionInfo.transactionDate }}</td>
+          <td>{{ transactionInfo.transactionDate | date }}
+            <small class="text-muted d-block">{{
+              transactionInfo.transactionDate | date:'h:mm a'
+            }}</small>
+          </td>
           <td>
             <p-button
               icon="pi pi-eye"

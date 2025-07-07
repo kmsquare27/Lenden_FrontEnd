@@ -3,16 +3,40 @@
   <div class="card bg-[#f5f8fd] p-2 rounded-xl min-h-screen">
     <div class="flex flex-col space-y-2 md:space-y-0 md:flex-row md:items-center md:justify-between">
       <h2 class="text-2xl font-semibold my-3 pb-2">Business Summary</h2>
-      <!-- <div class="flex flex-wrap gap-2">
-        <span
-          class="inline-flex items-center px-3 py-1 rounded-full bg-[#0083CB] text-white text-sm font-medium">Originals</span>
-        <span
-          class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">Thousand</span>
-        <span
-          class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">Lakh</span>
-        <span
-          class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-700 text-sm font-medium">100</span>
-      </div> -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" (click)="selectFormat('original')"
+          class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border border-gray-300 transition-colors duration-200"
+          [ngClass]="{
+            'bg-[#0083CB] text-white': selectedFormat === 'original',
+            'bg-gray-100 text-gray-700 hover:bg-gray-200': selectedFormat !== 'original'
+          }">
+          Originals
+        </button>
+        <button type="button" (click)="selectFormat('thousand')"
+          class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border border-gray-300 transition-colors duration-200"
+          [ngClass]="{
+            'bg-[#0083CB] text-white': selectedFormat === 'thousand',
+            'bg-gray-100 text-gray-700 hover:bg-gray-200': selectedFormat !== 'thousand'
+          }">
+          Thousand
+        </button>
+        <button type="button" (click)="selectFormat('lakh')"
+          class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border border-gray-300 transition-colors duration-200"
+          [ngClass]="{
+            'bg-[#0083CB] text-white': selectedFormat === 'lakh',
+            'bg-gray-100 text-gray-700 hover:bg-gray-200': selectedFormat !== 'lakh'
+          }">
+          Lakh
+        </button>
+        <button type="button" (click)="selectFormat('million')"
+          class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border border-gray-300 transition-colors duration-200"
+          [ngClass]="{
+            'bg-[#0083CB] text-white': selectedFormat === 'million',
+            'bg-gray-100 text-gray-700 hover:bg-gray-200': selectedFormat !== 'million'
+          }">
+          Million
+        </button>
+      </div>
     </div>
 
     <!-- Table Header with dynamic dates -->
@@ -81,15 +105,15 @@
               <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
               <span [class]="rowData.isSection ? 'font-semibold' : ''">{{ rowData.name }}</span>
             </td>
-            <td class="text-center">{{ formatNumberWithFourDecimals(rowData.startValue) }}</td>
-            <td class="text-center">{{ formatNumberWithFourDecimals(rowData.endValue) }}</td>
+            <td class="text-center">{{ rowData.startValue }}</td>
+            <td class="text-center">{{ rowData.endValue }}</td>
             <td class="text-right">
               <span *ngIf="rowData.changed"
                 class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
-                [ngClass]="{
-                      'border-green-500 text-green-500 bg-green-50': rowData.incrementStatus === true,
-                      'border-red-400 text-red-400 bg-red-50': rowData.incrementStatus === false,
-                      'border-gray-400 text-gray-400 bg-gray-50': rowData.incrementStatus === null || rowData.incrementStatus === undefined
+                style="font-size: 12px;" [ngClass]="{
+                      'border-green-300 text-green-500': rowData.incrementStatus === true,
+                      'border-red-300 text-red-500': rowData.incrementStatus === false,
+                      'border-gray-300 text-gray-400': rowData.incrementStatus === null || rowData.incrementStatus === undefined
                     }">
                 <ng-container *ngIf="rowData.incrementStatus === true">
                   <i class="fi fi-tr-arrow-trend-up mr-2"></i>
@@ -128,18 +152,18 @@
             </span>
           </div>
           <div class="px-6 text-center text-gray-700">
-            {{ formatNumberWithFourDecimals(item.startValue) }}
+            {{ item.startValue }}
           </div>
           <div class="px-6 text-center text-gray-700">
-            {{ formatNumberWithFourDecimals(item.endValue) }}
+            {{ item.endValue }}
           </div>
           <div class="px-6 flex justify-end min-w-[100px]">
             <span
               class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
-              [ngClass]="{
-                'border-green-500 text-green-500 bg-green-50': item.incrementStatus === true,
-                'border-red-400 text-red-400 bg-red-50': item.incrementStatus === false,
-                'border-gray-400 text-gray-400 bg-gray-50': item.incrementStatus === null || item.incrementStatus === undefined
+              style="font-size: 12px;" [ngClass]="{
+                'border-green-300 text-green-500': item.incrementStatus === true,
+                'border-red-300 text-red-500': item.incrementStatus === false,
+                'border-gray-300 text-gray-400': item.incrementStatus === null || item.incrementStatus === undefined
               }">
               <ng-container *ngIf="item.incrementStatus === true">
                 <i class="fi fi-tr-arrow-trend-up mr-2"></i>
@@ -171,18 +195,18 @@
             </span>
           </div>
           <div class="px-6 text-center text-gray-700">
-            {{ formatNumberWithFourDecimals(item.startValue) }}
+            {{ item.startValue }}
           </div>
           <div class="px-6 text-center text-gray-700">
-            {{ formatNumberWithFourDecimals(item.endValue) }}
+            {{ item.endValue }}
           </div>
           <div class="px-6 flex justify-end min-w-[100px]">
             <span
               class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
-              [ngClass]="{
-                'border-green-500 text-green-500 bg-green-50': item.incrementStatus === true,
-                'border-red-400 text-red-400 bg-red-50': item.incrementStatus === false,
-                'border-gray-400 text-gray-400 bg-gray-50': item.incrementStatus === null || item.incrementStatus === undefined
+              style="font-size: 12px;" [ngClass]="{
+                'border-green-300 text-green-500': item.incrementStatus === true,
+                'border-red-300 text-red-500': item.incrementStatus === false,
+                'border-gray-300 text-gray-400': item.incrementStatus === null || item.incrementStatus === undefined
               }">
               <ng-container *ngIf="item.incrementStatus === true">
                 <i class="fi fi-tr-arrow-trend-up mr-2"></i>

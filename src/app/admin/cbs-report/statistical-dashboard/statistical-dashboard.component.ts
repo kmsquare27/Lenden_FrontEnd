@@ -6,13 +6,14 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import * as _ from 'lodash';
 import moment from 'moment';
 import { TreeNode } from 'primeng/api';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IStatisticalDashboard } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-statistical-dashboard',
@@ -26,6 +27,10 @@ export class StatisticalDashboardComponent implements OnInit {
   isResponse = false;
   isLoading = false;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+
+  // Format selection
+  selectedFormat: 'original' | 'thousand' | 'lakh' | 'million' = 'original';
+
   // Date constraints
   maxFromDate = new Date();
   maxToDate = new Date();
@@ -115,6 +120,83 @@ export class StatisticalDashboardComponent implements OnInit {
     return value;
   }
 
+  // Format selection method
+  selectFormat(format: 'original' | 'thousand' | 'lakh' | 'million'): void {
+    this.selectedFormat = format;
+    // Reconvert tree data with new format
+    if (this.statisticalDashboardData.length > 0) {
+      this.convertToTreeData();
+    }
+  }
+
+  // Format value based on selected format
+  formatValue(value: string | number): string {
+    if (
+      _.isNil(value) ||
+      _.isNaN(Number(value)) ||
+      _.isEmpty(value.toString().trim())
+    ) {
+      return '';
+    }
+
+    // First, apply formatNumberWithFourDecimals to get proper decimal formatting
+    const formattedValue = this.formatNumberWithFourDecimals(value);
+
+    // If the formatted value is empty, return empty string
+    if (formattedValue === '') {
+      return '';
+    }
+
+    // Convert to number for calculations
+    const num = Number(formattedValue);
+
+    switch (this.selectedFormat) {
+      case 'original':
+        return formattedValue; // Return the original formatted value
+      case 'thousand':
+        return this.formatToThousand(num);
+      case 'lakh':
+        return this.formatToLakh(num);
+      case 'million':
+        return this.formatToMillion(num);
+      default:
+        return formattedValue;
+    }
+  }
+
+  private formatToThousand(value: number): string {
+    if (value === 0) return '0';
+    const inThousand = value / 1000;
+    return (
+      inThousand.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }) + ' K'
+    );
+  }
+
+  private formatToLakh(value: number): string {
+    if (value === 0) return '0';
+    const inLakh = value / 100000;
+    return (
+      inLakh.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }) + ' L'
+    );
+  }
+
+  private formatToMillion(value: number): string {
+    if (value === 0) return '0';
+    const inMillion = value / 1000000;
+    return (
+      inMillion.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }) + ' M'
+    );
+  }
+
   dateRangeValidator(control: AbstractControl): ValidationErrors | null {
     const fromDate = control.get('fromDate')?.value;
     const toDate = control.get('toDate')?.value;
@@ -188,8 +270,8 @@ export class StatisticalDashboardComponent implements OnInit {
     return segments.map((segment) => ({
       data: {
         name: segment.name,
-        startValue: this.formatZero(segment.startValue),
-        endValue: this.formatZero(segment.endValue),
+        startValue: this.formatValue(segment.startValue),
+        endValue: this.formatValue(segment.endValue),
         changed: segment.changed,
         incrementStatus: segment.incrementStatus,
         isSection: false,
