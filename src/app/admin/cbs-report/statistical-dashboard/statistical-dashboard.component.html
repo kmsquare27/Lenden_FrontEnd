@@ -16,23 +16,24 @@
     </div>
 
     <!-- Table Header with dynamic dates -->
-    <div class="grid grid-cols-4 items-center bg-[#e6edfa] px-2 py-3 border-b text-sm font-semibold rounded-t-xl"
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-y-4 items-stretch bg-[#e6edfa] px-2 py-3 border-b text-sm font-semibold rounded-t-xl"
       [formGroup]="statisticalFrom">
-      <div class="px-6 flex items-center h-12 text-[15px]">Description</div>
-      <div class="px-6 flex flex-col items-start justify-center h-12">
+      <div class="px-2 sm:px-4 md:px-6 flex items-center h-12 text-[15px]">Description</div>
+      <div class="px-2 sm:px-4 md:px-6 flex flex-col items-start justify-center h-12 mb-2 md:mb-0">
         <span class="text-gray-500 mb-1 text-[13px]">Start Date</span>
         <p-calendar [showIcon]="true" inputId="fromDate" [maxDate]="maxFromDate" formControlName="fromDate"
           (onSelect)="onDateSelect($event, 'from')" styleClass="w-full" dateFormat="yy-mm-dd"
           style="min-width: 120px; height: 36px"></p-calendar>
       </div>
-      <div class="px-6 flex flex-col items-start justify-center h-12">
+      <div class="px-2 sm:px-4 md:px-6 flex flex-col items-start justify-center h-12">
         <span class="text-gray-500 mb-1 text-[13px]">End Date</span>
         <p-calendar [showIcon]="true" inputId="toDate" [maxDate]="maxToDate" [minDate]="minToDate"
           [disabledDates]="[statisticalFrom.get('fromDate')?.value]" formControlName="toDate" styleClass="w-full"
           dateFormat="yy-mm-dd" style="min-width: 120px; height: 36px">
         </p-calendar>
       </div>
-      <div class="px-6 flex items-center justify-end h-12 text-[15px]">% Changed</div>
+      <div class="px-2 sm:px-4 md:px-6 flex items-center justify-start md:justify-end h-12 text-[15px]">% Changed</div>
     </div>
 
     <!-- Validation Messages -->
