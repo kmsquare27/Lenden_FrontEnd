@@ -54,8 +54,8 @@
           {{ limit.transactionFeatureName || limit.transactionFeatureCode }}
         </td>
         <td>{{ limit.groupCode }}</td> -->
-        <td>{{ formatNumberWithFourDecimals(limit.dailyTransactionAmountLimit || '') }}</td>
-        <td>{{ formatNumberWithFourDecimals(limit.monthlyTransactionAmountLimit || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(limit.dailyTransactionAmountLimit) }}</td>
+        <td>{{ formatNumberWithFourDecimals(limit.monthlyTransactionAmountLimit) }}</td>
 
         <td class="text-center">
           <div class="btn-wrapper">

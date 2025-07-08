@@ -38,12 +38,12 @@
         <td>
           {{ isInfinityLimit(transactionCategory?.transactionAmountDailyMaxLimit)
           ? 'Unlimited'
-          : formatNumberWithFourDecimals(transactionCategory?.transactionAmountDailyMaxLimit || '') }}
+          : formatNumberWithFourDecimals(transactionCategory?.transactionAmountDailyMaxLimit) }}
         </td>
         <td>
           {{ isInfinityLimit(transactionCategory?.transactionAmountMonthlyMaxLimit)
           ? 'Unlimited'
-          : formatNumberWithFourDecimals(transactionCategory?.transactionAmountMonthlyMaxLimit || '') }}
+          : formatNumberWithFourDecimals(transactionCategory?.transactionAmountMonthlyMaxLimit) }}
         </td>
         <td>{{ transactionCategory.isActive ? "Yes" : "No" }}</td>
         <td>{{ transactionCategory?.createdDate | date }}

@@ -28,7 +28,7 @@
     <div class="flex justify-between">
       <p class="font-medium text-gray-700">Transaction Amount:</p>
       <p class="text-gray-600">
-        {{ formatNumberWithFourDecimals(selectedRequest.amount || '') | currency : "BDT " }}
+        {{ formatNumberWithFourDecimals(selectedRequest.amount) | currency : "BDT " }}
       </p>
     </div>
     <div class="flex justify-between">

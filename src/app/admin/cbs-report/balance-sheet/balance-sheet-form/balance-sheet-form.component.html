@@ -5,33 +5,20 @@
     </div>
     <div class="col-12 border-red">
       <form [formGroup]="balanceSheetForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
           <div class="field col-6 md:col-12 p-2">
             <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-              <label htmlFor="endDate"
-                >End Date<span class="required">*</span></label
-              >
-              <p-calendar
-                [showIcon]="true"
-                inputId="endDate"
-                [maxDate]="maxFromDate"
-                formControlName="endDate"
-                (onSelect)="onDateSelect($event)"
-              >
+              <label htmlFor="endDate">End Date<span class="required">*</span></label>
+              <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxFromDate" formControlName="endDate"
+                (onSelect)="onDateSelect($event)">
               </p-calendar>
             </div>
           </div>
         </div>
 
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button
-            class="btn btn-primary m-1"
-            type="button"
-            [disabled]="balanceSheetForm.invalid"
-            (click)="searchBalanceSheet()"
-          >
+          <button class="btn btn-primary m-1" type="button" [disabled]="balanceSheetForm.invalid"
+            (click)="searchBalanceSheet()">
             {{ "Search" }}
           </button>
         </div>
@@ -40,11 +27,7 @@
   </div>
   <div *ngIf="isResponse">
     <div class="user-list-header__action col-12 text-right">
-      <button
-        class="btn btn-primary m-1"
-        [disabled]="!isExportable"
-        (click)="downloadXlsx()"
-      >
+      <button class="btn btn-primary m-1" [disabled]="!isExportable" (click)="downloadXlsx()">
         Export
       </button>
     </div>
@@ -69,13 +52,13 @@
                 <tr>
                   <td>{{ asset.row[0] }}</td>
                   <td>{{ asset.row[1] }}</td>
-                  <td>{{ formatNumberWithFourDecimals(asset.row[3] || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(asset.row[3]) }}</td>
                 </tr>
               </ng-template>
               <ng-template pTemplate="footer">
                 <tr class="total-row">
                   <td colspan="2">Total Assets</td>
-                  <td>{{ formatNumberWithFourDecimals(totalAsset || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(totalAsset) }}</td>
                 </tr>
               </ng-template>
             </p-table>
@@ -94,18 +77,18 @@
                 <tr>
                   <td>{{ expense.row[0] }}</td>
                   <td>{{ expense.row[1] }}</td>
-                  <td>{{ formatNumberWithFourDecimals(expense.row[3] || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(expense.row[3]) }}</td>
                 </tr>
               </ng-template>
               <ng-template pTemplate="footer">
                 <tr class="total-row">
                   <td colspan="2">Total Expense</td>
-                  <td>{{ formatNumberWithFourDecimals(totalExpense || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(totalExpense) }}</td>
                 </tr>
 
                 <tr class="total-row">
                   <td colspan="2">Total Assets and Expense</td>
-                  <td>{{ formatNumberWithFourDecimals(totalAssetExpense || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(totalAssetExpense) }}</td>
                 </tr>
               </ng-template>
             </p-table>
@@ -132,13 +115,13 @@
                 <tr>
                   <td>{{ liability.row[0] }}</td>
                   <td>{{ liability.row[1] }}</td>
-                  <td>{{ formatNumberWithFourDecimals(liability.row[3] || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(liability.row[3]) }}</td>
                 </tr>
               </ng-template>
               <ng-template pTemplate="footer">
                 <tr class="total-row">
                   <td colspan="2">Total Liabilities</td>
-                  <td>{{ formatNumberWithFourDecimals(totalLiability || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(totalLiability) }}</td>
                 </tr>
                 <!--                <tr class="total-row">-->
                 <!--                  <td colspan="2">Liability & Owner's Equity</td>-->
@@ -161,17 +144,17 @@
                 <tr>
                   <td>{{ income.row[0] }}</td>
                   <td>{{ income.row[1] }}</td>
-                  <td>{{ formatNumberWithFourDecimals(income.row[3] || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(income.row[3]) }}</td>
                 </tr>
               </ng-template>
               <ng-template pTemplate="footer">
                 <tr class="total-row">
                   <td colspan="2">Total Income</td>
-                  <td>{{ formatNumberWithFourDecimals(totalIncome || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(totalIncome) }}</td>
                 </tr>
                 <tr class="total-row">
                   <td colspan="2">Total Liability & Income</td>
-                  <td>{{ formatNumberWithFourDecimals(totalLiabilityIncome || '') }}</td>
+                  <td>{{ formatNumberWithFourDecimals(totalLiabilityIncome) }}</td>
                 </tr>
               </ng-template>
             </p-table>

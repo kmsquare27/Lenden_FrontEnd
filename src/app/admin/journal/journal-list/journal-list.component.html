@@ -50,7 +50,7 @@
             journal.createdDateTime | date:'h:mm a'
             }}</small>
         </td>
-        <td>{{ formatNumberWithFourDecimals(journal.glAccountCode || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(journal.glAccountCode) }}</td>
         <td>{{ journal.glAccountName }}</td>
         <td>{{ journal.glAccountType.value }}</td>
         <td *ngIf="journal.entryType.value.toLowerCase() === 'debit'; else creditCell">{{ journal.amount !== undefined ?
