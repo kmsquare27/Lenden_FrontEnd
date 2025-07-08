@@ -81,7 +81,7 @@
             optionLabel="name"
             optionValue="code"
             placeholder="Select User Type"
-            (onChange)="onUserTypeChange($event)"
+            (onChange)="onUserTypeChange($event); logUserType($event)"
             [showClear]="true"
             [autoDisplayFirst]="false"
             styleClass="w-full"

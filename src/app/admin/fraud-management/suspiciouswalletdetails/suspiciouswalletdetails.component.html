@@ -11,7 +11,7 @@
   <!-- Summary Card -->
   <div class="summary-card p-4 mb-4 bg-[#E4EAF1] rounded-sm mt-4">
     <div class="row mb-2">
-      <div class="col-md-4">
+      <div class="col-md-4" *ngIf="walletDetails?.transactionalFraudStatus">
         <strong>Wallet No.:</strong> {{ walletDetails?.userIdentity }}
       </div>
       <div class="col-md-4">
@@ -25,12 +25,12 @@
         <ng-container
           *ngIf="walletDetails?.status === 1 && !walletDetails?.remarks"
         >
-          <span class="pending-text">Pending</span>
+          <span class="pending-text">Action Pending</span>
         </ng-container>
       </div>
     </div>
     <div class="row mb-2">
-      <div class="col-md-4">
+      <div class="col-md-4" *ngIf="walletDetails?.transactionalFraudStatus">
         <strong>Service:</strong> {{ walletDetails?.transactionFeatureName }}
       </div>
       <div class="col-md-4">
@@ -91,34 +91,65 @@
     </div>
   </div>
 
-  <div class="mt-2 flex items-center justify-between mb-4">
-    <p class="mb-0 font-semibold text-base">All Suspicious Transactions</p>
-    <button class="btn btn-primary m-0">Export</button>
-  </div>
-  <p-table
-    [value]="walletDetails?.matchedTransactions"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    *ngIf="walletDetails?.matchedTransactions?.length"
+  <!-- Table for transactional fraud (detailed transactions) -->
+  <ng-container
+    *ngIf="walletDetails?.transactionalFraudStatus; else walletList"
   >
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-        <th>Transaction Ref No.</th>
-        <th>From Wallet</th>
-        <th>To Wallet</th>
-        <th>Amount</th>
-        <th>Date</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-tx let-i="rowIndex">
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td>{{ tx.transactionRefNo }}</td>
-        <td>{{ tx.fromWalletAccount }}</td>
-        <td>{{ tx.toAccount }}</td>
-        <td>{{ tx.transactionAmount }}</td>
-        <td>{{ tx.transactionDate | date : "short" }}</td>
-      </tr>
-    </ng-template>
-  </p-table>
+    <div class="mt-2 flex items-center justify-between">
+      <p class="mb-0 font-semibold text-base">All Suspicious Transactions</p>
+      <button class="btn btn-primary m-0">Export</button>
+    </div>
+    <p-table
+      [value]="walletDetails?.matchedTransactions"
+      [tableStyle]="{ 'min-width': '50rem' }"
+      *ngIf="walletDetails?.matchedTransactions?.length"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+          <th>Transaction Ref No.</th>
+          <th>From Wallet</th>
+          <th>To Wallet</th>
+          <th>Amount</th>
+          <th>Date</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-tx let-i="rowIndex">
+        <tr>
+          <td>{{ i + 1 }}</td>
+          <td>{{ tx.transactionRefNo }}</td>
+          <td>{{ tx.fromWalletAccount }}</td>
+          <td>{{ tx.toAccount }}</td>
+          <td>{{ tx.transactionAmount }}</td>
+          <td>{{ tx.transactionDate | date : "short" }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </ng-container>
+
+  <!-- Table for account activity fraud (just wallet numbers) -->
+  <ng-template #walletList>
+    <div class="mt-2 flex items-center justify-between mb-2">
+      <p class="mb-0 font-semibold text-base">All Suspicious Wallets</p>
+      <button class="btn btn-primary m-0">Export</button>
+    </div>
+    <p-table
+      [value]="walletDetails?.matchedTransactions"
+      [tableStyle]="{ 'min-width': '30rem' }"
+      *ngIf="walletDetails?.matchedTransactions?.length"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+          <th>Wallet No.</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-wallet let-i="rowIndex">
+        <tr>
+          <td>{{ i + 1 }}</td>
+          <td>{{ wallet }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </ng-template>
 </div>

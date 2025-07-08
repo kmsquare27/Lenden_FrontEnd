@@ -79,7 +79,7 @@ export class ConfigFraudRuleComponent implements OnInit {
     { name: 'Agent', code: 3 },
     { name: 'Distributor', code: 4 },
     { name: 'Dsr', code: 5 },
-    { name: 'Personal Retail A/C', code: 6 },
+    { name: 'Personal Retail A/C', code: 8 },
   ];
   fraudTypes = [
     { name: 'Transactional Fraudulence', value: 'transactional' },
@@ -351,6 +351,7 @@ export class ConfigFraudRuleComponent implements OnInit {
       transactionalFraud: toBool(formValue.fraudType === 'transactional'),
       ruleName: formValue.ruleName ?? null,
       description: formValue.description ?? null,
+      userType: formValue.userType ?? null,
       startDate: startDate,
       endDate: endDate,
       transactionCount: formValue.transactionCount ?? null,
@@ -649,5 +650,9 @@ export class ConfigFraudRuleComponent implements OnInit {
   onTransactionCountChange(event: any): void {
     const value = event.target.value;
     this.showUnitOfTime = value !== null && value !== '' && Number(value) > 0;
+  }
+
+  logUserType(event: any): void {
+    console.log('User Type selected:', event.value);
   }
 }
