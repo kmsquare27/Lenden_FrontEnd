@@ -39,7 +39,7 @@ export class DisputeService {
       'user/complains/update'
     );
     this.exportComplainList = this.applicationService.getEndpointFor(
-      'admin/complains/export'
+      'admin/complains/admin/list/export'
     );
   }
 
