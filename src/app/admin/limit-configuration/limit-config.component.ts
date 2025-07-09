@@ -58,8 +58,9 @@ export class LimitConfigComponent implements OnInit {
       this.queryModel.transactionTitle ||
       this.queryModel.transactionCategoryCode ||
       this.queryModel.transactionFeatureCode ||
-      this.queryModel.transactionConfigCode ||
-      this.queryModel.groupCode
+      this.queryModel.transactionConfigCode
+      // ||
+      // this.queryModel.groupCode
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;

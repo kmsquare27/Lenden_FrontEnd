@@ -48,8 +48,18 @@
         <td>{{ fraudRule.ruleName }}</td>
         <td>{{ fraudRule.description }}</td>
         <td>{{ fraudRule.transactionCount }}</td>
-        <td>{{ fraudRule.startDate | date }}</td>
-        <td>{{ fraudRule.endDate | date }}</td>
+        <td>
+          {{ fraudRule.startDate | date : "MMM d, y" : "Asia/Dhaka" }}
+          <small class="text-muted d-block">
+            {{ fraudRule.startDate | date : "h:mm a" : "Asia/Dhaka" }}
+          </small>
+        </td>
+        <td>
+          {{ fraudRule.endDate | date : "MMM d, y" : "Asia/Dhaka" }}
+          <small class="text-muted d-block">
+            {{ fraudRule.endDate | date : "h:mm a" : "Asia/Dhaka" }}
+          </small>
+        </td>
         <td>
           <span
             class="badge"
@@ -69,9 +79,14 @@
               tooltipPosition="top"
               (onClick)="showDetails(fraudRule)"
             >
-            </p-button><p-button icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit" tooltipPosition="top"
-              [routerLink]="['./edit', fraudRule.id]">
+            </p-button
+            ><p-button
+              icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit"
+              tooltipPosition="top"
+              [routerLink]="['./edit', fraudRule.id]"
+            >
             </p-button>
           </div>
         </td>
