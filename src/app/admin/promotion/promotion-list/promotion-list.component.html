@@ -51,21 +51,21 @@
         <td>{{ bannerInfo.userTypeName }}</td>
         <td>{{ bannerInfo.isActive ? "Active" : "Inactive" }}</td>
         <td>
-          {{ bannerInfo?.createdDate | date }}
+          {{ bannerInfo?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            bannerInfo?.createdDate | date : "h:mm a"
+            bannerInfo?.createdDate | date : "h:mm a" : "Asia/Dhaka"
           }}</small>
         </td>
         <td>
-          {{ bannerInfo.startDate | date }}
+          {{ bannerInfo.startDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            bannerInfo.startDate | date : "h:mm a"
+            bannerInfo.startDate | date : "h:mm a" : "Asia/Dhaka"
           }}</small>
         </td>
         <td>
-          {{ bannerInfo.endDate | date }}
+          {{ bannerInfo.endDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            bannerInfo.endDate | date : "h:mm a"
+            bannerInfo.endDate | date : "h:mm a" : "Asia/Dhaka"
           }}</small>
         </td>
         <td class="text-center">

@@ -33,9 +33,9 @@
         <td>{{ request.email }}</td>
         <td>{{ request.mobileNo }}</td>
         <td>
-          {{ request?.createdDate | date }}
+          {{ request?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            request?.createdDate | date : "h:mm a"
+            request?.createdDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <!-- <td>

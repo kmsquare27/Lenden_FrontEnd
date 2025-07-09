@@ -100,9 +100,9 @@
           <td>{{ activityInfo.className }}</td>
           <td>{{ activityInfo.methodName }}</td>
           <td>
-            {{ activityInfo.timestamp | date }}
+            {{ activityInfo.timestamp | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              activityInfo.timestamp | date : "h:mm a"
+              activityInfo.timestamp | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
           </td>
         </tr>

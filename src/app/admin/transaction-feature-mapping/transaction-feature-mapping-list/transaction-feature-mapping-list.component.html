@@ -89,9 +89,9 @@
           </td>
           <td class="border-b border-[#D9DDE3] p-3">{{ mapping.groupCode }}</td>
           <td class="border-b border-[#D9DDE3] p-3">
-            {{ mapping.createdAt | date }}
+            {{ mapping.createdAt | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              mapping.createdAt | date : "h:mm a"
+              mapping.createdAt | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
           <td class="border-b border-[#D9DDE3] p-3">

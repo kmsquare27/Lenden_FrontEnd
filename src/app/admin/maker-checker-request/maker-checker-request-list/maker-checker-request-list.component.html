@@ -32,9 +32,9 @@
         <!-- <td [pTooltip]="request.data | json">{{ request.data | slice:0:20 }} ...</td> -->
         <td>{{ request.createdBy }}</td>
         <td>{{ request.createdByName }}</td>
-        <td>{{ request?.createdDate | date }}
+        <td>{{ request?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            request?.createdDate | date : "h:mm a"
+            request?.createdDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>

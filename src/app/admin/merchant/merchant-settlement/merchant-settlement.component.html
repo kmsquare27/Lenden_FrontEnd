@@ -163,9 +163,9 @@
           <td>{{ transactionInfo.transactionStatus }}</td>
           <td>{{ formatNumberWithFourDecimals(transactionInfo.transactionAmount) }}</td>
           <td>
-            {{ transactionInfo.transactionDate?.createdDate | date }}
+            {{ transactionInfo.transactionDate?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              transactionInfo.transactionDate?.createdDate | date : "h:mm a"
+              transactionInfo.transactionDate?.createdDate | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
           <!-- <td>

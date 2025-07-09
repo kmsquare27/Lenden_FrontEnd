@@ -33,9 +33,9 @@
       <ng-template pTemplate="body" let-i="rowIndex" let-cardChargeFeeInfo>
         <tr>
           <td>{{ i + 1 }}</td>
-          <td>{{ cardChargeFeeInfo?.createdDate | date }}
+          <td>{{ cardChargeFeeInfo?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              cardChargeFeeInfo?.createdDate | date : "h:mm a"
+              cardChargeFeeInfo?.createdDate | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
           <td>{{ cardChargeFeeInfo.walletNumber }}</td>

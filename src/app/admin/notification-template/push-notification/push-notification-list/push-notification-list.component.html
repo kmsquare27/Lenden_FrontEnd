@@ -49,9 +49,9 @@
           <td>{{ notification.title }}</td>
           <td>{{ notification.type }}</td>
           <td>
-            {{ notification.createdDate | date }}
+            {{ notification.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">
-              {{ notification.createdDate | date : "h:mm a" }}
+              {{ notification.createdDate | date : "h:mm a" : "Asia/Dhaka" }}
             </small>
           </td>
           <td>

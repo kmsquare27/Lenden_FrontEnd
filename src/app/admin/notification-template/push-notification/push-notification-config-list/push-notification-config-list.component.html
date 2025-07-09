@@ -43,9 +43,9 @@
                             {{ config.isActive ? 'Active' : 'Inactive' }}
                         </span>
                     </td>
-                    <td>{{config.createdDate | date}}
+                    <td>{{config.createdDate | date : "MMM d, y" : "Asia/Dhaka"}}
                         <small class="text-muted d-block">
-                            {{config.createdDate | date : "h:mm a"}}
+                            {{config.createdDate | date : "h:mm a" : "Asia/Dhaka"}}
                         </small>
                     </td>
                     <td>

@@ -49,9 +49,9 @@
         <td>{{ transactionFeature.transactionFeatureCode }}</td>
         <td>{{ transactionFeature.transactionCategoryName }}</td>
         <td>
-          {{ transactionFeature.createDate | date }}
+          {{ transactionFeature.createDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            transactionFeature.createDate | date : "h:mm a"
+            transactionFeature.createDate | date : "h:mm a" : "Asia/Dhaka"
           }}</small>
         </td>
         <td>
