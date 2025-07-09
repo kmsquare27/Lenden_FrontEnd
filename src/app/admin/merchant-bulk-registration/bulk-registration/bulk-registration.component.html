@@ -88,9 +88,9 @@
         <td>{{ batchInfo.batchId }}</td>
         <td>{{ batchInfo.isActive ? 'Active' : 'Inactive' }}</td>
         <td>{{ batchInfo.createdBy }}</td>
-        <td>{{ batchInfo.createdDate | date }}
+        <td>{{ batchInfo.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            batchInfo.createdDate | date : "h:mm a"
+            batchInfo.createdDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>{{ status[batchInfo.status-1].name }}</td>

@@ -57,9 +57,9 @@
 <!--        <td>{{ getAccountStatus(merchantReg?.accountStatus) }}</td>-->
         <td>{{ getAccountStatus(merchantReg?.userLevel) }}</td>
         <td>{{merchantReg?.settlementInDays === -1 ? 'Auto' : merchantReg?.settlementInDays ? 'Manual' : null}}</td>
-        <td>{{ merchantReg.approvedDate | date }}
+        <td>{{ merchantReg.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            merchantReg.approvedDate | date : "h:mm a"
+            merchantReg.approvedDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>

@@ -30,9 +30,9 @@
         <td>{{ activityLog.userIdentity }}</td>
         <td>{{ activityLog?.activityTypeName }}</td>
         <td>{{ activityLog?.activityStatus }}</td>
-        <td>{{ activityLog?.activityDate | date }}
+        <td>{{ activityLog?.activityDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            activityLog?.activityDate | date : "h:mm a"
+            activityLog?.activityDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>

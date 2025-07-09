@@ -45,15 +45,15 @@
             <td>{{ batchInfo.batchId }}</td>
             <td>{{ batchInfo.isActive ? 'Active' : 'Inactive' }}</td>
             <td>{{ batchInfo.createdBy }}</td>
-            <td>{{ batchInfo?.createdDate | date }}
+            <td>{{ batchInfo?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
               <small class="text-muted d-block">{{
-                batchInfo?.createdDate | date : "h:mm a"
+                batchInfo?.createdDate | date : "h:mm a" : "Asia/Dhaka"
                 }}</small>
             </td>
             <td>{{ batchInfo.rejectedBy }}</td>
-            <td>{{ batchInfo?.rejectedDate | date }}
+            <td>{{ batchInfo?.rejectedDate | date : "MMM d, y" : "Asia/Dhaka" }}
               <small class="text-muted d-block">{{
-                batchInfo?.rejectedDate | date : "h:mm a"
+                batchInfo?.rejectedDate | date : "h:mm a" : "Asia/Dhaka"
                 }}</small>
             </td>
             <td>{{ batchInfo.remarks }}</td>
