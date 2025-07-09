@@ -165,15 +165,15 @@
           <td>{{data.remarks}}</td>
           <td>{{data.settlementAmount}}</td>
           <td>{{data.createdBy}}</td>
-          <td>{{data.createdDate | date }}
+          <td>{{data.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              data.createdDate | date : "h:mm a"
+              data.createdDate | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
           <td>{{data.approvedBy}}</td>
-          <td>{{data.approvedDate | date }}
+          <td>{{data.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              data.approvedDate | date : "h:mm a"
+              data.approvedDate | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
         </tr>

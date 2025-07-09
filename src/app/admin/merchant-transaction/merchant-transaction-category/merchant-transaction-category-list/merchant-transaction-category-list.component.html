@@ -38,9 +38,9 @@
         <td>{{transactionCategory?.transactionAmountDailyMaxLimit}}</td>
         <td>{{transactionCategory?.transactionAmountMonthlyMaxLimit}}</td>
         <td>{{ transactionCategory.isActive ? 'Yes' : 'No' }}</td>
-        <td>{{ transactionCategory?.createdDate | date }}
+        <td>{{ transactionCategory?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            transactionCategory?.createdDate | date : "h:mm a"
+            transactionCategory?.createdDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>

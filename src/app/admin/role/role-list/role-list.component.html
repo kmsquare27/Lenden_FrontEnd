@@ -45,9 +45,9 @@
         <td>{{ role?.name }}</td>
         <td>{{ role?.isActive ? "Active" : "Inactive" }}</td>
         <td>
-          {{ role?.createdAt | date }}
+          {{ role?.createdAt | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            role?.createdAt | date : "h:mm a"
+            role?.createdAt | date : "h:mm a" : "Asia/Dhaka"  
           }}</small>
         </td>
         <td>

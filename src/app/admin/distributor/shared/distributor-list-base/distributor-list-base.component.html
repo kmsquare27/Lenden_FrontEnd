@@ -121,9 +121,9 @@
               }}</small>
           </td>
           <td>
-            {{ distributor.requstedAt | date }}
+            {{ distributor.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              distributor.requstedAt | date : "h:mm a"
+              distributor.requstedAt | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
           <td>

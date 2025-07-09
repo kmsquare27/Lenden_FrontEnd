@@ -39,9 +39,9 @@
                     </span>
                     <p-toast></p-toast>
                 </td>
-                <td>{{feedback?.submitDate | date }}
+                <td>{{feedback?.submitDate | date : "MMM d, y" : "Asia/Dhaka" }}
                     <small class="text-muted d-block">{{
-                        feedback?.submitDate | date : "h:mm a"
+                        feedback?.submitDate | date : "h:mm a" : "Asia/Dhaka"
                         }}</small>
                 </td>
                 <td><p-rating [ngModel]="feedback?.rating" [readonly]="true" [cancel]="false"></p-rating></td>
@@ -81,9 +81,9 @@
                     </span>
                     <p-toast></p-toast>
                 </td>
-                <td>{{feedback?.submitDate | date }}
+                <td>{{feedback?.submitDate | date : "MMM d, y" : "Asia/Dhaka" }}
                     <small class="text-muted d-block">{{
-                        feedback?.submitDate | date : "h:mm a"
+                        feedback?.submitDate | date : "h:mm a" : "Asia/Dhaka"
                         }}</small>
                 </td>
                 <td><p-rating [ngModel]="feedback?.rating" [readonly]="true" [cancel]="false"></p-rating></td>

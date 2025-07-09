@@ -82,23 +82,18 @@ export class FraudRuleListComponent implements OnInit {
   protected getList() {
     this.fraudService.query(this.queryModel).subscribe({
       next: (res: any) => {
-        // Check if response has a nested data structure or is a direct array
         if (res.data && res.data.data) {
-          // Handle paginated response with nested data
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.fraudRules = [...res.data.data];
         } else if (Array.isArray(res)) {
-          // Handle direct array response
           this.fraudRules = [...res];
           this.totalSize = res.length;
         } else if (res.data && Array.isArray(res.data)) {
-          // Handle response with data property containing array
           this.fraudRules = [...res.data];
           this.totalSize = res.data.length;
         }
-        console.log('----------fraud list------------', this.fraudRules);
       },
       error: (err: any) => {
         console.error(err);

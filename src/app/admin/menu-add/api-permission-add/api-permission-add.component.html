@@ -81,6 +81,23 @@
                 class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
                 placeholder="Enter API URL"
               />
+              <div class="text-xs text-gray-500 mt-1">
+                <strong>Valid examples:</strong>
+                <ul class="list-disc ml-5">
+                  <li>/api/v1/admin/api_url</li>
+                  <li>/api/v1/admin/apiUrl</li>
+                  <li>/api/v1/admin/api_url/{{ '{' }}paraMeter{{ '}' }}</li>
+                </ul>
+                <strong>Invalid examples:</strong>
+                <ul class="list-disc ml-5">
+                  <li>/api-url</li>
+                  <li>/api/v1/admin/api_url/{{ '{' }}par_at_meter{{ '}' }}</li>
+                  <li>/api/v1/admin/api_url/{{ '{' }} parameter {{ '}' }}</li>
+                </ul>
+                <span>
+                  Use <code>{{ '{' }}parameter{{ '}' }}</code> for path variables. Only letters, numbers are allowed inside curly braces. No spaces or special characters.
+                </span>
+              </div>
               <div
                 *ngIf="
                   apiPermissionForm.get('apiUrl')?.invalid &&
@@ -89,7 +106,8 @@
                 class="text-red-600 text-sm mt-1"
               >
                 <i class="fas fa-exclamation-circle mr-1"></i> API URL is
-                required
+                required.
+                
               </div>
             </div>
 
@@ -124,7 +142,7 @@
             <!-- Menu Link Field -->
             <div class="flex flex-col space-y-2">
               <label for="menuLinkId" class="text-sm font-medium text-gray-700"
-                >Menu Link</label
+                >Sub Menu </label
               >
               <select
                 id="menuLinkId"
@@ -132,7 +150,7 @@
                 [disabled]="!filteredMenuLinks.length"
                 class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
               >
-                <option value="">Select Menu Link</option>
+                <option value="">Select Sub Menu</option>
                 <option
                   *ngFor="let item of filteredMenuLinks"
                   [value]="item.id"
@@ -147,7 +165,7 @@
                 "
                 class="text-red-600 text-sm mt-1"
               >
-                <i class="fas fa-exclamation-circle mr-1"></i> Menu Link is
+                <i class="fas fa-exclamation-circle mr-1"></i> Sub Menu is
                 required
               </div>
             </div>

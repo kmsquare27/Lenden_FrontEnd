@@ -1,6 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api';
+import {
+  ConfirmationService,
+  LazyLoadEvent,
+  MessageService,
+} from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -8,15 +12,14 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { FraudService } from '../fraud.service';
 import { ISuspiciousInfo, SuspiciousFilter } from '../fraud.model';
 
-
 @Component({
   selector: 'app-suspicious-wallet-list',
   templateUrl: './suspicious-wallet-list.component.html',
-  styleUrls: ['./suspicious-wallet-list.component.scss']
+  styleUrls: ['./suspicious-wallet-list.component.scss'],
 })
 export class SuspiciousWalletListComponent implements OnInit {
   queryModel: SuspiciousFilter = new SuspiciousFilter();
-  
+
   suspiciousWallets: any[] = [];
   isLoading = false;
   totalSize = 0;
@@ -47,7 +50,6 @@ export class SuspiciousWalletListComponent implements OnInit {
     this.getList();
   }
 
-
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate!);
     this.minToDate = new Date(this.queryModel.fromDate!);
@@ -61,7 +63,6 @@ export class SuspiciousWalletListComponent implements OnInit {
         this.queryModel.pageSize = res.data.pageSize;
         this.totalSize = res.data.totalItems;
         this.suspiciousWallets = [...res.data.data];
-        console.log("-----------suspicious list-------------", this.suspiciousWallets);
       },
       error: (err: any) => {
         console.error(err);
@@ -109,7 +110,7 @@ export class SuspiciousWalletListComponent implements OnInit {
     this.maxToDate = new Date();
     this.queryModel = {
       pageNumber: 0,
-      pageSize: 10
+      pageSize: 10,
     };
     this.getList();
     op.hide();
@@ -117,7 +118,8 @@ export class SuspiciousWalletListComponent implements OnInit {
 
   protected delete(id: string) {
     this.confirmationService.confirm({
-      message: 'Are you sure that you want to delete this suspicious wallet entry?',
+      message:
+        'Are you sure that you want to delete this suspicious wallet entry?',
       header: 'Delete Suspicious Wallet',
       icon: 'pi pi-exclamation-triangle',
       rejectButtonStyleClass: 'confirm-dialog__reject',
@@ -131,58 +133,11 @@ export class SuspiciousWalletListComponent implements OnInit {
       },
     });
   }
-  
-  displayDetailsDialog: boolean = false;
-  selectedWallet: any = null;
-  isActionTaken: boolean = false;
-  
+
   showDetailsDialog(wallet: any): void {
-    this.selectedWallet = wallet;
-    this.isActionTaken = wallet.isActive; // Set checkbox based on current status
-    this.displayDetailsDialog = true;
-  }
-
-  remarks?: string;
-
-  saveAction(id: number): void {
-    if (!id) return;
-    
-    this.isLoading = true;
-    const data: ISuspiciousInfo = {
-      suspiciousId: id,
-      remarks: this.remarks,
-    };
-    
-    // Create display data for maker-checker review
-    const displayData = JSON.stringify({
-      walletNo: this.selectedWallet.userIdentity,
-      ruleName: this.selectedWallet.ruleName,
-      service: this.selectedWallet.transactionFeatureName,
-      date: new Date(this.selectedWallet.createdAt).toLocaleDateString(),
-      status: 'Action Taken'
-    });
-    
-    // Add remarks for the action
-    const remarksDetails = `Action taken on suspicious wallet ${this.selectedWallet.userIdentity} for rule ${this.selectedWallet.ruleName}`;
-    
-    this.fraudService.updateSuspiciousWallet(data, displayData, remarksDetails)
-      .subscribe({
-        next: (response: any) => {
-          this.alertService.showCommonAlertMessage(
-            response?.body?.responseMessage,
-            response?.body?.responseCode
-          );
-          this.displayDetailsDialog = false;
-          this.getList();
-          this.isLoading = false;
-        },
-        error: (error: any) => {
-          this.alertService.showCommonAlertMessage(
-            error.error?.responseMessage || 'Failed to submit action request',
-            error.error?.responseCode || 'ERROR'
-          );
-          this.isLoading = false;
-        }
-      });
+    this.router.navigate(
+      ['/admin/fraud-management/suspicious-wallet-details', wallet.id],
+      { state: { wallet } }
+    );
   }
 }

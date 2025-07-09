@@ -48,11 +48,11 @@
         <td>
           {{ monthlyChargeSlab?.selectorName || monthlyChargeSlab?.selectorId }}
         </td>
-        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMinCount || '') }}</td>
-        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMaxCount || '') }}</td>
-        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMinAmount || '') }}</td>
-        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMaxAmount || '') }}</td>
-        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.chargeValueInPercent || '') }} %</td>
+        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMinCount) }}</td>
+        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMaxCount) }}</td>
+        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMinAmount) }}</td>
+        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMaxAmount) }}</td>
+        <td>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.chargeValueInPercent) }} %</td>
         <td>
           <div class="btn-wrapper">
             <p-button

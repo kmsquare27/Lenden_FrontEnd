@@ -43,9 +43,9 @@
       <ng-template pTemplate="body" let-i="rowIndex" let-requestHistoryInfo>
         <tr>
           <td>{{ i + 1 }}</td>
-          <td>{{ requestHistoryInfo?.createdDate | date }}
+          <td>{{ requestHistoryInfo?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              requestHistoryInfo?.createdDate | date : "h:mm a"
+              requestHistoryInfo?.createdDate | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
           <td>{{ requestHistoryInfo.walletNumber }}</td>

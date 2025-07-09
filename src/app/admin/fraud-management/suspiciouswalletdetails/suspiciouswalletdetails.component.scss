@@ -1,0 +1,30 @@
+.badge-success-light {
+  background-color: rgba(40, 167, 69, 0.2);
+  color: #28a745;
+  padding: 5px 15px;
+  border-radius: 20px;
+  display: inline-block;
+  font-weight: 500;
+}
+
+.badge-warning-light {
+  background-color: rgba(255, 193, 7, 0.2);
+  color: #b88600;
+  padding: 5px 15px;
+  border-radius: 20px;
+  display: inline-block;
+  font-weight: 500;
+}
+
+.pending-text {
+  color: #b88600;
+  font-weight: 500;
+}
+
+.remarks-row {
+  margin-top: 0.5rem;
+}
+
+.is-action-row {
+  margin-top: 0.5rem;
+}

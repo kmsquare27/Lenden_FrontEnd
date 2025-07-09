@@ -18,7 +18,7 @@
   </section>
 
   <p-table #dataTable [value]="journalList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, { showAll: 'All' }]" [totalRecords]="totalSize"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
     [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
 
     <ng-template pTemplate="header">
@@ -45,12 +45,13 @@
         <!-- <td>{{ journal.id }}</td> -->
         <!-- <td>{{ journal.referenceNumber }}</td> -->
         <td>{{ journal.transactionId }}</td>
-        <td>{{ journal.createdDateTime | date }}
-          <small class="text-muted d-block">{{
-            journal.createdDateTime | date:'h:mm a'
-          }}</small>
+        <td>
+          {{ journal.createdDateTime | date:'MMM d, y' : 'Asia/Dhaka' }}
+          <small class="text-muted d-block">
+            {{ journal.createdDateTime | date:'h:mm a' : 'Asia/Dhaka' }}
+          </small>
         </td>
-        <td>{{ formatNumberWithFourDecimals(journal.glAccountCode || '') }}</td>
+        <td>{{ formatNumberWithFourDecimals(journal.glAccountCode) }}</td>
         <td>{{ journal.glAccountName }}</td>
         <td>{{ journal.glAccountType.value }}</td>
         <td *ngIf="journal.entryType.value.toLowerCase() === 'debit'; else creditCell">{{ journal.amount !== undefined ?

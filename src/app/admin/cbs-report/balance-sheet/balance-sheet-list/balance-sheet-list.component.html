@@ -24,7 +24,7 @@
         <td>{{i+1}}</td>
         <ng-container *ngFor="let cell of rowData.row; let j = index">
           <td *ngIf="responseData.data.columnHeaders[j].columnType === 'numeric'">
-            {{ formatNumberWithFourDecimals(cell || '') }}
+            {{ formatNumberWithFourDecimals(cell) }}
           </td>
           <td *ngIf="responseData.data.columnHeaders[j].columnType !== 'numeric'">
             {{ cell }}

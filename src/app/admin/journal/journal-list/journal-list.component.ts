@@ -1,18 +1,17 @@
-import {Component, ViewChild} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AlertService} from 'src/app/shared/services/alert.service';
-import {CommonService} from 'src/app/shared/services/common.service';
-import {ITEMS_PER_PAGE} from 'src/app/config/pagination.constants';
-import {LazyLoadEvent} from 'primeng/api/lazyloadevent';
-import {OverlayPanel} from 'primeng/overlaypanel';
-import {JournalService} from '../journal.service';
-import {ResponseCodeEnum} from "../../../shared/Entity/response.enum";
-import {JournalFilter} from "../journal.model";
-import {JournalExport} from "../journal.model";
-import {catchError, forkJoin, of} from "rxjs";
+import { Component, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import * as saveAs from 'file-saver';
-import {CbsReportService} from "../../cbs-report/cbs-report.service";
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { catchError, forkJoin, of } from 'rxjs';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { CbsReportService } from '../../cbs-report/cbs-report.service';
+import { JournalExport, JournalFilter } from '../journal.model';
+import { JournalService } from '../journal.service';
 
 @Component({
   selector: 'app-journal-list',
@@ -31,7 +30,6 @@ export class JournalListComponent {
   glAccountList: any[] = [];
 
   itemsPerPage = ITEMS_PER_PAGE;
-
   totalSize = 0;
 
   maxFromDate: any = new Date();
@@ -55,7 +53,9 @@ export class JournalListComponent {
 
   ngOnInit(): void {
     this.getDropDowns();
+    this.getJournalList();
   }
+
   private getDropDowns() {
     forkJoin({
       glAccount: this.cbsReportService
@@ -117,9 +117,6 @@ export class JournalListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getJournalList();
-      if (this.dataTable) {
-        this.dataTable.reset();
-      }
       op.hide();
     }
   }
@@ -127,9 +124,6 @@ export class JournalListComponent {
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new JournalFilter(0, 10);
     this.getJournalList();
-    if (this.dataTable) {
-      this.dataTable.reset();
-    }
     op.hide();
   }
 

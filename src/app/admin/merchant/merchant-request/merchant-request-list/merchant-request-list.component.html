@@ -40,9 +40,9 @@
         <td>{{merchantReq?.accountSource === 1 ? 'Self' : 'Bulk'}}</td>
         <td>{{getEKYCStatus(merchantReq?.ekycLevel)}}</td>
         <td>{{getCheckerMakerStatus(merchantReq?.checkerMakerStatus)}}</td>
-        <td>{{ merchantReq?.createdDate | date }}
+        <td>{{ merchantReq?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            merchantReq?.createdDate | date : "h:mm a"
+            merchantReq?.createdDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>

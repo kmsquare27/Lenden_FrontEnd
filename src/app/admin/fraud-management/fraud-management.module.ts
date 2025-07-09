@@ -17,12 +17,16 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { CheckboxModule } from 'primeng/checkbox';
 import { SuspiciousWalletListComponent } from './suspicious-wallet-list/suspicious-wallet-list.component';
 import { DialogModule } from 'primeng/dialog';
+import { RadioButton } from 'primeng/radiobutton';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { SuspiciouswalletdetailsComponent } from './suspiciouswalletdetails/suspiciouswalletdetails.component';
 
 @NgModule({
   declarations: [
     ConfigFraudRuleComponent,
     FraudRuleListComponent,
     SuspiciousWalletListComponent,
+    SuspiciouswalletdetailsComponent,
   ],
   imports: [
     CommonModule,
@@ -38,6 +42,7 @@ import { DialogModule } from 'primeng/dialog';
     SharedModule,
     CheckboxModule,
     DialogModule,
+    RadioButtonModule,
   ],
 })
 export class FraudManagementModule {}
