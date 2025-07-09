@@ -153,9 +153,9 @@
               {{ getElapsedTimeDisplay(dispute.createdDate) }}
             </td>
             <td class="border-b border-[#D9DDE3] p-3">
-              {{ dispute.createdDate | date }}
+              {{ dispute.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
               <small class="text-muted d-block">{{
-                dispute.createdDate | date : "h:mm a"
+                dispute.createdDate | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
             </td>
             <td class="border-b border-[#D9DDE3] p-3">

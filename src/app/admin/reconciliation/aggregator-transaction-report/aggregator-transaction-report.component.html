@@ -173,9 +173,9 @@
         </td>
 
         <td>
-          {{ transaction?.transactionDate | date }}
+          {{ transaction?.transactionDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">
-            {{ transaction?.transactionDate | date : "h:mm a" }}
+            {{ transaction?.transactionDate | date : "h:mm a" : "Asia/Dhaka" }}
           </small>
         </td>
         <td>{{ transaction?.transactionRemarks }}</td>

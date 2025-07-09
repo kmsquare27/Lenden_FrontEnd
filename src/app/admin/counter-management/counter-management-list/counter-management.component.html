@@ -63,9 +63,9 @@
           <td>{{ data.email }}</td>
           <td>{{ data.mobileNo }}</td>
           <td>{{ getStatus(data.status) }}</td>
-          <td>{{ data.createdDate | date }}
+          <td>{{ data.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              data?.createdDate | date : "h:mm a"
+              data?.createdDate | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
           

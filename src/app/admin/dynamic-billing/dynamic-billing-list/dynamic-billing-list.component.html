@@ -45,9 +45,9 @@
                 <td>{{dynamicBilling.isSavable ? 'Yes' : 'No'}}</td>
                 <td>{{dynamicBilling.status ? 'Active' : 'Inactive'}}</td>
                 <!-- <td>{{getLabel(priority, dynamicBilling.priority)}}</td> -->
-                <td>{{ dynamicBilling?.createdDate | date }}
+                <td>{{ dynamicBilling?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
                     <small class="text-muted d-block">{{
-                        dynamicBilling?.createdDate | date : "h:mm a"
+                        dynamicBilling?.createdDate | date : "h:mm a" : "Asia/Dhaka"
                         }}</small>
                 </td>
                 <!-- <td>

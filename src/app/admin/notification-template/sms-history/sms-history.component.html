@@ -60,15 +60,15 @@
               </span>
             </td>
             <td>
-              {{ sms.requestTime | date }}
+              {{ sms.requestTime | date : "MMM d, y" : "Asia/Dhaka" }}
               <small class="text-muted d-block">
-                {{ sms.requestTime | date : "h:mm a" }}
+                {{ sms.requestTime | date : "h:mm a" : "Asia/Dhaka" }}
               </small>
             </td>
             <td>
-              {{ sms.deliveryTime | date }}
+              {{ sms.deliveryTime | date : "MMM d, y" : "Asia/Dhaka" }}
               <small class="text-muted d-block">
-                {{ sms.deliveryTime | date : "h:mm a" }}
+                {{ sms.deliveryTime | date : "h:mm a" : "Asia/Dhaka" }}
               </small>
             </td>
           </tr>

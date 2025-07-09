@@ -63,9 +63,9 @@
           </span>
         </td>
         <td>{{ customer.referralCode }}</td>
-        <td>{{ customer.onBoardingsDate | date }}
+        <td>{{ customer.onBoardingsDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            customer.onBoardingsDate | date : "h:mm a"
+            customer.onBoardingsDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>

@@ -55,9 +55,9 @@
       <ng-template pTemplate="body" let-i="rowIndex" let-transactionHistoryInfo>
         <tr>
           <td>{{ i + 1 }}</td>
-          <td>{{ transactionHistoryInfo?.createdDate | date }}
+          <td>{{ transactionHistoryInfo?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              transactionHistoryInfo?.createdDate | date : "h:mm a"
+              transactionHistoryInfo?.createdDate | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
           <td>{{ transactionHistoryInfo.walletNumber }}</td>

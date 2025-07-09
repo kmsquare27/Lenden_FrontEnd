@@ -38,9 +38,9 @@
         <td>{{ userInfo.userName }}</td>
         <td>{{ userInfo.email }}</td>
         <td>{{ userInfo.active ? "Active" : "Inactive" }}</td>
-        <td>{{ userInfo.updatedDate | date }}
+        <td>{{ userInfo.updatedDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            userInfo.updatedDate | date : "h:mm a"
+            userInfo.updatedDate | date : "h:mm a" : "Asia/Dhaka"
           }}</small>
         </td>
         <td>

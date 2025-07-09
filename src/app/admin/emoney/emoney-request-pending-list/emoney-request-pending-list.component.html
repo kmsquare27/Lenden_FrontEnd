@@ -64,15 +64,15 @@
         <td>{{ request.branchName }}</td>
         <td>{{ request.accountName }}</td>
         <td>{{ request.routingNumber }}</td>
-        <td>{{ request.depositeDate | date }}
+        <td>{{ request.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            request.depositeDate | date : "h:mm a"
+            request.createdDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>{{ request.updatedBy }}</td>
-        <td>{{ request.approvedDate | date }}
+        <td>{{ request.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
-            request.approvedDate | date : "h:mm a"
+            request.approvedDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>{{ request.userIdentity }}</td>

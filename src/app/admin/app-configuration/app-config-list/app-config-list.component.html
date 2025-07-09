@@ -53,9 +53,9 @@
               class="p-button-rounded p-button-secondary p-button-text" (click)="show(appConfig.message)"></button>
           </span>
         </td>
-        <td>{{appConfig.createdDate | date}}
+        <td>{{appConfig.createdDate | date : "MMM d, y" : "Asia/Dhaka"}}
           <small class="text-muted d-block">{{
-            appConfig.createdDate | date : "h:mm a"
+            appConfig.createdDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
         <td>

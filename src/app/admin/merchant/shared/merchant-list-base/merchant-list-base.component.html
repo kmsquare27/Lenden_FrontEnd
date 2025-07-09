@@ -120,9 +120,9 @@
               }}</small>
           </td>
           <td>
-            {{ merchant.requstedAt | date }}
+            {{ merchant.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
-              merchant.requstedAt | date : "h:mm a"
+              merchant.requstedAt | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
           <td>
