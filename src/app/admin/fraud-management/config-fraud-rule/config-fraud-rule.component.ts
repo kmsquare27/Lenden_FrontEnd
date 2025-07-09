@@ -383,7 +383,7 @@ export class ConfigFraudRuleComponent implements OnInit {
     if (this.isEditMode) {
       // Ensure ruleId is set to the current fraudRule.id in edit mode
       if (this.fraudRule && this.fraudRule.id) {
-        this.updatedData.ruleId = this.fraudRule.id;
+        this.updatedData.id = this.fraudRule.id;
       }
       this.remarksDetails = this.tempRequestService.compareChanges(
         this.previousData,
