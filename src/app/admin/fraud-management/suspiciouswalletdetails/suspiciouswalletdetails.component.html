@@ -35,7 +35,10 @@
       </div>
       <div class="col-md-4">
         <strong>Date:</strong>
-        {{ walletDetails?.createdAt | date : "dd'th' MMM,yyyy" }}
+        {{ walletDetails?.createdAt | date : "MMM d, y" : "Asia/Dhaka" }}
+        <small class="text-muted d-block">
+          {{ walletDetails?.createdAt | date : "h:mm a" : "Asia/Dhaka" }}
+        </small>
       </div>
     </div>
     <div class="w-full mt-2">

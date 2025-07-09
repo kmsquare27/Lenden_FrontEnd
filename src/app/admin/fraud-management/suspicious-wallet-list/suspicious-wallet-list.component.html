@@ -45,9 +45,15 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-wallet>
       <tr>
         <td>{{ i + 1 }}</td>
+
         <td>{{ wallet.ruleName }}</td>
         <td>{{ wallet.userIdentity }}</td>
-        <td>{{ wallet.createdAt | date }}</td>
+        <td>
+          {{ wallet.createdAt | date : "MMM d, y" : "Asia/Dhaka" }}
+          <small class="text-muted d-block">
+            {{ wallet.createdAt | date : "h:mm a" : "Asia/Dhaka" }}
+          </small>
+        </td>
         <td>{{ wallet.transactionFeatureName }}</td>
         <td>
           <span
