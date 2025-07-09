@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import * as _ from 'lodash';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { DashboardService } from './dashboard.service';
-
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
@@ -152,30 +152,36 @@ export class DashboardComponent implements OnInit {
   }
 
   formatBalance(balance: any): string {
-    if (balance === null || balance === undefined || balance === '') {
-      return '0.00';
+    if (_.isNil(balance) || balance === '') {
+      return '0.0000';
     }
-
-    const numericBalance = parseFloat(balance.toString().replace(/,/g, ''));
-
-    if (isNaN(numericBalance)) {
-      return '0.00';
+    const numericBalance = _.toNumber(_.replace(balance, /,/g, ''));
+    if (_.isNaN(numericBalance)) {
+      return '0.0000';
     }
 
     let value = numericBalance;
     let suffix = '';
 
-    if (this.selectedUnit === 'K') {
-      value = numericBalance / 1000;
-      suffix = ' K';
-    } else if (this.selectedUnit === 'L') {
-      value = numericBalance / 100000;
-      suffix = ' L';
-    } else if (this.selectedUnit === 'M') {
-      value = numericBalance / 1000000;
-      suffix = ' M';
+    switch (this.selectedUnit) {
+      case 'K':
+        value /= 1000;
+        suffix = ' K';
+        break;
+      case 'L':
+        value /= 100000;
+        suffix = ' L';
+        break;
+      case 'M':
+        value /= 1000000;
+        suffix = ' M';
+        break;
     }
-    
-    return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + suffix;
+    return (
+      value.toLocaleString('en-US', {
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
+      }) + suffix
+    );
   }
 }
