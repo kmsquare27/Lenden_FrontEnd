@@ -202,9 +202,15 @@
           <td>{{ transactionInfo.receiverName }}</td>
           <td>{{ transactionInfo.receiverWalletAccount }}</td>
           <td>{{ transactionInfo.transactionStatus }}</td>
-          <td>{{ formatNumberWithFourDecimals(transactionInfo.transactionAmount) }}</td>
+          <td>
+            {{
+              formatNumberWithFourDecimals(transactionInfo.transactionAmount)
+            }}
+          </td>
           <td>{{ formatNumberWithFourDecimals(transactionInfo.charge) }}</td>
-          <td>{{ formatNumberWithFourDecimals(transactionInfo.grandTotal) }}</td>
+          <td>
+            {{ formatNumberWithFourDecimals(transactionInfo.grandTotal) }}
+          </td>
           <td>{{ transactionInfo.chargeBearer }}</td>
           <!-- <td> 
             {{transactionInfo.dynamicDetails | slice: 0:20}}
@@ -216,10 +222,11 @@
             </span>
           </td>  -->
           <td>{{ transactionInfo.remarks }}</td>
-          <td>{{ transactionInfo.transactionDate | date }}
-            <small class="text-muted d-block">{{
-              transactionInfo.transactionDate | date:'h:mm a'
-            }}</small>
+          <td>
+            {{ formatTransactionDate(transactionInfo.transactionDate) }}
+            <small class="text-muted d-block">
+              {{ formatTransactionTime(transactionInfo.transactionDate) }}
+            </small>
           </td>
           <td>
             <p-button
