@@ -10,7 +10,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 @Component({
   selector: 'app-app-config-form',
   templateUrl: './app-config-form.component.html',
-  styleUrls: ['./app-config-form.component.scss']
+  styleUrls: ['./app-config-form.component.scss'],
 })
 export class AppConfigFormComponent implements OnInit {
   appConfigForm!: FormGroup;
@@ -22,7 +22,7 @@ export class AppConfigFormComponent implements OnInit {
     { label: 'Merchant', value: UserType.MERCHANT },
     { label: 'Admin', value: UserType.ADMIN },
     { label: 'Distributor', value: UserType.DISTRIBUTOR },
-    { label: 'DSR', value: UserType.DSR }
+    { label: 'DSR', value: UserType.DSR },
   ];
 
   previousData: any;
@@ -57,7 +57,7 @@ export class AppConfigFormComponent implements OnInit {
       message: [''],
       platform: ['', Validators.required],
       userType: ['', Validators.required],
-      requestAuthKey: ['', Validators.required],
+      requestAuthKey: 'zSKAGWGTkQ',
       notificationMessageBn: [''],
       notificationMessageEn: [''],
       forceUpdateEnabled: [false],
@@ -66,7 +66,7 @@ export class AppConfigFormComponent implements OnInit {
       blackListed: [false],
       hiddenFeatureVersion: [''],
       hiddenFeatureStatus: [false],
-      isActive: [false]
+      isActive: [false],
     });
   }
 
@@ -80,8 +80,11 @@ export class AppConfigFormComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading app config:', error);
-        this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Error loading app configuration', 'error');
-      }
+        this.alertService.showCommonAlertMessage(
+          error.error?.responseMessage || 'Error loading app configuration',
+          'error'
+        );
+      },
     });
   }
 
@@ -101,26 +104,42 @@ export class AppConfigFormComponent implements OnInit {
           this.previousData,
           this.updatedData
         );
-        this.appConfigService.updateAppConfig(id, formData, this.displayData, this.remarksDetails).subscribe({
-          next: (response) => {
-            this.alertService.showCommonAlertMessage(response.body?.responseMessage, response.body?.responseCode);
-            this.router.navigate(['/admin/app-configuration']);
-          },
-          error: (error) => {
-            this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Error updating app config', error.error?.responseCode);
-          }
-        });
+        this.appConfigService
+          .updateAppConfig(id, formData, this.displayData, this.remarksDetails)
+          .subscribe({
+            next: (response) => {
+              this.alertService.showCommonAlertMessage(
+                response.body?.responseMessage,
+                response.body?.responseCode
+              );
+              this.router.navigate(['/admin/app-configuration']);
+            },
+            error: (error) => {
+              this.alertService.showCommonAlertMessage(
+                error.error?.responseMessage || 'Error updating app config',
+                error.error?.responseCode
+              );
+            },
+          });
       } else {
         this.remarksDetails = 'New data has been created';
-        this.appConfigService.createAppConfig(formData, this.displayData, this.remarksDetails).subscribe({
-          next: (response) => {
-            this.alertService.showCommonAlertMessage(response.body?.responseMessage, response.body?.responseCode);
-            this.router.navigate(['/admin/app-configuration']);
-          },
-          error: (error) => {
-            this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Error creating app config', error.error?.responseCode);
-          }
-        });
+        this.appConfigService
+          .createAppConfig(formData, this.displayData, this.remarksDetails)
+          .subscribe({
+            next: (response) => {
+              this.alertService.showCommonAlertMessage(
+                response.body?.responseMessage,
+                response.body?.responseCode
+              );
+              this.router.navigate(['/admin/app-configuration']);
+            },
+            error: (error) => {
+              this.alertService.showCommonAlertMessage(
+                error.error?.responseMessage || 'Error creating app config',
+                error.error?.responseCode
+              );
+            },
+          });
       }
     }
   }

@@ -1,113 +1,228 @@
 <div class="col-12">
   <div class="card" *ngIf="appConfigForm">
     <div class="card-title">
-      <h3>{{ isEditMode ? 'Edit' : 'Create' }} App Configuration</h3>
+      <h3>{{ isEditMode ? "Edit" : "Create" }} App Configuration</h3>
     </div>
     <div class="col-12 border-red">
-      <form [formGroup]="appConfigForm" (ngSubmit)="onSubmit()" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+      <form
+        [formGroup]="appConfigForm"
+        (ngSubmit)="onSubmit()"
+        class="form-container"
+      >
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="blacklistVersion">Blacklist Version</label>
-            <input id="blacklistVersion" type="text" pInputText formControlName="blacklistVersion" placeholder="e.g., 1.0.0">
-            <small class="p-error" *ngIf="appConfigForm.get('blacklistVersion')?.hasError('required') && appConfigForm.get('blacklistVersion')?.touched">
+            <input
+              id="blacklistVersion"
+              type="text"
+              pInputText
+              formControlName="blacklistVersion"
+              placeholder="e.g., 1.0.0"
+            />
+            <small
+              class="p-error"
+              *ngIf="
+                appConfigForm.get('blacklistVersion')?.hasError('required') &&
+                appConfigForm.get('blacklistVersion')?.touched
+              "
+            >
               Blacklist version is required
             </small>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="forceUpdateVersion">Force Update Version</label>
-            <input id="forceUpdateVersion" type="text" pInputText formControlName="forceUpdateVersion" placeholder="e.g., 1.0.1">
-            <small class="p-error" *ngIf="appConfigForm.get('forceUpdateVersion')?.hasError('required') && appConfigForm.get('forceUpdateVersion')?.touched">
+            <input
+              id="forceUpdateVersion"
+              type="text"
+              pInputText
+              formControlName="forceUpdateVersion"
+              placeholder="e.g., 1.0.1"
+            />
+            <small
+              class="p-error"
+              *ngIf="
+                appConfigForm.get('forceUpdateVersion')?.hasError('required') &&
+                appConfigForm.get('forceUpdateVersion')?.touched
+              "
+            >
               Force update version is required
             </small>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="link">App Store Link</label>
-            <input id="link" type="text" pInputText formControlName="link" placeholder="https://...">
+            <input
+              id="link"
+              type="text"
+              pInputText
+              formControlName="link"
+              placeholder="https://..."
+            />
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="message">Update Message</label>
-            <textarea id="message" pInputTextarea formControlName="message" [rows]="3"></textarea>
+            <textarea
+              id="message"
+              pInputTextarea
+              formControlName="message"
+              [rows]="3"
+            ></textarea>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="platform">Platform</label>
-            <p-dropdown id="platform" [options]="platforms" formControlName="platform" placeholder="Select Platform"></p-dropdown>
-            <small class="p-error" *ngIf="appConfigForm.get('platform')?.hasError('required') && appConfigForm.get('platform')?.touched">
+            <p-dropdown
+              id="platform"
+              [options]="platforms"
+              formControlName="platform"
+              placeholder="Select Platform"
+            ></p-dropdown>
+            <small
+              class="p-error"
+              *ngIf="
+                appConfigForm.get('platform')?.hasError('required') &&
+                appConfigForm.get('platform')?.touched
+              "
+            >
               Platform is required
             </small>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="userType">User Type</label>
-            <p-dropdown id="userType" [options]="userTypes" formControlName="userType" placeholder="Select User Type"></p-dropdown>
-            <small class="p-error" *ngIf="appConfigForm.get('userType')?.hasError('required') && appConfigForm.get('userType')?.touched">
+            <p-dropdown
+              id="userType"
+              [options]="userTypes"
+              formControlName="userType"
+              placeholder="Select User Type"
+            ></p-dropdown>
+            <small
+              class="p-error"
+              *ngIf="
+                appConfigForm.get('userType')?.hasError('required') &&
+                appConfigForm.get('userType')?.touched
+              "
+            >
               User type is required
             </small>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="requestAuthKey">Request Auth Key</label>
             <input id="requestAuthKey" type="text" pInputText formControlName="requestAuthKey">
             <small class="p-error" *ngIf="appConfigForm.get('requestAuthKey')?.hasError('required') && appConfigForm.get('requestAuthKey')?.touched">
               Request auth key is required
             </small>
+          </div> -->
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="notificationMessageBn"
+              >Notification Message (Bengali)</label
+            >
+            <textarea
+              id="notificationMessageBn"
+              pInputTextarea
+              formControlName="notificationMessageBn"
+              [rows]="2"
+            ></textarea>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="notificationMessageBn">Notification Message (Bengali)</label>
-            <textarea id="notificationMessageBn" pInputTextarea formControlName="notificationMessageBn" [rows]="2"></textarea>
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="notificationMessageEn">Notification Message (English)</label>
-            <textarea id="notificationMessageEn" pInputTextarea formControlName="notificationMessageEn" [rows]="2"></textarea>
+            <label for="notificationMessageEn"
+              >Notification Message (English)</label
+            >
+            <textarea
+              id="notificationMessageEn"
+              pInputTextarea
+              formControlName="notificationMessageEn"
+              [rows]="2"
+            ></textarea>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="hiddenFeatureVersion">Hidden Feature Version</label>
-            <input id="hiddenFeatureVersion" type="text" pInputText formControlName="hiddenFeatureVersion" placeholder="0.0.0">
+            <input
+              id="hiddenFeatureVersion"
+              type="text"
+              pInputText
+              formControlName="hiddenFeatureVersion"
+              placeholder="0.0.0"
+            />
           </div>
 
           <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
             <div class="row mb-3">
               <div class="col-4">
                 <div class="field-checkbox">
-                  <p-checkbox id="forceUpdateEnabled" formControlName="forceUpdateEnabled" [binary]="true"></p-checkbox>
-                  <label for="forceUpdateEnabled" class="ml-2">Force Update</label>
+                  <p-checkbox
+                    id="forceUpdateEnabled"
+                    formControlName="forceUpdateEnabled"
+                    [binary]="true"
+                  ></p-checkbox>
+                  <label for="forceUpdateEnabled" class="ml-2"
+                    >Force Update</label
+                  >
                 </div>
               </div>
               <div class="col-4">
                 <div class="field-checkbox">
-                  <p-checkbox id="isServiceAvailable" formControlName="isServiceAvailable" [binary]="true"></p-checkbox>
-                  <label for="isServiceAvailable" class="ml-2">Service Available</label>
+                  <p-checkbox
+                    id="isServiceAvailable"
+                    formControlName="isServiceAvailable"
+                    [binary]="true"
+                  ></p-checkbox>
+                  <label for="isServiceAvailable" class="ml-2"
+                    >Service Available</label
+                  >
                 </div>
               </div>
               <div class="col-4">
                 <div class="field-checkbox">
-                  <p-checkbox id="deviceBindingEnabled" formControlName="deviceBindingEnabled" [binary]="true"></p-checkbox>
-                  <label for="deviceBindingEnabled" class="ml-2">Device Binding</label>
+                  <p-checkbox
+                    id="deviceBindingEnabled"
+                    formControlName="deviceBindingEnabled"
+                    [binary]="true"
+                  ></p-checkbox>
+                  <label for="deviceBindingEnabled" class="ml-2"
+                    >Device Binding</label
+                  >
                 </div>
               </div>
             </div>
             <div class="row">
               <div class="col-4">
                 <div class="field-checkbox">
-                  <p-checkbox id="blackListed" formControlName="blackListed" [binary]="true"></p-checkbox>
+                  <p-checkbox
+                    id="blackListed"
+                    formControlName="blackListed"
+                    [binary]="true"
+                  ></p-checkbox>
                   <label for="blackListed" class="ml-2">Blacklisted</label>
                 </div>
               </div>
               <div class="col-4">
                 <div class="field-checkbox">
-                  <p-checkbox id="hiddenFeatureStatus" formControlName="hiddenFeatureStatus" [binary]="true"></p-checkbox>
-                  <label for="hiddenFeatureStatus" class="ml-2">Hidden Feature</label>
+                  <p-checkbox
+                    id="hiddenFeatureStatus"
+                    formControlName="hiddenFeatureStatus"
+                    [binary]="true"
+                  ></p-checkbox>
+                  <label for="hiddenFeatureStatus" class="ml-2"
+                    >Hidden Feature</label
+                  >
                 </div>
               </div>
               <div class="col-4">
                 <div class="field-checkbox">
-                  <p-checkbox id="isActive" formControlName="isActive" [binary]="true"></p-checkbox>
+                  <p-checkbox
+                    id="isActive"
+                    formControlName="isActive"
+                    [binary]="true"
+                  ></p-checkbox>
                   <label for="isActive" class="ml-2">Active</label>
                 </div>
               </div>
@@ -115,8 +230,20 @@
           </div>
         </div>
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button type="button" [routerLink]="['/admin/app-configuration']" class="btn btn-outline-danger m-1">Cancel</button>
-          <button type="submit" [disabled]="!appConfigForm.valid" class="btn btn-primary m-1">{{ isEditMode ? 'Update' : 'Create' }}</button>
+          <button
+            type="button"
+            [routerLink]="['/admin/app-configuration']"
+            class="btn btn-outline-danger m-1"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            [disabled]="!appConfigForm.valid"
+            class="btn btn-primary m-1"
+          >
+            {{ isEditMode ? "Update" : "Create" }}
+          </button>
         </div>
       </form>
     </div>
