@@ -1,26 +1,28 @@
 <div class="col-12">
   <div class="text-start">
-    <p>
-      <strong>ID:</strong>
-      <span class="ms-2">{{ requestDetails?.id }}</span>
-    </p>
-    <p>
-      <strong>Created By:</strong>
-      <span class="ms-2">{{
-        requestDetails?.createdByName
-          ? requestDetails?.createdByName +
-            " (" +
-            requestDetails?.createdBy +
-            ")"
-          : requestDetails?.createdBy
-      }}</span>
-    </p>
-    <p>
-      <strong>Created At:</strong>
-      <span class="ms-2">{{
-        requestDetails?.createdDate | date : "MMM d, y h:mm a"
-      }}</span>
-    </p>
+    <div class="request-meta-shade mb-3 p-3 rounded">
+      <p>
+        <strong>ID:</strong>
+        <span class="ms-2">{{ requestDetails?.id }} </span>
+      </p>
+      <p>
+        <strong>Created By:</strong>
+        <span class="ms-2">{{
+          requestDetails?.createdByName
+            ? requestDetails?.createdByName +
+              " (" +
+              requestDetails?.createdBy +
+              ")"
+            : requestDetails?.createdBy
+        }}</span>
+      </p>
+      <p>
+        <strong> Created At:</strong>
+        <span class="ms-2">{{
+          requestDetails?.createdDate | date : "MMM d, y h:mm a"
+        }}</span>
+      </p>
+    </div>
     <!-- <p>
       <strong>Remarks:</strong>
       <span class="ms-2">{{requestDetails?.remarks}}</span>
