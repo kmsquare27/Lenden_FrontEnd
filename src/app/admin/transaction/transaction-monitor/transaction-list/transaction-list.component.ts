@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
-import { formatNumberWithFourDecimals, TRANSACTION_STATUS,USER_TYPE_LIST} from 'src/app/shared/common/common.constant';
+import {
+  formatNumberWithFourDecimals,
+  TRANSACTION_STATUS,
+  USER_TYPE_LIST,
+} from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -245,5 +249,35 @@ export class TransactionListComponent implements OnInit {
       { type: 'application/vnd.ms.excel' }
     );
     saveAs(file);
+  }
+
+  formatTransactionDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const [datePart, timePart] = dateStr.split(' ');
+    const [day, month, year] = datePart.split('-').map(Number);
+    const [hour, minute, second] = timePart.split(':').map(Number);
+    const dateObj = new Date(year, month - 1, day, hour, minute, second);
+    // Format: "MMM d, y" (e.g., "Jul 9, 2025")
+    return dateObj.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'Asia/Dhaka',
+    });
+  }
+
+  formatTransactionTime(dateStr: string): string {
+    if (!dateStr) return '';
+    const [datePart, timePart] = dateStr.split(' ');
+    const [day, month, year] = datePart.split('-').map(Number);
+    const [hour, minute, second] = timePart.split(':').map(Number);
+    const dateObj = new Date(year, month - 1, day, hour, minute, second);
+    // Format: "h:mm a" (e.g., "5:14 PM")
+    return dateObj.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Asia/Dhaka',
+    });
   }
 }
