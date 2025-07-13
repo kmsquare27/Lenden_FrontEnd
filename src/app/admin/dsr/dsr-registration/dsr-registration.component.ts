@@ -235,6 +235,60 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Maps gender value from API to dropdown option
+   */
+  private mapGenderValue(genderLabel: string): any {
+    if (!genderLabel || !this.dropdownOptions.GENDER) {
+      return null;
+    }
+
+    const normalizedLabel = genderLabel.toLowerCase().trim();
+
+    // Try exact match first
+    let genderOption = this.dropdownOptions.GENDER.find(
+      (opt: any) => opt.label?.toLowerCase() === normalizedLabel
+    );
+
+    // Try value match
+    if (!genderOption) {
+      genderOption = this.dropdownOptions.GENDER.find(
+        (opt: any) => opt.value?.toLowerCase() === normalizedLabel
+      );
+    }
+
+    // Try partial match
+    if (!genderOption) {
+      genderOption = this.dropdownOptions.GENDER.find(
+        (opt: any) =>
+          opt.label?.toLowerCase().includes(normalizedLabel) ||
+          opt.value?.toLowerCase().includes(normalizedLabel)
+      );
+    }
+
+    // Try common variations
+    if (!genderOption) {
+      const variations: { [key: string]: string[] } = {
+        male: ['m', 'male', 'man', 'men'],
+        female: ['f', 'female', 'woman', 'women'],
+        other: ['o', 'other', 'others'],
+      };
+
+      for (const [key, values] of Object.entries(variations)) {
+        if (values.includes(normalizedLabel)) {
+          genderOption = this.dropdownOptions.GENDER.find(
+            (opt: any) =>
+              opt.label?.toLowerCase().includes(key) ||
+              opt.value?.toLowerCase().includes(key)
+          );
+          if (genderOption) break;
+        }
+      }
+    }
+
+    return genderOption;
+  }
+
   private loadDistricts(): Promise<void> {
     return new Promise((resolve) => {
       this.addressService.getDistricts().subscribe({
@@ -291,6 +345,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         this.originalData = removeNullAndUndefined(res.body.data);
         console.log(this.originalData);
         await this.populateFormWithDsrData(this.originalData);
+        // Make fields read-only in edit mode
+        this.makeFieldsReadOnlyInEditMode();
         this.trackFormChanges(); // Start tracking changes after population
       }
     } catch (err: unknown) {
@@ -301,6 +357,19 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         error.error?.responseMessage || 'Failed to load DSR data',
         error.error?.responseCode || 'ERROR'
       );
+    }
+  }
+
+  private makeFieldsReadOnlyInEditMode(): void {
+    if (this.isEditMode) {
+      // Make phone, NID, and DOB read-only in edit mode
+      const readOnlyFields = ['phone', 'nid', 'dob'];
+      readOnlyFields.forEach((field) => {
+        const control = this.basicInfoForm.get(field);
+        if (control) {
+          control.disable();
+        }
+      });
     }
   }
 
@@ -330,10 +399,12 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     });
 
     const genderLabel = dsrData.ekycData?.gender;
+    console.log('Gender from DSR data:', genderLabel);
 
-    const genderOption = this.dropdownOptions.GENDER.find(
-      (opt: any) => opt.label === genderLabel
-    );
+    // Use the helper method for robust gender matching
+    const genderOption = this.mapGenderValue(genderLabel);
+    console.log('Found gender option:', genderOption);
+    console.log('Available gender options:', this.dropdownOptions.GENDER);
 
     if (genderOption) {
       this.basicInfoForm.patchValue({
@@ -343,17 +414,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     } else {
       console.log('Gender option not found for:', dsrData.ekycData?.gender);
       console.log('Available gender options:', this.dropdownOptions.GENDER);
-
-      // Fallback: Try to match by value if label doesn't match
-      const fallbackOption = this.dropdownOptions.GENDER.find(
-        (opt: any) => opt.value === genderLabel
-      );
-      if (fallbackOption) {
-        this.basicInfoForm.patchValue({
-          gender: fallbackOption.value,
-        });
-        console.log('Used fallback gender option:', fallbackOption);
-      }
     }
 
     // Set Distributor Wallet No
@@ -765,9 +825,11 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
   }
 
   onPhoneChange(): void {
-    const phoneValue = this.basicInfoForm.get('phone')?.value;
-    this.walletNo = phoneValue;
-    this.basicInfoForm.patchValue({ walletNo: phoneValue });
+    if (!this.isEditMode) {
+      const phoneValue = this.basicInfoForm.get('phone')?.value;
+      this.walletNo = phoneValue;
+      this.basicInfoForm.patchValue({ walletNo: phoneValue });
+    }
   }
 
   onPresentDistrictChange(): void {
@@ -869,16 +931,12 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       this.dsrRegistration.getDropdownData(dropdownType).subscribe({
         next: (response: any) => {
           if (response?.data) {
-            if (dropdownType === 'GENDER') {
-              this.dropdownOptions[dropdownType] = response.data.map(
-                (option: any) => ({
-                  label: option.value,
-                  value: option.key,
-                })
-              );
-            } else {
-              this.dropdownOptions[dropdownType] = response.data;
-            }
+            this.dropdownOptions[dropdownType] = response.data.map(
+              (item: any) => ({
+                label: item.value,
+                value: item.key,
+              })
+            );
             console.log(
               `${dropdownType} options loaded:`,
               this.dropdownOptions[dropdownType]
@@ -1111,6 +1169,11 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
     // Compare basicInfo
     for (const key of Object.keys(currentFormValues.basicInfo)) {
+      // Skip read-only fields in edit mode
+      if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+        continue;
+      }
+
       const initialValue = normalizeValue(
         this.initialFormValues.basicInfo?.[key]
       );
@@ -1553,5 +1616,41 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     if (this.formChangesSubscription) {
       this.formChangesSubscription.unsubscribe();
     }
+  }
+
+  public isFormValid(form: FormGroup): boolean {
+    if (this.isEditMode) {
+      // In edit mode, we need to check if the form is valid considering disabled controls
+      const disabledControls: { [key: string]: boolean } = {};
+
+      // Store which controls were disabled
+      Object.keys(this.basicInfoForm.controls).forEach((key) => {
+        const control = this.basicInfoForm.get(key);
+        if (control?.disabled) {
+          disabledControls[key] = true;
+          control.enable();
+        }
+      });
+
+      const isValid =
+        this.basicInfoForm.valid &&
+        this.introducerInfoForm.valid &&
+        this.attachmentInfoForm.valid;
+
+      // Re-disable the controls that were disabled
+      Object.keys(disabledControls).forEach((key) => {
+        const control = this.basicInfoForm.get(key);
+        if (control) {
+          control.disable();
+        }
+      });
+
+      return isValid;
+    }
+    return (
+      this.basicInfoForm.valid &&
+      this.introducerInfoForm.valid &&
+      this.attachmentInfoForm.valid
+    );
   }
 }
