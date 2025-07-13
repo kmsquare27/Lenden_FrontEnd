@@ -288,6 +288,8 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.originalData = removeNullAndUndefined(res.body.data);
           this.populateFormWithMerchantData(this.originalData).then(() => {
+            // Make fields read-only in edit mode
+            this.makeFieldsReadOnlyInEditMode();
             this.getMerchantBankList(mobile);
             this.trackFormChanges();
           });
@@ -314,19 +316,195 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     });
   }
 
+  private mapGenderValue(genderValue: string): string {
+    if (!genderValue) return '';
+
+    // Ensure dropdown options are loaded
+    if (!this.dropdownOptions.GENDER.length) {
+      console.warn('Gender dropdown options not loaded');
+      return '';
+    }
+
+    // Try exact match first (label or value)
+    const exactMatch = this.dropdownOptions.GENDER.find(
+      (opt: DropdownOption) =>
+        opt.label?.toLowerCase() === genderValue?.toLowerCase() ||
+        opt.value?.toLowerCase() === genderValue?.toLowerCase()
+    );
+    if (exactMatch) {
+      console.log('Exact match found:', exactMatch.value);
+      return exactMatch.value;
+    }
+
+    // Try partial match
+    const partialMatch = this.dropdownOptions.GENDER.find(
+      (opt: DropdownOption) =>
+        opt.label?.toLowerCase().includes(genderValue?.toLowerCase()) ||
+        opt.value?.toLowerCase().includes(genderValue?.toLowerCase())
+    );
+    if (partialMatch) {
+      console.log('Partial match found:', partialMatch.value);
+      return partialMatch.value;
+    }
+
+    // Handle common variations
+    const genderLower = genderValue?.toLowerCase();
+    if (genderLower === 'male' || genderLower === 'm') {
+      const maleOption = this.dropdownOptions.GENDER.find(
+        (opt: DropdownOption) =>
+          opt.label?.toLowerCase().includes('male') ||
+          opt.value?.toLowerCase().includes('male')
+      );
+      if (maleOption) return maleOption.value;
+    } else if (genderLower === 'female' || genderLower === 'f') {
+      const femaleOption = this.dropdownOptions.GENDER.find(
+        (opt: DropdownOption) =>
+          opt.label?.toLowerCase().includes('female') ||
+          opt.value?.toLowerCase().includes('female')
+      );
+      if (femaleOption) return femaleOption.value;
+    } else if (genderLower === 'other' || genderLower === 'o') {
+      const otherOption = this.dropdownOptions.GENDER.find(
+        (opt: DropdownOption) =>
+          opt.label?.toLowerCase().includes('other') ||
+          opt.value?.toLowerCase().includes('other')
+      );
+      if (otherOption) return otherOption.value;
+    }
+
+    console.warn('No gender match found for:', genderValue);
+    return '';
+  }
+
+  private mapBusinessTypeValue(businessTypeValue: string): string {
+    if (!businessTypeValue) return '';
+
+    // Ensure dropdown options are loaded
+    if (!this.dropdownOptions.BUSINESS_TYPE.length) {
+      console.warn('Business type dropdown options not loaded');
+      return '';
+    }
+
+    // Try exact match first (label or value)
+    const exactMatch = this.dropdownOptions.BUSINESS_TYPE.find(
+      (opt: DropdownOption) =>
+        opt.label?.toLowerCase() === businessTypeValue?.toLowerCase() ||
+        opt.value?.toLowerCase() === businessTypeValue?.toLowerCase()
+    );
+    if (exactMatch) {
+      console.log('Exact business type match found:', exactMatch.value);
+      return exactMatch.value;
+    }
+
+    // Try partial match
+    const partialMatch = this.dropdownOptions.BUSINESS_TYPE.find(
+      (opt: DropdownOption) =>
+        opt.label?.toLowerCase().includes(businessTypeValue?.toLowerCase()) ||
+        opt.value?.toLowerCase().includes(businessTypeValue?.toLowerCase())
+    );
+    if (partialMatch) {
+      console.log('Partial business type match found:', partialMatch.value);
+      return partialMatch.value;
+    }
+
+    // Handle common variations
+    const businessTypeLower = businessTypeValue?.toLowerCase();
+    if (businessTypeLower === 'physical' || businessTypeLower === 'p') {
+      const physicalOption = this.dropdownOptions.BUSINESS_TYPE.find(
+        (opt: DropdownOption) =>
+          opt.label?.toLowerCase().includes('physical') ||
+          opt.value?.toLowerCase().includes('physical')
+      );
+      if (physicalOption) return physicalOption.value;
+    } else if (businessTypeLower === 'digital' || businessTypeLower === 'd') {
+      const digitalOption = this.dropdownOptions.BUSINESS_TYPE.find(
+        (opt: DropdownOption) =>
+          opt.label?.toLowerCase().includes('digital') ||
+          opt.value?.toLowerCase().includes('digital')
+      );
+      if (digitalOption) return digitalOption.value;
+    } else if (businessTypeLower === 'hybrid' || businessTypeLower === 'h') {
+      const hybridOption = this.dropdownOptions.BUSINESS_TYPE.find(
+        (opt: DropdownOption) =>
+          opt.label?.toLowerCase().includes('hybrid') ||
+          opt.value?.toLowerCase().includes('hybrid')
+      );
+      if (hybridOption) return hybridOption.value;
+    }
+
+    console.warn('No business type match found for:', businessTypeValue);
+    return '';
+  }
+
+  private makeFieldsReadOnlyInEditMode(): void {
+    if (this.isEditMode) {
+      // Disable phone, NID, and DOB fields in edit mode
+      this.basicInfoForm.get('phone')?.disable();
+      this.basicInfoForm.get('nid')?.disable();
+      this.basicInfoForm.get('dob')?.disable();
+
+      console.log('Fields made read-only in edit mode: phone, nid, dob');
+    }
+  }
+
   private async populateFormWithMerchantData(merchantData: any): Promise<void> {
     try {
-      const genderOption = this.dropdownOptions.GENDER.find(
-        (opt: DropdownOption) => opt.value === merchantData.ekycData?.gender
+      // Ensure dropdown options are loaded
+      if (
+        !this.dropdownOptions.GENDER.length ||
+        !this.dropdownOptions.OCCUPATION.length ||
+        !this.dropdownOptions.BUSINESS_TYPE.length
+      ) {
+        console.warn('Dropdown options not loaded yet, waiting...');
+        // Wait for dropdown options to be loaded
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        // Check again after waiting
+        if (!this.dropdownOptions.BUSINESS_TYPE.length) {
+          console.warn(
+            'Business type dropdown options still not loaded after waiting'
+          );
+        }
+      }
+
+      const genderOption = this.mapGenderValue(merchantData.ekycData?.gender);
+      console.log(
+        'Gender mapping:',
+        merchantData.ekycData?.gender,
+        '→',
+        genderOption
       );
+
       const occupationOption = this.dropdownOptions.OCCUPATION.find(
         (opt: DropdownOption) =>
+          opt.label === merchantData.basicInformation?.occupation ||
           opt.value === merchantData.basicInformation?.occupation
       );
-      const businessTypeOption = this.dropdownOptions.BUSINESS_TYPE.find(
-        (opt: DropdownOption) =>
-          opt.value === merchantData.userDetails?.typeOfBusiness
+      console.log(
+        'Occupation mapping:',
+        merchantData.basicInformation?.occupation,
+        '→',
+        occupationOption
       );
+
+      const businessTypeOption = this.mapBusinessTypeValue(
+        merchantData.userDetails?.typeOfBusiness
+      );
+      console.log(
+        'Business type mapping:',
+        merchantData.userDetails?.typeOfBusiness,
+        '→',
+        businessTypeOption
+      );
+      console.log(
+        'Available business type options:',
+        this.dropdownOptions.BUSINESS_TYPE
+      );
+      console.log('Business type dropdown structure:', {
+        originalValue: merchantData.userDetails?.typeOfBusiness,
+        mappedValue: businessTypeOption,
+        dropdownOptions: this.dropdownOptions.BUSINESS_TYPE,
+      });
 
       // Basic Info
       this.basicInfoForm.patchValue({
@@ -334,8 +512,8 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         phone: merchantData.phoneNo || '',
         walletNo: merchantData.phoneNo || '',
         fullName: merchantData.ekycData?.fullName || '',
-        occupation: occupationOption ? occupationOption.key : '',
-        gender: genderOption ? genderOption.key : '',
+        occupation: occupationOption?.value || null,
+        gender: genderOption || null,
         nid: merchantData.ekycData?.nid || '',
         email: merchantData.basicInformation?.email || '',
         dob: merchantData.ekycData?.dob
@@ -411,7 +589,10 @@ export class OnboardingComponent implements OnInit, OnDestroy {
 
       this.businessInfoForm.patchValue({
         businessName: merchantData.userDetails?.businessName || '',
-        businessType: businessTypeOption ? businessTypeOption.key : '',
+        businessType:
+          businessTypeOption ||
+          merchantData.userDetails?.typeOfBusiness ||
+          null,
         businessAddress: merchantData.userDetails?.businessAddress || '',
       });
 
@@ -506,6 +687,31 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       // Mark form as pristine and untouched
       this.registrationForm.markAsPristine();
       this.registrationForm.markAsUntouched();
+      this.basicInfoForm.markAsPristine();
+      this.basicInfoForm.markAsUntouched();
+      this.businessInfoForm.markAsPristine();
+      this.businessInfoForm.markAsUntouched();
+      this.bankInfoForm.markAsPristine();
+      this.bankInfoForm.markAsUntouched();
+      this.introducerInfoForm.markAsPristine();
+      this.introducerInfoForm.markAsUntouched();
+      this.licenseInfoForm.markAsPristine();
+      this.licenseInfoForm.markAsUntouched();
+      this.attachmentInfoForm.markAsPristine();
+      this.attachmentInfoForm.markAsUntouched();
+
+      console.log('=== Form Population Complete ===');
+      console.log('Initial form values set:', this.initialFormValues);
+      console.log('Form pristine status after population:', {
+        registrationForm: this.registrationForm.pristine,
+        basicInfoForm: this.basicInfoForm.pristine,
+        businessInfoForm: this.businessInfoForm.pristine,
+        bankInfoForm: this.bankInfoForm.pristine,
+        introducerInfoForm: this.introducerInfoForm.pristine,
+        licenseInfoForm: this.licenseInfoForm.pristine,
+        attachmentInfoForm: this.attachmentInfoForm.pristine,
+      });
+      console.log('=== END Form Population ===');
     } catch (error) {
       console.error('Error populating form:', error);
       this.alertService.showCommonAlertMessage(
@@ -571,11 +777,13 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     }
   }
   onPhoneChange(): void {
-    const phoneValue = this.basicInfoForm.get('phone')?.value;
-    this.walletNo = phoneValue;
-    this.basicInfoForm.patchValue({
-      walletNo: phoneValue,
-    });
+    if (!this.isEditMode) {
+      const phoneValue = this.basicInfoForm.get('phone')?.value;
+      this.walletNo = phoneValue;
+      this.basicInfoForm.patchValue({
+        walletNo: phoneValue,
+      });
+    }
   }
   loadDistricts() {
     this.addressService.getDistricts().subscribe(
@@ -782,7 +990,12 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     this.dropdownservice.getDropdownData(dropdownType).subscribe(
       (response: any) => {
         if (response?.data) {
-          this.dropdownOptions[dropdownType] = response.data;
+          this.dropdownOptions[dropdownType] = response.data.map(
+            (item: any) => ({
+              label: item.value,
+              value: item.key,
+            })
+          );
         }
       },
       (error) => {
@@ -794,10 +1007,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     const formValue = this.registrationForm.value;
 
     const basicInformation = {
-      occupation:
-        formValue.basicInfo?.occupation?.key ||
-        formValue.basicInfo?.occupation ||
-        null,
+      occupation: formValue.basicInfo?.occupation || null,
       email: formValue.basicInfo?.email || null,
     };
 
@@ -899,17 +1109,33 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
         if (res.body?.data) {
+          // Extract file id robustly (supports both string and object responses)
+          let fileId = res.body.data;
+          if (typeof fileId === 'object' && fileId.id) {
+            fileId = fileId.id;
+          }
+
           // Update form control and preview
-          this.attachmentInfoForm.get(fieldName)?.setValue(res.body.data);
+          this.attachmentInfoForm.get(fieldName)?.setValue(fileId);
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
-          this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
+          this.imagePreview[fieldName] = this.getImageUrl(fileId);
           this.attachmentInfoForm.markAsDirty();
+          this.registrationForm.markAsDirty();
+
+          console.log(`Attachment changed - ${fieldName}:`, fileId);
+          console.log('Form dirty status after attachment change:', {
+            attachmentInfoForm: this.attachmentInfoForm.dirty,
+            registrationForm: this.registrationForm.dirty,
+          });
 
           // Clear the file input
           const fileUpload = this.getFileUploadComponent(fieldName);
           if (fileUpload) {
             fileUpload.clear();
           }
+
+          // Trigger change detection after successful upload
+          this.triggerChangeDetection();
 
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
@@ -933,9 +1159,32 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     if (!this.registrationForm.valid) return;
 
+    // Force change detection check before submission
+    this.checkForChanges();
+
     const formData = this.prepareRequestPayload();
 
     if (this.isEditMode) {
+      console.log('=== EDIT MODE SUBMISSION DEBUG ===');
+      console.log('Has changes:', this.hasChanges);
+      console.log('Form dirty status:', {
+        basicInfoForm: this.basicInfoForm.dirty,
+        businessInfoForm: this.businessInfoForm.dirty,
+        bankInfoForm: this.bankInfoForm.dirty,
+        introducerInfoForm: this.introducerInfoForm.dirty,
+        licenseInfoForm: this.licenseInfoForm.dirty,
+        attachmentInfoForm: this.attachmentInfoForm.dirty,
+        registrationForm: this.registrationForm.dirty,
+      });
+      console.log(
+        'Current attachment values:',
+        this.attachmentInfoForm.getRawValue()
+      );
+      console.log(
+        'Initial attachment values:',
+        this.initialFormValues?.attachmentInfo
+      );
+
       if (!this.hasChanges) {
         this.alertService.showAlertMessage('No changes detected', 'WARNING');
         return;
@@ -1086,6 +1335,42 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   getImageUrl(imageData: string): string {
     return this.commonService.getImageUrl(imageData);
   }
+  private triggerChangeDetection(): void {
+    console.log('Manually triggering change detection...');
+    this.checkForChanges();
+  }
+
+  public resetFormToOriginalState(): void {
+    if (this.initialFormValues) {
+      console.log('Resetting form to original state...');
+      this.basicInfoForm.patchValue(this.initialFormValues.basicInfo);
+      this.businessInfoForm.patchValue(this.initialFormValues.businessInfo);
+      this.bankInfoForm.patchValue(this.initialFormValues.bankInfo);
+      this.introducerInfoForm.patchValue(this.initialFormValues.introducerInfo);
+      this.licenseInfoForm.patchValue(this.initialFormValues.licenseInfo);
+      this.attachmentInfoForm.patchValue(this.initialFormValues.attachmentInfo);
+
+      // Reset form states
+      this.registrationForm.markAsPristine();
+      this.registrationForm.markAsUntouched();
+      this.basicInfoForm.markAsPristine();
+      this.basicInfoForm.markAsUntouched();
+      this.businessInfoForm.markAsPristine();
+      this.businessInfoForm.markAsUntouched();
+      this.bankInfoForm.markAsPristine();
+      this.bankInfoForm.markAsUntouched();
+      this.introducerInfoForm.markAsPristine();
+      this.introducerInfoForm.markAsUntouched();
+      this.licenseInfoForm.markAsPristine();
+      this.licenseInfoForm.markAsUntouched();
+      this.attachmentInfoForm.markAsPristine();
+      this.attachmentInfoForm.markAsUntouched();
+
+      this.hasChanges = false;
+      console.log('Form reset to original state');
+    }
+  }
+
   private getFileUploadComponent(fieldName: string): any {
     const components = this.fileUploads.toArray();
     switch (fieldName) {
@@ -1405,18 +1690,26 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       this.formChangesSubscription.unsubscribe();
     }
 
-    this.formChangesSubscription = merge(
-      this.basicInfoForm.valueChanges,
-      this.businessInfoForm.valueChanges,
-      this.bankInfoForm.valueChanges,
-      this.introducerInfoForm.valueChanges,
-      this.licenseInfoForm.valueChanges,
-      this.attachmentInfoForm.valueChanges
-    )
-      .pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe(() => {
-        this.checkForChanges();
-      });
+    if (this.initialFormValues) {
+      console.log('Starting form change tracking...');
+      this.formChangesSubscription = merge(
+        this.basicInfoForm.valueChanges,
+        this.businessInfoForm.valueChanges,
+        this.bankInfoForm.valueChanges,
+        this.introducerInfoForm.valueChanges,
+        this.licenseInfoForm.valueChanges,
+        this.attachmentInfoForm.valueChanges
+      )
+        .pipe(debounceTime(300), distinctUntilChanged())
+        .subscribe(() => {
+          console.log('Form change detected, checking for changes...');
+          this.checkForChanges();
+        });
+    } else {
+      console.log(
+        'Form change tracking not started: initialFormValues not set'
+      );
+    }
   }
 
   private checkForChanges(): void {
@@ -1434,12 +1727,37 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       currentData
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
+
+    // Debug logging for change detection
+    console.log('=== CHANGE DETECTION DEBUG ===');
+    console.log('Has changes:', this.hasChanges);
+    console.log('Changed properties:', changedProperties);
+    console.log('Form dirty status:', {
+      basicInfoForm: this.basicInfoForm.dirty,
+      businessInfoForm: this.businessInfoForm.dirty,
+      bankInfoForm: this.bankInfoForm.dirty,
+      introducerInfoForm: this.introducerInfoForm.dirty,
+      licenseInfoForm: this.licenseInfoForm.dirty,
+      attachmentInfoForm: this.attachmentInfoForm.dirty,
+      registrationForm: this.registrationForm.dirty,
+    });
     console.log(
-      'Has changes:',
-      this.hasChanges,
-      'Changed properties:',
-      changedProperties
+      'Current attachment values:',
+      this.attachmentInfoForm.getRawValue()
     );
+    console.log(
+      'Initial attachment values:',
+      this.initialFormValues?.attachmentInfo
+    );
+    console.log('Original data structure:', {
+      ekycData: this.originalData.ekycData,
+      userDetails: this.originalData.userDetails,
+    });
+    console.log('Current data structure:', {
+      ekycData: currentData.ekycData,
+      userDetails: currentData.userDetails,
+    });
+    console.log('=== END CHANGE DETECTION DEBUG ===');
   }
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
@@ -1494,8 +1812,13 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       attachmentInfo: {},
     };
 
-    // Check Basic Info
+    // Check Basic Info (exclude read-only fields in edit mode)
     for (const key of Object.keys(currentFormValues.basicInfo)) {
+      // Skip read-only fields in edit mode
+      if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+        continue;
+      }
+
       const initialValue = normalizeValue(
         this.initialFormValues.basicInfo?.[key]
       );
@@ -1737,21 +2060,44 @@ export class OnboardingComponent implements OnInit, OnDestroy {
             : field === 'tradeLicense'
             ? 'tradeLicenseAttachment'
             : `${field}ImageData`;
-        if (
-          normalizeValue(
-            originalData.ekycData?.[formField] ||
-              originalData.userDetails?.[formField]
-          ) !==
-          normalizeValue(
-            currentData.ekycData?.[formField] ||
-              currentData.userDetails?.[formField]
-          )
-        ) {
+
+        const originalValue = normalizeValue(
+          originalData.ekycData?.[formField] ||
+            originalData.userDetails?.[formField]
+        );
+        const currentValue = normalizeValue(
+          currentData.ekycData?.[formField] ||
+            currentData.userDetails?.[formField]
+        );
+
+        console.log(`Attachment comparison for ${field}:`, {
+          originalValue,
+          currentValue,
+          formField,
+          hasChanged: originalValue !== currentValue,
+        });
+
+        if (originalValue !== currentValue) {
           if (field === 'tradeLicense') {
             attachmentChanges[formField] = currentData.userDetails[formField];
           } else {
             attachmentChanges[formField] = currentData.ekycData[formField];
           }
+          console.log(
+            `Attachment change detected for ${field}: ${attachmentChanges[formField]}`
+          );
+        }
+      });
+
+      // Separate attachment changes by their target location
+      const ekycAttachmentChanges: any = {};
+      const userDetailsAttachmentChanges: any = {};
+
+      Object.keys(attachmentChanges).forEach((key) => {
+        if (key === 'tradeLicenseAttachment') {
+          userDetailsAttachmentChanges[key] = attachmentChanges[key];
+        } else {
+          ekycAttachmentChanges[key] = attachmentChanges[key];
         }
       });
 
@@ -1759,14 +2105,20 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       if (Object.keys(basicInfoChanges).length > 0) {
         changes.basicInformation = basicInfoChanges;
       }
-      if (Object.keys(userDetailsChanges).length > 0) {
-        changes.userDetails = userDetailsChanges;
+      if (
+        Object.keys(userDetailsChanges).length > 0 ||
+        Object.keys(userDetailsAttachmentChanges).length > 0
+      ) {
+        changes.userDetails = {
+          ...userDetailsChanges,
+          ...userDetailsAttachmentChanges,
+        };
       }
       if (
         Object.keys(ekycDataChanges).length > 0 ||
-        Object.keys(attachmentChanges).length > 0
+        Object.keys(ekycAttachmentChanges).length > 0
       ) {
-        changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
+        changes.ekycData = { ...ekycDataChanges, ...ekycAttachmentChanges };
       }
       if (Object.keys(bankInfoChanges).length > 0) {
         changes.bankInformation = bankInfoChanges;
@@ -1779,11 +2131,29 @@ export class OnboardingComponent implements OnInit, OnDestroy {
 
   public isFormValid(form: FormGroup): boolean {
     if (this.isEditMode) {
-      return (
+      // In edit mode, we need to check if the form is valid considering disabled controls
+      const disabledControls: { [key: string]: boolean } = {};
+
+      // Store which controls were disabled
+      Object.keys(this.basicInfoForm.controls).forEach((key) => {
+        const control = this.basicInfoForm.get(key);
+        if (control?.disabled) {
+          disabledControls[key] = true;
+          control.enable();
+        }
+      });
+
+      const isValid =
         this.basicInfoForm.valid &&
         this.businessInfoForm.valid &&
-        this.introducerInfoForm.valid
-      );
+        this.introducerInfoForm.valid;
+
+      // Re-disable the controls that were disabled
+      Object.keys(disabledControls).forEach((key) => {
+        this.basicInfoForm.get(key)?.disable();
+      });
+
+      return isValid;
     }
     return form.valid;
   }

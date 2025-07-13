@@ -1,7 +1,13 @@
 <div class="col-12 user-details-wrapper">
   <div class="card user-details-card" *ngIf="userInfo">
     <div class="user-avatar-container">
-      <img *ngIf="userInfo.imageUrl; else noAvatar" [src]="userInfo.imageUrl" class="user-avatar" alt="User Avatar" />
+      <img
+        *ngIf="userImageUrl; else noAvatar"
+        [src]="userImageUrl"
+        class="user-avatar"
+        alt="User Avatar"
+        (error)="onImageError()"
+      />
       <ng-template #noAvatar>
         <div class="user-avatar user-avatar-placeholder">
           <i class="pi pi-user"></i>
@@ -15,54 +21,68 @@
       <div class="p-fluid p-formgrid grid">
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="firstname">First Name</h5>
-          <p>{{userInfo.firstName}}</p>
+          <p>{{ userInfo.firstName }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="lastname">Last Name</h5>
-          <p>{{userInfo.lastName}}</p>
+          <p>{{ userInfo.lastName }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="username">Username</h5>
-          <p>{{userInfo.userName}}</p>
+          <p>{{ userInfo.userName }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="email">Email</h5>
-          <p>{{userInfo.email}}</p>
+          <p>{{ userInfo.email }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="role">Role</h5>
-          <p *ngFor="let role of userInfo?.roleList; let last = last">{{role.roleName}}{{!last ? ', ' : ''}}</p>
+          <p *ngFor="let role of userInfo?.roleList; let last = last">
+            {{ role.roleName }}{{ !last ? ", " : "" }}
+          </p>
         </div>
-        <div *ngIf="userInfo.phoneNumber" class="field m-3 col-lg-6 col-md-12 col-sm-12">
+        <div
+          *ngIf="userInfo.phoneNumber"
+          class="field m-3 col-lg-6 col-md-12 col-sm-12"
+        >
           <h5 htmlFor="phone">Phone</h5>
-          <p>{{userInfo.phoneNumber}}</p>
+          <p>{{ userInfo.phoneNumber }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="dob">Date of Birth</h5>
-          <p>{{userInfo.dob || '-'}}</p>
+          <p>{{ userInfo.dob || "-" }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="nid">NID</h5>
-          <p>{{userInfo.nid || '-'}}</p>
+          <p>{{ userInfo.nid || "-" }}</p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="gender">Gender</h5>
-          <p><i class="pi pi-user" *ngIf="userInfo.gender === 'Male'"></i><i class="pi pi-user" *ngIf="userInfo.gender === 'Female'"></i> {{userInfo.gender || '-'}}</p>
+          <p>
+            <i class="pi pi-user" *ngIf="userInfo.gender === 'Male'"></i
+            ><i class="pi pi-user" *ngIf="userInfo.gender === 'Female'"></i>
+            {{ userInfo.gender || "-" }}
+          </p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="presentAddress">Present Address</h5>
-          <p><i class="pi pi-map-marker"></i> {{userInfo.presentAddress || '-'}}</p>
+          <p>
+            <i class="pi pi-map-marker"></i>
+            {{ userInfo.presentAddress || "-" }}
+          </p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="permanentAddress">Permanent Address</h5>
-          <p><i class="pi pi-map-marker"></i> {{userInfo.permanentAddress || '-'}}</p>
+          <p>
+            <i class="pi pi-map-marker"></i>
+            {{ userInfo.permanentAddress || "-" }}
+          </p>
         </div>
         <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
           <h5 htmlFor="isActive">Is Active</h5>
-          <p>{{userInfo.active ? 'Active' : 'Inactive'}}</p>
+          <p>{{ userInfo.active ? "Active" : "Inactive" }}</p>
         </div>
       </div>
     </div>
   </div>
 </div>
-  

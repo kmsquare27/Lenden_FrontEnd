@@ -307,8 +307,10 @@
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['phone'].touched &&
-                    basicInfoForm.controls['phone'].invalid
+                    basicInfoForm.controls['phone'].invalid,
+                  'bg-gray-100 cursor-not-allowed': isEditMode
                 }"
+                [readonly]="isEditMode"
                 (input)="onPhoneChange()"
               />
               <small
@@ -383,8 +385,10 @@
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['nid'].touched &&
-                    basicInfoForm.controls['nid'].invalid
+                    basicInfoForm.controls['nid'].invalid,
+                  'bg-gray-100 cursor-not-allowed': isEditMode
                 }"
+                [readonly]="isEditMode"
               />
               <div class="mt-1">
                 <small
@@ -423,8 +427,8 @@
               </label>
               <p-dropdown
                 [options]="dropdownOptions.GENDER"
-                optionLabel="value"
-                optionValue="key"
+                optionLabel="label"
+                optionValue="value"
                 formControlName="gender"
                 [placeholder]="'Select Gender'"
                 [showClear]="true"
@@ -472,6 +476,7 @@
                 [defaultDate]="defaultCalendarDate"
                 [maxDate]="defaultCalendarDate"
                 [readonlyInput]="true"
+                [disabled]="isEditMode"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['dob'].touched &&
@@ -1116,9 +1121,7 @@
           *ngIf="currentStep === steps.length - 1"
           type="submit"
           class="px-6 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white transition-colors duration-300"
-          [disabled]="
-            !isEditMode ? registrationForm.invalid : !registrationForm.valid
-          "
+          [disabled]="!isFormValid(registrationForm)"
         >
           <i class="fas fa-check mr-2"></i>
           {{ isEditMode ? "Update" : "Submit" }}

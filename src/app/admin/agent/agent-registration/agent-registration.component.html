@@ -253,6 +253,10 @@
                 type="tel"
                 placeholder="Ex. 01XXXXXXXXX"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [readonly]="isEditMode"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }"
                 (input)="onPhoneChange()"
               />
               <span
@@ -333,6 +337,10 @@
                 formControlName="nid"
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [readonly]="isEditMode"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }"
               />
 
               <span
@@ -378,8 +386,8 @@
               </label>
               <p-dropdown
                 [options]="dropdownOptions.GENDER"
-                optionLabel="value"
-                optionValue="key"
+                optionLabel="label"
+                optionValue="value"
                 formControlName="gender"
                 [placeholder]="'Select Gender'"
                 [showClear]="true"
@@ -416,7 +424,9 @@
               >
             </div> -->
             <div class="mb-4">
-              <label for="occupation">Occupation <span class="text-red-400">*</span></label>
+              <label for="occupation"
+                >Occupation <span class="text-red-400">*</span></label
+              >
               <p-dropdown
                 id="occupation"
                 formControlName="occupation"
@@ -449,10 +459,12 @@
                 [defaultDate]="defaultCalendarDate"
                 [maxDate]="defaultCalendarDate"
                 [readonlyInput]="true"
+                [disabled]="isEditMode"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['dob'].touched &&
-                    basicInfoForm.controls['dob'].invalid
+                    basicInfoForm.controls['dob'].invalid,
+                  'opacity-50 cursor-not-allowed': isEditMode
                 }"
               >
               </p-calendar>
@@ -1016,80 +1028,6 @@
           </div>
         </div>
       </div>
-
-      <!-- <div *ngIf="currentStep === 2" [formGroup]="bankInfoForm">
-        <div class="p-4 bg-white border rounded shadow-lg">
-          <div class="flex flex-wrap gap-4">
-            <div class="mb-1 w-[48%]">
-              <label for="accountNumber" class="block font-semibold">Account No <span
-                  class="text-red-400">*</span></label>
-
-              <input id="accountNumber" formControlName="accountNumber" type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400" />
-              <span *ngIf="
-                  bankInfoForm.get('accountNumber')?.touched &&
-                  bankInfoForm.get('accountNumber')?.hasError('required')
-                " class="text-red-500 text-sm">
-                Field is required
-              </span>
-            </div>
-            <div class="mb-1 w-[48%]">
-              <label for="accountName" class="block font-semibold">Account Name <span
-                  class="text-red-400">*</span></label>
-
-              <input id="accountName" formControlName="accountName" type="text"
-                class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400" />
-              <span *ngIf="
-                  bankInfoForm.get('accountName')?.touched &&
-                  bankInfoForm.get('accountName')?.hasError('required')
-                " class="text-red-500 text-sm">
-                Field is required
-              </span>
-            </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="bankName" class="block font-semibold">
-                Select Bank <span class="text-red-400">*</span>
-              </label>
-              <p-dropdown id="bank" [options]="bankList" optionLabel="label" optionValue="value"
-                formControlName="bankName" [placeholder]="'Select Bank'" [showClear]="true"
-                (onChange)="onBankNameChange()"></p-dropdown>
-              <span *ngIf="
-                  bankInfoForm.get('bankName')?.touched &&
-                  bankInfoForm.get('bankName')?.hasError('required')
-                " class="text-red-500 text-sm">
-                Field is required
-              </span>
-            </div>
-
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="branchList" class="block font-semibold">
-                Select Bank Branch <span class="text-red-400">*</span>
-              </label>
-              <p-dropdown id="bank" [options]="branchList" optionLabel="branchName" formControlName="branchName"
-                [placeholder]="'Select Bank Branch'" [showClear]="true" styleClass="w-full"
-                (onChange)="onBranchChange($event)"></p-dropdown>
-              <span *ngIf="
-                  bankInfoForm.get('branchName')?.touched &&
-                  bankInfoForm.get('branchName')?.hasError('required')
-                " class="text-red-500 text-sm">
-                Field is required
-              </span>
-            </div>
-            <div class="w-full md:w-[48%] mb-1">
-              <label for="routingNumber" class="block font-semibold">
-                Routing Number <span class="text-red-400">*</span>
-              </label>
-              <input pInputText formControlName="routingNumber" class="w-full" readonly />
-              <span *ngIf="
-                  bankInfoForm.get('routingNumber')?.touched &&
-                  bankInfoForm.get('routingNumber')?.hasError('required')
-                " class="text-red-500 text-sm">
-                Field is required
-              </span>
-            </div>
-          </div>
-        </div>
-      </div> -->
 
       <div
         *ngIf="currentStep === 2"

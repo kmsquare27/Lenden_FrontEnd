@@ -13,9 +13,9 @@
       ></i>
       <span class="text-md">
         {{
-        isEditMode
-        ? "Edit PRA Information"
-        : "Account Creation – PRA Registration"
+          isEditMode
+            ? "Edit PRA Information"
+            : "Account Creation – PRA Registration"
         }}
       </span>
     </div>
@@ -181,6 +181,10 @@
                 formControlName="phone"
                 type="tel"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }"
+                [readonly]="isEditMode"
                 (input)="onPhoneChange()"
               />
               <span
@@ -243,6 +247,10 @@
                 formControlName="nid"
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }"
+                [readonly]="isEditMode"
               />
 
               <span
@@ -279,8 +287,8 @@
               </label>
               <p-dropdown
                 [options]="dropdownOptions.GENDER"
-                optionLabel="value"
-                optionValue="key"
+                optionLabel="label"
+                optionValue="value"
                 formControlName="gender"
                 [placeholder]="'Select Gender'"
                 [showClear]="true"
@@ -315,8 +323,8 @@
                 id="occupation"
                 formControlName="occupation"
                 [options]="dropdownOptions.OCCUPATION"
-                optionLabel="value"
-                optionValue="key"
+                optionLabel="label"
+                optionValue="value"
                 placeholder="Select Occupation"
                 [filter]="true"
               ></p-dropdown>
@@ -343,10 +351,12 @@
                 [defaultDate]="defaultCalendarDate"
                 [maxDate]="defaultCalendarDate"
                 [readonlyInput]="true"
+                [disabled]="isEditMode"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['dob'].touched &&
-                    basicInfoForm.controls['dob'].invalid
+                    basicInfoForm.controls['dob'].invalid,
+                  'opacity-50 cursor-not-allowed': isEditMode
                 }"
               >
               </p-calendar>
@@ -739,8 +749,8 @@
                 </label>
                 <p-dropdown
                   [options]="dropdownOptions.BUSINESS_TYPE"
-                  optionLabel="value"
-                  optionValue="key"
+                  optionLabel="label"
+                  optionValue="value"
                   formControlName="businessType"
                   [placeholder]="'Select Business Type'"
                   [showClear]="true"

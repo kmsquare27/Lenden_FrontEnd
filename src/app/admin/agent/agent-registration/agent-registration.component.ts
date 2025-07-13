@@ -5,6 +5,7 @@ import {
   OnInit,
   QueryList,
   ViewChildren,
+  ChangeDetectorRef,
 } from '@angular/core';
 import {
   FormBuilder,
@@ -146,7 +147,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     private router: Router,
     private commonService: CommonService,
     private activatedRoute: ActivatedRoute,
-    private agentDetailsService: AgentDetailsService
+    private agentDetailsService: AgentDetailsService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -157,6 +159,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       this.activatedRoute.params.subscribe((params) => {
         if (params['mobile']) {
           this.isEditMode = true;
+          this.makeFieldsReadOnlyInEditMode();
           this.loadAgentData(params['mobile']);
         }
       });
@@ -326,6 +329,76 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Makes specific fields read-only in edit mode
+   */
+  private makeFieldsReadOnlyInEditMode(): void {
+    if (this.isEditMode) {
+      // Make phone, NID, and DOB read-only in edit mode
+      const readOnlyFields = ['phone', 'nid', 'dob'];
+      readOnlyFields.forEach((field) => {
+        const control = this.basicInfoForm.get(field);
+        if (control) {
+          control.disable();
+        }
+      });
+    }
+  }
+
+  /**
+   * Maps gender value from API to dropdown option
+   */
+  private mapGenderValue(genderLabel: string): any {
+    if (!genderLabel || !this.dropdownOptions.GENDER) {
+      return null;
+    }
+
+    const normalizedLabel = genderLabel.toLowerCase().trim();
+
+    // Try exact match first
+    let genderOption = this.dropdownOptions.GENDER.find(
+      (opt: any) => opt.label?.toLowerCase() === normalizedLabel
+    );
+
+    // Try value match
+    if (!genderOption) {
+      genderOption = this.dropdownOptions.GENDER.find(
+        (opt: any) => opt.value?.toLowerCase() === normalizedLabel
+      );
+    }
+
+    // Try partial match
+    if (!genderOption) {
+      genderOption = this.dropdownOptions.GENDER.find(
+        (opt: any) =>
+          opt.label?.toLowerCase().includes(normalizedLabel) ||
+          opt.value?.toLowerCase().includes(normalizedLabel)
+      );
+    }
+
+    // Try common variations
+    if (!genderOption) {
+      const variations: { [key: string]: string[] } = {
+        male: ['m', 'male', 'man', 'men'],
+        female: ['f', 'female', 'woman', 'women'],
+        other: ['o', 'other', 'others'],
+      };
+
+      for (const [key, values] of Object.entries(variations)) {
+        if (values.includes(normalizedLabel)) {
+          genderOption = this.dropdownOptions.GENDER.find(
+            (opt: any) =>
+              opt.label?.toLowerCase().includes(key) ||
+              opt.value?.toLowerCase().includes(key)
+          );
+          if (genderOption) break;
+        }
+      }
+    }
+
+    return genderOption;
+  }
+
   private loadInitialData(): Promise<void> {
     return new Promise((resolve) => {
       const requests = [
@@ -481,6 +554,11 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   }
 
   onPhoneChange(): void {
+    // Only allow phone change if not in edit mode
+    if (this.isEditMode) {
+      return;
+    }
+
     const phoneValue = this.basicInfoForm.get('phone')?.value;
     this.walletNo = phoneValue;
     this.basicInfoForm.patchValue({ walletNo: phoneValue });
@@ -607,19 +685,33 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
 
   private fetchDropdownOptions(dropdownType: string): Observable<any> {
     return this.agentRegistration.getDropdownData(dropdownType).pipe(
-      tap({
-        next: (response: any) => {
-          if (response?.data) {
+      tap((response: any) => {
+        if (response?.data) {
+          if (dropdownType === 'GENDER') {
+            this.dropdownOptions[dropdownType] = response.data.map(
+              (option: any) => ({
+                label: option.value,
+                value: option.key,
+              })
+            );
+            console.log(
+              `${dropdownType} options loaded:`,
+              this.dropdownOptions[dropdownType]
+            );
+            // Log the structure for debugging
+            console.log('Gender dropdown structure:', response.data);
+          } else {
             this.dropdownOptions[dropdownType] = response.data;
           }
-        },
-        error: (error) => {
-          console.error(`Error fetching ${dropdownType} options:`, error);
-          this.alertService.showCommonAlertMessage(
-            `Failed to load ${dropdownType} options`,
-            'ERROR'
+          console.log(
+            `${dropdownType} options loaded:`,
+            this.dropdownOptions[dropdownType]
           );
-        },
+        }
+      }),
+      catchError((error) => {
+        console.error(`Error fetching ${dropdownType} options:`, error);
+        return of(null);
       })
     );
   }
@@ -699,6 +791,14 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
           this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
           this.attachmentInfoForm.markAsDirty();
+
+          // Debug logging for attachment changes
+          console.log(`=== ATTACHMENT UPLOADED: ${fieldName} ===`);
+          console.log('New value:', res.body.data);
+          console.log(
+            'Form value after update:',
+            this.attachmentInfoForm.get(fieldName)?.value
+          );
 
           // Clear the file input
           const fileUpload = this.getFileUploadComponent(fieldName);
@@ -1185,12 +1285,19 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           this.attachmentInfoForm.get(field)?.updateValueAndValidity();
         }
       );
-    }
 
-    // Find matching dropdown options
-    const genderOption = this.dropdownOptions.GENDER.find(
-      (opt: DropdownOption) => opt.value === agentData.ekycData?.gender
-    );
+      // Make sure read-only fields are disabled
+      this.makeFieldsReadOnlyInEditMode();
+    }
+    if (
+      !this.dropdownOptions.GENDER ||
+      this.dropdownOptions.GENDER.length === 0
+    ) {
+      console.error('Gender options not loaded, fetching...');
+      await this.fetchDropdownOptions('GENDER').toPromise();
+    }
+    console.log('Gender options loaded:', this.dropdownOptions.GENDER);
+
     const occupationOption = this.dropdownOptions.OCCUPATION.find(
       (opt: DropdownOption) =>
         opt.value === agentData.basicInformation?.occupation
@@ -1199,6 +1306,22 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       (opt: DropdownOption) =>
         opt.value === agentData.userDetails?.typeOfBusiness
     );
+    if (this.isEditMode) {
+      ['nidFront', 'nidBack', 'picture', 'tradeLicense', 'signature'].forEach(
+        (field) => {
+          this.attachmentInfoForm.get(field)?.setValidators([]);
+          this.attachmentInfoForm.get(field)?.updateValueAndValidity();
+        }
+      );
+    }
+
+    const genderLabel = agentData.ekycData?.gender;
+    console.log('Gender from agent data:', genderLabel);
+
+    // Use the helper method for robust gender matching
+    const genderOption = this.mapGenderValue(genderLabel);
+    console.log('Found gender option:', genderOption);
+    console.log('Available gender options:', this.dropdownOptions.GENDER);
 
     // Basic Info
     this.basicInfoForm.patchValue({
@@ -1208,7 +1331,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       fullName: agentData.ekycData?.fullName || '',
       nid: agentData.ekycData?.nid || '',
       email: agentData.basicInformation?.email || '',
-      gender: genderOption ? genderOption.key : '',
+      gender: genderOption ? genderOption.value : '',
       occupation: occupationOption ? occupationOption.value : '',
       dob: agentData.ekycData?.dob ? new Date(agentData.ekycData.dob) : null,
       DistributorWalletNo:
@@ -1229,6 +1352,13 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           (d) => d.value === agentData.ekycData?.permanentDistrict
         ) || null,
     });
+
+    // Log the gender value after patching
+    console.log(
+      'Gender value after patching:',
+      this.basicInfoForm.get('gender')?.value
+    );
+    this.cdr.detectChanges();
 
     // Present Address
     if (agentData.ekycData?.presentDistrict) {
@@ -1441,6 +1571,11 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       currentData
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
+
+    // Debug logging for change detection
+    console.log('=== CHANGE DETECTION RESULT ===');
+    console.log('Has changes:', this.hasChanges);
+    console.log('Changed properties:', changedProperties);
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
@@ -1459,6 +1594,13 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       licenseInfo: this.licenseInfoForm.getRawValue(),
       attachmentInfo: this.attachmentInfoForm.getRawValue(),
     };
+
+    // Debug logging
+    console.log('=== CHANGE DETECTION DEBUG ===');
+    console.log('Initial form values:', this.initialFormValues);
+    console.log('Current form values:', currentFormValues);
+    console.log('Original data:', originalData);
+    console.log('Current data:', currentData);
 
     function normalizeValue(value: any): any {
       if (value === null || value === undefined || value === '') {
@@ -1493,6 +1635,11 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
 
     // Check Basic Info
     for (const key of Object.keys(currentFormValues.basicInfo)) {
+      // Skip read-only fields in edit mode
+      if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+        continue;
+      }
+
       const initialValue = normalizeValue(
         this.initialFormValues.basicInfo?.[key]
       );
@@ -1531,15 +1678,22 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     }
 
     // Check Nominee Info
+    console.log('=== NOMINEE INFO CHECK ===');
     for (const key of Object.keys(currentFormValues.nomineeInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.nomineeInfo?.[key]
       );
       const currentValue = normalizeValue(currentFormValues.nomineeInfo[key]);
+      console.log(`Nominee ${key}:`, {
+        initialValue,
+        currentValue,
+        changed: initialValue !== currentValue,
+      });
       if (initialValue !== currentValue) {
         formChanges.nomineeInfo[key] = currentValue;
       }
     }
+    console.log('Nominee form changes:', formChanges.nomineeInfo);
 
     // Check License Info
     for (const key of Object.keys(currentFormValues.licenseInfo)) {
@@ -1583,7 +1737,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       const ekycDataChanges: any = {};
 
       // Map basicInfo changes (exclude address fields to avoid duplication)
-      if (formChanges.basicInfo.phone) {
+      // Note: phone, nid, and dob are read-only in edit mode, so we don't include them in changes
+      if (formChanges.basicInfo.phone && !this.isEditMode) {
         changes.phoneNo = currentData.phoneNo;
       }
       if (formChanges.basicInfo.fullName) {
@@ -1598,10 +1753,10 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           currentFormValues.basicInfo.gender
         );
       }
-      if (formChanges.basicInfo.nid) {
+      if (formChanges.basicInfo.nid && !this.isEditMode) {
         ekycDataChanges.nid = currentData.ekycData.nid;
       }
-      if (formChanges.basicInfo.dob) {
+      if (formChanges.basicInfo.dob && !this.isEditMode) {
         ekycDataChanges.dob = currentData.ekycData.dob;
       }
       if (formChanges.basicInfo.occupation) {
@@ -1694,16 +1849,29 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
 
       // Map nomineeInfo changes
+      console.log('=== NOMINEE MAPPING ===');
+      console.log('Nominee form changes:', formChanges.nomineeInfo);
+      console.log(
+        'Current data basicInformation:',
+        currentData.basicInformation
+      );
+
       if (formChanges.nomineeInfo.nomineeName) {
         basicInfoChanges.nomineeName = currentData.basicInformation.nomineeName;
+        console.log('Mapped nomineeName:', basicInfoChanges.nomineeName);
       }
       if (formChanges.nomineeInfo.nomineeNID) {
         basicInfoChanges.nomineeNidNumber =
-          currentData.basicInformation.nomineeNID;
+          currentData.basicInformation.nomineeNidNumber;
+        console.log(
+          'Mapped nomineeNidNumber:',
+          basicInfoChanges.nomineeNidNumber
+        );
       }
       if (formChanges.nomineeInfo.nomineePhone) {
         basicInfoChanges.nomineePhoneNo =
-          currentData.basicInformation.nomineePhone;
+          currentData.basicInformation.nomineePhoneNo;
+        console.log('Mapped nomineePhoneNo:', basicInfoChanges.nomineePhoneNo);
       }
       if (formChanges.nomineeInfo.nomineeRelation) {
         basicInfoChanges.nomineeRelation =
@@ -1739,14 +1907,28 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
               : field === 'signature'
               ? 'signatureImageData'
               : `${field}ImageData`;
-          if (
-            normalizeValue(
-              originalData[
-                field === 'tradeLicense' ? 'userDetails' : 'ekycData'
-              ]?.[formField]
-            ) !== normalizeValue(currentData.ekycData[formField])
-          ) {
-            attachmentChanges[formField] = currentData.ekycData[formField];
+
+          // Get the correct data source for comparison
+          const originalDataSource =
+            field === 'tradeLicense' ? 'userDetails' : 'ekycData';
+          const currentDataSource =
+            field === 'tradeLicense' ? 'userDetails' : 'ekycData';
+
+          const originalValue = normalizeValue(
+            originalData[originalDataSource]?.[formField]
+          );
+          const currentValue = normalizeValue(
+            currentData[currentDataSource][formField]
+          );
+
+          console.log(`=== ATTACHMENT CHANGE CHECK: ${field} ===`);
+          console.log('Original value:', originalValue);
+          console.log('Current value:', currentValue);
+          console.log('Changed:', originalValue !== currentValue);
+
+          if (originalValue !== currentValue) {
+            attachmentChanges[formField] =
+              currentData[currentDataSource][formField];
           }
         }
       );
@@ -1757,24 +1939,68 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       if (Object.keys(userDetailsChanges).length > 0) {
         changes.userDetails = userDetailsChanges;
       }
+      // Separate attachment changes by their target location
+      const ekycAttachmentChanges: any = {};
+      const userDetailsAttachmentChanges: any = {};
+
+      Object.keys(attachmentChanges).forEach((key) => {
+        if (key === 'tradeLicenseAttachment') {
+          userDetailsAttachmentChanges[key] = attachmentChanges[key];
+        } else {
+          ekycAttachmentChanges[key] = attachmentChanges[key];
+        }
+      });
+
       if (
         Object.keys(ekycDataChanges).length > 0 ||
-        Object.keys(attachmentChanges).length > 0
+        Object.keys(ekycAttachmentChanges).length > 0
       ) {
-        changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
+        changes.ekycData = { ...ekycDataChanges, ...ekycAttachmentChanges };
+      }
+
+      if (Object.keys(userDetailsAttachmentChanges).length > 0) {
+        if (!changes.userDetails) {
+          changes.userDetails = {};
+        }
+        changes.userDetails = {
+          ...changes.userDetails,
+          ...userDetailsAttachmentChanges,
+        };
       }
     }
 
     return this.cleanObject(changes);
   }
   public isFormValid(form: FormGroup): boolean {
-    if (!form.valid) {
-      return false;
-    }
+    // In edit mode, we need to check if the form is valid considering disabled controls
     if (this.isEditMode) {
-      return this.hasChanges;
+      // Enable all controls temporarily to check validity
+      const disabledControls: { [key: string]: boolean } = {};
+
+      // Store which controls were disabled
+      Object.keys(form.controls).forEach((key) => {
+        const control = form.get(key);
+        if (control?.disabled) {
+          disabledControls[key] = true;
+          control.enable();
+        }
+      });
+
+      const isValid = form.valid;
+
+      // Re-disable the controls that were disabled
+      Object.keys(disabledControls).forEach((key) => {
+        const control = form.get(key);
+        if (control) {
+          control.disable();
+        }
+      });
+
+      return isValid && this.hasChanges;
     }
-    return true;
+
+    // In create mode, just check if form is valid
+    return form.valid;
   }
 
   private markFormGroupTouched(form: FormGroup): void {

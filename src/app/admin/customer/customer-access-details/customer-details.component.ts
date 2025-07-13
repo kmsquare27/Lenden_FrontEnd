@@ -9,7 +9,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { BankManagementService } from '../../bank-management/bank-management.service';
 import { ChargeService } from '../../charges-fees/charge.service';
 import { CustomerService } from '../customer.service';
-import { formatNumberWithFourDecimals, IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
+import {
+  formatNumberWithFourDecimals,
+  IMAGE_BASE_URL,
+} from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-customer-details',
@@ -61,7 +64,7 @@ export class CustomerDetailsComponent {
     protected customerService: CustomerService,
     protected chargeService: ChargeService,
     private bankService: BankManagementService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.eKYCForm = this.fb.group({
@@ -208,14 +211,8 @@ export class CustomerDetailsComponent {
   exportFormPdf(userIdentity: string) {
     this.customerService.generateFormPDF(userIdentity).subscribe({
       next: (res: any) => {
-        if (res.body.responseCode == ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.downloadFile(res);
-        } else {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-        }
+        // For arraybuffer responses, the data is directly in res, not res.body
+        this.downloadFile(res);
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(

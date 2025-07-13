@@ -48,8 +48,7 @@
             <span class="text-xl font-bold text-gray-800">
               {{
                 agent?.currentBalance
-                  ? formatNumberWithFourDecimals(agent.currentBalance) +
-                    " ৳"
+                  ? formatNumberWithFourDecimals(agent.currentBalance) + " ৳"
                   : "0.00 ৳"
               }}
             </span>
@@ -110,12 +109,12 @@
 
           <div class="text-sm text-gray-600">Nominee NID</div>
           <div class="text-sm font-medium">
-            {{ agent?.basicInformation?.nomineeNID }}
+            {{ agent?.basicInformation?.nomineeNidNumber }}
           </div>
 
           <div class="text-sm text-gray-600">Nominee Phone</div>
           <div class="text-sm font-medium">
-            {{ agent?.basicInformation?.nomineePhone }}
+            {{ agent?.basicInformation?.nomineePhoneNo }}
           </div>
 
           <div class="text-sm text-gray-600">Nominee Relation</div>
@@ -164,11 +163,6 @@
           <div class="text-sm text-gray-600">Business Address</div>
           <div class="text-sm font-medium">
             {{ agent?.userDetails?.businessAddress }}
-          </div>
-
-          <div class="text-sm text-gray-600">Business Area</div>
-          <div class="text-sm font-medium">
-            {{ agent?.userDetails?.businessArea }}
           </div>
 
           <div class="text-sm text-gray-600">Trade License Number</div>
@@ -253,31 +247,6 @@
           <div class="text-sm font-medium">
             {{ agent?.ekycData?.presentPostalCode }}
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bank Information -->
-    <div class="bg-white rounded-lg shadow-lg p-6">
-      <h2 class="text-xl font-semibold mb-4 text-gray-800">Bank Information</h2>
-      <div class="space-y-4">
-        <div class="grid grid-cols-2 gap-4">
-          <div class="text-sm text-gray-600">Account Number</div>
-          <div class="text-sm font-medium">
-            {{ bankInfo?.bankAccountNumber }}
-          </div>
-
-          <div class="text-sm text-gray-600">Account Name</div>
-          <div class="text-sm font-medium">{{ bankInfo?.bankAccountName }}</div>
-
-          <div class="text-sm text-gray-600">Bank Name</div>
-          <div class="text-sm font-medium">{{ bankInfo?.bankName }}</div>
-
-          <div class="text-sm text-gray-600">Branch Name</div>
-          <div class="text-sm font-medium">{{ bankInfo?.bankBranchName }}</div>
-
-          <div class="text-sm text-gray-600">Routing Number</div>
-          <div class="text-sm font-medium">{{ bankInfo?.routingNumber }}</div>
         </div>
       </div>
     </div>
