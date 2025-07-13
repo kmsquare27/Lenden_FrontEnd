@@ -1,88 +1,96 @@
 <div class="col-12">
   <div class="card">
-    <div class="card-title">
-      <h3>Income Statement</h3>
+    <div class="card-title flex justify-between items-center">
+      <p class="text-2xl text-black">Income Statement</p>
+      <button
+        class="flex flex-row items-center gap-2 border border-[#D9DDE3] text-gray-600 bg-[#D9DDE3] px-3 py-2 rounded-lg"
+        *ngIf="isResponse" [disabled]="plainRows.length === 0" (click)="downloadXlsx()">
+        <img src="assets/images/svg/cloud.svg" alt="Export Icon" class="w-4 h-4" />
+        <span>Export</span>
+      </button>
     </div>
-    <div class="col-12 border-red flex flex-row">
-      <form [formGroup]="incomeStatementForm" class="form-container w-100">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-row align-items-center justify-content-between w-100"
-        >
-          <div class="form-group m-1 col-lg-4 col-md-4 col-sm-4">
-            <label htmlFor="startDate"
-              >Start Date<span class="required">*</span></label
-            >
-            <p-calendar
-              [showIcon]="true"
-              inputId="startDate"
-              [maxDate]="maxFromDate"
-              formControlName="startDate"
-              (onSelect)="onDateSelect($event, 'start')"
-              style="width: 100%"
-            >
-            </p-calendar>
+    <div class="border border-[#D9DDE3] rounded-md bg-[#F6F8FD] p-4">
+      <form [formGroup]="incomeStatementForm" class="form-container">
+        <div class="flex flex-col md:flex-row gap-4 items-center w-full">
+          <div class="flex flex-col md:flex-row gap-4 flex-grow w-full">
+            <!-- Start Date -->
+            <div class="flex flex-col flex-1">
+              <label htmlFor="startDate" class="mb-1 font-medium">
+                Start Date<span class="text-red-500">*</span>
+              </label>
+              <p-calendar [showIcon]="true" inputId="startDate" [maxDate]="maxFromDate" formControlName="startDate"
+                (onSelect)="onDateSelect($event, 'start')" styleClass="w-full"></p-calendar>
+            </div>
+
+            <!-- End Date -->
+            <div class="flex flex-col flex-1">
+              <label htmlFor="endDate" class="mb-1 font-medium">
+                End Date<span class="text-red-500">*</span>
+              </label>
+              <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxToDate" [minDate]="minToDate"
+                formControlName="endDate" (onSelect)="onDateSelect($event, 'end')" styleClass="w-full"></p-calendar>
+            </div>
           </div>
-          <div class="form-group m-1 col-lg-4 col-md-4 col-sm-4">
-            <label htmlFor="endDate"
-              >End Date<span class="required">*</span></label
-            >
-            <p-calendar
-              [showIcon]="true"
-              inputId="endDate"
-              [maxDate]="maxToDate"
-              [minDate]="minToDate"
-              formControlName="endDate"
-              (onSelect)="onDateSelect($event, 'end')"
-              style="width: 100%"
-            >
-            </p-calendar>
-          </div>
-          <div
-            class="form-group m-1 mt-3 col-lg-1 col-md-1 col-sm-1 d-flex align-items-end"
-          >
-            <button
-              class="btn btn-primary w-100"
-              type="button"
-              [disabled]="incomeStatementForm.invalid"
-              (click)="searchIncomeStatement()"
-            >
-              {{ "Search" }}
+
+          <div class="flex flex-col md:flex-row gap-2 mt-3 md:mt-0">
+            <button class="border border-[#0083CB] text-white bg-[#0083CB] px-3 py-[6px] rounded-md" type="button"
+              [disabled]="incomeStatementForm.invalid" (click)="searchIncomeStatement()">
+              Search
             </button>
           </div>
         </div>
       </form>
     </div>
-    <div *ngIf="isResponse">
-      <div class="user-list-header__action col-12 text-right">
-        <button
-          class="btn btn-primary m-1"
-          [disabled]="!listLength"
-          (click)="downloadXlsx()"
-        >
-          Export
-        </button>
+
+    <!-- Summary Table (move this above the main table) -->
+    <div *ngIf="isResponse && summaryData.length > 0" class="border border-[#D9DDE3] rounded-md mb-6 my-2">
+      <div class="bg-[#EEF2FB] p-4 border-b border-[#D9DDE3]">
+        <h3 class="text-lg font-semibold text-black">Summary</h3>
       </div>
-      <p-table [value]="dataList.data.data" id="incomeStatementTable">
+      <div class="p-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+            <div class="text-sm text-green-600 font-medium">Total Income</div>
+            <div class="text-2xl font-bold text-green-800">
+              {{ formatNumberWithFourDecimals(totalIncome) }}
+            </div>
+          </div>
+          <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+            <div class="text-sm text-red-600 font-medium">Total Expense</div>
+            <div class="text-2xl font-bold text-red-800">
+              {{ formatNumberWithFourDecimals(totalExpense) }}
+            </div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="text-sm text-blue-600 font-medium">Net Profit</div>
+            <div class="text-2xl font-bold" [ngClass]="netProfit >= 0 ? 'text-blue-800' : 'text-red-800'">
+              {{ formatNumberWithFourDecimals(netProfit) }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Income Statement Table (plain, no totals/net profit rows) -->
+    <div *ngIf="isResponse" class="border border-[#D9DDE3] rounded-md">
+      <p-table [value]="plainRows" [lazy]="true" (onLazyLoad)="loadData($event)" [rows]="rowss"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="noOfRows" [paginator]="true"
+        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        styleClass="w-full" id="incomeStatementTable">
         <ng-template pTemplate="header">
-          <tr>
-            <th *ngFor="let column of dataList.data.columnHeaders">
-              {{ column.columnName | keyToLabel }}
+          <tr class="bg-[#EEF2FB]">
+            <th class="border-y border-[#D9DDE3] p-3">SL</th>
+            <th *ngFor="let columnName of columnNames" class="border-y border-[#D9DDE3] p-3">
+              {{ columnName | keyToLabel }}
             </th>
           </tr>
         </ng-template>
-        <ng-template pTemplate="body" let-rowData>
-          <tr>
-            <ng-container *ngFor="let cell of rowData.row; let j = index">
-              <td *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'" [ngClass]="{'fw-bold': j == 0}">
-                {{ formatNumberWithFourDecimals(cell) }}
-              </td>
-              <td
-                *ngIf="dataList.data.columnHeaders[j].columnType !== 'numeric'"
-                [ngClass]="{ 'fw-bold': j == 0 }"
-              >
-                {{ cell }}
-              </td>
-            </ng-container>
+        <ng-template pTemplate="body" let-rowData let-i="rowIndex">
+          <tr class="{{ i % 2 === 0 ? 'bg-white' : 'bg-slate-50' }}">
+            <td class="border-b border-[#D9DDE3] p-3">{{ i + 1 }}</td>
+            <td *ngFor="let rowValue of rowData.row; let j = index" class="border-b border-[#D9DDE3] p-3">
+              {{ formatCellValue(rowValue, j) }}
+            </td>
           </tr>
         </ng-template>
       </p-table>
