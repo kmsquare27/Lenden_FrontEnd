@@ -35,7 +35,6 @@ export class DsrRegistrationService {
       this.applicationConfigService.getEndpointFor('meta/dropdown');
   }
   getDropdownData(dropdownType: string) {
-    console.log('calling drop down data');
     const url = `${this.basedropdownUrl}?dropdownType=${dropdownType}`;
     return this.http.get(url);
   }

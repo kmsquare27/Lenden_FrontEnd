@@ -48,8 +48,7 @@
             <span class="text-xl font-bold text-gray-800">
               {{
                 agent?.currentBalance
-                  ? formatNumberWithFourDecimals(agent.currentBalance) +
-                    " ৳"
+                  ? formatNumberWithFourDecimals(agent.currentBalance) + " ৳"
                   : "0.00 ৳"
               }}
             </span>
@@ -164,11 +163,6 @@
           <div class="text-sm text-gray-600">Business Address</div>
           <div class="text-sm font-medium">
             {{ agent?.userDetails?.businessAddress }}
-          </div>
-
-          <div class="text-sm text-gray-600">Business Area</div>
-          <div class="text-sm font-medium">
-            {{ agent?.userDetails?.businessArea }}
           </div>
 
           <div class="text-sm text-gray-600">Trade License Number</div>

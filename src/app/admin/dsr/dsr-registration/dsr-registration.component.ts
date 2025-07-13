@@ -305,10 +305,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private async populateFormWithDsrData(dsrData: any): Promise<void> {
-    console.log('=== Starting Form Population in Edit Mode ===');
-    console.log('Raw DSR Data:', dsrData);
-
-    // Basic Info
     this.basicInfoForm.patchValue({
       phone: dsrData.phoneNo,
       walletNo: dsrData.phoneNo,
@@ -333,18 +329,31 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       })),
     });
 
-    // Set Gender with proper option object
+    const genderLabel = dsrData.ekycData?.gender;
+
     const genderOption = this.dropdownOptions.GENDER.find(
-      (opt: DropdownOption) => opt.value === dsrData.ekycData?.gender
+      (opt: any) => opt.label === genderLabel
     );
 
     if (genderOption) {
       this.basicInfoForm.patchValue({
-        gender: genderOption.key,
+        gender: genderOption.value, // Use the value ("M", "F", "O")
       });
-      console.log('Gender set to:', genderOption.key);
+      console.log('Gender set to:', genderOption);
     } else {
       console.log('Gender option not found for:', dsrData.ekycData?.gender);
+      console.log('Available gender options:', this.dropdownOptions.GENDER);
+
+      // Fallback: Try to match by value if label doesn't match
+      const fallbackOption = this.dropdownOptions.GENDER.find(
+        (opt: any) => opt.value === genderLabel
+      );
+      if (fallbackOption) {
+        this.basicInfoForm.patchValue({
+          gender: fallbackOption.value,
+        });
+        console.log('Used fallback gender option:', fallbackOption);
+      }
     }
 
     // Set Distributor Wallet No
@@ -590,19 +599,16 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     console.log('picture:', this.imagePreview['picture']);
     console.log('signature:', this.imagePreview['signature']);
 
-    // Force change detection to update the UI
     this.cdr.detectChanges();
 
-    // In edit mode, if there are images, automatically go to attachment step
-    if (
-      this.isEditMode &&
-      (nidFrontData || nidBackData || pictureData || signatureData)
-    ) {
-      this.currentStep = 2; // Attachment step
-      console.log('Automatically navigating to attachment step in edit mode');
-    }
+    // if (
+    //   this.isEditMode &&
+    //   (nidFrontData || nidBackData || pictureData || signatureData)
+    // ) {
+    //   this.currentStep = 2;
+    //   console.log('Automatically navigating to attachment step in edit mode');
+    // }
 
-    // Log form validation status
     console.log('=== Form Validation Status ===');
     console.log('Attachment Form:', {
       valid: this.attachmentInfoForm.valid,
@@ -613,8 +619,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       errors: this.attachmentInfoForm.errors,
     });
 
-    // Log individual field status
-    console.log('=== Individual Field Status ===');
     Object.keys(this.attachmentInfoForm.controls).forEach((key) => {
       const control = this.attachmentInfoForm.get(key);
       console.log(`${key}:`, {
@@ -860,12 +864,21 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     });
   }
 
-  fetchDropdownOptions(dropdownType: string): Promise<void> {
+  private fetchDropdownOptions(dropdownType: string): Promise<void> {
     return new Promise((resolve) => {
       this.dsrRegistration.getDropdownData(dropdownType).subscribe({
         next: (response: any) => {
           if (response?.data) {
-            this.dropdownOptions[dropdownType] = response.data;
+            if (dropdownType === 'GENDER') {
+              this.dropdownOptions[dropdownType] = response.data.map(
+                (option: any) => ({
+                  label: option.value,
+                  value: option.key,
+                })
+              );
+            } else {
+              this.dropdownOptions[dropdownType] = response.data;
+            }
             console.log(
               `${dropdownType} options loaded:`,
               this.dropdownOptions[dropdownType]
@@ -1011,7 +1024,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (res: any) => {
             this.alertService.showSuccessMessage(res.responseMessage);
-            this.router.navigate(['/admin/agent/all']);
+            this.router.navigate(['/admin/dsr/all']);
           },
           error: (err: any) => {
             this.alertService.showCommonAlertMessage(

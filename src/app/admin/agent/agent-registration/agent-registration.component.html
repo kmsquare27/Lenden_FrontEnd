@@ -253,6 +253,10 @@
                 type="tel"
                 placeholder="Ex. 01XXXXXXXXX"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [readonly]="isEditMode"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }"
                 (input)="onPhoneChange()"
               />
               <span
@@ -333,6 +337,10 @@
                 formControlName="nid"
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                [readonly]="isEditMode"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }"
               />
 
               <span
@@ -378,8 +386,8 @@
               </label>
               <p-dropdown
                 [options]="dropdownOptions.GENDER"
-                optionLabel="value"
-                optionValue="key"
+                optionLabel="label"
+                optionValue="value"
                 formControlName="gender"
                 [placeholder]="'Select Gender'"
                 [showClear]="true"
@@ -416,7 +424,9 @@
               >
             </div> -->
             <div class="mb-4">
-              <label for="occupation">Occupation <span class="text-red-400">*</span></label>
+              <label for="occupation"
+                >Occupation <span class="text-red-400">*</span></label
+              >
               <p-dropdown
                 id="occupation"
                 formControlName="occupation"
@@ -449,10 +459,12 @@
                 [defaultDate]="defaultCalendarDate"
                 [maxDate]="defaultCalendarDate"
                 [readonlyInput]="true"
+                [disabled]="isEditMode"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['dob'].touched &&
-                    basicInfoForm.controls['dob'].invalid
+                    basicInfoForm.controls['dob'].invalid,
+                  'opacity-50 cursor-not-allowed': isEditMode
                 }"
               >
               </p-calendar>
