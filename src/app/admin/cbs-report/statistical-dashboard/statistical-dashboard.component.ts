@@ -9,7 +9,6 @@ import {
 import * as _ from 'lodash';
 import moment from 'moment';
 import { TreeNode } from 'primeng/api';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IStatisticalDashboard } from '../cbs-report-response.model';
@@ -26,7 +25,6 @@ export class StatisticalDashboardComponent implements OnInit {
   treeData: TreeNode[] = [];
   isResponse = false;
   isLoading = false;
-  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   // Format selection
   selectedFormat: 'original' | 'thousand' | 'lakh' | 'million' = 'original';
@@ -129,7 +127,24 @@ export class StatisticalDashboardComponent implements OnInit {
     }
   }
 
-  // Format value based on selected format
+  // Add a new local formatting function
+  private formatNumberWithFourDecimals(value: string | number): string {
+    if (
+      _.isNil(value) ||
+      _.isNaN(Number(value)) ||
+      _.isEmpty(value.toString().trim())
+    ) {
+      return '';
+    }
+    const num = Number(value);
+    if (num === 0) return '0';
+    // Remove trailing zeros after decimal, but keep up to 4 decimals
+    return num % 1 === 0
+      ? num.toString()
+      : num.toFixed(4).replace(/\.?0+$/, '');
+  }
+
+  // Update formatValue to use the new function
   formatValue(value: string | number): string {
     if (
       _.isNil(value) ||
@@ -139,20 +154,18 @@ export class StatisticalDashboardComponent implements OnInit {
       return '';
     }
 
-    // First, apply formatNumberWithFourDecimals to get proper decimal formatting
+    // Use the new local function
     const formattedValue = this.formatNumberWithFourDecimals(value);
 
-    // If the formatted value is empty, return empty string
     if (formattedValue === '') {
       return '';
     }
 
-    // Convert to number for calculations
     const num = Number(formattedValue);
 
     switch (this.selectedFormat) {
       case 'original':
-        return formattedValue; // Return the original formatted value
+        return formattedValue;
       case 'thousand':
         return this.formatToThousand(num);
       case 'lakh':
