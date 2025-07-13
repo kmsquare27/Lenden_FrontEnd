@@ -644,8 +644,37 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       attachmentInfo: this.attachmentInfoForm.getRawValue(),
     };
 
+    // Mark form as pristine after population
     this.registrationForm.markAsPristine();
     this.registrationForm.markAsUntouched();
+    this.basicInfoForm.markAsPristine();
+    this.basicInfoForm.markAsUntouched();
+    this.businessInfoForm.markAsPristine();
+    this.businessInfoForm.markAsUntouched();
+    this.bankInfoForm.markAsPristine();
+    this.bankInfoForm.markAsUntouched();
+    this.introducerInfoForm.markAsPristine();
+    this.introducerInfoForm.markAsUntouched();
+    this.nomineeInfoForm.markAsPristine();
+    this.nomineeInfoForm.markAsUntouched();
+    this.licenseInfoForm.markAsPristine();
+    this.licenseInfoForm.markAsUntouched();
+    this.attachmentInfoForm.markAsPristine();
+    this.attachmentInfoForm.markAsUntouched();
+
+    console.log('=== Form Population Complete ===');
+    console.log('Initial form values set:', this.initialFormValues);
+    console.log('Form pristine status after population:', {
+      registrationForm: this.registrationForm.pristine,
+      basicInfoForm: this.basicInfoForm.pristine,
+      businessInfoForm: this.businessInfoForm.pristine,
+      bankInfoForm: this.bankInfoForm.pristine,
+      introducerInfoForm: this.introducerInfoForm.pristine,
+      nomineeInfoForm: this.nomineeInfoForm.pristine,
+      licenseInfoForm: this.licenseInfoForm.pristine,
+      attachmentInfoForm: this.attachmentInfoForm.pristine,
+    });
+    console.log('=== END Form Population ===');
   }
 
   private async loadThanas(prefix: string, district: string): Promise<void> {
@@ -1083,19 +1112,27 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       this.formChangesSubscription.unsubscribe();
     }
 
-    this.formChangesSubscription = merge(
-      this.basicInfoForm.valueChanges,
-      this.businessInfoForm.valueChanges,
-      this.bankInfoForm.valueChanges,
-      this.introducerInfoForm.valueChanges,
-      this.nomineeInfoForm.valueChanges,
-      this.licenseInfoForm.valueChanges,
-      this.attachmentInfoForm.valueChanges
-    )
-      .pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe(() => {
-        this.checkForChanges();
-      });
+    if (this.initialFormValues) {
+      console.log('Starting form change tracking...');
+      this.formChangesSubscription = merge(
+        this.basicInfoForm.valueChanges,
+        this.businessInfoForm.valueChanges,
+        this.bankInfoForm.valueChanges,
+        this.introducerInfoForm.valueChanges,
+        this.nomineeInfoForm.valueChanges,
+        this.licenseInfoForm.valueChanges,
+        this.attachmentInfoForm.valueChanges
+      )
+        .pipe(debounceTime(300), distinctUntilChanged())
+        .subscribe(() => {
+          console.log('Form change detected, checking for changes...');
+          this.checkForChanges();
+        });
+    } else {
+      console.log(
+        'Form change tracking not started: initialFormValues not set'
+      );
+    }
   }
 
   private checkForChanges(): void {
@@ -1118,6 +1155,24 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     console.log('=== CHANGE DETECTION DEBUG ===');
     console.log('Has changes:', this.hasChanges);
     console.log('Changed properties:', changedProperties);
+    console.log('Form dirty status:', {
+      basicInfoForm: this.basicInfoForm.dirty,
+      businessInfoForm: this.businessInfoForm.dirty,
+      bankInfoForm: this.bankInfoForm.dirty,
+      introducerInfoForm: this.introducerInfoForm.dirty,
+      nomineeInfoForm: this.nomineeInfoForm.dirty,
+      licenseInfoForm: this.licenseInfoForm.dirty,
+      attachmentInfoForm: this.attachmentInfoForm.dirty,
+      registrationForm: this.registrationForm.dirty,
+    });
+    console.log(
+      'Current attachment values:',
+      this.attachmentInfoForm.getRawValue()
+    );
+    console.log(
+      'Initial attachment values:',
+      this.initialFormValues?.attachmentInfo
+    );
     console.log('Original data structure:', {
       ekycData: this.originalData.ekycData,
       userDetails: this.originalData.userDetails,
@@ -1464,20 +1519,31 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
               : field === 'tradeLicense'
               ? 'tradeLicenseAttachment'
               : `${field}ImageData`;
-          if (
-            normalizeValue(
-              originalData.ekycData?.[formField] ||
-                originalData.userDetails?.[formField]
-            ) !==
-            normalizeValue(
-              currentData.ekycData?.[formField] ||
-                currentData.userDetails?.[formField]
-            )
-          ) {
+
+          const originalValue = normalizeValue(
+            originalData.ekycData?.[formField] ||
+              originalData.userDetails?.[formField]
+          );
+          const currentValue = normalizeValue(
+            currentData.ekycData?.[formField] ||
+              currentData.userDetails?.[formField]
+          );
+
+          console.log(`Attachment comparison for ${field}:`, {
+            originalValue,
+            currentValue,
+            formField,
+            hasChanged: originalValue !== currentValue,
+          });
+
+          if (originalValue !== currentValue) {
             attachmentChanges[formField] =
               field === 'tradeLicense'
                 ? currentData.userDetails[formField]
                 : currentData.ekycData[formField];
+            console.log(
+              `Attachment change detected for ${field}: ${attachmentChanges[formField]}`
+            );
           }
         }
       );
@@ -1632,19 +1698,33 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
         if (res.body?.data) {
-          // Update form control and preview
-          this.attachmentInfoForm.get(fieldName)?.setValue(res.body.data);
-          this.attachmentInfoForm.get(fieldName)?.markAsTouched();
-          this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
-          this.attachmentInfoForm.markAsDirty();
+          // Extract file id robustly (supports both string and object responses)
+          let fileId = res.body.data;
+          if (typeof fileId === 'object' && fileId.id) {
+            fileId = fileId.id;
+          }
 
-          console.log(`Attachment changed - ${fieldName}:`, res.body.data);
+          // Update form control and preview
+          this.attachmentInfoForm.get(fieldName)?.setValue(fileId);
+          this.attachmentInfoForm.get(fieldName)?.markAsTouched();
+          this.imagePreview[fieldName] = this.getImageUrl(fileId);
+          this.attachmentInfoForm.markAsDirty();
+          this.registrationForm.markAsDirty();
+
+          console.log(`Attachment changed - ${fieldName}:`, fileId);
+          console.log('Form dirty status after attachment change:', {
+            attachmentInfoForm: this.attachmentInfoForm.dirty,
+            registrationForm: this.registrationForm.dirty,
+          });
 
           // Clear the file input
           const fileUpload = this.getFileUploadComponent(fieldName);
           if (fileUpload) {
             fileUpload.clear();
           }
+
+          // Trigger change detection after successful upload
+          this.triggerChangeDetection();
 
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
@@ -1693,9 +1773,33 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Force change detection check before submission
+    this.checkForChanges();
+
     const formData = this.prepareRequestPayload();
 
     if (this.isEditMode) {
+      console.log('=== EDIT MODE SUBMISSION DEBUG ===');
+      console.log('Has changes:', this.hasChanges);
+      console.log('Form dirty status:', {
+        basicInfoForm: this.basicInfoForm.dirty,
+        businessInfoForm: this.businessInfoForm.dirty,
+        bankInfoForm: this.bankInfoForm.dirty,
+        introducerInfoForm: this.introducerInfoForm.dirty,
+        nomineeInfoForm: this.nomineeInfoForm.dirty,
+        licenseInfoForm: this.licenseInfoForm.dirty,
+        attachmentInfoForm: this.attachmentInfoForm.dirty,
+        registrationForm: this.registrationForm.dirty,
+      });
+      console.log(
+        'Current attachment values:',
+        this.attachmentInfoForm.getRawValue()
+      );
+      console.log(
+        'Initial attachment values:',
+        this.initialFormValues?.attachmentInfo
+      );
+
       if (!this.hasChanges) {
         this.alertService.showAlertMessage('No changes detected', 'WARNING');
         return;
@@ -1856,6 +1960,45 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
   getImageUrl(imageData: string): string {
     return this.commonService.getImageUrl(imageData);
+  }
+
+  private triggerChangeDetection(): void {
+    console.log('Manually triggering change detection...');
+    this.checkForChanges();
+  }
+
+  public resetFormToOriginalState(): void {
+    if (this.initialFormValues) {
+      console.log('Resetting form to original state...');
+      this.basicInfoForm.patchValue(this.initialFormValues.basicInfo);
+      this.businessInfoForm.patchValue(this.initialFormValues.businessInfo);
+      this.bankInfoForm.patchValue(this.initialFormValues.bankInfo);
+      this.introducerInfoForm.patchValue(this.initialFormValues.introducerInfo);
+      this.nomineeInfoForm.patchValue(this.initialFormValues.nomineeInfo);
+      this.licenseInfoForm.patchValue(this.initialFormValues.licenseInfo);
+      this.attachmentInfoForm.patchValue(this.initialFormValues.attachmentInfo);
+
+      // Reset form states
+      this.registrationForm.markAsPristine();
+      this.registrationForm.markAsUntouched();
+      this.basicInfoForm.markAsPristine();
+      this.basicInfoForm.markAsUntouched();
+      this.businessInfoForm.markAsPristine();
+      this.businessInfoForm.markAsUntouched();
+      this.bankInfoForm.markAsPristine();
+      this.bankInfoForm.markAsUntouched();
+      this.introducerInfoForm.markAsPristine();
+      this.introducerInfoForm.markAsUntouched();
+      this.nomineeInfoForm.markAsPristine();
+      this.nomineeInfoForm.markAsUntouched();
+      this.licenseInfoForm.markAsPristine();
+      this.licenseInfoForm.markAsUntouched();
+      this.attachmentInfoForm.markAsPristine();
+      this.attachmentInfoForm.markAsUntouched();
+
+      this.hasChanges = false;
+      console.log('Form reset to original state');
+    }
   }
 
   private getFileUploadComponent(fieldName: string): any {

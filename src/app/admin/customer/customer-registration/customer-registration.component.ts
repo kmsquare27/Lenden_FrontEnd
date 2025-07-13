@@ -360,6 +360,22 @@ export class CustomerRegistrationComponent implements OnInit {
       basicInfo: this.basicInfoForm.getRawValue(),
       attachmentInfo: this.attachmentInfoForm.getRawValue(),
     };
+
+    // Mark form as pristine after population
+    this.registrationForm.markAsPristine();
+    this.registrationForm.markAsUntouched();
+    this.basicInfoForm.markAsPristine();
+    this.basicInfoForm.markAsUntouched();
+    this.attachmentInfoForm.markAsPristine();
+    this.attachmentInfoForm.markAsUntouched();
+
+    console.log('=== Form Population Complete ===');
+    console.log('Initial form values set:', this.initialFormValues);
+    console.log('Form pristine status after population:', {
+      registrationForm: this.registrationForm.pristine,
+      basicInfo: this.basicInfoForm.pristine,
+      attachmentInfo: this.attachmentInfoForm.pristine,
+    });
   }
 
   private loadThanas(prefix: string, district: string): Promise<void> {
@@ -543,10 +559,38 @@ export class CustomerRegistrationComponent implements OnInit {
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
         if (res.body?.data) {
-          this.attachmentInfoForm.get(fieldName)?.setValue(res.body.data);
+          // Extract file id robustly (string or object)
+          const fileId =
+            typeof res.body.data === 'string'
+              ? res.body.data
+              : res.body.data?.fileId || res.body.data?.id || '';
+
+          this.attachmentInfoForm.get(fieldName)?.setValue(fileId);
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
-          this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
+          this.imagePreview[fieldName] = this.getImageUrl(fileId);
+
+          // Debug logging for attachment changes
+          console.log(`=== ATTACHMENT CHANGE DETECTED ===`);
+          console.log(`Field: ${fieldName}`);
+          console.log(`New value: ${fileId}`);
+          console.log(
+            `Form value after update:`,
+            this.attachmentInfoForm.get(fieldName)?.value
+          );
+          console.log(`Form dirty:`, this.attachmentInfoForm.dirty);
+          console.log(`Form touched:`, this.attachmentInfoForm.touched);
+
           this.attachmentInfoForm.markAsDirty();
+          this.registrationForm.markAsDirty();
+
+          // Clear the file input
+          const fileUpload = this.getFileUploadComponent(fieldName);
+          if (fileUpload) {
+            fileUpload.clear();
+          }
+
+          // Trigger change detection after successful upload
+          this.triggerChangeDetection();
 
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
@@ -692,9 +736,28 @@ export class CustomerRegistrationComponent implements OnInit {
   onSubmit(): void {
     if (!this.registrationForm.valid) return;
 
+    // Force change detection check before submission
+    this.checkForChanges();
+
     const formData = this.prepareRequestPayload();
 
     if (this.isEditMode) {
+      console.log('=== EDIT MODE SUBMISSION DEBUG ===');
+      console.log('Has changes:', this.hasChanges);
+      console.log('Form dirty status:', {
+        basicInfo: this.basicInfoForm.dirty,
+        attachmentInfo: this.attachmentInfoForm.dirty,
+        registrationForm: this.registrationForm.dirty,
+      });
+      console.log(
+        'Current attachment values:',
+        this.attachmentInfoForm.getRawValue()
+      );
+      console.log(
+        'Initial attachment values:',
+        this.initialFormValues?.attachmentInfo
+      );
+
       if (!this.hasChanges) {
         this.alertService.showAlertMessage('No changes detected', 'WARNING');
         return;
@@ -920,26 +983,73 @@ export class CustomerRegistrationComponent implements OnInit {
     });
   }
 
+  private triggerChangeDetection(): void {
+    console.log('Manually triggering change detection...');
+    this.checkForChanges();
+  }
+
+  public resetFormToOriginalState(): void {
+    if (this.initialFormValues) {
+      console.log('Resetting form to original state...');
+      this.basicInfoForm.patchValue(this.initialFormValues.basicInfo);
+      this.attachmentInfoForm.patchValue(this.initialFormValues.attachmentInfo);
+
+      // Reset form states
+      this.registrationForm.markAsPristine();
+      this.registrationForm.markAsUntouched();
+      this.basicInfoForm.markAsPristine();
+      this.basicInfoForm.markAsUntouched();
+      this.attachmentInfoForm.markAsPristine();
+      this.attachmentInfoForm.markAsUntouched();
+
+      this.hasChanges = false;
+      console.log('Form reset to original state');
+    }
+  }
+
+  private getFileUploadComponent(fieldName: string): any {
+    const components = this.fileUploads.toArray();
+    switch (fieldName) {
+      case 'nidFront':
+        return components[0];
+      case 'nidBack':
+        return components[1];
+      case 'picture':
+        return components[2];
+      default:
+        return null;
+    }
+  }
+
   private trackFormChanges(): void {
     if (this.formChangesSubscription) {
       this.formChangesSubscription.unsubscribe();
     }
 
     if (this.initialFormValues) {
+      console.log('Starting form change tracking...');
       this.formChangesSubscription = merge(
         this.basicInfoForm.valueChanges,
         this.attachmentInfoForm.valueChanges
       )
         .pipe(debounceTime(300), distinctUntilChanged())
         .subscribe(() => {
+          console.log('Form change detected, checking for changes...');
           this.checkForChanges();
         });
+    } else {
+      console.log(
+        'Form change tracking not started: initialFormValues not set'
+      );
     }
   }
 
   private checkForChanges(): void {
-    if (!this.isEditMode || !this.originalData) {
+    if (!this.isEditMode || !this.originalData || !this.initialFormValues) {
       this.hasChanges = true;
+      console.log(
+        'Change detection skipped: missing isEditMode, originalData, or initialFormValues'
+      );
       return;
     }
 
@@ -952,6 +1062,17 @@ export class CustomerRegistrationComponent implements OnInit {
     this.hasChanges =
       JSON.stringify(currentFormData) !==
       JSON.stringify(this.initialFormValues);
+
+    // Debug logging for change detection
+    console.log('=== CHANGE DETECTION DEBUG ===');
+    console.log('Has changes:', this.hasChanges);
+    console.log('Current form data:', currentFormData);
+    console.log('Initial form values:', this.initialFormValues);
+    console.log('Form dirty status:', {
+      basicInfo: this.basicInfoForm.dirty,
+      attachmentInfo: this.attachmentInfoForm.dirty,
+      registrationForm: this.registrationForm.dirty,
+    });
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
@@ -1130,15 +1251,43 @@ export class CustomerRegistrationComponent implements OnInit {
 
     const attachmentChanges: any = {};
     ['nidFront', 'nidBack', 'picture'].forEach((field) => {
-      if (
-        normalizeValue(initialAttachmentInfo[field]) !==
-        normalizeValue(currentAttachmentValues[field])
-      ) {
+      const initialValue = normalizeValue(initialAttachmentInfo[field]);
+      const currentValue = normalizeValue(currentAttachmentValues[field]);
+
+      console.log(`Attachment comparison for ${field}:`, {
+        initialValue,
+        currentValue,
+        hasChanged: initialValue !== currentValue,
+      });
+
+      if (initialValue !== currentValue) {
         const formField =
           field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
         attachmentChanges[formField] = currentData.ekycData[formField];
+        console.log(
+          `Attachment change detected for ${field}: ${currentData.ekycData[formField]}`
+        );
       }
     });
+
+    // Also check if the attachment form is dirty (indicating changes)
+    if (this.attachmentInfoForm.dirty) {
+      console.log('Attachment form is dirty, checking for changes...');
+      Object.keys(currentAttachmentValues).forEach((field) => {
+        const formField =
+          field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
+
+        const initialValue = normalizeValue(initialAttachmentInfo[field]);
+        const currentValue = normalizeValue(currentAttachmentValues[field]);
+
+        if (initialValue !== currentValue && currentValue) {
+          attachmentChanges[formField] = currentValue;
+          console.log(
+            `Attachment change from form dirty state for ${field}: ${currentValue}`
+          );
+        }
+      });
+    }
 
     // Include non-empty change objects
     if (Object.keys(basicInfoChanges).length > 0) {
