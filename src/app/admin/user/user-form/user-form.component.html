@@ -229,7 +229,7 @@
           <!-- Picture Upload -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label class="block font-semibold mb-2">
-              Picture <span class="text-red-400">*</span>
+              Picture <span class="text-red-400" *ngIf="!userData">*</span>
             </label>
             <p-fileUpload
               [showUploadButton]="false"
@@ -251,12 +251,13 @@
             </p-fileUpload>
             <span
               *ngIf="
+                !userData &&
                 userForm.controls['picture'].touched &&
                 userForm.controls['picture'].invalid
               "
               class="text-danger"
             >
-              Picture is required
+              Picture is required for new users
             </span>
           </div>
         </div>
@@ -267,7 +268,9 @@
           <button
             class="btn btn-primary m-1"
             type="button"
-            [disabled]="!userData && !userForm.valid"
+            [disabled]="
+              !userForm.valid || (!userData && !userForm.value.picture)
+            "
             (click)="userData ? editUserInfo() : AddNewUser()"
           >
             <i class="uil-user-plus"></i>
