@@ -239,10 +239,10 @@ export class IncomeStatementFormComponent implements OnInit {
             endDate: this.selectedEndDate,
           });
         }
-        this.alertService.showCommonAlertMessage(
-          res.responseMessage,
-          res.responseCode
-        );
+        // this.alertService.showCommonAlertMessage(
+        //   res.responseMessage,
+        //   res.responseCode
+        // );
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
