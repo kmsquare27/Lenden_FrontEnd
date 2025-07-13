@@ -310,6 +310,8 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       if (response?.body?.responseCode === 'S100000' && response?.body?.data) {
         this.originalData = removeNullAndUndefined(response.body.data);
         await this.populateFormWithDistributorData(this.originalData);
+        // Make fields read-only in edit mode
+        this.makeFieldsReadOnlyInEditMode();
         await this.loadDistributorBankInfo(mobile);
         this.trackFormChanges();
       }
@@ -318,13 +320,94 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
+  private makeFieldsReadOnlyInEditMode(): void {
+    if (this.isEditMode) {
+      // Make phone, NID, and DOB read-only in edit mode
+      const readOnlyFields = ['phone', 'nid', 'dob'];
+      readOnlyFields.forEach((field) => {
+        const control = this.basicInfoForm.get(field);
+        if (control) {
+          control.disable();
+        }
+      });
+    }
+  }
+
+  /**
+   * Maps gender value from API to dropdown option
+   */
+  private mapGenderValue(genderLabel: string): any {
+    if (!genderLabel || !this.dropdownOptions.GENDER) {
+      return null;
+    }
+
+    const normalizedLabel = genderLabel.toLowerCase().trim();
+
+    // Try exact match first
+    let genderOption = this.dropdownOptions.GENDER.find(
+      (opt: any) => opt.label?.toLowerCase() === normalizedLabel
+    );
+
+    // Try value match
+    if (!genderOption) {
+      genderOption = this.dropdownOptions.GENDER.find(
+        (opt: any) => opt.value?.toLowerCase() === normalizedLabel
+      );
+    }
+
+    // Try partial match
+    if (!genderOption) {
+      genderOption = this.dropdownOptions.GENDER.find(
+        (opt: any) =>
+          opt.label?.toLowerCase().includes(normalizedLabel) ||
+          opt.value?.toLowerCase().includes(normalizedLabel)
+      );
+    }
+
+    // Try common variations
+    if (!genderOption) {
+      const variations: { [key: string]: string[] } = {
+        male: ['m', 'male', 'man', 'men'],
+        female: ['f', 'female', 'woman', 'women'],
+        other: ['o', 'other', 'others'],
+      };
+
+      for (const [key, values] of Object.entries(variations)) {
+        if (values.includes(normalizedLabel)) {
+          genderOption = this.dropdownOptions.GENDER.find(
+            (opt: any) =>
+              opt.label?.toLowerCase().includes(key) ||
+              opt.value?.toLowerCase().includes(key)
+          );
+          if (genderOption) break;
+        }
+      }
+    }
+
+    return genderOption;
+  }
+
   private async populateFormWithDistributorData(
     distributorData: any
   ): Promise<void> {
-    // Find matching dropdown options
-    const genderOption = this.dropdownOptions.GENDER.find(
-      (opt: DropdownOption) => opt.value === distributorData.ekycData?.gender
-    );
+    // Ensure gender options are loaded
+    if (
+      !this.dropdownOptions.GENDER ||
+      this.dropdownOptions.GENDER.length === 0
+    ) {
+      console.error('Gender options not loaded, fetching...');
+      await this.fetchDropdownOptions('GENDER');
+    }
+    console.log('Gender options loaded:', this.dropdownOptions.GENDER);
+
+    const genderLabel = distributorData.ekycData?.gender;
+    console.log('Gender from distributor data:', genderLabel);
+
+    // Use the helper method for robust gender matching
+    const genderOption = this.mapGenderValue(genderLabel);
+    console.log('Found gender option:', genderOption);
+    console.log('Available gender options:', this.dropdownOptions.GENDER);
+
     const occupationOption = this.dropdownOptions.OCCUPATION.find(
       (opt: DropdownOption) =>
         opt.key === distributorData.basicInformation?.occupation ||
@@ -351,6 +434,12 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       presentaddress: distributorData.ekycData?.presentAddress || '',
       permanentaddress: distributorData.ekycData?.permanentAddress || '',
     });
+
+    // Log the gender value after patching
+    console.log(
+      'Gender value after patching:',
+      this.basicInfoForm.get('gender')?.value
+    );
 
     // Present Address
     if (distributorData.ekycData?.presentDistrict) {
@@ -832,7 +921,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   private checkForChanges(): void {
     if (!this.isEditMode || !this.originalData || !this.initialFormValues) {
       this.hasChanges = true;
-
       return;
     }
 
@@ -842,6 +930,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       currentData
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
+
+    // Debug logging for change detection
+    console.log('=== CHANGE DETECTION DEBUG ===');
+    console.log('Has changes:', this.hasChanges);
+    console.log('Changed properties:', changedProperties);
+    console.log('Original data keys:', Object.keys(this.originalData || {}));
+    console.log('Current data keys:', Object.keys(currentData || {}));
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
@@ -899,8 +994,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       attachmentInfo: {},
     };
 
-    // Check Basic Info
+    // Check Basic Info (exclude read-only fields in edit mode)
     for (const key of Object.keys(currentFormValues.basicInfo)) {
+      // Skip read-only fields in edit mode
+      if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+        continue;
+      }
+
       const initialValue = normalizeValue(
         this.initialFormValues.basicInfo?.[key]
       );
@@ -920,9 +1020,9 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         this.initialFormValues.businessInfo?.[key]
       );
       const currentValue = normalizeValue(currentFormValues.businessInfo[key]);
-     if (initialValue !== currentValue) {
-       formChanges.businessInfo[key] = currentValue;
-     }
+      if (initialValue !== currentValue) {
+        formChanges.businessInfo[key] = currentValue;
+      }
     }
 
     // Check Bank Info
@@ -1041,74 +1141,92 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         ekycDataChanges.presentThana = currentData.ekycData.presentThana;
       }
       if (formChanges.basicInfo.presentPostalcode) {
-        ekycDataChanges.presentPostalCode = currentData.ekycData.presentPostalCode;
+        ekycDataChanges.presentPostalCode =
+          currentData.ekycData.presentPostalCode;
       }
       if (formChanges.basicInfo.permanentaddress) {
-        ekycDataChanges.permanentAddress = currentData.ekycData.permanentAddress;
+        ekycDataChanges.permanentAddress =
+          currentData.ekycData.permanentAddress;
       }
       if (formChanges.basicInfo.permanentDistrict) {
-        ekycDataChanges.permanentDistrict = currentData.ekycData.permanentDistrict;
+        ekycDataChanges.permanentDistrict =
+          currentData.ekycData.permanentDistrict;
       }
       if (formChanges.basicInfo.permanentThana) {
         ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
       }
       if (formChanges.basicInfo.permanentPostalcode) {
-        ekycDataChanges.permanentPostalCode = currentData.ekycData.permanentPostalCode;
+        ekycDataChanges.permanentPostalCode =
+          currentData.ekycData.permanentPostalCode;
       }
 
       // Business Info Changes
       if (formChanges.businessInfo.businessName) {
         userDetailsChanges.businessName = currentData.userDetails.businessName;
-        userDetailsChanges.organizationName = currentData.userDetails.businessName;
+        userDetailsChanges.organizationName =
+          currentData.userDetails.businessName;
       }
       if (formChanges.businessInfo.businessType) {
-        userDetailsChanges.typeOfBusiness = currentData.userDetails.typeOfBusiness;
+        userDetailsChanges.typeOfBusiness =
+          currentData.userDetails.typeOfBusiness;
       }
       if (formChanges.businessInfo.businessAddress) {
-        userDetailsChanges.businessAddress = currentData.userDetails.businessAddress;
+        userDetailsChanges.businessAddress =
+          currentData.userDetails.businessAddress;
       }
       if (formChanges.businessInfo.businessDivision) {
-        userDetailsChanges.businessDivision = currentData.userDetails.businessDivision;
+        userDetailsChanges.businessDivision =
+          currentData.userDetails.businessDivision;
       }
       if (formChanges.businessInfo.businessDistrict) {
-        userDetailsChanges.businessDistrict = currentData.userDetails.businessDistrict;
+        userDetailsChanges.businessDistrict =
+          currentData.userDetails.businessDistrict;
       }
       if (formChanges.businessInfo.businessThana) {
-        userDetailsChanges.businessThana = currentData.userDetails.businessThana;
+        userDetailsChanges.businessThana =
+          currentData.userDetails.businessThana;
       }
 
       // Bank Info Changes
       if (formChanges.bankInfo.accountNumber) {
-        bankInfoChanges.bankAccountNo = currentData.bankInformation.bankAccountNo;
+        bankInfoChanges.bankAccountNo =
+          currentData.bankInformation.bankAccountNo;
       }
       if (formChanges.bankInfo.accountName) {
-        bankInfoChanges.bankAccountName = currentData.bankInformation.bankAccountName;
+        bankInfoChanges.bankAccountName =
+          currentData.bankInformation.bankAccountName;
       }
       if (formChanges.bankInfo.bankName) {
         bankInfoChanges.bankName = currentData.bankInformation.bankName;
       }
       if (formChanges.bankInfo.branchName) {
-        bankInfoChanges.bankBranchName = currentData.bankInformation.bankBranchName;
+        bankInfoChanges.bankBranchName =
+          currentData.bankInformation.bankBranchName;
       }
       if (formChanges.bankInfo.routingNumber) {
-        bankInfoChanges.routingNumber = currentData.bankInformation.routingNumber;
+        bankInfoChanges.routingNumber =
+          currentData.bankInformation.routingNumber;
       }
 
       // Introducer Info Changes
       if (formChanges.introducerInfo.introducerWallet) {
-        userDetailsChanges.introducerWallet = currentData.userDetails.introducerWallet;
+        userDetailsChanges.introducerWallet =
+          currentData.userDetails.introducerWallet;
       }
       if (formChanges.introducerInfo.introducerName) {
-        userDetailsChanges.introducerName = currentData.userDetails.introducerName;
+        userDetailsChanges.introducerName =
+          currentData.userDetails.introducerName;
       }
       if (formChanges.introducerInfo.introducerNID) {
         userDetailsChanges.introducerId = currentData.userDetails.introducerId;
       }
       if (formChanges.introducerInfo.introducerPhone) {
-        userDetailsChanges.introducerPhone = currentData.userDetails.introducerPhone;
+        userDetailsChanges.introducerPhone =
+          currentData.userDetails.introducerPhone;
       }
       if (formChanges.introducerInfo.introducerRelation) {
-        userDetailsChanges.introducerRelation = currentData.userDetails.introducerRelation;
+        userDetailsChanges.introducerRelation =
+          currentData.userDetails.introducerRelation;
       }
 
       // Nominee Info Changes
@@ -1116,31 +1234,39 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         basicInfoChanges.nomineeName = currentData.basicInformation.nomineeName;
       }
       if (formChanges.nomineeInfo.nomineeNID) {
-        basicInfoChanges.nomineeNidNumber = currentData.basicInformation.nomineeNidNumber;
+        basicInfoChanges.nomineeNidNumber =
+          currentData.basicInformation.nomineeNidNumber;
       }
       if (formChanges.nomineeInfo.nomineePhone) {
-        basicInfoChanges.nomineePhoneNo = currentData.basicInformation.nomineePhoneNo;
+        basicInfoChanges.nomineePhoneNo =
+          currentData.basicInformation.nomineePhoneNo;
       }
       if (formChanges.nomineeInfo.nomineeRelation) {
-        basicInfoChanges.nomineeRelation = currentData.basicInformation.nomineeRelation;
+        basicInfoChanges.nomineeRelation =
+          currentData.basicInformation.nomineeRelation;
       }
 
       // License Info Changes
       if (formChanges.licenseInfo.tradeLicenseNumber) {
-        userDetailsChanges.tradeLicenseNumber = currentData.userDetails.tradeLicenseNumber;
+        userDetailsChanges.tradeLicenseNumber =
+          currentData.userDetails.tradeLicenseNumber;
       }
       if (formChanges.licenseInfo.tradeLicenseAuthority) {
-        userDetailsChanges.tradeLicenseAuthority = currentData.userDetails.tradeLicenseAuthority;
+        userDetailsChanges.tradeLicenseAuthority =
+          currentData.userDetails.tradeLicenseAuthority;
       }
       if (formChanges.licenseInfo.taxIdNumber) {
         userDetailsChanges.taxIdNumber = currentData.userDetails.taxIdNumber;
       }
       if (formChanges.licenseInfo.tradeLicenseExpiryDate) {
-        userDetailsChanges.tradeLicenseExpiryDate = currentData.userDetails.tradeLicenseExpiryDate;
+        userDetailsChanges.tradeLicenseExpiryDate =
+          currentData.userDetails.tradeLicenseExpiryDate;
       }
 
-      // Attachment Changes
-      const attachmentChanges: any = {};
+      // Attachment Changes - separate by target location
+      const ekycAttachmentChanges: any = {};
+      const userDetailsAttachmentChanges: any = {};
+
       ['nidFront', 'nidBack', 'picture', 'signature', 'tradeLicense'].forEach(
         (field) => {
           const formField =
@@ -1162,9 +1288,11 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
             )
           ) {
             if (field === 'tradeLicense') {
-              attachmentChanges[formField] = currentData.userDetails[formField];
+              userDetailsAttachmentChanges[formField] =
+                currentData.userDetails[formField];
             } else {
-              attachmentChanges[formField] = currentData.ekycData[formField];
+              ekycAttachmentChanges[formField] =
+                currentData.ekycData[formField];
             }
           }
         }
@@ -1174,14 +1302,20 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       if (Object.keys(basicInfoChanges).length > 0) {
         changes.basicInformation = basicInfoChanges;
       }
-      if (Object.keys(userDetailsChanges).length > 0) {
-        changes.userDetails = userDetailsChanges;
+      if (
+        Object.keys(userDetailsChanges).length > 0 ||
+        Object.keys(userDetailsAttachmentChanges).length > 0
+      ) {
+        changes.userDetails = {
+          ...userDetailsChanges,
+          ...userDetailsAttachmentChanges,
+        };
       }
       if (
         Object.keys(ekycDataChanges).length > 0 ||
-        Object.keys(attachmentChanges).length > 0
+        Object.keys(ekycAttachmentChanges).length > 0
       ) {
-        changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
+        changes.ekycData = { ...ekycDataChanges, ...ekycAttachmentChanges };
       }
       if (Object.keys(bankInfoChanges).length > 0) {
         changes.bankInformation = bankInfoChanges;
@@ -1307,11 +1441,22 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
         if (res.body?.data) {
+          // Update form control and preview
           this.attachmentInfoForm.get(fieldName)?.setValue(res.body.data);
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
           this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
           this.attachmentInfoForm.markAsDirty();
 
+          // Debug logging for attachment changes
+          console.log(`=== ATTACHMENT CHANGE DETECTED ===`);
+          console.log(`Field: ${fieldName}`);
+          console.log(`New value: ${res.body.data}`);
+          console.log(
+            `Form value after update:`,
+            this.attachmentInfoForm.get(fieldName)?.value
+          );
+
+          // Clear the file input
           const fileUpload = this.getFileUploadComponent(fieldName);
           if (fileUpload) {
             fileUpload.clear();
@@ -1360,9 +1505,9 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         this.getChangedFields(this.originalData, formData)
       );
 
-      console.log("changedFields", changedFields);
-      console.log("originalData", this.originalData);
-      console.log("formData", formData);
+      console.log('changedFields', changedFields);
+      console.log('originalData', this.originalData);
+      console.log('formData', formData);
 
       this.distributorRegistration
         .updateDistributor(changedFields, this.originalData)
@@ -1411,15 +1556,36 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
 
   private isFormValid(form: FormGroup): boolean {
     if (this.isEditMode) {
-      return (
+      // In edit mode, we need to check if the form is valid considering disabled controls
+      const disabledControls: { [key: string]: boolean } = {};
+
+      // Store which controls were disabled
+      Object.keys(this.basicInfoForm.controls).forEach((key) => {
+        const control = this.basicInfoForm.get(key);
+        if (control?.disabled) {
+          disabledControls[key] = true;
+          control.enable();
+        }
+      });
+
+      const isValid =
         this.basicInfoForm.valid &&
         this.businessInfoForm.valid &&
         this.bankInfoForm.valid &&
         this.introducerInfoForm.valid &&
         this.nomineeInfoForm.valid &&
-        this.licenseInfoForm.valid
-        // attachmentInfoForm is intentionally excluded in edit mode
-      );
+        this.licenseInfoForm.valid;
+      // attachmentInfoForm is intentionally excluded in edit mode
+
+      // Re-disable the controls that were disabled
+      Object.keys(disabledControls).forEach((key) => {
+        const control = this.basicInfoForm.get(key);
+        if (control) {
+          control.disable();
+        }
+      });
+
+      return isValid;
     }
     return (
       this.basicInfoForm.valid &&
@@ -1449,11 +1615,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   }
 
   onPhoneChange(): void {
-    const phoneValue = this.basicInfoForm.get('phone')?.value;
-    this.walletNo = phoneValue;
-    this.basicInfoForm.patchValue({
-      walletNo: phoneValue,
-    });
+    if (!this.isEditMode) {
+      const phoneValue = this.basicInfoForm.get('phone')?.value;
+      this.walletNo = phoneValue;
+      this.basicInfoForm.patchValue({
+        walletNo: phoneValue,
+      });
+    }
   }
 
   onPresentDistrictChange(): void {

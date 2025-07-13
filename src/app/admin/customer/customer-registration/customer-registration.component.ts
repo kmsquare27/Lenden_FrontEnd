@@ -204,6 +204,8 @@ export class CustomerRegistrationComponent implements OnInit {
         if (res.body.responseCode === 'S100000') {
           this.originalData = removeNullAndUndefined(res.body.data);
           this.populateFormWithCustomerData(this.originalData).then(() => {
+            // Make fields read-only in edit mode
+            this.makeFieldsReadOnlyInEditMode();
             // Start tracking changes only after form population is complete
             this.trackFormChanges();
           });
@@ -216,6 +218,15 @@ export class CustomerRegistrationComponent implements OnInit {
         );
       },
     });
+  }
+
+  private makeFieldsReadOnlyInEditMode(): void {
+    if (this.isEditMode) {
+      // Disable phone, NID, and DOB fields in edit mode
+      this.basicInfoForm.get('phone')?.disable();
+      this.basicInfoForm.get('nid')?.disable();
+      this.basicInfoForm.get('dob')?.disable();
+    }
   }
   private async populateFormWithCustomerData(customerData: any): Promise<void> {
     const genderOption = this.dropdownOptions.GENDER.find(
@@ -430,11 +441,13 @@ export class CustomerRegistrationComponent implements OnInit {
   }
 
   onPhoneChange(): void {
-    const phoneValue = this.basicInfoForm.get('phone')?.value;
-    this.walletNo = phoneValue;
-    this.basicInfoForm.patchValue({
-      walletNo: phoneValue,
-    });
+    if (!this.isEditMode) {
+      const phoneValue = this.basicInfoForm.get('phone')?.value;
+      this.walletNo = phoneValue;
+      this.basicInfoForm.patchValue({
+        walletNo: phoneValue,
+      });
+    }
   }
 
   loadDistricts(): void {
@@ -569,8 +582,34 @@ export class CustomerRegistrationComponent implements OnInit {
   }
 
   isFormValid(): boolean {
-    const isValid = this.basicInfoForm.valid && this.isAttachmentsComplete();
-    return this.isEditMode ? isValid && this.hasChanges : isValid;
+    if (this.isEditMode) {
+      // In edit mode, we need to check if the form is valid considering disabled controls
+      const disabledControls: { [key: string]: boolean } = {};
+
+      // Store which controls were disabled
+      Object.keys(this.basicInfoForm.controls).forEach((key) => {
+        const control = this.basicInfoForm.get(key);
+        if (control?.disabled) {
+          disabledControls[key] = true;
+          control.enable();
+        }
+      });
+
+      const isValid = this.basicInfoForm.valid && this.isAttachmentsComplete();
+
+      // Re-disable the controls that were disabled
+      Object.keys(disabledControls).forEach((key) => {
+        const control = this.basicInfoForm.get(key);
+        if (control) {
+          control.disable();
+        }
+      });
+
+      return isValid && this.hasChanges;
+    } else {
+      const isValid = this.basicInfoForm.valid && this.isAttachmentsComplete();
+      return isValid;
+    }
   }
 
   private cleanObject(obj: any): any {
@@ -1026,10 +1065,16 @@ export class CustomerRegistrationComponent implements OnInit {
         basicKey: 'permanentPostalCode',
         ekycKey: 'permanentPostalCode',
       },
-      { formKey: 'nid', basicKey: null, ekycKey: 'nid' },
-      { formKey: 'dob', basicKey: null, ekycKey: 'dob' },
       { formKey: 'gender', basicKey: null, ekycKey: 'gender' },
     ];
+
+    // Add read-only fields only if not in edit mode
+    if (!this.isEditMode) {
+      fieldsToCheck.push(
+        { formKey: 'nid', basicKey: null, ekycKey: 'nid' },
+        { formKey: 'dob', basicKey: null, ekycKey: 'dob' }
+      );
+    }
 
     fieldsToCheck.forEach(({ formKey, basicKey, ekycKey }) => {
       const currentValue = currentFormValues[formKey];
@@ -1075,8 +1120,9 @@ export class CustomerRegistrationComponent implements OnInit {
       }
     });
 
-    // Check phone number
+    // Check phone number (only if not in edit mode)
     if (
+      !this.isEditMode &&
       hasFieldChanged('phone', initialBasicInfo.phone, currentFormValues.phone)
     ) {
       changes.phoneNo = currentData.phoneNo;

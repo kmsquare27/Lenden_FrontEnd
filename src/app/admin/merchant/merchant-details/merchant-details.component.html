@@ -146,23 +146,55 @@
             {{ merchant?.basicInformation?.occupation }}
           </div>
 
-          <div class="text-sm text-gray-600">Nominee Name</div>
-          <div class="text-sm font-medium">
+          <div
+            *ngIf="merchant?.basicInformation?.nomineeName"
+            class="text-sm text-gray-600"
+          >
+            Nominee Name
+          </div>
+          <div
+            *ngIf="merchant?.basicInformation?.nomineeName"
+            class="text-sm font-medium"
+          >
             {{ merchant?.basicInformation?.nomineeName }}
           </div>
 
-          <div class="text-sm text-gray-600">Nominee NID</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.basicInformation?.nomineeNID }}
+          <div
+            *ngIf="merchant?.basicInformation?.nomineeNidNumber"
+            class="text-sm text-gray-600"
+          >
+            Nominee NID
+          </div>
+          <div
+            *ngIf="merchant?.basicInformation?.nomineeNidNumber"
+            class="text-sm font-medium"
+          >
+            {{ merchant?.basicInformation?.nomineeNidNumber }}
           </div>
 
-          <div class="text-sm text-gray-600">Nominee Phone</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.basicInformation?.nomineePhone }}
+          <div
+            *ngIf="merchant?.basicInformation?.nomineePhoneNo"
+            class="text-sm text-gray-600"
+          >
+            Nominee Phone
+          </div>
+          <div
+            *ngIf="merchant?.basicInformation?.nomineePhoneNo"
+            class="text-sm font-medium"
+          >
+            {{ merchant?.basicInformation?.nomineePhoneNo }}
           </div>
 
-          <div class="text-sm text-gray-600">Nominee Relation</div>
-          <div class="text-sm font-medium">
+          <div
+            *ngIf="merchant?.basicInformation?.nomineeRelation"
+            class="text-sm text-gray-600"
+          >
+            Nominee Relation
+          </div>
+          <div
+            *ngIf="merchant?.basicInformation?.nomineeRelation"
+            class="text-sm font-medium"
+          >
             {{ merchant?.basicInformation?.nomineeRelation }}
           </div>
         </div>
@@ -204,19 +236,9 @@
             {{ merchant?.userDetails?.businessThana }}
           </div>
 
-          <div class="text-sm text-gray-600">Business Area</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.userDetails?.businessArea }}
-          </div>
-
           <div class="text-sm text-gray-600">Business Address</div>
           <div class="text-sm font-medium">
             {{ merchant?.userDetails?.businessAddress }}
-          </div>
-
-          <div class="text-sm text-gray-600">Business Email</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.userDetails?.businessEmail }}
           </div>
 
           <div class="text-sm text-gray-600">Trade License Number</div>
@@ -238,25 +260,6 @@
           <div class="text-sm font-medium">
             {{ merchant?.userDetails?.taxIdNumber }}
           </div>
-
-          <div class="text-sm text-gray-600">TIN Number</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.userDetails?.TINNumber }}
-          </div>
-
-          <div class="text-sm text-gray-600">BIN Number</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.userDetails?.BINNumber }}
-          </div>
-
-          <div class="text-sm text-gray-600">DistributorWallet No</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.userDetails?.distributorWalletNo }}
-          </div>
-          <div class="text-sm text-gray-600">DSR Wallet No</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.userDetails?.dsrWalletNo }}
-          </div>
         </div>
       </div>
     </div>
@@ -273,16 +276,6 @@
             {{ merchant?.ekycData?.fullName }}
           </div>
 
-          <div class="text-sm text-gray-600">Father's Name</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.ekycData?.fatherName }}
-          </div>
-
-          <div class="text-sm text-gray-600">Mother's Name</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.ekycData?.motherName }}
-          </div>
-
           <div class="text-sm text-gray-600">NID</div>
           <div class="text-sm font-medium">{{ merchant?.ekycData?.nid }}</div>
 
@@ -294,11 +287,6 @@
           <div class="text-sm text-gray-600">Gender</div>
           <div class="text-sm font-medium">
             {{ merchant?.ekycData?.gender }}
-          </div>
-
-          <div class="text-sm text-gray-600">Blood Group</div>
-          <div class="text-sm font-medium">
-            {{ merchant?.ekycData?.bloodGroup }}
           </div>
         </div>
       </div>
