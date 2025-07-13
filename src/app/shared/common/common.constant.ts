@@ -114,6 +114,20 @@ export const LOCALE_LIST = [
 ];
 
 
+// export function formatNumberWithFourDecimals(value: string | number): string {
+//   if (
+//     _.isNil(value) ||
+//     _.isNaN(Number(value)) ||
+//     _.isEmpty(value.toString().trim())
+//   )
+//     return '';
+//   const num = Number(value);
+//   const [intPart, decPart] = num.toFixed(4).split('.');
+//   if (_.toNumber(decPart) === 0) return intPart;
+//   const trimmedDec = decPart.replace(/0+$/, '');
+//   return trimmedDec ? `${intPart}.${trimmedDec}` : intPart;
+// }
+
 export function formatNumberWithFourDecimals(value: string | number): string {
   if (
     _.isNil(value) ||
@@ -121,12 +135,11 @@ export function formatNumberWithFourDecimals(value: string | number): string {
     _.isEmpty(value.toString().trim())
   )
     return '';
+
   const num = Number(value);
-  const [intPart, decPart] = num.toFixed(4).split('.');
-  if (_.toNumber(decPart) === 0) return intPart;
-  const trimmedDec = decPart.replace(/0+$/, '');
-  return trimmedDec ? `${intPart}.${trimmedDec}` : intPart;
+  return num.toFixed(4); // Always 4 decimal places, with trailing zeros
 }
+
 
 export enum LogoutErrorCode {
   SessionTimeout = 'ER10000', // Session timeout
