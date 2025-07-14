@@ -98,10 +98,10 @@
   <ng-container
     *ngIf="walletDetails?.transactionalFraudStatus; else walletList"
   >
-    <div class="mt-2 flex items-center justify-between">
+    <!-- <div class="mt-2 flex items-center justify-between">
       <p class="mb-0 font-semibold text-base">All Suspicious Transactions</p>
       <button class="btn btn-primary m-0">Export</button>
-    </div>
+    </div> -->
     <p-table
       [value]="walletDetails?.matchedTransactions"
       [tableStyle]="{ 'min-width': '50rem' }"
