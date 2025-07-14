@@ -4,9 +4,7 @@
   </div>
   <div>
     <form [formGroup]="statementForm" class="form-container">
-      <div
-        class="flex flex-wrap md:flex-nowrap justify-between items-end gap-3"
-      >
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
         <!-- Left Section -->
         <div class="flex flex-wrap md:flex-nowrap gap-2 items-end flex-grow">
           <!-- User Identity -->
@@ -72,7 +70,7 @@
         </div>
 
         <!-- Right Section (Export) -->
-        <div class="flex justify-end">
+        <div class="flex md:justify-end md:items-end mt-2 md:mt-0">
           <button
             class="btn btn-primary h-10 px-4 text-sm"
             type="button"
