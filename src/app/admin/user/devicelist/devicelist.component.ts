@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
 import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 import { UserManagementService } from '../user-management.service';
 import { IDevice, IDeviceFilter } from './devicelist.model';
 
@@ -12,26 +13,21 @@ import { IDevice, IDeviceFilter } from './devicelist.model';
   styleUrls: ['./devicelist.component.scss'],
 })
 export class DevicelistComponent implements OnInit {
-  searchForm: FormGroup;
   devices: IDevice[] = [];
   totalSize: number = 0;
   queryModel: IDeviceFilter = new IDeviceFilter(0, 10);
 
   constructor(
-    private fb: FormBuilder,
     private deviceService: UserManagementService,
-    private alertService: AlertService
-  ) {
-    this.searchForm = this.fb.group({
-      deviceUniqueId: [''],
-    });
-  }
+    private alertService: AlertService,
+    private commonService: CommonService
+  ) {}
 
   ngOnInit() {
-    this.loadInitialDevices();
+    this.getList();
   }
 
-  private loadInitialDevices() {
+  protected getList() {
     this.deviceService.getDevices(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
@@ -53,12 +49,6 @@ export class DevicelistComponent implements OnInit {
         );
       },
     });
-  }
-
-  search() {
-    const formValues = this.searchForm.value;
-    this.queryModel = { ...this.queryModel, ...formValues, pageNumber: 0 };
-    this.loadInitialDevices();
   }
 
   toggleBlacklist(device: IDevice) {
@@ -97,20 +87,25 @@ export class DevicelistComponent implements OnInit {
     }
   }
 
-  loadData(event: LazyLoadEvent) {
-    const sortOrder = event.sortOrder === 1 ? 'asc' : 'desc';
-    const pageNumber =
-      event.rows && event.first !== undefined
-        ? Math.floor(event.first / event.rows) + 1
-        : this.queryModel.pageNumber;
-
+  protected loadData(event: LazyLoadEvent) {
     this.queryModel = {
-      ...this.queryModel,
-      pageNumber: pageNumber,
-      pageSize: event.rows || this.queryModel.pageSize,
-      sortBy: event.sortField || '',
-      sortOrder: sortOrder,
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
-    this.loadInitialDevices();
+    this.getList();
+  }
+
+  protected onFilter(op: OverlayPanel, event: Event) {
+    if (this.queryModel.deviceUniqueId || this.queryModel.userIdentity) {
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+      this.getList();
+    }
+    op.hide();
+  }
+
+  protected onReset(op: OverlayPanel, event: Event) {
+    this.queryModel = new IDeviceFilter(0, 10);
+    this.getList();
+    op.hide();
   }
 }
