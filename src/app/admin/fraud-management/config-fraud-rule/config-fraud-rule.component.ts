@@ -115,6 +115,7 @@ export class ConfigFraudRuleComponent implements OnInit {
     this.updateValidationBasedOnRatio();
     this.setupFraudTypeChangeListener();
     this.setupUserTypeChangeListener(); // Add listener for userType changes
+    this.setupGeolocationCheckListener(); // <-- Ensure geolocation listener is set up
   }
 
   onFraudTypeChange(event: any): void {
@@ -179,6 +180,9 @@ export class ConfigFraudRuleComponent implements OnInit {
     const isSameSenderControl = this.editForm.get('isSameSender');
     const isSameReceiverControl = this.editForm.get('isSameReceiver');
     const isLoginActivityControl = this.editForm.get('isLoginActivity');
+    const transactionCountControl = this.editForm.get('transactionCount');
+    const timeIntervalControl = this.editForm.get('timeInterval');
+    const unitOfTimeControl = this.editForm.get('unitOfTime');
 
     if (this.fraudType === 'account') {
       userTypeControl?.clearValidators();
@@ -219,10 +223,53 @@ export class ConfigFraudRuleComponent implements OnInit {
 
       isLoginActivityControl?.setValidators([Validators.required]);
       isLoginActivityControl?.updateValueAndValidity();
-    } else {
-      userTypeControl部分: userTypeControl?.clearValidators();
-      userTypeControl?.updateValueAndValidity();
 
+      transactionCountControl?.setValidators([Validators.required]);
+      transactionCountControl?.updateValueAndValidity();
+      timeIntervalControl?.setValidators([]);
+      timeIntervalControl?.updateValueAndValidity();
+      unitOfTimeControl?.setValidators([]);
+      unitOfTimeControl?.updateValueAndValidity();
+    } else if (this.transactionType === 'geolocation') {
+      // Only distance is required, clear others
+      userTypeControl?.clearValidators();
+      userTypeControl?.updateValueAndValidity();
+      transactionFeatureCodeControl?.clearValidators();
+      transactionFeatureCodeControl?.updateValueAndValidity();
+      isGeoLocationActiveControl?.setValidators([]);
+      isGeoLocationActiveControl?.updateValueAndValidity();
+      distanceControl?.setValidators([Validators.required]);
+      distanceControl?.updateValueAndValidity();
+      amountControl?.clearValidators();
+      amountControl?.setValue(null);
+      amountControl?.updateValueAndValidity();
+      amountConditionControl?.clearValidators();
+      amountConditionControl?.setValue(null);
+      amountConditionControl?.updateValueAndValidity();
+      isRatioControl?.clearValidators();
+      isRatioControl?.setValue(false);
+      isRatioControl?.updateValueAndValidity();
+      isSameSenderControl?.clearValidators();
+      isSameSenderControl?.setValue(false);
+      isSameSenderControl?.updateValueAndValidity();
+      isSameReceiverControl?.clearValidators();
+      isSameReceiverControl?.setValue(false);
+      isSameReceiverControl?.updateValueAndValidity();
+      isLoginActivityControl?.clearValidators();
+      isLoginActivityControl?.setValue(false);
+      isLoginActivityControl?.updateValueAndValidity();
+      transactionCountControl?.clearValidators();
+      transactionCountControl?.setValue(null);
+      transactionCountControl?.updateValueAndValidity();
+      timeIntervalControl?.clearValidators();
+      timeIntervalControl?.setValue(null);
+      timeIntervalControl?.updateValueAndValidity();
+      unitOfTimeControl?.clearValidators();
+      unitOfTimeControl?.setValue(null);
+      unitOfTimeControl?.updateValueAndValidity();
+    } else {
+      userTypeControl?.clearValidators();
+      userTypeControl?.updateValueAndValidity();
       // Set transactionFeatureCode validators based on userType
       if (userTypeControl?.value) {
         transactionFeatureCodeControl?.setValidators([Validators.required]);
@@ -231,35 +278,33 @@ export class ConfigFraudRuleComponent implements OnInit {
         transactionFeatureCodeControl?.setValue(null);
       }
       transactionFeatureCodeControl?.updateValueAndValidity();
-
       isGeoLocationActiveControl?.setValidators([]);
       isGeoLocationActiveControl?.updateValueAndValidity();
-
       distanceControl?.setValidators(
         this.isGeoLocationActive ? [Validators.required] : []
       );
       distanceControl?.updateValueAndValidity();
-
       amountControl?.setValidators(
         this.showAmountField ? [Validators.required] : []
       );
       amountControl?.updateValueAndValidity();
-
       amountConditionControl?.setValidators([]);
       amountConditionControl?.updateValueAndValidity();
-
       isRatioControl?.setValidators([]);
       isRatioControl?.updateValueAndValidity();
-
       isSameSenderControl?.setValidators([]);
       isSameSenderControl?.updateValueAndValidity();
-
       isSameReceiverControl?.setValidators([]);
       isSameReceiverControl?.updateValueAndValidity();
-
       isLoginActivityControl?.clearValidators();
       isLoginActivityControl?.setValue(false);
       isLoginActivityControl?.updateValueAndValidity();
+      transactionCountControl?.setValidators([Validators.required]);
+      transactionCountControl?.updateValueAndValidity();
+      timeIntervalControl?.setValidators([]);
+      timeIntervalControl?.updateValueAndValidity();
+      unitOfTimeControl?.setValidators([]);
+      unitOfTimeControl?.updateValueAndValidity();
     }
   }
 
