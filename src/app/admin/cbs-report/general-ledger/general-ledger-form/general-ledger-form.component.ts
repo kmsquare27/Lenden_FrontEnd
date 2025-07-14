@@ -7,6 +7,7 @@ import moment from 'moment';
 import { LazyLoadEvent } from 'primeng/api';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ErrorMessage } from '../../../../shared/Entity/error-message.enum';
@@ -21,7 +22,7 @@ export let data: any;
 })
 export class GeneralLedgerFormComponent implements OnInit {
   queryModel: IGeneralLedger = new IGeneralLedger(0, 10);
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();
@@ -306,5 +307,63 @@ export class GeneralLedgerFormComponent implements OnInit {
       type: 'application/vnd.ms.excel',
     });
     saveAs(file);
+  }
+
+  // Add this new method to format values based on column type
+  formatValueByColumnType(value: any, columnIndex: number): string {
+    if (this.columnHeaders && this.columnHeaders[columnIndex]) {
+      const columnHeader = this.columnHeaders[columnIndex];
+
+      // Check if the column is numeric and should be formatted
+      if (
+        columnHeader.columnDisplayType === 'DECIMAL' ||
+        columnHeader.columnType === 'numeric'
+      ) {
+        return this.formatNumberWithFourDecimals(value);
+      }
+
+      // Check if the column is entry_date and should be formatted as date
+      if (columnHeader.columnName === 'entry_date') {
+        return this.formatEntryDate(value);
+      }
+    }
+
+    // For other columns, return the value as is
+    return value || '';
+  }
+
+  // Add this new method to format entry date
+  private formatEntryDate(value: any): string {
+    if (!value) return '';
+
+    // Handle the case where date comes as "025-06-30" format
+    // This looks like a year with only 3 digits, we need to fix it
+    if (typeof value === 'string' && value.includes('-')) {
+      const parts = value.split('-');
+      if (parts.length === 3) {
+        // If year is 3 digits, assume it's missing the first digit (should be 2025)
+        if (parts[0].length === 3) {
+          const year = '2' + parts[0]; // Convert "025" to "2025"
+          const month = parts[1];
+          const day = parts[2];
+          const dateString = `${year}-${month}-${day}`;
+
+          // Try to parse and format the date
+          const date = new Date(dateString);
+          if (!isNaN(date.getTime())) {
+            return this.datePipe.transform(date, 'yyyy-dd-MM') || value;
+          }
+        }
+      }
+    }
+
+    // If it's already a valid date format, try to format it
+    const date = new Date(value);
+    if (!isNaN(date.getTime())) {
+      return this.datePipe.transform(date, 'yyyy-dd-MM') || value;
+    }
+
+    // If all else fails, return the original value
+    return value;
   }
 }
