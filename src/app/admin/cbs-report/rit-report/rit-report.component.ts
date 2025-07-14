@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import * as saveAs from 'file-saver';
 import * as moment from 'moment';
+import { formatNumberWithFourDecimalsWithoutPadding } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IRitReportFilter } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
 import { MONTHS, Month } from './rit-report.modal';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-rit-report',
@@ -26,7 +26,8 @@ export class RitReportComponent implements OnInit {
   isLoading: boolean = false;
   first: number = 0;
   ritReportTemp: any[] = [];
-  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  public formatNumberWithFourDecimals =
+    formatNumberWithFourDecimalsWithoutPadding;
   filterCriteria: IRitReportFilter & { year?: number } = {
     month: null,
     year: undefined,
