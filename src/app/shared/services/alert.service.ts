@@ -106,7 +106,7 @@ export class AlertService {
   }
 
   showSuccessMessage(
-    message: string = 'Operation was a success',
+    message: string = 'Operation is successful',
     title: string = 'Success'
   ) {
     this.messageService.add({
@@ -128,7 +128,7 @@ export class AlertService {
   }
 
   showWarningMessage(
-    message: string = 'Operation was not complete',
+    message: string = 'Operation is not complete',
     title: string = 'Warning'
   ) {
     this.messageService.add({

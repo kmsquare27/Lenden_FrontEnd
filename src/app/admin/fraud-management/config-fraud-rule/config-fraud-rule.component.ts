@@ -114,8 +114,8 @@ export class ConfigFraudRuleComponent implements OnInit {
     }
     this.updateValidationBasedOnRatio();
     this.setupFraudTypeChangeListener();
-    this.setupUserTypeChangeListener(); // Add listener for userType changes
-    this.setupGeolocationCheckListener(); // <-- Ensure geolocation listener is set up
+    this.setupUserTypeChangeListener();
+    this.setupGeolocationCheckListener();
   }
 
   onFraudTypeChange(event: any): void {
