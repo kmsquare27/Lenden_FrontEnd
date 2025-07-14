@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import * as saveAs from 'file-saver';
+import moment from 'moment';
 import { LazyLoadEvent } from 'primeng/api';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
@@ -12,7 +13,6 @@ import { ErrorMessage } from '../../../../shared/Entity/error-message.enum';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { IGeneralLedger } from '../../cbs-report-response.model';
 import { CbsReportService } from '../../cbs-report.service';
-
 export let data: any;
 @Component({
   selector: 'app-general-ledger-form',
@@ -221,7 +221,6 @@ export class GeneralLedgerFormComponent implements OnInit {
       startDate: this.formattedStartDate,
       endDate: this.formattedEndDate,
     });
-
     this.cbsReportService
       .getGeneralLedger(this.generalLedgerForm?.value)
       .subscribe({
@@ -273,26 +272,31 @@ export class GeneralLedgerFormComponent implements OnInit {
     if (this.generalLedgerForm?.invalid) {
       return;
     }
-    this.cbsReportService
-      .exportGeneralLedger(this.generalLedgerForm?.value)
-      .subscribe({
-        next: (res: any) => {
-          this.downloadFile(res);
-          this.queryModel.pageSize = 10;
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-          }
-        },
-        error: (err: any) => {
+    const formValue = { ...this.generalLedgerForm?.value };
+    if (formValue.startDate) {
+      formValue.startDate = moment(formValue.startDate).format('YYYY-MM-DD');
+    }
+    if (formValue.endDate) {
+      formValue.endDate = moment(formValue.endDate).format('YYYY-MM-DD');
+    }
+    this.cbsReportService.exportGeneralLedger(formValue).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+        this.queryModel.pageSize = 10;
+        if (res.body.responseCode !== 'S100000') {
           this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
+            res.body.responseMessage,
+            res.body.responseCode
           );
-        },
-      });
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   downloadFile(res: any) {
