@@ -17,7 +17,5 @@ export interface IDevice {
 
 export class IDeviceFilter extends QueryModel {
   deviceUniqueId?: string | null;
-  deviceName?: string | null;
-  deviceType?: string | null;
-  deviceOS?: string | null;
+  userIdentity?: string | null;
 }
