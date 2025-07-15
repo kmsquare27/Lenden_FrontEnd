@@ -4,12 +4,14 @@
   </div>
   <div>
     <form [formGroup]="statementForm" class="form-container">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
-        <!-- Left Section -->
-        <div class="flex flex-wrap md:flex-nowrap gap-2 items-end flex-grow">
+      <div
+        class="flex flex-col md:flex-row md:justify-between md:items-end gap-4"
+      >
+        <!-- Left Section: Inputs -->
+        <div class="flex flex-wrap md:flex-nowrap items-end gap-3 flex-grow">
           <!-- User Identity -->
           <div class="form-group" style="width: 220px; min-width: 180px">
-            <label htmlFor="phoneNo" class="block mb-1 text-sm font-medium">
+            <label for="phoneNo" class="block mb-1 text-sm font-medium">
               User Identity <span class="required">*</span>
             </label>
             <input
@@ -18,13 +20,13 @@
               type="text"
               placeholder="Enter User Identity"
               formControlName="userIdentity"
-              class="w-full h-10 border rounded-md px-3"
+              class="w-full py-[8px] border rounded-md px-3"
             />
           </div>
 
           <!-- Start Date -->
           <div class="form-group">
-            <label htmlFor="startDate" class="block mb-1 text-sm font-medium">
+            <label for="startDate" class="block mb-1 text-sm font-medium">
               Start Date <span class="required">*</span>
             </label>
             <p-calendar
@@ -40,7 +42,7 @@
 
           <!-- End Date -->
           <div class="form-group">
-            <label htmlFor="endDate" class="block mb-1 text-sm font-medium">
+            <label for="endDate" class="block mb-1 text-sm font-medium">
               End Date <span class="required">*</span>
             </label>
             <p-calendar
@@ -54,25 +56,24 @@
               inputStyleClass="h-10 border rounded-md px-3"
             ></p-calendar>
           </div>
-
-          <!-- Filter Button -->
-          <div>
-            <button
-              class="btn btn-primary flex items-center h-10 px-4 text-sm"
-              type="button"
-              [disabled]="statementForm.invalid"
-              (click)="searchStatement()"
-            >
-              <i class="pi pi-filter mr-2"></i>
-              Filter
-            </button>
-          </div>
         </div>
 
-        <!-- Right Section (Export) -->
-        <div class="flex md:justify-end md:items-end mt-2 md:mt-0">
+        <!-- Right Section: Buttons -->
+        <div class="flex flex-wrap md:flex-nowrap items-end gap-2">
+          <!-- Filter Button -->
           <button
-            class="btn btn-primary h-10 px-4 text-sm"
+            class="btn btn-primary py-[8px] px-3 text-sm"
+            type="button"
+            [disabled]="statementForm.invalid"
+            (click)="searchStatement()"
+          >
+            <i class="pi pi-filter mr-2"></i>
+            Filter
+          </button>
+
+          <!-- Export Button -->
+          <button
+            class="btn btn-primary py-[8px] px-4 text-sm"
             type="button"
             [disabled]="statementForm.invalid"
             (click)="export()"
