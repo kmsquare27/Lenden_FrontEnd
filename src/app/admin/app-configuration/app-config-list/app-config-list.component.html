@@ -4,18 +4,32 @@
       <h3>App Configurations</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-primary" [routerLink]="['/admin/app-configuration/create']">
+      <button
+        class="btn btn-primary"
+        [routerLink]="['/admin/app-configuration/create']"
+      >
         <i class="uil-plus"></i>
         Create
       </button>
     </div>
   </section>
 
-  <p-table #dt [value]="appConfigs" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+  <p-table
+    #dt
+    [value]="appConfigs"
+    [paginator]="true"
+    [rows]="10"
+    [showCurrentPageReport]="true"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    [rowsPerPageOptions]="[10,25,50,100]"
-    [globalFilterFields]="['platform','forceUpdateVersion','blacklistVersion','message']" styleClass="p-datatable-sm">
-
+    [rowsPerPageOptions]="[10, 25, 50, 100]"
+    [globalFilterFields]="[
+      'platform',
+      'forceUpdateVersion',
+      'blacklistVersion',
+      'message'
+    ]"
+    styleClass="p-datatable-sm"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -25,6 +39,9 @@
         <th>Blacklist Version</th>
         <th>Force Update Status</th>
         <th>Message</th>
+        <th>Device Binding</th>
+        <th>Maintenance Mode</th>
+        <th>Blacklisted</th>
         <th>Created Date</th>
         <th class="text-center">Action</th>
       </tr>
@@ -32,39 +49,122 @@
 
     <ng-template pTemplate="body" let-appConfig let-i="rowIndex">
       <tr>
-        <td>{{i + 1}}</td>
-        <td>{{appConfig.platform}}</td>
+        <td>{{ i + 1 }}</td>
+        <td>{{ appConfig.platform }}</td>
         <td>{{ getUserTypeLabel(appConfig.userType) }}</td>
-        <td>{{appConfig.forceUpdateVersion}}</td>
-        <td>{{appConfig.blacklistVersion}}</td>
+        <td>{{ appConfig.forceUpdateVersion }}</td>
+        <td>{{ appConfig.blacklistVersion }}</td>
         <td>
-          <span [ngClass]="{
+          <span
+            [ngClass]="{
               'bg-green-100 text-green-800': appConfig.forceUpdateEnabled,
               'bg-red-100 text-red-800': !appConfig.forceUpdateEnabled
-            }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-            {{ appConfig.forceUpdateEnabled ? 'Enabled' : 'Disabled' }}
+            }"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+          >
+            {{ appConfig.forceUpdateEnabled ? "Enabled" : "Disabled" }}
           </span>
         </td>
         <td>
-          {{appConfig.message | slice: 0:20}}
+          {{ appConfig.message | slice : 0 : 20 }}
           <span *ngIf="appConfig.message?.length > 20">...</span>
           <span>
-            <button *ngIf="appConfig.message?.length > 20" pButton pRipple type="button" icon="pi pi-arrow-up-right"
-              class="p-button-rounded p-button-secondary p-button-text" (click)="show(appConfig.message)"></button>
+            <button
+              *ngIf="appConfig.message?.length > 20"
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-arrow-up-right"
+              class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(appConfig.message)"
+            ></button>
           </span>
         </td>
-        <td>{{appConfig.createdDate | date : "MMM d, y" : "Asia/Dhaka"}}
+        <td>
+          <span
+            [ngClass]="{
+              'bg-green-100 text-green-800':
+                appConfig.deviceBindingEnabled === true,
+              'bg-red-100 text-red-800':
+                appConfig.deviceBindingEnabled === false,
+              'bg-gray-100 text-gray-800':
+                appConfig.deviceBindingEnabled === null ||
+                appConfig.deviceBindingEnabled === undefined
+            }"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+          >
+            {{
+              appConfig.deviceBindingEnabled === true
+                ? "Enabled"
+                : appConfig.deviceBindingEnabled === false
+                ? "Disabled"
+                : "Not Set"
+            }}
+          </span>
+        </td>
+        <td>
+          <span
+            [ngClass]="{
+              'bg-green-100 text-green-800':
+                appConfig.isServiceAvailable === true,
+              'bg-red-100 text-red-800': appConfig.isServiceAvailable === false,
+              'bg-gray-100 text-gray-800':
+                appConfig.isServiceAvailable === null ||
+                appConfig.isServiceAvailable === undefined
+            }"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+          >
+            {{
+              appConfig.isServiceAvailable === true
+                ? "Enabled"
+                : appConfig.isServiceAvailable === false
+                ? "Disabled"
+                : "Not Set"
+            }}
+          </span>
+        </td>
+        <td>
+          <span
+            [ngClass]="{
+              'bg-green-100 text-green-800': appConfig.blackListed === true,
+              'bg-red-100 text-red-800': appConfig.blackListed === false,
+              'bg-gray-100 text-gray-800':
+                appConfig.blackListed === null ||
+                appConfig.blackListed === undefined
+            }"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+          >
+            {{
+              appConfig.blackListed === true
+                ? "Enabled"
+                : appConfig.blackListed === false
+                ? "Disabled"
+                : "Not Set"
+            }}
+          </span>
+        </td>
+        <td>
+          {{ appConfig.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
             appConfig.createdDate | date : "h:mm a" : "Asia/Dhaka"
-            }}</small>
+          }}</small>
         </td>
         <td>
           <div class="btn-wrapper">
-            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top" (onClick)="viewAppConfig(appConfig)"></p-button>
-            <p-button icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
-              tooltipPosition="top" [routerLink]="['./', 'edit', appConfig.id]"></p-button>
+            <p-button
+              icon="pi pi-eye"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details"
+              tooltipPosition="top"
+              (onClick)="viewAppConfig(appConfig)"
+            ></p-button>
+            <p-button
+              icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit"
+              tooltipPosition="top"
+              [routerLink]="['./', 'edit', appConfig.id]"
+            ></p-button>
           </div>
         </td>
       </tr>
@@ -78,8 +178,14 @@
   </p-table>
 </div>
 
-<p-dialog header="App Config Details" [(visible)]="viewDialogVisible" [modal]="true"
-  [style]="{width: '600px', maxWidth: '95vw'}" (onHide)="viewDialogData = null" [contentStyle]="{'overflow-x': 'auto'}">
+<p-dialog
+  header="App Config Details"
+  [(visible)]="viewDialogVisible"
+  [modal]="true"
+  [style]="{ width: '600px', maxWidth: '95vw' }"
+  (onHide)="viewDialogData = null"
+  [contentStyle]="{ 'overflow-x': 'auto' }"
+>
   <ng-template pTemplate="content">
     <table class="table table-sm w-100">
       <tbody>
@@ -88,7 +194,9 @@
           <td>
             <ng-container *ngIf="key === 'createdDate'; else defaultValue">
               {{ viewDialogData[key] | date }}
-              <small class="text-muted d-block">{{ viewDialogData[key] | date:'h:mm a' }}</small>
+              <small class="text-muted d-block">{{
+                viewDialogData[key] | date : "h:mm a"
+              }}</small>
             </ng-container>
             <ng-template #defaultValue>
               {{ viewDialogData[key] }}
