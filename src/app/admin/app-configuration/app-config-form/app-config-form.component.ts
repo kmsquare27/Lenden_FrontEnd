@@ -90,6 +90,8 @@ export class AppConfigFormComponent implements OnInit {
 
   onSubmit(): void {
     if (this.appConfigForm.valid) {
+      // Always set requestAuthKey before submit
+      this.appConfigForm.patchValue({ requestAuthKey: 'zSKAGWGTkQ' });
       const formData: AppConfig = this.appConfigForm.value;
       this.updatedData = { ...formData };
       this.displayData = JSON.stringify(this.updatedData);
