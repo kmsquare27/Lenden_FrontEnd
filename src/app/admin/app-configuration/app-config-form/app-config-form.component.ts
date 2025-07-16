@@ -17,10 +17,10 @@ export class AppConfigFormComponent implements OnInit {
   isEditMode = false;
   platforms = ['IOS', 'ANDROID'];
   userTypes = [
+    { label: 'All', value: UserType.All },
     { label: 'Agent', value: UserType.AGENT },
     { label: 'Customer', value: UserType.CUSTOMER },
     { label: 'Merchant', value: UserType.MERCHANT },
-    { label: 'Admin', value: UserType.ADMIN },
     { label: 'Distributor', value: UserType.DISTRIBUTOR },
     { label: 'DSR', value: UserType.DSR },
   ];
@@ -46,6 +46,8 @@ export class AppConfigFormComponent implements OnInit {
     if (id) {
       this.isEditMode = true;
       this.loadAppConfig(Number(id));
+      // Disable userType field in edit mode
+      this.appConfigForm.get('userType')?.disable();
     }
   }
 
