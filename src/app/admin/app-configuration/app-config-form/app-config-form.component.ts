@@ -23,6 +23,7 @@ export class AppConfigFormComponent implements OnInit {
     { label: 'Merchant', value: UserType.MERCHANT },
     { label: 'Distributor', value: UserType.DISTRIBUTOR },
     { label: 'DSR', value: UserType.DSR },
+    { label: 'PRA', value: UserType.RETAIL_MERCHANT },
   ];
 
   previousData: any;

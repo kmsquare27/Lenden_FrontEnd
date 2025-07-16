@@ -115,9 +115,9 @@
             class="px-3 py-1 text-xs font-medium rounded-full inline-block"
           >
             {{
-              appConfig.isServiceAvailable === true
+              appConfig.isServiceAvailable === false
                 ? "Enabled"
-                : appConfig.isServiceAvailable === false
+                : appConfig.isServiceAvailable === true
                 ? "Disabled"
                 : "Not Set"
             }}
