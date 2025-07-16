@@ -21,6 +21,7 @@
         <!-- <th>Data</th> -->
         <th>Created By (Username)</th>
         <th>Created By (Full Name)</th>
+        <th>Remarks</th>
         <th>Created At</th>
         <th class="text-center">Action</th>
       </tr>
@@ -32,6 +33,15 @@
         <!-- <td [pTooltip]="request.data | json">{{ request.data | slice:0:20 }} ...</td> -->
         <td>{{ request.createdBy }}</td>
         <td>{{ request.createdByName }}</td>
+        <td>
+          {{ request.remarks | slice: 0:20}}
+          <span *ngIf="request.remarks.length > 20">...</span>
+          <span>
+            <button *ngIf="request.remarks.length > 20" pButton pRipple type="button" icon="pi pi-arrow-up-right"
+              class="p-button-rounded p-button-secondary p-button-text" (click)="show(request?.remarksDetails)"></button>
+          </span>
+          <p-toast></p-toast>
+        </td>
         <td>{{ request?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
             request?.createdDate | date : "h:mm a" : "Asia/Dhaka"

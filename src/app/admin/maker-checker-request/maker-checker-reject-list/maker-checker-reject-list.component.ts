@@ -8,14 +8,19 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IMakerCheckerRequestFilter, IMakerCheckerRequest } from '../maker-checker-request';
+import { RemarksDetailsComponent } from '../remarks-details/remarks-details.component';
 
 @Component({
   selector: 'app-maker-checker-reject-list',
   templateUrl: './maker-checker-reject-list.component.html',
-  styleUrls: ['./maker-checker-reject-list.component.scss']
+  styleUrls: ['./maker-checker-reject-list.component.scss'],
+  providers: [DialogService, DynamicDialogRef],
 })
 export class MakerCheckerRejectListComponent {
-  queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(0, 10);
+  queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(
+    0,
+    10
+  );
   requestList: IMakerCheckerRequest[] | any[] = [];
   isLoading = false;
 
@@ -43,10 +48,11 @@ export class MakerCheckerRejectListComponent {
     private alertService: AlertService,
     private commonService: CommonService,
     private confirmationService: ConfirmationService,
-    private tempRequestService: TempRequestService
-  ) { }
+    private tempRequestService: TempRequestService,
+    public dialogService: DialogService
+  ) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -54,23 +60,24 @@ export class MakerCheckerRejectListComponent {
     this.minFromDate = new Date(this.queryModel.fromDate);
   }
 
-  protected getList() {    
-    this.tempRequestService.queryRejectList(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.requestList = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+  protected getList() {
+    this.tempRequestService.queryRejectList(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.data.currentPage;
+        this.queryModel.pageSize = res.data.pageSize;
+        this.totalSize = res.data.totalItems;
+        this.requestList = [...res.data.data];
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -79,8 +86,12 @@ export class MakerCheckerRejectListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
 
     if (
@@ -102,5 +113,18 @@ export class MakerCheckerRejectListComponent {
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
     this.getList();
     op.hide();
+  }
+
+  show(content: string) {
+    this.ref = this.dialogService.open(RemarksDetailsComponent, {
+      data: {
+        remarks: content,
+      },
+      header: 'Remarks',
+      width: '60%',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: true,
+    });
   }
 }

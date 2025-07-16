@@ -13,12 +13,13 @@ import {
   IMakerCheckerRequestFilter,
 } from '../maker-checker-request';
 import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-details/maker-checker-request-details.component';
+import { RemarksDetailsComponent } from '../remarks-details/remarks-details.component';
 
 @Component({
   selector: 'app-maker-checker-approved-list',
   templateUrl: './maker-checker-approved-list.component.html',
   styleUrls: ['./maker-checker-approved-list.component.scss'],
-  providers: [DialogService],
+  providers: [DialogService, DynamicDialogRef],
 })
 export class MakerCheckerApprovedListComponent implements OnInit {
   queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(
@@ -161,5 +162,17 @@ export class MakerCheckerApprovedListComponent implements OnInit {
       'yyyy-MM-dd hh:mm:ss a'
     );
     return formattedDate ?? '';
+  }
+  show(content: string) {
+    this.ref = this.dialogService.open(RemarksDetailsComponent, {
+      data: {
+        remarks: content,
+      },
+      header: 'Remarks',
+      width: '60%',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: true,
+    });
   }
 }
