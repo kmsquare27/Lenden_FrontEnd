@@ -8,9 +8,8 @@ describe('AppConfigListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AppConfigListComponent ]
-    })
-    .compileComponents();
+      declarations: [AppConfigListComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AppConfigListComponent);
     component = fixture.componentInstance;
