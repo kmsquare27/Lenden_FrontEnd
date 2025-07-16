@@ -137,6 +137,12 @@ export function formatNumberWithFourDecimals(value: string | number): string {
     return '';
 
   const num = Number(value);
+
+  // Check if the number is an integer
+  if (Number.isInteger(num)) {
+    return num.toString();
+  }
+
   return num.toFixed(4); // Always 4 decimal places, with trailing zeros
 }
 
