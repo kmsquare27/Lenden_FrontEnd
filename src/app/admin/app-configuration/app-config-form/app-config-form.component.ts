@@ -46,8 +46,9 @@ export class AppConfigFormComponent implements OnInit {
     if (id) {
       this.isEditMode = true;
       this.loadAppConfig(Number(id));
-      // Disable userType field in edit mode
+      // Disable userType and platform fields in edit mode
       this.appConfigForm.get('userType')?.disable();
+      this.appConfigForm.get('platform')?.disable();
     }
   }
 
@@ -68,7 +69,7 @@ export class AppConfigFormComponent implements OnInit {
       blackListed: [false],
       hiddenFeatureVersion: [''],
       hiddenFeatureStatus: [false],
-      isActive: [false],
+      isActive: [true],
     });
   }
 
