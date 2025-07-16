@@ -1,3 +1,21 @@
 <div class="card">
   <h1 class="text-lg text-gray-600">Create Amount Charge slab</h1>
+  <div class="form-group mt-3">
+    <label for="featureCode">Feature</label>
+    <p-dropdown
+      id="featureCode"
+      [options]="filteredFeatureCodeOptions"
+      optionLabel="transactionFeatureDescription"
+      optionValue="transactionFeatureCode"
+      placeholder="Select Feature"
+      appendTo="body"
+      [showClear]="true"
+      [(ngModel)]="selectedFeatureCode"
+      (ngModelChange)="onFeatureChange()"
+      inputId="featureCodeDropdown"
+      [style]="{ width: '100%' }"
+      [filter]="true"
+      [panelStyle]="{ 'max-height': '250px', }"
+    ></p-dropdown>
+  </div>
 </div>

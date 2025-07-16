@@ -18,4 +18,7 @@ export interface IMappedResponseList {
   key?: string;
   value?: string;
   code?: string;
+  userTypeName?: string;
+  description?: string;
+  userType?: number;
 }
