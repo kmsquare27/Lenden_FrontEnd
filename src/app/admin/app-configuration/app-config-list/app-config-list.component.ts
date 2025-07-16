@@ -13,13 +13,20 @@ import { AppConfigDetailsComponent } from '../app-config-details/app-config-deta
   selector: 'app-app-config-list',
   templateUrl: './app-config-list.component.html',
   styleUrls: ['./app-config-list.component.scss'],
-  providers: [DialogService]
+  providers: [DialogService],
 })
 export class AppConfigListComponent implements OnInit {
   @ViewChild('dt') dt!: Table;
   appConfigs: AppConfig[] = [];
   platforms = ['IOS', 'ANDROID'];
-  userTypes = [UserType.AGENT, UserType.CUSTOMER, UserType.MERCHANT, UserType.ADMIN, UserType.DISTRIBUTOR, UserType.DSR];
+  userTypes = [
+    UserType.AGENT,
+    UserType.CUSTOMER,
+    UserType.MERCHANT,
+    UserType.ADMIN,
+    UserType.DISTRIBUTOR,
+    UserType.DSR,
+  ];
   ref: DynamicDialogRef | undefined;
 
   // For view dialog
@@ -33,7 +40,7 @@ export class AppConfigListComponent implements OnInit {
     [UserType.MERCHANT]: 'Merchant',
     [UserType.ADMIN]: 'Admin',
     [UserType.DISTRIBUTOR]: 'Distributor',
-    [UserType.DSR]: 'DSR'
+    [UserType.DSR]: 'DSR',
   };
 
   constructor(
@@ -51,7 +58,12 @@ export class AppConfigListComponent implements OnInit {
     this.appConfigService.getAppConfigs().subscribe({
       next: (response) => {
         if (response && response.data) {
-          this.appConfigs = response.data;
+          // Sort by createdDate descending (latest first)
+          this.appConfigs = response.data.sort((a, b) => {
+            const dateA = a.createdDate ? new Date(a.createdDate).getTime() : 0;
+            const dateB = b.createdDate ? new Date(b.createdDate).getTime() : 0;
+            return dateB - dateA;
+          });
         } else {
           this.appConfigs = [];
           this.alertService.showCommonAlertMessage('No data available', 'info');
@@ -59,9 +71,12 @@ export class AppConfigListComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading app configs:', error);
-        this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Error loading app configurations', 'error');
+        this.alertService.showCommonAlertMessage(
+          error.error?.responseMessage || 'Error loading app configurations',
+          'error'
+        );
         this.appConfigs = [];
-      }
+      },
     });
   }
 
@@ -85,13 +100,20 @@ export class AppConfigListComponent implements OnInit {
           this.viewDialogDataKeys = Object.keys(response.data);
           this.viewDialogVisible = true;
         } else {
-          this.alertService.showCommonAlertMessage('No details available', 'info');
+          this.alertService.showCommonAlertMessage(
+            'No details available',
+            'info'
+          );
         }
       },
       error: (error) => {
         console.error('Error loading app config:', error);
-        this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Error loading app configuration details', 'error');
-      }
+        this.alertService.showCommonAlertMessage(
+          error.error?.responseMessage ||
+            'Error loading app configuration details',
+          'error'
+        );
+      },
     });
   }
 
@@ -101,16 +123,16 @@ export class AppConfigListComponent implements OnInit {
 
   show(content: string) {
     if (!content) return;
-    
+
     this.ref = this.dialogService.open(AppConfigDetailsComponent, {
       data: {
-        content: content
+        content: content,
       },
       header: 'Message Details',
       width: '50%',
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
-      maximizable: true
+      maximizable: true,
     });
   }
 }
