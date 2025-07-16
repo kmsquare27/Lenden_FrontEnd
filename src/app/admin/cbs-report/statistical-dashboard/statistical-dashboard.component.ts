@@ -182,8 +182,8 @@ export class StatisticalDashboardComponent implements OnInit {
     const inThousand = value / 1000;
     return (
       inThousand.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
       }) + ' K'
     );
   }
@@ -193,8 +193,8 @@ export class StatisticalDashboardComponent implements OnInit {
     const inLakh = value / 100000;
     return (
       inLakh.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
       }) + ' L'
     );
   }
@@ -204,8 +204,8 @@ export class StatisticalDashboardComponent implements OnInit {
     const inMillion = value / 1000000;
     return (
       inMillion.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
       }) + ' M'
     );
   }
