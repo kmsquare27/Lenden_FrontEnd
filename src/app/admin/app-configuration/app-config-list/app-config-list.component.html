@@ -106,8 +106,8 @@
           <span
             [ngClass]="{
               'bg-green-100 text-green-800':
-                appConfig.isServiceAvailable === true,
-              'bg-red-100 text-red-800': appConfig.isServiceAvailable === false,
+                appConfig.isServiceAvailable === false,
+              'bg-red-100 text-red-800': appConfig.isServiceAvailable === true,
               'bg-gray-100 text-gray-800':
                 appConfig.isServiceAvailable === null ||
                 appConfig.isServiceAvailable === undefined

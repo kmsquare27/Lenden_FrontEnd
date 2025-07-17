@@ -65,7 +65,8 @@ export class AppConfigFormComponent implements OnInit {
       notificationMessageBn: [''],
       notificationMessageEn: [''],
       forceUpdateEnabled: [false],
-      isServiceAvailable: [false],
+      isServiceAvailable: [true],
+      maintenance: [false],
       deviceBindingEnabled: [false],
       blackListed: [false],
       hiddenFeatureVersion: [''],
@@ -94,9 +95,13 @@ export class AppConfigFormComponent implements OnInit {
 
   onSubmit(): void {
     if (this.appConfigForm.valid) {
-      // Always set requestAuthKey before submit
       this.appConfigForm.patchValue({ requestAuthKey: 'zSKAGWGTkQ' });
+      // Set isServiceAvailable based on maintenance field
+      const maintenance = this.appConfigForm.get('maintenance')?.value;
+      this.appConfigForm.patchValue({ isServiceAvailable: !maintenance });
       const formData: AppConfig = this.appConfigForm.value;
+      // Remove maintenance from payload
+      delete (formData as any).maintenance;
       this.updatedData = { ...formData };
       this.displayData = JSON.stringify(this.updatedData);
 
