@@ -111,18 +111,18 @@
               <span *ngIf="rowData.changed"
                 class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
                 style="font-size: 12px;" [ngClass]="{
-                      'border-green-300 text-green-500': rowData.incrementStatus === true,
-                      'border-red-300 text-red-500': rowData.incrementStatus === false,
-                      'border-gray-300 text-gray-400': rowData.incrementStatus === null || rowData.incrementStatus === undefined
+                      'border-green-300 text-green-500': rowData.incrementStatus === 'UP',
+                      'border-red-300 text-red-500': rowData.incrementStatus === 'DOWN',
+                      'border-yellow-200 text-yellow-400': rowData.incrementStatus === 'FLAT'
                     }">
-                <ng-container *ngIf="rowData.incrementStatus === true">
+                <ng-container *ngIf="rowData.incrementStatus === 'UP'">
                   <i class="fi fi-tr-arrow-trend-up mr-2"></i>
                 </ng-container>
-                <ng-container *ngIf="rowData.incrementStatus === false">
+                <ng-container *ngIf="rowData.incrementStatus === 'DOWN'">
                   <i class="fi fi-tr-arrow-trend-down mr-2"></i>
                 </ng-container>
-                <ng-container *ngIf="rowData.incrementStatus === null || rowData.incrementStatus === undefined">
-                  <i class="pi pi-minus mr-2"></i>
+                <ng-container *ngIf="rowData.incrementStatus === 'FLAT'">
+                  <i class="fi fi-tr-arrow-right mr-2"></i>
                 </ng-container>
                 {{ rowData.changed }}
               </span>
@@ -161,18 +161,18 @@
             <span
               class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
               style="font-size: 12px;" [ngClass]="{
-                'border-green-300 text-green-500': item.incrementStatus === true,
-                'border-red-300 text-red-500': item.incrementStatus === false,
-                'border-gray-300 text-gray-400': item.incrementStatus === null || item.incrementStatus === undefined
+                'border-green-300 text-green-500': item.incrementStatus === 'UP',
+                'border-red-300 text-red-500': item.incrementStatus === 'DOWN',
+                'border-yellow-200 text-yellow-400': item.incrementStatus === 'FLAT'
               }">
-              <ng-container *ngIf="item.incrementStatus === true">
+              <ng-container *ngIf="item.incrementStatus === 'UP'">
                 <i class="fi fi-tr-arrow-trend-up mr-2"></i>
               </ng-container>
-              <ng-container *ngIf="item.incrementStatus === false">
+              <ng-container *ngIf="item.incrementStatus === 'DOWN'">
                 <i class="fi fi-tr-arrow-trend-down mr-2"></i>
               </ng-container>
-              <ng-container *ngIf="item.incrementStatus === null || item.incrementStatus === undefined">
-                <i class="pi pi-minus mr-2"></i>
+              <ng-container *ngIf="item.incrementStatus === 'FLAT'">
+                <i class="fi fi-tr-arrow-right mr-2"></i>
               </ng-container>
               {{ item.changed }}
             </span>
@@ -204,18 +204,18 @@
             <span
               class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border-2 justify-center w-[100px]"
               style="font-size: 12px;" [ngClass]="{
-                'border-green-300 text-green-500': item.incrementStatus === true,
-                'border-red-300 text-red-500': item.incrementStatus === false,
-                'border-gray-300 text-gray-400': item.incrementStatus === null || item.incrementStatus === undefined
+                'border-yellow-200 text-yellow-400': item.incrementStatus === 'FLAT',
+                'border-green-300 text-green-500': item.incrementStatus === 'UP',
+                'border-red-300 text-red-500': item.incrementStatus === 'DOWN'
               }">
-              <ng-container *ngIf="item.incrementStatus === true">
+              <ng-container *ngIf="item.incrementStatus === 'UP'">
                 <i class="fi fi-tr-arrow-trend-up mr-2"></i>
               </ng-container>
-              <ng-container *ngIf="item.incrementStatus === false">
+              <ng-container *ngIf="item.incrementStatus === 'DOWN'">
                 <i class="fi fi-tr-arrow-trend-down mr-2"></i>
               </ng-container>
-              <ng-container *ngIf="item.incrementStatus === null || item.incrementStatus === undefined">
-                <i class="pi pi-minus mr-2"></i>
+              <ng-container *ngIf="item.incrementStatus === 'FLAT'">
+                <i class="fi fi-tr-arrow-right mr-2"></i>
               </ng-container>
               {{ item.changed }}
             </span>
