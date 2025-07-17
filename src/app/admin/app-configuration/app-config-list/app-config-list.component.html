@@ -105,19 +105,18 @@
         <td>
           <span
             [ngClass]="{
-              'bg-green-100 text-green-800':
-                appConfig.isServiceAvailable === true,
-              'bg-red-100 text-red-800': appConfig.isServiceAvailable === false,
+              'bg-green-100 text-green-800': appConfig.maintenanceMode === true,
+              'bg-red-100 text-red-800': appConfig.maintenanceMode === false,
               'bg-gray-100 text-gray-800':
-                appConfig.isServiceAvailable === null ||
-                appConfig.isServiceAvailable === undefined
+                appConfig.maintenanceMode === null ||
+                appConfig.maintenanceMode === undefined
             }"
             class="px-3 py-1 text-xs font-medium rounded-full inline-block"
           >
             {{
-              appConfig.isServiceAvailable === true
+              appConfig.maintenanceMode === true
                 ? "Enabled"
-                : appConfig.isServiceAvailable === false
+                : appConfig.maintenanceMode === false
                 ? "Disabled"
                 : "Not Set"
             }}

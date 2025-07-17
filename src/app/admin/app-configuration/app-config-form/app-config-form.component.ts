@@ -23,6 +23,7 @@ export class AppConfigFormComponent implements OnInit {
     { label: 'Merchant', value: UserType.MERCHANT },
     { label: 'Distributor', value: UserType.DISTRIBUTOR },
     { label: 'DSR', value: UserType.DSR },
+    { label: 'PRA', value: UserType.RETAIL_MERCHANT },
   ];
 
   previousData: any;
@@ -64,7 +65,7 @@ export class AppConfigFormComponent implements OnInit {
       notificationMessageBn: [''],
       notificationMessageEn: [''],
       forceUpdateEnabled: [false],
-      isServiceAvailable: [false],
+      maintenanceMode: [false],
       deviceBindingEnabled: [false],
       blackListed: [false],
       hiddenFeatureVersion: [''],
@@ -93,7 +94,6 @@ export class AppConfigFormComponent implements OnInit {
 
   onSubmit(): void {
     if (this.appConfigForm.valid) {
-      // Always set requestAuthKey before submit
       this.appConfigForm.patchValue({ requestAuthKey: 'zSKAGWGTkQ' });
       const formData: AppConfig = this.appConfigForm.value;
       this.updatedData = { ...formData };
