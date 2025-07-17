@@ -1200,7 +1200,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (res: any) => {
             this.alertService.showSuccessMessage(res.responseMessage);
-            this.router.navigate(['/admin/agent/all']);
+            this.router.navigate(['/admin/pra/all']);
           },
           error: (err: any) => {
             this.alertService.showCommonAlertMessage(
@@ -1230,7 +1230,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
         res.responseMessage,
         res.responseCode
       );
-      this.router.navigate(['/admin/dsr/all']);
+      this.router.navigate(['/admin/pra/all']);
     } else {
       this.alertService.showCommonAlertMessage(
         res.responseMessage || 'Operation failed',
@@ -1239,7 +1239,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Add ngOnDestroy to clean up subscription
   ngOnDestroy(): void {
     if (this.formChangesSubscription) {
       this.formChangesSubscription.unsubscribe();
@@ -1249,7 +1248,6 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   onBranchChange(event: any): void {
     const selectedBranchValue = event.value;
     if (selectedBranchValue) {
-      // Find the complete branch object from branchList
       const selectedBranch = this.branchList.find(
         (b) => b.value === selectedBranchValue
       );
