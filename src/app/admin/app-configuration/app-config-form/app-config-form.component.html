@@ -13,7 +13,9 @@
           class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
         >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="blacklistVersion">Blacklist Version</label>
+            <label for="blacklistVersion"
+              >Blacklist Version <span style="color: red">*</span></label
+            >
             <input
               id="blacklistVersion"
               type="text"
@@ -33,7 +35,9 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="forceUpdateVersion">Force Update Version</label>
+            <label for="forceUpdateVersion"
+              >Force Update Version <span style="color: red">*</span></label
+            >
             <input
               id="forceUpdateVersion"
               type="text"
@@ -74,12 +78,15 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="platform">Platform</label>
+            <label for="platform"
+              >Platform <span style="color: red">*</span></label
+            >
             <p-dropdown
               id="platform"
               [options]="platforms"
               formControlName="platform"
               placeholder="Select Platform"
+              [disabled]="isEditMode"
             ></p-dropdown>
             <small
               class="p-error"
@@ -93,12 +100,17 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="userType">User Type</label>
+            <label for="userType"
+              >User Type <span style="color: red">*</span></label
+            >
             <p-dropdown
               id="userType"
               [options]="userTypes"
               formControlName="userType"
               placeholder="Select User Type"
+              [disabled]="isEditMode"
+              optionLabel="label"
+              optionValue="value"
             ></p-dropdown>
             <small
               class="p-error"
@@ -156,7 +168,7 @@
 
           <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
             <div class="row mb-3">
-              <div class="col-4">
+              <div class="col-6">
                 <div class="field-checkbox">
                   <p-checkbox
                     id="forceUpdateEnabled"
@@ -168,19 +180,21 @@
                   >
                 </div>
               </div>
-              <div class="col-4">
+              <div class="col-6">
                 <div class="field-checkbox">
                   <p-checkbox
-                    id="isServiceAvailable"
-                    formControlName="isServiceAvailable"
+                    id="maintenanceMode"
+                    formControlName="maintenanceMode"
                     [binary]="true"
                   ></p-checkbox>
-                  <label for="isServiceAvailable" class="ml-2"
-                    >Service Available</label
+                  <label for="maintenanceMode" class="ml-2"
+                    >Maintenance Mode</label
                   >
                 </div>
               </div>
-              <div class="col-4">
+            </div>
+            <div class="row">
+              <div class="col-6">
                 <div class="field-checkbox">
                   <p-checkbox
                     id="deviceBindingEnabled"
@@ -192,9 +206,7 @@
                   >
                 </div>
               </div>
-            </div>
-            <div class="row">
-              <div class="col-4">
+              <div class="col-6">
                 <div class="field-checkbox">
                   <p-checkbox
                     id="blackListed"
@@ -204,7 +216,7 @@
                   <label for="blackListed" class="ml-2">Blacklisted</label>
                 </div>
               </div>
-              <div class="col-4">
+              <!-- <div class="col-4">
                 <div class="field-checkbox">
                   <p-checkbox
                     id="hiddenFeatureStatus"
@@ -215,8 +227,8 @@
                     >Hidden Feature</label
                   >
                 </div>
-              </div>
-              <div class="col-4">
+              </div> -->
+              <!-- <div class="col-4">
                 <div class="field-checkbox">
                   <p-checkbox
                     id="isActive"
@@ -225,7 +237,7 @@
                   ></p-checkbox>
                   <label for="isActive" class="ml-2">Active</label>
                 </div>
-              </div>
+              </div> -->
             </div>
           </div>
         </div>

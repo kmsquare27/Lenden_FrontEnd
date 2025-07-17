@@ -29,6 +29,9 @@ export class StatisticalDashboardComponent implements OnInit {
   // Format selection
   selectedFormat: 'original' | 'thousand' | 'lakh' | 'million' = 'original';
 
+  // Track expanded state
+  expandedNodes: Set<string> = new Set();
+
   // Date constraints
   maxFromDate = new Date();
   maxToDate = new Date();
@@ -121,10 +124,58 @@ export class StatisticalDashboardComponent implements OnInit {
   // Format selection method
   selectFormat(format: 'original' | 'thousand' | 'lakh' | 'million'): void {
     this.selectedFormat = format;
+    // Preserve expanded state before reconverting
+    this.preserveExpandedState();
     // Reconvert tree data with new format
     if (this.statisticalDashboardData.length > 0) {
       this.convertToTreeData();
+      this.restoreExpandedState();
     }
+  }
+
+  // Preserve the current expanded state
+  private preserveExpandedState(): void {
+    this.expandedNodes.clear();
+    this.collectExpandedNodes(this.treeData);
+  }
+
+  // Collect all currently expanded nodes
+  private collectExpandedNodes(nodes: TreeNode[]): void {
+    nodes.forEach((node) => {
+      if (node.expanded) {
+        // Use a unique identifier for each node
+        const nodeKey = this.getNodeKey(node);
+        this.expandedNodes.add(nodeKey);
+      }
+      if (node.children && node.children.length > 0) {
+        this.collectExpandedNodes(node.children);
+      }
+    });
+  }
+
+  // Generate a unique key for a node
+  private getNodeKey(node: TreeNode): string {
+    return `${node.data?.name || 'unknown'}_${
+      node.data?.isSection ? 'section' : 'segment'
+    }`;
+  }
+
+  // Restore the expanded state to the new tree
+  private restoreExpandedState(): void {
+    this.applyExpandedState(this.treeData);
+  }
+
+  // Apply expanded state to nodes
+  private applyExpandedState(nodes: TreeNode[]): void {
+    nodes.forEach((node) => {
+      const nodeKey = this.getNodeKey(node);
+      if (this.expandedNodes.has(nodeKey)) {
+        node.expanded = true;
+      }
+      if (node.children && node.children.length > 0) {
+        this.applyExpandedState(node.children);
+      }
+    });
   }
 
   // Add a new local formatting function
@@ -182,8 +233,8 @@ export class StatisticalDashboardComponent implements OnInit {
     const inThousand = value / 1000;
     return (
       inThousand.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
       }) + ' K'
     );
   }
@@ -193,8 +244,8 @@ export class StatisticalDashboardComponent implements OnInit {
     const inLakh = value / 100000;
     return (
       inLakh.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
       }) + ' L'
     );
   }
@@ -204,8 +255,8 @@ export class StatisticalDashboardComponent implements OnInit {
     const inMillion = value / 1000000;
     return (
       inMillion.toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4,
       }) + ' M'
     );
   }

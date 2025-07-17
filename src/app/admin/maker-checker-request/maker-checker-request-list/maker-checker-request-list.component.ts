@@ -13,12 +13,13 @@ import {
   IMakerCheckerRequestFilter,
 } from '../maker-checker-request';
 import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-details/maker-checker-request-details.component';
+import { RemarksDetailsComponent } from '../remarks-details/remarks-details.component';
 
 @Component({
   selector: 'app-maker-checker-request-list',
   templateUrl: './maker-checker-request-list.component.html',
   styleUrls: ['./maker-checker-request-list.component.scss'],
-  providers: [DialogService],
+  providers: [DialogService, DynamicDialogRef],
 })
 export class MakerCheckerRequestListComponent {
   queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(
@@ -194,5 +195,17 @@ export class MakerCheckerRequestListComponent {
       'yyyy-MM-dd hh:mm:ss a'
     );
     return formattedDate ?? '';
+  }
+  show(content: string) {
+    this.ref = this.dialogService.open(RemarksDetailsComponent, {
+      data: {
+        remarks: content,
+      },
+      header: 'Remarks',
+      width: '60%',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: true,
+    });
   }
 }

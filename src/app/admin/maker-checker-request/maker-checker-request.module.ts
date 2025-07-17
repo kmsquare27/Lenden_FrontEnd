@@ -12,13 +12,15 @@ import { MakerCheckerRequestDetailsComponent } from './maker-checker-request-det
 import { SharedModule } from "../../shared/shared.module";
 import { MakerCheckerRejectListComponent } from './maker-checker-reject-list/maker-checker-reject-list.component';
 import { MakerCheckerApprovedListComponent } from './maker-checker-approved-list/maker-checker-approved-list.component';
+import { RemarksDetailsComponent } from './remarks-details/remarks-details.component';
 
 @NgModule({
     declarations: [
         MakerCheckerRequestListComponent,
         MakerCheckerRequestDetailsComponent,
         MakerCheckerRejectListComponent,
-        MakerCheckerApprovedListComponent
+        MakerCheckerApprovedListComponent,
+        RemarksDetailsComponent
     ],
     providers: [ConfirmationService, TempRequestService, DatePipe],
     entryComponents: [

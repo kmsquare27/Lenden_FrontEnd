@@ -44,6 +44,7 @@ export enum UserType {
   SELF = 6,
   ADMIN = 7,
   RETAIL_MERCHANT = 8,
+  All = -1,
 }
 
 export const IMAGE_BASE_URL = environment.imageBaseUrl;
@@ -104,7 +105,7 @@ export function removeNullAndUndefined<T extends object>(
       }
       return value;
     }),
-    (value:any) => _.isNull(value) || _.isUndefined(value)
+    (value: any) => _.isNull(value) || _.isUndefined(value)
   ) as NonNullableObject<T>;
 }
 
@@ -113,8 +114,9 @@ export const LOCALE_LIST = [
   { value: 'bn', label: 'Bangla' },
 ];
 
-
-export function formatNumberWithFourDecimalsWithoutPadding(value: string | number): string {
+export function formatNumberWithFourDecimalsWithoutPadding(
+  value: string | number
+): string {
   if (
     _.isNil(value) ||
     _.isNaN(Number(value)) ||
@@ -137,9 +139,14 @@ export function formatNumberWithFourDecimals(value: string | number): string {
     return '';
 
   const num = Number(value);
+
+  // Check if the number is an integer
+  if (Number.isInteger(num)) {
+    return num.toString();
+  }
+
   return num.toFixed(4); // Always 4 decimal places, with trailing zeros
 }
-
 
 export enum LogoutErrorCode {
   SessionTimeout = 'ER10000', // Session timeout
