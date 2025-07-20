@@ -16,8 +16,14 @@ import { Location } from '@angular/common';
 export class ScoreConfigComponent implements OnInit {
   configForm: FormGroup = new FormGroup({});
   isLoading = false;
-  displayData: any;
+  displayData: any; // This will be used to determine if it's edit mode
   remarksDetails: any = 'Adding a new scoring configuration';
+
+  // Dropdown options
+  enableOptions = [
+    { label: 'Enable', value: true },
+    { label: 'Disable', value: false },
+  ];
 
   constructor(
     private formBuilder: FormBuilder,
@@ -43,34 +49,13 @@ export class ScoreConfigComponent implements OnInit {
         0.0,
         [Validators.required, Validators.min(0), Validators.max(100)],
       ],
-      nidScore: [
-        0.0,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
-      dobScore: [
-        0.0,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
-      nameEngScore: [
-        0.0,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
-      nameBnScore: [
-        0.0,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
-      fatherNameScore: [
-        0.0,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
-      motherNameScore: [
-        0.0,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
-      spouseNameScore: [
-        0.0,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
+      nid: [true, [Validators.required]],
+      dob: [true, [Validators.required]],
+      nameEng: [true, [Validators.required]],
+      nameBn: [true, [Validators.required]],
+      fatherName: [true, [Validators.required]],
+      motherName: [true, [Validators.required]],
+      spouseName: [true, [Validators.required]],
     });
   }
 
@@ -90,44 +75,27 @@ export class ScoreConfigComponent implements OnInit {
     return '';
   }
 
-  reset(): void {
-    this.configForm.reset();
-    this.messageService.add({
-      severity: 'info',
-      summary: 'Reset',
-      detail: 'Form has been reset',
-    });
-  }
   goBack() {
     this.location.back();
   }
 
   save(): void {
-    // 1. Enhanced form validation
     if (this.configForm.invalid) {
       this.markAllAsTouched();
       this.showValidationError();
       return;
     }
-
     this.isLoading = true;
-
-    // 2. Type-safe payload construction
     const payload = this.buildPayload();
-
-    // 3. Debug logging
-    console.debug('Submitting payload:', payload);
-
     this.subscribeToSaveResponse(
       this.ekycService.createScoreConfig(
         payload,
-        JSON.stringify(payload), // Consider if you really need both raw and stringified
+        JSON.stringify(payload),
         this.remarksDetails
       )
     );
   }
 
-  // Helper Methods
   private markAllAsTouched(): void {
     Object.keys(this.configForm.controls).forEach((key) => {
       this.configForm.get(key)?.markAsTouched();
@@ -139,58 +107,29 @@ export class ScoreConfigComponent implements OnInit {
       severity: 'warn',
       summary: 'Validation Error',
       detail: 'Please fill all required fields with valid values',
-      life: 5000, // Auto-close after 5 seconds
+      life: 5000,
     });
   }
 
   private buildPayload(): any {
     const formValues = this.configForm.value;
 
-    // Ensure numeric fields are properly typed
     return {
-      ...formValues,
+      isEnable: Boolean(formValues.isEnable),
       applicantPhotoCardEcMatchScore: Number(
         formValues.applicantPhotoCardEcMatchScore
       ),
       applicantPhotoAppEcMatchScore: Number(
         formValues.applicantPhotoAppEcMatchScore
       ),
-      nidScore: Number(formValues.nidScore),
-      dobScore: Number(formValues.dobScore),
-      nameEngScore: Number(formValues.nameEngScore),
-      nameBnScore: Number(formValues.nameBnScore),
-      fatherNameScore: Number(formValues.fatherNameScore),
-      motherNameScore: Number(formValues.motherNameScore),
-      spouseNameScore: Number(formValues.spouseNameScore),
+      nid: Boolean(formValues.nid),
+      dob: Boolean(formValues.dob),
+      nameEng: Boolean(formValues.nameEng),
+      nameBn: Boolean(formValues.nameBn),
+      fatherName: Boolean(formValues.fatherName),
+      motherName: Boolean(formValues.motherName),
+      spouseName: Boolean(formValues.spouseName),
     };
-  }
-
-  private handleSuccess(): void {
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Success',
-      detail: 'Score configuration saved successfully',
-      life: 3000,
-    });
-    // Optional: Reset form or navigate away
-  }
-
-  private handleError(error: any): void {
-    console.error('API Error:', error);
-
-    let errorDetail = 'An unexpected error occurred';
-    if (error?.error?.message) {
-      errorDetail = error.error.message;
-    } else if (error?.status === 400) {
-      errorDetail = 'Invalid data submitted';
-    }
-
-    this.messageService.add({
-      severity: 'error',
-      summary: 'Error',
-      detail: errorDetail,
-      life: 7000,
-    });
   }
 
   protected subscribeToSaveResponse(
@@ -216,6 +155,7 @@ export class ScoreConfigComponent implements OnInit {
   protected onSaveFinalize(): void {
     this.isLoading = false;
   }
+
   previousState(): void {
     window.history.back();
   }
