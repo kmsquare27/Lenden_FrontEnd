@@ -13,13 +13,13 @@ export interface ConfiguredScore {
   isEnable: boolean;
   applicantPhotoCardEcMatchScore: number;
   applicantPhotoAppEcMatchScore: number;
-  nidScore: number;
-  dobScore: number;
-  nameEngScore: number;
-  nameBnScore: number;
-  fatherNameScore: number;
-  motherNameScore: number;
-  spouseNameScore: number;
+  nid: boolean;
+  dob: boolean;
+  nameEng: boolean;
+  nameBn: boolean;
+  fatherName: boolean;
+  motherName: boolean;
+  spouseName: boolean;
 }
 
 export interface IEkycStatResponse {
@@ -43,4 +43,3 @@ export interface IEkycStatResponse {
     status: boolean;
   }>;
 }
-
