@@ -66,13 +66,17 @@ export class CustomerActivityLogComponent {
   visible: boolean = false;
   request: any;
   response: any;
+  metadata: any;
   requestTableData: any;
   responseTableData: any;
+  metadataTableData: any;
   isRawDataReq = false;
   isRawDataRes = false;
+  isRawDataMeta = false;
   error?: string;
   stringRequest: boolean = false;
   stringResponse: boolean = false;
+  stringMetadata: boolean = false;
 
   constructor(
     public router: Router,
@@ -148,6 +152,7 @@ export class CustomerActivityLogComponent {
   showRequest(activityLog: any) {
     this.stringRequest = false;
     this.stringResponse = false;
+    this.stringMetadata = false;
 
     if(!activityLog.request.trim().startsWith('{')) {this.stringRequest = true;this.request=activityLog.request}
     if(!activityLog.response.trim().startsWith('{')) {this.stringResponse = true;this.response=activityLog.response}
@@ -160,6 +165,19 @@ export class CustomerActivityLogComponent {
     this.response = JSON.parse(activityLog.response);
     this.responseTableData = Object.keys(this.response).map(key => ({ key, value: this.response[key] }));
 
+    // Handle metadata if it exists
+    if (activityLog.metaData) {
+      if(!activityLog.metaData.trim().startsWith('{')) {
+        this.stringMetadata = true;
+        this.metadata = activityLog.metaData;
+      } else {
+        this.metadata = JSON.parse(activityLog.metaData);
+        this.metadataTableData = Object.keys(this.metadata).map(key => ({ key, value: this.metadata[key] }));
+      }
+    } else {
+      this.metadata = null;
+      this.metadataTableData = null;
+    }
   }
 
   // showResponse(activityLog: any) {
@@ -176,6 +194,10 @@ export class CustomerActivityLogComponent {
     this.isRawDataRes = !this.isRawDataRes;
   }
 
+  toggleViewMeta() {
+    this.isRawDataMeta = !this.isRawDataMeta;
+  }
+
   toggleReq() {
     if(!this.visible) {
       this.isRawDataReq = false;
@@ -185,6 +207,10 @@ export class CustomerActivityLogComponent {
       this.isRawDataRes = false;
       this.responseTableData = null;
       this.response = null;
+
+      this.isRawDataMeta = false;
+      this.metadata = null;
+      this.metadataTableData = null;
     }
   }
 
