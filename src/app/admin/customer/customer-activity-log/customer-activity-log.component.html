@@ -96,6 +96,37 @@
 
 <p-dialog header="Request Details" [modal]="true" [(visible)]="visible" (onHide)="toggleReq()"
   [style]="{ width: '35rem' }">
+  
+  <!-- MetaData Section -->
+  <span><strong>MetaData</strong></span>
+  <div *ngIf="metadata">
+    <div *ngIf="stringMetadata" class="btn-detail">
+      <p>{{ metadata }}</p>
+    </div>
+    <div *ngIf="!stringMetadata">
+      <div class="btn-detail">
+        <button class="btn btn-link" type="button" (click)="toggleViewMeta()">
+          {{ isRawDataMeta ? "Table View" : "Raw View" }}
+        </button>
+      </div>
+      <pre *ngIf="isRawDataMeta">{{ metadata | json }}</pre>
+      <table *ngIf="!isRawDataMeta" class="table table-bordered">
+        <tbody>
+          <tr *ngFor="let meta of metadataTableData">
+            <td>{{ meta.key }}</td>
+            <td style="max-width: 300px; word-wrap: break-word">
+              {{ meta.value }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div *ngIf="!metadata" class="btn-detail">
+    <p class="text-muted">No metadata available</p>
+  </div>
+
+  <!-- Request Section -->
   <span><strong>Request</strong></span>
   <div *ngIf="stringRequest" class="btn-detail">
     <p>{{ request }}</p>
@@ -119,6 +150,7 @@
     </table>
   </div>
 
+  <!-- Response Section -->
   <span><strong>Response</strong></span>
   <div *ngIf="stringResponse" class="btn-detail">
     <p>{{ response }}</p>
@@ -142,6 +174,7 @@
     </table>
   </div>
 
+  <!-- Error Section -->
   <span><strong>Error</strong></span>
   <div class="btn-detail">
     <p>{{ error }}</p>
