@@ -1,0 +1,25 @@
+.required {
+  color: #dc3545;
+  margin-left: 2px;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+.p-inputgroup-addon {
+  background-color: #f8f9fa;
+  border-color: #ced4da;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .grid {
+    margin: 0;
+  }
+
+  .col-12 {
+    padding: 0.5rem;
+  }
+} 
