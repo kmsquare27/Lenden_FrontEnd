@@ -40,6 +40,10 @@ export class AggregatorTransactionReportComponent {
   isExporting: boolean = false;
   private isResetting = false;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  displayData!: string;
+  remarksDetails!: string;
+  isRetrying: boolean = false;
+  isRefunding: boolean = false;
   constructor(
     private reconciliationService: ReconciliationService,
     public router: Router,
@@ -230,5 +234,69 @@ export class AggregatorTransactionReportComponent {
     return settlementStatus
       ? 'text-green-600 font-semibold'
       : 'text-yellow-600 font-semibold';
+  }
+
+  retryTransaction(transactionRefNo: string) {
+    if (this.isRetrying) return;
+
+    this.isRetrying = true;
+    const payload = {
+      transactionRefNo,
+      statusEnum: 'SUCCESS ',
+    };
+    this.remarksDetails = 'Retry transaction';
+    this.displayData = JSON.stringify(payload);
+
+    this.reconciliationService
+      .updateTransactionStatus(payload, this.displayData, this.remarksDetails)
+      .subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            )
+          }
+          else {
+            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          }
+          this.getAggregatorTransactionReport();
+        },
+        complete: () => {
+          this.isRetrying = false;
+        },
+      });
+  }
+
+  refundTransaction(transactionRefNo: string) {
+    if (this.isRefunding) return;
+
+    this.isRefunding = true;
+    const payload = {
+      transactionRefNo,
+      statusEnum: 'FAILED',
+    };
+    this.remarksDetails = 'Refund transaction';
+    this.displayData = JSON.stringify(payload);
+
+    this.reconciliationService
+      .updateTransactionStatus(payload, this.displayData, this.remarksDetails)
+      .subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showSuccessMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+          else {
+            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          }
+          this.getAggregatorTransactionReport(); // Refresh the data
+        },
+        complete: () => {
+          this.isRefunding = false;
+        },
+      });
   }
 }
