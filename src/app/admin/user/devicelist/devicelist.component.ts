@@ -79,9 +79,9 @@ export class DevicelistComponent implements OnInit {
               );
               this.getList();
             } else {
-              this.alertService.showAlertMessage(
-                res.responseCode,
-                res.responseMessage
+              this.alertService.showResponseAlert(
+                res.body.responseCode,
+                res.body.responseMessage,
               );
             }
           },
