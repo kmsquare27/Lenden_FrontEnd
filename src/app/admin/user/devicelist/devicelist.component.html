@@ -23,7 +23,7 @@
           <th>Device Model</th>
           <th>Device OS</th>
           <th>App Version</th>
-          <th class="text-center">Blacklist</th>
+          <th class="text-center align-middle">Blacklist</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-device>
@@ -35,13 +35,14 @@
           <td>{{ device.deviceModel }}</td>
           <td>{{ device.deviceOS }}</td>
           <td>{{ device.appVersion }}</td>
-          <td>
-            <span class="px-5 py-1 rounded-full font-semibold text-sm cursor-pointer select-none transition-colors duration-300
-                {{ device.isDeviceBlacklist
-                  ? 'bg-red-100 text-red-700 hover:bg-red-200'
-                  : 'bg-green-100 text-green-700 hover:bg-green-200' }}" (click)="toggleBlacklist(device)">
+          <td class="text-center align-middle">
+            <button class="btn btn-sm font-semibold text-sm px-3 py-1 rounded-pill
+                {{ device.isDeviceBlacklist ? 'btn-outline-danger' : 'btn-outline-success' }}"
+              (click)="toggleBlacklist(device)" type="button"
+              [title]="device.isDeviceBlacklist ? 'Unblacklist this device' : 'Blacklist this device'">
+              <i class="pi" [ngClass]="device.isDeviceBlacklist ? 'pi-times-circle' : 'pi-ban'"></i>
               {{ device.isDeviceBlacklist ? 'Unblacklist' : 'Blacklist' }}
-            </span>
+            </button>
           </td>
         </tr>
       </ng-template>
