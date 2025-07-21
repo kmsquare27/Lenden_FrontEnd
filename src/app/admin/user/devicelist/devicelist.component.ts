@@ -66,9 +66,9 @@ export class DevicelistComponent implements OnInit {
               device.isDeviceBlacklist = payload.isBlacklisted; // Update local state
               this.alertService.showSuccessMessage(res.responseMessage);
             } else {
-              this.alertService.showAlertMessage(
-                res.responseCode,
-                res.responseMessage
+              this.alertService.showResponseAlert(
+                res.body.responseCode,
+                res.body.responseMessage,
               );
             }
           },
