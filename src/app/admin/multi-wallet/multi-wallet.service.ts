@@ -96,6 +96,13 @@ export class MultiWalletService {
     const api = `${this.multiWalletServiceRequestUrl}/wallet/list`;
     return this.http.get<any[]>(`${api}?${options}`);
   }
+  getWalletListForSlab(query: {
+    userType: number;
+  }): Observable<IMappedResponseList[]> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const api = `${this.multiWalletServiceRequestUrl}/wallet/list`;
+    return this.http.get<any[]>(`${api}?${options}`);
+  }
 
   getMultiWalletServiceConnectivity(query?: any): Observable<any> {
     const api = `${this.multiWalletServiceRequestUrl}`;
