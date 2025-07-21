@@ -4,29 +4,17 @@
       <h3>All Ekyc Statistics</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mr-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
     </div>
   </section>
 
   <div class="card-body">
-    <p-table
-      [value]="ekycList"
-      [lazy]="true"
-      [paginator]="true"
-      [rows]="queryModel.pageSize"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="totalSize"
-      (onLazyLoad)="loadData($event)"
-      [tableStyle]="{ 'min-width': '50rem' }"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    >
+    <p-table #dataTable [value]="ekycList" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
+      [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
       <ng-template pTemplate="header">
         <tr>
           <th>SL</th>
@@ -54,29 +42,19 @@
           </td>
 
           <td>
-            <span
-              [ngClass]="{
+            <span [ngClass]="{
                 'bg-blue-100 text-blue-800': ekyc?.status === 'PENDING',
                 'bg-green-100 text-green-800': ekyc?.status === 'SUCCESS',
                 'bg-red-100 text-red-800': ekyc?.status === 'FAILED'
-              }"
-              class="px-3 py-1 text-xs font-medium rounded-full inline-block"
-            >
+              }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
               {{ ekyc?.status }}
             </span>
           </td>
           <td>
             <div class="btn-wrapper text-left">
-              <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-eye"
-                class="p-button-rounded p-button-secondary p-button-text p-button-raised"
-                pTooltip="View Details"
-                tooltipPosition="top"
-                (click)="showDetailsDialog(ekyc)"
-              ></button>
+              <button pButton pRipple type="button" icon="pi pi-eye"
+                class="p-button-rounded p-button-secondary p-button-text p-button-raised" pTooltip="View Details"
+                tooltipPosition="top" (click)="showDetailsDialog(ekyc)"></button>
             </div>
           </td>
         </tr>
@@ -86,9 +64,9 @@
         <tr>
           <td colspan="7" class="text-center p-4">
             {{
-              ekycList.length === 0
-                ? "Use the filter to load eKYC data"
-                : "No matching records found"
+            ekycList.length === 0
+            ? "Use the filter to load eKYC data"
+            : "No matching records found"
             }}
           </td>
         </tr>
@@ -103,63 +81,37 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="phoneNumber">Phone Number</label>
-          <input
-            pInputText
-            placeholder="Phone Number"
-            id="phoneNumber"
-            type="text"
-            [(ngModel)]="queryModel.phoneNumber"
-            (ngModelChange)="queryModel.phoneNumber = $event.trim()"
-          />
+          <input pInputText placeholder="Phone Number" id="phoneNumber" type="text" [(ngModel)]="queryModel.phoneNumber"
+            (ngModelChange)="queryModel.phoneNumber = $event.trim()" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="nid">NID</label>
-          <input
-            pInputText
-            placeholder="nid"
-            id="nid"
-            type="text"
-            [(ngModel)]="queryModel.nid"
-            (ngModelChange)="queryModel.nid = $event.trim()"
-          />
+          <input pInputText placeholder="nid" id="nid" type="text" [(ngModel)]="queryModel.nid"
+            (ngModelChange)="queryModel.nid = $event.trim()" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="status">Status</label>
-          <p-dropdown
-            [options]="[
+          <p-dropdown [options]="[
               { label: 'PENDING', value: 'PENDING' },
               { label: 'FAILED', value: 'FAILED' },
               { label: 'SUCCESS', value: 'SUCCESS' }
-            ]"
-            [(ngModel)]="queryModel.status"
-            placeholder="Select Status"
-            [filter]="true"
-            [showClear]="true"
-          ></p-dropdown>
+            ]" [(ngModel)]="queryModel.status" placeholder="Select Status" [filter]="true"
+            [showClear]="true"></p-dropdown>
         </div>
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
           <div class="row">
             <div class="col">
               <label htmlFor="username">From Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="from"
-              ></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
             </div>
             <div class="col">
               <label htmlFor="username">To Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="to"
-              ></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
             </div>
           </div>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
           <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
@@ -171,14 +123,8 @@
   </ng-template>
 </p-overlayPanel>
 
-<p-dialog
-  [(visible)]="displayDetailsDialog"
-  [style]="{ width: '90%', maxWidth: '900px' }"
-  [modal]="true"
-  [draggable]="false"
-  [resizable]="false"
-  header="eKYC Verification Details"
->
+<p-dialog [(visible)]="displayDetailsDialog" [style]="{ width: '90%', maxWidth: '900px' }" [modal]="true"
+  [draggable]="false" [resizable]="false" header="eKYC Verification Details">
   <div class="verification-details">
     <h3>Ekyc Data Matching Statistics</h3>
 
@@ -199,29 +145,26 @@
             <td>{{ item.label || "--" }}</td>
             <td>{{ item.ocrValue || "--" }}</td>
             <td>{{ item.ecValue || "--" }}</td>
-            <td>{{ item.matchingScore !== null ? item.matchingScore : "--" }}</td>
-            <td>{{ item.referenceScore !== null ? item.referenceScore : "--" }}</td>
+            <td>{{ item.matchingScore ?? "--" }}</td>
+            <td>{{ item.referenceScore ?? "--" }}</td>
             <td class="position-relative">
-              <span
-                [ngClass]="{
+              <span [ngClass]="{
                   'badge rounded-pill fs-6 d-inline-block text-truncate shadow-sm': true,
                   'bg-blue-100 text-blue-800': item.status === null || item.status === undefined,
                   'bg-green-100 text-green-800': item.status === true,
                   'bg-red-100 text-red-800': item.status === false
-                }"
-                style="
+                }" style="
                   min-width: 70px;
                   max-width: 100%;
                   padding: 8px 16px;
                   transition: all 0.2s ease;
-                "
-              >
+                ">
                 {{
-                  item.status === null || item.status === undefined
-                    ? "Pending"
-                    : item.status
-                    ? "Pass"
-                    : "Fail"
+                item.status === null || item.status === undefined
+                ? "Pending"
+                : item.status
+                ? "Pass"
+                : "Fail"
                 }}
               </span>
             </td>
@@ -232,13 +175,7 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <button
-      pButton
-      pRipple
-      label="Close"
-      icon="pi pi-times"
-      class="p-button-text"
-      (click)="displayDetailsDialog = false"
-    ></button>
+    <button pButton pRipple label="Close" icon="pi pi-times" class="p-button-text"
+      (click)="displayDetailsDialog = false"></button>
   </ng-template>
 </p-dialog>

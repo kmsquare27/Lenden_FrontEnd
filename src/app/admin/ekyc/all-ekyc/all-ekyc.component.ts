@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -26,6 +26,7 @@ interface EkycDetails {
   styleUrls: ['./all-ekyc.component.scss'],
 })
 export class AllEkycComponent implements OnInit {
+  @ViewChild('dataTable') dataTable: any;
   ekycList: IEkycStatResponse[] = [];
   isLoading = false;
   isExporting = false;
@@ -98,7 +99,9 @@ export class AllEkycComponent implements OnInit {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.loadData({ first: 0, rows: 10 });
-      op.hide();
+      if (this.dataTable) {
+        this.dataTable.reset();
+      }
     }
   }
 
