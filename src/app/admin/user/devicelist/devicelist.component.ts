@@ -27,6 +27,11 @@ export class DevicelistComponent implements OnInit {
     this.getList();
   }
 
+  blacklistOptions = [
+    { label: 'Blacklisted', value: true },
+    { label: 'Not Blacklisted', value: false },
+  ];
+
   protected getList() {
     this.deviceService.getDevices(this.queryModel).subscribe({
       next: (res: any) => {
@@ -59,12 +64,20 @@ export class DevicelistComponent implements OnInit {
 
     if (device.lastActiveUser !== null) {
       this.deviceService
-        .toggleBlacklist({ identity: device.lastActiveUser, payload })
+        .toggleBlacklist({
+          identity: device.lastActiveUser,
+          data: payload,
+          displayData: JSON.stringify(payload),
+          remarksDetails: 'Blacklist Device',
+        })
         .subscribe({
           next: (res: any) => {
-            if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-              device.isDeviceBlacklist = payload.isBlacklisted; // Update local state
-              this.alertService.showSuccessMessage(res.responseMessage);
+            if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+              this.alertService.showCommonAlertMessage(
+                res.body?.responseMessage,
+                res.body?.responseCode
+              );
+              this.getList();
             } else {
               this.alertService.showAlertMessage(
                 res.responseCode,
@@ -95,7 +108,11 @@ export class DevicelistComponent implements OnInit {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.deviceUniqueId || this.queryModel.userIdentity) {
+    if (
+      this.queryModel.deviceUniqueId ||
+      this.queryModel.userIdentity ||
+      typeof this.queryModel.isBlacklisted === 'boolean'
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
