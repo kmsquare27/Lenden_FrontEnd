@@ -8,7 +8,7 @@ import { MultiWalletService } from 'src/app/admin/multi-wallet/multi-wallet.serv
 import { IMappedResponseList } from 'src/app/admin/multi-wallet/multi-wallet-charge-config/multi-wallet-charge-config.model';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-// Add type interface for form structure
+//interface for form structure
 interface WalletFormGroup extends FormGroup {
   controls: {
     walletId: AbstractControl;
@@ -632,53 +632,45 @@ export class TransactionAmountChargeSlabFormComponent {
   }
 
   toggleMode(isSlabMode: boolean): void {
-    // Set initial mode on first call
+    // Set initial mode on first call if not set
     if (this.initialSlabMode === null) {
       this.initialSlabMode = this.isSlabMode;
     }
+
     // Track previous mode
-    const prevMode = this.previousSlabMode === null ? this.isSlabMode : this.previousSlabMode;
-    this.previousSlabMode = isSlabMode;
+    const prevMode = this.isSlabMode;
     this.isSlabMode = isSlabMode;
     this.chargeForm.patchValue({ hasNoSlab: !isSlabMode });
 
-    // Detect toggling back to initial mode and reload data
-    if (
-      this.isEditMode &&
-      this.initialHasNoSlab !== null &&
-      isSlabMode === (this.initialHasNoSlab === false) && // matches initial mode
-      prevMode !== isSlabMode && // just toggled back
-      this.selectedFeatureCode
-    ) {
-      console.log('Reloading data from API because toggled back to initial mode');
-      this.transactionAmountChargeSlabService
-        .getByTransactionFeatureCode(this.selectedFeatureCode)
-        .subscribe({
-          next: (response: any) => {
-            const data = response.data?.data || response.data;
-            if (Array.isArray(data) && data.length > 0) {
-              this.patchFormForEdit(data[0]);
-            } else if (
-              data &&
-              Array.isArray(data.data) &&
-              data.data.length > 0
-            ) {
-              this.patchFormForEdit(data.data[0]);
-            } else if (data) {
-              this.patchFormForEdit(data);
-            }
-          },
-          error: (error: any) => {
-            this.alertService.showCommonAlertMessage(
-              error.error?.responseMessage || 'Error loading charge slab',
-              'error'
-            );
-          },
-        });
+    // If toggling back to initial mode and we have initial data
+    if (this.isEditMode && isSlabMode === !this.initialHasNoSlab) {
+      console.log(
+        'Reloading initial data because toggled back to original mode'
+      );
+      this.patchFormForEdit(this.editRawData);
       return;
     }
 
-    if (!isSlabMode) {
+    // If switching to slab mode from no-slab (initial was no-slab)
+    if (isSlabMode && this.initialHasNoSlab === true) {
+      console.log(
+        'Initial was no-slab, switching to slab mode - creating empty slabs'
+      );
+      this.walletChargeForms.controls.forEach((walletGroup, idx) => {
+        const slabArray = walletGroup.get('slabConfigs') as FormArray;
+        slabArray.clear();
+        this.addSlabConfig(idx);
+      });
+      this.forceRevalidation();
+      this.cdr.detectChanges();
+      return;
+    }
+
+    // If switching to no-slab from slab (initial was slab)
+    if (!isSlabMode && this.initialHasNoSlab === false) {
+      console.log(
+        'Initial was slab, switching to no-slab mode - clearing slabs'
+      );
       const deleteIds: number[] = [];
       this.walletChargeForms.controls.forEach((walletGroup: any) => {
         const slabArray = walletGroup.get('slabConfigs') as FormArray;
@@ -688,73 +680,20 @@ export class TransactionAmountChargeSlabFormComponent {
             deleteIds.push(slabId);
           }
         });
+        slabArray.clear();
       });
       this.chargeForm.patchValue({ chargeSlabDeleteList: deleteIds });
       this.cdr.detectChanges();
       return;
     }
 
-    if (this.isEditMode) {
-      if (
-        isSlabMode &&
-        this.initialHasNoSlab === false &&
-        this.selectedFeatureCode
-      ) {
-        this.transactionAmountChargeSlabService
-          .getByTransactionFeatureCode(this.selectedFeatureCode)
-          .subscribe({
-            next: (response: any) => {
-              const data = response.data?.data || response.data;
-              if (Array.isArray(data) && data.length > 0) {
-                this.patchFormForEdit(data[0]);
-              } else if (
-                data &&
-                Array.isArray(data.data) &&
-                data.data.length > 0
-              ) {
-                this.patchFormForEdit(data.data[0]);
-              } else if (data) {
-                this.patchFormForEdit(data);
-              }
-            },
-            error: (error: any) => {
-              this.alertService.showCommonAlertMessage(
-                error.error?.responseMessage || 'Error loading charge slab',
-                'error'
-              );
-            },
-          });
-        return;
-      }
-
-      if (isSlabMode && this.initialHasNoSlab === true) {
-        this.walletChargeForms.controls.forEach((walletGroup, idx) => {
-          const slabArray = walletGroup.get('slabConfigs') as FormArray;
-          slabArray.clear();
-          this.addSlabConfig(idx);
-        });
-        this.forceRevalidation();
-        this.cdr.detectChanges();
-        return;
-      }
-    }
-
     this.initializeWalletForms();
-    this.walletChargeForms.controls.forEach((control) => {
-      const walletGroup = control as WalletFormGroup;
-      const chargeSelectorControl = walletGroup.get('chargeSelector');
-      chargeSelectorControl?.clearValidators();
-      chargeSelectorControl?.updateValueAndValidity();
-    });
-
-    if (this.walletChargeForms.length > 0) {
+    if (this.isSlabMode && this.walletChargeForms.length > 0) {
       this.addSlabConfig(0);
     }
-
     this.forceRevalidation();
     this.cdr.detectChanges();
   }
-
   syncWithPrimary(event: any) {
     console.log('=== SYNC WITH PRIMARY ===');
     console.log('Sync toggle value:', event);

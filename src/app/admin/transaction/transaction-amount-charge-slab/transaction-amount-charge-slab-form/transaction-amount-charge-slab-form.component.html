@@ -98,41 +98,43 @@
             </div>
 
             <div class="priority-selection mb-4">
-              <label class="block mb-2"
-                >Wallet Priority <span class="text-danger">*</span></label
-              >
-              <div class="flex gap-2">
-                <div
-                  *ngFor="let priority of getPriorityOptions()"
-                  class="priority-box square-box"
-                  [class.selected]="
-                    walletGroup.get('priority')?.value === priority
-                  "
-                  (click)="selectWalletByPriority(i, priority)"
-                  style="
-                    width: 32px;
-                    height: 32px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    border: 2px solid #d1d5db;
-                    border-radius: 4px;
-                    background: #fff;
-                    font-weight: 600;
-                    cursor: pointer;
-                    transition: border-color 0.2s, background 0.2s;
-                  "
-                  [ngStyle]="
-                    walletGroup.get('priority')?.value === priority
-                      ? {
-                          borderColor: '#0083CB',
-                          background: 'white',
-                          color: '#0083CB'
-                        }
-                      : {}
-                  "
+              <div class="flex items-center gap-4">
+                <label class="mb-0 font-medium"
+                  >Wallet Priority <span class="text-danger">*</span></label
                 >
-                  {{ priority }}
+                <div class="flex gap-2">
+                  <div
+                    *ngFor="let priority of getPriorityOptions()"
+                    class="priority-box square-box"
+                    (click)="selectWalletByPriority(i, priority)"
+                    style="
+                      width: 32px;
+                      height: 32px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      border: 2px solid #d1d5db;
+                      border-radius: 4px;
+                      font-weight: 600;
+                      cursor: pointer;
+                      transition: border-color 0.2s, background 0.2s;
+                    "
+                    [ngStyle]="
+                      walletGroup.get('priority')?.value === priority
+                        ? {
+                            borderColor: '#0083CB',
+                            background: '#0083CB',
+                            color: 'white'
+                          }
+                        : {
+                            borderColor: '#d1d5db',
+                            background: 'white',
+                            color: '#6B7280'
+                          }
+                    "
+                  >
+                    {{ priority }}
+                  </div>
                 </div>
               </div>
             </div>
@@ -255,11 +257,11 @@
               <div class="flex justify-end">
                 <button
                   type="button"
-                  pButton
-                  label="Add Slab"
-                  class="p-button-success p-button-sm"
+                  class="bg-[#3C83F6] p-1 rounded-md text-white"
                   (click)="addSlabConfig(i)"
-                ></button>
+                >
+                  + Slab
+                </button>
               </div>
               <div
                 *ngIf="getSlabConfigs(i).errors?.['slabMinNotGreaterThanPrevMax']"
