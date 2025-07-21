@@ -8,10 +8,9 @@ import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TransactionAmountChargeSlabService {
-
   protected resourceUrl: any;
   protected requestUrl: any;
 
@@ -21,21 +20,24 @@ export class TransactionAmountChargeSlabService {
     protected tempRequestService: TempRequestService,
     protected applicationConfigService: ApplicationConfigService
   ) {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor('charge-and-fee/transaction-amount-charge');
-    this.requestUrl = this.applicationConfigService.getRequestUrlFor('charge-and-fee/transaction-amount-charge');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor(
+      'charge-and-fee/transaction-amount-charge'
+    );
+    this.requestUrl = this.applicationConfigService.getRequestUrlFor(
+      'charge-and-fee/transaction-amount-charge'
+    );
   }
-
 
   create(data: any, displayData: any, remarksDetails: any): Observable<any> {
     const payload = {
       data,
       displayData,
       remarksDetails,
-      url: `${this.requestUrl}/add`,
+      url: `${this.requestUrl}/batch-update`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.ADD_TRANSACTION_AMOUNT_CHARGE_SLAB,
-      remarks: FeatureCodeEnum.ADD_TRANSACTION_AMOUNT_CHARGE_SLAB
-    }
+      remarks: FeatureCodeEnum.ADD_TRANSACTION_AMOUNT_CHARGE_SLAB,
+    };
     return this.tempRequestService.makeRequest(payload);
   }
 
@@ -44,24 +46,28 @@ export class TransactionAmountChargeSlabService {
       data,
       displayData,
       remarksDetails,
-      url: `${this.requestUrl}/update`,
+      url: `${this.requestUrl}/batch-update`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.EDIT_TRANSACTION_AMOUNT_CHARGE_SLAB,
       remarks: FeatureCodeEnum.EDIT_TRANSACTION_AMOUNT_CHARGE_SLAB,
-    }
+    };
     return this.tempRequestService.makeRequest(payload);
   }
 
   partialUpdate(transactionCategory: any): Observable<any> {
     return this.http.patch<any>(
-      `${this.resourceUrl}/${this.getTransactionCategoryIdentifier(transactionCategory)}`,
+      `${this.resourceUrl}/${this.getTransactionCategoryIdentifier(
+        transactionCategory
+      )}`,
       transactionCategory,
       { observe: 'response' }
     );
   }
 
   find(id: string): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/details/${id}`, { observe: 'response' });
+    return this.http.get<any>(`${this.resourceUrl}/details/${id}`, {
+      observe: 'response',
+    });
   }
 
   query(query?: any): Observable<any[]> {
@@ -70,14 +76,29 @@ export class TransactionAmountChargeSlabService {
   }
 
   channelTypes(): Observable<any> {
-    return this.http.get<any>(this.applicationConfigService.getEndpointFor(`meta/channel-type/list`), { observe: 'response' });
+    return this.http.get<any>(
+      this.applicationConfigService.getEndpointFor(`meta/channel-type/list`),
+      { observe: 'response' }
+    );
   }
 
   delete(id: number): Observable<HttpResponse<{}>> {
-    return this.http.delete(`${this.resourceUrl}/${id}`, { observe: 'response' });
+    return this.http.delete(`${this.resourceUrl}/${id}`, {
+      observe: 'response',
+    });
   }
 
-  getTransactionCategoryIdentifier(transactionCategory: Pick<any, 'id'>): number {
+  getTransactionCategoryIdentifier(
+    transactionCategory: Pick<any, 'id'>
+  ): number {
     return transactionCategory.id;
+  }
+
+  getByTransactionFeatureCode(code: string): Observable<any> {
+    return this.http.get<any>(
+      `${this.resourceUrl}/all?transactionFeatureCode=${encodeURIComponent(
+        code
+      )}`
+    );
   }
 }

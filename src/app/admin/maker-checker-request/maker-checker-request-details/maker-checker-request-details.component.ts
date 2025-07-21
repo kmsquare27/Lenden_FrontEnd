@@ -252,4 +252,12 @@ export class MakerCheckerRequestDetailsComponent {
       chargeSelector: data.chargeSelector,
     };
   }
+
+  isTransactionAmountChargeSlab(): boolean {
+    return (
+      this.requestDetails?.featureCode ===
+        'ADD_TRANSACTION_AMOUNT_CHARGE_SLAB' ||
+      this.requestDetails?.featureCode === 'EDIT_TRANSACTION_AMOUNT_CHARGE_SLAB'
+    );
+  }
 }

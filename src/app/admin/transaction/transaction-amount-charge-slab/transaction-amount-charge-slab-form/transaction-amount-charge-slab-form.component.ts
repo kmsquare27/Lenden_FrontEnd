@@ -1,13 +1,89 @@
-import { Component } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { Component, ChangeDetectorRef } from '@angular/core';
+import { FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TransactionAmountChargeSlabService } from '../transaction-amount-charge-slab.service';
-import { catchError, forkJoin, of } from 'rxjs';
 import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
-import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { MultiWalletService } from 'src/app/admin/multi-wallet/multi-wallet.service';
 import { IMappedResponseList } from 'src/app/admin/multi-wallet/multi-wallet-charge-config/multi-wallet-charge-config.model';
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+
+// Add type interface for form structure
+interface WalletFormGroup extends FormGroup {
+  controls: {
+    walletId: AbstractControl;
+    priority: AbstractControl;
+    slabConfigs: FormArray;
+    chargeSelector: AbstractControl;
+  };
+}
+
+interface SlabFormGroup extends FormGroup {
+  controls: {
+    id: AbstractControl;
+    minAmount: AbstractControl;
+    maxAmount: AbstractControl;
+    chargeSelector: AbstractControl;
+    percentageCharge: AbstractControl;
+    fixedChargeValue: AbstractControl;
+  };
+}
+
+// Validator for minAmount >= 0
+export function minAmountValidator(
+  control: AbstractControl
+): ValidationErrors | null {
+  return control.value < 0 ? { minAmount: true } : null;
+}
+
+// Validator for maxAmount >= minAmount
+export function maxAmountValidator(
+  group: AbstractControl
+): ValidationErrors | null {
+  const min = group.get('minAmount')?.value;
+  const max = group.get('maxAmount')?.value;
+  return max < min ? { maxLessThanMin: true } : null;
+}
+
+// Validator for percentageCharge (0-100)
+export function percentageValidator(
+  group: AbstractControl
+): ValidationErrors | null {
+  const selector = group.get('chargeSelector')?.value;
+  const value = group.get('percentageCharge')?.value;
+  if (selector === 101 && (value < 0 || value > 100)) {
+    return { percentageOutOfRange: true };
+  }
+  return null;
+}
+
+// Validator for fixedChargeValue (0 ≤ value ≤ maxAmount)
+export function fixedChargeValidator(
+  group: AbstractControl
+): ValidationErrors | null {
+  const selector = group.get('chargeSelector')?.value;
+  const value = group.get('fixedChargeValue')?.value;
+  const max = group.get('maxAmount')?.value;
+  if (selector === 102 && (value < 0 || value > max)) {
+    return { fixedOutOfRange: true };
+  }
+  return null;
+}
+
+// Cross-slab validator for FormArray
+export function slabArrayValidator(
+  formArray: AbstractControl
+): ValidationErrors | null {
+  const slabs = (formArray as FormArray).controls;
+  for (let i = 1; i < slabs.length; i++) {
+    const prevMax = slabs[i - 1].get('maxAmount')?.value;
+    const currMin = slabs[i].get('minAmount')?.value;
+    if (currMin <= prevMax) {
+      return { slabMinNotGreaterThanPrevMax: true, index: i };
+    }
+  }
+  return null;
+}
 
 @Component({
   selector: 'app-transaction-amount-charge-slab-form',
@@ -18,22 +94,73 @@ export class TransactionAmountChargeSlabFormComponent {
   featureCodeOptions: any[] = [];
   selectedFeatureCode: string | null = null;
   walletList: IMappedResponseList[] = [];
+  selectedFeature: any = null;
+  chargeForm!: FormGroup;
+  isSlabMode: boolean = false;
+  chargeSelectors: any[] = [];
+  showApplyToAll: boolean = false;
+  syncToggle: boolean = false;
+  isLoading: boolean = false;
+  isEditMode: boolean = false;
+  editId: string | null = null;
+  editRawData: any = null;
+  formTitle: string = 'Create Amount Charge Slab';
+  private storedSlabData: any = null;
+  private initialHasNoSlab: boolean | null = null;
+  private initialNoSlabId: number | null = null;
+  private initialSlabMode: boolean | null = null;
+  private previousSlabMode: boolean | null = null;
 
   get filteredFeatureCodeOptions(): any[] {
+    if (this.isEditMode && this.selectedFeatureCode) {
+      const options = this.featureCodeOptions || [];
+      const selected = options.find(
+        (option) => option.transactionFeatureCode === this.selectedFeatureCode
+      );
+      const filtered = options.filter(
+        (option) => option && option.hasSlabConfiguration === false
+      );
+      if (
+        selected &&
+        !filtered.some(
+          (f) => f.transactionFeatureCode === selected.transactionFeatureCode
+        )
+      ) {
+        filtered.push(selected);
+      }
+      return filtered;
+    }
     return (this.featureCodeOptions || []).filter(
       (option) => option && option.hasSlabConfiguration === false
     );
   }
 
-  get filteredWalletList(): IMappedResponseList[] {
-    const selectedFeature = this.filteredFeatureCodeOptions.find(
-      (f) => f.transactionFeatureCode === this.selectedFeatureCode
-    );
-    if (!selectedFeature || typeof selectedFeature.userType !== 'number')
-      return [];
-    return this.walletList.filter(
-      (wallet) => wallet.userType === selectedFeature.userType
-    );
+  get walletChargeForms(): FormArray {
+    return this.chargeForm.get('walletChargeSlabRequestList') as FormArray;
+  }
+
+  async loadFeatureCodeOptionsAsync(forceAll: boolean = false): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.chargeService.getFeatureCodeDropDown().subscribe({
+        next: (response: any) => {
+          if (response && response.data) {
+            this.featureCodeOptions = response.data;
+            resolve();
+          } else {
+            this.featureCodeOptions = [];
+            resolve();
+          }
+        },
+        error: (error) => {
+          this.featureCodeOptions = [];
+          this.alertService.showCommonAlertMessage(
+            error.error?.responseMessage || 'Error loading feature codes',
+            'error'
+          );
+          reject(error);
+        },
+      });
+    });
   }
 
   constructor(
@@ -43,17 +170,73 @@ export class TransactionAmountChargeSlabFormComponent {
     private alertService: AlertService,
     private chargeService: ChargeService,
     private transactionAmountChargeSlabService: TransactionAmountChargeSlabService,
-    private multiWalletService: MultiWalletService
+    private multiWalletService: MultiWalletService,
+    private cdr: ChangeDetectorRef
   ) {
-    this.loadFeatureCodeOptions();
-    this.loadWalletList();
+    this.chargeForm = this.fb.group({
+      transactionFeatureCode: ['', Validators.required],
+      hasNoSlab: [true],
+      walletChargeSlabRequestList: this.fb.array([]),
+      chargeSlabDeleteList: [[]],
+    });
+
+    this.activatedRoute.paramMap.subscribe(async (params) => {
+      const transactionFeatureCode = params.get('transactionFeatureCode');
+      if (transactionFeatureCode) {
+        this.isEditMode = true;
+        this.formTitle = 'Edit Amount Charge Slab';
+        await this.loadFeatureCodeOptionsAsync(true);
+        this.loadChargeSelectors();
+        this.transactionAmountChargeSlabService
+          .getByTransactionFeatureCode(transactionFeatureCode)
+          .subscribe({
+            next: (response: any) => {
+              const data = response.data?.data || response.data;
+              if (Array.isArray(data) && data.length > 0) {
+                this.patchFormForEdit(data[0]);
+              } else if (
+                data &&
+                Array.isArray(data.data) &&
+                data.data.length > 0
+              ) {
+                this.patchFormForEdit(data.data[0]);
+              } else if (data) {
+                this.patchFormForEdit(data);
+              }
+            },
+            error: (error) => {
+              this.alertService.showCommonAlertMessage(
+                error.error?.responseMessage || 'Error loading charge slab',
+                'error'
+              );
+            },
+          });
+      } else {
+        this.isEditMode = false;
+        this.formTitle = 'Create Amount Charge Slab';
+        await this.loadFeatureCodeOptionsAsync();
+        this.loadChargeSelectors();
+      }
+    });
   }
 
-  loadFeatureCodeOptions() {
+  loadFeatureCodeOptions(forceAll: boolean = false, patchData: any = null) {
     this.chargeService.getFeatureCodeDropDown().subscribe({
       next: (response: any) => {
         if (response && response.data) {
           this.featureCodeOptions = response.data;
+          if (patchData) {
+            let obj = patchData;
+            if (obj && obj.data && Array.isArray(obj.data.data)) {
+              obj = obj.data.data[0];
+            } else if (obj && Array.isArray(obj.data)) {
+              obj = obj.data[0];
+            }
+            if (obj && obj.transactionFeatureCode) {
+              this.selectedFeatureCode = obj.transactionFeatureCode;
+            }
+            this.patchFormForEdit(obj);
+          }
         } else {
           this.featureCodeOptions = [];
         }
@@ -68,31 +251,882 @@ export class TransactionAmountChargeSlabFormComponent {
     });
   }
 
-  loadWalletList() {
-    this.multiWalletService.getWalletListInfo().subscribe({
-      next: (response: IMappedResponseList[]) => {
-        if (response) {
-          this.walletList = response;
+  loadChargeSelectors() {
+    this.chargeService.getChargeSelectorList().subscribe({
+      next: (response: any) => {
+        if (response && response.data) {
+          this.chargeSelectors = response.data
+            .filter(
+              (item: any) =>
+                item.selectorType !== 'Lower' && item.selectorType !== 'Higher'
+            )
+            .map((item: any) => ({
+              selectorType: item.selectorType,
+              selectorCode: Number(item.selectorCode),
+            }));
         } else {
-          this.walletList = [];
+          this.chargeSelectors = [];
         }
-        console.log('Wallet List:', this.walletList);
       },
       error: (error) => {
+        this.chargeSelectors = [];
+        console.error('Error loading charge selectors:', error);
+      },
+    });
+  }
+
+  patchFormForEdit(data: any) {
+    if (!data) return;
+    this.selectedFeatureCode = data.transactionFeatureCode;
+    this.chargeForm.patchValue({
+      transactionFeatureCode: data.transactionFeatureCode,
+    });
+    this.isSlabMode = !data.hasNoSlab ? true : false;
+    this.chargeForm.patchValue({
+      hasNoSlab: data.hasNoSlab,
+    });
+
+    if (data.hasNoSlab && data.walletConfigResponseList) {
+      data.walletConfigResponseList.forEach((wallet: any) => {
+        if (
+          wallet.walletWiseSlabConfigResponseList &&
+          wallet.walletWiseSlabConfigResponseList.length > 0
+        ) {
+          const slab = wallet.walletWiseSlabConfigResponseList[0];
+          console.log(slab);
+          if (slab.id && slab.id !== -1) {
+            this.initialNoSlabId = slab.id;
+          }
+        }
+      });
+    }
+    this.editRawData = data;
+    this.selectedFeature = this.featureCodeOptions.find(
+      (f) => f.transactionFeatureCode === data.transactionFeatureCode
+    );
+    this.walletList = (data.walletConfigResponseList || []).map((w: any) => ({
+      key: w.walletId,
+      value: w.walletName || w.walletId,
+      priority: w.priority,
+      walletWiseSlabConfigResponseList: w.walletWiseSlabConfigResponseList,
+    }));
+    const walletArray = this.chargeForm.get(
+      'walletChargeSlabRequestList'
+    ) as FormArray;
+    walletArray.clear();
+    this.walletList.forEach((wallet: any, idx: number) => {
+      const walletForm = this.createWalletFormGroup(
+        wallet,
+        wallet.priority || idx + 1
+      );
+      walletForm.patchValue({
+        walletId: wallet.key,
+        walletName: wallet.value,
+        priority: wallet.priority || idx + 1,
+      });
+      if (this.isSlabMode) {
+        const slabArray = walletForm.get('slabConfigs') as FormArray;
+        slabArray.clear();
+        (wallet.walletWiseSlabConfigResponseList || []).forEach((slab: any) => {
+          const slabGroup = this.fb.group(
+            {
+              id: [slab.id],
+              minAmount: [
+                slab.minAmount,
+                [Validators.required, minAmountValidator],
+              ],
+              maxAmount: [slab.maxAmount, [Validators.required]],
+              chargeSelector: [slab.chargeSelector ?? 101, Validators.required],
+              percentageCharge: [slab.percentageCharge],
+              fixedChargeValue: [slab.fixedChargeValue],
+            },
+            {
+              validators: [
+                maxAmountValidator,
+                percentageValidator,
+                fixedChargeValidator,
+              ],
+            }
+          );
+          slabArray.push(slabGroup);
+        });
+        slabArray.setValidators([slabArrayValidator]);
+        slabArray.updateValueAndValidity();
+      } else {
+        const config =
+          (wallet.walletWiseSlabConfigResponseList &&
+            wallet.walletWiseSlabConfigResponseList[0]) ||
+          {};
+        walletForm.patchValue({
+          chargeSelector: Number(config.chargeSelector),
+          percentageCharge:
+            config.chargeSelector === 101 ? config.percentageCharge : 0,
+          fixedChargeValue:
+            config.chargeSelector === 102 ? config.fixedChargeValue : 0,
+        });
+      }
+      walletForm.updateValueAndValidity();
+      walletArray.push(walletForm);
+    });
+    this.chargeForm.updateValueAndValidity();
+    this.cdr.detectChanges();
+
+    if (this.chargeForm.invalid) {
+      console.warn('Form is invalid after patching. Invalid controls:');
+      Object.keys(this.chargeForm.controls).forEach((key) => {
+        const control = this.chargeForm.get(key);
+        if (control && control.invalid) {
+          console.warn(`- ${key}:`, control.value, control.errors);
+        }
+      });
+      this.walletChargeForms.controls.forEach(
+        (walletGroup: any, idx: number) => {
+          if (walletGroup.invalid) {
+            console.warn(
+              `Wallet form [${idx}] is invalid:`,
+              walletGroup.value,
+              walletGroup.errors
+            );
+            Object.keys(walletGroup.controls).forEach((wKey) => {
+              const wControl = walletGroup.get(wKey);
+              if (wControl && wControl.invalid) {
+                console.warn(`  - ${wKey}:`, wControl.value, wControl.errors);
+              }
+            });
+          }
+          if (this.isSlabMode) {
+            const slabArray = walletGroup.get('slabConfigs') as FormArray;
+            slabArray.controls.forEach((slabGroup: any, sIdx: number) => {
+              if (slabGroup.invalid) {
+                console.warn(
+                  `    Slab [${sIdx}] is invalid:`,
+                  slabGroup.value,
+                  slabGroup.errors
+                );
+                Object.keys(slabGroup.controls).forEach((sKey) => {
+                  const sControl = slabGroup.get(sKey);
+                  if (sControl && sControl.invalid) {
+                    console.warn(
+                      `      - ${sKey}:`,
+                      sControl.value,
+                      sControl.errors
+                    );
+                  }
+                });
+              }
+            });
+          }
+        }
+      );
+    }
+    if (this.initialHasNoSlab === null) {
+      this.initialHasNoSlab = data.hasNoSlab;
+    }
+  }
+  selectWalletByPriority(walletIndex: number, priority: number) {
+    const walletGroup = this.walletChargeForms.at(walletIndex) as FormGroup;
+    walletGroup.patchValue({ priority });
+    this.cdr.detectChanges();
+  }
+
+  onFeatureChange() {
+    this.isLoading = true;
+    this.selectedFeature = this.filteredFeatureCodeOptions.find(
+      (f) => f.transactionFeatureCode === this.selectedFeatureCode
+    );
+
+    if (this.selectedFeature) {
+      this.chargeForm.patchValue({
+        transactionFeatureCode: this.selectedFeature.transactionFeatureCode,
+      });
+
+      if (typeof this.selectedFeature.userType === 'number') {
+        this.multiWalletService
+          .getWalletListForSlab({ userType: this.selectedFeature.userType })
+          .subscribe({
+            next: (response: any) => {
+              this.walletList = response?.data || [];
+              this.initializeWalletForms();
+              this.showApplyToAll = this.walletList.length > 1;
+              this.isLoading = false;
+              this.cdr.detectChanges();
+            },
+            error: (error: any) => {
+              this.walletList = [];
+              this.walletChargeForms.clear();
+              this.alertService.showCommonAlertMessage(
+                error.error?.responseMessage || 'Error loading wallet list',
+                'error'
+              );
+              this.isLoading = false;
+              this.cdr.detectChanges();
+            },
+          });
+      } else {
         this.walletList = [];
+        this.walletChargeForms.clear();
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      }
+    } else {
+      this.walletList = [];
+      this.walletChargeForms.clear();
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  initializeWalletForms() {
+    this.walletChargeForms.clear();
+    this.walletList.forEach((wallet, index) => {
+      const walletForm = this.createWalletFormGroup(wallet, index + 1);
+      this.walletChargeForms.push(walletForm);
+      const chargeSelectorControl = walletForm.get('chargeSelector');
+      if (this.isSlabMode) {
+        chargeSelectorControl?.clearValidators();
+      } else {
+        chargeSelectorControl?.setValidators([Validators.required]);
+      }
+      chargeSelectorControl?.updateValueAndValidity();
+    });
+    this.cdr.detectChanges();
+  }
+
+  createWalletFormGroup(wallet: any, priority: number): FormGroup {
+    const group = this.fb.group({
+      transactionFeatureCode: [
+        this.selectedFeature?.transactionFeatureCode || '',
+      ],
+      hasNoSlab: [!this.isSlabMode],
+      walletId: [wallet.key, Validators.required],
+      priority: [priority, Validators.required],
+      walletName: [wallet.value, Validators.required],
+      chargeSelector: [101],
+      percentageCharge: [0],
+      fixedChargeValue: [0],
+      slabConfigs: this.fb.array([]),
+    });
+
+    const chargeSelectorControl = group.get('chargeSelector');
+    if (!this.isSlabMode) {
+      chargeSelectorControl?.setValidators([Validators.required]);
+    } else {
+      chargeSelectorControl?.clearValidators();
+    }
+    chargeSelectorControl?.updateValueAndValidity();
+
+    const percentageChargeControl = group.get('percentageCharge');
+    const fixedChargeValueControl = group.get('fixedChargeValue');
+
+    chargeSelectorControl?.valueChanges.subscribe((value) => {
+      console.log(`Wallet ${wallet.value} chargeSelector changed to:`, value);
+
+      if (value === 101) {
+        percentageChargeControl?.setValidators([Validators.required]);
+        fixedChargeValueControl?.clearValidators();
+        fixedChargeValueControl?.setValue(0);
+      } else if (value === 102) {
+        fixedChargeValueControl?.setValidators([Validators.required]);
+        percentageChargeControl?.clearValidators();
+        percentageChargeControl?.setValue(0);
+      } else {
+        percentageChargeControl?.clearValidators();
+        fixedChargeValueControl?.clearValidators();
+        percentageChargeControl?.setValue(0);
+        fixedChargeValueControl?.setValue(0);
+      }
+
+      percentageChargeControl?.updateValueAndValidity();
+      fixedChargeValueControl?.updateValueAndValidity();
+    });
+
+    return group;
+  }
+
+  getSlabConfigs(index: number): FormArray {
+    return (this.walletChargeForms.at(index) as FormGroup).get(
+      'slabConfigs'
+    ) as FormArray;
+  }
+
+  addSlabConfig(index: number) {
+    const slabConfig = this.fb.group(
+      {
+        id: [-1],
+        minAmount: [0, [Validators.required, minAmountValidator]],
+        maxAmount: [0, [Validators.required]],
+        chargeSelector: [101, Validators.required],
+        percentageCharge: [0],
+        fixedChargeValue: [0],
+      },
+      {
+        validators: [
+          maxAmountValidator,
+          percentageValidator,
+          fixedChargeValidator,
+        ],
+      }
+    );
+
+    const chargeSelectorControl = slabConfig.get('chargeSelector');
+    const percentageChargeControl = slabConfig.get('percentageCharge');
+    const fixedChargeValueControl = slabConfig.get('fixedChargeValue');
+
+    chargeSelectorControl?.valueChanges.subscribe((value) => {
+      console.log(`Slab ${index} chargeSelector changed to:`, value);
+
+      if (value === 101) {
+        percentageChargeControl?.setValidators([Validators.required]);
+        fixedChargeValueControl?.clearValidators();
+        fixedChargeValueControl?.setValue(0);
+      } else if (value === 102) {
+        fixedChargeValueControl?.setValidators([Validators.required]);
+        percentageChargeControl?.clearValidators();
+        percentageChargeControl?.setValue(0);
+      } else {
+        percentageChargeControl?.clearValidators();
+        fixedChargeValueControl?.clearValidators();
+        percentageChargeControl?.setValue(0);
+        fixedChargeValueControl?.setValue(0);
+      }
+
+      percentageChargeControl?.updateValueAndValidity();
+      fixedChargeValueControl?.updateValueAndValidity();
+      slabConfig.updateValueAndValidity();
+    });
+
+    const slabArray = this.getSlabConfigs(index);
+    slabArray.push(slabConfig);
+    slabArray.setValidators([slabArrayValidator]);
+    slabArray.updateValueAndValidity();
+    this.cdr.detectChanges();
+  }
+
+  removeSlabConfig(index: number, slabIndex: number) {
+    const slabArray = this.getSlabConfigs(index);
+    const slabGroup = slabArray.at(slabIndex) as FormGroup;
+    const slabId = slabGroup.get('id')?.value;
+
+    slabArray.removeAt(slabIndex);
+    if (slabId && slabId !== -1) {
+      const currentDeleteList =
+        this.chargeForm.get('chargeSlabDeleteList')?.value || [];
+      if (!currentDeleteList.includes(slabId)) {
+        this.chargeForm.patchValue({
+          chargeSlabDeleteList: [...currentDeleteList, slabId],
+        });
+      }
+    }
+
+    this.cdr.detectChanges();
+  }
+
+  // Add debug logs to track state
+  private logState() {
+    console.log('Current State:', {
+      isEditMode: this.isEditMode,
+      initialHasNoSlab: this.initialHasNoSlab,
+      currentHasNoSlab: this.chargeForm.get('hasNoSlab')?.value,
+      selectedFeatureCode: this.selectedFeatureCode,
+    });
+  }
+
+  toggleMode(isSlabMode: boolean): void {
+    // Set initial mode on first call
+    if (this.initialSlabMode === null) {
+      this.initialSlabMode = this.isSlabMode;
+    }
+    // Track previous mode
+    const prevMode = this.previousSlabMode === null ? this.isSlabMode : this.previousSlabMode;
+    this.previousSlabMode = isSlabMode;
+    this.isSlabMode = isSlabMode;
+    this.chargeForm.patchValue({ hasNoSlab: !isSlabMode });
+
+    // Detect toggling back to initial mode and reload data
+    if (
+      this.isEditMode &&
+      this.initialHasNoSlab !== null &&
+      isSlabMode === (this.initialHasNoSlab === false) && // matches initial mode
+      prevMode !== isSlabMode && // just toggled back
+      this.selectedFeatureCode
+    ) {
+      console.log('Reloading data from API because toggled back to initial mode');
+      this.transactionAmountChargeSlabService
+        .getByTransactionFeatureCode(this.selectedFeatureCode)
+        .subscribe({
+          next: (response: any) => {
+            const data = response.data?.data || response.data;
+            if (Array.isArray(data) && data.length > 0) {
+              this.patchFormForEdit(data[0]);
+            } else if (
+              data &&
+              Array.isArray(data.data) &&
+              data.data.length > 0
+            ) {
+              this.patchFormForEdit(data.data[0]);
+            } else if (data) {
+              this.patchFormForEdit(data);
+            }
+          },
+          error: (error: any) => {
+            this.alertService.showCommonAlertMessage(
+              error.error?.responseMessage || 'Error loading charge slab',
+              'error'
+            );
+          },
+        });
+      return;
+    }
+
+    if (!isSlabMode) {
+      const deleteIds: number[] = [];
+      this.walletChargeForms.controls.forEach((walletGroup: any) => {
+        const slabArray = walletGroup.get('slabConfigs') as FormArray;
+        slabArray.controls.forEach((slabGroup: any) => {
+          const slabId = slabGroup.get('id')?.value;
+          if (slabId && slabId !== -1) {
+            deleteIds.push(slabId);
+          }
+        });
+      });
+      this.chargeForm.patchValue({ chargeSlabDeleteList: deleteIds });
+      this.cdr.detectChanges();
+      return;
+    }
+
+    if (this.isEditMode) {
+      if (
+        isSlabMode &&
+        this.initialHasNoSlab === false &&
+        this.selectedFeatureCode
+      ) {
+        this.transactionAmountChargeSlabService
+          .getByTransactionFeatureCode(this.selectedFeatureCode)
+          .subscribe({
+            next: (response: any) => {
+              const data = response.data?.data || response.data;
+              if (Array.isArray(data) && data.length > 0) {
+                this.patchFormForEdit(data[0]);
+              } else if (
+                data &&
+                Array.isArray(data.data) &&
+                data.data.length > 0
+              ) {
+                this.patchFormForEdit(data.data[0]);
+              } else if (data) {
+                this.patchFormForEdit(data);
+              }
+            },
+            error: (error: any) => {
+              this.alertService.showCommonAlertMessage(
+                error.error?.responseMessage || 'Error loading charge slab',
+                'error'
+              );
+            },
+          });
+        return;
+      }
+
+      if (isSlabMode && this.initialHasNoSlab === true) {
+        this.walletChargeForms.controls.forEach((walletGroup, idx) => {
+          const slabArray = walletGroup.get('slabConfigs') as FormArray;
+          slabArray.clear();
+          this.addSlabConfig(idx);
+        });
+        this.forceRevalidation();
+        this.cdr.detectChanges();
+        return;
+      }
+    }
+
+    this.initializeWalletForms();
+    this.walletChargeForms.controls.forEach((control) => {
+      const walletGroup = control as WalletFormGroup;
+      const chargeSelectorControl = walletGroup.get('chargeSelector');
+      chargeSelectorControl?.clearValidators();
+      chargeSelectorControl?.updateValueAndValidity();
+    });
+
+    if (this.walletChargeForms.length > 0) {
+      this.addSlabConfig(0);
+    }
+
+    this.forceRevalidation();
+    this.cdr.detectChanges();
+  }
+
+  syncWithPrimary(event: any) {
+    console.log('=== SYNC WITH PRIMARY ===');
+    console.log('Sync toggle value:', event);
+    console.log('Is Slab Mode:', this.isSlabMode);
+
+    if (!this.isSlabMode && event) {
+      const primaryWallet = this.walletChargeForms.at(0) as FormGroup;
+      const chargeSelector = primaryWallet.get('chargeSelector')?.value;
+      const percentageCharge = primaryWallet.get('percentageCharge')?.value;
+      const fixedChargeValue = primaryWallet.get('fixedChargeValue')?.value;
+
+      for (let i = 1; i < this.walletChargeForms.length; i++) {
+        const walletGroup = this.walletChargeForms.at(i) as FormGroup;
+        walletGroup.patchValue({
+          chargeSelector: chargeSelector,
+          percentageCharge: chargeSelector === 101 ? percentageCharge : 0,
+          fixedChargeValue: chargeSelector === 102 ? fixedChargeValue : 0,
+        });
+      }
+    }
+    this.cdr.detectChanges();
+  }
+
+  updateChargeFields(index: number) {
+    console.log(`=== UPDATE CHARGE FIELDS FOR WALLET ${index} ===`);
+    const walletGroup = this.walletChargeForms.at(index) as FormGroup;
+    const chargeSelector = walletGroup.get('chargeSelector')?.value;
+    const currentPercentageCharge = walletGroup.get('percentageCharge')?.value;
+    const currentFixedChargeValue = walletGroup.get('fixedChargeValue')?.value;
+
+    console.log('Current values:');
+    console.log('- chargeSelector:', chargeSelector);
+    console.log('- currentPercentageCharge:', currentPercentageCharge);
+    console.log('- currentFixedChargeValue:', currentFixedChargeValue);
+
+    walletGroup.patchValue({
+      percentageCharge:
+        chargeSelector === 101
+          ? walletGroup.get('percentageCharge')?.value || 0
+          : 0,
+      fixedChargeValue:
+        chargeSelector === 102
+          ? walletGroup.get('fixedChargeValue')?.value || 0
+          : 0,
+    });
+
+    console.log('After update:');
+    console.log(
+      '- percentageCharge:',
+      walletGroup.get('percentageCharge')?.value
+    );
+    console.log(
+      '- fixedChargeValue:',
+      walletGroup.get('fixedChargeValue')?.value
+    );
+
+    this.cdr.detectChanges();
+  }
+
+  updateSlabChargeFields(walletIndex: number, slabIndex: number) {
+    const slab = this.getSlabConfigs(walletIndex).at(slabIndex) as FormGroup;
+    const chargeSelector = slab.get('chargeSelector')?.value;
+
+    slab.patchValue({
+      percentageCharge: 0,
+      fixedChargeValue: 0,
+    });
+
+    if (chargeSelector === 101) {
+      slab.patchValue({
+        percentageCharge: slab.get('percentageCharge')?.value || 0,
+      });
+    } else if (chargeSelector === 102) {
+      slab.patchValue({
+        fixedChargeValue: slab.get('fixedChargeValue')?.value || 0,
+      });
+    }
+
+    this.cdr.detectChanges();
+  }
+
+  onSubmit() {
+    this.forceRevalidation();
+
+    if (this.isSlabMode && !this.validateSlabConfigs()) {
+      this.alertService.showCommonAlertMessage(
+        'Please correct the validation errors in the slab configurations',
+        'error'
+      );
+      return;
+    }
+
+    if (this.chargeForm.invalid) {
+      this.logValidationErrors(this.chargeForm);
+      this.alertService.showCommonAlertMessage(
+        'Please fill all required fields correctly',
+        'error'
+      );
+      return;
+    }
+
+    const payload = this.preparePayload();
+    const displayData = this.prepareDisplayData();
+    // Submit to the service
+    const submit$ = this.isEditMode
+      ? this.transactionAmountChargeSlabService.update(payload, displayData, '')
+      : this.transactionAmountChargeSlabService.create(
+          payload,
+          displayData,
+          ''
+        );
+    submit$.subscribe({
+      next: (response) => {
+        console.log('Service response:', response);
+        this.alertService.showSuccessMessage(
+          response.responseMessage || 'Request send to checker successfully',
+          'success'
+        );
+        this.router.navigate(['/admin/transaction-amount-charge-slab']);
+      },
+      error: (error) => {
+        console.error('Service error:', error);
         this.alertService.showCommonAlertMessage(
-          error.error?.responseMessage || 'Error loading wallet list',
+          error.error?.responseMessage || 'Error saving charge slab',
           'error'
         );
       },
     });
   }
 
-  onFeatureChange() {
+  preparePayload() {
+    const formValue = this.chargeForm.value;
+    console.log('Raw form value:', JSON.stringify(formValue, null, 2));
+    console.log('Initial No Slab ID:', this.initialNoSlabId);
+    console.log('Current hasNoSlab:', formValue.hasNoSlab);
+
+    const payload = {
+      transactionFeatureCode: formValue.transactionFeatureCode,
+      hasNoSlab: formValue.hasNoSlab,
+      walletChargeSlabRequestList: formValue.walletChargeSlabRequestList.map(
+        (wallet: any) => {
+          if (this.isSlabMode) {
+            const walletPayload = {
+              transactionFeatureCode: wallet.transactionFeatureCode,
+              hasNoSlab: false,
+              walletId: wallet.walletId,
+              priority: wallet.priority,
+              walletWiseSlabConfigRequestList: wallet.slabConfigs.map(
+                (slab: any) => ({
+                  id: slab.id,
+                  minAmount: slab.minAmount || 0,
+                  maxAmount: slab.maxAmount || 0,
+                  chargeSelector: slab.chargeSelector,
+                  percentageCharge:
+                    slab.chargeSelector === 101
+                      ? slab.percentageCharge || 0
+                      : 0,
+                  fixedChargeValue:
+                    slab.chargeSelector === 102
+                      ? slab.fixedChargeValue || 0
+                      : 0,
+                })
+              ),
+            };
+            console.log(
+              'Slab mode wallet payload:',
+              JSON.stringify(walletPayload, null, 2)
+            );
+            return walletPayload;
+          } else {
+            return {
+              transactionFeatureCode: wallet.transactionFeatureCode,
+              hasNoSlab: true,
+              walletId: wallet.walletId,
+              priority: wallet.priority,
+              walletWiseSlabConfigRequestList: [
+                {
+                  id: -1,
+                  minAmount: 0,
+                  maxAmount: 0,
+                  chargeSelector: wallet.chargeSelector,
+                  percentageCharge:
+                    wallet.chargeSelector === 101
+                      ? wallet.percentageCharge || 0
+                      : 0,
+                  fixedChargeValue:
+                    wallet.chargeSelector === 102
+                      ? wallet.fixedChargeValue || 0
+                      : 0,
+                },
+              ],
+            };
+          }
+        }
+      ),
+      chargeSlabDeleteList: [...(formValue.chargeSlabDeleteList || [])],
+    };
+
+    // If we started with no-slab and switched to slab mode, add the initial no-slab ID to delete list
+    if (
+      this.initialNoSlabId &&
+      !formValue.hasNoSlab &&
+      !payload.chargeSlabDeleteList.includes(this.initialNoSlabId)
+    ) {
+      console.log(
+        'Adding initial no-slab ID to delete list:',
+        this.initialNoSlabId
+      );
+      payload.chargeSlabDeleteList.push(this.initialNoSlabId);
+    }
+
+    console.log('Final payload:', payload);
+
+    if (
+      this.editRawData &&
+      this.editRawData.hasNoSlab === true &&
+      !formValue.hasNoSlab && // now in slab mode
+      this.editRawData.walletConfigResponseList
+    ) {
+      this.editRawData.walletConfigResponseList.forEach((wallet: any) => {
+        if (wallet.walletWiseSlabConfigResponseList) {
+          wallet.walletWiseSlabConfigResponseList.forEach((slab: any) => {
+            if (
+              slab.id &&
+              slab.id !== -1 &&
+              !payload.chargeSlabDeleteList.includes(slab.id)
+            ) {
+              payload.chargeSlabDeleteList.push(slab.id);
+            }
+          });
+        }
+      });
+    }
+
+    return payload;
+  }
+
+  prepareDisplayData(): string {
+    const formValue = this.chargeForm.value;
     const selectedFeature = this.filteredFeatureCodeOptions.find(
-      (f) => f.transactionFeatureCode === this.selectedFeatureCode
+      (f) => f.transactionFeatureCode === formValue.transactionFeatureCode
     );
-    console.log('Selected Feature:', selectedFeature);
-    console.log('Filtered Wallet List:', this.filteredWalletList);
+
+    const displayDataObj = {
+      title: `Transaction Amount Charge Slab - ${
+        selectedFeature?.transactionFeatureDescription ||
+        formValue.transactionFeatureCode
+      }`,
+      mode: this.isSlabMode ? 'Slab Mode' : 'No Slab Mode',
+      wallets: [] as any[],
+    };
+
+    if (this.isSlabMode) {
+      formValue.walletChargeSlabRequestList.forEach(
+        (wallet: any, index: number) => {
+          const walletData = {
+            walletNumber: index + 1,
+            walletName: wallet.walletName,
+            priority: wallet.priority,
+            slabConfigs: wallet.slabConfigs.map(
+              (slab: any, slabIndex: number) => ({
+                slabNumber: slabIndex + 1,
+                config: {
+                  id: slab.id,
+                  minAmount: slab.minAmount || 0,
+                  maxAmount: slab.maxAmount || 0,
+                  chargeSelector: slab.chargeSelector,
+                  percentageCharge:
+                    slab.chargeSelector === 101
+                      ? slab.percentageCharge || 0
+                      : 0,
+                  fixedChargeValue:
+                    slab.chargeSelector === 102
+                      ? slab.fixedChargeValue || 0
+                      : 0,
+                },
+              })
+            ),
+          };
+          displayDataObj.wallets.push(walletData);
+        }
+      );
+    } else {
+      formValue.walletChargeSlabRequestList.forEach(
+        (wallet: any, index: number) => {
+          const walletData = {
+            walletNumber: index + 1,
+            walletName: wallet.walletName,
+            priority: wallet.priority,
+            slabConfig: {
+              id: -1,
+              minAmount: 0,
+              maxAmount: 0,
+              chargeSelector: wallet.chargeSelector,
+              percentageCharge:
+                wallet.chargeSelector === 101
+                  ? wallet.percentageCharge || 0
+                  : 0,
+              fixedChargeValue:
+                wallet.chargeSelector === 102
+                  ? wallet.fixedChargeValue || 0
+                  : 0,
+            },
+          };
+          displayDataObj.wallets.push(walletData);
+        }
+      );
+    }
+
+    return JSON.stringify(displayDataObj, null, 2);
+  }
+
+  logValidationErrors(formGroup: FormGroup, path: string = '') {
+    Object.keys(formGroup.controls).forEach((key) => {
+      const control = formGroup.get(key);
+      const currentPath = path ? `${path}.${key}` : key;
+
+      if (control instanceof FormGroup) {
+        this.logValidationErrors(control, currentPath);
+      } else if (control instanceof FormArray) {
+        control.controls.forEach((arrayControl, index) => {
+          if (arrayControl instanceof FormGroup) {
+            this.logValidationErrors(arrayControl, `${currentPath}[${index}]`);
+          } else {
+            if (arrayControl.invalid) {
+              console.error(
+                `Validation error at ${currentPath}[${index}]:`,
+                arrayControl.errors
+              );
+            }
+          }
+        });
+      } else {
+        if (control?.invalid) {
+          console.error(`Validation error at ${currentPath}:`, control.errors);
+          console.error(`Value at ${currentPath}:`, control.value);
+        }
+      }
+    });
+  }
+
+  getPriorityOptions() {
+    return Array.from({ length: this.walletList.length }, (_, i) => i + 1);
+  }
+
+  forceRevalidation() {
+    this.walletChargeForms.controls.forEach((walletGroup, index) => {
+      const group = walletGroup as FormGroup;
+      const chargeSelectorControl = group.get('chargeSelector');
+
+      chargeSelectorControl?.updateValueAndValidity({
+        onlySelf: false,
+        emitEvent: false,
+      });
+    });
+    this.chargeForm.updateValueAndValidity({
+      onlySelf: false,
+      emitEvent: false,
+    });
+  }
+
+  private validateSlabConfigs(): boolean {
+    if (!this.isSlabMode) return true;
+
+    let isValid = true;
+    this.walletChargeForms.controls.forEach((walletGroup, index) => {
+      const slabArray = this.getSlabConfigs(index);
+      if (slabArray.invalid) {
+        isValid = false;
+        slabArray.markAllAsTouched();
+      }
+    });
+    return isValid;
   }
 }
