@@ -37,18 +37,12 @@ export class EkycService {
   }
 
   getKycScoreMatchingDetails(verificationId: string, scoreConfigId: string | null): Observable<any> {
-    console.log('Making API call with params:', { verificationId, scoreConfigId });
     let params = new HttpParams().set('verificationId', verificationId);
-    
     if (scoreConfigId) {
       params = params.set('scoreConfigId', scoreConfigId);
     }
-    
     const url = `${this.resourceUrl}/kyc-request/details`;
-    console.log('API URL:', url);
-    return this.http.get(url, { params }).pipe(
-      tap(response => console.log('API Response:', response))
-    );
+    return this.http.get(url, { params })
   }
 
   getKycScores(): Observable<any> {
