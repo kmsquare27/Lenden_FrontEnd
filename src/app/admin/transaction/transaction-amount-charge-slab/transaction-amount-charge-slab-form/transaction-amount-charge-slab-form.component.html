@@ -93,9 +93,9 @@
             class="wallet-card p-4 border bg-white rounded-lg mb-4"
           >
             <div
-              class="bg-[#E4EAF1] -mx-9 px-8 pt-4 -mt-10 rounded-t-md flex justify-start items-start mb-4"
+              class="bg-[#E4EAF1] -mx-9 px-8 pt-4 -mt-10 rounded-t-md flex justify-start items-start py-2 mb-4"
             >
-              <h3 class="text-md font-semibold mb-3 pb-2">
+              <h3 class="text-md font-semibold">
                 {{ walletGroup.get("walletName")?.value }} Wallet
                 <span *ngIf="i === 0" class="text-sm text-gray-500"></span>
               </h3>
@@ -147,103 +147,103 @@
               <div
                 *ngFor="let slab of getSlabConfigs(i).controls; let j = index"
                 [formGroupName]="j"
-                class="flex flex-col lg:flex-row gap-4 mb-4 w-full"
+                class="mb-4"
               >
-                <div class="flex w-full">
-                  <div class="flex flex-col lg:flex-row gap-4 w-[90%]">
-                    <div class="field flex-1">
-                      <label
-                        >Min Amount <span class="text-danger">*</span></label
+                <div
+                  class="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 md:gap-4 items-start"
+                >
+                  <!-- Min Amount -->
+                  <div class="field">
+                    <label>Min Amount <span class="text-danger">*</span></label>
+                    <input
+                      type="number"
+                      pInputText
+                      formControlName="minAmount"
+                      class="w-full"
+                      min="0"
+                      step="0.0001"
+                      (keydown)="preventNegative($event)"
+                    />
+                    <div class="h-5 mt-1">
+                      <div
+                        *ngIf="
+                          (slab.get('minAmount')?.hasError('minAmount') &&
+                            slab.get('minAmount')?.touched) ||
+                          (slab.get('minAmount')?.hasError('decimalPlaces') &&
+                            slab.get('minAmount')?.touched)
+                        "
+                        class="text-danger text-xs"
                       >
-                      <input
-                        type="number"
-                        pInputText
-                        formControlName="minAmount"
-                        class="w-full"
-                        min="0"
-                        step="0.0001"
-                        (keydown)="preventNegative($event)"
-                      />
-                      <div class="h-5 mt-1">
+                        <div
+                          *ngIf="slab.get('minAmount')?.hasError('minAmount')"
+                        >
+                          Min amount must be at least 0.
+                        </div>
                         <div
                           *ngIf="
-                            (slab.get('minAmount')?.hasError('minAmount') &&
-                              slab.get('minAmount')?.touched) ||
-                            (slab.get('minAmount')?.hasError('decimalPlaces') &&
-                              slab.get('minAmount')?.touched)
+                            slab.get('minAmount')?.hasError('decimalPlaces')
                           "
-                          class="text-danger text-xs"
                         >
-                          <div
-                            *ngIf="slab.get('minAmount')?.hasError('minAmount')"
-                          >
-                            Min amount must be at least 0.
-                          </div>
-                          <div
-                            *ngIf="
-                              slab.get('minAmount')?.hasError('decimalPlaces')
-                            "
-                          >
-                            Min amount can have maximum 4 decimal places.
-                          </div>
+                          Min amount can have maximum 4 decimal places.
                         </div>
                       </div>
                     </div>
+                  </div>
 
-                    <div class="field flex-1">
-                      <label
-                        >Max Amount <span class="text-danger">*</span></label
+                  <!-- Max Amount -->
+                  <div class="field">
+                    <label>Max Amount <span class="text-danger">*</span></label>
+                    <input
+                      type="number"
+                      pInputText
+                      formControlName="maxAmount"
+                      class="w-full"
+                      min="0"
+                      step="0.0001"
+                      (keydown)="preventNegative($event)"
+                    />
+                    <div class="h-5 mt-1">
+                      <div
+                        *ngIf="
+                          slab.errors?.['maxLessThanMin'] &&
+                          slab.get('maxAmount')?.touched
+                        "
+                        class="text-danger text-xs"
                       >
-                      <input
-                        type="number"
-                        pInputText
-                        formControlName="maxAmount"
-                        class="w-full"
-                        min="0"
-                        step="0.0001"
-                        (keydown)="preventNegative($event)"
-                      />
-                      <div class="h-5 mt-1">
-                        <div
-                          *ngIf="
-                            slab.errors?.['maxLessThanMin'] &&
-                            slab.get('maxAmount')?.touched
-                          "
-                          class="text-danger text-xs"
-                        >
-                          Max amount must be greater than or equal to min
-                          amount.
-                        </div>
+                        Max amount must be greater than or equal to min amount.
                       </div>
                     </div>
+                  </div>
 
-                    <div class="field flex-1">
-                      <label
-                        >Charge Selector
-                        <span class="text-danger">*</span></label
-                      >
-                      <p-dropdown
-                        [options]="chargeSelectors"
-                        optionLabel="selectorType"
-                        optionValue="selectorCode"
-                        formControlName="chargeSelector"
-                        placeholder="Select Charge Type"
-                        [style]="{ width: '100%' }"
-                        (ngModelChange)="updateSlabChargeFields(i, j)"
-                      ></p-dropdown>
-                      <div class="h-5 mt-1"></div>
-                    </div>
+                  <!-- Charge Selector -->
+                  <div class="field">
+                    <label
+                      >Charge Selector <span class="text-danger">*</span></label
+                    >
+                    <p-dropdown
+                      [options]="chargeSelectors"
+                      optionLabel="selectorType"
+                      optionValue="selectorCode"
+                      formControlName="chargeSelector"
+                      placeholder="Select Charge Type"
+                      [style]="{ width: '100%' }"
+                      (ngModelChange)="updateSlabChargeFields(i, j)"
+                    ></p-dropdown>
+                    <div class="h-5 mt-1"></div>
+                  </div>
 
-                    <div class="field flex-1">
-                      <label>
-                        {{
-                          slab.get("chargeSelector")?.value === 101
-                            ? "Percentage Charge "
-                            : slab.get("chargeSelector")?.value === 102
-                            ? "Fixed Charge "
-                            : "Charge Value "
-                        }}<span class="text-danger">*</span>
-                      </label>
+                  <!-- Charge Value -->
+                  <div class="field">
+                    <label>
+                      {{
+                        slab.get("chargeSelector")?.value === 101
+                          ? "Percentage Charge "
+                          : slab.get("chargeSelector")?.value === 102
+                          ? "Fixed Charge "
+                          : "Charge Value "
+                      }}<span class="text-danger">*</span>
+                    </label>
+                    <div class="w-full">
                       <input
                         type="number"
                         pInputText
@@ -269,73 +269,82 @@
                         min="0"
                         (keydown)="preventNegative($event)"
                       />
-                      <div class="h-5 mt-1">
-                        <div
-                          *ngIf="
-                            slab.errors?.['percentageOutOfRange'] &&
-                            slab.get('percentageCharge')?.touched
-                          "
-                          class="text-danger text-xs"
-                        >
-                          Percentage must be between 0 and 100.
-                        </div>
-                        <div
-                          *ngIf="
-                            slab
-                              .get('percentageCharge')
-                              ?.hasError('decimalPlaces') &&
-                            slab.get('percentageCharge')?.touched
-                          "
-                          class="text-danger text-xs"
-                        >
-                          Percentage can have maximum 4 decimal places.
-                        </div>
-                        <div
-                          *ngIf="
-                            slab.errors?.['fixedOutOfRange'] &&
-                            slab.get('fixedChargeValue')?.touched
-                          "
-                          class="text-danger text-xs"
-                        >
-                          Fixed value must be between 0 and max amount.
-                        </div>
-                        <div
-                          *ngIf="
-                            slab
-                              .get('fixedChargeValue')
-                              ?.hasError('decimalPlaces') &&
-                            slab.get('fixedChargeValue')?.touched
-                          "
-                          class="text-danger text-xs"
-                        >
-                          Fixed value can have maximum 4 decimal places.
-                        </div>
+                    </div>
+                    <div class="h-5 mt-1">
+                      <div
+                        *ngIf="
+                          slab.errors?.['percentageOutOfRange'] &&
+                          slab.get('percentageCharge')?.touched
+                        "
+                        class="text-danger text-xs"
+                      >
+                        Percentage must be between 0 and 100.
+                      </div>
+                      <div
+                        *ngIf="
+                          slab
+                            .get('percentageCharge')
+                            ?.hasError('decimalPlaces') &&
+                          slab.get('percentageCharge')?.touched
+                        "
+                        class="text-danger text-xs"
+                      >
+                        Percentage can have maximum 4 decimal places.
+                      </div>
+                      <div
+                        *ngIf="
+                          slab.errors?.['fixedOutOfRange'] &&
+                          slab.get('fixedChargeValue')?.touched
+                        "
+                        class="text-danger text-xs"
+                      >
+                        Fixed value must be between 0 and max amount.
+                      </div>
+                      <div
+                        *ngIf="
+                          slab
+                            .get('fixedChargeValue')
+                            ?.hasError('decimalPlaces') &&
+                          slab.get('fixedChargeValue')?.touched
+                        "
+                        class="text-danger text-xs"
+                      >
+                        Fixed value can have maximum 4 decimal places.
                       </div>
                     </div>
                   </div>
 
-                  <div class="field flex items-center w-[10%] justify-center">
-                    <div class="flex items-center gap-2">
-                      <button
-                        *ngIf="j > 0"
-                        type="button"
-                        pButton
-                        icon="pi pi-trash"
-                        class="p-button-danger p-button-sm h-10 w-10"
-                        (click)="removeSlabConfig(i, j)"
-                      ></button>
-                      <button
-                        *ngIf="j === getSlabConfigs(i).controls.length - 1"
-                        type="button"
-                        pButton
-                        icon="pi pi-plus"
-                        class="p-button-sm h-10 w-10"
-                        (click)="addSlabConfig(i)"
-                      ></button>
-                    </div>
+                  <!-- Action Buttons -->
+                  <div
+                    class="field flex items-start justify-end gap-2 -mt-6 md:mt-8"
+                    [ngClass]="{
+                      'md:mr-24':
+                        j === 0 && j === getSlabConfigs(i).controls.length - 1,
+                      'md:mr-8':
+                        j > 0 && j === getSlabConfigs(i).controls.length - 1,
+                      'md:mr-0': j !== getSlabConfigs(i).controls.length - 1
+                    }"
+                  >
+                    <button
+                      *ngIf="j > 0"
+                      type="button"
+                      pButton
+                      icon="pi pi-trash"
+                      class="p-button-danger p-button-sm h-10 w-10"
+                      (click)="removeSlabConfig(i, j)"
+                    ></button>
+                    <button
+                      *ngIf="j === getSlabConfigs(i).controls.length - 1"
+                      type="button"
+                      pButton
+                      icon="pi pi-plus"
+                      class="p-button-sm h-10 w-10"
+                      (click)="addSlabConfig(i)"
+                    ></button>
                   </div>
                 </div>
               </div>
+
               <div
                 *ngIf="getSlabConfigs(i).errors?.['slabMinNotGreaterThanPrevMax']"
                 class="text-danger"
