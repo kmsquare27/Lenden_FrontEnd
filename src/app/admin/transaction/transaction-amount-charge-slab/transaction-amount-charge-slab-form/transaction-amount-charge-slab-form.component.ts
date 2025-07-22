@@ -85,6 +85,22 @@ export function slabArrayValidator(
   return null;
 }
 
+//wallete uniqueness validators
+export function uniquePriorityValidator(
+  control: AbstractControl
+): ValidationErrors | null {
+  const formArray = control as FormArray;
+  const priorities = formArray.controls.map(
+    (walletGroup) => walletGroup.get('priority')?.value
+  );
+
+  const duplicates = priorities.filter(
+    (priority, index) => priorities.indexOf(priority) !== index
+  );
+
+  return duplicates.length > 0 ? { duplicatePriorities: true } : null;
+}
+
 @Component({
   selector: 'app-transaction-amount-charge-slab-form',
   templateUrl: './transaction-amount-charge-slab-form.component.html',
@@ -176,7 +192,7 @@ export class TransactionAmountChargeSlabFormComponent {
     this.chargeForm = this.fb.group({
       transactionFeatureCode: ['', Validators.required],
       hasNoSlab: [true],
-      walletChargeSlabRequestList: this.fb.array([]),
+      walletChargeSlabRequestList: this.fb.array([], uniquePriorityValidator),
       chargeSlabDeleteList: [[]],
     });
 
@@ -481,6 +497,9 @@ export class TransactionAmountChargeSlabFormComponent {
     this.walletList.forEach((wallet, index) => {
       const walletForm = this.createWalletFormGroup(wallet, index + 1);
       this.walletChargeForms.push(walletForm);
+      if (this.isSlabMode) {
+        this.addSlabConfig(index);
+      }
       const chargeSelectorControl = walletForm.get('chargeSelector');
       if (this.isSlabMode) {
         chargeSelectorControl?.clearValidators();
@@ -517,6 +536,10 @@ export class TransactionAmountChargeSlabFormComponent {
 
     const percentageChargeControl = group.get('percentageCharge');
     const fixedChargeValueControl = group.get('fixedChargeValue');
+    const priorityControl = group.get('priority');
+    priorityControl?.valueChanges.subscribe(() => {
+      this.walletChargeForms.updateValueAndValidity();
+    });
 
     chargeSelectorControl?.valueChanges.subscribe((value) => {
       console.log(`Wallet ${wallet.value} chargeSelector changed to:`, value);
@@ -621,14 +644,10 @@ export class TransactionAmountChargeSlabFormComponent {
     this.cdr.detectChanges();
   }
 
-  // Add debug logs to track state
-  private logState() {
-    console.log('Current State:', {
-      isEditMode: this.isEditMode,
-      initialHasNoSlab: this.initialHasNoSlab,
-      currentHasNoSlab: this.chargeForm.get('hasNoSlab')?.value,
-      selectedFeatureCode: this.selectedFeatureCode,
-    });
+  preventNegative(e: KeyboardEvent) {
+    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+      e.preventDefault();
+    }
   }
 
   toggleMode(isSlabMode: boolean): void {
@@ -688,9 +707,9 @@ export class TransactionAmountChargeSlabFormComponent {
     }
 
     this.initializeWalletForms();
-    if (this.isSlabMode && this.walletChargeForms.length > 0) {
-      this.addSlabConfig(0);
-    }
+    // if (this.isSlabMode && this.walletChargeForms.length > 0) {
+    //   this.addSlabConfig(0);
+    // }
     this.forceRevalidation();
     this.cdr.detectChanges();
   }
