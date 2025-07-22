@@ -36,22 +36,16 @@
     </ng-template>
     <ng-template pTemplate="body" let-config>
       <tr>
-        <td>{{ config.id }}</td>
-        
-        <td>{{ config.applicantPhotoCardEcMatchScore }}%</td>
-        <td>{{ config.applicantPhotoAppEcMatchScore }}%</td>
-        <td>
-          <p-tag [value]="getStatusText(config.nid)" [severity]="getStatusSeverity(config.nid)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.dob)" [severity]="getStatusSeverity(config.dob)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.nameEng)" [severity]="getStatusSeverity(config.nameEng)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.nameBn)" [severity]="getStatusSeverity(config.nameBn)"></p-tag>
-        </td>
+        <td>{{ i + 1 }}</td>
+        <td>{{ scoreConfig.applicantPhotoCardEcMatchScore || '--' }}</td>
+        <td>{{ scoreConfig.applicantPhotoAppEcMatchScore || '--' }}</td>
+        <td>{{ scoreConfig.nidScore || '--' }}</td>
+        <td>{{ scoreConfig.dobScore || '--' }}</td>
+        <td>{{ scoreConfig.nameEngScore || '--' }}</td>
+        <td>{{ scoreConfig.nameBnScore || '--' }}</td>
+        <td>{{ scoreConfig.fatherNameScore || '--' }}</td>
+        <td>{{ scoreConfig.motherNameScore || '--' }}</td>
+        <td>{{ scoreConfig.spouseNameScore || '--' }}</td>
         <td>
           <p-tag [value]="getStatusText(config.fatherName)" [severity]="getStatusSeverity(config.fatherName)"></p-tag>
         </td>
