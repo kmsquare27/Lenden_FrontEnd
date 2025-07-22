@@ -12,6 +12,7 @@ import {
 } from '../transaction-amount-charge-slab.model';
 import { TransactionAmountChargeSlabService } from '../transaction-amount-charge-slab.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-transaction-amount-charge-slab-list',
@@ -32,6 +33,15 @@ export class TransactionAmountChargeSlabListComponent {
   totalItems = 0;
   // page = 1;
   totalSize = 0;
+
+  userTypeOptions = [
+    { userTypeCode: UserType.CUSTOMER, userTypeName: 'Customer' },
+    { userTypeCode: UserType.MERCHANT, userTypeName: 'Merchant' },
+    { userTypeCode: UserType.AGENT, userTypeName: 'Agent' },
+    { userTypeCode: UserType.DISTRIBUTOR, userTypeName: 'Distributor' },
+    { userTypeCode: UserType.DSR, userTypeName: 'DSR' },
+    { userTypeCode: UserType.RETAIL_MERCHANT, userTypeName: 'Retail Merchant' },
+  ];
 
   constructor(
     public router: Router,
@@ -81,7 +91,7 @@ export class TransactionAmountChargeSlabListComponent {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.transactionFeatureCode) {
+    if (this.queryModel.transactionFeatureCode || this.queryModel.userType) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();

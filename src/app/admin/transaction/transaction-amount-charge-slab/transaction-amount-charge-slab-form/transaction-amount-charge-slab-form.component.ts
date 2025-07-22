@@ -33,7 +33,19 @@ interface SlabFormGroup extends FormGroup {
 export function minAmountValidator(
   control: AbstractControl
 ): ValidationErrors | null {
-  return control.value < 0 ? { minAmount: true } : null;
+  const value = control.value;
+
+  // Check if value is negative
+  if (value < 0) {
+    return { minAmount: true };
+  }
+
+  // Check for more than 4 decimal places
+  if (value && value.toString().split('.')[1]?.length > 4) {
+    return { decimalPlaces: true };
+  }
+
+  return null;
 }
 
 // Validator for maxAmount >= minAmount
@@ -101,6 +113,24 @@ export function uniquePriorityValidator(
   return duplicates.length > 0 ? { duplicatePriorities: true } : null;
 }
 
+export function decimalPlacesValidator(
+  control: AbstractControl
+): ValidationErrors | null {
+  const value = control.value;
+
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  // Check for more than 4 decimal places
+  const decimalPart = value.toString().split('.')[1];
+  if (decimalPart && decimalPart.length > 4) {
+    return { decimalPlaces: true };
+  }
+
+  return null;
+}
+
 @Component({
   selector: 'app-transaction-amount-charge-slab-form',
   templateUrl: './transaction-amount-charge-slab-form.component.html',
@@ -130,12 +160,18 @@ export class TransactionAmountChargeSlabFormComponent {
   get filteredFeatureCodeOptions(): any[] {
     if (this.isEditMode && this.selectedFeatureCode) {
       const options = this.featureCodeOptions || [];
+
       const selected = options.find(
         (option) => option.transactionFeatureCode === this.selectedFeatureCode
       );
+
       const filtered = options.filter(
-        (option) => option && option.hasSlabConfiguration === false
+        (option) =>
+          option &&
+          option.hasSlabConfiguration === false &&
+          option.isTransactionalFeature === true
       );
+
       if (
         selected &&
         !filtered.some(
@@ -144,10 +180,15 @@ export class TransactionAmountChargeSlabFormComponent {
       ) {
         filtered.push(selected);
       }
+
       return filtered;
     }
+
     return (this.featureCodeOptions || []).filter(
-      (option) => option && option.hasSlabConfiguration === false
+      (option) =>
+        option &&
+        option.hasSlabConfiguration === false &&
+        option.isTransactionalFeature === true
     );
   }
 
@@ -351,10 +392,19 @@ export class TransactionAmountChargeSlabFormComponent {
                 slab.minAmount,
                 [Validators.required, minAmountValidator],
               ],
-              maxAmount: [slab.maxAmount, [Validators.required]],
+              maxAmount: [
+                slab.maxAmount,
+                [Validators.required, decimalPlacesValidator],
+              ],
               chargeSelector: [slab.chargeSelector ?? 101, Validators.required],
-              percentageCharge: [slab.percentageCharge],
-              fixedChargeValue: [slab.fixedChargeValue],
+              percentageCharge: [
+                slab.percentageCharge,
+                [Validators.required, decimalPlacesValidator],
+              ],
+              fixedChargeValue: [
+                slab.fixedChargeValue,
+                [Validators.required, decimalPlacesValidator],
+              ],
             },
             {
               validators: [
@@ -521,8 +571,8 @@ export class TransactionAmountChargeSlabFormComponent {
       priority: [priority, Validators.required],
       walletName: [wallet.value, Validators.required],
       chargeSelector: [101],
-      percentageCharge: [0],
-      fixedChargeValue: [0],
+      percentageCharge: [0, [Validators.required, decimalPlacesValidator]],
+      fixedChargeValue: [0, [Validators.required, decimalPlacesValidator]],
       slabConfigs: this.fb.array([]),
     });
 
@@ -576,11 +626,14 @@ export class TransactionAmountChargeSlabFormComponent {
     const slabConfig = this.fb.group(
       {
         id: [-1],
-        minAmount: [0, [Validators.required, minAmountValidator]],
-        maxAmount: [0, [Validators.required]],
+        minAmount: [
+          0,
+          [Validators.required, minAmountValidator, decimalPlacesValidator],
+        ],
+        maxAmount: [0, [Validators.required, decimalPlacesValidator]],
         chargeSelector: [101, Validators.required],
-        percentageCharge: [0],
-        fixedChargeValue: [0],
+        percentageCharge: [0, [Validators.required, decimalPlacesValidator]],
+        fixedChargeValue: [0, [Validators.required, decimalPlacesValidator]],
       },
       {
         validators: [
@@ -645,8 +698,35 @@ export class TransactionAmountChargeSlabFormComponent {
   }
 
   preventNegative(e: KeyboardEvent) {
+    const input = e.target as HTMLInputElement;
+    const value = input.value;
+
+    // Prevent negative sign, 'e' for scientific notation
     if (e.key === '-' || e.key === 'e' || e.key === 'E') {
       e.preventDefault();
+      return;
+    }
+
+    // Check if we're adding a decimal point
+    if (e.key === '.') {
+      // If there's already a decimal point, prevent adding another
+      if (value.includes('.')) {
+        e.preventDefault();
+      }
+      return;
+    }
+
+    // If we're adding a digit after a decimal point
+    if (value.includes('.')) {
+      const decimalPart = value.split('.')[1];
+      if (
+        decimalPart &&
+        decimalPart.length >= 4 &&
+        e.key !== 'Backspace' &&
+        e.key !== 'Delete'
+      ) {
+        e.preventDefault();
+      }
     }
   }
 
@@ -742,11 +822,6 @@ export class TransactionAmountChargeSlabFormComponent {
     const chargeSelector = walletGroup.get('chargeSelector')?.value;
     const currentPercentageCharge = walletGroup.get('percentageCharge')?.value;
     const currentFixedChargeValue = walletGroup.get('fixedChargeValue')?.value;
-
-    console.log('Current values:');
-    console.log('- chargeSelector:', chargeSelector);
-    console.log('- currentPercentageCharge:', currentPercentageCharge);
-    console.log('- currentFixedChargeValue:', currentFixedChargeValue);
 
     walletGroup.patchValue({
       percentageCharge:
