@@ -36,21 +36,21 @@ export class ScoreConfigEditDialogComponent {
   initForm(): void {
     this.editForm = this.formBuilder.group({
       isEnable: [this.config.isEnable, [Validators.required]],
-      applicantPhotoCardEcMatchScore: [
-        this.config.applicantPhotoCardEcMatchScore,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
-      applicantPhotoAppEcMatchScore: [
-        this.config.applicantPhotoAppEcMatchScore,
-        [Validators.required, Validators.min(0), Validators.max(100)],
-      ],
-      nid: [this.config.nid, [Validators.required]],
-      dob: [this.config.dob, [Validators.required]],
-      nameEng: [this.config.nameEng, [Validators.required]],
-      nameBn: [this.config.nameBn, [Validators.required]],
-      fatherName: [this.config.fatherName, [Validators.required]],
-      motherName: [this.config.motherName, [Validators.required]],
-      spouseName: [this.config.spouseName, [Validators.required]],
+      // applicantPhotoCardEcMatchScore: [
+      //   this.config.applicantPhotoCardEcMatchScore,
+      //   [Validators.required, Validators.min(0), Validators.max(100)],
+      // ],
+      // applicantPhotoAppEcMatchScore: [
+      //   this.config.applicantPhotoAppEcMatchScore,
+      //   [Validators.required, Validators.min(0), Validators.max(100)],
+      // ],
+      // nid: [this.config.nid, [Validators.required]],
+      // dob: [this.config.dob, [Validators.required]],
+      // nameEng: [this.config.nameEng, [Validators.required]],
+      // nameBn: [this.config.nameBn, [Validators.required]],
+      // fatherName: [this.config.fatherName, [Validators.required]],
+      // motherName: [this.config.motherName, [Validators.required]],
+      // spouseName: [this.config.spouseName, [Validators.required]],
     });
   }
 
@@ -100,19 +100,19 @@ export class ScoreConfigEditDialogComponent {
     return {
       id: this.config.id,
       isEnable: Boolean(formValues.isEnable),
-      applicantPhotoCardEcMatchScore: Number(
-        formValues.applicantPhotoCardEcMatchScore
-      ),
-      applicantPhotoAppEcMatchScore: Number(
-        formValues.applicantPhotoAppEcMatchScore
-      ),
-      nid: Boolean(formValues.nid),
-      dob: Boolean(formValues.dob),
-      nameEng: Boolean(formValues.nameEng),
-      nameBn: Boolean(formValues.nameBn),
-      fatherName: Boolean(formValues.fatherName),
-      motherName: Boolean(formValues.motherName),
-      spouseName: Boolean(formValues.spouseName),
+      // applicantPhotoCardEcMatchScore: Number(
+      //   formValues.applicantPhotoCardEcMatchScore
+      // ),
+      // applicantPhotoAppEcMatchScore: Number(
+      //   formValues.applicantPhotoAppEcMatchScore
+      // ),
+      // nid: Boolean(formValues.nid),
+      // dob: Boolean(formValues.dob),
+      // nameEng: Boolean(formValues.nameEng),
+      // nameBn: Boolean(formValues.nameBn),
+      // fatherName: Boolean(formValues.fatherName),
+      // motherName: Boolean(formValues.motherName),
+      // spouseName: Boolean(formValues.spouseName),
     };
   }
 }
