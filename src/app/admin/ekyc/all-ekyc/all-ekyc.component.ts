@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -26,6 +26,7 @@ interface EkycDetails {
   styleUrls: ['./all-ekyc.component.scss'],
 })
 export class AllEkycComponent implements OnInit {
+  @ViewChild('dataTable') dataTable: any;
   ekycList: IEkycStatResponse[] = [];
   isLoading = false;
   isExporting = false;
@@ -62,11 +63,12 @@ export class AllEkycComponent implements OnInit {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
 
-    this.ekycService.query(this.queryModel)
-      .pipe(finalize(() => this.isLoading = false))
+    this.ekycService
+      .query(this.queryModel)
+      .pipe(finalize(() => (this.isLoading = false)))
       .subscribe({
         next: (response: any) => this.handleListResponse(response),
-        error: (error: any) => this.handleListError(error)
+        error: (error: any) => this.handleListError(error),
       });
   }
 
@@ -93,13 +95,15 @@ export class AllEkycComponent implements OnInit {
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       this.formatDateRange();
     }
-
     if (this.hasActiveFilters()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.loadData({ first: 0, rows: 10 });
-      op.hide();
+      if (this.dataTable) {
+        this.dataTable.reset();
+      }
     }
+    op.hide();
   }
 
   private formatDateRange(): void {
@@ -111,10 +115,12 @@ export class AllEkycComponent implements OnInit {
   }
 
   private hasActiveFilters(): boolean {
-    return !!(this.queryModel.phoneNumber || 
-              this.queryModel.nid || 
-              this.queryModel.status || 
-              (this.queryModel.fromDate && this.queryModel.toDate));
+    return !!(
+      this.queryModel.phoneNumber ||
+      this.queryModel.nid ||
+      this.queryModel.status ||
+      (this.queryModel.fromDate && this.queryModel.toDate)
+    );
   }
 
   onReset(op: OverlayPanel, event: Event): void {
@@ -135,11 +141,12 @@ export class AllEkycComponent implements OnInit {
     this.isExporting = true;
     const exportParams = { ...this.queryModel, export: true };
 
-    this.ekycService.query(exportParams)
-      .pipe(finalize(() => this.isExporting = false))
+    this.ekycService
+      .query(exportParams)
+      .pipe(finalize(() => (this.isExporting = false)))
       .subscribe({
         next: (data: any) => this.handleExportResponse(data),
-        error: (error: any) => this.handleExportError(error)
+        error: (error: any) => this.handleExportError(error),
       });
   }
 
@@ -167,15 +174,21 @@ export class AllEkycComponent implements OnInit {
 
   showDetailsDialog(ekyc: IEkycStatResponse): void {
     if (!ekyc.verificationId) {
-      this.alertService.showErrorMessage('Missing required data for viewing details');
+      this.alertService.showErrorMessage(
+        'Missing required data for viewing details'
+      );
       return;
     }
 
     this.selectedEkyc = ekyc;
-    this.ekycService.getKycScoreMatchingDetails(ekyc.verificationId, ekyc.scoreConfigId || null)
+    this.ekycService
+      .getKycScoreMatchingDetails(
+        ekyc.verificationId,
+        ekyc.scoreConfigId || null
+      )
       .subscribe({
         next: (details: EkycDetails) => this.handleDetailsResponse(details),
-        error: (error: any) => this.handleDetailsError(error)
+        error: (error: any) => this.handleDetailsError(error),
       });
   }
 

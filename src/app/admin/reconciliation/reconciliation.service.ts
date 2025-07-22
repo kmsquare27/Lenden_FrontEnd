@@ -212,4 +212,16 @@ export class ReconciliationService {
     };
     return this.tempRequestService.makeRequest(payload);
   }
+  updateTransactionStatus(data: any, displayData: any, remarksDetails: any) {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/payment/aggregator-transaction-history/resolve`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.AGGREGATOR_TRANSACTION_HISTORY_RESOLVE,
+      remarks: FeatureCodeEnum.AGGREGATOR_TRANSACTION_HISTORY_RESOLVE,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
 }

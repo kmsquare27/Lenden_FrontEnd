@@ -1,41 +1,46 @@
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { EkycRoutingModule } from './ekyc-routing.module';
 import { AllEkycComponent } from './all-ekyc/all-ekyc.component';
 import { ScoreConfigComponent } from './score-config/score-config.component';
-import { TableModule } from 'primeng/table';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { DialogModule } from 'primeng/dialog';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { ScoreListComponent } from './score-list/score-list.component';
-import { RouterModule } from '@angular/router';
+import { ScoreConfigEditDialogComponent } from './score-config-edit-dialog/score-config-edit-dialog.component';
+
+// PrimeNG Modules
+import { TableModule } from 'primeng/table';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
-import { RippleModule } from 'primeng/ripple';
+import { InputTextModule } from 'primeng/inputtext';
+import { DynamicDialogModule } from 'primeng/dynamicdialog';
+import { TagModule } from 'primeng/tag';
+import { MessageService } from 'primeng/api';
+import { DialogModule } from 'primeng/dialog';
+import { UIComponentModule } from '../../uicomponent/uicomponent.module';
+import { SharedModule } from '../../shared/shared.module';
 
 @NgModule({
-  declarations: [AllEkycComponent, ScoreConfigComponent, ScoreListComponent],
+  declarations: [
+    AllEkycComponent,
+    ScoreConfigComponent,
+    ScoreListComponent,
+    ScoreConfigEditDialogComponent,
+  ],
   imports: [
     CommonModule,
     EkycRoutingModule,
-    TableModule,
-    UIComponentModule,
-    ConfirmDialogModule,
-    DynamicDialogModule,
-    InputTextareaModule,
-    DialogModule,
     FormsModule,
-    SharedModule,
     ReactiveFormsModule,
-    RouterModule,
+    TableModule,
     DropdownModule,
     ButtonModule,
-    RippleModule
+    InputTextModule,
+    DynamicDialogModule,
+    TagModule,
+    DialogModule,
+    UIComponentModule,
+    SharedModule,
   ],
+  providers: [MessageService],
 })
 export class EkycModule {}

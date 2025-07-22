@@ -61,6 +61,7 @@
         <th>Settlement Status</th>
         <th>Date</th>
         <th>Remarks</th>
+        <th class='text-center'>Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-transaction>
@@ -179,6 +180,20 @@
           </small>
         </td>
         <td>{{ transaction?.transactionRemarks }}</td>
+        <td class="text-center">
+          <div class="btn-wrapper" *ngIf="transaction?.transactionStatusStr === 'PENDING'">
+            <p-button icon="fa-solid fa-rotate"
+              styleClass="p-button-rounded p-button-text p-button-success p-button-raised" pTooltip="Retry Transaction"
+              tooltipPosition="top" [disabled]="isRetrying" (onClick)="retryTransaction(transaction?.transactionRefNo)">
+            </p-button>
+            <p-button icon="fa-solid fa-undo"
+              styleClass="p-button-rounded p-button-text p-button-warning p-button-raised" pTooltip="Refund Transaction"
+              tooltipPosition="top" [disabled]="isRefunding"
+              (onClick)="refundTransaction(transaction?.transactionRefNo)">
+            </p-button>
+          </div>
+          <span *ngIf="transaction?.transactionStatusStr !== 'PENDING'">-</span>
+        </td>
       </tr>
     </ng-template>
   </p-table>

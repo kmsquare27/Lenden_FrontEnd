@@ -1,0 +1,124 @@
+<div class="p-fluid">
+    <form [formGroup]="editForm" class="p-4">
+        <div class="grid">
+            <!-- Enable Config -->
+            <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="isEnable" class="font-medium">Enable Config <span class="required">*</span></label>
+                    <p-dropdown id="isEnable" [options]="enableOptions" formControlName="isEnable"
+                        placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
+                        [filter]="false"></p-dropdown>
+                </div>
+            </div>
+
+            <!-- Applicant Photo Card EC Match Score -->
+            <!-- <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="applicantPhotoCardEcMatchScore" class="font-medium">
+                        Photo & NID EC Match Score <span class="required">*</span>
+                    </label>
+                    <div class="p-inputgroup">
+                        <input pInputText id="applicantPhotoCardEcMatchScore" type="number" min="0" max="100"
+                            formControlName="applicantPhotoCardEcMatchScore" placeholder="Enter score" />
+                        <span class="p-inputgroup-addon">%</span>
+                    </div>
+                </div>
+            </div> -->
+
+            <!-- Applicant Photo App EC Match Score -->
+            <!-- <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="applicantPhotoAppEcMatchScore" class="font-medium">
+                        Photo & App EC Match Score <span class="required">*</span>
+                    </label>
+                    <div class="p-inputgroup">
+                        <input pInputText id="applicantPhotoAppEcMatchScore" type="number" min="0" max="100"
+                            formControlName="applicantPhotoAppEcMatchScore" placeholder="Enter score" />
+                        <span class="p-inputgroup-addon">%</span>
+                    </div>
+                </div>
+            </div> -->
+
+            <!-- NID -->
+            <!-- <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="nid" class="font-medium">NID <span class="required">*</span></label>
+                    <p-dropdown id="nid" [options]="enableOptions" formControlName="nid" placeholder="Select Status"
+                        [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+                </div>
+            </div> -->
+
+            <!-- Date of Birth -->
+            <!-- <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="dob" class="font-medium">Date of Birth <span class="required">*</span></label>
+                    <p-dropdown id="dob" [options]="enableOptions" formControlName="dob" placeholder="Select Status"
+                        [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+                </div>
+            </div> -->
+
+            <!-- Name English -->
+            <!-- <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="nameEng" class="font-medium">Name (English) <span class="required">*</span></label>
+                    <p-dropdown id="nameEng" [options]="enableOptions" formControlName="nameEng"
+                        placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
+                        [filter]="false"></p-dropdown>
+                </div>
+            </div> -->
+
+            <!-- Name Bangla -->
+            <!-- <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="nameBn" class="font-medium">Name (Bangla) <span class="required">*</span></label>
+                    <p-dropdown id="nameBn" [options]="enableOptions" formControlName="nameBn"
+                        placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
+                        [filter]="false"></p-dropdown>
+                </div>
+            </div> -->
+
+            <!-- Father Name -->
+            <!-- <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="fatherName" class="font-medium">Father Name <span class="required">*</span></label>
+                    <p-dropdown id="fatherName" [options]="enableOptions" formControlName="fatherName"
+                        placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
+                        [filter]="false"></p-dropdown>
+                </div>
+            </div> -->
+
+            <!-- Mother Name -->
+            <!-- <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="motherName" class="font-medium">Mother Name <span class="required">*</span></label>
+                    <p-dropdown id="motherName" [options]="enableOptions" formControlName="motherName"
+                        placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
+                        [filter]="false"></p-dropdown>
+                </div>
+            </div> -->
+
+            <!-- Spouse Name -->
+            <!-- <div class="col-12 md:col-6">
+                <div class="field">
+                    <label for="spouseName" class="font-medium">Spouse Name <span class="required">*</span></label>
+                    <p-dropdown id="spouseName" [options]="enableOptions" formControlName="spouseName"
+                        placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
+                        [filter]="false"></p-dropdown>
+                </div>
+            </div> -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-content-center mt-2">
+            <button type="button" (click)="close()" class="btn btn-outline-danger m-1">
+                Cancel
+            </button>
+            <button type="submit" [disabled]="editForm.invalid || isLoading" (click)="save()"
+                class="btn btn-primary m-1">
+                Update
+            </button>
+            <button type="button" label="Cancel" icon="pi pi-times" class="p-button-outlined p-button-secondary"
+                (click)="close()"></button>
+        </div>
+    </form>
+</div>
