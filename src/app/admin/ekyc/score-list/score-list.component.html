@@ -42,15 +42,15 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-scoreConfig>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td>{{ scoreConfig.applicantPhotoCardEcMatchScore }}</td>
-        <td>{{ scoreConfig.applicantPhotoAppEcMatchScore }}</td>
-        <td>{{ scoreConfig.nidScore }}</td>
-        <td>{{ scoreConfig.dobScore }}</td>
-        <td>{{ scoreConfig.nameEngScore }}</td>
-        <td>{{ scoreConfig.nameBnScore }}</td>
-        <td>{{ scoreConfig.fatherNameScore }}</td>
-        <td>{{ scoreConfig.motherNameScore }}</td>
-        <td>{{ scoreConfig.spouseNameScore }}</td>
+        <td>{{ scoreConfig.applicantPhotoCardEcMatchScore || '--' }}</td>
+        <td>{{ scoreConfig.applicantPhotoAppEcMatchScore || '--' }}</td>
+        <td>{{ scoreConfig.nidScore || '--' }}</td>
+        <td>{{ scoreConfig.dobScore || '--' }}</td>
+        <td>{{ scoreConfig.nameEngScore || '--' }}</td>
+        <td>{{ scoreConfig.nameBnScore || '--' }}</td>
+        <td>{{ scoreConfig.fatherNameScore || '--' }}</td>
+        <td>{{ scoreConfig.motherNameScore || '--' }}</td>
+        <td>{{ scoreConfig.spouseNameScore || '--' }}</td>
         <td>
           <span
             [ngClass]="{
