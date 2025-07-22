@@ -319,11 +319,19 @@
                     class="field flex items-start justify-end gap-2 -mt-6 md:mt-8 lg:col-span-2"
                     [ngClass]="{
                       'md:mr-24 lg:mr-24':
-                        j === 0 && j === getSlabConfigs(i).controls.length - 1,
+                        (j === 0 &&
+                          j === getSlabConfigs(i).controls.length - 1) ||
+                        (j > 0 &&
+                          j === getSlabConfigs(i).controls.length - 1 &&
+                          getSlabConfigs(i).controls.length === 2),
                       'md:mr-8 lg:mr-12':
-                        j > 0 && j === getSlabConfigs(i).controls.length - 1,
+                        j > 0 &&
+                        j === getSlabConfigs(i).controls.length - 1 &&
+                        getSlabConfigs(i).controls.length > 2,
+                      'md:mr-20 lg:mr-20':
+                        j > 0 && j !== getSlabConfigs(i).controls.length - 1,
                       'md:mr-0 lg:mr-0':
-                        j !== getSlabConfigs(i).controls.length - 1
+                        j === 0 && getSlabConfigs(i).controls.length > 1
                     }"
                   >
                     <button
