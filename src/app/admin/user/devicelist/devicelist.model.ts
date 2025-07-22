@@ -18,4 +18,5 @@ export interface IDevice {
 export class IDeviceFilter extends QueryModel {
   deviceUniqueId?: string | null;
   userIdentity?: string | null;
+  isBlacklisted?: boolean;
 }

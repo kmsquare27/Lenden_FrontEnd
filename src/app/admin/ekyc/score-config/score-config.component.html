@@ -1,216 +1,104 @@
-<div class="container">
-  <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-      <div class="mb-4 text-start">
-        <h5 class="fw-bold">Configure Matching Score Scale</h5>
-        <hr class="mt-2 mb-4" />
-      </div>
+<div class="col-12">
+  <div class="card" *ngIf="configForm">
+    <div class="card-title">
+      <h3>{{ displayData ? "Edit Score Configuration" : "Create Score Configuration" }}</h3>
+    </div>
+    <div class="col-12 border-red">
+      <form [formGroup]="configForm" class="form-container">
+        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
 
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h6 class="fw-medium text-center">Fill up all the score</h6>
-        <button class="btn btn-secondary" (click)="reset()">
-          <i class="pi pi-refresh me-1"></i> Reset
-        </button>
-      </div>
+          <!-- Enable Config -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="isEnable">Enable Config <span class="required">*</span></label>
+            <p-dropdown id="isEnable" [options]="enableOptions" formControlName="isEnable" placeholder="Select Status"
+              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          </div>
 
-      <form [formGroup]="configForm">
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label">Enable Config</label>
-          </div>
-          <div class="col-5">
-            <select
-              class="form-select"
-              formControlName="isEnable"
-              [ngClass]="{ 'is-invalid': isInvalidInput('isEnable') }"
-            >
-              <option [value]="true">True</option>
-              <option [value]="false">False</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- applicantPhotoCardEcMatchScore -->
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label"
-              >Applicant Photo & NID EC Match Score</label
-            >
-          </div>
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="number"
-                class="form-control text-end"
-                formControlName="applicantPhotoCardEcMatchScore"
-                [ngClass]="{
-                  'is-invalid': isInvalidInput('applicantPhotoCardEcMatchScore')
-                }"
-              />
-              <span class="input-group-text bg-light">%</span>
+          <!-- Applicant Photo Card EC Match Score -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="applicantPhotoCardEcMatchScore">
+              Applicant Photo & NID EC Match Score <span class="required">*</span>
+            </label>
+            <div class="p-inputgroup">
+              <input pInputText id="applicantPhotoCardEcMatchScore" type="number" min="0" max="100"
+                formControlName="applicantPhotoCardEcMatchScore" placeholder="Enter score" />
+              <span class="p-inputgroup-addon">%</span>
             </div>
           </div>
-        </div>
 
-        <!-- applicantPhotoAppEcMatchScore -->
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label"
-              >Applicant Photo & App EC Match Score</label
-            >
-          </div>
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="number"
-                class="form-control text-end"
-                formControlName="applicantPhotoAppEcMatchScore"
-                [ngClass]="{
-                  'is-invalid': isInvalidInput('applicantPhotoAppEcMatchScore')
-                }"
-              />
-              <span class="input-group-text bg-light">%</span>
+          <!-- Applicant Photo App EC Match Score -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="applicantPhotoAppEcMatchScore">
+              Applicant Photo & App EC Match Score <span class="required">*</span>
+            </label>
+            <div class="p-inputgroup">
+              <input pInputText id="applicantPhotoAppEcMatchScore" type="number" min="0" max="100"
+                formControlName="applicantPhotoAppEcMatchScore" placeholder="Enter score" />
+              <span class="p-inputgroup-addon">%</span>
             </div>
           </div>
+
+          <!-- NID -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="nid">NID <span class="required">*</span></label>
+            <p-dropdown id="nid" [options]="enableOptions" formControlName="nid" placeholder="Select Status"
+              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          </div>
+
+          <!-- Date of Birth -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="dob">Date of Birth <span class="required">*</span></label>
+            <p-dropdown id="dob" [options]="enableOptions" formControlName="dob" placeholder="Select Status"
+              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          </div>
+
+          <!-- Name English -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="nameEng">Name (English) <span class="required">*</span></label>
+            <p-dropdown id="nameEng" [options]="enableOptions" formControlName="nameEng" placeholder="Select Status"
+              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          </div>
+
+          <!-- Name Bangla -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="nameBn">Name (Bangla) <span class="required">*</span></label>
+            <p-dropdown id="nameBn" [options]="enableOptions" formControlName="nameBn" placeholder="Select Status"
+              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          </div>
+
+          <!-- Father Name -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="fatherName">Father Name <span class="required">*</span></label>
+            <p-dropdown id="fatherName" [options]="enableOptions" formControlName="fatherName"
+              placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
+              [filter]="false"></p-dropdown>
+          </div>
+
+          <!-- Mother Name -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="motherName">Mother Name <span class="required">*</span></label>
+            <p-dropdown id="motherName" [options]="enableOptions" formControlName="motherName"
+              placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
+              [filter]="false"></p-dropdown>
+          </div>
+
+          <!-- Spouse Name -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="spouseName">Spouse Name <span class="required">*</span></label>
+            <p-dropdown id="spouseName" [options]="enableOptions" formControlName="spouseName"
+              placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
+              [filter]="false"></p-dropdown>
+          </div>
+
         </div>
 
-        <!-- nidScore -->
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label">NID Score</label>
-          </div>
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="number"
-                class="form-control text-end"
-                formControlName="nidScore"
-                [ngClass]="{ 'is-invalid': isInvalidInput('nidScore') }"
-              />
-              <span class="input-group-text bg-light">%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- dobScore -->
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label">Date of Birth Score</label>
-          </div>
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="number"
-                class="form-control text-end"
-                formControlName="dobScore"
-                [ngClass]="{ 'is-invalid': isInvalidInput('dobScore') }"
-              />
-              <span class="input-group-text bg-light">%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- nameEngScore -->
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label">Name (English) Score</label>
-          </div>
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="number"
-                class="form-control text-end"
-                formControlName="nameEngScore"
-                [ngClass]="{ 'is-invalid': isInvalidInput('nameEngScore') }"
-              />
-              <span class="input-group-text bg-light">%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- nameBnScore -->
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label">Name (Bangla) Score</label>
-          </div>
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="number"
-                class="form-control text-end"
-                formControlName="nameBnScore"
-                [ngClass]="{ 'is-invalid': isInvalidInput('nameBnScore') }"
-              />
-              <span class="input-group-text bg-light">%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- fatherNameScore -->
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label">Father Name Score</label>
-          </div>
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="number"
-                class="form-control text-end"
-                formControlName="fatherNameScore"
-                [ngClass]="{ 'is-invalid': isInvalidInput('fatherNameScore') }"
-              />
-              <span class="input-group-text bg-light">%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- motherNameScore -->
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label">Mother Name Score</label>
-          </div>
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="number"
-                class="form-control text-end"
-                formControlName="motherNameScore"
-                [ngClass]="{ 'is-invalid': isInvalidInput('motherNameScore') }"
-              />
-              <span class="input-group-text bg-light">%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- spouseNameScore -->
-        <div class="row mb-3">
-          <div class="col-7">
-            <label class="form-label">Spouse Name Score</label>
-          </div>
-          <div class="col-5">
-            <div class="input-group">
-              <input
-                type="number"
-                class="form-control text-end"
-                formControlName="spouseNameScore"
-                [ngClass]="{ 'is-invalid': isInvalidInput('spouseNameScore') }"
-              />
-              <span class="input-group-text bg-light">%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Buttons -->
-        <div class="d-flex justify-content-between mt-5 gap-2">
-          <button class="btn btn-outline-secondary" (click)="goBack()">
-            Back
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" (click)="goBack()">
+            Cancel
           </button>
-          <button
-            class="btn btn-primary"
-            (click)="save()"
-            [disabled]="configForm.invalid"
-          >
-            SAVE
+          <button [disabled]="configForm.invalid || isLoading" class="btn btn-primary m-1" type="button"
+            (click)="save()">
+            {{ displayData ? "Submit" : "Submit" }}
           </button>
         </div>
       </form>

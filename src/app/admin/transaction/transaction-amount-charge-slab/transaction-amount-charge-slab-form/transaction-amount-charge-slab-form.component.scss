@@ -1,0 +1,60 @@
+.wallet-card {
+  background-color: #f9f9f9;
+  border-radius: 8px;
+}
+
+.priority-box {
+  width: 30px;
+  height: 30px;
+  background-color: #e0e0e0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+}
+
+.priority-box:hover {
+  background-color: #d0d0d0;
+  transform: scale(1.05);
+}
+
+.priority-box.selected {
+  background-color: #007bff;
+  color: white;
+  border-color: #0056b3;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.p-dropdown,
+.p-inputtext {
+  width: 100%;
+}
+
+.slab-mode-box {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  min-width: 140px;
+  background: #fafbfc;
+  transition: border 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.slab-mode-active {
+  border: 2px solid #2196f3 !important; // Bootstrap primary
+  box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.08);
+  background: #f0f6ff;
+}

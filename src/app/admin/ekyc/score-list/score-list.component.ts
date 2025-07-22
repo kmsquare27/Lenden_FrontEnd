@@ -1,82 +1,100 @@
-import { data } from './../../cbs-report/trail-balance/trail-balance-form/trail-balance-form.component';
-import { Component } from '@angular/core';
-import { ConfiguredScore } from '../ekyc.model';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { ConfirmationService } from 'primeng/api';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
 import { EkycService } from '../ekyc.service';
+import { Observable, finalize } from 'rxjs';
+import { HttpResponse } from '@angular/common/http';
+import { ConfiguredScore } from '../ekyc.model';
+import { DialogService } from 'primeng/dynamicdialog';
+import { ScoreConfigEditDialogComponent } from '../score-config-edit-dialog/score-config-edit-dialog.component';
 
 @Component({
   selector: 'app-score-list',
   templateUrl: './score-list.component.html',
   styleUrls: ['./score-list.component.scss'],
+  providers: [DialogService],
 })
-export class ScoreListComponent {
-  queryModel: any = [];
-  loadData($event: any) {
-    throw new Error('Method not implemented.');
-  }
-  configuredScoreList: ConfiguredScore[] = [];
-  totalSize: number = 0;
-  isLoading: boolean = false;
-  selectedScoreConfig: any;
-  showDialog: boolean = false;
-  cancelHover: boolean = false;
-
-  displayData: any;
-  Remarks: any;
+export class ScoreListComponent implements OnInit {
+  scoreConfigs: ConfiguredScore[] = [];
+  isLoading = false;
 
   constructor(
-    public router: Router,
-    protected activatedRoute: ActivatedRoute,
-    private alertService: AlertService,
-    protected confirmationService: ConfirmationService,
-    protected commonService: CommonService,
-    protected ekycService: EkycService
-  ) {
-    this.totalSize = this.configuredScoreList.length;
-  }
+    private router: Router,
+    private messageService: MessageService,
+    private ekycService: EkycService,
+    private dialogService: DialogService
+  ) {}
 
   ngOnInit(): void {
-    this.getConfiguredScoreList();
+    this.loadScoreConfigs();
   }
 
-  protected getConfiguredScoreList() {
-    this.ekycService.getKycScores().subscribe({
-      next: (res: any) => {
-        console.log('Full API response (staging):', res);
-        this.configuredScoreList = res.data;
-        console.log('Configured Score List:', this.configuredScoreList);
-        this.totalSize = this.configuredScoreList.length;
+  loadScoreConfigs(): void {
+    this.isLoading = true;
+    this.subscribeToLoadResponse(this.ekycService.getKycScores());
+  }
+
+  getStatusSeverity(value: boolean): string {
+    return value ? 'success' : 'danger';
+  }
+
+  getStatusText(value: boolean): string {
+    return value ? 'Enable' : 'Disable';
+  }
+
+  editScoreConfig(config: ConfiguredScore): void {
+    const ref = this.dialogService.open(ScoreConfigEditDialogComponent, {
+      header: 'Edit Score Configuration',
+      width: '50%',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: true,
+      data: {
+        config: config,
       },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(err);
-      },
+      closeOnEscape: true,
+      dismissableMask: true,
+    });
+
+    ref.onClose.subscribe((result) => {
+      if (result) {
+        this.loadScoreConfigs(); // Reload the list after successful edit
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Score configuration updated successfully',
+        });
+      }
     });
   }
 
-  onEditClick(row: any) {
-    // Clone the row to prevent changes from being visible before saving
-    this.selectedScoreConfig = { ...row };
-    this.showDialog = true;
+  addNewScoreConfig(): void {
+    this.router.navigate(['/admin/ekyc/score-config']);
   }
 
-  onSaveToggle() {
-    this.ekycService
-      .updateScoreConfig(
-        this.selectedScoreConfig,
-        this.displayData,
-        this.Remarks
-      )
-      .subscribe({
-        next: (response) => {
-          this.showDialog = false;
-          this.loadData({});
-        },
-        error: (err) => {
-          console.error(err);
-        },
-      });
+  protected subscribeToLoadResponse(
+    result: Observable<HttpResponse<ConfiguredScore[]>>
+  ): void {
+    result.pipe(finalize(() => this.onLoadFinalize())).subscribe({
+      next: (res: any) => this.onLoadSuccess(res.data),
+      error: (err) => this.onLoadError(err),
+    });
+  }
+
+  protected onLoadSuccess(data: ConfiguredScore[]): void {
+    this.scoreConfigs = data || [];
+  }
+
+  protected onLoadError(error: any): void {
+    console.error('Error loading score configs:', error);
+    this.messageService.add({
+      severity: 'error',
+      summary: 'Error',
+      detail: 'Failed to load score configurations',
+    });
+  }
+
+  protected onLoadFinalize(): void {
+    this.isLoading = false;
   }
 }

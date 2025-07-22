@@ -22,8 +22,9 @@
           <th>Device Type</th>
           <th>Device Model</th>
           <th>Device OS</th>
+          <th>Device OS Version</th>
           <th>App Version</th>
-          <th>Blacklist</th>
+          <th class="text-center align-middle">Blacklist</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-device>
@@ -34,12 +35,16 @@
           <td>{{ device.deviceType }}</td>
           <td>{{ device.deviceModel }}</td>
           <td>{{ device.deviceOS }}</td>
+          <td>{{ device.deviceOsVersion }}</td>
           <td>{{ device.appVersion }}</td>
-          <td>
-            <button pButton type="button" [label]="device.isDeviceBlacklist ? 'Unblacklist' : 'Blacklist'" [ngClass]="{
-                'bg-red-500 text-white': device.isDeviceBlacklist,
-                'bg-[#0083CB] text-white': !device.isDeviceBlacklist
-              }" (click)="toggleBlacklist(device)"></button>
+          <td class="text-center align-middle">
+            <button class="btn btn-sm font-semibold text-sm px-3 py-1 rounded-pill
+                {{ device.isDeviceBlacklist ? 'btn-outline-danger' : 'btn-outline-success' }}"
+              (click)="toggleBlacklist(device)" type="button"
+              [title]="device.isDeviceBlacklist ? 'Unblacklist this device' : 'Blacklist this device'">
+              <i class="pi" [ngClass]="device.isDeviceBlacklist ? 'pi-times-circle' : 'pi-ban'"></i>
+              {{ device.isDeviceBlacklist ? 'Unblacklist' : 'Blacklist' }}
+            </button>
           </td>
         </tr>
       </ng-template>
@@ -60,6 +65,12 @@
           <label for="userIdentity">User Identity</label>
           <input pInputText placeholder="Filter by User Identity" id="userIdentity" type="text"
             [(ngModel)]="queryModel.userIdentity" />
+        </div>
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="isBlacklisted">Blacklist Status</label>
+          <p-dropdown [options]="blacklistOptions" [(ngModel)]="queryModel.isBlacklisted"
+            placeholder="Select Blacklist Status" id="isBlacklisted" [showClear]="false" optionLabel="label"
+            optionValue="value"></p-dropdown>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
           <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
