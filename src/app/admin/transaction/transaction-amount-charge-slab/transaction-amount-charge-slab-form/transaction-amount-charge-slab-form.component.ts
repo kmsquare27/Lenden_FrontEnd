@@ -156,6 +156,7 @@ export class TransactionAmountChargeSlabFormComponent {
   private initialNoSlabId: number | null = null;
   private initialSlabMode: boolean | null = null;
   private previousSlabMode: boolean | null = null;
+  private initialNoSlabIds: number[] = [];
 
   get filteredFeatureCodeOptions(): any[] {
     if (this.isEditMode && this.selectedFeatureCode) {
@@ -343,6 +344,8 @@ export class TransactionAmountChargeSlabFormComponent {
       hasNoSlab: data.hasNoSlab,
     });
 
+    this.initialNoSlabIds = [];
+
     if (data.hasNoSlab && data.walletConfigResponseList) {
       data.walletConfigResponseList.forEach((wallet: any) => {
         if (
@@ -350,8 +353,8 @@ export class TransactionAmountChargeSlabFormComponent {
           wallet.walletWiseSlabConfigResponseList.length > 0
         ) {
           const slab = wallet.walletWiseSlabConfigResponseList[0];
-          console.log(slab);
           if (slab.id && slab.id !== -1) {
+            this.initialNoSlabIds.push(slab.id);
             this.initialNoSlabId = slab.id;
           }
         }
@@ -920,15 +923,12 @@ export class TransactionAmountChargeSlabFormComponent {
 
   preparePayload() {
     const formValue = this.chargeForm.value;
-    console.log('Raw form value:', JSON.stringify(formValue, null, 2));
-    console.log('Initial No Slab ID:', this.initialNoSlabId);
-    console.log('Current hasNoSlab:', formValue.hasNoSlab);
 
     const payload = {
       transactionFeatureCode: formValue.transactionFeatureCode,
       hasNoSlab: formValue.hasNoSlab,
       walletChargeSlabRequestList: formValue.walletChargeSlabRequestList.map(
-        (wallet: any) => {
+        (wallet: any, index: number) => {
           if (this.isSlabMode) {
             const walletPayload = {
               transactionFeatureCode: wallet.transactionFeatureCode,
@@ -958,6 +958,7 @@ export class TransactionAmountChargeSlabFormComponent {
             );
             return walletPayload;
           } else {
+            const originalId = this.initialNoSlabIds[index] || -1;
             return {
               transactionFeatureCode: wallet.transactionFeatureCode,
               hasNoSlab: true,
@@ -965,7 +966,7 @@ export class TransactionAmountChargeSlabFormComponent {
               priority: wallet.priority,
               walletWiseSlabConfigRequestList: [
                 {
-                  id: -1,
+                  id: originalId,
                   minAmount: 0,
                   maxAmount: 0,
                   chargeSelector: wallet.chargeSelector,
