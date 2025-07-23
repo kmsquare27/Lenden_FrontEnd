@@ -70,35 +70,29 @@
   <ng-template pTemplate>
     <div class="col-12 form-container">
       <section class="col-12 transaction-filter">
-        <div class="p-fluid p-formgrid grid d-flex flex-wrap">
-          <div class="field col-6 md:col-12 p-2">
-            <label htmlFor="zip">From Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="from"
-            ></app-custom-calendar>
-          </div>
-
-          <div class="field col-6 md:col-12 p-2">
-            <label htmlFor="zip">To Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="to"
-            ></app-custom-calendar>
-          </div>
-        </div>
-
         <div>
           <div class="p-fluid p-formgrid grid d-flex flex-wrap">
-            <div class="field col-6 md:col-12 p-2">
+            <div class="field col-12 md:col-12 p-2">
               <label htmlFor="search">Wallet Name</label>
               <input
                 pInputText
                 id="featureName"
-                placeholder="Feature Name"
+                placeholder="Wallet Name"
                 type="text"
                 [(ngModel)]="queryModel.featureName"
               />
+            </div>
+            <div class="field col-12 md:col-12 p-2">
+              <label htmlFor="userType">User Type</label>
+              <p-dropdown
+                id="userType"
+                [options]="userTypeOptions"
+                [(ngModel)]="queryModel.userType"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select User Type"
+              >
+              </p-dropdown>
             </div>
           </div>
         </div>
@@ -111,14 +105,7 @@
           >
             Reset
           </button>
-          <button
-            class="btn btn-primary m-1"
-            [disabled]="
-              (!queryModel.toDate && queryModel.fromDate) ||
-              (!queryModel.fromDate && queryModel.toDate)
-            "
-            (click)="onFilter(op, $event)"
-          >
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
             Apply
           </button>
         </div>

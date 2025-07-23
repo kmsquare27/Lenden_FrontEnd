@@ -1,7 +1,6 @@
 <div class="col-12">
   <div class="card" *ngIf="walletForm">
     <div class="card-title">
-      <!-- <h3>{{ amountChargeSlabDetails ? "Edit" : "Create" }} Amount Charge Slab</h3> -->
       <h3>Wallet Update</h3>
     </div>
     <div class="col-12 border-red">
@@ -11,7 +10,7 @@
         >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="walletTitle"
-            >Wallet Name<span class="required">*</span></label
+              >Wallet Name<span class="required">*</span></label
             >
             <input
               pInputText
@@ -21,9 +20,21 @@
               formControlName="walletTitle"
             />
           </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="description">Description</label>
+            <input
+              pInputText
+              id="walletTitle"
+              placeholder="Wallet Title"
+              type="text"
+              formControlName="walletTitle"
+            />
+          </div>
+
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="walletCode"
-            >Wallet Code<span class="required">*</span></label
+              >Wallet Code<span class="required">*</span></label
             >
             <input
               pInputText
@@ -34,42 +45,38 @@
               readonly
             />
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="priority"
-            >Priority<span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="priority"
-              placeholder="Priority"
-              type="number"
-              formControlName="priority"
-            />
-          </div>
+
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="User Type">
               User Type<span class="required">*</span>
             </label>
             <p-dropdown
-              [options]="userTypeList"
+              [options]="userTypeOptions"
               placeholder="Select User Type"
               formControlName="userType"
               optionLabel="label"
               optionValue="value"
+              [disabled]="true"
             ></p-dropdown>
           </div>
-          <div *ngIf="walletDetails !== null" class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox inputId="isActive" formControlName="isActive" [binary]="true"></p-checkbox>
+
+          <div
+            *ngIf="walletDetails !== null"
+            class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
+            <p-checkbox
+              inputId="isActive"
+              formControlName="isActive"
+              [binary]="true"
+            ></p-checkbox>
             <label for="isActive" class="mx-2">Is Active</label>
           </div>
         </div>
+
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <!-- <button class="btn btn-outline-danger m-1" [routerLink]="['/admin', 'transaction-amount-charge-slab']">
-              Cancel
-            </button> -->
           <button
             [disabled]="walletForm.invalid"
-            class="btn btn-primary m-1" 
+            class="btn btn-primary m-1"
             type="button"
             (click)="submit()"
           >

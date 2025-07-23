@@ -2,7 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
-import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { SelectItem } from 'primeng/api';
+import { UserType } from 'src/app/shared/common/common.constant';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -18,8 +19,15 @@ export class MultiWalletWalletsDetailsComponent implements OnInit {
   walletDetails: any;
   createdBy?: string;
 
-  // Dropdown with number values
-  userTypeList = USER_TYPE_LIST;
+  // User Type options
+  userTypeOptions: SelectItem[] = [
+    { label: 'Customer', value: UserType.CUSTOMER },
+    { label: 'Merchant', value: UserType.MERCHANT },
+    { label: 'Agent', value: UserType.AGENT },
+    { label: 'Distributor', value: UserType.DISTRIBUTOR },
+    { label: 'DSR', value: UserType.DSR },
+    { label: 'Retail Merchant', value: UserType.RETAIL_MERCHANT },
+  ];
 
   status = [
     { name: 'Active', value: 'true' },
@@ -75,27 +83,28 @@ export class MultiWalletWalletsDetailsComponent implements OnInit {
     this.walletForm = this.fb.group({
       walletTitle: [this.walletDetails?.walletTitle || '', Validators.required],
       walletCode: [this.walletDetails?.walletCode || '', Validators.required],
-      priority: [
-        this.walletDetails?.priority || '',
-        [Validators.required, Validators.min(1)],
+      description: [this.walletDetails?.description || '', Validators.required],
+      userType: [
+        { value: this.walletDetails?.userType || null, disabled: true },
+        Validators.required,
       ],
-      userType: [this.walletDetails?.userType || null, Validators.required],
       isActive: [this.walletDetails?.active || '', Validators.required],
     });
   }
 
   submit() {
     if (this.walletForm.invalid) {
-      this.walletForm.markAllAsTouched(); // Mark fields as touched to display validation errors
+      this.walletForm.markAllAsTouched();
       return;
     }
 
     const id = this.activatedRoute.snapshot.params['id'];
     const payload = {
       ...this.walletForm.value,
+      userType: this.walletDetails.userType,
       createdBy: this.createdBy,
-      userType: Number(this.walletForm.value.userType),
     };
+
     this.multiWalletService
       .updateMultiWalletMaker(
         id,
