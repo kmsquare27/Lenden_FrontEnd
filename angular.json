@@ -87,7 +87,8 @@
                 }
               ],
               "outputHashing": "all",
-              "outputPath": "dist/abg-admin-preprod"
+              "outputPath": "dist/abg-admin-preprod",
+              "sourceMap": false
             },
             "uat": {
               "budgets": [
@@ -109,7 +110,8 @@
                 }
               ],
               "outputHashing": "all",
-              "outputPath": "dist/abg-admin-alpha"
+              "outputPath": "dist/abg-admin-alpha",
+              "sourceMap": false
             },
             "qa": {
               "budgets": [
@@ -131,7 +133,8 @@
                 }
               ],
               "outputHashing": "all",
-              "outputPath": "dist/abg-admin-qa"
+              "outputPath": "dist/abg-admin-qa",
+              "sourceMap": false
             },
             "k8s": {
               "budgets": [
@@ -153,7 +156,8 @@
                 }
               ],
               "outputHashing": "all",
-              "outputPath": "dist/abg-admin-k8s"
+              "outputPath": "dist/abg-admin-k8s",
+              "sourceMap": false
             },
             "development": {
               "buildOptimizer": false,
