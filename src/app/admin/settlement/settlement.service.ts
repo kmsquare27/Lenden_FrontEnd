@@ -6,7 +6,10 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { ISettlementAggregatorFilter } from './settlement.model';
+import {
+  IDisputeTransactionFilter,
+  ISettlementAggregatorFilter,
+} from './settlement.model';
 
 @Injectable({
   providedIn: 'root',
@@ -150,5 +153,41 @@ export class SettlementService {
   processTransaction(transactionRef: string): Observable<any> {
     const payload = { transactionRefNo: transactionRef };
     return this.http.post(`${this.settlementReverseUrl}`, payload);
+  }
+
+  getDisputeTransaction(query?: IDisputeTransactionFilter): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(
+      `${this.configService.getEndpointFor(
+        'user/portal/disputed-transaction/search'
+      )}?${options}`,
+      {
+        observe: 'response',
+      }
+    );
+  }
+  downloadDisputeTransaction(query?: IDisputeTransactionFilter) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get(
+      `${this.configService.getEndpointFor(
+        'user/portal/disputed-transaction/download-xlsx'
+      )}?${options}`,
+      {
+        responseType: 'arraybuffer',
+      }
+    );
+  }
+
+  disputeResolve(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/user/portal/disputed-transaction/resolve`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.DISPUTE_RESOLVE,
+      remarks: FeatureCodeEnum.DISPUTE_RESOLVE,
+    };
+    return this.tempRequestService.makeRequest(payload);
   }
 }

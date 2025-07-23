@@ -1,4 +1,4 @@
-import { QueryModel } from "src/app/shared/common/query.model";
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 export class ISettlementMerchantFilter extends QueryModel {
   merchantIdentity?: any;
@@ -17,4 +17,10 @@ export class ISettlementAggregatorFilter extends QueryModel {
   fromDate?: any;
   toDate?: any;
   settlementStatus?: boolean | any;
+}
+
+export class IDisputeTransactionFilter extends QueryModel {
+  transactionCategoryCode?: string;
+  transactionFeatureCode?: string;
+  transactionRefNo?: string;
 }
