@@ -75,10 +75,16 @@ export class TransactionAmountChargeSlabListComponent {
     const model = new ITransactionAmountChargeSlabFilter(0, -1);
     this.chargeService.getFeatureCodeDropDown().subscribe({
       next: (res: any) => {
-        this.configSelectors = [...res.data];
+        this.configSelectors = res.data
+          .filter((feature: any) => feature.isTransactionalFeature === true)
+          .map((feature: any) => ({
+            ...feature,
+            displayName: `${feature.transactionFeatureName} (${feature.userTypeName})`,
+          }));
       },
       error: (err: any) => {
         console.log(err);
+        this.configSelectors = [];
       },
     });
   }

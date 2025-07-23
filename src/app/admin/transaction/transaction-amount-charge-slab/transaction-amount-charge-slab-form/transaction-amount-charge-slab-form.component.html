@@ -5,7 +5,7 @@
     <p-dropdown
       id="featureCode"
       [options]="filteredFeatureCodeOptions"
-      optionLabel="transactionFeatureDescription"
+      optionLabel="transactionFeatureName"
       optionValue="transactionFeatureCode"
       placeholder="Select Feature"
       appendTo="body"
@@ -19,7 +19,7 @@
       [disabled]="isEditMode"
     >
       <ng-template let-option pTemplate="item">
-        {{ option.transactionFeatureDescription }} ({{ option.userTypeName }})
+        {{ option.transactionFeatureName }} ({{ option.userTypeName }})
       </ng-template>
     </p-dropdown>
   </div>
