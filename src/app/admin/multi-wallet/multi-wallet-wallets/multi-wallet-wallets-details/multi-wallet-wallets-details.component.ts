@@ -83,7 +83,7 @@ export class MultiWalletWalletsDetailsComponent implements OnInit {
     this.walletForm = this.fb.group({
       walletTitle: [this.walletDetails?.walletTitle || '', Validators.required],
       walletCode: [this.walletDetails?.walletCode || '', Validators.required],
-      description: [this.walletDetails?.description || '', Validators.required],
+      description: [this.walletDetails?.description || '' || null],
       userType: [
         { value: this.walletDetails?.userType || null, disabled: true },
         Validators.required,
