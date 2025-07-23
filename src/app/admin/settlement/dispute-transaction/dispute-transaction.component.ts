@@ -11,6 +11,10 @@ import { CommonService } from '../../../shared/services/common.service';
 import { formatNumberWithFourDecimals } from '../../../shared/common/common.constant';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { DisputeDetailsListDialogueComponent } from '../dispute-details-list-dialogue/dispute-details-list-dialogue.component';
+import { catchError, forkJoin, of } from 'rxjs';
+import { ChargeService } from '../../charges-fees/charge.service';
+import { TransactionFeatureService } from '../../transaction/transaction-feature/transaction-feature.service';
+import { OverlayPanel } from 'primeng/overlaypanel';
 
 @Component({
   selector: 'app-dispute-transaction',
@@ -25,13 +29,19 @@ export class DisputeTransactionComponent {
   totalSize: number = 0;
   isExporting: boolean = false;
   isResolving: boolean = false;
+  isLoading: boolean = false;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   ref: DynamicDialogRef | undefined;
-  // For dispute resolution
   previousData: any;
   updatedData: any;
   displayData: any;
   remarksDetails: any;
+  transactionCategories: any[] | any = [
+    { transactionCategoryName: 'All', transactionCategoryCode: null },
+  ];
+  transactionFeatures: any[] | any;
+  private isInitialLoad: boolean = true;
+  private isManualFilter: boolean = false;
 
   constructor(
     private settlementService: SettlementService,
@@ -39,14 +49,20 @@ export class DisputeTransactionComponent {
     private commonService: CommonService,
     private confirmationService: ConfirmationService,
     public dialogService: DialogService,
-    public ref2: DynamicDialogRef
+    public ref2: DynamicDialogRef,
+    private chargeService: ChargeService,
+    protected transactionFeatureService: TransactionFeatureService
   ) {}
 
   ngOnInit(): void {
+    this.getDropDowns();
     this.getDisputeTransaction();
   }
 
   private getDisputeTransaction() {
+    if (this.isLoading) return;
+
+    this.isLoading = true;
     this.settlementService.getDisputeTransaction(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
@@ -64,14 +80,27 @@ export class DisputeTransactionComponent {
       error: (err: any) => {
         console.log(err);
       },
+      complete: () => {
+        this.isLoading = false;
+      },
     });
   }
 
   loadData(event: LazyLoadEvent) {
+    if (
+      this.isManualFilter ||
+      (this.isInitialLoad && this.disputeList.length > 0)
+    ) {
+      this.isInitialLoad = false;
+      this.isManualFilter = false;
+      return;
+    }
+
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
     this.getDisputeTransaction();
+    this.isInitialLoad = false;
   }
 
   exportDisputeTransaction() {
@@ -92,9 +121,7 @@ export class DisputeTransactionComponent {
           this.downloadFile(res);
         },
         error: (err: any) => {
-          this.alertService.showErrorMessage(
-            'Error exporting dispute transaction data'
-          );
+          console.log('error',err)
         },
       });
   }
@@ -112,54 +139,75 @@ export class DisputeTransactionComponent {
 
   approveDispute(transaction: any) {
     this.confirmationService.confirm({
-      message: `Are you sure you want to approve this dispute for transaction ${transaction.transactionRefNo}?`,
+      message: `Are you sure you want to approve this dispute for transaction <strong>${transaction.transactionRefNo}</strong>?`,
       header: 'Confirm Dispute Approval',
       icon: 'pi pi-check-circle',
+      acceptLabel: 'Yes, Approve',
+      rejectLabel: 'No, Cancel',
+      acceptButtonStyleClass: 'p-button-success p-button-raised',
+      rejectButtonStyleClass: 'p-button-outlined p-button-secondary',
       accept: () => {
         this.resolveDispute(transaction, true);
-      },
-      reject: () => {
-        // User cancelled
       },
     });
   }
 
   declineDispute(transaction: any) {
     this.confirmationService.confirm({
-      message: `Are you sure you want to decline this dispute for transaction ${transaction.transactionRefNo}?`,
+      message: `Are you sure you want to decline this dispute for transaction <strong>${transaction.transactionRefNo}</strong>?`,
       header: 'Confirm Dispute Decline',
       icon: 'pi pi-times-circle',
+      acceptLabel: 'Yes, Decline',
+      rejectLabel: 'No, Cancel',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-outlined p-button-secondary',
       accept: () => {
         this.resolveDispute(transaction, false);
-      },
-      reject: () => {
-        // User cancelled
       },
     });
   }
 
-  private resolveDispute(transaction: any, isSuccess: boolean) {
-    if (this.isResolving) return;
+  private resolveDispute(transaction: any, isSuccess: boolean): void {
+    if (this.isResolving) {
+      return;
+    }
 
     this.isResolving = true;
-    const data = {
+
+    const disputeData = {
       transactionRefNo: transaction.transactionRefNo,
       isSuccess: isSuccess,
+      userIdentity: transaction.userIdentity,
+      transactionAmount: transaction.transactionAmount,
+      transactionDate: transaction.transactionDate,
     };
 
-    this.displayData = JSON.stringify(data);
+    this.displayData = JSON.stringify(disputeData, null, 2);
     this.remarksDetails = isSuccess
-      ? `Dispute approved for transaction ${transaction.transactionRefNo}`
-      : `Dispute declined for transaction ${transaction.transactionRefNo}`;
+      ? `Dispute approved for transaction ${transaction.transactionRefNo} by user ${transaction.userIdentity}`
+      : `Dispute declined for transaction ${transaction.transactionRefNo} by user ${transaction.userIdentity}`;
 
+    // Make API call with proper error handling
     this.settlementService
-      .disputeResolve(data, this.displayData, this.remarksDetails)
+      .disputeResolve(
+        {
+          transactionRefNo: transaction.transactionRefNo,
+          isSuccess: isSuccess,
+        },
+        this.displayData,
+        this.remarksDetails
+      )
+      .pipe(
+        finalize(() => {
+          this.isResolving = false;
+        })
+      )
       .subscribe({
         next: (res: any) => {
           if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showSuccessMessage(
-              res.body.responseCode,
-              res.body.responseMessage
+            this.alertService.showCommonAlertMessage(
+              res.body?.responseMessage,
+              res.body?.responseCode
             );
           } else {
             this.alertService.showResponseAlert(
@@ -169,13 +217,50 @@ export class DisputeTransactionComponent {
           }
         },
         error: (err: any) => {
-          this.alertService.showErrorMessage('Error resolving dispute');
-        },
-        complete: () => {
-          this.isResolving = false;
+          console.error('Error resolving dispute:', err);
         },
       });
   }
+
+  // private resolveDispute(transaction: any, isSuccess: boolean) {
+  //   if (this.isResolving) return;
+
+  //   this.isResolving = true;
+  //   const data = {
+  //     transactionRefNo: transaction.transactionRefNo,
+  //     isSuccess: isSuccess,
+  //   };
+
+  //   this.displayData = JSON.stringify(data);
+  //   this.remarksDetails = isSuccess
+  //     ? `Dispute approved for transaction ${transaction.transactionRefNo}`
+  //     : `Dispute declined for transaction ${transaction.transactionRefNo}`;
+
+  //   this.settlementService
+  //     .disputeResolve(data, this.displayData, this.remarksDetails)
+  //     .subscribe({
+  //       next: (res: any) => {
+  //         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+  //           this.alertService.showSuccessMessage(
+  //             res.body.responseCode,
+  //             res.body.responseMessage
+  //           );
+  //         } else {
+  //           this.alertService.showResponseAlert(
+  //             res.body.responseCode,
+  //             res.body.responseMessage
+  //           );
+  //         }
+  //       },
+  //       error: (err: any) => {
+  //         this.alertService.showErrorMessage('Error resolving dispute');
+  //       },
+  //       complete: () => {
+  //         this.isResolving = false;
+  //       },
+  //     });
+  // }
+
   show(content: string, header: string) {
     this.ref = this.dialogService.open(DisputeDetailsListDialogueComponent, {
       data: {
@@ -187,5 +272,78 @@ export class DisputeTransactionComponent {
       baseZIndex: 10000,
       maximizable: true,
     });
+  }
+
+  private getDropDowns() {
+    forkJoin({
+      categories: this.chargeService
+        .getCategoryCodeDropDown()
+        .pipe(catchError((error) => of(error))),
+    }).subscribe((res: any) => {
+      console.log(res);
+      this.transactionCategories = [
+        { transactionCategoryName: 'All', transactionCategoryCode: null },
+        ...res.categories.data,
+      ];
+    });
+  }
+
+  getTransactionFeaturesByCategory(categoryCode: any) {
+    if (categoryCode != null) {
+      this.transactionFeatureService.queryByCategory(categoryCode).subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.transactionFeatures = [...res?.body?.data];
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+    } else {
+      this.transactionFeatures = [];
+    }
+  }
+
+  onFilter(op: OverlayPanel, event: Event): void {
+    event.preventDefault();
+    this.isManualFilter = true;
+    this.queryModel.pageNumber = 0;
+    this.getDisputeTransaction();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+
+    op.hide();
+  }
+
+  onReset(op: OverlayPanel, event: Event): void {
+    event.preventDefault();
+    this.isManualFilter = true;
+    this.queryModel = new IDisputeTransactionFilter(0, 10);
+    this.transactionFeatures = [];
+
+    this.getDisputeTransaction();
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+
+    op.hide();
+  }
+
+  hasActiveFilters(): boolean {
+    return !!(
+      this.queryModel.transactionCategoryCode ||
+      this.queryModel.transactionRefNo ||
+      this.queryModel.transactionFeatureCode
+    );
   }
 }
