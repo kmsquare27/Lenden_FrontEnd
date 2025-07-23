@@ -11,6 +11,7 @@ import { RefundableComponent } from './refundable/refundable.component';
 import { PendingSettlementComponent } from './pending-settlement/pending-settlement.component';
 import { PaginatorModule } from 'primeng/paginator';
 import { DisputeTransactionComponent } from './dispute-transaction/dispute-transaction.component';
+import { DisputeDetailsListDialogueComponent } from './dispute-details-list-dialogue/dispute-details-list-dialogue.component';
 
 @NgModule({
   declarations: [
@@ -19,6 +20,7 @@ import { DisputeTransactionComponent } from './dispute-transaction/dispute-trans
     RefundableComponent,
     PendingSettlementComponent,
     DisputeTransactionComponent,
+    DisputeDetailsListDialogueComponent,
   ],
   imports: [
     CommonModule,

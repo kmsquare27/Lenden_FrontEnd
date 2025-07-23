@@ -9,12 +9,14 @@ import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { AlertService } from '../../../shared/services/alert.service';
 import { CommonService } from '../../../shared/services/common.service';
 import { formatNumberWithFourDecimals } from '../../../shared/common/common.constant';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { DisputeDetailsListDialogueComponent } from '../dispute-details-list-dialogue/dispute-details-list-dialogue.component';
 
 @Component({
   selector: 'app-dispute-transaction',
   templateUrl: './dispute-transaction.component.html',
   styleUrls: ['./dispute-transaction.component.scss'],
-  providers: [ConfirmationService],
+  providers: [ConfirmationService, DialogService, DynamicDialogRef],
 })
 export class DisputeTransactionComponent {
   @ViewChild('dataTable') dataTable: any;
@@ -24,7 +26,7 @@ export class DisputeTransactionComponent {
   isExporting: boolean = false;
   isResolving: boolean = false;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-
+  ref: DynamicDialogRef | undefined;
   // For dispute resolution
   previousData: any;
   updatedData: any;
@@ -35,7 +37,9 @@ export class DisputeTransactionComponent {
     private settlementService: SettlementService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationService
+    private confirmationService: ConfirmationService,
+    public dialogService: DialogService,
+    public ref2: DynamicDialogRef
   ) {}
 
   ngOnInit(): void {
@@ -171,5 +175,17 @@ export class DisputeTransactionComponent {
           this.isResolving = false;
         },
       });
+  }
+  show(content: string, header: string) {
+    this.ref = this.dialogService.open(DisputeDetailsListDialogueComponent, {
+      data: {
+        content: content,
+      },
+      header: header,
+      width: '60%',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: true,
+    });
   }
 }

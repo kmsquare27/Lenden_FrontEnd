@@ -10,6 +10,34 @@
         </div>
     </section>
 
+    <!-- <div class="filter-row">
+        <input
+            type="text"
+            pInputText
+            placeholder="Transaction Category Code"
+            [(ngModel)]="queryModel.transactionCategoryCode"
+            name="transactionCategoryCode"
+            (ngModelChange)="onFilterChange()"
+        />
+        <input
+            type="text"
+            pInputText
+            placeholder="Transaction Ref No"
+            [(ngModel)]="queryModel.transactionRefNo"
+            name="transactionRefNo"
+            (ngModelChange)="onFilterChange()"
+        />
+        <input
+            type="text"
+            pInputText
+            placeholder="Transaction Feature Code"
+            [(ngModel)]="queryModel.transactionFeatureCode"
+            name="transactionFeatureCode"
+            (ngModelChange)="onFilterChange()"
+        />
+        <button pButton type="button" label="Clear" (click)="clearFilters()"></button>
+    </div> -->
+
     <p-table #dataTable [value]="disputeList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
         [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
         [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
@@ -17,11 +45,13 @@
             <tr>
                 <th>SL</th>
                 <th>User</th>
-                <th>Date</th>
                 <th>Transaction Rf No</th>
                 <th>Features Code</th>
+                <th>Features Name</th>
                 <th>Category</th>
                 <th>Amount</th>
+                <th>Date</th>
+                <th class="text-center align-middle">Status</th>
                 <th class='text-center'>Action</th>
             </tr>
         </ng-template>
@@ -30,15 +60,61 @@
                 <td>{{ i + 1 }}</td>
                 <td>{{ transaction?.userIdentity }}</td>
                 <td>
-                    {{ transaction?.transactionDate | date : "d' th 'MMM, y" : "Asia/Dhaka" }}
-                </td>
-                <td>
-                    <div>{{ transaction?.transactionRefNo }}</div>
+                    <div>{{ transaction?.transactionRefNo | slice: 0:20}}</div>
+                    <span *ngIf="transaction?.transactionRefNo.length > 20">...</span>
+                    <span>
+                        <button *ngIf="transaction?.transactionRefNo.length > 20" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+                            (click)="show(transaction?.transactionRefNo, 'Transaction Ref No')"></button>
+                    </span>
+                    <p-toast></p-toast>
                     <div class="text-muted small">{{ transaction?.journalEntryRef }}</div>
                 </td>
-                <td>#{{ transaction?.transactionFeatureCode }}</td>
-                <td>{{ transaction?.transactionCategoryName }}</td>
+                <td>
+                    {{transaction?.transactionFeatureCode | slice: 0:20}}
+                    <span *ngIf="transaction?.transactionFeatureCode.length > 20">...</span>
+                    <span>
+                        <button *ngIf="transaction?.transactionFeatureCode.length > 20" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+                            (click)="show(transaction?.transactionFeatureCode, 'Transaction Feature Code')"></button>
+                    </span>
+                    <p-toast></p-toast>
+                </td>
+                <td>
+                    {{transaction?.transactionFeatureName | slice: 0:20}}
+                    <span *ngIf="transaction?.transactionFeatureName.length > 20">...</span>
+                    <span>
+                        <button *ngIf="transaction?.transactionFeatureName.length > 20" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+                            (click)="show(transaction?.transactionFeatureName, 'Transaction Feature Name')"></button>
+                    </span>
+                    <p-toast></p-toast>
+                </td>
+                <td>{{ transaction?.transactionCategoryName | slice: 0:20}}
+                    <span *ngIf="transaction?.transactionCategoryName.length > 20">...</span>
+                    <span>
+                        <button *ngIf="transaction?.transactionCategoryName.length > 20" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text"
+                            (click)="show(transaction?.transactionCategoryName, 'Transaction Category Name')"></button>
+                    </span>
+                    <p-toast></p-toast>
+                </td>
                 <td>{{ formatNumberWithFourDecimals(transaction?.transactionAmount) }}</td>
+                 <td>
+                    {{ transaction?.transactionDate | date : "d' th 'MMM, y" : "Asia/Dhaka" }}
+                </td>
+                <td class="text-center align-middle">
+                 <span [ngClass]="{
+                'bg-green-100 text-green-800':
+                  transaction?.transactionStatus === 'Transaction Successful',
+                'bg-yellow-100 text-yellow-800':
+                  transaction?.transactionStatus === 'Transaction Pending',
+                'bg-red-100 text-red-800': transaction?.transactionStatus === 'Transaction Failed'
+              }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+              {{ transaction?.transactionStatus }}
+            </span>
+                   
+                </td>
                 <td class="text-center">
                     <div class="btn-wrapper">
                         <p-button icon="fa-solid fa-check"
