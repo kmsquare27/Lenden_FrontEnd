@@ -1035,64 +1035,59 @@ export class TransactionAmountChargeSlabFormComponent {
       wallets: [] as any[],
     };
 
-    if (this.isSlabMode) {
-      formValue.walletChargeSlabRequestList.forEach(
-        (wallet: any, index: number) => {
-          const walletData = {
-            walletNumber: index + 1,
-            walletName: wallet.walletName,
-            priority: wallet.priority,
-            slabConfigs: wallet.slabConfigs.map(
-              (slab: any, slabIndex: number) => ({
+    formValue.walletChargeSlabRequestList.forEach(
+      (wallet: any, index: number) => {
+        const walletData: any = {
+          walletNumber: index + 1,
+          walletName: wallet.walletName,
+          priority: wallet.priority,
+        };
+
+        if (this.isSlabMode) {
+          walletData.slabConfigs = wallet.slabConfigs.map(
+            (slab: any, slabIndex: number) => {
+              const config: any = {
                 slabNumber: slabIndex + 1,
-                config: {
-                  id: slab.id,
-                  minAmount: slab.minAmount || 0,
-                  maxAmount: slab.maxAmount || 0,
-                  chargeSelector: slab.chargeSelector,
-                  percentageCharge:
-                    slab.chargeSelector === 101
-                      ? slab.percentageCharge || 0
-                      : 0,
-                  fixedChargeValue:
-                    slab.chargeSelector === 102
-                      ? slab.fixedChargeValue || 0
-                      : 0,
-                },
-              })
-            ),
-          };
-          displayDataObj.wallets.push(walletData);
+                chargeType: this.getChargeSelectorLabel(slab.chargeSelector),
+              };
+
+              if (slab.chargeSelector === 101) {
+                config.percentageCharge = slab.percentageCharge || 0;
+              } else if (slab.chargeSelector === 102) {
+                config.fixedCharge = slab.fixedChargeValue || 0;
+              }
+
+              // Only include min/max in slab mode
+              config.minAmount = slab.minAmount || 0;
+              config.maxAmount = slab.maxAmount || 0;
+
+              return config;
+            }
+          );
+        } else {
+          // No-slab mode - simplified structure
+          walletData.chargeType = this.getChargeSelectorLabel(
+            wallet.chargeSelector
+          );
+
+          if (wallet.chargeSelector === 101) {
+            walletData.percentageCharge = wallet.percentageCharge || 0;
+          } else if (wallet.chargeSelector === 102) {
+            walletData.fixedCharge = wallet.fixedChargeValue || 0;
+          }
         }
-      );
-    } else {
-      formValue.walletChargeSlabRequestList.forEach(
-        (wallet: any, index: number) => {
-          const walletData = {
-            walletNumber: index + 1,
-            walletName: wallet.walletName,
-            priority: wallet.priority,
-            slabConfig: {
-              id: -1,
-              minAmount: 0,
-              maxAmount: 0,
-              chargeSelector: wallet.chargeSelector,
-              percentageCharge:
-                wallet.chargeSelector === 101
-                  ? wallet.percentageCharge || 0
-                  : 0,
-              fixedChargeValue:
-                wallet.chargeSelector === 102
-                  ? wallet.fixedChargeValue || 0
-                  : 0,
-            },
-          };
-          displayDataObj.wallets.push(walletData);
-        }
-      );
-    }
+
+        displayDataObj.wallets.push(walletData);
+      }
+    );
 
     return JSON.stringify(displayDataObj, null, 2);
+  }
+  private getChargeSelectorLabel(selectorCode: number): string {
+    const selector = this.chargeSelectors.find(
+      (s) => s.selectorCode === selectorCode
+    );
+    return selector ? selector.selectorType : 'Unknown';
   }
 
   logValidationErrors(formGroup: FormGroup, path: string = '') {
