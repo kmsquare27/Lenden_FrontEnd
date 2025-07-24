@@ -734,17 +734,14 @@ export class TransactionAmountChargeSlabFormComponent {
   }
 
   toggleMode(isSlabMode: boolean): void {
-    // Set initial mode on first call if not set
     if (this.initialSlabMode === null) {
       this.initialSlabMode = this.isSlabMode;
     }
 
-    // Track previous mode
     const prevMode = this.isSlabMode;
     this.isSlabMode = isSlabMode;
     this.chargeForm.patchValue({ hasNoSlab: !isSlabMode });
 
-    // If toggling back to initial mode and we have initial data
     if (this.isEditMode && isSlabMode === !this.initialHasNoSlab) {
       console.log(
         'Reloading initial data because toggled back to original mode'
@@ -753,7 +750,28 @@ export class TransactionAmountChargeSlabFormComponent {
       return;
     }
 
-    // If switching to slab mode from no-slab (initial was no-slab)
+    // Handle switching from slab to no-slab in edit mode
+    if (this.isEditMode && prevMode && !isSlabMode) {
+      const deleteIds: number[] =
+        this.chargeForm.get('chargeSlabDeleteList')?.value || [];
+
+      // Collect all slab IDs from all wallets
+      this.walletChargeForms.controls.forEach((walletGroup: any) => {
+        const slabArray = walletGroup.get('slabConfigs') as FormArray;
+        slabArray.controls.forEach((slabGroup: any) => {
+          const slabId = slabGroup.get('id')?.value;
+          if (slabId && slabId !== -1 && !deleteIds.includes(slabId)) {
+            deleteIds.push(slabId);
+          }
+        });
+        slabArray.clear();
+      });
+
+      this.chargeForm.patchValue({ chargeSlabDeleteList: deleteIds });
+      this.cdr.detectChanges();
+      return;
+    }
+
     if (isSlabMode && this.initialHasNoSlab === true) {
       console.log(
         'Initial was no-slab, switching to slab mode - creating empty slabs'
@@ -768,31 +786,7 @@ export class TransactionAmountChargeSlabFormComponent {
       return;
     }
 
-    // If switching to no-slab from slab (initial was slab)
-    if (!isSlabMode && this.initialHasNoSlab === false) {
-      console.log(
-        'Initial was slab, switching to no-slab mode - clearing slabs'
-      );
-      const deleteIds: number[] = [];
-      this.walletChargeForms.controls.forEach((walletGroup: any) => {
-        const slabArray = walletGroup.get('slabConfigs') as FormArray;
-        slabArray.controls.forEach((slabGroup: any) => {
-          const slabId = slabGroup.get('id')?.value;
-          if (slabId && slabId !== -1) {
-            deleteIds.push(slabId);
-          }
-        });
-        slabArray.clear();
-      });
-      this.chargeForm.patchValue({ chargeSlabDeleteList: deleteIds });
-      this.cdr.detectChanges();
-      return;
-    }
-
     this.initializeWalletForms();
-    // if (this.isSlabMode && this.walletChargeForms.length > 0) {
-    //   this.addSlabConfig(0);
-    // }
     this.forceRevalidation();
     this.cdr.detectChanges();
   }
