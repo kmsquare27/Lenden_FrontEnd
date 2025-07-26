@@ -1,34 +1,28 @@
-<div class="card">
-  <div class="flex items-center gap-6 mb-4">
-    <button
-      (click)="goBack()"
-      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
-    >
+<div class="card min-h-screen place-content-center">
+  <div class="flex items-center gap-6 mb-2 w-2/3 mx-auto">
+    <button (click)="goBack()"
+      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
       <i class="pi pi-arrow-left mr-2"></i>
       Back
     </button>
     <h1 class="text-2xl font-bold text-black">Dispute Details</h1>
   </div>
 
-  <div
-    class="w-full bg-white border rounded-lg overflow-hidden mt-6 transaction-details"
-    *ngIf="transactionDetails"
-  >
+  <div class="w-2/3 bg-white border rounded-lg overflow-hidden mt-6 transaction-details mx-auto"
+    *ngIf="transactionDetails">
     <div class="bg-[#dadcdf] p-4">
       <h2 class="text-2xl font-semibold text-gray-800">Transaction Details</h2>
     </div>
 
     <div class="p-6">
-      <div class="w-1/2">
-        <p class="font-medium text-[#28364E]">Transaction Reference</p>
+      <div class="w-2/3">
+        <p class="text-lg text-[#28364E]">Transaction Reference</p>
         <div class="px-4 py-2 rounded bg-[#E4EAF1]">
           {{ transactionDetails.transactionRefNo }}
         </div>
       </div>
 
-      <div
-        class="grid grid-cols-1 mt-6 md:grid-cols-3 gap-y-6 gap-x-8 text-sm text-gray-600"
-      >
+      <div class="grid grid-cols-1 mt-6 md:grid-cols-3 gap-y-6 gap-x-8 text-lg text-gray-600">
         <div>
           <p class="font-medium text-gray-500">Transaction Category</p>
           <p class="font-semibold text-gray-800">
@@ -127,17 +121,16 @@
       </div>
 
       <div class="mt-8 flex space-x-6 justify-center">
-        <button
-          class="px-3 py-2 bg-[#FEF6F8] text-red-600 font-medium rounded border border-[#faabab] hover:bg-red-200"
-        >
+        <button (click)="declineDispute(transactionDetails)"
+          class="px-3 py-2 bg-[#FEF6F8] text-red-600 font-medium rounded border border-[#faabab] hover:bg-red-200">
           Make Failed
         </button>
-        <button
-          class="px-3 py-2 bg-green-600 text-white font-medium rounded hover:bg-green-700"
-        >
+        <button (click)="approveDispute(transactionDetails)"
+          class="px-3 py-2 bg-green-600 text-white font-medium rounded hover:bg-green-700">
           Make Success
         </button>
       </div>
     </div>
   </div>
 </div>
+<p-confirmDialog></p-confirmDialog>
