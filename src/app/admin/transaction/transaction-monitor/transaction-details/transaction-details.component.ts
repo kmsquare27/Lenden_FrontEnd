@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Location } from '@angular/common';
 import { ITransaction } from '../transaction-monitor.models';
 import { TransactionService } from '../transaction.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
@@ -20,9 +21,12 @@ export class TransactionDetailsComponent implements OnInit {
   displayData: any;
   remarksDetails: any;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  private sourceRoute: string = '';
+
   constructor(
     private activatedRoute: ActivatedRoute,
     private route: Router,
+    private location: Location,
     private transactionService: TransactionService,
     private confirmationService: ConfirmationService,
     private alertService: AlertService,
@@ -34,6 +38,13 @@ export class TransactionDetailsComponent implements OnInit {
     if (id) {
       this.getDetails(id);
     }
+
+    // Get the source route from query parameters
+    this.sourceRoute = this.activatedRoute.snapshot.queryParams['source'] || '';
+
+    // Log the source route for debugging
+    console.log('Source route:', this.sourceRoute);
+    console.log('Current URL:', this.location.path());
   }
 
   getDetails(id: string) {
@@ -46,9 +57,19 @@ export class TransactionDetailsComponent implements OnInit {
       error: (err: any) => {},
     });
   }
+
   goBack(): void {
-    this.route.navigate(['/admin/settlement/refundable']);
+    if (this.sourceRoute) {
+      this.route.navigate([this.sourceRoute]);
+    } else {
+      if (window.history.length > 1) {
+        this.location.back();
+      } else {
+        this.route.navigate(['/admin/transaction-monitor']);
+      }
+    }
   }
+
   approveDispute(transaction: any) {
     this.confirmationService.confirm({
       message: `Are you sure you want to approve this dispute for transaction <strong>${transaction.transactionRefNo}</strong>?`,
