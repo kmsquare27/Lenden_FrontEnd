@@ -288,7 +288,7 @@ export class CustomerStatusFormComponent {
     }
   }
 
-  updateUnscrsStatus() {
+  updateUnscrsStatus(): void {
     const payload = {
       isYes: this.unscrsForm.value.isUnscrStatusYes,
     };
@@ -297,16 +297,19 @@ export class CustomerStatusFormComponent {
       .updateUnscrsStatus(this.customerInfo?.userIdentity, payload)
       .subscribe({
         next: (res: any) => {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
+          console.log('Full Response:', res);
+          this.alertService.showSuccessMessage(
+            res?.body?.responseMessage,
+            res?.body?.responseCode
           );
+          console.log(res.responseMessage);
         },
         error: (err) => {
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode
           );
+          console.error(err.error.responseMessage);
         },
       });
   }
@@ -314,7 +317,7 @@ export class CustomerStatusFormComponent {
   updateDeviceBlacklistStatus() {
     const payload = {
       deviceUniqueId: this.customerInfo?.deviceDetails?.deviceUniqueId,
-      isBlacklisted: this.deviceBlacklistForm.value.isBlacklisted
+      isBlacklisted: this.deviceBlacklistForm.value.isBlacklisted,
     };
 
     this.customerService

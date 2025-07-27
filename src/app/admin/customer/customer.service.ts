@@ -87,12 +87,27 @@ export class CustomerService {
     // );
   }
 
+  // updateUnscrsStatus(identity: any, payload: any): Observable<any> {
+  //   const options: any = this.commonService.toQueryString(payload);
+  //   return this.http.post<any>(
+  //     `${this.resourceUrl}/unscr/update-status/${identity}?${options}`,
+  //     { observe: 'response' }
+  //   );
+  // }
+
   updateUnscrsStatus(identity: any, payload: any): Observable<any> {
-    const options: any = this.commonService.toQueryString(payload);
-    return this.http.post<any>(
-      `${this.resourceUrl}/unscr/update-status/${identity}?${options}`,
-      { observe: 'response' }
-    );
+    const queryString = this.commonService.toQueryString(payload);
+
+    const requestPayload = {
+      data: payload,
+      displayData: JSON.stringify(payload),
+      remarksDetails: null,
+      url: `${this.requestUrl}/unscr/update-status/${identity}?${queryString}`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.UNSCR_STATUS_UPDATE,
+    };
+
+    return this.tempRequestService.makeRequest(requestPayload);
   }
 
   updateDeviceBlacklistStatus(identity: any, payload: any): Observable<any> {
@@ -202,12 +217,26 @@ export class CustomerService {
     );
   }
 
+  // generateTempPassword(body: any): Observable<any> {
+  //   return this.http.post<any>(
+  //     `${this.resourceUrl}/forgot/password/generate/temporary/password`,
+  //     body,
+  //     { observe: 'response' }
+  //   );
+  // }
+
   generateTempPassword(body: any): Observable<any> {
-    return this.http.post<any>(
-      `${this.resourceUrl}/forgot/password/generate/temporary/password`,
-      body,
-      { observe: 'response' }
-    );
+    const payload = {
+      data: body,
+      displayData: JSON.stringify(body),
+      remarksDetails: null,
+      url: `${this.requestUrl}/forgot/password/generate/temporary/password`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.CUSTOMER_PIN_RESET,
+      remarks: FeatureCodeEnum.CUSTOMER_PIN_RESET,
+    };
+
+    return this.tempRequestService.makeRequest(payload);
   }
 
   compareCustomer(
