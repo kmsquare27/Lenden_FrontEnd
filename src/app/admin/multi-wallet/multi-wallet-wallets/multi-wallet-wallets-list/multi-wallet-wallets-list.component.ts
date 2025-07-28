@@ -65,7 +65,7 @@ export class MultiWalletWalletsListComponent {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.featureName || this.queryModel.userType) {
+    if (this.queryModel.walletName || this.queryModel.userType) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();

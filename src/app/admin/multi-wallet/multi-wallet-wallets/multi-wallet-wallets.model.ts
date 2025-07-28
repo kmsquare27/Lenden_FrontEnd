@@ -1,7 +1,7 @@
 import { QueryModel } from 'src/app/shared/common/query.model';
 
 export class MultiWalletFeatureConfigFilter extends QueryModel {
-  featureName?: any | null;
+  walletName?: any | null;
   userType?: any | null;
 }
 
