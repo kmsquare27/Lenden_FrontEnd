@@ -61,51 +61,74 @@
           isArray(payload.wallets)
         "
       >
-        <h5>Wallets</h5>
+        <h5>{{ payload.title }}</h5>
+        <p><strong>Mode:</strong> {{ payload.mode }}</p>
+
         <table class="table table-bordered">
           <thead>
             <tr>
               <th>#</th>
               <th>Wallet Name</th>
               <th>Priority</th>
-              <th>Slab Config(s)</th>
+              <th>Charge Type</th>
+              <th *ngIf="payload.mode === 'No Slab Mode'">Charge Value</th>
+              <th *ngIf="payload.mode === 'Slab Mode'">Slab Config(s)</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let wallet of payload.wallets">
-              <td>{{ wallet.walletNumber }}</td>
-              <td>{{ wallet.walletName }}</td>
-              <td>{{ wallet.priority }}</td>
-              <td>
-                <!-- No Slab Mode: single slabConfig -->
-                <ng-container *ngIf="wallet.slabConfig">
+            <!-- No Slab Mode -->
+            <ng-container *ngIf="payload.mode === 'No Slab Mode'">
+              <tr *ngFor="let wallet of payload.wallets">
+                <td>{{ wallet.walletNumber }}</td>
+                <td>{{ wallet.walletName }}</td>
+                <td>{{ wallet.priority }}</td>
+                <td>{{ wallet.chargeType }}</td>
+                <td>
+                  {{
+                    wallet.chargeType === "Percentage"
+                      ? wallet.percentageCharge + "%"
+                      : wallet.fixedCharge
+                  }}
+                </td>
+              </tr>
+            </ng-container>
+
+            <!-- Slab Mode -->
+            <ng-container *ngIf="payload.mode === 'Slab Mode'">
+              <tr *ngFor="let wallet of payload.wallets">
+                <td>{{ wallet.walletNumber }}</td>
+                <td>{{ wallet.walletName }}</td>
+                <td>{{ wallet.priority }}</td>
+                <td colspan="2">
                   <table class="table table-sm table-bordered mb-0">
-                    <tr *ngFor="let entry of wallet.slabConfig | keyvalue">
-                      <td>
-                        <strong>{{ entry.key }}</strong>
-                      </td>
-                      <td>{{ entry.value }}</td>
-                    </tr>
-                  </table>
-                </ng-container>
-                <!-- Slab Mode: multiple slabConfigs -->
-                <ng-container *ngIf="wallet.slabConfigs">
-                  <div *ngFor="let slab of wallet.slabConfigs">
-                    <div>
-                      <strong>Slab {{ slab.slabNumber }}</strong>
-                    </div>
-                    <table class="table table-sm table-bordered mb-2">
-                      <tr *ngFor="let entry of slab.config | keyvalue">
-                        <td>
-                          <strong>{{ entry.key }}</strong>
-                        </td>
-                        <td>{{ entry.value }}</td>
+                    <thead>
+                      <tr>
+                        <th>Slab</th>
+                        <th>Min Amount</th>
+                        <th>Max Amount</th>
+                        <th>Type</th>
+                        <th>Value</th>
                       </tr>
-                    </table>
-                  </div>
-                </ng-container>
-              </td>
-            </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let slab of wallet.slabConfigs">
+                        <td>{{ slab.slabNumber }}</td>
+                        <td>{{ slab.minAmount }}</td>
+                        <td>{{ slab.maxAmount }}</td>
+                        <td>{{ slab.chargeType }}</td>
+                        <td>
+                          {{
+                            slab.chargeType === "Percentage"
+                              ? slab.percentageCharge + "%"
+                              : slab.fixedCharge
+                          }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </ng-container>
           </tbody>
         </table>
       </div>
@@ -376,6 +399,7 @@
           <table class="table table-sm table-bordered mb-4">
             <thead>
               <tr>
+                <th>ID</th>
                 <th>Min Amount</th>
                 <th>Max Amount</th>
                 <th>Fixed Charge</th>
@@ -385,6 +409,7 @@
             </thead>
             <tbody>
               <tr *ngFor="let charge of payload.chargeSlabAddRequestList">
+                <td>{{ charge.id }}</td>
                 <td>{{ charge.minAmount }}</td>
                 <td>{{ charge.maxAmount }}</td>
                 <td>{{ charge.fixedChargeValue }}</td>

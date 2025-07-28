@@ -25,7 +25,6 @@
                 <th>SL</th>
                 <th>User</th>
                 <th>Transaction Ref No</th>
-                <th>Features Code</th>
                 <th>Features Name</th>
                 <th>Category</th>
                 <th>Amount</th>
@@ -50,17 +49,6 @@
                         </button>
                     </div>
                     <div class="text-muted small">{{ transaction?.journalEntryRef }}</div>
-                </td>
-                <td>
-                    <div class="feature-code">
-                        {{ transaction?.transactionFeatureCode | slice: 0:20 }}
-                        <span *ngIf="transaction?.transactionFeatureCode?.length > 20">...</span>
-                        <button *ngIf="transaction?.transactionFeatureCode?.length > 20" pButton pRipple type="button"
-                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text ml-1"
-                            (click)="show(transaction?.transactionFeatureCode, 'Transaction Feature Code')"
-                            pTooltip="View full feature code">
-                        </button>
-                    </div>
                 </td>
                 <td>
                     <div class="feature-name">
