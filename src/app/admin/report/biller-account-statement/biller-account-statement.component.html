@@ -1,0 +1,194 @@
+<div class="card">
+  <div class="card-title">
+    <h3>GL Account Statement</h3>
+  </div>
+  <div>
+    <form [formGroup]="billerStatementForm" class="form-container">
+      <div
+        class="flex flex-col md:flex-row lg:flex-row lg:justify-between lg:items-end gap-2 2xl:gap-6 w-full"
+      >
+        <div class="flex flex-wrap lg:flex-nowrap gap-2 w-full lg:w-3/4">
+          <div class="form-group w-full lg:w-[220px] min-w-[180px]">
+            <label for="glAccountId" class="block mb-1 text-sm font-medium">
+              GL Account ID <span class="required">*</span>
+            </label>
+            <input
+              pInputText
+              id="glAccountId"
+              type="text"
+              placeholder="Enter GL Account ID"
+              formControlName="glAccountId"
+              class="w-full py-[8px] border rounded-md px-3"
+            />
+            <div
+              *ngIf="billerStatementForm.get('glAccountId')?.errors?.['pattern'] && billerStatementForm.get('glAccountId')?.touched"
+              class="text-red-500 text-xs mt-1"
+            >
+              Please enter a valid numeric GL Account ID
+            </div>
+          </div>
+
+          <div class="form-group w-full lg:w-[200px]">
+            <label for="startDate" class="block mb-1 text-sm font-medium">
+              Start Date <span class="required">*</span>
+            </label>
+            <p-calendar
+              [showIcon]="true"
+              inputId="startDate"
+              [maxDate]="maxFromDate"
+              formControlName="startDate"
+              (onSelect)="onDateSelect($event, 'start')"
+              class="w-full"
+              inputStyleClass="h-10 border rounded-md px-3"
+            ></p-calendar>
+          </div>
+
+          <div class="form-group w-full lg:w-[200px]">
+            <label for="endDate" class="block mb-1 text-sm font-medium">
+              End Date <span class="required">*</span>
+            </label>
+            <p-calendar
+              [showIcon]="true"
+              inputId="endDate"
+              [maxDate]="maxToDate"
+              [minDate]="minToDate"
+              formControlName="endDate"
+              (onSelect)="onDateSelect($event, 'end')"
+              class="w-full"
+              inputStyleClass="h-10 border rounded-md px-3"
+            ></p-calendar>
+          </div>
+        </div>
+
+        <div class="flex gap-2 lg:justify-end w-full lg:w-1/4">
+          <button
+            class="btn btn-primary py-[8px] px-3 text-sm"
+            type="button"
+            [disabled]="billerStatementForm.invalid"
+            (click)="searchStatement()"
+          >
+            <i class="pi pi-filter mr-2"></i>
+            Filter
+          </button>
+
+          <button
+            class="btn btn-primary py-[8px] px-4 text-sm"
+            type="button"
+            [disabled]="billerStatementForm.invalid"
+          >
+            Export
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<div *ngIf="statementData" class="card mt-4">
+  <div class="card-title">
+    <h3>Statement Details</h3>
+  </div>
+  <!-- Account Summary -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="summary-card">
+      <h4>Account Title</h4>
+      <p>{{ statementData.accountTitle }}</p>
+    </div>
+    <div class="summary-card">
+      <h4>GL Code</h4>
+      <p>{{ statementData.glCode }}</p>
+    </div>
+    <div class="summary-card">
+      <h4>Account Holder</h4>
+      <p>{{ statementData.accountHolderName }}</p>
+    </div>
+    <div class="summary-card">
+      <h4>Currency</h4>
+      <p>{{ statementData.currency }}</p>
+    </div>
+  </div>
+
+  <!-- Balance Summary -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="summary-card">
+      <h4>Opening Balance</h4>
+      <p>
+        {{ statementData.openingBalance | number : "1.2-2" }}
+        {{ statementData.currency }}
+      </p>
+    </div>
+    <div class="summary-card">
+      <h4>Current Balance</h4>
+      <p>
+        {{ statementData.currentBalance | number : "1.2-4" }}
+        {{ statementData.currency }}
+      </p>
+    </div>
+    <div class="summary-card">
+      <h4>Closing Balance</h4>
+      <p>
+        {{ statementData.closingBalance | number : "1.2-4" }}
+        {{ statementData.currency }}
+      </p>
+    </div>
+    <div class="summary-card">
+      <h4>Total Debit</h4>
+      <p>
+        {{ statementData.sumDebitAmount | number : "1.2-4" }}
+        {{ statementData.currency }}
+      </p>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="statementData" class="card mt-4">
+  <div class="card-body">
+    <h4 class="mb-4">
+      Transaction History ({{ statementData.statementDateRange }})
+    </h4>
+
+    <div class="p-datatable p-component p-datatable-responsive-scroll w-full">
+      <div class="p-datatable-wrapper">
+        <table class="p-datatable-table" style="width: 100%">
+          <thead class="p-datatable-thead">
+            <tr>
+              <th class="p-column-header">Transaction ID</th>
+              <th class="p-column-header">Debit</th>
+              <th class="p-column-header">Credit</th>
+              <th class="p-column-header">Balance</th>
+              <th class="p-column-header">Narration</th>
+              <th class="p-column-header">Date & Time</th>
+            </tr>
+          </thead>
+          <tbody class="p-datatable-tbody">
+            <tr
+              *ngFor="let transaction of statementData.transactionHistory"
+              class="p-datatable-row"
+            >
+              <td>{{ transaction.transactionId }}</td>
+              <td>
+                {{
+                  transaction.transactionAmount.debitAmount | number : "1.2-4"
+                }}
+              </td>
+              <td>
+                {{
+                  transaction.transactionAmount.creditAmount | number : "1.2-4"
+                }}
+              </td>
+              <td>{{ transaction.balance | number : "1.2-4" }}</td>
+              <td>{{ transaction.narration }}</td>
+              <td class="p-column-title">
+                <div class="text-sm text-gray-900">
+                  {{ formatTransactionDate(transaction.date) }}
+                </div>
+                <div class="text-sm text-gray-500">
+                  {{ formatTransactionTime(transaction.time) }}
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

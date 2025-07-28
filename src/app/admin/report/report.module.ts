@@ -12,6 +12,8 @@ import { WalletBalanceListComponent } from './wallet-balance/wallet-balance-list
 import { WalletBalanceDetailsComponent } from './wallet-balance/wallet-balance-details/wallet-balance-details.component';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge-transaction-history-list/mobile-recharge-transaction-history-list.component';
+import { BillerAccountStatementComponent } from './biller-account-statement/biller-account-statement.component';
+import { DatePipe } from '@angular/common';
 
 @NgModule({
   declarations: [
@@ -22,6 +24,7 @@ import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge
     WalletBalanceListComponent,
     WalletBalanceDetailsComponent,
     MobileRechargeTransactionHistoryListComponent,
+    BillerAccountStatementComponent,
   ],
   imports: [
     CommonModule,
@@ -30,6 +33,7 @@ import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge
     ReportRoutingModule,
     SharedModule,
     ReactiveFormsModule,
+    DatePipe,
   ],
 })
 export class ReportModule {}
