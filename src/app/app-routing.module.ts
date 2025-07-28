@@ -6,24 +6,31 @@ import { NotFoundComponent } from './core/not-found/not-found.component';
 import { ServerErrorComponent } from './core/server-error/server-error.component';
 
 const routes: Routes = [
-  { 
+  {
     path: 'admin',
     data: {
       authorities: ['ROLE_ADMIN'],
     },
     canActivate: [AccountGuard],
-    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule)
+    loadChildren: () =>
+      import('./admin/admin.module').then((m) => m.AdminModule),
   },
-  { path: 'main', loadChildren: () => import('./main/main.module').then(m => m.MainModule) },
-  { path: 'auth', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule) },
-  { path: 'error/:code', component: ServerErrorComponent },
-  { path: 'not-found', component: NotFoundComponent },
+  {
+    path: 'main',
+    loadChildren: () => import('./main/main.module').then((m) => m.MainModule),
+  },
+  {
+    path: 'auth',
+    loadChildren: () => import('./auth/auth.module').then((m) => m.AuthModule),
+  },
+  // { path: 'error/:code', component: ServerErrorComponent },
+  // { path: 'not-found', component: NotFoundComponent },
   { path: '', redirectTo: 'admin', pathMatch: 'full' },
-  { path: '**', redirectTo: 'not-found' },
+  { path: '**', redirectTo: 'admin/not-found' },
 ];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
