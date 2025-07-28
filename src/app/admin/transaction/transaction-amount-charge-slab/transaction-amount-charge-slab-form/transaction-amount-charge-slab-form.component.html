@@ -235,12 +235,7 @@
                   <!-- Charge Value -->
                   <div class="field lg:col-span-2">
                     <label>
-                      {{
-                        slab.get("chargeSelector")?.value === 101
-                          ? "Percentage Charge "
-                          : slab.get("chargeSelector")?.value === 102
-                          ? "Fixed Charge "
-                          : "Charge Value "
+                      {{ getChargeLabel(slab)
                       }}<span class="text-danger">*</span>
                     </label>
                     <div class="w-full">
@@ -423,13 +418,7 @@
             </div>
             <div class="field">
               <label>
-                {{
-                  walletChargeForms.at(0).get("chargeSelector")?.value === 101
-                    ? "Percentage Charge "
-                    : walletChargeForms.at(0).get("chargeSelector")?.value ===
-                      102
-                    ? "Fixed Charge "
-                    : "Charge Value "
+                {{ getChargeLabel(walletChargeForms.at(0))
                 }}<span class="text-danger">*</span>
               </label>
               <input
@@ -586,12 +575,7 @@
               </div>
               <div class="field">
                 <label>
-                  {{
-                    walletGroup.get("chargeSelector")?.value === 101
-                      ? "Percentage Charge "
-                      : walletGroup.get("chargeSelector")?.value === 102
-                      ? "Fixed Charge "
-                      : "Charge Value "
+                  {{ getChargeLabel(walletGroup)
                   }}<span class="text-danger">*</span>
                 </label>
                 <input

@@ -503,6 +503,11 @@ export class TransactionAmountChargeSlabFormComponent {
     this.selectedFeature = this.filteredFeatureCodeOptions.find(
       (f) => f.transactionFeatureCode === this.selectedFeatureCode
     );
+    this.walletChargeForms.clear();
+    this.syncToggle = false; // Reset sync toggle
+    this.chargeForm.patchValue({
+      chargeSlabDeleteList: [],
+    });
 
     if (this.selectedFeature) {
       this.chargeForm.patchValue({
@@ -1137,6 +1142,15 @@ export class TransactionAmountChargeSlabFormComponent {
       onlySelf: false,
       emitEvent: false,
     });
+  }
+  getChargeLabel(control: AbstractControl): string {
+    if (!control) return 'Charge Value';
+    const selector = control.get('chargeSelector')?.value;
+    return selector === 101
+      ? 'Percentage Charge '
+      : selector === 102
+      ? 'Fixed Charge '
+      : 'Charge Value ';
   }
 
   private validateSlabConfigs(): boolean {
