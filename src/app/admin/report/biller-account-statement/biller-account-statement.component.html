@@ -1,5 +1,5 @@
 <div class="card">
-  <div class="card-title">
+  <div class="text-lg text-gray-500 mb-4">
     <h3>GL Account Statement</h3>
   </div>
   <div>
@@ -75,6 +75,7 @@
             class="btn btn-primary py-[8px] px-4 text-sm"
             type="button"
             [disabled]="billerStatementForm.invalid"
+            (click)="export()"
           >
             Export
           </button>

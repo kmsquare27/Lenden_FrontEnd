@@ -117,42 +117,55 @@ export class BillerAccountStatementComponent implements OnInit {
       endDateControl.setErrors(null);
     }
   }
-  // export(): void {
-  //   this.checkDateValidity();
+  export(): void {
+    this.checkDateValidity();
 
-  //   if (this.billerStatementForm?.invalid) {
-  //     return;
-  //   }
+    if (this.billerStatementForm?.invalid) {
+      return;
+    }
 
-  //   const startDate = this.formatDate(new Date(this.billerStatementForm.value.startDate));
-  //   const endDate = this.formatDate(new Date(this.billerStatementForm.value.endDate));
-  //   const glAccountId = this.billerStatementForm.value.glAccountId;
+    const startDate = this.formatDate(
+      new Date(this.billerStatementForm.value.startDate)
+    );
+    const endDate = this.formatDate(
+      new Date(this.billerStatementForm.value.endDate)
+    );
+    const glAccountId = this.billerStatementForm.value.glAccountId;
 
-  //   this.reportService.getGlAccountStatementReport(startDate, endDate, glAccountId)
-  //     .subscribe({
-  //       next: (res: any) => {
-  //         if (res.byteLength === 79) {
-  //           this.alertService.showCommonAlertMessage('GL Account not found', '404');
-  //         } else if (res.byteLength === 80) {
-  //           const parsedJson = JSON.parse(new TextDecoder().decode(res as ArrayBuffer));
-  //           this.alertService.showCommonAlertMessage(
-  //             parsedJson.responseMessage,
-  //             parsedJson.responseCode
-  //           );
-  //         } else if (res.byteLength === 87) {
-  //           this.alertService.showCommonAlertMessage('No Transaction History Found', '404');
-  //         } else {
-  //           this.downloadFile(res);
-  //         }
-  //       },
-  //       error: (err: any) => {
-  //         this.alertService.showCommonAlertMessage(
-  //           err.error.responseMessage,
-  //           err.error.responseCode
-  //         );
-  //       },
-  //     });
-  // }
+    this.reportService
+      .exportGLAccountStatement(startDate, endDate, glAccountId)
+      .subscribe({
+        next: (res: any) => {
+          if (res.byteLength === 79) {
+            this.alertService.showCommonAlertMessage(
+              'GL Account not found',
+              '404'
+            );
+          } else if (res.byteLength === 80) {
+            const parsedJson = JSON.parse(
+              new TextDecoder().decode(res as ArrayBuffer)
+            );
+            this.alertService.showCommonAlertMessage(
+              parsedJson.responseMessage,
+              parsedJson.responseCode
+            );
+          } else if (res.byteLength === 87) {
+            this.alertService.showCommonAlertMessage(
+              'No Transaction History Found',
+              '404'
+            );
+          } else {
+            this.downloadFile(res);
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+  }
 
   downloadFile(res: any): void {
     const fileName = `GL-Account-${this.billerStatementForm?.value.glAccountId}-Statement-Report`;

@@ -91,4 +91,25 @@ export class ReportService {
 
     return this.http.get<any>(resourceUrl, { params });
   }
+  exportGLAccountStatement(
+    startDate: string,
+    endDate: string,
+    glAccountId: string
+  ) {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'core/admin/cbs-report/gl-account-statement/export'
+    );
+
+    const queryParams = {
+      startDate,
+      endDate,
+      glAccountId,
+    };
+
+    const options = this.commonService.toQueryString(queryParams);
+
+    return this.http.get(`${resourceUrl}?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
 }
