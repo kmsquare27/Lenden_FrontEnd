@@ -62,18 +62,10 @@
       >
       </p-dropdown>
     </div>
-    <div
-      class="col-12 col-md-2 mx-auto d-flex justify-content-end align-items-center mt-3"
-    >
+    <div class="col-12 col-md-2 mx-auto d-flex justify-content-end align-items-center mt-3">
       <button class="btn btn-primary" (click)="applyFilter()">Filter</button>
+      <button class="btn btn-primary ms-2" *ngIf="selectedMonth && tcsReportTemp?.length" (click)="exportTcsReport()">Export</button>
     </div>
-  </div>
-  <!-- Export button - only show when month is selected -->
-  <div
-    class="flex justify-end mb-2"
-    *ngIf="selectedMonth && tcsReportTemp?.length"
-  >
-    <button class="btn btn-primary" (click)="exportTcsReport()">Export</button>
   </div>
   <p-table
     [value]="tcsReportTemp"

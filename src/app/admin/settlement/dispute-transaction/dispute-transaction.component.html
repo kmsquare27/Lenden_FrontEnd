@@ -1,0 +1,165 @@
+<div class="card">
+    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+        <div class="limit-list-header__title col-6 text-left">
+            <h3>Dispute Transaction</h3>
+        </div>
+        <div class="user-list-header__action col-6 text-right">
+            <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
+                <i class="pi pi-filter"></i> Filter
+            </button>
+            <button class="btn btn-primary m-1" (click)="exportDisputeTransaction()"
+                [disabled]="isExporting || isLoading">
+                <i class="pi pi-download" *ngIf="!isExporting"></i>
+                <i class="pi pi-spinner pi-spin" *ngIf="isExporting"></i>
+                {{ isExporting ? 'Exporting...' : 'Export' }}
+            </button>
+        </div>
+    </section>
+    <!-- Data table -->
+    <p-table #dataTable [value]="disputeList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+        [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [scrollable]="true">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>SL</th>
+                <th>User</th>
+                <th>Transaction Ref No</th>
+                <th>Features Name</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th class="text-center align-middle">Status</th>
+                <th class="text-center">Action</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-i="rowIndex" let-transaction>
+            <tr>
+                <td>{{ i + 1 }}</td>
+                <td>{{ transaction?.userIdentity }}</td>
+                <td>
+                    <div class="transaction-ref">
+                        {{ transaction?.transactionRefNo | slice: 0:20 }}
+                        <span *ngIf="transaction?.transactionRefNo?.length > 20">...</span>
+                        <button *ngIf="transaction?.transactionRefNo?.length > 20" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text ml-1"
+                            (click)="show(transaction?.transactionRefNo, 'Transaction Ref No')"
+                            pTooltip="View full reference number">
+                        </button>
+                    </div>
+                    <div class="text-muted small">{{ transaction?.journalEntryRef }}</div>
+                </td>
+                <td>
+                    <div class="feature-name">
+                        {{ transaction?.transactionFeatureName | slice: 0:20 }}
+                        <span *ngIf="transaction?.transactionFeatureName?.length > 20">...</span>
+                        <button *ngIf="transaction?.transactionFeatureName?.length > 20" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text ml-1"
+                            (click)="show(transaction?.transactionFeatureName, 'Transaction Feature Name')"
+                            pTooltip="View full feature name">
+                        </button>
+                    </div>
+                </td>
+                <td>
+                    <div class="category-name">
+                        {{ transaction?.transactionCategoryName | slice: 0:20 }}
+                        <span *ngIf="transaction?.transactionCategoryName?.length > 20">...</span>
+                        <button *ngIf="transaction?.transactionCategoryName?.length > 20" pButton pRipple type="button"
+                            icon="pi pi-arrow-up-right" class="p-button-rounded p-button-secondary p-button-text ml-1"
+                            (click)="show(transaction?.transactionCategoryName, 'Transaction Category Name')"
+                            pTooltip="View full category name">
+                        </button>
+                    </div>
+                </td>
+                <td>{{ formatNumberWithFourDecimals(transaction?.transactionAmount) }}</td>
+                <td>{{ transaction?.transactionDate | date : "d' th 'MMM, y" : "Asia/Dhaka" }}</td>
+                <td class="text-center align-middle">
+                    <span [ngClass]="{
+                        'bg-green-100 text-green-800': transaction?.transactionStatus === 'Transaction Successful',
+                        'bg-yellow-100 text-yellow-800': transaction?.transactionStatus === 'Transaction Pending',
+                        'bg-red-100 text-red-800': transaction?.transactionStatus === 'Transaction Failed'
+                    }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+                        {{ transaction?.transactionStatus }}
+                    </span>
+                </td>
+                <td class="text-center">
+                    <div class="btn-wrapper">
+                        <p-button icon="fa-solid fa-check"
+                            styleClass="p-button-rounded p-button-text p-button-success p-button-raised"
+                            pTooltip="Approve" tooltipPosition="top" [disabled]="isResolving"
+                            (onClick)="approveDispute(transaction)">
+                        </p-button>
+                        <p-button icon="fa-solid fa-times"
+                            styleClass="p-button-rounded p-button-text p-button-danger p-button-raised"
+                            pTooltip="Decline" tooltipPosition="top" [disabled]="isResolving"
+                            (onClick)="declineDispute(transaction)">
+                        </p-button>
+                        <p-button icon="pi pi-eye"
+                            styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                            pTooltip="View Details" tooltipPosition="top"
+                            [routerLink]="['/admin/transaction-monitor/details', transaction.transactionRefNo]"></p-button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="10" class="text-center p-4">
+                    <i class="pi pi-inbox" style="font-size: 2rem; color: #ccc;"></i>
+                    <p class="mt-2">No dispute transactions found</p>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<!-- Confirmation Dialog -->
+<p-confirmDialog></p-confirmDialog>
+
+<!-- Filter Overlay Panel -->
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+    <ng-template pTemplate>
+        <div class="col-12 form-container">
+            <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+                <!-- Transaction Reference No -->
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label for="transactionRefNo">Transaction Reference No</label>
+                    <input pInputText placeholder="Filter by transaction reference no" id="transactionRefNo" type="text"
+                        [(ngModel)]="queryModel.transactionRefNo"
+                        (ngModelChange)="queryModel.transactionRefNo = $event?.trim()" />
+                </div>
+
+                <!-- Transaction Category -->
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label for="transactionCategory">Transaction Category</label>
+                    <p-dropdown [options]="transactionCategories" [filter]="true"
+                        (onChange)="getTransactionFeaturesByCategory($event.value)" placeholder="All"
+                        optionLabel="transactionCategoryName" optionValue="transactionCategoryCode"
+                        [(ngModel)]="queryModel.transactionCategoryCode" id="transactionCategory">
+                    </p-dropdown>
+                </div>
+
+                <!-- Transaction Feature -->
+                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+                    <label for="transactionFeature">Transaction Feature</label>
+                    <p-dropdown [options]="transactionFeatures" [filter]="true" placeholder="Select feature"
+                        optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
+                        [(ngModel)]="queryModel.transactionFeatureCode" id="transactionFeature">
+                    </p-dropdown>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+                    <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+                        Reset
+                    </button>
+                    <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>

@@ -10,6 +10,8 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { RefundableComponent } from './refundable/refundable.component';
 import { PendingSettlementComponent } from './pending-settlement/pending-settlement.component';
 import { PaginatorModule } from 'primeng/paginator';
+import { DisputeTransactionComponent } from './dispute-transaction/dispute-transaction.component';
+import { DisputeDetailsListDialogueComponent } from './dispute-details-list-dialogue/dispute-details-list-dialogue.component';
 
 @NgModule({
   declarations: [
@@ -17,6 +19,8 @@ import { PaginatorModule } from 'primeng/paginator';
     SettlementAggregatorListComponent,
     RefundableComponent,
     PendingSettlementComponent,
+    DisputeTransactionComponent,
+    DisputeDetailsListDialogueComponent,
   ],
   imports: [
     CommonModule,

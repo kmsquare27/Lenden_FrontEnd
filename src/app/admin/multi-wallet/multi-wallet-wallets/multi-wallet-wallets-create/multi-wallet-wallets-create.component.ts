@@ -52,10 +52,6 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
       walletTitle: [this.walletDetails?.walletTitle || '', Validators.required],
       walletCode: [this.walletDetails?.walletCode || '', Validators.required],
       walletDescription: [this.walletDetails?.walletDescription || ''],
-      priority: [
-        this.walletDetails?.priority || '',
-        [Validators.required, Validators.min(1)],
-      ],
       userType: [this.walletDetails?.userType || null, Validators.required],
       isActive: [this.walletDetails?.active || '', Validators.required],
     });
@@ -63,7 +59,7 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
 
   submit() {
     if (this.walletForm.invalid) {
-      this.walletForm.markAllAsTouched(); 
+      this.walletForm.markAllAsTouched();
       return;
     }
 
