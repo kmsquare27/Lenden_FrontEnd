@@ -5,7 +5,7 @@
       <i class="pi pi-arrow-left mr-2"></i>
       Back
     </button>
-    <h1 class="text-2xl font-bold text-black">Dispute Details</h1>
+    <h1 class="text-2xl font-bold text-black">Transaction History Details</h1>
   </div>
 
   <div class="w-2/3 bg-white border rounded-lg overflow-hidden mt-6 transaction-details mx-auto"
@@ -119,18 +119,6 @@
           </p>
         </div>
       </div>
-
-      <div class="mt-8 flex space-x-6 justify-center">
-        <button (click)="declineDispute(transactionDetails)"
-          class="px-3 py-2 bg-[#FEF6F8] text-red-600 font-medium rounded border border-[#faabab] hover:bg-red-200">
-          Make Failed
-        </button>
-        <button (click)="approveDispute(transactionDetails)"
-          class="px-3 py-2 bg-green-600 text-white font-medium rounded hover:bg-green-700">
-          Make Success
-        </button>
-      </div>
     </div>
   </div>
 </div>
-<p-confirmDialog></p-confirmDialog>
