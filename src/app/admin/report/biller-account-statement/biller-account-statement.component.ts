@@ -24,6 +24,7 @@ export class BillerAccountStatementComponent implements OnInit {
   billerStatementForm!: FormGroup;
   today: Date = new Date();
   statementData: GlAccountStatementData | null = null;
+  isExporting = false;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -123,6 +124,7 @@ export class BillerAccountStatementComponent implements OnInit {
     if (this.billerStatementForm?.invalid) {
       return;
     }
+    this.isExporting = true;
 
     const startDate = this.formatDate(
       new Date(this.billerStatementForm.value.startDate)
@@ -133,53 +135,72 @@ export class BillerAccountStatementComponent implements OnInit {
     const glAccountId = this.billerStatementForm.value.glAccountId;
 
     this.reportService
-      .exportGLAccountStatement(startDate, endDate, glAccountId)
+      .exportGLAccountStatement(startDate, endDate, glAccountId) // Updated service method name
       .subscribe({
         next: (res: any) => {
-          if (res.byteLength === 79) {
-            this.alertService.showCommonAlertMessage(
-              'GL Account not found',
-              '404'
-            );
-          } else if (res.byteLength === 80) {
-            const parsedJson = JSON.parse(
-              new TextDecoder().decode(res as ArrayBuffer)
-            );
-            this.alertService.showCommonAlertMessage(
-              parsedJson.responseMessage,
-              parsedJson.responseCode
-            );
-          } else if (res.byteLength === 87) {
-            this.alertService.showCommonAlertMessage(
-              'No Transaction History Found',
-              '404'
-            );
+          this.isExporting = false;
+          if (res.byteLength < 100) {
+            // Generic check for small files (likely errors)
+            this.handleExportErrorResponse(res);
           } else {
-            this.downloadFile(res);
+            this.downloadExcelFile(res); // Updated download method
           }
         },
         error: (err: any) => {
+          this.isExporting = false;
           this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
+            err.error?.responseMessage || 'Export failed',
+            err.error?.responseCode || 'ERROR'
           );
         },
       });
   }
+  private handleExportErrorResponse(res: ArrayBuffer): void {
+    try {
+      const decoder = new TextDecoder('utf-8');
+      const decoded = decoder.decode(res);
+      const parsed = JSON.parse(decoded);
+      this.alertService.showCommonAlertMessage(
+        parsed.responseMessage || 'Export failed',
+        parsed.responseCode || 'ERROR'
+      );
+    } catch (e) {
+      this.alertService.showCommonAlertMessage(
+        'Received invalid file data',
+        'ERROR'
+      );
+    }
+  }
 
-  downloadFile(res: any): void {
-    const fileName = `GL-Account-${this.billerStatementForm?.value.glAccountId}-Statement-Report`;
-    const blob = new Blob([res], { type: 'application/pdf' });
+  downloadExcelFile(res: any): void {
+    try {
+      const data =
+        res instanceof ArrayBuffer ? res : new Uint8Array(res).buffer;
+      const blob = new Blob([data], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
 
-    this.ngZone.run(() => {
+      const url = window.URL.createObjectURL(blob);
+      const fileName = `GL-Account-${this.billerStatementForm?.value.glAccountId}-Statement-Report.xlsx`;
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
+      link.href = url;
       link.download = fileName;
-      document.body.append(link);
+      link.style.display = 'none';
+
+      document.body.appendChild(link);
       link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 70000);
-    });
+
+      setTimeout(() => {
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      }, 100);
+    } catch (error) {
+      console.error('Error downloading file:', error);
+      this.alertService.showCommonAlertMessage(
+        'Failed to download Excel file',
+        'ERROR'
+      );
+    }
   }
 
   searchStatement(): void {

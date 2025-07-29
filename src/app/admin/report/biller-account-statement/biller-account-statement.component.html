@@ -1,6 +1,6 @@
 <div class="card">
   <div class="text-lg text-gray-500 mb-4">
-    <h3>GL Account Statement</h3>
+    <h3>Biller Account Statement</h3>
   </div>
   <div>
     <form [formGroup]="billerStatementForm" class="form-container">
@@ -152,32 +152,24 @@
         <table class="p-datatable-table" style="width: 100%">
           <thead class="p-datatable-thead">
             <tr>
-              <th class="p-column-header">Transaction ID</th>
-              <th class="p-column-header">Debit</th>
-              <th class="p-column-header">Credit</th>
-              <th class="p-column-header">Balance</th>
-              <th class="p-column-header">Narration</th>
+              <th class="p-column-header">SI</th>
               <th class="p-column-header">Date & Time</th>
+              <th class="p-column-header">Transaction ID</th>
+              <th class="p-column-header">Narration</th>
+              <th class="p-column-header">Credit</th>
+              <th class="p-column-header">Debit</th>
+              <th class="p-column-header">Balance</th>
             </tr>
           </thead>
           <tbody class="p-datatable-tbody">
             <tr
-              *ngFor="let transaction of statementData.transactionHistory"
+              *ngFor="
+                let transaction of statementData.transactionHistory;
+                let i = index
+              "
               class="p-datatable-row"
             >
-              <td>{{ transaction.transactionId }}</td>
-              <td>
-                {{
-                  transaction.transactionAmount.debitAmount | number : "1.2-4"
-                }}
-              </td>
-              <td>
-                {{
-                  transaction.transactionAmount.creditAmount | number : "1.2-4"
-                }}
-              </td>
-              <td>{{ transaction.balance | number : "1.2-4" }}</td>
-              <td>{{ transaction.narration }}</td>
+              <td>{{ i + 1 }}</td>
               <td class="p-column-title">
                 <div class="text-sm text-gray-900">
                   {{ formatTransactionDate(transaction.date) }}
@@ -186,6 +178,19 @@
                   {{ formatTransactionTime(transaction.time) }}
                 </div>
               </td>
+              <td>{{ transaction.transactionId }}</td>
+              <td>{{ transaction.narration }}</td>
+              <td>
+                {{
+                  transaction.transactionAmount.creditAmount | number : "1.2-4"
+                }}
+              </td>
+              <td>
+                {{
+                  transaction.transactionAmount.debitAmount | number : "1.2-4"
+                }}
+              </td>
+              <td>{{ transaction.balance | number : "1.2-4" }}</td>
             </tr>
           </tbody>
         </table>
