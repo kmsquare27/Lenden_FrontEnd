@@ -5,7 +5,7 @@
   <div>
     <form [formGroup]="statementForm" class="form-container">
       <div
-        class="flex flex-col md:flex-row lg:flex-row lg:justify-between lg:items-end gap-2 2xl:gap-6 w-full"
+        class="flex flex-col md:flex-row lg:flex-row lg:justify-between lg:items-end gap-4 2xl:gap-6 w-full"
       >
         <!-- Left Section: Inputs -->
         <div class="flex flex-wrap lg:flex-nowrap gap-2 w-full lg:w-3/4">
@@ -160,6 +160,7 @@
         <th>From Account</th>
         <th>To Account</th>
         <th>Transaction ID</th>
+        <th>Description</th>
         <th>Credit Amount</th>
         <th>Debit Amount</th>
         <th>Balance</th>
@@ -180,6 +181,7 @@
         <td>{{ row.fromAccount }}</td>
         <td>{{ row.toAccount }}</td>
         <td>{{ row.transactionId }}</td>
+        <td>{{ row.description }}</td>
         <td>{{ row.creditAmount }}</td>
         <td>{{ row.debitAmount }}</td>
         <td>{{ row.balance }}</td>

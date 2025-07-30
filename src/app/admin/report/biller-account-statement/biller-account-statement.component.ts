@@ -9,6 +9,7 @@ import {
   GlAccountStatementResponse,
   GlAccountStatementData,
 } from '../gl-account-statement.model';
+import { JournalService } from '../../journal/journal.service';
 
 @Component({
   selector: 'app-biller-account-statement',
@@ -25,6 +26,7 @@ export class BillerAccountStatementComponent implements OnInit {
   today: Date = new Date();
   statementData: GlAccountStatementData | null = null;
   isExporting = false;
+  glAccounts: { id: number; name: string }[] = [];
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -32,11 +34,43 @@ export class BillerAccountStatementComponent implements OnInit {
     private reportService: ReportService,
     private alertService: AlertService,
     private formBuilder: FormBuilder,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private journalService: JournalService
   ) {}
 
   ngOnInit(): void {
     this.initiateForm();
+    this.loadGlAccounts();
+  }
+
+  loadGlAccounts(): void {
+    this.journalService.getJournalEntries().subscribe({
+      next: (res: any) => {
+        console.log('Full API Response:', res); // Debug log
+
+        // Check if response has the expected nested data structure
+        if (res.data?.data && Array.isArray(res.data.data)) {
+          this.glAccounts = res.data.data.map((account: any) => ({
+            id: account.glAccountId, // Using glAccountId from the response
+            name: account.glAccountName, // Using glAccountName from the response
+          }));
+          console.log('GL Accounts loaded:', this.glAccounts);
+        } else {
+          console.warn('Unexpected response format:', res);
+          this.alertService.showCommonAlertMessage(
+            'Unexpected data format received from server',
+            'ERROR'
+          );
+        }
+      },
+      error: (err) => {
+        console.error('Error loading GL accounts:', err);
+        this.alertService.showCommonAlertMessage(
+          err.error?.responseMessage || 'Error loading GL accounts',
+          err.error?.responseCode || 'ERROR'
+        );
+      },
+    });
   }
 
   initiateForm(): void {
@@ -65,6 +99,13 @@ export class BillerAccountStatementComponent implements OnInit {
     const day = date.getDate().toString().padStart(2, '0');
 
     return `${year}-${month}-${day}`;
+  }
+  getSelectedAccountName(): string {
+    const selectedId = this.billerStatementForm.get('glAccountId')?.value;
+    const selectedAccount = this.glAccounts.find(
+      (account) => account.id === selectedId
+    );
+    return selectedAccount ? selectedAccount.name : '';
   }
 
   checkDateValidity(): void {

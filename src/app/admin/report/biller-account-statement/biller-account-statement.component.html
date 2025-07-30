@@ -5,26 +5,45 @@
   <div>
     <form [formGroup]="billerStatementForm" class="form-container">
       <div
-        class="flex flex-col md:flex-row lg:flex-row lg:justify-between lg:items-end gap-2 2xl:gap-6 w-full"
+        class="flex flex-col md:flex-row lg:flex-row lg:justify-between lg:items-end gap-4 2xl:gap-6 w-full"
       >
         <div class="flex flex-wrap lg:flex-nowrap gap-2 w-full lg:w-3/4">
           <div class="form-group w-full lg:w-[220px] min-w-[180px]">
             <label for="glAccountId" class="block mb-1 text-sm font-medium">
-              GL Account ID <span class="required">*</span>
+              GL Account <span class="required">*</span>
             </label>
-            <input
-              pInputText
-              id="glAccountId"
-              type="text"
-              placeholder="Enter GL Account ID"
+            <p-dropdown
+              [options]="glAccounts"
               formControlName="glAccountId"
-              class="w-full py-[8px] border rounded-md px-3"
-            />
+              optionLabel="name"
+              optionValue="id"
+              placeholder="Select GL Account"
+              [filter]="true"
+              filterBy="name"
+              [showClear]="true"
+              [style]="{ width: '100%' }"
+              inputId="glAccountId"
+              [class]="'w-full border rounded-md'"
+            >
+              <ng-template pTemplate="selectedItem">
+                <div
+                  *ngIf="billerStatementForm.get('glAccountId')?.value"
+                  class="flex align-items-center"
+                >
+                  <div>{{ getSelectedAccountName() }}</div>
+                </div>
+              </ng-template>
+              <ng-template let-account pTemplate="item">
+                <div class="flex align-items-center">
+                  <div>{{ account.name }}</div>
+                </div>
+              </ng-template>
+            </p-dropdown>
             <div
-              *ngIf="billerStatementForm.get('glAccountId')?.errors?.['pattern'] && billerStatementForm.get('glAccountId')?.touched"
+              *ngIf="billerStatementForm.get('glAccountId')?.errors?.['required'] && billerStatementForm.get('glAccountId')?.touched"
               class="text-red-500 text-xs mt-1"
             >
-              Please enter a valid numeric GL Account ID
+              GL Account is required
             </div>
           </div>
 
