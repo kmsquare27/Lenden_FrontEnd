@@ -426,7 +426,6 @@
           <table class="table table-sm table-bordered mb-4">
             <thead>
               <tr>
-                <th>ID</th>
                 <th>Min Amount</th>
                 <th>Max Amount</th>
                 <th>Fixed Charge</th>
@@ -436,7 +435,6 @@
             </thead>
             <tbody>
               <tr *ngFor="let charge of payload.chargeSlabUpdateRequestList">
-                <td>{{ charge.id }}</td>
                 <td>{{ charge.minAmount }}</td>
                 <td>{{ charge.maxAmount }}</td>
                 <td>{{ charge.fixedChargeValue }}</td>
