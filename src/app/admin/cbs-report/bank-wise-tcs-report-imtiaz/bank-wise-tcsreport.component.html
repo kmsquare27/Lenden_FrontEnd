@@ -3,6 +3,9 @@
     <div class="limit-list-header__title col-6 text-left">
       <h3 class="text-2xl">Bank Wise TCS Report</h3>
     </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-primary" *ngIf="selectedMonth && bankReportTemp?.length" (click)="exportBankReport()">Export</button>
+    </div>
   </section>
   <div class="row mb-4">
     <div class="col-12 col-md-4 mx-auto">
@@ -22,9 +25,6 @@
     </div>
   </div>
 
-  <div class="flex justify-end mb-2" *ngIf="selectedMonth && bankReportTemp?.length">
-    <button class="btn btn-primary" (click)="exportBankReport()">Export</button>
-  </div>
   <p-table [value]="bankReportTemp" [lazy]="true" (onLazyLoad)="onLazyLoad($event)" styleClass="p-datatable-sm">
     <ng-template pTemplate="header">
       <tr>

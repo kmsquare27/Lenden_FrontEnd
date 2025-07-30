@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { MenuService } from '../menu.service';
 import { MenuResponse, MenuItem } from '../menu-add.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -27,6 +27,14 @@ export class ApiPermissionAddComponent implements OnInit {
     { label: 'DELETE', value: 4 },
   ];
 
+  // Custom validator to check for spaces in API URL
+  private noSpacesValidator(control: AbstractControl): ValidationErrors | null {
+    if (!control.value) {
+      return null;
+    }
+    return control.value.includes(' ') ? { containsSpaces: true } : null;
+  }
+
   constructor(
     private menuService: MenuService,
     private fb: FormBuilder,
@@ -36,7 +44,7 @@ export class ApiPermissionAddComponent implements OnInit {
       mainMenuId: [null, Validators.required],
       apiType: [1, Validators.required],
       permission: ['', Validators.required],
-      apiUrl: ['', Validators.required],
+      apiUrl: ['', [Validators.required, this.noSpacesValidator.bind(this)]],
       menuLinkId: [null, Validators.required],
     });
   }
@@ -90,6 +98,26 @@ export class ApiPermissionAddComponent implements OnInit {
         );
       }
     );
+  }
+
+  onApiUrlInput(event: any): void {
+    const input = event.target;
+    const valueWithoutSpaces = input.value.replace(/\s/g, '');
+    if (input.value !== valueWithoutSpaces) {
+      this.apiPermissionForm.patchValue({ apiUrl: valueWithoutSpaces });
+      // Trigger validation after removing spaces
+      this.apiPermissionForm.get('apiUrl')?.updateValueAndValidity();
+    }
+  }
+
+  onApiUrlBlur(event: any): void {
+    const input = event.target;
+    const valueWithoutSpaces = input.value.replace(/\s/g, '');
+    if (input.value !== valueWithoutSpaces) {
+      this.apiPermissionForm.patchValue({ apiUrl: valueWithoutSpaces });
+      // Trigger validation after removing spaces
+      this.apiPermissionForm.get('apiUrl')?.updateValueAndValidity();
+    }
   }
 
   onSubmit(): void {

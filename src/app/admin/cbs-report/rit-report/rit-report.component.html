@@ -3,6 +3,9 @@
     <div class="limit-list-header__title col-6 text-left">
       <h3>RIT Report</h3>
     </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button class="btn btn-primary" *ngIf="selectedMonth && selectedYear" (click)="exportRitReport()">Export</button>
+    </div>
   </section>
   <div class="row mb-4">
     <div class="col-12 col-md-4 mx-auto">
@@ -32,10 +35,6 @@
       >
       </p-dropdown>
     </div>
-  </div>
-  <!-- Export button - only show when month and year are selected -->
-  <div class="flex justify-end mb-2" *ngIf="selectedMonth && selectedYear">
-    <button class="btn btn-primary" (click)="exportRitReport()">Export</button>
   </div>
   <p-table
     [value]="ritReportTemp"
