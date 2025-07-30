@@ -1,14 +1,52 @@
+<ul class="layout-menu" [class.search-mode]="layoutService.searchActive">
+  <!-- Logo Section -->
+  <div class="py-2 flex flex-col justify-center items-center mt-[-10px]">
+    <img
+      src="assets/images/logo/white_logo.svg"
+      alt="Logo"
+      class="h-[32px] ml-[-62px]"
+    />
+    <hr class="w-full mt-2" />
+  </div>
 
+  <!-- Search Bar -->
+  <div class="search-container">
+    <span class="p-input-icon-left w-full">
+      <i class="pi pi-search"></i>
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (input)="filterMenuItems()"
+        placeholder="Search menu..."
+        pInputText
+      />
+      <button
+        *ngIf="searchQuery"
+        (click)="clearSearch()"
+        pButton
+        pRipple
+        icon="pi pi-times"
+        class="p-button-text p-button-rounded p-button-plain absolute right-2 top-1/2 transform -translate-y-1/2"
+      ></button>
+    </span>
+  </div>
 
-<ul class="layout-menu">
-    <div class="py-2 flex flex-col justify-center items-center mt-[-10px]">
-        <img src="assets/images/logo/white_logo.svg" alt="Telecash" class="h-[32px] ml-[-62px]">
-        <hr class="w-full mt-2">
-    </div>
-    <ng-container *ngFor="let item of userMenuModel; let i = index;">
-        <li app-menuitem *ngIf="!item.separator" [item]="item" [index]="i" [root]="true">
-            <i class="{{ item.icon }}"></i>
-        </li>
-        <li *ngIf="item.separator" class="menu-separator"></li>
-    </ng-container>
+  <!-- Menu Items -->
+  <ng-container
+    *ngFor="let item of filteredMenuItems || userMenuModel?.[0]?.subMenus || []; let i = index"
+  >
+    <li
+      app-menuitem
+      *ngIf="!item.separator"
+      [item]="item"
+      [index]="i"
+      [root]="true"
+      [ngClass]="{
+        'search-highlight': layoutService.searchActive && item.isSearchResult
+      }"
+    >
+      <i class="{{ item.icon }}"></i>
+    </li>
+    <li *ngIf="item.separator" class="menu-separator"></li>
+  </ng-container>
 </ul>

@@ -9,6 +9,36 @@ import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-menu',
   templateUrl: './app.menu.component.html',
+  styles: [
+    `
+      .search-container {
+        padding: 1rem;
+        background: var(--surface-ground);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+      }
+
+      .search-highlight {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-left: 3px solid var(--primary-color);
+      }
+
+      .search-mode .layout-menu {
+        .layout-menuitem-root-text {
+          display: none;
+        }
+
+        li {
+          margin: 0;
+
+          a {
+            padding: 0.75rem 1rem;
+          }
+        }
+      }
+    `,
+  ],
 })
 export class AppMenuComponent implements OnInit {
   model: any[] = [];
@@ -20,6 +50,8 @@ export class AppMenuComponent implements OnInit {
   roleList: any;
   roleId: any;
   isProd: boolean = false;
+  filteredMenuItems: any[] | null = null;
+  searchQuery: string = '';
 
   constructor(
     public layoutService: LayoutService,
@@ -524,5 +556,43 @@ export class AppMenuComponent implements OnInit {
         );
       },
     });
+  }
+  filterMenuItems() {
+    if (!this.searchQuery) {
+      this.filteredMenuItems = null;
+      this.layoutService.searchActive = false;
+      return;
+    }
+
+    const query = this.searchQuery.toLowerCase();
+    this.layoutService.searchActive = true;
+
+    // Assuming userMenuModel structure from your example
+    const menuItems = this.userMenuModel?.[0]?.subMenus || [];
+
+    this.filteredMenuItems = menuItems
+      .map((item: any) => {
+        const isMainMatch = item.menuName?.toLowerCase().includes(query);
+        const filteredSubMenus = item.subMenus?.filter((sub: any) =>
+          sub.menuName?.toLowerCase().includes(query)
+        );
+
+        if (isMainMatch || (filteredSubMenus && filteredSubMenus.length > 0)) {
+          return {
+            ...item,
+            subMenus: isMainMatch ? item.subMenus : filteredSubMenus,
+            expanded: true, // Force expand in search mode
+            isSearchResult: true,
+          };
+        }
+        return null;
+      })
+      .filter((item: any) => item !== null);
+  }
+
+  clearSearch() {
+    this.searchQuery = '';
+    this.filteredMenuItems = null;
+    this.layoutService.searchActive = false;
   }
 }
