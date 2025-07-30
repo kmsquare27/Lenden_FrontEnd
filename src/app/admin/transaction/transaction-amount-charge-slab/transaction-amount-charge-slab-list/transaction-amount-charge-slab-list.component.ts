@@ -12,6 +12,7 @@ import {
 } from '../transaction-amount-charge-slab.model';
 import { TransactionAmountChargeSlabService } from '../transaction-amount-charge-slab.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-transaction-amount-charge-slab-list',
@@ -32,6 +33,15 @@ export class TransactionAmountChargeSlabListComponent {
   totalItems = 0;
   // page = 1;
   totalSize = 0;
+
+  userTypeOptions = [
+    { userTypeCode: UserType.CUSTOMER, userTypeName: 'Customer' },
+    { userTypeCode: UserType.MERCHANT, userTypeName: 'Merchant' },
+    { userTypeCode: UserType.AGENT, userTypeName: 'Agent' },
+    { userTypeCode: UserType.DISTRIBUTOR, userTypeName: 'Distributor' },
+    { userTypeCode: UserType.DSR, userTypeName: 'DSR' },
+    { userTypeCode: UserType.RETAIL_MERCHANT, userTypeName: 'Retail Merchant' },
+  ];
 
   constructor(
     public router: Router,
@@ -65,10 +75,16 @@ export class TransactionAmountChargeSlabListComponent {
     const model = new ITransactionAmountChargeSlabFilter(0, -1);
     this.chargeService.getFeatureCodeDropDown().subscribe({
       next: (res: any) => {
-        this.configSelectors = [...res.data];
+        this.configSelectors = res.data
+          .filter((feature: any) => feature.isTransactionalFeature === true)
+          .map((feature: any) => ({
+            ...feature,
+            displayName: `${feature.transactionFeatureName} (${feature.userTypeName})`,
+          }));
       },
       error: (err: any) => {
         console.log(err);
+        this.configSelectors = [];
       },
     });
   }
@@ -81,7 +97,7 @@ export class TransactionAmountChargeSlabListComponent {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.transactionFeatureCode) {
+    if (this.queryModel.transactionFeatureCode || this.queryModel.userType) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();

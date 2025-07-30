@@ -1,4 +1,4 @@
-import { QueryModel } from "src/app/shared/common/query.model";
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 export interface ITransactionAmountChargeSlab {
   id?: any;
@@ -15,5 +15,5 @@ export class ITransactionAmountChargeSlabFilter extends QueryModel {
   toDate?: any | null;
   transactionFeatureName?: any | null;
   transactionFeatureCode?: any | null;
+  userType?: any | null;
 }
-
