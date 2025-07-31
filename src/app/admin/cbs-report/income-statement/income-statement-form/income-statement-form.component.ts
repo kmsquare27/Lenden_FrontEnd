@@ -81,11 +81,13 @@ export class IncomeStatementFormComponent implements OnInit {
     private datePipe: DatePipe
   ) {}
 
+  private normalizeDate(date: Date): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
   ngOnInit(): void {
-    const today = new Date();
-    const thirtyDaysAgo = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(today.getDate() - 1);
+    const today = this.normalizeDate(new Date());
+    const thirtyDaysAgo = this.normalizeDate(new Date());
     thirtyDaysAgo.setDate(today.getDate() - 30);
 
     this.maxToDate = today;
@@ -93,11 +95,11 @@ export class IncomeStatementFormComponent implements OnInit {
 
     this.incomeStatementForm = this.formBuilder.group({
       startDate: [thirtyDaysAgo, [Validators.required]],
-      endDate: [yesterday, [Validators.required]],
+      endDate: [today, [Validators.required]],
     });
 
     this.formattedStartDate = this.formatDate(thirtyDaysAgo);
-    this.formattedEndDate = this.formatDate(yesterday);
+    this.formattedEndDate = this.formatDate(today);
     this.selectedStartdate = thirtyDaysAgo;
     this.selectedEndDate = today;
 
@@ -134,8 +136,13 @@ export class IncomeStatementFormComponent implements OnInit {
   }
 
   checkDateValidity() {
-    const startDate = this.incomeStatementForm.get('startDate').value;
-    const endDate = this.incomeStatementForm.get('endDate').value;
+    const startDate = this.normalizeDate(
+      this.incomeStatementForm.get('startDate').value
+    );
+    const endDate = this.normalizeDate(
+      this.incomeStatementForm.get('endDate').value
+    );
+    const today = this.normalizeDate(new Date());
 
     if (startDate && endDate && startDate > endDate) {
       this.incomeStatementForm
@@ -144,7 +151,6 @@ export class IncomeStatementFormComponent implements OnInit {
       this.incomeStatementForm
         .get('endDate')
         .setErrors({ lessThanStartDate: true });
-
       this.alertService.showCommonAlertMessage(
         ErrorMessage.GREATER_THAN_END_DATE,
         ResponseCodeEnum.DATE_ERROR
@@ -154,7 +160,7 @@ export class IncomeStatementFormComponent implements OnInit {
       this.incomeStatementForm.get('endDate').setErrors(null);
     }
 
-    if (startDate && startDate > this.today) {
+    if (startDate && startDate > today) {
       this.incomeStatementForm
         .get('startDate')
         .setErrors({ greaterThanToday: true });
@@ -166,7 +172,7 @@ export class IncomeStatementFormComponent implements OnInit {
       this.incomeStatementForm.get('startDate').setErrors(null);
     }
 
-    if (endDate && endDate > this.today) {
+    if (endDate && endDate > today) {
       this.incomeStatementForm
         .get('endDate')
         .setErrors({ greaterThanToday: true });
@@ -178,7 +184,6 @@ export class IncomeStatementFormComponent implements OnInit {
       this.incomeStatementForm.get('endDate').setErrors(null);
     }
   }
-
   searchIncomeStatement() {
     this.checkDateValidity();
 

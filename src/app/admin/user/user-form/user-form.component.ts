@@ -165,7 +165,7 @@ export class UserFormComponent implements OnInit {
       presentAddress: new FormControl(this.userData?.presentAddress ?? '', [
         Validators.required,
       ]),
-      picture: new FormControl(this.userData?.imageUrl ?? null, [
+      imageUrl: new FormControl(this.userData?.imageUrl ?? null, [
         ...(this.userData ? [] : [Validators.required]), // Required only for new users
       ]),
       permanentAddress: new FormControl(this.userData?.permanentAddress ?? '', [
@@ -213,7 +213,7 @@ export class UserFormComponent implements OnInit {
       gender: this.userData?.gender,
       presentAddress: this.userData?.presentAddress,
       permanentAddress: this.userData?.permanentAddress,
-      picture: this.userData?.imageUrl,
+      imageUrl: this.userData?.imageUrl,
     };
     this.updatedData = {
       userName: this.userForm?.value.userName,
@@ -229,7 +229,7 @@ export class UserFormComponent implements OnInit {
       gender: this.userForm?.value.gender,
       presentAddress: this.userForm?.value.presentAddress,
       permanentAddress: this.userForm?.value.permanentAddress,
-      picture: this.userForm?.value.picture,
+      imageUrl: this.userForm?.value.imageUrl,
     };
     this.displayData = JSON.stringify(this.updatedData);
 
@@ -251,7 +251,6 @@ export class UserFormComponent implements OnInit {
       ...this.userForm?.value,
       roleId: roleId,
       dob: moment(this.userForm?.value.dob).format('YYYY-MM-DD'),
-      imageUrl: this.userForm?.value.picture, // Include picture in payload
     };
     this.userService
       .create(payload, this.displayData, this.remarksDetails)
@@ -346,21 +345,21 @@ export class UserFormComponent implements OnInit {
     }
     this.imagePreview = '';
     if (!this.userForm) return;
-    this.userForm.get('picture')!.setValue(null);
+    this.userForm.get('imageUrl')!.setValue(null);
     const formData = new FormData();
     formData.append('file', file);
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
         if (res.body?.data) {
           if (!this.userForm) return;
-          this.userForm.get('picture')!.setValue(res.body.data);
-          this.userForm.get('picture')!.markAsTouched();
+          this.userForm.get('imageUrl')!.setValue(res.body.data);
+          this.userForm.get('imageUrl')!.markAsTouched();
           this.imagePreview = this.commonService.getImageUrl(res.body.data);
           this.userForm.markAsDirty();
           console.log('Picture uploaded successfully:', {
             fileUrl: res.body.data,
             imagePreview: this.imagePreview,
-            formValue: this.userForm.get('picture')!.value,
+            formValue: this.userForm.get('imageUrl')!.value,
           });
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,

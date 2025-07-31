@@ -252,8 +252,8 @@
             <span
               *ngIf="
                 !userData &&
-                userForm.controls['picture'].touched &&
-                userForm.controls['picture'].invalid
+                userForm.controls['imageUrl'].touched &&
+                userForm.controls['imageUrl'].invalid
               "
               class="text-danger"
             >
@@ -269,7 +269,7 @@
             class="btn btn-primary m-1"
             type="button"
             [disabled]="
-              !userForm.valid || (!userData && !userForm.value.picture)
+              !userForm.valid || (!userData && !userForm.value.imageUrl)
             "
             (click)="userData ? editUserInfo() : AddNewUser()"
           >
