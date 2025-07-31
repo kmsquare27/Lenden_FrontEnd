@@ -102,7 +102,7 @@ export class CustomerService {
       data: payload,
       displayData: JSON.stringify(payload),
       remarksDetails: null,
-      url: `${this.requestUrl}/unscr/update-status/${identity}?${queryString}`,
+      url: `${this.requestUrl}/unscr/update-status/${identity}`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.UNSCR_STATUS_UPDATE,
     };
