@@ -1,17 +1,29 @@
 <div class="col-12">
   <div class="card" *ngIf="statusForm">
-    <div class="card-title">
-      <h3 class="text-muted">
-        Update Status and Group for {{ customerInfo?.userIdentity }}
-      </h3>
-    </div>
+    <div class="card-body">
+      <!-- Header Section -->
+      <div class="row align-items-center mb-4">
+        <div class="col">
+          <div class="d-flex align-items-center">
+            <i class="mdi mdi-account-cog text-primary me-3" style="font-size: 2rem;"></i>
+            <div>
+              <h3 class="mb-0 text-dark fw-bold">Perform Updates: Wallet Status, Group Assignment, and Device Blacklisting</h3>
+              <p class="text-muted mb-0" *ngIf="customerInfo?.userIdentity">
+                Phone: {{customerInfo?.userIdentity}}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4" />
     <div class="col-12">
       <form [formGroup]="statusForm" class="form-container">
         <div
           class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
         >
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="customerStatus">Account Status</label>
+            <label htmlFor="customerStatus">Wallet Status</label>
             <p-dropdown
               [options]="accountStatusOptions"
               placeholder="Select Account Status"
@@ -85,7 +97,7 @@
         </div>
       </form>
     </div>
-    <div class="col-12">
+    <!-- <div class="col-12">
       <form [formGroup]="unscrsForm" class="form-container">
         <div
           class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
@@ -114,7 +126,7 @@
           </div>
         </div>
       </form>
-    </div>
+    </div> -->
     <div class="col-12" *ngIf="isDeviceBinded">
       <form [formGroup]="deviceBlacklistForm" class="form-container">
         <div
