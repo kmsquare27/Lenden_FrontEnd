@@ -175,8 +175,8 @@
               <th class="p-column-header">Date & Time</th>
               <th class="p-column-header">Transaction ID</th>
               <th class="p-column-header">Narration</th>
-              <th class="p-column-header">Credit</th>
               <th class="p-column-header">Debit</th>
+              <th class="p-column-header">Credit</th>
               <th class="p-column-header">Balance</th>
             </tr>
           </thead>
@@ -201,12 +201,12 @@
               <td>{{ transaction.narration }}</td>
               <td>
                 {{
-                  transaction.transactionAmount.creditAmount | number : "1.2-4"
+                  transaction.transactionAmount.debitAmount | number : "1.2-4"
                 }}
               </td>
               <td>
                 {{
-                  transaction.transactionAmount.debitAmount | number : "1.2-4"
+                  transaction.transactionAmount.creditAmount | number : "1.2-4"
                 }}
               </td>
               <td>{{ transaction.balance | number : "1.2-4" }}</td>
