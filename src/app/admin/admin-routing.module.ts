@@ -7,6 +7,7 @@ import { MerchantBulkRegistrationModule } from './merchant-bulk-registration/mer
 import { ServerErrorComponent } from '../core/server-error/server-error.component';
 import { CustomerCareManagmentModule } from './customer-care-managment/customer-care-managment.module';
 import { Breadcrumb } from 'primeng/breadcrumb';
+import { NotFoundComponent } from '../core/not-found/not-found.component';
 
 const routes: Routes = [
   {
@@ -683,6 +684,12 @@ const routes: Routes = [
           ),
         data: { breadcrumb: 'Message Config' },
       },
+      {
+        path: 'not-found',
+        component: NotFoundComponent,
+        data: { breadcrumb: 'Page Not Found' },
+      },
+      { path: 'error/:code', component: ServerErrorComponent },
     ],
   },
 ];
