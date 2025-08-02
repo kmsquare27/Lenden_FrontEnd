@@ -28,7 +28,7 @@
                     </div>
 
                     <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="liabilityAccount">Liability Account <span class="text-red-500">*</span></label>
+                        <label for="liabilityAccount">Liability Account(Debit) <span class="text-red-500">*</span></label>
                         <p-dropdown [options]="glAccounts" placeholder="Select liability account" optionLabel="name"
                             optionValue="id" formControlName="liabilityAccountId" [filter]="true" class="w-full"
                             [disabled]="isLoadingGlAccounts" (onChange)="onLiabilityAccountChange($event)"
@@ -45,7 +45,7 @@
                     </div>
 
                     <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="tcsAccount">TCS Account <span class="text-red-500">*</span></label>
+                        <label for="tcsAccount">TCS Account(Credit) <span class="text-red-500">*</span></label>
                         <p-dropdown [options]="glAccounts" placeholder="Select TCS account" optionLabel="name"
                             optionValue="id" formControlName="tcsAccountId" [filter]="true" class="w-full"
                             [disabled]="isLoadingGlAccounts" (onChange)="onTcsAccountChange($event)"
@@ -65,11 +65,15 @@
                         <label for="toDate">Date <span class="text-red-500">*</span></label>
                         <p-calendar formControlName="toDate" [showIcon]="true" dateFormat="dd/mm/yy" class="w-full"
                             placeholder="Select Date"
-                            [disabled]="!settlementForm.get('transactionFeatureCode')?.value || isLoadingGlAccounts">
+                            [disabled]="!settlementForm.get('transactionFeatureCode')?.value || isLoadingGlAccounts"
+                            [maxDate]="today">
                         </p-calendar>
                         <small *ngIf="settlementForm.get('toDate')?.invalid && settlementForm.get('toDate')?.touched"
                             class="p-error">
                             Date is required
+                        </small>
+                        <small *ngIf="settlementForm.get('toDate')?.hasError('futureDate') && settlementForm.get('toDate')?.touched" class="p-error">
+                            Date cannot be in the future
                         </small>
                     </div>
 
@@ -101,9 +105,12 @@
                     </div>
 
                     <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="remarks">Remarks</label>
+                        <label for="remarks">Remarks <span class="text-red-500">*</span></label>
                         <textarea pInputText class="w-full" rows="3" placeholder="write your message"
                             formControlName="remarks"></textarea>
+                        <small *ngIf="settlementForm.get('remarks')?.invalid && settlementForm.get('remarks')?.touched" class="p-error">
+                            Remarks are required
+                        </small>
                     </div>
                 </div>
                 <!-- <div class="m-3 col-lg-12 col-md-12 col-sm-12 text-center">
@@ -134,7 +141,7 @@
                     Total Transaction: <span class="font-semibold">{{transactionCount === null ? 'N/A' :
                         transactionCount}}</span>
                 </div>
-                <div class="mb-2 text-sm"
+                <!-- <div class="mb-2 text-sm"
                     *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
                     After Transaction Fees Total:
                     <span class="font-semibold">
@@ -145,15 +152,50 @@
                         : 'N/A'
                         }}
                     </span>
-                </div>
+                </div> -->
                 <div class="bg-blue-50 border border-blue-200 rounded p-3 mb-4">
-                    <div class="text-xl text-blue-500">Total due amount</div>
-                    <div class="text-2xl font-bold text-black">
-                        {{ totalAmount === null ? 'N/A' : ('৳ ' + formatNumberWithFourDecimals(totalAmount)) }}
-                    </div>
+                    <div class="text-xl text-blue-500 mb-2">Settlement Summary</div>
+                    <table class="w-full text-sm">
+                        <tr>
+                            <td class="py-1 text-gray-700">Total Due</td>
+                            <td class="py-1 text-right font-semibold">{{ totalAmount === null ? 'N/A' : formatNumberWithFourDecimals(totalAmount) }}</td>
+                        </tr>
+                        <tr *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
+                            <td class="py-1 text-gray-700">Total Charge
+                                <span class="text-xs text-gray-400">({{ settlementForm.get('transactionFee')?.value }}%)</span>
+                            </td>
+                            <td class="py-1 text-right font-semibold">
+                                {{
+                                    (totalAmount !== null && totalAmount !== undefined)
+                                    ? formatNumberWithFourDecimals(totalAmount * settlementForm.get('transactionFee')?.value / 100)
+                                    : 'N/A'
+                                }}
+                            </td>
+                        </tr>
+                        <tr *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
+                            <td colspan="2">
+                                <hr class="my-1 border-gray-300">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 text-blue-500 font-bold">Payment Amount</td>
+                            <td class="py-2 text-right text-2xl font-extrabold text-blue-700">
+                                <span *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
+                                    {{
+                                        (totalAmount !== null && totalAmount !== undefined)
+                                        ? formatNumberWithFourDecimals(totalAmount - (totalAmount * settlementForm.get('transactionFee')?.value / 100))
+                                        : 'N/A'
+                                    }}
+                                </span>
+                                <span *ngIf="settlementForm.get('transactionFee')?.value === null || settlementForm.get('transactionFee')?.value === undefined">
+                                    {{ totalAmount === null ? 'N/A' : formatNumberWithFourDecimals(totalAmount) }}
+                                </span>
+                            </td>
+                        </tr>
+                    </table>
                 </div>
                 <button pButton type="button"
-                    [disabled]="settlementForm.invalid || totalAmount === null || totalAmount === 0"
+                    [disabled]="settlementForm.invalid || totalAmount === null || totalAmount === 0 || isProcessing"
                     (click)="showConfirmationDialog()"
                     class="w-full bg-blue-600 border-blue-600 hover:bg-blue-700 flex items-center justify-center gap-2">
                     <i class="fi fi-rr-credit-card text-white text-lg"></i>
@@ -204,7 +246,7 @@
                     <dd class="font-extrabold text-blue-600 text-right">{{ settlementForm.get('transactionFee')?.value
                         }}%</dd>
                     <dt *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined"
-                        class="font-medium text-gray-500">After Transaction Fees Total</dt>
+                        class="font-medium text-gray-500">Payment Amount</dt>
                     <dd class="text-blue-600 text-right font-extrabold">
                         <span class="font-extrabold text-blue-600">৳</span>
                         {{

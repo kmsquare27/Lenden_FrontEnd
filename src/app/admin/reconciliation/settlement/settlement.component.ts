@@ -4,6 +4,8 @@ import {
   FormControl,
   FormGroup,
   Validators,
+  AbstractControl,
+  ValidationErrors,
 } from '@angular/forms';
 import moment from 'moment';
 import { forkJoin, of } from 'rxjs';
@@ -32,6 +34,8 @@ export class SettlementComponent implements OnInit {
   transactionCount: number = 0;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   displayConfirmationDialog = false;
+  isProcessing = false;
+  today: Date = new Date();
   constructor(
     private fb: FormBuilder,
     private reconciliationService: ReconciliationService,
@@ -43,9 +47,9 @@ export class SettlementComponent implements OnInit {
       transactionFeatureCode: ['', Validators.required],
       liabilityAccountId: ['', Validators.required],
       tcsAccountId: ['', Validators.required],
-      toDate: ['', Validators.required],
+      toDate: ['', [Validators.required, this.noFutureDateValidator]],
       hasTransactionFee: [false],
-      remarks: [''],
+      remarks: ['', Validators.required],
     });
 
     // Dynamically add/remove transactionFee control
@@ -209,6 +213,7 @@ export class SettlementComponent implements OnInit {
   }
 
   private processSettlement() {
+    this.isProcessing = true;
     const remarksDetails = 'Settlement has been processed';
     const formValue = this.settlementForm.value;
     const payload = {
@@ -241,12 +246,14 @@ export class SettlementComponent implements OnInit {
             res.body.responseCode
           );
           this.resetForm();
+          this.isProcessing = false;
         },
         error: (err: any) => {
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode
           );
+          this.isProcessing = false;
         },
       });
   }
@@ -282,5 +289,13 @@ export class SettlementComponent implements OnInit {
       (f) => f.transactionFeatureCode === code
     );
     return feature?.transactionFeatureDescription || 'N/A';
+  }
+
+  // Validator to ensure date is not in the future
+  noFutureDateValidator(control: AbstractControl): ValidationErrors | null {
+    if (!control.value) return null;
+    const inputDate = moment(control.value);
+    const today = moment().endOf('day');
+    return inputDate.isAfter(today) ? { futureDate: true } : null;
   }
 }
