@@ -29,7 +29,7 @@
       [paginator]="true"
       [rows]="10"
       [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="10"
+      [totalRecords]="totalSize"
       [showCurrentPageReport]="true"
       currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
     >
@@ -39,6 +39,7 @@
           <th>Wallet Name</th>
           <th>User Type</th>
           <th>Description</th>
+          <th>Status</th>
           <th>Action</th>
         </tr>
       </ng-template>
@@ -48,6 +49,17 @@
           <td>{{ walletInfo.value }}</td>
           <td>{{ walletInfo.userTypeName }}</td>
           <td>{{ walletInfo.description || "" }}</td>
+          <td>
+            <span
+              [ngClass]="{
+                'bg-green-100 text-green-800': walletInfo.isActive === true,
+                'bg-red-100 text-red-800': walletInfo.isActive === false
+              }"
+              class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+            >
+              {{ walletInfo.isActive ? "ACTIVE" : "INACTIVE" }}
+            </span>
+          </td>
           <td>
             <p-button
               icon="fa-regular fa-pen-to-square"
@@ -71,7 +83,7 @@
     <div class="col-12 form-container">
       <section class="col-12 transaction-filter">
         <div>
-          <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+          <div class="p-fluid p-formgrid grid">
             <div class="field col-12 md:col-12 p-2">
               <label htmlFor="search">Wallet Name</label>
               <input
@@ -91,6 +103,19 @@
                 optionLabel="label"
                 optionValue="value"
                 placeholder="Select User Type"
+                appendTo="body"
+              >
+              </p-dropdown>
+            </div>
+            <div class="field col-12 md:col-12 p-2">
+              <label htmlFor="status">Status</label>
+              <p-dropdown
+                [options]="statusOptions"
+                [(ngModel)]="queryModel.status"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select Status"
+                appendTo="body"
               >
               </p-dropdown>
             </div>
