@@ -1,0 +1,146 @@
+<div class="card min-h-screen">
+  <div class="flex justify-start items-center gap-6 mb-4 w-2/3 ml-2">
+    <button
+      (click)="goBack()"
+      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
+    >
+      <i class="pi pi-arrow-left mr-2"></i>
+      Back
+    </button>
+    <h1 class="text-2xl font-bold text-black">Dispute Details</h1>
+  </div>
+
+  <div
+    class="w-2/3 bg-white border rounded-lg overflow-hidden mt-6 transaction-details mx-auto"
+    *ngIf="transactionDetails"
+  >
+    <div class="bg-[#dadcdf] p-4">
+      <h2 class="text-2xl font-semibold text-gray-800">Transaction Details</h2>
+    </div>
+
+    <div class="p-6">
+      <div class="w-2/3">
+        <p class="text-lg text-[#28364E]">Transaction Reference</p>
+        <div class="px-4 py-2 rounded bg-[#E4EAF1]">
+          {{ transactionDetails.transactionRefNo }}
+        </div>
+      </div>
+
+      <div
+        class="grid grid-cols-1 mt-6 md:grid-cols-3 gap-y-6 gap-x-8 text-lg text-gray-600"
+      >
+        <div>
+          <p class="font-medium text-gray-500">Transaction Category</p>
+          <p class="font-semibold text-gray-800">
+            {{ transactionDetails.transactionCategoryName }}
+          </p>
+        </div>
+
+        <div>
+          <p class="font-medium text-gray-500">Transaction Feature</p>
+          <p class="font-semibold text-gray-800">
+            {{ transactionDetails.transactionFeatureName }}
+          </p>
+        </div>
+
+        <div>
+          <p class="font-medium text-gray-500">Transaction Status</p>
+          <p class="font-semibold text-gray-800">
+            {{ transactionDetails.transactionStatus }}
+          </p>
+        </div>
+
+        <div>
+          <p class="font-medium text-gray-500">Transaction Amount</p>
+          <p class="font-semibold text-gray-800">
+            {{ transactionDetails.transactionAmount }}
+          </p>
+        </div>
+
+        <ng-container *ngIf="transactionDetails.merchantCounterId">
+          <div>
+            <p class="font-medium text-gray-500">Merchant Counter Name</p>
+            <p class="text-gray-800">
+              {{ transactionDetails?.merchantCounterName }}
+            </p>
+          </div>
+          <div>
+            <p class="font-medium text-gray-500">Merchant Counter ID</p>
+            <p class="text-gray-800">
+              {{ transactionDetails?.merchantCounterId }}
+            </p>
+          </div>
+          <div>
+            <p class="font-medium text-gray-500">Merchant Counter No</p>
+            <p class="text-gray-800">
+              {{ transactionDetails?.merchantCounterNo }}
+            </p>
+          </div>
+        </ng-container>
+
+        <div>
+          <p class="font-medium text-gray-500">Charge</p>
+          <p class="text-gray-800">
+            {{ formatNumberWithFourDecimals(transactionDetails.charge) }}
+          </p>
+        </div>
+
+        <div>
+          <p class="font-medium text-gray-500">Fee</p>
+          <p class="text-gray-800">
+            {{ formatNumberWithFourDecimals(transactionDetails.fee) }}
+          </p>
+        </div>
+
+        <div>
+          <p class="font-medium text-gray-500">Grand Total</p>
+          <p class="text-gray-800">
+            {{ formatNumberWithFourDecimals(transactionDetails.grandTotal) }}
+          </p>
+        </div>
+
+        <div>
+          <p class="font-medium text-gray-500">Charge Bearer</p>
+          <p class="text-gray-800">{{ transactionDetails.chargeBearer }}</p>
+        </div>
+
+        <div>
+          <p class="font-medium text-gray-500">VAT</p>
+          <p class="text-gray-800">
+            {{ formatNumberWithFourDecimals(transactionDetails.vat) }}
+          </p>
+        </div>
+
+        <div>
+          <p class="font-medium text-gray-500">User Identity</p>
+          <p class="font-semibold text-gray-800">
+            {{ transactionDetails.userIdentity }}
+          </p>
+        </div>
+
+        <div>
+          <p class="font-medium text-gray-500">Transaction Date</p>
+          <p class="text-gray-800">
+            {{ transactionDetails.transactionDate | date : "yy-M-d, h:mm a" }}
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 flex space-x-6 justify-center">
+        <button
+          (click)="declineDispute(transactionDetails)"
+          class="px-3 py-2 bg-[#FEF6F8] text-red-600 font-medium rounded border border-[#faabab] hover:bg-red-200"
+        >
+          Make Failed
+        </button>
+        <button
+          (click)="approveDispute(transactionDetails)"
+          class="px-3 py-2 bg-green-600 text-white font-medium rounded hover:bg-green-700"
+        >
+          Make Success
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<p-confirmDialog></p-confirmDialog>

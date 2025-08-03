@@ -7,6 +7,7 @@ import { CustomerReportDetailsComponent } from './customer/customer-report-detai
 import { WalletBalanceListComponent } from './wallet-balance/wallet-balance-list/wallet-balance-list.component';
 import { WalletBalanceDetailsComponent } from './wallet-balance/wallet-balance-details/wallet-balance-details.component';
 import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge-transaction-history-list/mobile-recharge-transaction-history-list.component';
+import { BillerAccountStatementComponent } from './biller-account-statement/biller-account-statement.component';
 
 const routes: Routes = [
   {
@@ -41,6 +42,10 @@ const routes: Routes = [
   {
     path: 'mobile-recharge/histroy',
     component: MobileRechargeTransactionHistoryListComponent,
+  },
+  {
+    path: 'biller-account-statement',
+    component: BillerAccountStatementComponent,
   },
 ];
 

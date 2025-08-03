@@ -12,6 +12,7 @@ import { PendingSettlementComponent } from './pending-settlement/pending-settlem
 import { PaginatorModule } from 'primeng/paginator';
 import { DisputeTransactionComponent } from './dispute-transaction/dispute-transaction.component';
 import { DisputeDetailsListDialogueComponent } from './dispute-details-list-dialogue/dispute-details-list-dialogue.component';
+import { DisputeDetailsComponent } from './dispute-details/dispute-details.component';
 
 @NgModule({
   declarations: [
@@ -21,6 +22,7 @@ import { DisputeDetailsListDialogueComponent } from './dispute-details-list-dial
     PendingSettlementComponent,
     DisputeTransactionComponent,
     DisputeDetailsListDialogueComponent,
+    DisputeDetailsComponent,
   ],
   imports: [
     CommonModule,
