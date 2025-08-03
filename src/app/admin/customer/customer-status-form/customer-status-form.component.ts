@@ -341,9 +341,20 @@ export class CustomerStatusFormComponent {
   updateWalletLockStatus() {
     const userIdentity = this.customerInfo.userIdentity;
     const isWalletLock = this.walletLock.value.isWalletLock;
+    const fullName = this.customerInfo.fullName;
+    const displayData = {
+      userIdentity: userIdentity,
+      fullName: fullName,
+      isWalletLock: isWalletLock ? 'Unblocked' : 'Blocked',
+    };
+    const stringifiedDisplayData = JSON.stringify(displayData);
 
     this.customerService
-      .updateWalletLockStatus(userIdentity, isWalletLock)
+      .updateWalletLockStatus(
+        userIdentity,
+        isWalletLock,
+        stringifiedDisplayData
+      )
       .subscribe({
         next: (res: any) => {
           this.alertService.showAlertMessage(
