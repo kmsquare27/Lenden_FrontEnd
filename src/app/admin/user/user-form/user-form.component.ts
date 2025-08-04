@@ -18,6 +18,8 @@ import { AdminUser } from '../user.model';
 import { TempRequestService } from './../../../core/services/temp-request.service';
 import { FileService } from 'src/app/core/services/file.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { catchError, tap } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
 
 @Component({
   selector: 'app-user-form',
@@ -53,13 +55,20 @@ export class UserFormComponent implements OnInit {
 
   ngOnInit(): void {
     const userName = this.activatedRoute?.snapshot?.params['id'];
-    if (userName) {
-      this.getUserInfo(userName);
-    } else {
-      this.getRoles();
-      this.initializeForm();
-    }
-    this.fetchDropdownOptions('GENDER');
+
+    this.fetchDropdownOptions('GENDER').subscribe({
+      next: () => {
+        if (userName) {
+          this.getUserInfo(userName);
+        } else {
+          this.getRoles();
+          this.initializeForm();
+        }
+      },
+      error: (err) => {
+        console.error('Failed to load dropdown options', err);
+      },
+    });
   }
 
   getUserInfo(id: string) {
@@ -113,6 +122,9 @@ export class UserFormComponent implements OnInit {
   }
 
   private initializeForm() {
+    const genderOption = this.dropdownOptions.GENDER.find(
+      (option: any) => option.value === this.userData?.gender
+    );
     this.userForm = new FormGroup({
       id: new FormControl(this.userData?.id ?? null),
       userName: new FormControl(this.userData?.userName ?? '', [
@@ -159,9 +171,7 @@ export class UserFormComponent implements OnInit {
         Validators.pattern('^[0-9]+$'),
         this.nidlengthvalidator.nidLengthValidator(),
       ]),
-      gender: new FormControl(this.userData?.gender ?? '', [
-        Validators.required,
-      ]),
+      gender: new FormControl(genderOption?.key || '', [Validators.required]),
       presentAddress: new FormControl(this.userData?.presentAddress ?? '', [
         Validators.required,
       ]),
@@ -307,23 +317,22 @@ export class UserFormComponent implements OnInit {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
   }
-
-  fetchDropdownOptions(dropdownType: string): void {
-    this.dropdownservice.getDropdownData(dropdownType).subscribe({
-      next: (response: any) => {
+  fetchDropdownOptions(dropdownType: string): Observable<any> {
+    return this.dropdownservice.getDropdownData(dropdownType).pipe(
+      tap((response: any) => {
         if (response?.data) {
           this.dropdownOptions[dropdownType] = response.data;
         }
-      },
-      error: (error) => {
+      }),
+      catchError((error) => {
         this.alertService.showWarningMessage(
           `Failed to load ${dropdownType.toLowerCase()} options`,
           'ERROR'
         );
-      },
-    });
+        return throwError(error);
+      })
+    );
   }
-
   get dobError(): string {
     return AgeValidatorService.getErrorMessage(
       this.userForm?.get('dob') || null

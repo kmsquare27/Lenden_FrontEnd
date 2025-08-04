@@ -345,10 +345,12 @@ export class CustomerService {
   }
   updateWalletLockStatus(
     userIdentity: string,
-    isWalletLock: boolean
+    isWalletLock: boolean,
+    displayData: string
   ): Observable<any> {
     const payload = {
       data: {},
+      displayData: displayData,
       remarksDetails: isWalletLock ? 'Lock request' : 'Unblock request',
       url: `/api/v1/user/settings/unblock/account/${userIdentity}`,
       actionType: ActionTypeEnum.PUT,
