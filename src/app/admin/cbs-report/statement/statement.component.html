@@ -145,11 +145,9 @@
 </div>
 
 <div class="card mt-4" *ngIf="statementData">
-  <h4>Transaction History</h4>
+  <h4 class="text-xl text-gray-500 mb-4">Transaction History</h4>
   <p-table
     [value]="statementData.transactionHistory"
-    [paginator]="true"
-    [rows]="10"
     [responsiveLayout]="'scroll'"
   >
     <ng-template pTemplate="header">
