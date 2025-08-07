@@ -38,6 +38,7 @@
         <th scope="col">Group Code</th> -->
         <th scope="col">Daily Limit</th>
         <th scope="col">Monthly Limit</th>
+        <th scope="col">UserType</th>
 
         <th scope="col" class="text-center">Action</th>
       </tr>
@@ -54,17 +55,32 @@
           {{ limit.transactionFeatureName || limit.transactionFeatureCode }}
         </td>
         <td>{{ limit.groupCode }}</td> -->
-        <td>{{ formatNumberWithFourDecimals(limit.dailyTransactionAmountLimit) }}</td>
-        <td>{{ formatNumberWithFourDecimals(limit.monthlyTransactionAmountLimit) }}</td>
+        <td>
+          {{ formatNumberWithFourDecimals(limit.dailyTransactionAmountLimit) }}
+        </td>
+        <td>
+          {{
+            formatNumberWithFourDecimals(limit.monthlyTransactionAmountLimit)
+          }}
+        </td>
+        <td>{{ limit.userTypeName }}</td>
 
         <td class="text-center">
           <div class="btn-wrapper">
-            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top"
-              [routerLink]="['./', 'details', limit.transactionConfigCode]"></p-button>
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-              pTooltip="Edit" tooltipPosition="top"
-              [routerLink]="['./', 'edit', limit.transactionConfigCode]"></p-button>
+            <p-button
+              icon="pi pi-eye"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details"
+              tooltipPosition="top"
+              [routerLink]="['./', 'details', limit.transactionConfigCode]"
+            ></p-button>
+            <p-button
+              icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit"
+              tooltipPosition="top"
+              [routerLink]="['./', 'edit', limit.transactionConfigCode]"
+            ></p-button>
           </div>
         </td>
       </tr>
