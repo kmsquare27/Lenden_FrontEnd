@@ -692,17 +692,6 @@
             Duplicate wallet priorities are not allowed. Please Assign a
             different priority to each wallet to avoid conflicts.
           </p>
-          <p
-            *ngIf="
-              (selectedFeature?.perTransactionMinimumLimit ||
-                selectedFeature?.perTransactionMaximumLimit) &&
-              !isSlabMode
-            "
-            class="text-[#0083CB] text-lg"
-          >
-            Please Assign a different priority to each wallet to avoid
-            conflicts.
-          </p>
         </ng-container>
 
         <!-- Slab mode messages -->
