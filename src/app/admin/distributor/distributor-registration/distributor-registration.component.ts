@@ -395,18 +395,13 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       !this.dropdownOptions.GENDER ||
       this.dropdownOptions.GENDER.length === 0
     ) {
-      console.error('Gender options not loaded, fetching...');
       await this.fetchDropdownOptions('GENDER');
     }
-    console.log('Gender options loaded:', this.dropdownOptions.GENDER);
 
     const genderLabel = distributorData.ekycData?.gender;
-    console.log('Gender from distributor data:', genderLabel);
 
     // Use the helper method for robust gender matching
     const genderOption = this.mapGenderValue(genderLabel);
-    console.log('Found gender option:', genderOption);
-    console.log('Available gender options:', this.dropdownOptions.GENDER);
 
     const occupationOption = this.dropdownOptions.OCCUPATION.find(
       (opt: DropdownOption) =>
@@ -434,12 +429,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       presentaddress: distributorData.ekycData?.presentAddress || '',
       permanentaddress: distributorData.ekycData?.permanentAddress || '',
     });
-
-    // Log the gender value after patching
-    console.log(
-      'Gender value after patching:',
-      this.basicInfoForm.get('gender')?.value
-    );
 
     // Present Address
     if (distributorData.ekycData?.presentDistrict) {
@@ -930,20 +919,12 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       currentData
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
-
-    // Debug logging for change detection
-    console.log('=== CHANGE DETECTION DEBUG ===');
-    console.log('Has changes:', this.hasChanges);
-    console.log('Changed properties:', changedProperties);
-    console.log('Original data keys:', Object.keys(this.originalData || {}));
-    console.log('Current data keys:', Object.keys(currentData || {}));
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
     if (!this.initialFormValues || !this.originalBankInfo) {
-      console.warn('Initial form values or original bank info not set');
       return changes;
     }
 
@@ -1322,7 +1303,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    console.log('Changed fields with change format:', changes);
     return changes;
   }
 
@@ -1447,15 +1427,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
           this.attachmentInfoForm.markAsDirty();
 
-          // Debug logging for attachment changes
-          console.log(`=== ATTACHMENT CHANGE DETECTED ===`);
-          console.log(`Field: ${fieldName}`);
-          console.log(`New value: ${res.body.data}`);
-          console.log(
-            `Form value after update:`,
-            this.attachmentInfoForm.get(fieldName)?.value
-          );
-
           // Clear the file input
           const fileUpload = this.getFileUploadComponent(fieldName);
           if (fileUpload) {
@@ -1504,10 +1475,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       const changedFields = removeNullAndUndefined(
         this.getChangedFields(this.originalData, formData)
       );
-
-      console.log('changedFields', changedFields);
-      console.log('originalData', this.originalData);
-      console.log('formData', formData);
 
       this.distributorRegistration
         .updateDistributor(changedFields, this.originalData)
@@ -1686,7 +1653,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
           }
         },
         (error) => {
-          console.error('Error fetching thanas:', error);
           this.alertService.showCommonAlertMessage(
             'Error fetching thanas',
             'ERROR'

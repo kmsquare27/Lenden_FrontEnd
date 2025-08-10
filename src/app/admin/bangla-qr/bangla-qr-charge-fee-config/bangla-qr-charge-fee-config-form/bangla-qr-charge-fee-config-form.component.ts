@@ -1,17 +1,15 @@
 import { Component } from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {ActivatedRoute, Router} from "@angular/router";
-import {AlertService} from "../../../../shared/services/alert.service";
-import {ChargeService} from "../../../charges-fees/charge.service";
-import {TransactionFeatureService} from "../../../transaction/transaction-feature/transaction-feature.service";
-import {TransactionCategoryService} from "../../../transaction/transaction-category/transaction-category.service";
-import {
-  TransactionConfigSelectorService
-} from "../../../transaction/transaction-config-selector/transaction-config-selector.service";
-import {TempRequestService} from "../../../../core/services/temp-request.service";
-import {WhiteSpaceValidator} from "../../../../shared/common/common.validations";
-import {catchError, forkJoin, of} from "rxjs";
-import {ResponseCodeEnum} from "../../../../shared/Entity/response.enum";
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AlertService } from '../../../../shared/services/alert.service';
+import { ChargeService } from '../../../charges-fees/charge.service';
+import { TransactionFeatureService } from '../../../transaction/transaction-feature/transaction-feature.service';
+import { TransactionCategoryService } from '../../../transaction/transaction-category/transaction-category.service';
+import { TransactionConfigSelectorService } from '../../../transaction/transaction-config-selector/transaction-config-selector.service';
+import { TempRequestService } from '../../../../core/services/temp-request.service';
+import { WhiteSpaceValidator } from '../../../../shared/common/common.validations';
+import { catchError, forkJoin, of } from 'rxjs';
+import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 interface Group {
   groupCode: string;
   groupName: string;
@@ -19,7 +17,7 @@ interface Group {
 @Component({
   selector: 'app-bangla-qr-charge-fee-config-form',
   templateUrl: './bangla-qr-charge-fee-config-form.component.html',
-  styleUrls: ['./bangla-qr-charge-fee-config-form.component.scss']
+  styleUrls: ['./bangla-qr-charge-fee-config-form.component.scss'],
 })
 export class BanglaQrChargeFeeConfigFormComponent {
   configSelectorForm: FormGroup | any;
@@ -46,7 +44,7 @@ export class BanglaQrChargeFeeConfigFormComponent {
     protected transactionCategoryService: TransactionCategoryService,
     private transactionConfigSelectorService: TransactionConfigSelectorService,
     protected tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getDropDowns();
@@ -62,7 +60,10 @@ export class BanglaQrChargeFeeConfigFormComponent {
   initForm() {
     this.configSelectorForm = this.fb.group({
       id: [],
-      selectorName: ['', [Validators.required, WhiteSpaceValidator.cannotContainOnlySpace]],
+      selectorName: [
+        '',
+        [Validators.required, WhiteSpaceValidator.cannotContainOnlySpace],
+      ],
       transactionFeatureCode: ['', Validators.required],
       transactionCategoryCode: ['', Validators.required],
       senderGroupCode: ['', Validators.required],
@@ -73,13 +74,21 @@ export class BanglaQrChargeFeeConfigFormComponent {
 
   private getDropDowns() {
     forkJoin({
-      categories: this.chargeService.getCategoryCodeDropDown().pipe(catchError(error => of(error))),
+      categories: this.chargeService
+        .getCategoryCodeDropDown()
+        .pipe(catchError((error) => of(error))),
       // features: this.chargeService.getFeatureCodeDropDown().pipe(catchError(error => of(error))),
-      groups: this.chargeService.getGroupListDrowpDown().pipe(catchError(error => of(error))),
-      groups2: this.chargeService.getGroupListDrowpDown2().pipe(catchError(error => of(error))),
-      channelTypes: this.transactionConfigSelectorService.channelTypes().pipe(catchError(error => of(error))),
+      groups: this.chargeService
+        .getGroupListDrowpDown()
+        .pipe(catchError((error) => of(error))),
+      groups2: this.chargeService
+        .getGroupListDrowpDown2()
+        .pipe(catchError((error) => of(error))),
+      channelTypes: this.transactionConfigSelectorService
+        .channelTypes()
+        .pipe(catchError((error) => of(error))),
     }).subscribe((res: any) => {
-      this.transactionCategories = [...res.categories.data]
+      this.transactionCategories = [...res.categories.data];
       // this.transactionFeatures = [...res.features.data];
       this.groups = [...res.groups.data];
       this.groupsreceiver = [...res.groups.data, ...res.groups2.data];
@@ -88,40 +97,41 @@ export class BanglaQrChargeFeeConfigFormComponent {
         uniqueGroupsMap.set(group.groupCode, group);
       });
       const uniqueGroups: Group[] = Array.from(uniqueGroupsMap.values());
-      this.groupsreceiver=uniqueGroups;
+      this.groupsreceiver = uniqueGroups;
       this.channelTypes = [...res.channelTypes.body.data];
-    })
+    });
   }
 
   getDetails(id: string | any): void {
-    this.transactionConfigSelectorService.find(id)
-      .subscribe({
-        next: (res: any) => {
-          this.initForm();
-          this.transactionConfigSelector = res.body.data;
-          console.log(this.transactionConfigSelector);
-          // this.getTransactionCategories();
-          this.getTransactionFeaturesByCategory(this.transactionConfigSelector.transactionCategoryCode);
-          this.getChannelTypes();
-          this.updateForm(this.transactionConfigSelector);
-        },
-        error: (err: any) => console.log(err)
-      })
+    this.transactionConfigSelectorService.find(id).subscribe({
+      next: (res: any) => {
+        this.initForm();
+        this.transactionConfigSelector = res.body.data;
+        // this.getTransactionCategories();
+        this.getTransactionFeaturesByCategory(
+          this.transactionConfigSelector.transactionCategoryCode
+        );
+        this.getChannelTypes();
+        this.updateForm(this.transactionConfigSelector);
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
   updateForm(data: any) {
     this.configSelectorForm.patchValue(data);
   }
 
   getTransactionCategories() {
-    this.transactionCategoryService.query()
-      .subscribe({
-        next: (res: any) => {
-          this.transactionCategories = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.transactionCategoryService.query().subscribe({
+      next: (res: any) => {
+        this.transactionCategories = [...res.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   getTransactionFeaturesByCategory(categoryCode: any) {
@@ -130,13 +140,19 @@ export class BanglaQrChargeFeeConfigFormComponent {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.transactionFeatures = [...res?.body?.data];
         } else {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
   getChannelTypes() {
     this.transactionConfigSelectorService.channelTypes().subscribe({
@@ -144,32 +160,56 @@ export class BanglaQrChargeFeeConfigFormComponent {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.channelTypes = [...res?.body?.data];
         } else {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   loadData() {
     this.previousData = {
       selectorName: this.transactionConfigSelector?.selectorName,
-      transactionCategoryName: this.getTransactionCategoryName(this.transactionConfigSelector?.transactionCategoryCode),
-      transactionFeatureName: this.previousData?.transactionFeatureName || this.getTransactionFeatureName(this.transactionConfigSelector?.transactionFeatureCode),
-      senderGroupName: this.getGroupName(this.transactionConfigSelector?.senderGroupCode),
-      receiverGroupName: this.getGroupName(this.transactionConfigSelector?.receiverGroupCode),
-      channelType: this.transactionConfigSelector?.channelType
+      transactionCategoryName: this.getTransactionCategoryName(
+        this.transactionConfigSelector?.transactionCategoryCode
+      ),
+      transactionFeatureName:
+        this.previousData?.transactionFeatureName ||
+        this.getTransactionFeatureName(
+          this.transactionConfigSelector?.transactionFeatureCode
+        ),
+      senderGroupName: this.getGroupName(
+        this.transactionConfigSelector?.senderGroupCode
+      ),
+      receiverGroupName: this.getGroupName(
+        this.transactionConfigSelector?.receiverGroupCode
+      ),
+      channelType: this.transactionConfigSelector?.channelType,
     };
 
     this.updatedData = {
       selectorName: this.configSelectorForm?.value.selectorName,
-      transactionCategoryName: this.getTransactionCategoryName(this.configSelectorForm?.value.transactionCategoryCode),
-      transactionFeatureName: this.getTransactionFeatureName(this.configSelectorForm?.value.transactionFeatureCode),
-      senderGroupName: this.getGroupName(this.configSelectorForm?.value.senderGroupCode),
-      receiverGroupName: this.getGroupName(this.configSelectorForm?.value.receiverGroupCode),
-      channelType: this.configSelectorForm?.value.channelType
+      transactionCategoryName: this.getTransactionCategoryName(
+        this.configSelectorForm?.value.transactionCategoryCode
+      ),
+      transactionFeatureName: this.getTransactionFeatureName(
+        this.configSelectorForm?.value.transactionFeatureCode
+      ),
+      senderGroupName: this.getGroupName(
+        this.configSelectorForm?.value.senderGroupCode
+      ),
+      receiverGroupName: this.getGroupName(
+        this.configSelectorForm?.value.receiverGroupCode
+      ),
+      channelType: this.configSelectorForm?.value.channelType,
     };
   }
 
@@ -177,47 +217,79 @@ export class BanglaQrChargeFeeConfigFormComponent {
     this.loadData();
 
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
       this.displayData = JSON.stringify(this.updatedData);
-      console.log(this.remarksDetails);
 
-      if(this.remarksDetails.startsWith('F')) {
-        this.transactionConfigSelectorService.update(this.configSelectorForm?.value, this.displayData, this.remarksDetails).subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            this.previousState();
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          }
-        })
+      if (this.remarksDetails.startsWith('F')) {
+        this.transactionConfigSelectorService
+          .update(
+            this.configSelectorForm?.value,
+            this.displayData,
+            this.remarksDetails
+          )
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+              this.previousState();
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
       } else {
-        this.alertService.showCommonAlertMessage("You haven't made any changes");
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
       }
     } else {
-      this.remarksDetails = "New data has been created";
+      this.remarksDetails = 'New data has been created';
 
       this.displayData = JSON.stringify(this.updatedData);
       delete this.configSelectorForm?.value.id;
 
-      this.transactionConfigSelectorService.create(this.configSelectorForm?.value, this.displayData, this.remarksDetails).subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          this.previousState();
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+      this.transactionConfigSelectorService
+        .create(
+          this.configSelectorForm?.value,
+          this.displayData,
+          this.remarksDetails
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.previousState();
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     }
   }
 
   getTransactionCategoryName(transactionCategoryCode: any) {
-    return this.transactionCategories.find((el: any) => el.transactionCategoryCode === transactionCategoryCode)?.transactionCategoryName;
+    return this.transactionCategories.find(
+      (el: any) => el.transactionCategoryCode === transactionCategoryCode
+    )?.transactionCategoryName;
   }
 
   getTransactionFeatureName(transactionFeatureCode: any) {
-    return this.transactionFeatures.find((el: any) => el.transactionFeatureCode === transactionFeatureCode)?.transactionFeatureName;
+    return this.transactionFeatures.find(
+      (el: any) => el.transactionFeatureCode === transactionFeatureCode
+    )?.transactionFeatureName;
   }
 
   getGroupName(groupCode: any) {

@@ -8,10 +8,9 @@ import { EncryptionService } from 'src/app/auth/encryption.service';
 @Component({
   selector: 'app-user-change-passsword',
   templateUrl: './user-change-passsword.component.html',
-  styleUrls: ['./user-change-passsword.component.scss']
+  styleUrls: ['./user-change-passsword.component.scss'],
 })
 export class UserChangePassswordComponent {
-
   changePasswordForm: FormGroup = this.fb.group({
     currentPassword: ['', [Validators.required, Validators.minLength(6)]],
     newPassword: ['', [Validators.required, Validators.minLength(6)]],
@@ -23,17 +22,19 @@ export class UserChangePassswordComponent {
     private alertService: AlertService,
     private accountService: AccountService,
     private encryptionService: EncryptionService
-  ) { }
-
+  ) {}
 
   ngOnInit() {
-    this.changePasswordForm = this.fb.group({
-      currentPassword: ['', [Validators.required, Validators.minLength(6)]],
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
-    }, {
-      validator: this.customValidator // Custom validator to check passwords
-    });
+    this.changePasswordForm = this.fb.group(
+      {
+        currentPassword: ['', [Validators.required, Validators.minLength(6)]],
+        newPassword: ['', [Validators.required, Validators.minLength(6)]],
+        confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
+      },
+      {
+        validator: this.customValidator, // Custom validator to check passwords
+      }
+    );
   }
 
   customValidator(formGroup: FormGroup) {
@@ -42,7 +43,9 @@ export class UserChangePassswordComponent {
     const confirmPassword = formGroup.get('confirmPassword')?.value;
 
     if (currentPassword === newPassword && newPassword !== '') {
-      formGroup.get('confirmPassword')?.setErrors({ currentEqualsNewPassword: true });
+      formGroup
+        .get('confirmPassword')
+        ?.setErrors({ currentEqualsNewPassword: true });
     } else {
       formGroup.get('confirmPassword')?.setErrors(null);
     }
@@ -56,12 +59,15 @@ export class UserChangePassswordComponent {
 
   submit(): void {
     if (this.changePasswordForm.valid) {
-      const currentPassword = this.changePasswordForm.get('currentPassword')?.value;
+      const currentPassword =
+        this.changePasswordForm.get('currentPassword')?.value;
       const newPassword = this.changePasswordForm.get('newPassword')?.value;
-      const confirmPassword = this.changePasswordForm.get('confirmPassword')?.value;
+      const confirmPassword =
+        this.changePasswordForm.get('confirmPassword')?.value;
 
       if (currentPassword != newPassword && newPassword === confirmPassword) {
-        const { currentPassword, newPassword, confirmPassword } = this.changePasswordForm.value;
+        const { currentPassword, newPassword, confirmPassword } =
+          this.changePasswordForm.value;
         this.accountService
           .changePassword({
             currentPassword: this.encryptionService.encrypt(currentPassword),
@@ -70,7 +76,6 @@ export class UserChangePassswordComponent {
           })
           .subscribe({
             next: (res: any) => {
-              console.log(res);
               if (res) {
                 this.alertService.showCommonAlertMessage(
                   res.responseMessage,
@@ -88,7 +93,10 @@ export class UserChangePassswordComponent {
         // this.alertService.showCommonAlertMessage("Current password and new password should not be the same.", 'error');
       } else {
         // this.alertService.showCommonAlertMessage("Password changed successfully.", 'success');
-        this.alertService.showCommonAlertMessage("Current password and new password should not be the same.", 'error');
+        this.alertService.showCommonAlertMessage(
+          'Current password and new password should not be the same.',
+          'error'
+        );
       }
     }
   }

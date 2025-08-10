@@ -70,7 +70,6 @@ export class AppConfigListComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error loading app configs:', error);
         this.alertService.showCommonAlertMessage(
           error.error?.responseMessage || 'Error loading app configurations',
           'error'
@@ -107,7 +106,6 @@ export class AppConfigListComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error loading app config:', error);
         this.alertService.showCommonAlertMessage(
           error.error?.responseMessage ||
             'Error loading app configuration details',

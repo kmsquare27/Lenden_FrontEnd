@@ -4,17 +4,32 @@ import { Router, ActivatedRoute, ParamMap, Data } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Observable, combineLatest, tap, switchMap } from 'rxjs';
-import { SORT, DEFAULT_SORT_DATA, ASC, DESC } from 'src/app/config/navigation.constants';
-import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'src/app/config/pagination.constants';
+import {
+  SORT,
+  DEFAULT_SORT_DATA,
+  ASC,
+  DESC,
+} from 'src/app/config/navigation.constants';
+import {
+  ITEMS_PER_PAGE,
+  PAGE_HEADER,
+  TOTAL_COUNT_RESPONSE_HEADER,
+} from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IBillingIntegration, IBillingIntegrationFilter } from '../billing-integration.model';
-import { BillingIntegrationService, EntityArrayResponseType } from '../billing-integration.service';
+import {
+  IBillingIntegration,
+  IBillingIntegrationFilter,
+} from '../billing-integration.model';
+import {
+  BillingIntegrationService,
+  EntityArrayResponseType,
+} from '../billing-integration.service';
 
 @Component({
   selector: 'app-billing-integration-list',
   templateUrl: './billing-integration-list.component.html',
-  styleUrls: ['./billing-integration-list.component.scss']
+  styleUrls: ['./billing-integration-list.component.scss'],
 })
 export class BillingIntegrationListComponent {
   billingIntegrations: IBillingIntegration[] | any[] = [];
@@ -54,8 +69,8 @@ export class BillingIntegrationListComponent {
     private alertService: AlertService,
     protected confirmationService: ConfirmationService,
     protected commonService: CommonService,
-    protected billingIntegrationService: BillingIntegrationService,
-  ) { }
+    protected billingIntegrationService: BillingIntegrationService
+  ) {}
 
   ngOnInit(): void {
     this.getAggregatorList();
@@ -68,41 +83,41 @@ export class BillingIntegrationListComponent {
   }
 
   getAggregatorList() {
-    this.commonService.aggregatorList()
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-          this.aggregators = res.body.data;
-        },
-        error: (err: any) => console.log(err)
-      })
+    this.commonService.aggregatorList().subscribe({
+      next: (res: any) => {
+        this.aggregators = res.body.data;
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   getLabel(type: any, value: any) {
-   return type.find((el: any) => el.value === value)?.name;
+    return type.find((el: any) => el.value === value)?.name;
   }
   getAggregatorLabel(type: any, value: any) {
-   return type.find((el: any) => el.aggregatorCode === value)?.aggregatorName;
+    return type.find((el: any) => el.aggregatorCode === value)?.aggregatorName;
   }
 
   protected getList(): void {
-    this.billingIntegrationService.query(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.billingIntegrations = [...res.data.data];
-          console.log(this.billingIntegrations);
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.billingIntegrationService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.data.currentPage;
+        this.queryModel.pageSize = res.data.pageSize;
+        this.totalSize = res.data.totalItems;
+        this.billingIntegrations = [...res.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -111,11 +126,14 @@ export class BillingIntegrationListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
 
-    
     if (
       this.queryModel.featureCode ||
       this.queryModel.aggregatorCode ||
@@ -151,7 +169,7 @@ export class BillingIntegrationListComponent {
       },
       reject: () => {
         this.alertService.showWarningMessage();
-      }
+      },
     });
   }
 }

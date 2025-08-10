@@ -9,10 +9,9 @@ import { BankManagementService } from '../bank-management.service';
 @Component({
   selector: 'app-bank-info-list',
   templateUrl: './bank-info-list.component.html',
-  styleUrls: ['./bank-info-list.component.scss']
+  styleUrls: ['./bank-info-list.component.scss'],
 })
 export class BankInfoListComponent implements OnInit {
-
   queryModel: BankFilter = new BankFilter(0, 10);
   totalSize: number = 0;
   bankList: any[] = [];
@@ -21,12 +20,13 @@ export class BankInfoListComponent implements OnInit {
   maxToDate: any = new Date();
   minToDate: any;
 
-  constructor(private bankService: BankManagementService,
-    private commonService:CommonService,
-    private alertService: AlertService) { }
+  constructor(
+    private bankService: BankManagementService,
+    private commonService: CommonService,
+    private alertService: AlertService
+  ) {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -37,48 +37,49 @@ export class BankInfoListComponent implements OnInit {
   fetchBankList() {
     this.bankService.getBankList(this.queryModel).subscribe({
       next: (res: any) => {
-        console.log(res.data);
-        
-        if(res.data === null){
+        if (res.data === null) {
           this.bankList = [];
-        }
-        else {
+        } else {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
-        
+
           this.bankList = [...res.data.data];
-          }
+        }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   loadData(event: LazyLoadEvent) {
-    this.queryModel = {...this.commonService.getPaginationQuery(event, this.queryModel)}
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.fetchBankList();
   }
 
-  onFilter(op:OverlayPanel, event:any) {
-    if(
+  onFilter(op: OverlayPanel, event: any) {
+    if (
       this.queryModel.instituteCode ||
       this.queryModel.instituteName ||
       this.queryModel.operationType ||
       (this.queryModel.fromDate && this.queryModel.toDate)
-      ) {
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.fetchBankList();
-      op.toggle(event)
+      op.toggle(event);
     }
   }
 
-  onReset (op:OverlayPanel, event:any) {
+  onReset(op: OverlayPanel, event: any) {
     op.toggle(event);
     this.queryModel = new BankFilter(0, 10);
     this.fetchBankList();
   }
-
 }

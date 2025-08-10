@@ -1,25 +1,24 @@
 import { Component } from '@angular/core';
 import {
   ITransactionConfigSelector,
-  ITransactionConfigSelectorFilter
-} from "../../../transaction/transaction-config-selector/transaction-config-selector.model";
-import {ITEMS_PER_PAGE} from "../../../../config/pagination.constants";
-import {ActivatedRoute, Router} from "@angular/router";
-import {AlertService} from "../../../../shared/services/alert.service";
-import {CommonService} from "../../../../shared/services/common.service";
-import {
-  TransactionConfigSelectorService
-} from "../../../transaction/transaction-config-selector/transaction-config-selector.service";
-import {LazyLoadEvent} from "primeng/api";
-import {OverlayPanel} from "primeng/overlaypanel";
+  ITransactionConfigSelectorFilter,
+} from '../../../transaction/transaction-config-selector/transaction-config-selector.model';
+import { ITEMS_PER_PAGE } from '../../../../config/pagination.constants';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AlertService } from '../../../../shared/services/alert.service';
+import { CommonService } from '../../../../shared/services/common.service';
+import { TransactionConfigSelectorService } from '../../../transaction/transaction-config-selector/transaction-config-selector.service';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
 
 @Component({
   selector: 'app-bangla-qr-charge-fee-config-list',
   templateUrl: './bangla-qr-charge-fee-config-list.component.html',
-  styleUrls: ['./bangla-qr-charge-fee-config-list.component.scss']
+  styleUrls: ['./bangla-qr-charge-fee-config-list.component.scss'],
 })
 export class BanglaQrChargeFeeConfigListComponent {
-  queryModel: ITransactionConfigSelectorFilter = new ITransactionConfigSelectorFilter(0, 10);
+  queryModel: ITransactionConfigSelectorFilter =
+    new ITransactionConfigSelectorFilter(0, 10);
   transactionConfigSelectors: ITransactionConfigSelector[] | any[] = [];
   isLoading = false;
 
@@ -34,7 +33,7 @@ export class BanglaQrChargeFeeConfigListComponent {
   status = [
     { name: 'Active', value: 'true' },
     { name: 'Inactive', value: 'false' },
-  ]
+  ];
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();
@@ -46,9 +45,9 @@ export class BanglaQrChargeFeeConfigListComponent {
     private alertService: AlertService,
     protected commonService: CommonService,
     protected transactionConfigSelectorService: TransactionConfigSelectorService
-  ) { }
+  ) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -57,22 +56,23 @@ export class BanglaQrChargeFeeConfigListComponent {
   }
 
   protected getList() {
-    this.transactionConfigSelectorService.query(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.transactionConfigSelectors = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.transactionConfigSelectorService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.data.currentPage;
+        this.queryModel.pageSize = res.data.pageSize;
+        this.totalSize = res.data.totalItems;
+        this.transactionConfigSelectors = [...res.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -81,10 +81,13 @@ export class BanglaQrChargeFeeConfigListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
-
 
     if (
       this.queryModel.transactionCategoryCode ||
@@ -92,8 +95,7 @@ export class BanglaQrChargeFeeConfigListComponent {
       this.queryModel.selectorName ||
       this.queryModel.senderGroupCode ||
       this.queryModel.receiverGroupCode ||
-      (this.queryModel.fromDate &&
-        this.queryModel.toDate)
+      (this.queryModel.fromDate && this.queryModel.toDate)
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
