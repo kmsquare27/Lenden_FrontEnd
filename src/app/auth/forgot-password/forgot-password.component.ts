@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AccountService } from 'src/app/auth/account.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { EncryptionService } from 'src/app/auth/encryption.service';
 
 declare var grecaptcha: any;
 
@@ -13,7 +16,7 @@ export class ForgotPasswordComponent implements OnInit {
   totalSteps = 4;
   forgotPasswordForm: FormGroup;
   securityQuestionKey: number = 2; // 1 for UserIdentity, 2 for Date of Birth
-  securityQuestionText: string = '';
+  securityQuestionText: string = 'What is your date of birth?';
   maxDate: Date = new Date();
 
   steps = ['Step 1', 'Step 2', 'Step 3', 'Step 4'];
@@ -39,19 +42,50 @@ export class ForgotPasswordComponent implements OnInit {
     },
   ];
 
-  constructor(private fb: FormBuilder) {
-    this.forgotPasswordForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      recaptcha: [''],
-      otp: ['', Validators.required],
-      securityAnswer: ['', Validators.required],
-      newPassword: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', Validators.required],
-    });
+  constructor(
+    private fb: FormBuilder,
+    private accountService: AccountService,
+    private alertService: AlertService,
+    private encryptionService: EncryptionService
+  ) {
+    this.forgotPasswordForm = this.fb.group(
+      {
+        email: ['', [Validators.required, Validators.email]],
+        recaptcha: [''],
+        otp: ['', Validators.required],
+        securityAnswer: ['', Validators.required],
+        newPassword: ['', [Validators.required, Validators.minLength(8)]],
+        confirmPassword: ['', Validators.required],
+      },
+      {
+        validator: this.customPasswordValidator, // Custom validator for password requirements
+      }
+    );
   }
 
   ngOnInit() {
     this.loadRecaptchaScript();
+  }
+
+  customPasswordValidator(formGroup: FormGroup) {
+    const newPassword = formGroup.get('newPassword')?.value;
+    const confirmPassword = formGroup.get('confirmPassword')?.value;
+
+    // Password requirements: at least 1 lowercase, 1 uppercase, 1 number, 1 special character, min 8 characters
+    const passwordRegex =
+      /^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$/;
+    if (newPassword && !passwordRegex.test(newPassword)) {
+      formGroup.get('newPassword')?.setErrors({ passwordRequirements: true });
+    } else {
+      formGroup.get('newPassword')?.setErrors(null);
+    }
+
+    // Check if passwords match
+    if (newPassword !== confirmPassword) {
+      formGroup.get('confirmPassword')?.setErrors({ passwordsNotMatch: true });
+    } else {
+      formGroup.get('confirmPassword')?.setErrors(null);
+    }
   }
 
   loadRecaptchaScript() {
@@ -66,9 +100,8 @@ export class ForgotPasswordComponent implements OnInit {
     script.defer = true;
     document.head.appendChild(script);
   }
+
   onRecaptchaClick() {
-    // This will be called when the reCAPTCHA is clicked
-    // We'll manually set the form control value when verification is complete
     setTimeout(() => {
       if (grecaptcha && grecaptcha.getResponse()) {
         this.forgotPasswordForm
@@ -78,6 +111,7 @@ export class ForgotPasswordComponent implements OnInit {
       }
     }, 500);
   }
+
   getMaskedEmail(): string {
     const email = this.forgotPasswordForm.get('email')?.value;
     if (email) {
@@ -92,7 +126,6 @@ export class ForgotPasswordComponent implements OnInit {
   nextStep() {
     if (this.currentStep < this.totalSteps) {
       this.currentStep++;
-      console.log(this.currentStep);
     }
   }
 
@@ -116,11 +149,12 @@ export class ForgotPasswordComponent implements OnInit {
         return '';
     }
   }
+
   onOtpInput(event: Event) {
     const input = event.target as HTMLInputElement;
     const nextInput = input.nextElementSibling as HTMLInputElement;
 
-    input.value = input.value.replace(/[^0-9]/g, ''); // Only allow numbers
+    input.value = input.value.replace(/[^0-9]/g, '');
 
     const inputs = Array.from(
       document.querySelectorAll<HTMLInputElement>('input[data-index]')
@@ -132,6 +166,7 @@ export class ForgotPasswordComponent implements OnInit {
       nextInput.focus();
     }
   }
+
   onOtpKeydown(event: KeyboardEvent) {
     const input = event.target as HTMLInputElement;
     if (event.key === 'Backspace' && !input.value) {
@@ -143,11 +178,35 @@ export class ForgotPasswordComponent implements OnInit {
   }
 
   resendCode() {
-    // Implement resend code logic here
     console.log('Resend OTP clicked');
   }
 
   submit() {
-    // Handle password reset logic
+    if (this.forgotPasswordForm.valid) {
+      const { newPassword, confirmPassword } = this.forgotPasswordForm.value;
+      if (newPassword === confirmPassword) {
+        this.accountService
+          .changePassword({
+            newPassword: this.encryptionService.encrypt(newPassword),
+            confirmPassword: this.encryptionService.encrypt(confirmPassword),
+          })
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showCommonAlertMessage(
+                res.responseMessage,
+                res.responseCode
+              );
+              this.forgotPasswordForm.reset();
+              this.currentStep = 1; // Reset to first step or redirect as needed
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
+      }
+    }
   }
 }
