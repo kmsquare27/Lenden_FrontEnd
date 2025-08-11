@@ -8,16 +8,32 @@ import { SignatoryHierarchyService } from '../signatory-hierarchy.service';
 import { ISignatoryHierarchyUserModel } from '../signatory.model';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
-type HierarchyLevel = 'numberOfChecker2' | 'numberOfChecker3' | 'numberOfChecker4' | 'numberOfChecker5' | 'numberOfChecker6' | 'numberOfChecker7' | 'numberOfChecker8' | 'numberOfChecker9' | 'numberOfApprover'
-type HierarchyLevelMax = 'numberOfChecker2Max' | 'numberOfChecker3Max' | 'numberOfChecker4Max' | 'numberOfChecker5Max' | 'numberOfChecker6Max' | 'numberOfChecker7Max' | 'numberOfChecker8Max' | 'numberOfChecker9Max' | 'numberOfApproverMax'
+type HierarchyLevel =
+  | 'numberOfChecker2'
+  | 'numberOfChecker3'
+  | 'numberOfChecker4'
+  | 'numberOfChecker5'
+  | 'numberOfChecker6'
+  | 'numberOfChecker7'
+  | 'numberOfChecker8'
+  | 'numberOfChecker9'
+  | 'numberOfApprover';
+type HierarchyLevelMax =
+  | 'numberOfChecker2Max'
+  | 'numberOfChecker3Max'
+  | 'numberOfChecker4Max'
+  | 'numberOfChecker5Max'
+  | 'numberOfChecker6Max'
+  | 'numberOfChecker7Max'
+  | 'numberOfChecker8Max'
+  | 'numberOfChecker9Max'
+  | 'numberOfApproverMax';
 @Component({
   selector: 'app-signatory-hierarchy',
   templateUrl: './signatory-hierarchy.component.html',
-  styleUrls: ['./signatory-hierarchy.component.scss']
+  styleUrls: ['./signatory-hierarchy.component.scss'],
 })
-
 export class SignatoryHierarchyComponent implements OnInit {
-
   signatoryForm: FormGroup | null = null;
   group1UserDropDown: ISignatoryHierarchyUserModel[] = [];
   group2UserDropDown: ISignatoryHierarchyUserModel[] = [];
@@ -89,25 +105,35 @@ export class SignatoryHierarchyComponent implements OnInit {
 
   minApprovalsList: any;
 
-  lengthGroup1UserDropDown:any;
-  lengthGroup2UserDropDown:any;
-  lengthGroup3UserDropDown:any;
-  lengthGroup4UserDropDown:any;
-  lengthGroup5UserDropDown:any;
-  lengthGroup6UserDropDown:any;
-  lengthGroup7UserDropDown:any;
-  lengthGroup8UserDropDown:any;
-  lengthGroup9UserDropDown:any;
-  lengthGroup10UserDropDown:any;
+  lengthGroup1UserDropDown: any;
+  lengthGroup2UserDropDown: any;
+  lengthGroup3UserDropDown: any;
+  lengthGroup4UserDropDown: any;
+  lengthGroup5UserDropDown: any;
+  lengthGroup6UserDropDown: any;
+  lengthGroup7UserDropDown: any;
+  lengthGroup8UserDropDown: any;
+  lengthGroup9UserDropDown: any;
+  lengthGroup10UserDropDown: any;
 
-  constructor(private shService: SignatoryHierarchyService, private alertService: AlertService, private router:Router, private activatedRoute: ActivatedRoute, private tempRequestService: TempRequestService,) { }
+  constructor(
+    private shService: SignatoryHierarchyService,
+    private alertService: AlertService,
+    private router: Router,
+    private activatedRoute: ActivatedRoute,
+    private tempRequestService: TempRequestService
+  ) {}
 
   ngOnInit(): void {
-    this.merchantIdentity =  this.activatedRoute.snapshot.params['userIdentity'];
+    this.merchantIdentity = this.activatedRoute.snapshot.params['userIdentity'];
     this.getHierarchyList();
   }
 
-  onInitiatorSelect(event: any, levelType: HierarchyLevel, levelTypeMax: HierarchyLevelMax) {
+  onInitiatorSelect(
+    event: any,
+    levelType: HierarchyLevel,
+    levelTypeMax: HierarchyLevelMax
+  ) {
     this[levelType] = event.value ? event.value?.length : 0;
     // HierarchyLevelMax  = levelType + 'Max';
     this[levelTypeMax] = event.value ? event.value?.length : 0;
@@ -117,14 +143,13 @@ export class SignatoryHierarchyComponent implements OnInit {
     this.shService.getFeatureList(this.merchantIdentity).subscribe({
       next: (res: any) => {
         this.featureList = [...res.data];
-        this.getHierarchyCount(this.minApprovalList[this.featureList[0]])
+        this.getHierarchyCount(this.minApprovalList[this.featureList[0]]);
         this.filterByFeatureName();
       },
       error: (err: any) => {
-        console.log(err);
-
-      }
-    })
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   getHierarchyList() {
@@ -137,54 +162,45 @@ export class SignatoryHierarchyComponent implements OnInit {
         this.getDropDownFeatureList();
       },
       error: (err: any) => {
-        console.log(err);
-
-      }
-    })
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   getHierarchyCount(groups: any) {
-    if(groups) {
+    if (groups) {
       for (const groupKey in groups) {
         if (groups.hasOwnProperty(groupKey)) {
-          if(groupKey === '2') {
+          if (groupKey === '2') {
             this.numberOfChecker2 = groups[groupKey];
             this.numberOfChecker2Previous = groups[groupKey];
-          }
-          else if(groupKey === '3') {
+          } else if (groupKey === '3') {
             this.numberOfChecker3 = groups[groupKey];
             this.numberOfChecker3Previous = groups[groupKey];
-          }
-          else if(groupKey === '4') {
+          } else if (groupKey === '4') {
             this.numberOfChecker4 = groups[groupKey];
             this.numberOfChecker4Previous = groups[groupKey];
-          }
-          else if(groupKey === '5') {
+          } else if (groupKey === '5') {
             this.numberOfChecker5 = groups[groupKey];
             this.numberOfChecker5Previous = groups[groupKey];
-          }
-          else if(groupKey === '6') {
+          } else if (groupKey === '6') {
             this.numberOfChecker6 = groups[groupKey];
             this.numberOfChecker6Previous = groups[groupKey];
-          }
-          else if(groupKey === '7') {
+          } else if (groupKey === '7') {
             this.numberOfChecker7 = groups[groupKey];
             this.numberOfChecker7Previous = groups[groupKey];
-          }
-          else if(groupKey === '8') {
+          } else if (groupKey === '8') {
             this.numberOfChecker8 = groups[groupKey];
             this.numberOfChecker8Previous = groups[groupKey];
-          }
-          else if(groupKey === '9') {
+          } else if (groupKey === '9') {
             this.numberOfChecker9 = groups[groupKey];
             this.numberOfChecker9Previous = groups[groupKey];
-          }
-          else if(groupKey === '10') {
+          } else if (groupKey === '10') {
             this.numberOfApprover = groups[groupKey];
             this.numberOfApproverPrevious = groups[groupKey];
           }
         }
-     }
+      }
     } else {
       this.numberOfChecker2 = this.numberOfChecker2Max;
       this.numberOfChecker3 = this.numberOfChecker3Max;
@@ -206,11 +222,13 @@ export class SignatoryHierarchyComponent implements OnInit {
       this.numberOfChecker9Previous = this.numberOfChecker9Max;
       this.numberOfApproverPrevious = this.numberOfApproverMax;
     }
-}
+  }
 
   filterByFeatureName() {
     // console.log(this.featureName);
-    this.filteredData = this.data.filter((el:any) => el.feature === this.featureName);
+    this.filteredData = this.data.filter(
+      (el: any) => el.feature === this.featureName
+    );
 
     this.signatoryForm = null;
     this.group1UserDropDown = [];
@@ -223,7 +241,7 @@ export class SignatoryHierarchyComponent implements OnInit {
     this.group8UserDropDown = [];
     this.group9UserDropDown = [];
     this.group10UserDropDown = [];
-    
+
     this.group1SelectedUser = [];
     this.group2SelectedUser = [];
     this.group3SelectedUser = [];
@@ -239,95 +257,95 @@ export class SignatoryHierarchyComponent implements OnInit {
     this.group1UserDropDown = this.group1UserDropDown.map((item: any) => ({
       username: item,
       isActive: false,
-      hierarchyLevel: 1
-    }))
+      hierarchyLevel: 1,
+    }));
 
     this.group10UserDropDown = [...this.userWithNoHierarchyList];
     this.group10UserDropDown = this.group10UserDropDown.map((item: any) => ({
       username: item,
       isActive: false,
-      hierarchyLevel: 10
-    }))
+      hierarchyLevel: 10,
+    }));
 
     let count = this.checkerCount;
-    if(count!=0) {
+    if (count != 0) {
       this.group2UserDropDown = [...this.userWithNoHierarchyList];
       this.group2UserDropDown = this.group2UserDropDown.map((item: any) => ({
         username: item,
         isActive: false,
-        hierarchyLevel: 2
-      }))
-      count-=1;
+        hierarchyLevel: 2,
+      }));
+      count -= 1;
     }
 
-    if(count!=0) {
+    if (count != 0) {
       this.group3UserDropDown = [...this.userWithNoHierarchyList];
       this.group3UserDropDown = this.group3UserDropDown.map((item: any) => ({
         username: item,
         isActive: false,
-        hierarchyLevel: 3
-      }))
-      count-=1;
+        hierarchyLevel: 3,
+      }));
+      count -= 1;
     }
 
-    if(count!=0) {
+    if (count != 0) {
       this.group4UserDropDown = [...this.userWithNoHierarchyList];
       this.group4UserDropDown = this.group4UserDropDown.map((item: any) => ({
         username: item,
         isActive: false,
-        hierarchyLevel: 4
-      }))
-      count-=1;
+        hierarchyLevel: 4,
+      }));
+      count -= 1;
     }
 
-    if(count!=0) {
+    if (count != 0) {
       this.group5UserDropDown = [...this.userWithNoHierarchyList];
       this.group5UserDropDown = this.group5UserDropDown.map((item: any) => ({
         username: item,
         isActive: false,
-        hierarchyLevel: 5
-      }))
-      count-=1;
+        hierarchyLevel: 5,
+      }));
+      count -= 1;
     }
 
-    if(count!=0) {
+    if (count != 0) {
       this.group6UserDropDown = [...this.userWithNoHierarchyList];
       this.group6UserDropDown = this.group6UserDropDown.map((item: any) => ({
         username: item,
         isActive: false,
-        hierarchyLevel: 6
-      }))
-      count-=1;
+        hierarchyLevel: 6,
+      }));
+      count -= 1;
     }
 
-    if(count!=0) {
+    if (count != 0) {
       this.group7UserDropDown = [...this.userWithNoHierarchyList];
       this.group7UserDropDown = this.group7UserDropDown.map((item: any) => ({
         username: item,
         isActive: false,
-        hierarchyLevel: 7
-      }))
-      count-=1;
+        hierarchyLevel: 7,
+      }));
+      count -= 1;
     }
 
-    if(count!=0) {
+    if (count != 0) {
       this.group8UserDropDown = [...this.userWithNoHierarchyList];
       this.group8UserDropDown = this.group8UserDropDown.map((item: any) => ({
         username: item,
         isActive: false,
-        hierarchyLevel: 8
-      }))
-      count-=1;
+        hierarchyLevel: 8,
+      }));
+      count -= 1;
     }
 
-    if(count!=0) {
+    if (count != 0) {
       this.group9UserDropDown = [...this.userWithNoHierarchyList];
       this.group9UserDropDown = this.group9UserDropDown.map((item: any) => ({
         username: item,
         isActive: false,
-        hierarchyLevel: 9
-      }))
-      count-=1;
+        hierarchyLevel: 9,
+      }));
+      count -= 1;
     }
 
     this.lengthGroup1UserDropDown = this.group1UserDropDown;
@@ -351,16 +369,15 @@ export class SignatoryHierarchyComponent implements OnInit {
     this.numberOfChecker9Max = 0;
     this.numberOfApproverMax = 0;
 
-    
     this.filteredData.map((el: any) => {
-      if(el.hierarchyLevel === 1) {
+      if (el.hierarchyLevel === 1) {
         this.group1UserDropDown.forEach((item) => {
           if (item.username === el.username) {
             item.isActive = true;
           }
         });
       }
-      if(el.hierarchyLevel === 2 && this.group2UserDropDown.length!=0) {
+      if (el.hierarchyLevel === 2 && this.group2UserDropDown.length != 0) {
         this.numberOfChecker2Max++;
         this.group2UserDropDown.forEach((item) => {
           if (item.username === el.username) {
@@ -368,7 +385,7 @@ export class SignatoryHierarchyComponent implements OnInit {
           }
         });
       }
-      if(el.hierarchyLevel === 3 && this.group3UserDropDown.length!=0) {
+      if (el.hierarchyLevel === 3 && this.group3UserDropDown.length != 0) {
         this.numberOfChecker3Max++;
         this.group3UserDropDown.forEach((item) => {
           if (item.username === el.username) {
@@ -376,7 +393,7 @@ export class SignatoryHierarchyComponent implements OnInit {
           }
         });
       }
-      if(el.hierarchyLevel === 4 && this.group4UserDropDown.length!=0) {
+      if (el.hierarchyLevel === 4 && this.group4UserDropDown.length != 0) {
         this.numberOfChecker4Max++;
         this.group4UserDropDown.forEach((item) => {
           if (item.username === el.username) {
@@ -384,7 +401,7 @@ export class SignatoryHierarchyComponent implements OnInit {
           }
         });
       }
-      if(el.hierarchyLevel === 5 && this.group5UserDropDown.length!=0) {
+      if (el.hierarchyLevel === 5 && this.group5UserDropDown.length != 0) {
         this.numberOfChecker5Max++;
         this.group5UserDropDown.forEach((item) => {
           if (item.username === el.username) {
@@ -392,7 +409,7 @@ export class SignatoryHierarchyComponent implements OnInit {
           }
         });
       }
-      if(el.hierarchyLevel === 6 && this.group6UserDropDown.length!=0) {
+      if (el.hierarchyLevel === 6 && this.group6UserDropDown.length != 0) {
         this.numberOfChecker6Max++;
         this.group6UserDropDown.forEach((item) => {
           if (item.username === el.username) {
@@ -400,7 +417,7 @@ export class SignatoryHierarchyComponent implements OnInit {
           }
         });
       }
-      if(el.hierarchyLevel === 7 && this.group7UserDropDown.length!=0) {
+      if (el.hierarchyLevel === 7 && this.group7UserDropDown.length != 0) {
         this.numberOfChecker7Max++;
         this.group7UserDropDown.forEach((item) => {
           if (item.username === el.username) {
@@ -408,7 +425,7 @@ export class SignatoryHierarchyComponent implements OnInit {
           }
         });
       }
-      if(el.hierarchyLevel === 8 && this.group8UserDropDown.length!=0) {
+      if (el.hierarchyLevel === 8 && this.group8UserDropDown.length != 0) {
         this.numberOfChecker8Max++;
         this.group8UserDropDown.forEach((item) => {
           if (item.username === el.username) {
@@ -416,7 +433,7 @@ export class SignatoryHierarchyComponent implements OnInit {
           }
         });
       }
-      if(el.hierarchyLevel === 9 && this.group9UserDropDown.length!=0) {
+      if (el.hierarchyLevel === 9 && this.group9UserDropDown.length != 0) {
         this.numberOfChecker9Max++;
         this.group9UserDropDown.forEach((item) => {
           if (item.username === el.username) {
@@ -424,7 +441,7 @@ export class SignatoryHierarchyComponent implements OnInit {
           }
         });
       }
-      if(el.hierarchyLevel === 10) {
+      if (el.hierarchyLevel === 10) {
         this.numberOfApproverMax++;
         this.group10UserDropDown.forEach((item) => {
           if (item.username === el.username) {
@@ -432,7 +449,7 @@ export class SignatoryHierarchyComponent implements OnInit {
           }
         });
       }
-    })
+    });
 
     this.separateSelectedUser();
     this.initiateForm();
@@ -440,109 +457,146 @@ export class SignatoryHierarchyComponent implements OnInit {
     this.getHierarchyCount(this.minApprovalList[this.featureName]);
 
     this.fromApi(this.signatoryForm!.value);
-
   }
 
-  fromApi(data:any){
+  fromApi(data: any) {
     let i = 1;
-    for(const index in data){
+    for (const index in data) {
       const ar = data[index].users;
 
-      for(let x of ar){
-        this.existOrNot( i, x.username, true, {} )
+      for (let x of ar) {
+        this.existOrNot(i, x.username, true, {});
       }
       i++;
-
     }
   }
 
   private separateSelectedUser() {
-    this.group1SelectedUser = this.group1UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
-    this.group2SelectedUser = this.group2UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
-    this.group3SelectedUser = this.group3UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
-    this.group4SelectedUser = this.group4UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
-    this.group5SelectedUser = this.group5UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
-    this.group6SelectedUser = this.group6UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
-    this.group7SelectedUser = this.group7UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
-    this.group8SelectedUser = this.group8UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
-    this.group9SelectedUser = this.group9UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
-    this.group10SelectedUser = this.group10UserDropDown.filter((item: ISignatoryHierarchyUserModel) => item.isActive === true);
+    this.group1SelectedUser = this.group1UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
+    this.group2SelectedUser = this.group2UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
+    this.group3SelectedUser = this.group3UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
+    this.group4SelectedUser = this.group4UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
+    this.group5SelectedUser = this.group5UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
+    this.group6SelectedUser = this.group6UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
+    this.group7SelectedUser = this.group7UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
+    this.group8SelectedUser = this.group8UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
+    this.group9SelectedUser = this.group9UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
+    this.group10SelectedUser = this.group10UserDropDown.filter(
+      (item: ISignatoryHierarchyUserModel) => item.isActive === true
+    );
   }
-
 
   initiateForm() {
     this.signatoryForm = new FormGroup({
       group1: new FormGroup({
-        users: new FormControl(this.group1SelectedUser)
+        users: new FormControl(this.group1SelectedUser),
       }),
       group2: new FormGroup({
-        users: new FormControl(this.group2SelectedUser)
+        users: new FormControl(this.group2SelectedUser),
       }),
       group3: new FormGroup({
-        users: new FormControl(this.group3SelectedUser)
+        users: new FormControl(this.group3SelectedUser),
       }),
       group4: new FormGroup({
-        users: new FormControl(this.group4SelectedUser)
+        users: new FormControl(this.group4SelectedUser),
       }),
       group5: new FormGroup({
-        users: new FormControl(this.group5SelectedUser)
+        users: new FormControl(this.group5SelectedUser),
       }),
       group6: new FormGroup({
-        users: new FormControl(this.group6SelectedUser)
+        users: new FormControl(this.group6SelectedUser),
       }),
       group7: new FormGroup({
-        users: new FormControl(this.group7SelectedUser)
+        users: new FormControl(this.group7SelectedUser),
       }),
       group8: new FormGroup({
-        users: new FormControl(this.group8SelectedUser)
+        users: new FormControl(this.group8SelectedUser),
       }),
       group9: new FormGroup({
-        users: new FormControl(this.group9SelectedUser)
+        users: new FormControl(this.group9SelectedUser),
       }),
       group10: new FormGroup({
-        users: new FormControl(this.group10SelectedUser)
-      })
-    })
+        users: new FormControl(this.group10SelectedUser),
+      }),
+    });
   }
 
   get group1Users() {
-    return this.signatoryForm?.value['group1']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group1'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   get group2Users() {
-    return this.signatoryForm?.value['group2']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group2'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   get group3Users() {
-    return this.signatoryForm?.value['group3']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group3'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   get group4Users() {
-    return this.signatoryForm?.value['group4']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group4'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   get group5Users() {
-    return this.signatoryForm?.value['group5']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group5'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   get group6Users() {
-    return this.signatoryForm?.value['group6']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group6'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   get group7Users() {
-    return this.signatoryForm?.value['group7']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group7'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   get group8Users() {
-    return this.signatoryForm?.value['group8']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group8'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   get group9Users() {
-    return this.signatoryForm?.value['group9']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group9'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   get group10Users() {
-    return this.signatoryForm?.value['group10']['users'] as Array<ISignatoryHierarchyUserModel>;
+    return this.signatoryForm?.value['group10'][
+      'users'
+    ] as Array<ISignatoryHierarchyUserModel>;
   }
 
   loadData() {
@@ -580,28 +634,28 @@ export class SignatoryHierarchyComponent implements OnInit {
 
   getHierarchyLevlMinApproval() {
     let temp = {} as { [key: string]: number };
-    if(this.checkerCount >= 1) {
+    if (this.checkerCount >= 1) {
       temp['Checker1'] = this.minApprovalsList[2];
     }
-    if(this.checkerCount >= 2) {
+    if (this.checkerCount >= 2) {
       temp['Checker2'] = this.minApprovalsList[3];
     }
-    if(this.checkerCount >= 3) {
+    if (this.checkerCount >= 3) {
       temp['Checker3'] = this.minApprovalsList[4];
     }
-    if(this.checkerCount >= 4) {
+    if (this.checkerCount >= 4) {
       temp['Checker4'] = this.minApprovalsList[5];
     }
-    if(this.checkerCount >= 5) {
+    if (this.checkerCount >= 5) {
       temp['Checker5'] = this.minApprovalsList[6];
     }
-    if(this.checkerCount >= 6) {
+    if (this.checkerCount >= 6) {
       temp['Checker6'] = this.minApprovalsList[7];
     }
-    if(this.checkerCount >= 7) {
+    if (this.checkerCount >= 7) {
       temp['Checker7'] = this.minApprovalsList[8];
     }
-    if(this.checkerCount >= 8) {
+    if (this.checkerCount >= 8) {
       temp['Checker8'] = this.minApprovalsList[9];
     }
     temp['Approver'] = this.minApprovalsList[10];
@@ -610,28 +664,28 @@ export class SignatoryHierarchyComponent implements OnInit {
 
   getHierarchyLevlMinApprovalPrevious() {
     let temp = {} as { [key: string]: number };
-    if(this.checkerCount >= 1) {
+    if (this.checkerCount >= 1) {
       temp['Checker1'] = this.numberOfChecker2Previous;
     }
-    if(this.checkerCount >= 2) {
+    if (this.checkerCount >= 2) {
       temp['Checker2'] = this.numberOfChecker3Previous;
     }
-    if(this.checkerCount >= 3) {
+    if (this.checkerCount >= 3) {
       temp['Checker3'] = this.numberOfChecker4Previous;
     }
-    if(this.checkerCount >= 4) {
+    if (this.checkerCount >= 4) {
       temp['Checker4'] = this.numberOfChecker5Previous;
     }
-    if(this.checkerCount >= 5) {
+    if (this.checkerCount >= 5) {
       temp['Checker5'] = this.numberOfChecker6Previous;
     }
-    if(this.checkerCount >= 6) {
+    if (this.checkerCount >= 6) {
       temp['Checker6'] = this.numberOfChecker7Previous;
     }
-    if(this.checkerCount >= 7) {
+    if (this.checkerCount >= 7) {
       temp['Checker7'] = this.numberOfChecker8Previous;
     }
-    if(this.checkerCount >= 8) {
+    if (this.checkerCount >= 8) {
       temp['Checker8'] = this.numberOfChecker9Previous;
     }
     temp['Approver'] = this.numberOfApproverPrevious;
@@ -639,29 +693,28 @@ export class SignatoryHierarchyComponent implements OnInit {
   }
 
   getData(data: any) {
-      let value = '';
-      for(let i = 0; i < data.length; i++) {
-        if( i != data.length - 1) {
-          value += data[i]?.username;
-          value += ', ';
-        }
-        else value += data[i]?.username;
-      }
-      if(value == '') return null;
-      else return value;
+    let value = '';
+    for (let i = 0; i < data.length; i++) {
+      if (i != data.length - 1) {
+        value += data[i]?.username;
+        value += ', ';
+      } else value += data[i]?.username;
+    }
+    if (value == '') return null;
+    else return value;
   }
 
   onSave() {
     const groups = this.signatoryForm?.value;
     let userAndHierarchyLevels = [];
-    
+
     for (const groupKey in groups) {
-        if (groups.hasOwnProperty(groupKey)) {
-            const group = groups[groupKey];
-            if (group.users && group.users.length !== 0) {
-                userAndHierarchyLevels.push(...group.users);
-            }
+      if (groups.hasOwnProperty(groupKey)) {
+        const group = groups[groupKey];
+        if (group.users && group.users.length !== 0) {
+          userAndHierarchyLevels.push(...group.users);
         }
+      }
     }
     userAndHierarchyLevels = userAndHierarchyLevels.map((user) => {
       const { isActive, ...userWithoutIsActive } = user;
@@ -677,13 +730,26 @@ export class SignatoryHierarchyComponent implements OnInit {
       feature: this.featureName,
       merchantIdentity: this.merchantIdentity,
       userAndHierarchyLevels,
-      hierarchyLevelMinApproval: this.getMinApprovalsData()
-    }
+      hierarchyLevelMinApproval: this.getMinApprovalsData(),
+    };
 
-    if(!this.group1Users.length || !this.group10Users.length) {
-      this.alertService.showWarningMessage("Initiator or Approver field can't be empty");
+    if (!this.group1Users.length || !this.group10Users.length) {
+      this.alertService.showWarningMessage(
+        "Initiator or Approver field can't be empty"
+      );
     } else {
-      const combinedGroupUsers = [...this.group1Users, ...this.group2Users, ...this.group3Users, ...this.group4Users, ...this.group5Users, ...this.group6Users, ...this.group7Users, ...this.group8Users, ...this.group9Users, ...this.group10Users];
+      const combinedGroupUsers = [
+        ...this.group1Users,
+        ...this.group2Users,
+        ...this.group3Users,
+        ...this.group4Users,
+        ...this.group5Users,
+        ...this.group6Users,
+        ...this.group7Users,
+        ...this.group8Users,
+        ...this.group9Users,
+        ...this.group10Users,
+      ];
 
       const usernameCounts: any = {};
 
@@ -695,55 +761,80 @@ export class SignatoryHierarchyComponent implements OnInit {
         }
       });
 
-      const hasCommonUsername = Object.values(usernameCounts).some((count: any) => count >= 2);
+      const hasCommonUsername = Object.values(usernameCounts).some(
+        (count: any) => count >= 2
+      );
 
       if (hasCommonUsername) {
-        this.alertService.showWarningMessage("Multiple fields can't have same user");
+        this.alertService.showWarningMessage(
+          "Multiple fields can't have same user"
+        );
       } else {
         this.loadData();
-        this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-        this.shService.updateHierarchyList(payload, this.displayData, this.remarksDetails).subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            this.getHierarchyList();
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-            console.log(err);
-          }
-        })
+        this.remarksDetails = this.tempRequestService.compareChanges(
+          this.previousData,
+          this.updatedData
+        );
+        this.shService
+          .updateHierarchyList(payload, this.displayData, this.remarksDetails)
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+              this.getHierarchyList();
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
       }
     }
   }
 
   getMinApprovalsData() {
-    let list = {'1':0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '7': 0, '8': 0, '9': 0, '10': 0};
+    let list = {
+      '1': 0,
+      '2': 0,
+      '3': 0,
+      '4': 0,
+      '5': 0,
+      '6': 0,
+      '7': 0,
+      '8': 0,
+      '9': 0,
+      '10': 0,
+    };
 
-    if(this.numberOfChecker2 >=1 ) {
+    if (this.numberOfChecker2 >= 1) {
       list['2'] = this.numberOfChecker2;
     }
-    if(this.numberOfChecker3 >=1 ) {
+    if (this.numberOfChecker3 >= 1) {
       list['3'] = this.numberOfChecker3;
     }
-    if(this.numberOfChecker4 >=1 ) {
+    if (this.numberOfChecker4 >= 1) {
       list['4'] = this.numberOfChecker4;
     }
-    if(this.numberOfChecker5 >=1 ) {
+    if (this.numberOfChecker5 >= 1) {
       list['5'] = this.numberOfChecker5;
     }
-    if(this.numberOfChecker6 >=1 ) {
+    if (this.numberOfChecker6 >= 1) {
       list['6'] = this.numberOfChecker6;
     }
-    if(this.numberOfChecker7 >=1 ) {
+    if (this.numberOfChecker7 >= 1) {
       list['7'] = this.numberOfChecker7;
     }
-    if(this.numberOfChecker8 >=1 ) {
+    if (this.numberOfChecker8 >= 1) {
       list['8'] = this.numberOfChecker8;
     }
-    if(this.numberOfChecker9 >=1 ) {
+    if (this.numberOfChecker9 >= 1) {
       list['9'] = this.numberOfChecker9;
     }
-    if(this.numberOfApprover >=1 ) {
+    if (this.numberOfApprover >= 1) {
       list['10'] = this.numberOfApprover;
     }
 
@@ -760,43 +851,60 @@ export class SignatoryHierarchyComponent implements OnInit {
     const userName = event?.itemValue?.username;
     let arr = event?.value;
     let isExist = arr.find((data: any) => data.username == userName);
-    this.existOrNot(index,userName,isExist,event.itemValue);
-
-
-
+    this.existOrNot(index, userName, isExist, event.itemValue);
   }
 
-  existOrNot(index:any,userName:any,isExist:any,itemValue:any){
+  existOrNot(index: any, userName: any, isExist: any, itemValue: any) {
     if (isExist) {
       if (index != 1) {
-        this.group1UserDropDown = this.group1UserDropDown.filter((data: any) => data.username != userName);
+        this.group1UserDropDown = this.group1UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
       if (index != 2) {
-        this.group2UserDropDown = this.group2UserDropDown.filter((data: any) => data.username != userName);
+        this.group2UserDropDown = this.group2UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
       if (index != 3) {
-        this.group3UserDropDown = this.group3UserDropDown.filter((data: any) => data.username != userName);
+        this.group3UserDropDown = this.group3UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
       if (index != 4) {
-        this.group4UserDropDown = this.group4UserDropDown.filter((data: any) => data.username != userName);
+        this.group4UserDropDown = this.group4UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
       if (index != 5) {
-        this.group5UserDropDown = this.group5UserDropDown.filter((data: any) => data.username != userName);
+        this.group5UserDropDown = this.group5UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
       if (index != 6) {
-        this.group6UserDropDown = this.group6UserDropDown.filter((data: any) => data.username != userName);
+        this.group6UserDropDown = this.group6UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
       if (index != 7) {
-        this.group7UserDropDown = this.group7UserDropDown.filter((data: any) => data.username != userName);
+        this.group7UserDropDown = this.group7UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
       if (index != 8) {
-        this.group8UserDropDown = this.group8UserDropDown.filter((data: any) => data.username != userName);
+        this.group8UserDropDown = this.group8UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
       if (index != 9) {
-        this.group9UserDropDown = this.group9UserDropDown.filter((data: any) => data.username != userName);
+        this.group9UserDropDown = this.group9UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
       if (index != 10) {
-        this.group10UserDropDown = this.group10UserDropDown.filter((data: any) => data.username != userName);
+        this.group10UserDropDown = this.group10UserDropDown.filter(
+          (data: any) => data.username != userName
+        );
       }
     } else {
       if (index != 1) {
@@ -831,5 +939,4 @@ export class SignatoryHierarchyComponent implements OnInit {
       }
     }
   }
-
 }

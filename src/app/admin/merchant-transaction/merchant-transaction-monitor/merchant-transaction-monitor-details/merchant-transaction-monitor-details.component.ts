@@ -6,29 +6,29 @@ import { MerchantTransactionMonitorService } from '../merchant-transaction-monit
 @Component({
   selector: 'app-merchant-transaction-monitor-details',
   templateUrl: './merchant-transaction-monitor-details.component.html',
-  styleUrls: ['./merchant-transaction-monitor-details.component.scss']
+  styleUrls: ['./merchant-transaction-monitor-details.component.scss'],
 })
 export class MerchantTransactionMonitorDetailsComponent {
-  transactionDetails : IMerchantTransaction | any;
-  constructor(private activatedRoute : ActivatedRoute, private route: Router, private merchantTransactionMonitorService: MerchantTransactionMonitorService) {}
+  transactionDetails: IMerchantTransaction | any;
+  constructor(
+    private activatedRoute: ActivatedRoute,
+    private route: Router,
+    private merchantTransactionMonitorService: MerchantTransactionMonitorService
+  ) {}
 
   ngOnInit(): void {
-    const id = this.activatedRoute?.snapshot?.params['id']
+    const id = this.activatedRoute?.snapshot?.params['id'];
     if (id) {
       this.getDetails(id);
     }
   }
 
-  getDetails(id:string) {
-     this.merchantTransactionMonitorService.getTransactionDetails(id).subscribe({
-      next: (res:any) => {
-        console.log(res);
-        
+  getDetails(id: string) {
+    this.merchantTransactionMonitorService.getTransactionDetails(id).subscribe({
+      next: (res: any) => {
         this.transactionDetails = res.data;
       },
-      error: (err:any) => {
-
-      }
-     })
+      error: (err: any) => {},
+    });
   }
 }

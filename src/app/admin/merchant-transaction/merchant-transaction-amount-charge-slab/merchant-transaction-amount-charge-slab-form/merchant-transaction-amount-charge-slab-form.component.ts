@@ -10,7 +10,7 @@ import { forkJoin, catchError, of } from 'rxjs';
 @Component({
   selector: 'app-merchant-transaction-amount-charge-slab-form',
   templateUrl: './merchant-transaction-amount-charge-slab-form.component.html',
-  styleUrls: ['./merchant-transaction-amount-charge-slab-form.component.scss']
+  styleUrls: ['./merchant-transaction-amount-charge-slab-form.component.scss'],
 })
 export class MerchantTransactionAmountChargeSlabFormComponent {
   amountChargeSlabForm: FormGroup | any;
@@ -33,7 +33,7 @@ export class MerchantTransactionAmountChargeSlabFormComponent {
     private transactionFeaturesService: MerchantTransactionFeatureService,
     private transactionAmountChargeSlabService: MerchantTransactionAmountChargeSlabService,
     private tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getDropDowns();
@@ -47,13 +47,16 @@ export class MerchantTransactionAmountChargeSlabFormComponent {
 
   private getDropDowns() {
     forkJoin({
-      features: this.transactionFeaturesService.getFeatureCodeDropDown().pipe(catchError(error => of(error))),
-      chargeSelectors: this.transactionAmountChargeSlabService.getChargeSelectorList().pipe(catchError(error => of(error))),
+      features: this.transactionFeaturesService
+        .getFeatureCodeDropDown()
+        .pipe(catchError((error) => of(error))),
+      chargeSelectors: this.transactionAmountChargeSlabService
+        .getChargeSelectorList()
+        .pipe(catchError((error) => of(error))),
     }).subscribe((res: any) => {
-      console.log(res);
       this.transactionFeatures = [...res.features.data];
       this.chargeSelectors = [...res.chargeSelectors.data];
-    })
+    });
   }
 
   initForm() {
@@ -65,20 +68,20 @@ export class MerchantTransactionAmountChargeSlabFormComponent {
       percentageCharge: [null, Validators.required],
       chargeSelector: [null, Validators.required],
       transactionFeatureCode: [null, Validators.required],
-    })
+    });
   }
 
   getDetails(id: string | any): void {
-    this.transactionAmountChargeSlabService.find(id)
-      .subscribe({
-        next: (res: any) => {
-          this.initForm();
-          this.amountChargeSlabDetails = res.body.data;
-          console.log(this.amountChargeSlabDetails);
-          this.updateForm(this.amountChargeSlabDetails);
-        },
-        error: (err: any) => console.log(err)
-      })
+    this.transactionAmountChargeSlabService.find(id).subscribe({
+      next: (res: any) => {
+        this.initForm();
+        this.amountChargeSlabDetails = res.body.data;
+        this.updateForm(this.amountChargeSlabDetails);
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   updateForm(data: any) {
@@ -86,11 +89,14 @@ export class MerchantTransactionAmountChargeSlabFormComponent {
   }
 
   getTransactionFeatureName(transactionFeatureCode: any) {
-    return this.transactionFeatures.find(el => el.transactionFeatureCode === transactionFeatureCode)?.transactionFeatureName;
+    return this.transactionFeatures.find(
+      (el) => el.transactionFeatureCode === transactionFeatureCode
+    )?.transactionFeatureName;
   }
 
   getChargeSelectorName(selectorCode: any) {
-    return this.chargeSelectors.find(el => el.selectorCode === selectorCode)?.selectorType;
+    return this.chargeSelectors.find((el) => el.selectorCode === selectorCode)
+      ?.selectorType;
   }
 
   loadData() {
@@ -99,8 +105,12 @@ export class MerchantTransactionAmountChargeSlabFormComponent {
       maxAmount: this.amountChargeSlabDetails?.maxAmount,
       fixedChargeValue: this.amountChargeSlabDetails?.fixedChargeValue,
       percentageCharge: this.amountChargeSlabDetails?.percentageCharge,
-      chargeSelectorName: this.getChargeSelectorName(this.amountChargeSlabDetails?.chargeSelector),
-      transactionFeatureName: this.getTransactionFeatureName(this.amountChargeSlabDetails?.transactionFeatureCode),
+      chargeSelectorName: this.getChargeSelectorName(
+        this.amountChargeSlabDetails?.chargeSelector
+      ),
+      transactionFeatureName: this.getTransactionFeatureName(
+        this.amountChargeSlabDetails?.transactionFeatureCode
+      ),
     };
 
     this.updatedData = {
@@ -108,8 +118,12 @@ export class MerchantTransactionAmountChargeSlabFormComponent {
       maxAmount: this.amountChargeSlabForm?.value?.maxAmount,
       fixedChargeValue: this.amountChargeSlabForm?.value?.fixedChargeValue,
       percentageCharge: this.amountChargeSlabForm?.value?.percentageCharge,
-      chargeSelectorName: this.getChargeSelectorName(this.amountChargeSlabForm?.value?.chargeSelector),
-      transactionFeatureName: this.getTransactionFeatureName(this.amountChargeSlabForm?.value?.transactionFeatureCode),
+      chargeSelectorName: this.getChargeSelectorName(
+        this.amountChargeSlabForm?.value?.chargeSelector
+      ),
+      transactionFeatureName: this.getTransactionFeatureName(
+        this.amountChargeSlabForm?.value?.transactionFeatureCode
+      ),
     };
   }
 
@@ -117,32 +131,67 @@ export class MerchantTransactionAmountChargeSlabFormComponent {
     this.loadData();
     this.displayData = JSON.stringify(this.updatedData);
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-      if(this.remarksDetails.startsWith('F')) {
-        this.transactionAmountChargeSlabService.update(this.amountChargeSlabForm?.value, this.displayData, this.remarksDetails).subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            this.router.navigate(['/admin', 'merchant-transaction-amount-charge-slab'])
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          }
-        })
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
+      if (this.remarksDetails.startsWith('F')) {
+        this.transactionAmountChargeSlabService
+          .update(
+            this.amountChargeSlabForm?.value,
+            this.displayData,
+            this.remarksDetails
+          )
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+              this.router.navigate([
+                '/admin',
+                'merchant-transaction-amount-charge-slab',
+              ]);
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
       } else {
-        this.alertService.showCommonAlertMessage("You haven't made any changes");
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
       }
     } else {
-      this.remarksDetails = "New data has been created";
+      this.remarksDetails = 'New data has been created';
       delete this.amountChargeSlabForm?.value.id;
-      this.transactionAmountChargeSlabService.create(this.amountChargeSlabForm?.value, this.displayData, this.remarksDetails).subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          this.router.navigate(['/admin', 'merchant-transaction-amount-charge-slab'])
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+      this.transactionAmountChargeSlabService
+        .create(
+          this.amountChargeSlabForm?.value,
+          this.displayData,
+          this.remarksDetails
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.router.navigate([
+              '/admin',
+              'merchant-transaction-amount-charge-slab',
+            ]);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     }
   }
 }

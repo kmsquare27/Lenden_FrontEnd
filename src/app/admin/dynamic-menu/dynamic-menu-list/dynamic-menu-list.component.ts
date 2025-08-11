@@ -51,7 +51,6 @@ export class DynamicMenuListComponent {
   getAccount() {
     this.accountService.fetch().subscribe({
       next: (res: any) => {
-        console.log(res);
         this.account = res.data;
         this.getMenuByRole(this.roleId);
       },
@@ -67,18 +66,17 @@ export class DynamicMenuListComponent {
   getRoleDetails(): void {
     this.roleService.find(this.roleId).subscribe({
       next: (res: any) => {
-        console.log(res);
         this.role = res.body.data;
-        console.log(this.role);
       },
-      error: (err: any) => console.log(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
 
   getMenuByRole(roleId: any) {
     this.dynamicMenuService.menuByRole(roleId).subscribe({
       next: (res: any) => {
-        console.log(res);
         const sortedMenus = res.body.data.sort(
           (a: any, b: any) => a.position - b.position
         );
@@ -132,7 +130,6 @@ export class DynamicMenuListComponent {
   getRoleList() {
     this.roleService.query().subscribe({
       next: (res: any) => {
-        console.log(res);
         this.roleList = res.data.data;
       },
       error: (err: any) => {
@@ -147,7 +144,6 @@ export class DynamicMenuListComponent {
   getCategories() {
     this.dynamicMenuService.allCategory().subscribe({
       next: (res: any) => {
-        console.log(res);
         this.categories = res.body.data;
       },
       error: (err: any) => {

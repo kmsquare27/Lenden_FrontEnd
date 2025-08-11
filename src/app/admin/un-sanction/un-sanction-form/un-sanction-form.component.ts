@@ -142,7 +142,9 @@ export class UnSanctionFormComponent implements OnInit {
         this.unSanction = res.body.data;
         this.updateForm(this.unSanction as any);
       },
-      error: (err: any) => console.log(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
 
@@ -231,12 +233,10 @@ export class UnSanctionFormComponent implements OnInit {
       ...this.getFormDefaults(),
       ...unsanction,
     };
-    form.reset(
-      {
-        ...unSanctionRawValue,
-        id: { value: unSanctionRawValue.id, disabled: true },
-      } as any 
-    );
+    form.reset({
+      ...unSanctionRawValue,
+      id: { value: unSanctionRawValue.id, disabled: true },
+    } as any);
   }
 
   loadData() {
@@ -292,7 +292,6 @@ export class UnSanctionFormComponent implements OnInit {
     this.displayData = JSON.stringify(this.updatedData);
     this.isSaving = true;
     const unsanction = this.getUnSanction(this.editForm);
-    console.log('UN Sanctioned Data--->>>', unsanction);
 
     if (this.isEditMode) {
       this.remarksDetails = this.tempRequestService.compareChanges(

@@ -8,7 +8,7 @@ import { IMerchantRequest } from '../merchant-request.model';
 @Component({
   selector: 'app-merchant-request-status-form',
   templateUrl: './merchant-request-status-form.component.html',
-  styleUrls: ['./merchant-request-status-form.component.scss']
+  styleUrls: ['./merchant-request-status-form.component.scss'],
 })
 export class MerchantRequestStatusFormComponent {
   statusForm: FormGroup | any;
@@ -24,9 +24,9 @@ export class MerchantRequestStatusFormComponent {
   currentStatusList = [
     { name: 'Approve', value: 1 },
     { name: 'Reject', value: 0 },
-  ]
+  ];
   currentImgPath: string = '';
-  currentImgLabel: string = ''
+  currentImgLabel: string = '';
 
   constructor(
     private fb: FormBuilder,
@@ -34,9 +34,7 @@ export class MerchantRequestStatusFormComponent {
     protected activatedRoute: ActivatedRoute,
     protected alertService: AlertService,
     protected merchantService: MerchantService
-  ) {
-
-  }
+  ) {}
 
   ngOnInit(): void {
     this.getMerchantReqDetails();
@@ -49,27 +47,29 @@ export class MerchantRequestStatusFormComponent {
   }
 
   getCheckerMakerStatus(value: any) {
-    return this.currentStatusList.find(el => el.value === value)?.name;
+    return this.currentStatusList.find((el) => el.value === value)?.name;
   }
 
   getMerchantReqDetails() {
     const userIdentity = this.activatedRoute.snapshot.params['userIdentity'];
-    this.merchantService.findMerchantRequest(userIdentity)
-      .subscribe({
-        next: (res: any) => {
-          this.merchantReqDetails = res.body.data;
-          console.log(this.merchantReqDetails);
-          this.statusForm.patchValue({ userIdentity });
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
-
+    this.merchantService.findMerchantRequest(userIdentity).subscribe({
+      next: (res: any) => {
+        this.merchantReqDetails = res.body.data;
+        this.statusForm.patchValue({ userIdentity });
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   submit() {
@@ -78,29 +78,43 @@ export class MerchantRequestStatusFormComponent {
         documentRequest: this.merchantReqDetails.documents || [],
       });
       if (this.statusForm.valid) {
-        this.merchantService.makeMerchantRequestStatus(this.statusForm.value)
+        this.merchantService
+          .makeMerchantRequestStatus(this.statusForm.value)
           .subscribe({
             next: (res: any) => {
               this.router.navigate(['/admin/merchant/requests']);
-              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
             },
             error: (err) => {
-              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-            }
-          })
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
       }
     } else {
       if (this.statusForm.valid) {
-        this.merchantService.checkMerchantRequestStatus(this.statusForm.value)
+        this.merchantService
+          .checkMerchantRequestStatus(this.statusForm.value)
           .subscribe({
             next: (res: any) => {
               this.router.navigate(['/admin/merchant/requests']);
-              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
             },
             error: (err) => {
-              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-            }
-          })
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
       }
     }
   }

@@ -10,7 +10,7 @@ import { IMerchantTransactionMonthlyChargeSlabFilter } from '../merchant-transac
 @Component({
   selector: 'app-merchant-transaction-monthly-charge-slab-form',
   templateUrl: './merchant-transaction-monthly-charge-slab-form.component.html',
-  styleUrls: ['./merchant-transaction-monthly-charge-slab-form.component.scss']
+  styleUrls: ['./merchant-transaction-monthly-charge-slab-form.component.scss'],
 })
 export class MerchantTransactionMonthlyChargeSlabFormComponent {
   monthlyChargeSlabForm: FormGroup | any;
@@ -32,7 +32,7 @@ export class MerchantTransactionMonthlyChargeSlabFormComponent {
     private transactionConfigSelectorService: MerchantTransactionConfigSelectorService,
     private transactionMonthlyChargeSlabService: MerchantTransactionMonthlyChargeSlabService,
     private tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getConfigSelectors();
@@ -59,16 +59,16 @@ export class MerchantTransactionMonthlyChargeSlabFormComponent {
   }
 
   getDetails(id: string | any): void {
-    this.transactionMonthlyChargeSlabService.find(id)
-      .subscribe({
-        next: (res: any) => {
-          this.initForm();
-          this.monthlyChargeSlabDetails = res.body.data;
-          console.log(this.monthlyChargeSlabDetails);
-          this.updateForm(this.monthlyChargeSlabDetails);
-        },
-        error: (err: any) => console.log(err)
-      })
+    this.transactionMonthlyChargeSlabService.find(id).subscribe({
+      next: (res: any) => {
+        this.initForm();
+        this.monthlyChargeSlabDetails = res.body.data;
+        this.updateForm(this.monthlyChargeSlabDetails);
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   updateForm(data: any) {
@@ -77,38 +77,52 @@ export class MerchantTransactionMonthlyChargeSlabFormComponent {
 
   getConfigSelectors() {
     const model = new IMerchantTransactionMonthlyChargeSlabFilter(0, -1);
-    this.transactionConfigSelectorService.query(model)
-      .subscribe({
-        next: (res: any) => {
-          this.configSelectors = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.transactionConfigSelectorService.query(model).subscribe({
+      next: (res: any) => {
+        this.configSelectors = [...res.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   getSelectorName(selectorCode: any) {
-    return this.configSelectors.find((el : any) => el.selectorCode === selectorCode)?.selectorName;
+    return this.configSelectors.find(
+      (el: any) => el.selectorCode === selectorCode
+    )?.selectorName;
   }
 
   loadData() {
     this.previousData = {
-      monthlyTotalTransactionMinCount: this.monthlyChargeSlabDetails?.monthlyTotalTransactionMinCount,
-      monthlyTotalTransactionMaxCount: this.monthlyChargeSlabDetails?.monthlyTotalTransactionMaxCount,
-      monthlyTotalTransactionMinAmount: this.monthlyChargeSlabDetails?.monthlyTotalTransactionMinAmount,
-      monthlyTotalTransactionMaxAmount: this.monthlyChargeSlabDetails?.monthlyTotalTransactionMaxAmount,
+      monthlyTotalTransactionMinCount:
+        this.monthlyChargeSlabDetails?.monthlyTotalTransactionMinCount,
+      monthlyTotalTransactionMaxCount:
+        this.monthlyChargeSlabDetails?.monthlyTotalTransactionMaxCount,
+      monthlyTotalTransactionMinAmount:
+        this.monthlyChargeSlabDetails?.monthlyTotalTransactionMinAmount,
+      monthlyTotalTransactionMaxAmount:
+        this.monthlyChargeSlabDetails?.monthlyTotalTransactionMaxAmount,
       chargeValueInPercent: this.monthlyChargeSlabDetails?.chargeValueInPercent,
-      selectorName: this.getSelectorName(this.monthlyChargeSlabDetails?.selectorCode),
+      selectorName: this.getSelectorName(
+        this.monthlyChargeSlabDetails?.selectorCode
+      ),
     };
 
     this.updatedData = {
-      monthlyTotalTransactionMinCount: this.monthlyChargeSlabForm?.value?.monthlyTotalTransactionMinCount,
-      monthlyTotalTransactionMaxCount: this.monthlyChargeSlabForm?.value?.monthlyTotalTransactionMaxCount,
-      monthlyTotalTransactionMinAmount: this.monthlyChargeSlabForm?.value?.monthlyTotalTransactionMinAmount,
-      monthlyTotalTransactionMaxAmount: this.monthlyChargeSlabForm?.value?.monthlyTotalTransactionMaxAmount,
-      chargeValueInPercent: this.monthlyChargeSlabForm?.value?.chargeValueInPercent,
-      selectorName: this.getSelectorName(this.monthlyChargeSlabForm?.value?.selectorCode),
+      monthlyTotalTransactionMinCount:
+        this.monthlyChargeSlabForm?.value?.monthlyTotalTransactionMinCount,
+      monthlyTotalTransactionMaxCount:
+        this.monthlyChargeSlabForm?.value?.monthlyTotalTransactionMaxCount,
+      monthlyTotalTransactionMinAmount:
+        this.monthlyChargeSlabForm?.value?.monthlyTotalTransactionMinAmount,
+      monthlyTotalTransactionMaxAmount:
+        this.monthlyChargeSlabForm?.value?.monthlyTotalTransactionMaxAmount,
+      chargeValueInPercent:
+        this.monthlyChargeSlabForm?.value?.chargeValueInPercent,
+      selectorName: this.getSelectorName(
+        this.monthlyChargeSlabForm?.value?.selectorCode
+      ),
     };
   }
 
@@ -116,32 +130,67 @@ export class MerchantTransactionMonthlyChargeSlabFormComponent {
     this.loadData();
     this.displayData = JSON.stringify(this.updatedData);
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-      if(this.remarksDetails.startsWith('F')) {
-        this.transactionMonthlyChargeSlabService.update(this.monthlyChargeSlabForm?.value, this.displayData, this.remarksDetails).subscribe({
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
+      if (this.remarksDetails.startsWith('F')) {
+        this.transactionMonthlyChargeSlabService
+          .update(
+            this.monthlyChargeSlabForm?.value,
+            this.displayData,
+            this.remarksDetails
+          )
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+              this.router.navigate([
+                '/admin',
+                'merchant-transaction-monthly-charge-slab',
+              ]);
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
+      } else {
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
+      }
+    } else {
+      this.remarksDetails = 'New data has been created';
+      delete this.monthlyChargeSlabForm?.value.id;
+      this.transactionMonthlyChargeSlabService
+        .create(
+          this.monthlyChargeSlabForm?.value,
+          this.displayData,
+          this.remarksDetails
+        )
+        .subscribe({
           next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            this.router.navigate(['/admin', 'merchant-transaction-monthly-charge-slab'])
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.router.navigate([
+              '/admin',
+              'merchant-transaction-monthly-charge-slab',
+            ]);
           },
           error: (err: any) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          }
-        })
-      } else {
-        this.alertService.showCommonAlertMessage("You haven't made any changes");
-      } 
-    } else {
-      this.remarksDetails = "New data has been created";
-      delete this.monthlyChargeSlabForm?.value.id;
-      this.transactionMonthlyChargeSlabService.create(this.monthlyChargeSlabForm?.value, this.displayData, this.remarksDetails).subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          this.router.navigate(['/admin', 'merchant-transaction-monthly-charge-slab'])
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     }
   }
 }

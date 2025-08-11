@@ -96,7 +96,6 @@ export class MerchantService {
     return this.http.get<any[]>(url).pipe(
       map((response: any) => response.data),
       catchError((error: any) => {
-        console.error('API Error:', error);
         return [];
       })
     );

@@ -8,7 +8,7 @@ import { NotificationTemplateService } from '../notification-template.service';
 @Component({
   selector: 'app-notification-template-form',
   templateUrl: './notification-template-form.component.html',
-  styleUrls: ['./notification-template-form.component.scss']
+  styleUrls: ['./notification-template-form.component.scss'],
 })
 export class NotificationTemplateFormComponent {
   notificationTemplateForm: FormGroup | any;
@@ -33,7 +33,7 @@ export class NotificationTemplateFormComponent {
     private alertService: AlertService,
     private notificationTemplateService: NotificationTemplateService,
     private tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.type = this.activatedRoute.snapshot.params['type'] || null;
@@ -47,28 +47,25 @@ export class NotificationTemplateFormComponent {
 
   init() {
     this.notificationTemplateForm = this.fb.group({
-      id : [''],
-      name : ['', Validators.required],
-      templateString : ['', Validators.required],
-      templateType : [parseInt(this.type)],
-      notificationCode : ['', Validators.required],
-      isActive : [true, Validators.required],
+      id: [''],
+      name: ['', Validators.required],
+      templateString: ['', Validators.required],
+      templateType: [parseInt(this.type)],
+      notificationCode: ['', Validators.required],
+      isActive: [true, Validators.required],
     });
   }
 
   getDetails(id: any): void {
-    this.notificationTemplateService.find(id, this.type)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-
-          this.notificationTemplateDetails = res.body.data;
-          console.log(this.notificationTemplateDetails);
-
-          this.updateForm(this.notificationTemplateDetails);
-        },
-        error: (err: any) => console.log(err)
-      })
+    this.notificationTemplateService.find(id, this.type).subscribe({
+      next: (res: any) => {
+        this.notificationTemplateDetails = res.body.data;
+        this.updateForm(this.notificationTemplateDetails);
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
   updateForm(notificationTemplateDetails: any) {
     this.notificationTemplateForm.patchValue(notificationTemplateDetails);
@@ -80,17 +77,21 @@ export class NotificationTemplateFormComponent {
 
   loadData() {
     this.previousData = {
-      name : this.notificationTemplateDetails?.name,
-      templateType : this.getTemplateType(this.notificationTemplateDetails?.templateType),
-      templateString : this.notificationTemplateDetails?.templateString,
-      isActive : this.notificationTemplateDetails?.isActive,
+      name: this.notificationTemplateDetails?.name,
+      templateType: this.getTemplateType(
+        this.notificationTemplateDetails?.templateType
+      ),
+      templateString: this.notificationTemplateDetails?.templateString,
+      isActive: this.notificationTemplateDetails?.isActive,
     };
 
     this.updatedData = {
-      name : this.notificationTemplateForm?.value.name,
-      templateType : this.getTemplateType(this.notificationTemplateForm?.value.templateType),
-      templateString : this.notificationTemplateForm?.value.templateString,
-      isActive : this.notificationTemplateForm?.value.isActive,
+      name: this.notificationTemplateForm?.value.name,
+      templateType: this.getTemplateType(
+        this.notificationTemplateForm?.value.templateType
+      ),
+      templateString: this.notificationTemplateForm?.value.templateString,
+      isActive: this.notificationTemplateForm?.value.isActive,
     };
 
     this.displayData = JSON.stringify(this.updatedData);
@@ -99,33 +100,71 @@ export class NotificationTemplateFormComponent {
   submit() {
     this.loadData();
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-      console.log(this.remarksDetails);
-      if(this.remarksDetails.startsWith('F')) {
-        this.notificationTemplateService.update(this.notificationTemplateForm?.value, this.displayData, this.remarksDetails).subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            this.router.navigate(['/admin', 'notification-template', 'type', this.type])
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          }
-        })
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
+      if (this.remarksDetails.startsWith('F')) {
+        this.notificationTemplateService
+          .update(
+            this.notificationTemplateForm?.value,
+            this.displayData,
+            this.remarksDetails
+          )
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+              this.router.navigate([
+                '/admin',
+                'notification-template',
+                'type',
+                this.type,
+              ]);
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
       } else {
-        this.alertService.showCommonAlertMessage("You haven't made any changes");
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
       }
     } else {
-      this.remarksDetails = "New data has been created";
+      this.remarksDetails = 'New data has been created';
 
-      this.notificationTemplateService.create(this.notificationTemplateForm?.value, this.displayData, this.remarksDetails).subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          this.router.navigate(['/admin', 'notification-template', 'type', this.type])
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+      this.notificationTemplateService
+        .create(
+          this.notificationTemplateForm?.value,
+          this.displayData,
+          this.remarksDetails
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.router.navigate([
+              '/admin',
+              'notification-template',
+              'type',
+              this.type,
+            ]);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     }
   }
 

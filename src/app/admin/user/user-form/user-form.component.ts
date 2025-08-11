@@ -66,7 +66,7 @@ export class UserFormComponent implements OnInit {
         }
       },
       error: (err) => {
-        console.error('Failed to load dropdown options', err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
@@ -74,7 +74,6 @@ export class UserFormComponent implements OnInit {
   getUserInfo(id: string) {
     this.userService.getUserInformation(id).subscribe({
       next: (res: any) => {
-        console.log(res);
         if (res) {
           this.userData = res.data;
           this.getRoles();
@@ -101,8 +100,6 @@ export class UserFormComponent implements OnInit {
     const roleQuery = new IRoleFilter(0, -1);
     this.roleService.query(roleQuery).subscribe({
       next: (res: any) => {
-        console.log(res);
-
         if (res) {
           this.roles = res.data.data;
         } else {
@@ -242,13 +239,6 @@ export class UserFormComponent implements OnInit {
       imageUrl: this.userForm?.value.imageUrl,
     };
     this.displayData = JSON.stringify(this.updatedData);
-
-    console.log('Picture data tracking:', {
-      previousPicture: this.previousData.picture,
-      updatedPicture: this.updatedData.picture,
-      formPictureValue: this.userForm?.value.picture,
-      userDataImageUrl: this.userData?.imageUrl,
-    });
   }
 
   AddNewUser() {
@@ -365,11 +355,6 @@ export class UserFormComponent implements OnInit {
           this.userForm.get('imageUrl')!.markAsTouched();
           this.imagePreview = this.commonService.getImageUrl(res.body.data);
           this.userForm.markAsDirty();
-          console.log('Picture uploaded successfully:', {
-            fileUrl: res.body.data,
-            imagePreview: this.imagePreview,
-            formValue: this.userForm.get('imageUrl')!.value,
-          });
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
             res.body.responseCode

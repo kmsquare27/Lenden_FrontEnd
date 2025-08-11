@@ -7,6 +7,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { UnSanctionService } from '../un-sanction.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-un-sanction-list',
@@ -26,14 +27,19 @@ export class UnSanctionListComponent implements OnInit {
 
   constructor(
     protected commonService: CommonService,
-    protected unSanctionService: UnSanctionService
+    protected unSanctionService: UnSanctionService,
+    private alertService: AlertService
   ) {}
 
   ngOnInit() {
     // Set current month's start and end dates
     const today = new Date();
     const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    const lastDayOfMonth = new Date(
+      today.getFullYear(),
+      today.getMonth() + 1,
+      0
+    );
 
     // Format dates as YYYY-MM-DD
     this.queryModel.fromDate = this.formatDate(firstDayOfMonth);
@@ -57,10 +63,9 @@ export class UnSanctionListComponent implements OnInit {
         this.queryModel.pageSize = res.data.pageSize;
         this.totalSize = res.data.totalItems;
         this.unSanctions = [...res.data.data];
-        console.log('Get List', this.unSanctions);
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }

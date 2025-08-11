@@ -4,17 +4,32 @@ import { Router, ActivatedRoute, ParamMap, Data } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Observable, combineLatest, tap, switchMap } from 'rxjs';
-import { SORT, DEFAULT_SORT_DATA, ASC, DESC } from 'src/app/config/navigation.constants';
-import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'src/app/config/pagination.constants';
+import {
+  SORT,
+  DEFAULT_SORT_DATA,
+  ASC,
+  DESC,
+} from 'src/app/config/navigation.constants';
+import {
+  ITEMS_PER_PAGE,
+  PAGE_HEADER,
+  TOTAL_COUNT_RESPONSE_HEADER,
+} from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IDynamicBilling, IDynamicBillingFilter } from '../dynamic-billing.model';
-import { DynamicBillingService, EntityArrayResponseType } from '../dynamic-billing.service';
+import {
+  IDynamicBilling,
+  IDynamicBillingFilter,
+} from '../dynamic-billing.model';
+import {
+  DynamicBillingService,
+  EntityArrayResponseType,
+} from '../dynamic-billing.service';
 
 @Component({
   selector: 'app-dynamic-billing-list',
   templateUrl: './dynamic-billing-list.component.html',
-  styleUrls: ['./dynamic-billing-list.component.scss']
+  styleUrls: ['./dynamic-billing-list.component.scss'],
 })
 export class DynamicBillingListComponent {
   dynamicBillings: IDynamicBilling[] | any[] = [];
@@ -53,30 +68,30 @@ export class DynamicBillingListComponent {
     protected dynamicBillingService: DynamicBillingService
   ) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   getLabel(type: any, value: any) {
     return type.find((el: any) => el.value === value)?.name;
-   } 
+  }
 
   protected getList(): void {
-    this.dynamicBillingService.query(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.dynamicBillings = [...res.data.data];
-          console.log(this.dynamicBillings);
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.dynamicBillingService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.data.currentPage;
+        this.queryModel.pageSize = res.data.pageSize;
+        this.totalSize = res.data.totalItems;
+        this.dynamicBillings = [...res.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -85,11 +100,14 @@ export class DynamicBillingListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
 
-    
     if (
       this.queryModel.featureCode ||
       this.queryModel.aggregatorCode ||
@@ -115,7 +133,7 @@ export class DynamicBillingListComponent {
     this.getList();
     op.hide();
   }
-  
+
   protected delete(id: any) {
     this.confirmationService.confirm({
       message: 'Are you sure that you want to delete this Integration?',
@@ -128,8 +146,7 @@ export class DynamicBillingListComponent {
       },
       reject: () => {
         this.alertService.showWarningMessage();
-      }
+      },
     });
   }
-
 }
