@@ -33,7 +33,7 @@
 
   <!-- Menu Items -->
   <ng-container
-    *ngFor="let item of filteredMenuItems || userMenuModel?.[0]?.subMenus || []; let i = index"
+    *ngFor="let item of filteredMenuItems || userMenuModel || []; let i = index"
   >
     <li
       app-menuitem

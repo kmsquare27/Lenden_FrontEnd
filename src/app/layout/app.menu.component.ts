@@ -23,20 +23,6 @@ import { environment } from 'src/environments/environment';
         background-color: rgba(255, 255, 255, 0.05);
         border-left: 3px solid var(--primary-color);
       }
-
-      .search-mode .layout-menu {
-        .layout-menuitem-root-text {
-          display: none;
-        }
-
-        li {
-          margin: 0;
-
-          a {
-            padding: 0.75rem 1rem;
-          }
-        }
-      }
     `,
   ],
 })
@@ -502,12 +488,17 @@ export class AppMenuComponent implements OnInit {
     ];
   }
 
+  // getAssignedMenus() {
+  //   const userAssignedMenus: any = localStorage.getItem('userAssignedMenus');
+  //   const model = JSON.parse(userAssignedMenus);
+  //   this.userMenuModel = [{ subMenus: [...model] }];
+  // }
+
   getAssignedMenus() {
     const userAssignedMenus: any = localStorage.getItem('userAssignedMenus');
     const model = JSON.parse(userAssignedMenus);
-    this.userMenuModel = [{ subMenus: [...model] }];
+    this.userMenuModel = model;
   }
-
   getUniqueListBy(arr: any, key: any) {
     return [...new Map(arr.map((item: any) => [item[key], item])).values()];
   }
@@ -515,15 +506,11 @@ export class AppMenuComponent implements OnInit {
   getAccount() {
     this.accountService.fetch().subscribe({
       next: (res: any) => {
-        console.log(res);
         this.account = res.data;
-        const roleIds = this.account.roleList.map((item: any) => {
-          return item.roleId;
-        });
-        roleIds.map((roleId: any) => {
+        const roleIds = this.account.roleList.map((item: any) => item.roleId);
+        roleIds.forEach((roleId: any) => {
           this.getMenuByRole(roleId);
         });
-        // console.log(this.userMenuModel);
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
@@ -537,17 +524,12 @@ export class AppMenuComponent implements OnInit {
   getMenuByRole(roleId: any) {
     this.dynamicMenuService.menuByRole(roleId).subscribe({
       next: (res: any) => {
-        console.log(res);
-        // this.menus = res.body.data;
         this.menus.push(...res.body.data);
-        console.log(this.menus);
-
         const uniqueList = this.getUniqueListBy(this.menus, 'menuName');
-        const sortedMenus = uniqueList.sort((a: any, b: any) => {
-          return a.position - b.position;
-        });
+        const sortedMenus = uniqueList.sort(
+          (a: any, b: any) => a.position - b.position
+        );
         this.userMenuModel = sortedMenus;
-        console.log(this.userMenuModel);
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
@@ -567,27 +549,39 @@ export class AppMenuComponent implements OnInit {
     const query = this.searchQuery.toLowerCase();
     this.layoutService.searchActive = true;
 
-    // Assuming userMenuModel structure from your example
-    const menuItems = this.userMenuModel?.[0]?.subMenus || [];
+    const mapped = this.userMenuModel.map((item: any) => ({
+      ...item,
+      subMenus: this.filterMenuRecursive(item.subMenus || [], query),
+      isSearchResult: item.menuName?.toLowerCase().includes(query),
+    }));
 
-    this.filteredMenuItems = menuItems
-      .map((item: any) => {
-        const isMainMatch = item.menuName?.toLowerCase().includes(query);
-        const filteredSubMenus = item.subMenus?.filter((sub: any) =>
-          sub.menuName?.toLowerCase().includes(query)
-        );
+    // keep only top-level items that matched or have matched children
+    this.filteredMenuItems = mapped.filter(
+      (i: any) => i.isSearchResult || (i.subMenus && i.subMenus.length > 0)
+    );
+  }
 
-        if (isMainMatch || (filteredSubMenus && filteredSubMenus.length > 0)) {
+  filterMenuRecursive(items: any[], query: string): any[] {
+    return items
+      .map((item) => {
+        const isMatch = (item.menuName || '').toLowerCase().includes(query);
+        let filteredSubs: any[] = [];
+
+        if (item.subMenus?.length) {
+          filteredSubs = this.filterMenuRecursive(item.subMenus, query);
+        }
+
+        if (isMatch || filteredSubs.length) {
           return {
             ...item,
-            subMenus: isMainMatch ? item.subMenus : filteredSubMenus,
-            expanded: true, // Force expand in search mode
-            isSearchResult: true,
+            // if parent matches we keep all its original children; else keep only filtered children
+            subMenus: isMatch ? item.subMenus || [] : filteredSubs,
+            isSearchResult: isMatch,
           };
         }
         return null;
       })
-      .filter((item: any) => item !== null);
+      .filter(Boolean);
   }
 
   clearSearch() {
