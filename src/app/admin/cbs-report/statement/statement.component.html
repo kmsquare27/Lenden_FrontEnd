@@ -122,23 +122,23 @@
       </div>
       <div class="col-md-4">
         <b>Opening Balance: </b>
-        <span class="summary-value">{{ statementData.openingBalance }}</span>
+        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.openingBalance) }}</span>
       </div>
       <div class="col-md-4">
         <b>Current Balance: </b>
-        <span class="summary-value">{{ statementData.currentBalance }}</span>
+        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.currentBalance) }}</span>
       </div>
       <div class="col-md-4">
         <b>Total Credit:</b>
-        <span class="summary-value">{{ statementData.sumCreditAmount }}</span>
+        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.sumCreditAmount) }}</span>
       </div>
       <div class="col-md-4">
         <b>Total Debit:</b>
-        <span class="summary-value">{{ statementData.sumDebitAmount }}</span>
+        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.sumDebitAmount) }}</span>
       </div>
       <div class="col-md-4">
         <b>Closing Balance:</b>
-        <span class="summary-value">{{ statementData.closingBalance }}</span>
+        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.closingBalance) }}</span>
       </div>
     </div>
   </div>
@@ -182,9 +182,9 @@
         <td>{{ row.toAccount }}</td>
         <td>{{ row.transactionId }}</td>
         <td>{{ row.description }}</td>
-        <td>{{ row.debitAmount }}</td>
-        <td>{{ row.creditAmount }}</td>
-        <td>{{ row.balance }}</td>
+        <td>{{ formatNumberWithFourDecimals(row.debitAmount) }}</td>
+        <td>{{ formatNumberWithFourDecimals(row.creditAmount) }}</td>
+        <td>{{ formatNumberWithFourDecimals(row.balance) }}</td>
       </tr>
     </ng-template>
   </p-table>

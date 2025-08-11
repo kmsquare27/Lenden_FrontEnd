@@ -246,7 +246,6 @@ export class UnSanctionFormComponent implements OnInit {
       unscrStartDate: this.unSanction?.unscrStartDate,
       unscrEndDate: this.unSanction?.unscrEndDate,
       status: this.unSanction?.status,
-      createDate: this.unSanction?.createDate,
     };
 
     this.updatedData = {
@@ -255,7 +254,6 @@ export class UnSanctionFormComponent implements OnInit {
       unscrStartDate: this.editForm?.value.unscrStartDate,
       unscrEndDate: this.editForm?.value.unscrEndDate,
       status: this.editForm?.value.status,
-      createDate: this.editForm?.value.createDate,
     };
   }
 
@@ -315,14 +313,30 @@ export class UnSanctionFormComponent implements OnInit {
         );
       }
     } else {
-      this.remarksDetails = 'New data has been created';
-      this.subscribeToSaveResponse(
-        this.unSanctionService.create(
-          unsanction,
-          this.displayData,
-          this.remarksDetails
-        )
-      );
+
+      this.remarksDetails = `New sanction is created for ${unsanction.phoneNumber}`;
+      this.unSanctionService
+        .checkUnSanctionedUser(unsanction.phoneNumber)
+        .subscribe({
+          next: (res: any) => {
+            if (res.data.is_exist) {
+              this.alertService.showCommonAlertMessage(
+                'This user is already Listed'
+              );
+            } else {
+              this.subscribeToSaveResponse(
+                this.unSanctionService.create(
+                  unsanction,
+                  this.displayData,
+                  this.remarksDetails
+                )
+              );
+            }
+          },
+          error: (err: any) => {
+            console.log('err', err);
+          },
+        });
     }
   }
 
