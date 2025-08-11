@@ -283,7 +283,7 @@ export class UserFormComponent implements OnInit {
       ...this.userForm?.value,
       roleId: roleId,
       dob: moment(this.userForm?.value.dob).format('YYYY-MM-DD'),
-      imageUrl: this.userForm?.value.picture, // Include picture in payload
+      imageUrl: this.userForm?.value.imageUrl,
     };
     if (this.remarksDetails.startsWith('F')) {
       this.userService
