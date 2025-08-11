@@ -75,6 +75,17 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
     // Force change detection to ensure UI reflects initial state
     this.cdr.detectChanges();
   }
+  cancel() {
+    // Reset the form to its initial state
+    this.walletForm.reset({
+      isActive: false,
+      applyPrimaryWalletCharge: false,
+    });
+
+    if (!this.walletForm.get('isActive').value) {
+      this.walletForm.get('applyPrimaryWalletCharge').disable();
+    }
+  }
 
   submit() {
     if (this.walletForm.invalid) {

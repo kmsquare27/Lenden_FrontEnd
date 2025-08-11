@@ -1,100 +1,113 @@
-<div class="col-12">
-  <div class="card h-screen" *ngIf="walletForm">
-    <div class="card-title">
-      <h3>Wallet Create</h3>
-    </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="walletForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="walletTitle"
-              >Wallet Name<span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="walletTitle"
-              placeholder="Wallet Title"
-              type="text"
-              formControlName="walletTitle"
-            />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="walletCode"
-              >Wallet Code<span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="walletCode"
-              placeholder="Wallet Code"
-              type="text"
-              formControlName="walletCode"
-            />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="walletDescription">Wallet Description</label>
-            <input
-              pInputText
-              id="walletDescription"
-              placeholder="Wallet Description"
-              type="text"
-              formControlName="walletDescription"
-              rows="3"
-            />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="userType"
-              >User Type<span class="required">*</span></label
-            >
-            <p-dropdown
-              [options]="userTypeList"
-              placeholder="Select User Type"
-              formControlName="userType"
-              optionLabel="label"
-              optionValue="value"
-            ></p-dropdown>
-          </div>
-          <div
-            *ngIf="walletDetails !== null"
-            class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <p-checkbox
-              inputId="isActive"
-              formControlName="isActive"
-              [binary]="true"
-            ></p-checkbox>
-            <label for="isActive" class="mx-2">Is Active</label>
-          </div>
-          <!-- Inherit Charges Section -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <div
-              class="mt-2 border rounded-md p-2 bg-gray-50 flex items-start justify-between gap-4"
-            >
-              <div class="flex-1">
-                <p class="font-medium">Inherit charges from Primary Wallet</p>
-                <p class="text-xs text-gray-500">
-                  Apply primary wallet charges to this wallet, note that this
-                  charge configuration can be changed later.
-                </p>
-              </div>
-              <div class="flex items-center">
-                <p-inputSwitch
-                  formControlName="applyPrimaryWalletCharge"
-                  [disabled]="!walletForm.get('isActive').value"
-                ></p-inputSwitch>
-              </div>
-            </div>
-          </div>
+<div class="card min-h-screen">
+  <div class="flex justify-center items-start min-h-screen py-10">
+    <div class="bg-white rounded-lg w-full max-w-2xl border border-gray-300">
+      <!-- Header -->
+      <div class="px-6 py-3 border-b bg-[#E4EAF1]">
+        <h2 class="text-lg font-semibold text-gray-800">Create Wallet</h2>
+      </div>
+
+      <!-- Form -->
+      <form [formGroup]="walletForm" class="px-6 py-4 space-y-4">
+        <!-- Wallet Name -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700">
+            Wallet Name <span class="text-red-500">*</span>
+          </label>
+          <input
+            pInputText
+            type="text"
+            formControlName="walletTitle"
+            placeholder="Wallet Title"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+          />
         </div>
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+
+        <!-- Wallet Code -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700">
+            Wallet Code <span class="text-red-500">*</span>
+          </label>
+          <input
+            pInputText
+            type="text"
+            formControlName="walletCode"
+            placeholder="Wallet Code"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+          />
+        </div>
+
+        <!-- Wallet Description -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700">
+            Wallet Description <span class="text-red-500">*</span>
+          </label>
+          <textarea
+            formControlName="walletDescription"
+            placeholder="Wallet Description"
+            rows="3"
+            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- User Type -->
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700">
+            User Type <span class="text-red-500">*</span>
+          </label>
+          <p-dropdown
+            [options]="userTypeList"
+            placeholder="User Type"
+            formControlName="userType"
+            optionLabel="label"
+            optionValue="value"
+            styleClass="w-full"
+          ></p-dropdown>
+        </div>
+
+        <!-- Is Active -->
+        <div class="flex items-center gap-2 mb-4">
+          <p-checkbox
+            inputId="isActive"
+            formControlName="isActive"
+            [binary]="true"
+          ></p-checkbox>
+          <label for="isActive" class="text-sm text-gray-700">Is Active</label>
+        </div>
+
+        <!-- Inherit Charges -->
+        <div
+          class="rounded-md border border-gray-200 bg-[#E4EAF1] p-3 flex justify-between items-start"
+        >
+          <div class="flex-1">
+            <p class="text-lg font-sans font-medium text-gray-800">
+              Inherit Charges from Primary Wallet
+            </p>
+            <p class="text-sm font-inter text-gray-500">
+              Apply primary wallet charges to this wallet, note that this charge
+              configuration can be changed later.
+            </p>
+          </div>
+          <p-inputSwitch
+            formControlName="applyPrimaryWalletCharge"
+            [disabled]="!walletForm.get('isActive').value"
+          ></p-inputSwitch>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex justify-center gap-3 pt-4">
           <button
-            [disabled]="walletForm.invalid"
-            class="btn btn-primary m-1"
+            type="button"
+            class="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+          >
+            Cancel
+          </button>
+          <button
             type="button"
             (click)="submit()"
+            [disabled]="walletForm.invalid"
+            class="rounded-md bg-[#0083CB] px-4 py-2 text-sm font-medium text-white hover:bg-[#0083CB] disabled:bg-gray-300"
           >
-            Create
+            Save
           </button>
         </div>
       </form>
