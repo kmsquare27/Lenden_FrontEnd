@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AccountService } from 'src/app/auth/account.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { EncryptionService } from 'src/app/auth/encryption.service';
+import { ForgotPasswordService } from '../forgot-password.service';
 
 declare var grecaptcha: any;
 
@@ -46,7 +47,8 @@ export class ForgotPasswordComponent implements OnInit {
     private fb: FormBuilder,
     private accountService: AccountService,
     private alertService: AlertService,
-    private encryptionService: EncryptionService
+    private encryptionService: EncryptionService,
+    private forgotPasswordService: ForgotPasswordService
   ) {
     this.forgotPasswordForm = this.fb.group(
       {
@@ -64,7 +66,19 @@ export class ForgotPasswordComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.getForgotPasswordConfig();
     this.loadRecaptchaScript();
+  }
+
+  getForgotPasswordConfig() {
+    this.forgotPasswordService.getResetPasswordConfig().subscribe({
+      next: (config) => {
+        console.log('Config loaded:', config);
+      },
+      error: (err) => {
+        console.error('Failed to load config', err);
+      },
+    });
   }
 
   customPasswordValidator(formGroup: FormGroup) {
