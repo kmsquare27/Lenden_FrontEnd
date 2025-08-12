@@ -28,7 +28,7 @@ import { LayoutService } from './service/app.layout.service';
       <!-- Root Menu Item with Toggle -->
       <div
         *ngIf="root && item.visible !== false"
-        class="text-white flex items-center justify-between px-4 py-2 select-none cursor-pointer hover:bg-blue-700 transition-colors duration-200"
+        class="flex items-center justify-between px-6 py-2 select-none cursor-pointer transition-colors duration-200 text-gray-300 hover:text-white hover:bg-gray-800 rounded-[12px] -ml-4"
         (click)="toggleRootSubMenu($event)"
       >
         <!-- Menu Name -->
@@ -42,8 +42,7 @@ import { LayoutService } from './service/app.layout.service';
             'pi-chevron-right': !active,
             'pi-chevron-down': active
           }"
-        >
-        </i>
+        ></i>
       </div>
 
       <!-- Non-root Menu Item (Submenu items) -->
@@ -69,12 +68,14 @@ import { LayoutService } from './service/app.layout.service';
         [state]="item.state"
         [queryParams]="item.queryParams"
         [attr.target]="item.target"
-        class="flex items-center px-6 py-2 text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer"
+        class="flex items-center px-6 py-2 text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer ml-4"
         tabindex="0"
         pRipple
       >
         <i [ngClass]="item.icon" class="layout-menuitem-icon mr-3 text-sm"></i>
-        <span class="layout-menuitem-text text-sm">{{ item.menuName }}</span>
+        <span class="layout-menuitem-text text-[14px]">{{
+          item.menuName
+        }}</span>
         <i
           class="pi pi-fw pi-chevron-down layout-submenu-toggler ml-auto text-xs"
           *ngIf="
@@ -87,7 +88,7 @@ import { LayoutService } from './service/app.layout.service';
       <ul
         *ngIf="item.subMenus && item.visible !== false"
         [@children]="submenuAnimation"
-        class="overflow-hidden bg-blue-800"
+        class="overflow-hidden"
       >
         <ng-template
           ngFor

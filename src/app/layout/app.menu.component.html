@@ -10,7 +10,7 @@
   </div>
 
   <!-- Search Bar -->
-  <div class="search-container">
+  <div class="search-container -mt-4 -ml-1">
     <span class="p-input-icon-left w-full">
       <i class="pi pi-search"></i>
       <input
@@ -20,20 +20,13 @@
         placeholder="Search menu..."
         pInputText
       />
-      <button
-        *ngIf="searchQuery"
-        (click)="clearSearch()"
-        pButton
-        pRipple
-        icon="pi pi-times"
-        class="p-button-text p-button-rounded p-button-plain absolute right-2 top-1/2 transform -translate-y-1/2"
-      ></button>
     </span>
   </div>
 
   <!-- Menu Items -->
   <ng-container
     *ngFor="let item of filteredMenuItems || userMenuModel || []; let i = index"
+    class="text-[14px]"
   >
     <li
       app-menuitem

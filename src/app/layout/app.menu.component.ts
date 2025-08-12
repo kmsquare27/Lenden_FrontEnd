@@ -12,8 +12,8 @@ import { environment } from 'src/environments/environment';
   styles: [
     `
       .search-container {
-        padding: 1rem;
-        background: var(--surface-ground);
+        padding: 0.5rem;
+        background: none;
         position: sticky;
         top: 0;
         z-index: 1000;
