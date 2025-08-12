@@ -102,7 +102,6 @@ export class MerchantRequestListComponent {
         this.merchantRequests = [...res.data.data];
       },
       error: (err: any) => {
-        console.log(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode
@@ -156,7 +155,7 @@ export class MerchantRequestListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      op.hide();  
+      op.hide();
     }
   }
 

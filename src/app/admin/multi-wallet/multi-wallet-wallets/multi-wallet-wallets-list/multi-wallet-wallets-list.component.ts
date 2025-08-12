@@ -10,6 +10,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { SelectItem } from 'primeng/api';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-multi-wallet-wallets-list',
@@ -36,7 +37,8 @@ export class MultiWalletWalletsListComponent {
 
   constructor(
     private multiWalletService: MultiWalletService,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private alertService: AlertService
   ) {}
 
   ngOnInit() {
@@ -52,7 +54,7 @@ export class MultiWalletWalletsListComponent {
         this.multiWalletList = [...res?.data];
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }

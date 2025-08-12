@@ -8,7 +8,6 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./transaction-details-popup.component.scss'],
 })
 export class DynamicDetailsPopupComponent {
-
   requestDetails: any;
   payload: any;
   dataKeys: any;
@@ -20,7 +19,6 @@ export class DynamicDetailsPopupComponent {
     this.requestDetails = this.dialogConfig.data;
     try {
       this.payload = JSON.parse(this.requestDetails?.content);
-      console.log(this.payload);
       this.dataKeys = Object.keys(this.payload);
     } catch (error) {
       this.payload = this.requestDetails?.content;

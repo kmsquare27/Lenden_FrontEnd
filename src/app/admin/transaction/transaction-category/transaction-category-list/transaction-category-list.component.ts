@@ -68,7 +68,7 @@ export class TransactionCategoryListComponent {
         this.transactionCategories = [...res.data.data];
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }

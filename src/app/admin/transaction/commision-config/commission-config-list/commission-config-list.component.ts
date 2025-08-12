@@ -55,7 +55,7 @@ export class CommissionConfigListComponent {
         this.configSelectors = [...res.data.data];
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
@@ -105,7 +105,7 @@ export class CommissionConfigListComponent {
         this.commissionConfigs = [...res.data.data];
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }

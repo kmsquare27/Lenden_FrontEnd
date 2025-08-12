@@ -55,8 +55,6 @@ export class GlAccountListComponent {
         this.glAccountListTemp = this.glAccountList;
         this.totalRecords = res.body.data.length;
         this.isLoading = false;
-
-        console.log(this.totalRecords);
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
@@ -72,12 +70,7 @@ export class GlAccountListComponent {
     const startIndex = this.first;
     const endIndex = startIndex + this.rows;
 
-    console.log(this.rows);
-    console.log(startIndex);
-    console.log(endIndex);
     this.glAccountListTemp = this.glAccountList.slice(startIndex, endIndex);
-
-    console.log(this.glAccountListTemp);
   }
 
   onLazyLoad(event: any) {

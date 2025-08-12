@@ -11,7 +11,7 @@ import { MonthendProcessService } from '../monthend-process.service';
 @Component({
   selector: 'app-monthend-process-execute',
   templateUrl: './monthend-process-execute.component.html',
-  styleUrls: ['./monthend-process-execute.component.scss']
+  styleUrls: ['./monthend-process-execute.component.scss'],
 })
 export class MonthendProcessExecuteComponent {
   queryModel: any; //IMonthendProcessFilter = new IMonthendProcessFilter(0, 10);
@@ -37,54 +37,66 @@ export class MonthendProcessExecuteComponent {
     public dialogService: DialogService,
     private alertService: AlertService,
     private monthendProcessService: MonthendProcessService
-  ) { }
+  ) {}
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   protected getList() {
     this.monthendProcessList = [];
     const month = new Date(this.month);
-    const startDate = (getStartAndEndDateOfMonth(month.getFullYear(), month.getMonth()).startDate).toISOString().split('T')[0] || '';
-    const endDate = (getStartAndEndDateOfMonth(month.getFullYear(), month.getMonth()).endDate).toISOString().split('T')[0] || '';
+    const startDate =
+      getStartAndEndDateOfMonth(month.getFullYear(), month.getMonth())
+        .startDate.toISOString()
+        .split('T')[0] || '';
+    const endDate =
+      getStartAndEndDateOfMonth(month.getFullYear(), month.getMonth())
+        .endDate.toISOString()
+        .split('T')[0] || '';
     this.payload = {
       startDate,
       endDate,
-      viewOnly: false
-    }
+      viewOnly: false,
+    };
 
-    this.monthendProcessService.query(this.payload)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-          this.monthendProcessList = [...res.body.data];
-          console.log(this.monthendProcessList);
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.monthendProcessService.query(this.payload).subscribe({
+      next: (res: any) => {
+        this.monthendProcessList = [...res.body.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
-  protected execute() {    
-    const remarksDetails = 'Month Closing from ' + this.payload.startDate + ' to ' + this.payload.endDate;
+  protected execute() {
+    const remarksDetails =
+      'Month Closing from ' +
+      this.payload.startDate +
+      ' to ' +
+      this.payload.endDate;
     const displayData: any = [];
     this.monthendProcessList.map((mp: any) => {
       const data = {
         name: mp.glAccountName,
         amount: mp.totalTransactionAmount,
         type: mp.transactionType,
-      }
+      };
       displayData.push(data);
-    })
-    this.monthendProcessService.execute(this.payload, JSON.stringify(displayData), remarksDetails)
+    });
+    this.monthendProcessService
+      .execute(this.payload, JSON.stringify(displayData), remarksDetails)
       .subscribe({
         next: (res: any) => {
-          console.log(res);
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
         },
         error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
       });
   }
 
@@ -98,6 +110,6 @@ export class MonthendProcessExecuteComponent {
 
     this.ref.onClose.subscribe((data: any) => {
       this.getList();
-    })
+    });
   }
 }

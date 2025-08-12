@@ -96,7 +96,6 @@ export class FraudRuleListComponent implements OnInit {
         }
       },
       error: (err: any) => {
-        console.error(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode

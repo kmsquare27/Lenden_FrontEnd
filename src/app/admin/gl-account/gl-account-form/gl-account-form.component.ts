@@ -3,15 +3,15 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { GlAccountService } from '../gl-account.service';
-import {catchError, forkJoin, of} from "rxjs";
-import {ResponseCodeEnum} from "../../../shared/Entity/response.enum";
-import {GlAccountEditPayload, IGlAccount} from "../gl-account.model";
+import { catchError, forkJoin, of } from 'rxjs';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { GlAccountEditPayload, IGlAccount } from '../gl-account.model';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
 @Component({
   selector: 'app-gl-account-form',
   templateUrl: './gl-account-form.component.html',
-  styleUrls: ['./gl-account-form.component.scss']
+  styleUrls: ['./gl-account-form.component.scss'],
 })
 export class GlAccountFormComponent implements OnInit {
   glAccountForm: FormGroup | any;
@@ -36,8 +36,8 @@ export class GlAccountFormComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private glAccountService: GlAccountService,
-    private tempRequestService: TempRequestService,
-  ) { }
+    private tempRequestService: TempRequestService
+  ) {}
 
   ngOnInit(): void {
     this.initiateForm();
@@ -54,10 +54,15 @@ export class GlAccountFormComponent implements OnInit {
 
   private getDropDowns() {
     forkJoin({
-      glAccountResponse: this.glAccountService.getAllGlAccount().pipe(catchError(error => of(error))),
-      typeResponse: this.glAccountService.getAllGlAccountTypes().pipe(catchError(error => of(error))),
-      usageResponse: this.glAccountService.getAllGlAccountUsages().pipe(catchError(error => of(error))),
-
+      glAccountResponse: this.glAccountService
+        .getAllGlAccount()
+        .pipe(catchError((error) => of(error))),
+      typeResponse: this.glAccountService
+        .getAllGlAccountTypes()
+        .pipe(catchError((error) => of(error))),
+      usageResponse: this.glAccountService
+        .getAllGlAccountUsages()
+        .pipe(catchError((error) => of(error))),
     }).subscribe({
       next: (res: any) => {
         this.accountTypeList = res.typeResponse.body.data;
@@ -67,18 +72,26 @@ export class GlAccountFormComponent implements OnInit {
         this.getParent();
       },
       error: (err) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
 
     this.initiateForm();
   }
 
   getParent() {
     this.parentsList = [];
-    this.parentsList = this.res2.glAccountResponse.body.data.filter((item: any) => {
-      return (item.usage.value === 'HEADER' && item.type.id === this.glAccountForm.get('type').value);
-    });
+    this.parentsList = this.res2.glAccountResponse.body.data.filter(
+      (item: any) => {
+        return (
+          item.usage.value === 'HEADER' &&
+          item.type.id === this.glAccountForm.get('type').value
+        );
+      }
+    );
   }
 
   initiateForm() {
@@ -95,19 +108,21 @@ export class GlAccountFormComponent implements OnInit {
   }
 
   getDetails(id: any): void {
-    this.glAccountService.getGlAccountDetails(id)
-      .subscribe({
-        next: (res: any) => {
-          const responseData = res.body.data;
+    this.glAccountService.getGlAccountDetails(id).subscribe({
+      next: (res: any) => {
+        const responseData = res.body.data;
 
-          this.glAccountDetails = responseData;
+        this.glAccountDetails = responseData;
 
-          this.updateForm(this.glAccountDetails);
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+        this.updateForm(this.glAccountDetails);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   updateForm(glAccountDetails: any) {
@@ -120,7 +135,7 @@ export class GlAccountFormComponent implements OnInit {
       description: glAccountDetails.description,
       type: glAccountDetails.type ? glAccountDetails.type.id : null,
       usage: glAccountDetails.usage ? glAccountDetails.usage.id : null,
-      parentId: glAccountDetails.parentId
+      parentId: glAccountDetails.parentId,
     });
   }
 
@@ -129,9 +144,10 @@ export class GlAccountFormComponent implements OnInit {
       accountName: this.glAccountDetails?.name,
       glCode: this.glAccountDetails?.glCode,
       type: this.glAccountDetails?.type?.value,
-      parent: this.res2.glAccountResponse.body.data.find((item: any) => {
-        return item.id === this.glAccountDetails?.parentId;
-      })?.name || null,
+      parent:
+        this.res2.glAccountResponse.body.data.find((item: any) => {
+          return item.id === this.glAccountDetails?.parentId;
+        })?.name || null,
       usage: this.glAccountDetails?.usage?.value,
       status: this.glAccountDetails?.disabled ? false : true,
       manualEntry: this.glAccountDetails?.manualEntriesAllowed,
@@ -141,18 +157,21 @@ export class GlAccountFormComponent implements OnInit {
     this.updatedData = {
       accountName: this.glAccountForm?.value.name,
       glCode: this.glAccountForm?.value.glCode,
-      type: this.res2.glAccountResponse.body.data.find((item: any) => {
-        return item.type.id === this.glAccountForm.get('type').value;
-      })?.type.value || null,
-      usage: this.res2.glAccountResponse.body.data.find((item: any) => {
-        return item.usage.id === this.glAccountForm.get('usage').value;
-      })?.usage.value || null,
+      type:
+        this.res2.glAccountResponse.body.data.find((item: any) => {
+          return item.type.id === this.glAccountForm.get('type').value;
+        })?.type.value || null,
+      usage:
+        this.res2.glAccountResponse.body.data.find((item: any) => {
+          return item.usage.id === this.glAccountForm.get('usage').value;
+        })?.usage.value || null,
       status: this.glAccountForm.value.disabled,
       manualEntry: this.glAccountForm.value.manualEntriesAllowed,
       description: this.glAccountForm.value.description,
-      parent: this.res2.glAccountResponse.body.data.find((item: any) => {
-        return item.id === this.glAccountForm.get('parentId').value;
-      })?.name || null,
+      parent:
+        this.res2.glAccountResponse.body.data.find((item: any) => {
+          return item.id === this.glAccountForm.get('parentId').value;
+        })?.name || null,
     };
 
     this.displayData = JSON.stringify(this.updatedData);
@@ -160,55 +179,87 @@ export class GlAccountFormComponent implements OnInit {
 
   create() {
     this.loadData();
-    this.remarksDetails = "New Gl Account has been created";
-    this.glAccountService.createGlAccount(this.glAccountForm.value, this.displayData, this.remarksDetails).subscribe({
-      next: (res: any) => {
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showSuccessMessage();
-        }
-        else {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-        }
-        this.router.navigate(['/admin', 'gl-account']);
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+    this.remarksDetails = 'New Gl Account has been created';
+    this.glAccountService
+      .createGlAccount(
+        this.glAccountForm.value,
+        this.displayData,
+        this.remarksDetails
+      )
+      .subscribe({
+        next: (res: any) => {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showSuccessMessage();
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+          this.router.navigate(['/admin', 'gl-account']);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 
   edit() {
-
     const formData = new GlAccountEditPayload();
 
     formData.id = this.glAccountDetails?.id;
-    formData.name = this.glAccountForm?.get('name')?.value || this.glAccountDetails?.name;
-    formData.glCode = this.glAccountForm?.get('glCode')?.value || this.glAccountDetails?.glCode;
-    formData.disabled = this.glAccountForm?.get('disabled')?.value ? false : true;
-    formData.manualEntriesAllowed = this.glAccountForm?.get('manualEntriesAllowed')?.value || false;
-    formData.type = this.glAccountForm?.get('type')?.value || (this.glAccountDetails?.type ? this.glAccountDetails.type.id : null);
-    formData.usage = this.glAccountForm?.get('usage')?.value || (this.glAccountDetails?.usage ? this.glAccountDetails?.usage.id : null);
-    formData.parentId = this.glAccountForm?.get('parentId')?.value || (this.glAccountDetails?.parentId ? this.glAccountDetails?.parentId : null);
+    formData.name =
+      this.glAccountForm?.get('name')?.value || this.glAccountDetails?.name;
+    formData.glCode =
+      this.glAccountForm?.get('glCode')?.value || this.glAccountDetails?.glCode;
+    formData.disabled = this.glAccountForm?.get('disabled')?.value
+      ? false
+      : true;
+    formData.manualEntriesAllowed =
+      this.glAccountForm?.get('manualEntriesAllowed')?.value || false;
+    formData.type =
+      this.glAccountForm?.get('type')?.value ||
+      (this.glAccountDetails?.type ? this.glAccountDetails.type.id : null);
+    formData.usage =
+      this.glAccountForm?.get('usage')?.value ||
+      (this.glAccountDetails?.usage ? this.glAccountDetails?.usage.id : null);
+    formData.parentId =
+      this.glAccountForm?.get('parentId')?.value ||
+      (this.glAccountDetails?.parentId
+        ? this.glAccountDetails?.parentId
+        : null);
     formData.description = this.glAccountForm?.get('description')?.value;
 
-    console.log("Check1", this.glAccountDetails);
-    console.log("Check", formData);
     this.loadData();
-    this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-    
+    this.remarksDetails = this.tempRequestService.compareChanges(
+      this.previousData,
+      this.updatedData
+    );
+
     if (this.remarksDetails.startsWith('F')) {
-    this.glAccountService.updateGlAccount(formData, this.displayData, this.remarksDetails).subscribe({
-      next: (res: any) => {
-        this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-        this.router.navigate(['/admin', 'gl-account']);
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
-  }else {
-    this.alertService.showCommonAlertMessage("You haven't made any changes");
-  }
+      this.glAccountService
+        .updateGlAccount(formData, this.displayData, this.remarksDetails)
+        .subscribe({
+          next: (res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.router.navigate(['/admin', 'gl-account']);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
+    } else {
+      this.alertService.showCommonAlertMessage("You haven't made any changes");
+    }
   }
 
   previousState(): void {

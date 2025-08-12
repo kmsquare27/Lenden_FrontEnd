@@ -41,7 +41,10 @@ export class PushNotificationConfigFormComponent implements OnInit {
     this.configForm = this.fb.group({
       id: [''],
       topicKey: ['', Validators.required],
-      topicName: ['', [Validators.required, Validators.pattern('^[a-zA-Z0-9-_.~%]{1,900}$')]],
+      topicName: [
+        '',
+        [Validators.required, Validators.pattern('^[a-zA-Z0-9-_.~%]{1,900}$')],
+      ],
       description: ['', Validators.required],
       isActive: [false],
     });
@@ -53,14 +56,18 @@ export class PushNotificationConfigFormComponent implements OnInit {
         this.configDetails = res.body?.data || res.data;
         this.updateForm(this.configDetails);
       },
-      error: (err: any) => console.log(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
 
   updateForm(details: any) {
     this.configForm.patchValue({
       id: details.id,
-      topicKey: this.topicKeys.find(item => item.label.toUpperCase() === details.userType.toUpperCase())?.value,
+      topicKey: this.topicKeys.find(
+        (item) => item.label.toUpperCase() === details.userType.toUpperCase()
+      )?.value,
       topicName: details.topicName,
       description: details.description,
       isActive: details.isActive,
@@ -76,11 +83,11 @@ export class PushNotificationConfigFormComponent implements OnInit {
     const topicLabel = this.topicKeys
       .find((item) => item.value === formData.topicKey)
       ?.label.toUpperCase();
-   
+
     const remarksDetails = `${
       this.isEditMode ? 'Updated' : 'Created'
     } push notification config for ${formData.topicName} | (${topicLabel})`;
-    
+
     if (this.isEditMode) {
       delete formData.topicKey;
       const payload = {
@@ -119,12 +126,11 @@ export class PushNotificationConfigFormComponent implements OnInit {
         ...formData,
       };
       const displayData = JSON.stringify(payload);
-    
+
       this.notificationService
         .createPushNotificationConfig(payload, displayData, remarksDetails)
         .subscribe({
           next: (res: any) => {
-            console.log('res', res);
             this.alertService.showCommonAlertMessage(
               res.body?.responseMessage || res.responseMessage,
               res.body?.responseCode || res.responseCode

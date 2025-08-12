@@ -82,7 +82,7 @@ export class JournalListComponent {
         }
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
@@ -133,7 +133,6 @@ export class JournalListComponent {
   }
 
   exportJournalReport() {
-    console.log(this.params);
     this.params.glAccountId = this.queryModel.glAccountId;
     this.params.transactionId = this.queryModel.transactionId;
     this.params.fromDate = this.queryModel.fromDate;
@@ -150,7 +149,6 @@ export class JournalListComponent {
         }
       },
       error: (err: any) => {
-        console.log(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode

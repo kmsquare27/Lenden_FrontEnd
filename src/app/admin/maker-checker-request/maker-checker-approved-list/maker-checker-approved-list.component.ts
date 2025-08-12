@@ -57,9 +57,7 @@ export class MakerCheckerApprovedListComponent implements OnInit {
     private datePipe: DatePipe
   ) {}
 
-  ngOnInit(): void {
-    console.log('MakerCheckerApprovedListComponent initialized');
-  }
+  ngOnInit(): void {}
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
     this.minToDate = new Date(this.queryModel.fromDate);

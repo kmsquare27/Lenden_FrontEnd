@@ -83,10 +83,8 @@ export class MerchantFormComponent {
     this.merchantService.merchantRegQuery(merchantQueryModel).subscribe({
       next: (res: any) => {
         this.merchantList = [...res.data.data];
-        console.log('Merchant List:', this.merchantList);
       },
       error: (err: any) => {
-        console.log(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode
@@ -246,8 +244,6 @@ export class MerchantFormComponent {
 
     this.merchantUserService.validateEditMerchant(payload).subscribe({
       next: (res: any) => {
-        console.log(res.responseCode);
-
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           if (this.remarksDetails.startsWith('F')) {
             this.merchantUserService

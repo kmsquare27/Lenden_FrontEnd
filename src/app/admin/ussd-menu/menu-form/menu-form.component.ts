@@ -1,16 +1,16 @@
-import {ChangeDetectorRef, Component, Input, OnInit} from '@angular/core';
-import {FormArray, FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {ActivatedRoute, Router} from "@angular/router";
-import {AlertService} from "../../../shared/services/alert.service";
-import {TempRequestService} from "../../../core/services/temp-request.service";
-import {MenuInfo, MenuInfoEdit} from "../ussd-menu.model";
-import {catchError, forkJoin, mapTo, Observable, of, tap} from "rxjs";
-import {UssdMenuService} from "../ussd-menu.service";
-import {LayoutService} from "../../../layout/service/app.layout.service";
-import {OptionService} from "../../option/option.service";
-import {ResponseCodeEnum} from "../../../shared/Entity/response.enum";
+import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AlertService } from '../../../shared/services/alert.service';
+import { TempRequestService } from '../../../core/services/temp-request.service';
+import { MenuInfo, MenuInfoEdit } from '../ussd-menu.model';
+import { catchError, forkJoin, mapTo, Observable, of, tap } from 'rxjs';
+import { UssdMenuService } from '../ussd-menu.service';
+import { LayoutService } from '../../../layout/service/app.layout.service';
+import { OptionService } from '../../option/option.service';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 
-interface Option{
+interface Option {
   value: string;
   id: number;
 }
@@ -18,35 +18,37 @@ interface Option{
 @Component({
   selector: 'app-menu-form',
   templateUrl: './menu-form.component.html',
-  styleUrls: ['./menu-form.component.scss']
+  styleUrls: ['./menu-form.component.scss'],
 })
-export class MenuFormComponent implements  OnInit{
+export class MenuFormComponent implements OnInit {
   isEditMode = false;
   menuForm: FormGroup;
   menuInfoDetails: MenuInfo | null = null;
 
-  originalTransactionTypeList:any[] = [];
-  originalChildMenuList:any[] = [];
-  originalChildOptionList:any[] = [];
+  originalTransactionTypeList: any[] = [];
+  originalChildMenuList: any[] = [];
+  originalChildOptionList: any[] = [];
 
-  menuTypeList:Option[] = [
-    {id: 1, value: 'Common'},
-    {id: 2, value: 'Customer'},
-    {id: 3, value: 'Merchant'}
+  menuTypeList: Option[] = [
+    { id: 1, value: 'Common' },
+    { id: 2, value: 'Customer' },
+    { id: 3, value: 'Merchant' },
   ];
-  transactionTypeList:Option[] = [];
-  childMenuList:Option[] = [];
-  childOptionList:Option[] = [];
+  transactionTypeList: Option[] = [];
+  childMenuList: Option[] = [];
+  childOptionList: Option[] = [];
 
-  constructor(private ussdMenuService: UssdMenuService,
-              private router: Router,
-              private fb: FormBuilder,
-              private activatedRoute: ActivatedRoute,
-              private alertService: AlertService,
-              private tempRequestService: TempRequestService,
-              public layoutService: LayoutService,
-              private optionService:OptionService,
-              private cdr: ChangeDetectorRef) {
+  constructor(
+    private ussdMenuService: UssdMenuService,
+    private router: Router,
+    private fb: FormBuilder,
+    private activatedRoute: ActivatedRoute,
+    private alertService: AlertService,
+    private tempRequestService: TempRequestService,
+    public layoutService: LayoutService,
+    private optionService: OptionService,
+    private cdr: ChangeDetectorRef
+  ) {
     this.menuForm = this.fb.group({
       title: ['', Validators.required],
       type: ['', Validators.required],
@@ -54,7 +56,7 @@ export class MenuFormComponent implements  OnInit{
       priority: ['', [Validators.required, Validators.min(1)]],
       radioOption: [''],
       childMenus: this.fb.array([]),
-      optionInfos: this.fb.array([])
+      optionInfos: this.fb.array([]),
     });
   }
 
@@ -79,15 +81,19 @@ export class MenuFormComponent implements  OnInit{
   }
 
   addChildMenu(menu = { childMenu: '' }): void {
-    this.childMenus.push(this.fb.group({
-      childMenu: [menu.childMenu, Validators.required]
-    }));
+    this.childMenus.push(
+      this.fb.group({
+        childMenu: [menu.childMenu, Validators.required],
+      })
+    );
   }
 
   addChildOption(option = { optionInfo: '' }): void {
-    this.optionInfos.push(this.fb.group({
-      optionInfo: [option.optionInfo, Validators.required]
-    }));
+    this.optionInfos.push(
+      this.fb.group({
+        optionInfo: [option.optionInfo, Validators.required],
+      })
+    );
   }
 
   deleteChildMenu(index: number): void {
@@ -115,83 +121,116 @@ export class MenuFormComponent implements  OnInit{
     }
   }
 
-
   private createSaveProcess(payload: MenuInfo) {
-    const remarksDetails = "New Menu has been created";
-    this.ussdMenuService.saveMenu(payload, JSON.stringify(payload),remarksDetails).subscribe({
-      next: (res: any) => {
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showSuccessMessage();
-        }
-        else {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-        }
-        this.router.navigate(['/admin', 'ussd-menu']);
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
-  }
-
-  private editSaveProcess(payload:MenuInfoEdit) {
-    const remarksDetails = this.tempRequestService.compareChanges(this.menuInfoDetails, payload);
-    if (remarksDetails.startsWith('F')) {
-      this.ussdMenuService.updateMenu(payload,JSON.stringify(payload),remarksDetails).subscribe({
+    const remarksDetails = 'New Menu has been created';
+    this.ussdMenuService
+      .saveMenu(payload, JSON.stringify(payload), remarksDetails)
+      .subscribe({
         next: (res: any) => {
-          console.log({res});
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showSuccessMessage();
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
           this.router.navigate(['/admin', 'ussd-menu']);
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
-    }else {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+  }
+
+  private editSaveProcess(payload: MenuInfoEdit) {
+    const remarksDetails = this.tempRequestService.compareChanges(
+      this.menuInfoDetails,
+      payload
+    );
+    if (remarksDetails.startsWith('F')) {
+      this.ussdMenuService
+        .updateMenu(payload, JSON.stringify(payload), remarksDetails)
+        .subscribe({
+          next: (res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.router.navigate(['/admin', 'ussd-menu']);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
+    } else {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
   }
 
   onSubmit(): void {
-    const {title, type, priority, telcoChargeConfigurations, radioOption, childMenus, optionInfos} = this.menuForm.value;
+    const {
+      title,
+      type,
+      priority,
+      telcoChargeConfigurations,
+      radioOption,
+      childMenus,
+      optionInfos,
+    } = this.menuForm.value;
     let childMenusPoplulated: any[] = [];
     let optionInfosPopulated: any[] = [];
 
     if (radioOption === 'Menu') {
-      childMenus.forEach((single:any) => {
-        const data = this.originalChildMenuList.find(item => item.id === single.childMenu);
-        childMenusPoplulated.push(data)
-      })
+      childMenus.forEach((single: any) => {
+        const data = this.originalChildMenuList.find(
+          (item) => item.id === single.childMenu
+        );
+        childMenusPoplulated.push(data);
+      });
     } else if (radioOption === 'Option') {
-      optionInfos.forEach((single:any) => {
-        const data = this.originalChildOptionList.find(item => item.id === single.optionInfo);
-        optionInfosPopulated.push(data)
-      })
+      optionInfos.forEach((single: any) => {
+        const data = this.originalChildOptionList.find(
+          (item) => item.id === single.optionInfo
+        );
+        optionInfosPopulated.push(data);
+      });
     }
 
-    const  payload: MenuInfo = {
+    const payload: MenuInfo = {
       title,
       type,
       priority,
-      hasDependency: childMenusPoplulated.length>0 || optionInfosPopulated.length>0,
-      telcoChargeConfigurations: this.originalTransactionTypeList.find(item => item.id === telcoChargeConfigurations),
+      hasDependency:
+        childMenusPoplulated.length > 0 || optionInfosPopulated.length > 0,
+      telcoChargeConfigurations: this.originalTransactionTypeList.find(
+        (item) => item.id === telcoChargeConfigurations
+      ),
       childMenus: childMenusPoplulated,
       optionInfos: optionInfosPopulated,
     };
-    if(this.menuInfoDetails?.id){
+    if (this.menuInfoDetails?.id) {
       const id = this.menuInfoDetails.id;
-      this.editSaveProcess({...payload, id});
-    }else{
+      this.editSaveProcess({ ...payload, id });
+    } else {
       this.createSaveProcess(payload);
     }
-    console.log("Final Paylod:", payload);
   }
 
-
   setFormValues(data: MenuInfo | null) {
-    if(!data) return;
+    if (!data) return;
 
-    const radioOption = data.childMenus.length ? "Menu": (data.options?.length ? "Option": "");
+    const radioOption = data.childMenus.length
+      ? 'Menu'
+      : data.options?.length
+      ? 'Option'
+      : '';
 
     this.menuForm.patchValue({
       id: data.id,
@@ -203,45 +242,57 @@ export class MenuFormComponent implements  OnInit{
     });
 
     if (radioOption === 'Menu') {
-      data.childMenus.forEach(item => this.addChildMenu({childMenu:item.id}))
+      data.childMenus.forEach((item) =>
+        this.addChildMenu({ childMenu: item.id })
+      );
     } else if (radioOption === 'Option') {
-      data.options?.forEach(item => this.addChildOption({optionInfo:item.id}))
+      data.options?.forEach((item) =>
+        this.addChildOption({ optionInfo: item.id })
+      );
     }
   }
 
   getMenuDetails(id: string): void {
-    this.ussdMenuService.getMenu(id)
-      .subscribe({
-        next: (res: any) => {
-          this.menuInfoDetails = res.body;
-          this.setFormValues(this.menuInfoDetails);
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+    this.ussdMenuService.getMenu(id).subscribe({
+      next: (res: any) => {
+        this.menuInfoDetails = res.body;
+        this.setFormValues(this.menuInfoDetails);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   private fetchAllDropDownOptions(): Observable<void> {
     return forkJoin({
-      transactionTypes: this.ussdMenuService.getAllCharges().pipe(catchError(error => of([]))),
-      childMenus: this.ussdMenuService.getMenus().pipe(catchError(error => of([]))),
-      childOptions: this.optionService.getOptions().pipe(catchError(error => of([]))),
+      transactionTypes: this.ussdMenuService
+        .getAllCharges()
+        .pipe(catchError((error) => of([]))),
+      childMenus: this.ussdMenuService
+        .getMenus()
+        .pipe(catchError((error) => of([]))),
+      childOptions: this.optionService
+        .getOptions()
+        .pipe(catchError((error) => of([]))),
     }).pipe(
-      tap(({ transactionTypes, childMenus, childOptions }:any) => {
+      tap(({ transactionTypes, childMenus, childOptions }: any) => {
         this.transactionTypeList = transactionTypes.map((item: any) => ({
           id: item.id,
-          value: `${item.category} - ${item.type}`
+          value: `${item.category} - ${item.type}`,
         }));
 
         this.childMenuList = childMenus.map((item: any) => ({
           id: item.id,
-          value: item.title
+          value: item.title,
         }));
 
         this.childOptionList = childOptions.map((item: any) => ({
           id: item.id,
-          value: item.title
+          value: item.title,
         }));
 
         this.originalTransactionTypeList = transactionTypes;

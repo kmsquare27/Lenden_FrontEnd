@@ -126,14 +126,11 @@ export class CreatePayoutRequestComponent {
             label: bankObj.bankName,
             value: bankObj.bankName,
           }));
-
-          console.log('Bank list loaded:', this.bankList);
         } else {
-          console.error('Error: Failed to fetch bank list');
         }
       },
       (error) => {
-        console.error('Error fetching bank list:', error);
+        this.alertService.showErrorMessage(error);
       }
     );
   }
@@ -150,14 +147,11 @@ export class CreatePayoutRequestComponent {
               ...item,
               displayName: `${item.walletNo} (${item.fullName})`, // Combine name and wallet number
             }));
-            console.log('Distributor List:', this.distributorList);
           } else {
-            console.error('Unexpected response structure:', res);
             this.distributorList = [];
           }
         },
         error: (err: any) => {
-          console.error('Error fetching distributor list:', err);
           this.alertService.showCommonAlertMessage(
             err.error?.responseMessage || 'An error occurred',
             err.error?.responseCode || 'Error'
@@ -222,7 +216,6 @@ export class CreatePayoutRequestComponent {
 
   setBankData(bank: any): void {
     if (bank) {
-      console.log(bank);
       this.distributorPayoutForm.patchValue({
         bankName:
           bank.bankName +
@@ -264,8 +257,6 @@ export class CreatePayoutRequestComponent {
       // Call your service to get bank info
       this.distributorRegService.getUserBank(selectedUserId).subscribe({
         next: (response: any) => {
-          console.log('Received Bank response:', response);
-
           if (response?.data) {
             // Directly assign the data array
             if (
@@ -278,12 +269,11 @@ export class CreatePayoutRequestComponent {
               );
             } else {
               this.setBankData(response.data.bankInfo);
-              console.log('Mapped branches for dropdown:', this.branchList);
             }
           }
         },
         error: (error) => {
-          console.error('Error fetching branches:', error);
+          this.alertService.showErrorMessage(error);
         },
       });
     }
@@ -303,13 +293,10 @@ export class CreatePayoutRequestComponent {
 
   onBankNameChange() {
     const bank = this.distributorPayoutForm.get('bankName')?.value;
-    console.log('Selected bank:', bank);
 
     if (bank) {
       this.distributorRegService.getBranches(bank).subscribe(
         (response: any) => {
-          console.log('Received branches response:', response);
-
           if (response?.data) {
             // Directly assign the data array
             this.branchList = response.data;
@@ -317,7 +304,7 @@ export class CreatePayoutRequestComponent {
           }
         },
         (error) => {
-          console.error('Error fetching branches:', error);
+          this.alertService.showErrorMessage(error);
         }
       );
     }
@@ -479,9 +466,7 @@ export class CreatePayoutRequestComponent {
 
   checkSubmit() {
     if (this.distributorPayoutForm.valid) {
-      console.log('Form is valid and ready to submit');
     } else {
-      console.log('Check log Form is invalid');
       this.logInvalidFields(this.distributorPayoutForm);
     }
   }
@@ -490,10 +475,6 @@ export class CreatePayoutRequestComponent {
     Object.keys(form.controls).forEach((controlName) => {
       const control = form.get(controlName);
       if (control?.invalid) {
-        console.log(
-          'Field' + controlName + 'is invalid. Errors:',
-          control.errors
-        );
       }
     });
   }

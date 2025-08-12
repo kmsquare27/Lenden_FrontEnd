@@ -118,7 +118,6 @@ export class TransactionFeatureMappingListComponent implements OnInit {
   }
 
   navigateToCreateForm(): void {
-    console.log('button clicked');
     this.router.navigate(['admin/transaction-feature-mapping/create']);
   }
 
