@@ -4,6 +4,10 @@ import { AccountService } from 'src/app/auth/account.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { EncryptionService } from 'src/app/auth/encryption.service';
 import { ForgotPasswordService } from '../forgot-password.service';
+import {
+  ResetPasswordConfigResponse,
+  ResetPasswordConfig,
+} from '../forgot-password-config.model';
 
 declare var grecaptcha: any;
 
@@ -19,6 +23,9 @@ export class ForgotPasswordComponent implements OnInit {
   securityQuestionKey: number = 2; // 1 for UserIdentity, 2 for Date of Birth
   securityQuestionText: string = 'What is your date of birth?';
   maxDate: Date = new Date();
+  resetPasswordConfig: ResetPasswordConfig | null = null;
+  sessionKeyOTP: string | null = null; // Add this to store the session key
+  isVerifyingCode: boolean = false; // Add loading state for OTP verification
 
   steps = ['Step 1', 'Step 2', 'Step 3', 'Step 4'];
   stepHeaders = [
@@ -72,15 +79,148 @@ export class ForgotPasswordComponent implements OnInit {
 
   getForgotPasswordConfig() {
     this.forgotPasswordService.getResetPasswordConfig().subscribe({
-      next: (config) => {
+      next: (config: ResetPasswordConfigResponse) => {
         console.log('Config loaded:', config);
+        this.resetPasswordConfig = config.data;
+        if (!this.resetPasswordConfig.captchaEnabled) {
+          this.forgotPasswordForm.get('recaptcha')?.setValue(null);
+          this.forgotPasswordForm.get('recaptcha')?.clearValidators();
+          this.forgotPasswordForm.get('recaptcha')?.updateValueAndValidity();
+        }
       },
       error: (err) => {
-        console.error('Failed to load config', err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
 
+  sendVerificationCode() {
+    if (this.forgotPasswordForm.get('email')?.invalid) {
+      return;
+    }
+
+    const payload = {
+      email: this.forgotPasswordForm.get('email')?.value,
+      userCaptchaResponseToken: this.resetPasswordConfig?.captchaEnabled
+        ? this.forgotPasswordForm.get('recaptcha')?.value
+        : null,
+    };
+
+    this.forgotPasswordService.sendVerificationCode(payload).subscribe({
+      next: (response: any) => {
+        // Store the session key from the response
+        this.sessionKeyOTP = response.data.sessionKey;
+        this.alertService.showCommonAlertMessage(
+          response.responseMessage,
+          response.responseCode
+        );
+        this.nextStep();
+      },
+      error: (error) => {
+        this.alertService.showCommonAlertMessage(
+          error.error.responseMessage,
+          error.error.responseCode
+        );
+      },
+    });
+  }
+  verifyOtp() {
+    if (this.forgotPasswordForm.get('otp')?.invalid || !this.sessionKeyOTP) {
+      return;
+    }
+
+    this.isVerifyingCode = true;
+
+    const payload = {
+      sessionKey: this.sessionKeyOTP,
+      verificationCode: this.forgotPasswordForm.get('otp')?.value,
+    };
+
+    this.forgotPasswordService.verifyCode(payload).subscribe({
+      next: (response: any) => {
+        this.isVerifyingCode = false;
+        this.alertService.showCommonAlertMessage(
+          response.responseMessage,
+          response.responseCode
+        );
+
+        // Only proceed if verification is successful
+        if (response.responseCode === 'S100000') {
+          // Save the new session key from verification response
+          const newSessionKey = response.data.sessionKey;
+
+          // Call security questions API with the new session key
+          this.getSecurityQuestions(newSessionKey);
+        }
+      },
+      error: (error) => {
+        this.isVerifyingCode = false;
+        this.alertService.showCommonAlertMessage(
+          error.error.responseMessage,
+          error.error.responseCode
+        );
+      },
+    });
+  }
+
+  getSecurityQuestions(sessionKey: string) {
+    this.forgotPasswordService.getSecurityQuestions({ sessionKey }).subscribe({
+      next: (response: any) => {
+        if (response.data && response.data.length > 0) {
+          // Update security question based on available questions
+          if (response.data.length === 1) {
+            // Only one question available
+            this.securityQuestionKey = response.data[0].id;
+            this.securityQuestionText = response.data[0].value;
+          } else {
+            // Multiple questions available - you might want to let user choose
+            // For now, defaulting to first question
+            this.securityQuestionKey = response.data[0].id;
+            this.securityQuestionText = response.data[0].value;
+          }
+
+          // Proceed to next step
+          this.nextStep();
+        }
+      },
+      error: (error) => {
+        this.alertService.showCommonAlertMessage(
+          error.error.responseMessage,
+          error.error.responseCode
+        );
+      },
+    });
+  }
+
+  // Update the resendCode method to use the current email
+  resendCode() {
+    if (!this.forgotPasswordForm.get('email')?.value) {
+      return;
+    }
+
+    const payload = {
+      email: this.forgotPasswordForm.get('email')?.value,
+      userCaptchaResponseToken: this.resetPasswordConfig?.captchaEnabled
+        ? this.forgotPasswordForm.get('recaptcha')?.value
+        : null,
+    };
+
+    this.forgotPasswordService.sendVerificationCode(payload).subscribe({
+      next: (response: any) => {
+        this.sessionKeyOTP = response.data.sessionKey;
+        this.alertService.showCommonAlertMessage(
+          'Verification code resent successfully',
+          response.responseCode
+        );
+      },
+      error: (error) => {
+        this.alertService.showCommonAlertMessage(
+          error.error.responseMessage,
+          error.error.responseCode
+        );
+      },
+    });
+  }
   customPasswordValidator(formGroup: FormGroup) {
     const newPassword = formGroup.get('newPassword')?.value;
     const confirmPassword = formGroup.get('confirmPassword')?.value;
@@ -162,37 +302,6 @@ export class ForgotPasswordComponent implements OnInit {
       default:
         return '';
     }
-  }
-
-  onOtpInput(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const nextInput = input.nextElementSibling as HTMLInputElement;
-
-    input.value = input.value.replace(/[^0-9]/g, '');
-
-    const inputs = Array.from(
-      document.querySelectorAll<HTMLInputElement>('input[data-index]')
-    );
-    const otp = inputs.map((inp) => inp.value).join('');
-    this.forgotPasswordForm.get('otp')?.setValue(otp);
-
-    if (input.value && nextInput) {
-      nextInput.focus();
-    }
-  }
-
-  onOtpKeydown(event: KeyboardEvent) {
-    const input = event.target as HTMLInputElement;
-    if (event.key === 'Backspace' && !input.value) {
-      const prevInput = input.previousElementSibling as HTMLInputElement;
-      if (prevInput) {
-        prevInput.focus();
-      }
-    }
-  }
-
-  resendCode() {
-    console.log('Resend OTP clicked');
   }
 
   submit() {
