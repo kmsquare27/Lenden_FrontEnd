@@ -28,7 +28,8 @@ import { LayoutService } from './service/app.layout.service';
       <!-- Root Menu Item with Toggle -->
       <div
         *ngIf="root && item.visible !== false"
-        class="flex items-center justify-between px-6 py-2 select-none cursor-pointer transition-colors duration-200 text-gray-300 hover:text-white hover:bg-gray-800 rounded-[12px] -ml-4"
+        class="flex items-center justify-between px-6 py-2 select-none cursor-pointer transition-colors duration-200 text-gray-300 hover:text-white hover:bg-[#2674ce4f] rounded-[12px] -ml-4 border-2 border-transparent"
+        [ngClass]="{ '!border-[#A6D5FA]': isRootActiveWithoutActiveSubmenu }"
         (click)="toggleRootSubMenu($event)"
       >
         <!-- Menu Name -->
@@ -150,6 +151,15 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
     return this.active && !this.root;
   }
 
+  // New getter for root menu active state logic
+  get isRootActiveWithoutActiveSubmenu(): boolean {
+    if (!this.root) return false;
+    if (this.hasActiveSubmenu()) {
+      return false;
+    }
+    return this.active;
+  }
+
   menuSourceSubscription: Subscription = new Subscription();
   menuResetSubscription: Subscription = new Subscription();
   routerSubscription: Subscription = new Subscription();
@@ -207,10 +217,13 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       this.cd.detectChanges();
     });
 
-    // Router events subscription
+    // Router events subscription - this is crucial for detecting route changes
     this.routerSubscription = this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
+        // Always trigger change detection on route changes to update active states
+        this.cd.detectChanges();
+
         if (this.item.routerLink) {
           this.updateActiveStateFromRoute();
         }
@@ -222,14 +235,21 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    return this.item.subMenus.some((submenu: any) => {
-      if (submenu.routerLink) {
-        return this.router.isActive(submenu.routerLink[0], {
-          paths: 'exact',
-          queryParams: 'ignored',
-          matrixParams: 'ignored',
-          fragment: 'ignored',
-        });
+    // Check if any submenu has an active route
+    return this.item.subMenus.some((submenu: any, index: number) => {
+      // Check router active state for both routerLink and menuUrl
+      if (submenu.routerLink || submenu.menuUrl) {
+        const routeToCheck = submenu.routerLink
+          ? submenu.routerLink[0]
+          : submenu.menuUrl;
+        if (routeToCheck) {
+          return this.router.isActive(routeToCheck, {
+            paths: 'exact',
+            queryParams: 'ignored',
+            matrixParams: 'ignored',
+            fragment: 'ignored',
+          });
+        }
       }
       return false;
     });
@@ -276,8 +296,10 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     event.preventDefault();
 
-    this.active = !this.active;
+    // Reset all other menus when clicking on this one
     this.menuService.onMenuStateChange({ key: this.key });
+
+    this.active = !this.active;
     this.cd.detectChanges();
   }
 
