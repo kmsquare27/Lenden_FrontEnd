@@ -28,7 +28,7 @@ import { LayoutService } from './service/app.layout.service';
       <!-- Root Menu Item with Toggle -->
       <div
         *ngIf="root && item.visible !== false"
-        class="flex items-center justify-between px-6 py-2 select-none cursor-pointer transition-colors duration-200 text-gray-300 hover:text-white hover:bg-[#2674ce4f] rounded-[12px] -ml-4 border-2 border-transparent"
+        class="flex items-center justify-between px-6 py-2 select-none cursor-pointer transition-colors duration-200 text-white hover:text-white hover:bg-[#2674ce4f] rounded-[12px] -ml-4 border-2 border-transparent"
         [ngClass]="{ '!border-[#A6D5FA]': isRootActiveWithoutActiveSubmenu }"
         (click)="toggleRootSubMenu($event)"
       >
@@ -71,7 +71,7 @@ import { LayoutService } from './service/app.layout.service';
         [state]="item.state"
         [queryParams]="item.queryParams"
         [attr.target]="item.target"
-        class="flex items-center px-6 py-2 text-gray-300 hover:text-white transition-colors duration-200 cursor-pointer ml-4"
+        class="flex items-center px-6 py-2 text-white hover:text-white transition-colors duration-200 cursor-pointer ml-4"
         tabindex="0"
         pRipple
       >
