@@ -14,8 +14,13 @@ import { environment } from 'src/environments/environment';
       .search-container {
         padding: 0 1rem;
         margin-bottom: 0.5rem;
-        position: relative;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: inherit;
         margin-left: -0.5rem;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
       }
 
       .search-icon {

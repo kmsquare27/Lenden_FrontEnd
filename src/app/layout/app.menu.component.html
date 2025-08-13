@@ -10,15 +10,12 @@
   </div>
 
   <!-- Search Bar -->
-  <div class="search-container">
+  <div class="search-container sticky">
     <div class="relative">
-      <!-- Search Icon (always visible) -->
       <i
         class="pi pi-search search-icon cursor-pointer"
         (click)="toggleSearch()"
       ></i>
-
-      <!-- Input Field -->
       <div class="search-input-wrapper" [class.expanded]="searchExpanded">
         <input
           type="text"
