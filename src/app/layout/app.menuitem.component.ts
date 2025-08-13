@@ -32,8 +32,10 @@ import { LayoutService } from './service/app.layout.service';
         [ngClass]="{ '!border-[#A6D5FA]': isRootActiveWithoutActiveSubmenu }"
         (click)="toggleRootSubMenu($event)"
       >
-        <!-- Menu Name -->
-        <span class="font-medium">{{ item.menuName }}</span>
+        <div class="flex items-center">
+          <i [ngClass]="item.icon" class="mr-3 text-sm"></i>
+          <span class="font-medium">{{ item.menuName }}</span>
+        </div>
 
         <!-- Arrow Icon -->
         <i
@@ -186,7 +188,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
     // Set initial active state for root items with active submenus
     if (this.root && this.hasActiveSubmenu()) {
-      this.active = true;
+      this.active = false;
     }
   }
 
