@@ -70,14 +70,14 @@
             Filter
           </button>
 
-          <button
+          <!-- <button
             class="btn btn-primary py-[8px] px-4 text-sm"
             type="button"
             [disabled]="statementForm.invalid"
             (click)="export()"
           >
             Export
-          </button>
+          </button> -->
         </div>
       </div>
     </form>
@@ -122,23 +122,33 @@
       </div>
       <div class="col-md-4">
         <b>Opening Balance: </b>
-        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.openingBalance) }}</span>
+        <span class="summary-value">{{
+          formatNumberWithFourDecimals(statementData.openingBalance)
+        }}</span>
       </div>
       <div class="col-md-4">
         <b>Current Balance: </b>
-        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.currentBalance) }}</span>
+        <span class="summary-value">{{
+          formatNumberWithFourDecimals(statementData.currentBalance)
+        }}</span>
       </div>
       <div class="col-md-4">
         <b>Total Credit:</b>
-        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.sumCreditAmount) }}</span>
+        <span class="summary-value">{{
+          formatNumberWithFourDecimals(statementData.sumCreditAmount)
+        }}</span>
       </div>
       <div class="col-md-4">
         <b>Total Debit:</b>
-        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.sumDebitAmount) }}</span>
+        <span class="summary-value">{{
+          formatNumberWithFourDecimals(statementData.sumDebitAmount)
+        }}</span>
       </div>
       <div class="col-md-4">
         <b>Closing Balance:</b>
-        <span class="summary-value">{{ formatNumberWithFourDecimals(statementData.closingBalance) }}</span>
+        <span class="summary-value">{{
+          formatNumberWithFourDecimals(statementData.closingBalance)
+        }}</span>
       </div>
     </div>
   </div>
