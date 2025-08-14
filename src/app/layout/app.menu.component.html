@@ -10,23 +10,17 @@
   </div>
 
   <!-- Search Bar -->
-  <div class="search-container sticky">
-    <div class="relative">
-      <i
-        class="pi pi-search search-icon cursor-pointer"
-        (click)="toggleSearch()"
-      ></i>
-      <div class="search-input-wrapper" [class.expanded]="searchExpanded">
-        <input
-          type="text"
-          [(ngModel)]="searchQuery"
-          (input)="filterMenuItems()"
-          placeholder="Search Sub-menu..."
-          pInputText
-          (blur)="onSearchBlur()"
-          class="search-input"
-        />
-      </div>
+  <div class="search-container">
+    <div class="search-input-wrapper">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (input)="filterMenuItems()"
+        placeholder="Search menu..."
+        pInputText
+        class="search-input"
+      />
+      <i class="pi pi-search search-icon"></i>
     </div>
   </div>
 

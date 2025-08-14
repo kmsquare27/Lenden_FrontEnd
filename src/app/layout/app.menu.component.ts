@@ -14,51 +14,33 @@ import { environment } from 'src/environments/environment';
       .search-container {
         padding: 0 1rem;
         margin-bottom: 0.5rem;
-        position: sticky;
-        top: 0;
-        z-index: 100;
+        position: relative;
         background: inherit;
         margin-left: -0.5rem;
         padding-top: 0.5rem;
         padding-bottom: 0.5rem;
       }
 
-      .search-icon {
-        position: absolute;
-        left: 0;
-        top: 50%;
-        transform: translateY(-50%);
-        color: rgba(255, 255, 255, 0.7);
-        z-index: 10;
-        transition: all 0.3s ease;
-        cursor: pointer;
-        padding: 0.25rem;
-        font-size: 0.875rem;
-      }
-
       .search-input-wrapper {
         position: relative;
-        width: 0;
-        overflow: hidden;
-        transition: width 0.3s ease;
-        margin-left: 0;
-      }
-
-      .search-input-wrapper.expanded {
-        width: 200px;
+        width: 100%;
+        display: flex;
+        align-items: center;
       }
 
       .search-input {
         background: rgba(255, 255, 255, 0.1);
         border: 1px solid rgba(255, 255, 255, 0.3);
         color: white;
-        padding-left: 2rem;
-        padding-right: 1rem;
+        padding-left: 1rem;
+        padding-right: 2.5rem;
         height: 2.5rem;
         border-radius: 6px;
         width: 100%;
         box-sizing: border-box;
         font-size: 0.875rem;
+        outline: none;
+        transition: all 0.3s ease;
       }
 
       .search-input:enabled:hover {
@@ -77,16 +59,15 @@ import { environment } from 'src/environments/environment';
         color: rgba(255, 255, 255, 0.5);
         font-size: 0.875rem;
       }
-      .search-input-wrapper.expanded + .search-icon {
-        left: 0.3rem;
-        opacity: 1;
-        pointer-events: none;
+
+      .search-icon {
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
         color: rgba(255, 255, 255, 0.7);
-      }
-      .search-input-wrapper:not(.expanded) + .search-icon {
-        left: 0;
-        pointer-events: all;
-        color: #efefef;
+        pointer-events: none;
+        font-size: 0.875rem;
       }
 
       .search-highlight {
@@ -108,7 +89,6 @@ export class AppMenuComponent implements OnInit {
   isProd: boolean = false;
   filteredMenuItems: any[] | null = null;
   searchQuery: string = '';
-  searchExpanded = false;
 
   constructor(
     public layoutService: LayoutService,
@@ -654,26 +634,6 @@ export class AppMenuComponent implements OnInit {
         return null;
       })
       .filter(Boolean);
-  }
-  toggleSearch() {
-    this.searchExpanded = !this.searchExpanded;
-    if (this.searchExpanded) {
-      setTimeout(() => {
-        const input = document.querySelector('.search-input');
-        if (input) {
-          (input as HTMLElement).focus();
-        }
-      }, 50);
-    } else {
-      this.clearSearch();
-    }
-  }
-
-  onSearchBlur() {
-    if (!this.searchQuery) {
-      this.searchExpanded = false;
-      this.clearSearch();
-    }
   }
 
   clearSearch() {
