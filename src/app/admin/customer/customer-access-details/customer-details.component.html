@@ -7,7 +7,7 @@
 </div>
 <div class="row">
   <div class="col-xl-12">
-    <div class="card">
+    <div class="card min-h-screen">
       <div class="card-body">
         <!-- Header Section -->
         <div class="row align-items-center mb-1">
@@ -15,9 +15,9 @@
             <div class="d-flex align-items-center">
               <i class="mdi mdi-account-circle text-primary me-3" style="font-size: 2rem"></i>
               <div>
-                <h3 class="mb-0 text-dark fw-bold">Customer Details</h3>
-                <p class="text-muted mb-0" *ngIf="customerInfo?.userIdentity">
-                  Phone: {{ customerInfo?.userIdentity }}
+                <h3 class="mb-0 text-dark fw-bold">{{ customerInfo.userType }} Details</h3>
+                <p class="text-muted mb-0" *ngIf="customerInfo?.fullName || customerInfo?.userIdentity ">
+                  {{ customerInfo?.fullName }} | {{ customerInfo?.userIdentity }}
                 </p>
                 <p class="text-muted mb-0" *ngIf="customerInfo?.fullName">
                   <span>Balance:</span>
@@ -42,7 +42,7 @@
               <button type="button" class="btn btn-outline-primary btn-sm mx-1" [routerLink]="[
                   '/admin/customers',
                   customerInfo?.userIdentity,
-                  'reset-pin'
+                  'transaction-details'
                 ]">
                 <i class="mdi mdi-format-list-bulleted me-1"></i>
                 Transactions Details
@@ -540,7 +540,7 @@
                       customerInfo?.isUnscrStatusYes == false ? "No" : "Yes"
                       }}</span>
                   </p>
-                  <p class="text-muted">
+                  <p class="text-muted" *ngIf="customerInfo?.isUnscrStatusYes === true">
                     <strong>Update Date :</strong>
                     <span class="ms-2">{{
                       change12hourFormat(customerInfo?.unscrStatusDate)
