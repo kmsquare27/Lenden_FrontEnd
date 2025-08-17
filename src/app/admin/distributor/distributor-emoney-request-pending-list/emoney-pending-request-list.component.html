@@ -58,20 +58,28 @@
             <small class="text-muted d-block">{{ request.createdDate | date : "h:mm a" : "Asia/Dhaka" }}</small>
           </div>
         </td>
-        <td *ngIf="request.uploadedDocumentList.length > 1">
-          <button pButton pRipple type="button" icon="pi pi-file" [pTooltip]="
-                  'View ' + request.uploadedDocumentList.length + ' documents'
-                " tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"></button>
-        </td>
-        <td *ngIf="request.uploadedDocumentList.length <= 1">
-          <button pButton pRipple type="button" icon="pi pi-file" [pTooltip]="
-                  'View ' + request.uploadedDocumentList.length + ' document'
-                " tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"></button>
+        <td class="document-column">
+          <div class="document-downloads">
+            <div *ngFor="let document of request.uploadedDocumentList; let i = index" class="document-item">
+              <button pButton pRipple type="button" icon="pi pi-download"
+                class="p-button-rounded p-button-secondary p-button-text document-link"
+                [pTooltip]="'Download ' + (document.type || 'document')" tooltipPosition="top"
+                (click)="downloadDocument(document)">
+                <span class="document-name">{{ document.type || 'Document' }}</span>
+              </button>
+              <a [href]="document.path" [download]="document.type || 'document'" class="fallback-download"
+                style="display: none;" #fallbackLink>
+              </a>
+            </div>
+          </div>
         </td>
         <td>{{ request.amount }}</td>
-        <td>{{ getEmoneyStatus(request.status) }}</td>
+        <td>
+          <span [ngClass]="getEmoneyStatusClass(request.status)"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+            {{ getEmoneyStatus(request.status) }}
+          </span>
+        </td>
         <td>{{ request.remarks | slice : 0 : 15 }}
           <span *ngIf="request?.remarks.length > 15">...</span>
           <span>
@@ -85,9 +93,13 @@
             <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check" pTooltip="Approve or Reject"
               tooltipPosition="top" class="p-button-rounded p-button-warning p-button-text p-button-raised"
               (click)="updateRequestStatus(request)"></button>
-            <button pButton pRipple type="button" icon="pi pi-eye"
+            <!-- <button pButton pRipple type="button" icon="pi pi-eye"
               class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="['/admin/distributor/e-money/details']" [state]="{ selectedRequest: request }"></button>
+              [routerLink]="['/admin/distributor/e-money/details']" [state]="{ selectedRequest: request }"></button> -->
+
+              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                pTooltip="View Details" tooltipPosition="top"  [routerLink]="['/admin/distributor/e-money/details']" [state]="{ selectedRequest: request }">
+              </p-button>
           </div>
         </td>
       </tr>

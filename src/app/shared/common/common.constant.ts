@@ -26,6 +26,15 @@ export const EMONEY_STATUS = [
   { value: '6', label: 'Transaction Failed' },
 ];
 
+export const EMONEY_STATUS_STYLE: Record<string, string> = {
+  '1': 'bg-yellow-100 text-yellow-800',
+  '2': 'bg-blue-100 text-blue-800',
+  '3': 'bg-red-100 text-red-800',
+  '4': 'bg-green-100 text-green-800',
+  '5': 'bg-red-100 text-red-800',
+  '6': 'bg-red-100 text-red-800',
+};
+
 export const USER_TYPE_LIST = [
   { value: '1', label: 'Customer' },
   { value: '2', label: 'Merchant' },
@@ -191,7 +200,6 @@ export const LOGOUT_ERROR_CODES = [
   LogoutErrorCode.GATEWAY_ERROR,
 ];
 
-
 export const formatFieldToTwoLines = (
   value: string,
   splitLength: number = 10,
@@ -204,6 +212,6 @@ export const formatFieldToTwoLines = (
   if (splitPos <= 0 || splitPos >= splitLength) {
     return value;
   }
-  
+
   return `${value.substring(0, splitPos)}<br>${value.substring(splitPos)}`;
 };
