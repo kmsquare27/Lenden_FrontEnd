@@ -73,7 +73,7 @@
             </div>
           </div>
         </td>
-        <td>{{ request.amount }}</td>
+        <td>{{ formatNumberWithFourDecimals(request.amount) }}</td>
         <td>
           <span [ngClass]="getEmoneyStatusClass(request.status)"
             class="px-3 py-1 text-xs font-medium rounded-full inline-block">

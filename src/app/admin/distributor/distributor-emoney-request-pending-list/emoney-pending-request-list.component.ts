@@ -10,6 +10,7 @@ import {
   EMONEY_STATUS,
   formatFieldToTwoLines,
   EMONEY_STATUS_STYLE,
+  formatNumberWithFourDecimals,
 } from 'src/app/shared/common/common.constant';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
@@ -49,7 +50,7 @@ export class DistributorEmoneyRequestPendingListComponent {
   displayDialog: boolean = false;
   selectedRequest: any = null;
   remarks: string = '';
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   constructor(
     public router: Router,
     public dialogService: DialogService,
