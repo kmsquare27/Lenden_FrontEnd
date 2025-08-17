@@ -5,7 +5,7 @@ import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import { EMONEY_STATUS } from 'src/app/shared/common/common.constant';
+import { EMONEY_STATUS, formatFieldToTwoLines } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
@@ -21,7 +21,7 @@ export class EmoneyAllRequestListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
   requestList: any[] = [];
   isLoading = false;
-
+  formatFieldToTwoLines = formatFieldToTwoLines;
   predicate = 'id';
   ascending = true;
 
