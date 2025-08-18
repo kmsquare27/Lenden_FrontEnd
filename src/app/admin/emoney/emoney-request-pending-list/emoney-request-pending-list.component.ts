@@ -8,14 +8,20 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IEmoneyRequestFilter } from '../emoney.model';
 import { EmoneyService } from '../emoney.service';
-import { EMONEY_STATUS } from 'src/app/shared/common/common.constant';
+import {
+  EMONEY_STATUS,
+  formatFieldToTwoLines,
+  EMONEY_STATUS_STYLE,
+  formatNumberWithFourDecimals,
+} from 'src/app/shared/common/common.constant';
 import { EmoneyUploadedDocumentDetailsComponent } from '../emoney-uploaded-document-details/emoney-uploaded-document-details.component';
+import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
 
 @Component({
   selector: 'app-emoney-request-pending-list',
   templateUrl: './emoney-request-pending-list.component.html',
   styleUrls: ['./emoney-request-pending-list.component.scss'],
-  providers: [DialogService],
+  providers: [DialogService, DynamicDialogRef],
 })
 export class EmoneyRequestPendingListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
@@ -42,6 +48,11 @@ export class EmoneyRequestPendingListComponent {
   emoneyStatus = EMONEY_STATUS;
   comments: any;
   currentRequestData: any;
+  formatFieldToTwoLines = formatFieldToTwoLines;
+  displayDialog: boolean = false;
+  selectedRequest: any = null;
+  remarks: string = '';
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   constructor(
     public router: Router,
@@ -114,49 +125,8 @@ export class EmoneyRequestPendingListComponent {
   }
 
   closeCommentForm(op: OverlayPanel, event: any) {
-    op.toggle(event);
-    this.comments = '';
-  }
-
-  updateStatus(id: any, status: any) {
-    const payload = {
-      id,
-      status,
-      comments: this.comments,
-    };
-    const type = status === 4 ? 'Approve' : 'Reject';
-    this.confirmationService.confirm({
-      message: `Are you sure that you want to ${type}?`,
-      header: 'Update Status',
-      icon: 'pi pi-exclamation-triangle',
-      rejectButtonStyleClass:
-        status === 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      acceptButtonStyleClass:
-        status !== 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      accept: () => {
-        this.emoneyService.updateStatus(payload).subscribe({
-          next: (res) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.queryModel.pageNumber = 0;
-            this.queryModel.pageSize = 10;
-            this.getList();
-          },
-          error: (err) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
-      },
-      reject: () => {
-        this.alertService.showWarningMessage();
-      },
-    });
-
+    event.preventDefault();
+    op.hide();
     this.comments = '';
   }
 
@@ -164,11 +134,221 @@ export class EmoneyRequestPendingListComponent {
     return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
   }
 
+  getEmoneyStatusClass(value: any): string {
+    const key = String(value);
+    return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
+  }
+
+  protected async downloadDocument(doc: any, req?: any): Promise<void> {
+    if (!doc?.path) return;
+
+    try {
+      const res = await fetch(doc.path, { mode: 'cors' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+
+      const cd = res.headers.get('content-disposition');
+      const headerName = this.parseContentDispositionFilename(cd);
+      const filename = this.buildFileName(doc, req, headerName, blob.type);
+      const safeName = this.cleanDisplayName(filename);
+
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = window.document.createElement('a');
+      a.href = blobUrl;
+      a.download = safeName;
+      window.document.body.appendChild(a);
+      a.click();
+      window.document.body.removeChild(a);
+      window.URL.revokeObjectURL(blobUrl);
+    } catch {
+      const a = window.document.createElement('a');
+      a.href = doc.path;
+      a.download = this.cleanDisplayName(this.buildFileName(doc, req));
+      a.target = '_blank';
+      window.document.body.appendChild(a);
+      a.click();
+      window.document.body.removeChild(a);
+    }
+  }
+
+  private parseContentDispositionFilename(
+    cd: string | null
+  ): string | undefined {
+    if (!cd) return undefined;
+    const utf8 = cd.match(/filename\*=UTF-8''([^;]+)/i);
+    if (utf8?.[1]) return decodeURIComponent(utf8[1]);
+    const quoted = cd.match(/filename="([^"]+)"/i);
+    if (quoted?.[1]) return quoted[1];
+    const plain = cd.match(/filename=([^;]+)/i);
+    if (plain?.[1]) return plain[1];
+    return undefined;
+  }
+
+  private buildFileName(
+    doc: any,
+    req?: any,
+    headerName?: string,
+    mime?: string
+  ): string {
+    const urlBase = this.urlBaseName(doc?.path);
+    let base =
+      headerName ||
+      doc?.fileName ||
+      doc?.type ||
+      urlBase ||
+      (req?.tnxRefNo || req?.userIdentity || 'document').toString();
+
+    base = this.sanitizeFileName(base);
+
+    const hasExt = /\.[a-z0-9]{2,6}$/i.test(base);
+    if (!hasExt) {
+      const ext =
+        this.extFrom(doc?.type) ||
+        this.extFrom(urlBase) ||
+        this.extFromMime(mime) ||
+        'jpg';
+      base = `${base}.${ext}`;
+    }
+    return base;
+  }
+
+  private urlBaseName(url?: string): string | undefined {
+    if (!url) return undefined;
+    try {
+      const u = new URL(url);
+      const last = u.pathname.split('/').pop() || '';
+      return last || undefined;
+    } catch {
+      const last = url.split('?')[0].split('#')[0].split('/').pop() || '';
+      return last || undefined;
+    }
+  }
+
+  private extFrom(name?: string): string | undefined {
+    if (!name) return undefined;
+    const clean = name.split('?')[0].split('#')[0];
+    const last = clean.split('/').pop() || clean;
+    const dot = last.lastIndexOf('.');
+    return dot > -1 ? last.substring(dot + 1).toLowerCase() : undefined;
+  }
+
+  private extFromMime(mime?: string): string | undefined {
+    switch ((mime || '').toLowerCase()) {
+      case 'image/jpeg':
+        return 'jpg';
+      case 'image/png':
+        return 'png';
+      case 'image/svg+xml':
+        return 'svg';
+      case 'image/webp':
+        return 'webp';
+      default:
+        return undefined;
+    }
+  }
+
+  private sanitizeFileName(name: string): string {
+    return name
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  private cleanDisplayName(name: string): string {
+    if (!name) return 'document';
+    const m = name.match(/\.([a-z0-9]{2,6})$/i);
+    const ext = m ? m[0] : '';
+    let stem = ext ? name.slice(0, -ext.length) : name;
+    stem = stem.replace(/\s*\(\d+\)\s*$/, '');
+    stem = stem.replace(/(^|[_\-\s])REC(?=($|[_\-\s]))/gi, '$1');
+    stem = stem
+      .replace(/^[_\-\s]+|[_\-\s]+$/g, '')
+      .replace(/[_\-\s]{2,}/g, ' ');
+
+    const cleaned = (stem || 'document') + (ext || '');
+    return this.sanitizeFileName(cleaned);
+  }
+
   protected showDetails(data: any) {
     this.ref = this.dialogService.open(EmoneyUploadedDocumentDetailsComponent, {
       data,
       header: 'Uploaded Documents',
       width: '70%',
+      maximizable: true,
+    });
+  }
+
+  updateRequestStatus(request: any) {
+    this.selectedRequest = request;
+    this.displayDialog = true;
+  }
+
+  onApprove() {
+    if (this.remarks?.trim()) {
+      const payload = {
+        id: this.selectedRequest.id,
+        status: 4,
+        comments: this.remarks,
+      };
+      this.emoneyService.updateStatus(payload).subscribe({
+        next: (res) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          this.queryModel.pageNumber = 0;
+          this.queryModel.pageSize = 10;
+          this.getList();
+        },
+        error: (err) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+      this.displayDialog = false;
+      this.remarks = '';
+    }
+  }
+
+  onReject() {
+    if (this.remarks?.trim()) {
+      const payload = {
+        id: this.selectedRequest.id,
+        status: 5,
+        comments: this.remarks,
+      };
+      this.emoneyService.updateStatus(payload).subscribe({
+        next: (res) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          this.queryModel.pageNumber = 0;
+          this.queryModel.pageSize = 10;
+          this.getList();
+        },
+        error: (err) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+      this.displayDialog = false;
+      this.remarks = '';
+    }
+  }
+  show(content: string, header: string) {
+    this.ref = this.dialogService.open(DistributorEmoneyTableDetailsComponent, {
+      data: {
+        content: content,
+      },
+      header: header,
+      width: '60%',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
       maximizable: true,
     });
   }
