@@ -53,7 +53,7 @@ import { LayoutService } from './service/app.layout.service';
         *ngIf="!root"
         (click)="itemClick($event)"
         [ngClass]="item.class"
-        [routerLink]="[!item.subMenus ? item.menuUrl : null]"
+        [routerLink]="!item.subMenus ? item.menuUrl : null"
         [routerLinkActive]="!item.subMenus ? 'active-route' : ''"
         [routerLinkActiveOptions]="
           item.routerLinkActiveOptions || {

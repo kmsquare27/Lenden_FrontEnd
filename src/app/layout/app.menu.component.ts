@@ -626,8 +626,7 @@ export class AppMenuComponent implements OnInit {
         if (isMatch || filteredSubs.length) {
           return {
             ...item,
-            // if parent matches we keep all its original children; else keep only filtered children
-            subMenus: isMatch ? item.subMenus || [] : filteredSubs,
+            subMenus: isMatch ? item.subMenus : filteredSubs,
             isSearchResult: isMatch,
           };
         }
