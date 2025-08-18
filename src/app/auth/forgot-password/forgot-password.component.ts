@@ -7,7 +7,10 @@ import { ForgotPasswordService } from '../forgot-password.service';
 import {
   ResetPasswordConfigResponse,
   ResetPasswordConfig,
+  VerifyCodeResponse,
+  SecurityQuestionPayload,
 } from '../forgot-password-config.model';
+import { Router } from '@angular/router';
 
 declare var grecaptcha: any;
 
@@ -20,12 +23,20 @@ export class ForgotPasswordComponent implements OnInit {
   currentStep = 1;
   totalSteps = 4;
   forgotPasswordForm: FormGroup;
-  securityQuestionKey: number = 2; // 1 for UserIdentity, 2 for Date of Birth
-  securityQuestionText: string = 'What is your date of birth?';
   maxDate: Date = new Date();
   resetPasswordConfig: ResetPasswordConfig | null = null;
-  sessionKeyOTP: string | null = null; // Add this to store the session key
-  isVerifyingCode: boolean = false; // Add loading state for OTP verification
+  sessionKeyOTP: string | null = null;
+  isVerifyingCode: boolean = false;
+  sessionKeySecurity: string = '';
+  securityQuestions: { [key: string]: string } = {};
+  securityQuestionText: string = '';
+  securityQuestionKey: number = 0;
+  showBothSecurityFields: boolean = false;
+  isVerifyingSecurity: boolean = false;
+  sessionKeyFinal: string = '';
+  resendTimer: number = 180;
+  canResend: boolean = false;
+  timerInterval: any;
 
   steps = ['Step 1', 'Step 2', 'Step 3', 'Step 4'];
   stepHeaders = [
@@ -55,19 +66,21 @@ export class ForgotPasswordComponent implements OnInit {
     private accountService: AccountService,
     private alertService: AlertService,
     private encryptionService: EncryptionService,
-    private forgotPasswordService: ForgotPasswordService
+    private forgotPasswordService: ForgotPasswordService,
+    private router: Router
   ) {
     this.forgotPasswordForm = this.fb.group(
       {
         email: ['', [Validators.required, Validators.email]],
         recaptcha: [''],
         otp: ['', Validators.required],
-        securityAnswer: ['', Validators.required],
+        dateOfBirth: [''],
+        phoneNumber: [''],
         newPassword: ['', [Validators.required, Validators.minLength(8)]],
         confirmPassword: ['', Validators.required],
       },
       {
-        validator: this.customPasswordValidator, // Custom validator for password requirements
+        validator: this.customPasswordValidator,
       }
     );
   }
@@ -108,12 +121,12 @@ export class ForgotPasswordComponent implements OnInit {
 
     this.forgotPasswordService.sendVerificationCode(payload).subscribe({
       next: (response: any) => {
-        // Store the session key from the response
         this.sessionKeyOTP = response.data.sessionKey;
         this.alertService.showCommonAlertMessage(
           response.responseMessage,
           response.responseCode
         );
+        this.startResendTimer();
         this.nextStep();
       },
       error: (error) => {
@@ -123,6 +136,19 @@ export class ForgotPasswordComponent implements OnInit {
         );
       },
     });
+  }
+  startResendTimer() {
+    this.canResend = false;
+    this.resendTimer = 180;
+
+    this.timerInterval = setInterval(() => {
+      this.resendTimer--;
+
+      if (this.resendTimer <= 0) {
+        clearInterval(this.timerInterval);
+        this.canResend = true;
+      }
+    }, 1000);
   }
   verifyOtp() {
     if (this.forgotPasswordForm.get('otp')?.invalid || !this.sessionKeyOTP) {
@@ -137,20 +163,34 @@ export class ForgotPasswordComponent implements OnInit {
     };
 
     this.forgotPasswordService.verifyCode(payload).subscribe({
-      next: (response: any) => {
+      next: (response: VerifyCodeResponse) => {
         this.isVerifyingCode = false;
         this.alertService.showCommonAlertMessage(
           response.responseMessage,
           response.responseCode
         );
 
-        // Only proceed if verification is successful
         if (response.responseCode === 'S100000') {
-          // Save the new session key from verification response
-          const newSessionKey = response.data.sessionKey;
+          this.sessionKeySecurity = response.data.sessionKey;
+          const questions = response.data.securityQuestions;
+          this.securityQuestions = questions;
 
-          // Call security questions API with the new session key
-          this.getSecurityQuestions(newSessionKey);
+          if (questions['1'] && questions['2']) {
+            this.currentStep = 3;
+            this.showBothSecurityFields = true;
+          } else if (questions['1']) {
+            this.currentStep = 3;
+            this.securityQuestionText = questions['1'];
+            this.securityQuestionKey = 1;
+            this.showBothSecurityFields = false;
+          } else if (questions['2']) {
+            this.currentStep = 3;
+            this.securityQuestionText = questions['2'];
+            this.securityQuestionKey = 2;
+            this.showBothSecurityFields = false;
+          } else {
+            this.currentStep = 4;
+          }
         }
       },
       error: (error) => {
@@ -162,39 +202,8 @@ export class ForgotPasswordComponent implements OnInit {
       },
     });
   }
-
-  getSecurityQuestions(sessionKey: string) {
-    this.forgotPasswordService.getSecurityQuestions({ sessionKey }).subscribe({
-      next: (response: any) => {
-        if (response.data && response.data.length > 0) {
-          // Update security question based on available questions
-          if (response.data.length === 1) {
-            // Only one question available
-            this.securityQuestionKey = response.data[0].id;
-            this.securityQuestionText = response.data[0].value;
-          } else {
-            // Multiple questions available - you might want to let user choose
-            // For now, defaulting to first question
-            this.securityQuestionKey = response.data[0].id;
-            this.securityQuestionText = response.data[0].value;
-          }
-
-          // Proceed to next step
-          this.nextStep();
-        }
-      },
-      error: (error) => {
-        this.alertService.showCommonAlertMessage(
-          error.error.responseMessage,
-          error.error.responseCode
-        );
-      },
-    });
-  }
-
-  // Update the resendCode method to use the current email
   resendCode() {
-    if (!this.forgotPasswordForm.get('email')?.value) {
+    if (!this.forgotPasswordForm.get('email')?.value || !this.canResend) {
       return;
     }
 
@@ -208,8 +217,9 @@ export class ForgotPasswordComponent implements OnInit {
     this.forgotPasswordService.sendVerificationCode(payload).subscribe({
       next: (response: any) => {
         this.sessionKeyOTP = response.data.sessionKey;
+        this.startResendTimer();
         this.alertService.showCommonAlertMessage(
-          'Verification code resent successfully',
+          response.responseMessage,
           response.responseCode
         );
       },
@@ -221,11 +231,84 @@ export class ForgotPasswordComponent implements OnInit {
       },
     });
   }
+
+  verifySecurityQuestions() {
+    const payload: SecurityQuestionPayload = {
+      sessionKey: this.sessionKeySecurity,
+    };
+
+    if (this.showBothSecurityFields) {
+      if (
+        this.forgotPasswordForm.get('dateOfBirth')?.invalid ||
+        this.forgotPasswordForm.get('phoneNumber')?.invalid
+      ) {
+        return;
+      }
+
+      const dobValue = this.forgotPasswordForm.get('dateOfBirth')?.value;
+      if (dobValue) {
+        payload.dateOfBirth = this.formatDate(dobValue);
+      }
+      payload.phoneNumber = this.forgotPasswordForm.get('phoneNumber')?.value;
+    } else {
+      if (this.securityQuestionKey === 1) {
+        if (this.forgotPasswordForm.get('dateOfBirth')?.invalid) return;
+
+        const dobValue = this.forgotPasswordForm.get('dateOfBirth')?.value;
+        if (dobValue) {
+          payload.dateOfBirth = this.formatDate(dobValue);
+        }
+      } else if (this.securityQuestionKey === 2) {
+        if (this.forgotPasswordForm.get('phoneNumber')?.invalid) return;
+        payload.phoneNumber = this.forgotPasswordForm.get('phoneNumber')?.value;
+      }
+    }
+
+    this.isVerifyingSecurity = true;
+
+    this.forgotPasswordService.verifySecurityQuestions(payload).subscribe({
+      next: (response: any) => {
+        this.isVerifyingSecurity = false;
+        this.alertService.showCommonAlertMessage(
+          response.responseMessage,
+          response.responseCode
+        );
+
+        if (response.responseCode === 'S100000') {
+          this.currentStep = 4;
+          this.sessionKeyFinal = response.data.sessionKey;
+        }
+      },
+      error: (error) => {
+        this.isVerifyingSecurity = false;
+        this.alertService.showCommonAlertMessage(
+          error.error.responseMessage,
+          error.error.responseCode
+        );
+      },
+    });
+  }
+
+  private formatDate(date: Date | string): string {
+    if (typeof date === 'string' && date.match(/^\d{4}-\d{2}-\d{2}$/)) {
+      return date;
+    }
+    const d = new Date(date);
+    const year = d.getFullYear();
+    const month = ('0' + (d.getMonth() + 1)).slice(-2);
+    const day = ('0' + d.getDate()).slice(-2);
+
+    return `${year}-${month}-${day}`;
+  }
+  formatTimer(): string {
+    const minutes = Math.floor(this.resendTimer / 60);
+    const seconds = this.resendTimer % 60;
+    return `${minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+  }
+
   customPasswordValidator(formGroup: FormGroup) {
     const newPassword = formGroup.get('newPassword')?.value;
     const confirmPassword = formGroup.get('confirmPassword')?.value;
-
-    // Password requirements: at least 1 lowercase, 1 uppercase, 1 number, 1 special character, min 8 characters
     const passwordRegex =
       /^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$/;
     if (newPassword && !passwordRegex.test(newPassword)) {
@@ -233,8 +316,6 @@ export class ForgotPasswordComponent implements OnInit {
     } else {
       formGroup.get('newPassword')?.setErrors(null);
     }
-
-    // Check if passwords match
     if (newPassword !== confirmPassword) {
       formGroup.get('confirmPassword')?.setErrors({ passwordsNotMatch: true });
     } else {
@@ -307,28 +388,34 @@ export class ForgotPasswordComponent implements OnInit {
   submit() {
     if (this.forgotPasswordForm.valid) {
       const { newPassword, confirmPassword } = this.forgotPasswordForm.value;
+
       if (newPassword === confirmPassword) {
-        this.accountService
-          .changePassword({
-            newPassword: this.encryptionService.encrypt(newPassword),
-            confirmPassword: this.encryptionService.encrypt(confirmPassword),
-          })
-          .subscribe({
-            next: (res: any) => {
-              this.alertService.showCommonAlertMessage(
-                res.responseMessage,
-                res.responseCode
-              );
+        const payload = {
+          password: newPassword,
+          confirmPassword: confirmPassword,
+          sessionKey: this.sessionKeyFinal,
+        };
+
+        this.forgotPasswordService.updatePassword(payload).subscribe({
+          next: (response: any) => {
+            this.alertService.showCommonAlertMessage(
+              response.responseMessage,
+              response.responseCode
+            );
+
+            if (response.responseCode === 'S100000') {
               this.forgotPasswordForm.reset();
-              this.currentStep = 1; // Reset to first step or redirect as needed
-            },
-            error: (err: any) => {
-              this.alertService.showCommonAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            },
-          });
+              this.currentStep = 1;
+              this.router.navigate(['/auth/login']);
+            }
+          },
+          error: (error) => {
+            this.alertService.showCommonAlertMessage(
+              error.error.responseMessage,
+              error.error.responseCode
+            );
+          },
+        });
       }
     }
   }

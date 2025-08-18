@@ -1,8 +1,14 @@
+// forgot-password.service.ts
 import { Injectable } from '@angular/core';
 import { ApplicationConfigService } from '../core/config/application-config.service';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ResetPasswordConfigResponse } from './forgot-password-config.model';
+import {
+  ResetPasswordConfigResponse,
+  VerifyCodeResponse,
+  SecurityQuestionPayload,
+  UpdatePasswordPayload,
+} from './forgot-password-config.model';
 
 @Injectable({
   providedIn: 'root',
@@ -24,6 +30,7 @@ export class ForgotPasswordService {
       `${this.resourceUrl}/config`
     );
   }
+
   sendVerificationCode(data: {
     email: string;
     userCaptchaResponseToken: string | null;
@@ -33,15 +40,24 @@ export class ForgotPasswordService {
       data
     );
   }
-  // In your forgot-password.service.ts
+
   verifyCode(data: {
     sessionKey: string;
     verificationCode: string;
-  }): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}/verify-code`, data);
+  }): Observable<VerifyCodeResponse> {
+    return this.http.post<VerifyCodeResponse>(
+      `${this.resourceUrl}/verify-code`,
+      data
+    );
   }
 
-  getSecurityQuestions(data: { sessionKey: string }): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}/security-questions`, data);
+  verifySecurityQuestions(data: SecurityQuestionPayload): Observable<any> {
+    return this.http.post<any>(
+      `${this.resourceUrl}/verify-security-questions`,
+      data
+    );
+  }
+  updatePassword(data: UpdatePasswordPayload): Observable<any> {
+    return this.http.post<any>(`${this.resourceUrl}/update`, data);
   }
 }
