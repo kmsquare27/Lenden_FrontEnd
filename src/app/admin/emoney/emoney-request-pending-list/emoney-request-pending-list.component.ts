@@ -16,6 +16,7 @@ import {
 } from 'src/app/shared/common/common.constant';
 import { EmoneyUploadedDocumentDetailsComponent } from '../emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 
 @Component({
   selector: 'app-emoney-request-pending-list',
@@ -27,7 +28,7 @@ export class EmoneyRequestPendingListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
   requestList: any[] = [];
   isLoading = false;
-
+  bankList: { label: string; value: string }[] = [];
   predicate = 'id';
   ascending = true;
 
@@ -63,7 +64,9 @@ export class EmoneyRequestPendingListComponent {
     private emoneyService: EmoneyService
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.getBankList();
+  }
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -350,6 +353,23 @@ export class EmoneyRequestPendingListComponent {
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
       maximizable: true,
+    });
+  }
+  getBankList() {
+    this.emoneyService.bankList().subscribe({
+      next: (res) => {
+        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankList = res.body.data.map((bank: any) => ({
+            label: bank.bankName,
+            value: bank.bankName,
+          }));
+        } else {
+          this.alertService.showCommonAlertMessage(
+            'Failed to load banks',
+            'ERROR'
+          );
+        }
+      },
     });
   }
 }

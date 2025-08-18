@@ -143,8 +143,8 @@
     <div class="col-12 form-container">
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="bankName">Bank</label>
-          <input pInputText placeholder="Bank Name" id="bankName" type="text" [(ngModel)]="queryModel.bankName" />
+          <p-dropdown [options]="bankList" [(ngModel)]="queryModel.bankName" placeholder="Select Bank" [filter]="true"
+            optionLabel="label" optionValue="value" [showClear]="true"></p-dropdown>
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="userIdentity">User Identity</label>

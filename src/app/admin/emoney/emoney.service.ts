@@ -16,6 +16,7 @@ export class EmoneyService {
   requestUrl: string;
   distributorEMoneyRequest: string;
   newBankList: string;
+  basebankUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -31,6 +32,8 @@ export class EmoneyService {
       this.applicationConfigService.getEndpointFor('send-money/e-money');
     this.newBankList =
       this.applicationConfigService.getEndpointFor('meta/e-money');
+    this.basebankUrl =
+      this.applicationConfigService.getEndpointFor('meta/bank/list');
   }
 
   createRequest(data: any): Observable<any> {
@@ -181,7 +184,7 @@ export class EmoneyService {
   }
 
   bankList(): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/request/bank/list`, {
+    return this.http.get<any>(`${this.basebankUrl}`, {
       observe: 'response',
     });
   }
