@@ -320,7 +320,7 @@ export class UnSanctionFormComponent implements OnInit {
           next: (res: any) => {
             if (res.data.is_exist) {
               this.alertService.showCommonAlertMessage(
-                'This user is already Listed'
+                'This wallet number is already in sanction, Please update from sanction list.'
               );
             } else {
               this.subscribeToSaveResponse(

@@ -986,7 +986,8 @@
             <!-- Account Number -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Account No <span class="text-red-500">*</span>
+                Account No
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -999,7 +1000,7 @@
                     bankInfoForm.controls['accountNumber'].invalid
                 }"
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="
                   bankInfoForm.controls['accountNumber'].touched &&
@@ -1007,13 +1008,14 @@
                 "
               >
                 Account Number is required
-              </small>
+              </small> -->
             </div>
 
             <!-- Account Name -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Account Name <span class="text-red-500">*</span>
+                Account Name
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1026,7 +1028,7 @@
                     bankInfoForm.controls['accountName'].invalid
                 }"
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="
                   bankInfoForm.controls['accountName'].touched &&
@@ -1034,13 +1036,14 @@
                 "
               >
                 Account Name is required
-              </small>
+              </small> -->
             </div>
 
             <!-- Bank Name -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Select Bank <span class="text-red-500">*</span>
+                Select Bank
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <p-dropdown
                 [options]="bankList"
@@ -1059,7 +1062,7 @@
                 }"
               >
               </p-dropdown>
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="
                   bankInfoForm.controls['bankName'].touched &&
@@ -1067,13 +1070,14 @@
                 "
               >
                 Bank Name is required
-              </small>
+              </small> -->
             </div>
 
             <!-- Bank Branch -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Select Bank Branch <span class="text-red-500">*</span>
+                Select Bank Branch
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <p-dropdown
                 [options]="branchList"
@@ -1092,7 +1096,7 @@
                 }"
               >
               </p-dropdown>
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="
                   bankInfoForm.controls['branchName'].touched &&
@@ -1100,13 +1104,14 @@
                 "
               >
                 Bank Branch is required
-              </small>
+              </small> -->
             </div>
 
             <!-- Routing Number -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Routing Number <span class="text-red-500">*</span>
+                Routing Number
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1114,7 +1119,7 @@
                 class="w-full"
                 readonly
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="
                   bankInfoForm.controls['routingNumber'].touched &&
@@ -1122,7 +1127,7 @@
                 "
               >
                 Routing Number is required
-              </small>
+              </small> -->
             </div>
           </div>
         </div>
@@ -1346,7 +1351,8 @@
             <!-- Nominee Name -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Name <span class="text-red-500">*</span>
+                Name
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1359,7 +1365,7 @@
                     nomineeInfoForm.controls['nomineeName'].invalid
                 }"
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="
                   nomineeInfoForm.controls['nomineeName'].touched &&
@@ -1367,13 +1373,14 @@
                 "
               >
                 Nominee Name is required
-              </small>
+              </small> -->
             </div>
 
             <!-- Nominee NID -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                NID <span class="text-red-500">*</span>
+                NID
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1387,7 +1394,7 @@
                 }"
               />
               <div class="mt-1">
-                <small
+                <!-- <small
                   class="text-red-500 block"
                   *ngIf="
                     nomineeInfoForm.controls['nomineeNID'].touched &&
@@ -1395,7 +1402,7 @@
                   "
                 >
                   NID is required
-                </small>
+                </small> -->
                 <small
                   class="text-red-500 block"
                   *ngIf="
@@ -1422,7 +1429,8 @@
             <!-- Nominee Phone -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Phone <span class="text-red-500">*</span>
+                Phone
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1435,7 +1443,7 @@
                     nomineeInfoForm.controls['nomineePhone'].invalid
                 }"
               />
-              <span
+              <!-- <span
                 *ngIf="
                   nomineeInfoForm.get('nomineePhone')?.touched &&
                   nomineeInfoForm.get('nomineePhone')?.hasError('pattern')
@@ -1443,13 +1451,14 @@
                 class="text-red-500 text-sm"
               >
                 Phone must be 11 digits
-              </span>
+              </span> -->
             </div>
 
             <!-- Nominee Relation -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Relation <span class="text-red-500">*</span>
+                Relation
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1462,7 +1471,7 @@
                     nomineeInfoForm.controls['nomineeRelation'].invalid
                 }"
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="
                   nomineeInfoForm.controls['nomineeRelation'].touched &&
@@ -1472,7 +1481,7 @@
                 "
               >
                 Nominee Relation is required
-              </small>
+              </small> -->
             </div>
           </div>
         </div>

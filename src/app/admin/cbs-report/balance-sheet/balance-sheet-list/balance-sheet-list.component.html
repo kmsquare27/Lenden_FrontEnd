@@ -23,7 +23,7 @@
       <tr>
         <td>{{i+1}}</td>
         <ng-container *ngFor="let cell of rowData.row; let j = index">
-          <td *ngIf="responseData.data.columnHeaders[j].columnType === 'numeric'">
+          <td class='text-right' *ngIf="responseData.data.columnHeaders[j].columnType === 'numeric'">
             {{ formatNumberWithFourDecimals(cell) }}
           </td>
           <td *ngIf="responseData.data.columnHeaders[j].columnType !== 'numeric'">

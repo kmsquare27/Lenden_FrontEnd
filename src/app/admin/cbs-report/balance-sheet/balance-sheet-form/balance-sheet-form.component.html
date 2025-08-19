@@ -15,9 +15,11 @@
         <div class="form-inline-row">
           <div class="form-group">
             <label htmlFor="endDate" class="mb-1">End Date<span class="required">*</span></label>
-            <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxFromDate" formControlName="endDate" (onSelect)="onDateSelect($event)"></p-calendar>
+            <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxFromDate" formControlName="endDate"
+              (onSelect)="onDateSelect($event)"></p-calendar>
           </div>
-          <button class="btn btn-primary" type="button" [disabled]="balanceSheetForm.invalid" (click)="searchBalanceSheet()">
+          <button class="btn btn-primary" type="button" [disabled]="balanceSheetForm.invalid"
+            (click)="searchBalanceSheet()">
             {{ "Search" }}
           </button>
         </div>
@@ -37,20 +39,20 @@
                   <tr>
                     <th>GL Code</th>
                     <th>Name</th>
-                    <th>Balance</th>
+                    <th class="text-center">Balance</th>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-asset>
                   <tr>
                     <td>{{ asset.row[0] }}</td>
                     <td>{{ asset.row[1] }}</td>
-                    <td>{{ formatNumberWithFourDecimals(asset.row[3]) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(asset.row[3]) }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr class="total-row">
                     <td colspan="2">Total Assets</td>
-                    <td>{{ formatNumberWithFourDecimals(totalAsset) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(totalAsset) }}</td>
                   </tr>
                 </ng-template>
               </p-table>
@@ -69,18 +71,18 @@
                   <tr>
                     <td>{{ expense.row[0] }}</td>
                     <td>{{ expense.row[1] }}</td>
-                    <td>{{ formatNumberWithFourDecimals(expense.row[3]) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(expense.row[3]) }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr class="total-row">
                     <td colspan="2">Total Expense</td>
-                    <td>{{ formatNumberWithFourDecimals(totalExpense) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(totalExpense) }}</td>
                   </tr>
 
                   <tr class="total-row">
                     <td colspan="2">Total Assets and Expense</td>
-                    <td>{{ formatNumberWithFourDecimals(totalAssetExpense) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(totalAssetExpense) }}</td>
                   </tr>
                 </ng-template>
               </p-table>
@@ -107,13 +109,13 @@
                   <tr>
                     <td>{{ liability.row[0] }}</td>
                     <td>{{ liability.row[1] }}</td>
-                    <td>{{ formatNumberWithFourDecimals(liability.row[3]) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(liability.row[3]) }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr class="total-row">
                     <td colspan="2">Total Liabilities</td>
-                    <td>{{ formatNumberWithFourDecimals(totalLiability) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(totalLiability) }}</td>
                   </tr>
                   <!--                <tr class="total-row">-->
                   <!--                  <td colspan="2">Liability & Owner's Equity</td>-->
@@ -136,17 +138,17 @@
                   <tr>
                     <td>{{ income.row[0] }}</td>
                     <td>{{ income.row[1] }}</td>
-                    <td>{{ formatNumberWithFourDecimals(income.row[3]) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(income.row[3]) }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr class="total-row">
                     <td colspan="2">Total Income</td>
-                    <td>{{ formatNumberWithFourDecimals(totalIncome) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(totalIncome) }}</td>
                   </tr>
                   <tr class="total-row">
                     <td colspan="2">Total Liability & Income</td>
-                    <td>{{ formatNumberWithFourDecimals(totalLiabilityIncome) }}</td>
+                    <td class='text-right'>{{ formatNumberWithFourDecimals(totalLiabilityIncome) }}</td>
                   </tr>
                 </ng-template>
               </p-table>

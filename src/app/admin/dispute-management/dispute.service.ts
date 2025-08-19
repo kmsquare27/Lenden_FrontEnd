@@ -47,8 +47,8 @@ export class DisputeService {
     const params: { [key: string]: string } = {};
 
     // Add required parameters
-    params['pageNumber'] = String(queryModel.pageNumber || 1);
-    params['pageSize'] = String(queryModel.pageSize || 10);
+    params['pageNumber'] = String(queryModel.pageNumber);
+    params['pageSize'] = String(queryModel.pageSize);
     params['sortBy'] = 'id';
     params['sortOrder'] = 'desc';
 
