@@ -266,7 +266,7 @@ export class DisputeListComponent implements OnInit {
     const params = this.getParamsBasedOnFormState();
     this.disputeService.exportDisputes(params).subscribe({
       next: (blob) => {
-        saveAs(blob, 'Dispute List Report.xlsx');
+        saveAs(blob, 'Complain List Report.xlsx');
       },
       error: (err) => {
         this.alertService.showCommonAlertMessage(err);
