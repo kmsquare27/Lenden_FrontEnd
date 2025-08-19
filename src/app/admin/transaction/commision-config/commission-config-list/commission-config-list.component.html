@@ -21,10 +21,10 @@
         <th>User Type</th>
         <th>Commission Selector</th>
 
-        <th>Fixed Commission</th>
-        <th>Percentage (%)</th>
-        <th>Slab Min Amount</th>
-        <th>Slab Max Amount</th>
+        <th class='text-center'>Fixed Commission</th>
+        <th class='text-center'>Percentage (%)</th>
+        <th class='text-center'>Slab Min Amount</th>
+        <th class='text-center'>Slab Max Amount</th>
         <th>Payment Type</th>
         <!-- <th>Payment Days</th> -->
         <th>Status</th>
@@ -40,16 +40,16 @@
         <td>{{ getUserType(config.userType) }}</td>
         <td>{{ getCommissionSelector(config.commissionSelector) }}</td>
 
-        <td>
+        <td class='text-right'>
           {{ formatNumberWithFourDecimals(config.fixedCommissionValue) }}
         </td>
-        <td>
+        <td class='text-right'>
           {{ formatNumberWithFourDecimals(config.percentageCommission) }}
         </td>
-        <td>
+        <td class='text-right'>
           {{ formatNumberWithFourDecimals(config.slabMinimumAmount) }}
         </td>
-        <td>
+        <td class='text-right'>
           {{ formatNumberWithFourDecimals(config.slabMaximumAmount) }}
         </td>
 
