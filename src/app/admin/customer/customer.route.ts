@@ -112,7 +112,7 @@ export const CUSTOMER_ROUTES = [
     component: CustomerStatusFormComponent,
   },
   {
-    path: ':userIdentity/reset-pin',
+    path: ':userIdentity/transaction-details',
     component: CustomerPinResetComponent,
   },
 ];

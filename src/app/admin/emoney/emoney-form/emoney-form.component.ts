@@ -109,7 +109,6 @@ export class EmoneyFormComponent {
           ...merchant,
           displayLabel: `${merchant.phoneNumber} (${merchant.fullName})`,
         }));
-        console.log(this.merchantList);
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
@@ -209,7 +208,7 @@ export class EmoneyFormComponent {
   featureCodeOnBankNameChange(bank: any) {
     const bankId = bank.id;
     const userType = 2;
-    console.log('Selected bank:', bankId);
+
     if (bankId) {
       this.chargeService
         .getFeatureCodeByBankId(userType, bankId, 'IN')
@@ -222,11 +221,10 @@ export class EmoneyFormComponent {
               this.emoneyForm.patchValue({
                 featureCode: response.data.featureCode,
               });
-              console.log('Feature Code:', response.data);
             }
           },
           (error) => {
-            console.error('Error fetching branches:', error);
+            this.alertService.showErrorMessage(error);
           }
         );
     }
@@ -371,10 +369,6 @@ export class EmoneyFormComponent {
     Object.keys(form.controls).forEach((controlName) => {
       const control = form.get(controlName);
       if (control?.invalid) {
-        console.log(
-          'Field' + controlName + 'is invalid. Errors:',
-          control.errors
-        );
       }
     });
   }

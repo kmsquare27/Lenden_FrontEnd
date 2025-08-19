@@ -74,7 +74,7 @@ export class MakerCheckerRequestListComponent {
         this.requestList = [...res.data.data];
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }

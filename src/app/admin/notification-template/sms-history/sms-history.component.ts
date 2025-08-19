@@ -134,20 +134,16 @@ export class SMSHistoryComponent implements OnInit {
 
     this.notificationTemplateService.getSMSHistory(filterParams).subscribe({
       next: (res: ISMSHistoryResponse) => {
-        console.log('Complete response:', res);
         if (res && res.responseCode === 'S100000' && res.data) {
           this.smsHistoryList = res.data.data;
           this.totalSize = res.data.totalItems;
-          console.log('SMS History List:', this.smsHistoryList);
         } else {
-          console.warn('Invalid response format:', res);
           this.smsHistoryList = [];
           this.totalSize = 0;
           this.alertService.showErrorMessage('No data found');
         }
       },
       error: (err: any) => {
-        console.error('Error loading SMS history:', err);
         this.smsHistoryList = [];
         this.totalSize = 0;
         if (err.error) {
@@ -196,7 +192,6 @@ export class SMSHistoryComponent implements OnInit {
           this.downloadFile(res);
         },
         error: (err: any) => {
-          console.error('Error exporting SMS history:', err);
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode

@@ -1,5 +1,8 @@
 import { Component, ViewChild } from '@angular/core';
-import { IMerchantTransaction, MerchantTransactionFilter } from '../merchant-transaction-monitor.model';
+import {
+  IMerchantTransaction,
+  MerchantTransactionFilter,
+} from '../merchant-transaction-monitor.model';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
@@ -49,7 +52,8 @@ export class MerchantTransactionMonitorListComponent {
     private commonService: CommonService,
     private alertService: AlertService,
     public dialogService: DialogService,
-    public ref2: DynamicDialogRef) { }
+    public ref2: DynamicDialogRef
+  ) {}
 
   ngOnInit(): void {
     this.getDropDowns();
@@ -67,7 +71,8 @@ export class MerchantTransactionMonitorListComponent {
   }
 
   onFieldChange(event: string, field: keyof MerchantTransactionFilter) {
-    (this.queryModel as Partial<MerchantTransactionFilter>)[field] = event.trim();
+    (this.queryModel as Partial<MerchantTransactionFilter>)[field] =
+      event.trim();
 
     if (!(this.queryModel[field] as string)) {
       (this.queryModel as Partial<MerchantTransactionFilter>)[field] = null;
@@ -76,33 +81,40 @@ export class MerchantTransactionMonitorListComponent {
 
   private getDropDowns() {
     forkJoin({
-      categories: this.transactionCategoryService.getMerchantTransactionCategoryCodeDropDown().pipe(catchError(error => of(error))),
+      categories: this.transactionCategoryService
+        .getMerchantTransactionCategoryCodeDropDown()
+        .pipe(catchError((error) => of(error))),
       // features: this.chargeService.getFeatureCodeDropDown().pipe(catchError(error => of(error))),
     }).subscribe((res: any) => {
-      console.log(res);
-      this.transactionCategories = [{ transactionCategoryName: 'All', transactionCategoryCode: null }, ...res.categories.data.data]
+      this.transactionCategories = [
+        { transactionCategoryName: 'All', transactionCategoryCode: null },
+        ...res.categories.data.data,
+      ];
       // this.transactionFeatures = [...res.features.data];
-    })
+    });
   }
 
-  getTransactionFeaturesByCategory(categoryCode: any) {    
-    if(categoryCode != null) {
+  getTransactionFeaturesByCategory(categoryCode: any) {
+    if (categoryCode != null) {
       this.transactionFeatureService.queryByCategory(categoryCode).subscribe({
-        next: (res: any) => {       
-          console.log(res);
-              
+        next: (res: any) => {
           if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.transactionFeatures = [...res?.body?.data];
           } else {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
-    }
-    else {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+    } else {
       this.transactionFeatures = [];
     }
   }
@@ -120,49 +132,72 @@ export class MerchantTransactionMonitorListComponent {
     });
   }
 
-
   getTransactionHistory() {
-    if(this.queryModel.transactionCategoryCode === 'All') this.queryModel.transactionCategoryCode = '';
-    this.merchantTransactionMonitorService.getTransactionList(this.queryModel).subscribe({
-      next: (res: any) => {
-        console.log(res);
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.transactionList = [...res.data.data];
-        }
-        else {
-          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
-        }
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+    if (this.queryModel.transactionCategoryCode === 'All')
+      this.queryModel.transactionCategoryCode = '';
+    this.merchantTransactionMonitorService
+      .getTransactionList(this.queryModel)
+      .subscribe({
+        next: (res: any) => {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.queryModel.pageNumber = res.data.currentPage;
+            this.queryModel.pageSize = res.data.pageSize;
+            this.totalSize = res.data.totalItems;
+            this.transactionList = [...res.data.data];
+          } else {
+            this.alertService.showAlertMessage(
+              res.responseCode,
+              res.responseMessage
+            );
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 
   loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getTransactionHistory();
   }
-
 
   onFilter() {
     if (this.queryModel?.fromDate && this.queryModel?.toDate) {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel?.fromDate ? this.commonService.getUTCDate(this.queryModel.fromDate).toISOString().split('T')[0] : null;
-      this.queryModel.toDate = this.queryModel?.toDate ? this.commonService.getUTCDate(this.queryModel.toDate).toISOString().split('T')[0] : null;
+      this.queryModel.fromDate = this.queryModel?.fromDate
+        ? this.commonService
+            .getUTCDate(this.queryModel.fromDate)
+            .toISOString()
+            .split('T')[0]
+        : null;
+      this.queryModel.toDate = this.queryModel?.toDate
+        ? this.commonService
+            .getUTCDate(this.queryModel.toDate)
+            .toISOString()
+            .split('T')[0]
+        : null;
     }
-    
-    if (this.queryModel.userIdentity || (this.queryModel.fromDate && this.queryModel.toDate) ||
-      this.queryModel.transactionCategoryCode || !this.queryModel.transactionCategoryCode || this.queryModel.transactionCategoryName ||
-      this.queryModel.amount ||
-      this.queryModel.senderWalletNo || this.queryModel.receiverWalletNo ||
-      this.queryModel.transactionRefNo || this.queryModel.transactionStatus) {
 
+    if (
+      this.queryModel.userIdentity ||
+      (this.queryModel.fromDate && this.queryModel.toDate) ||
+      this.queryModel.transactionCategoryCode ||
+      !this.queryModel.transactionCategoryCode ||
+      this.queryModel.transactionCategoryName ||
+      this.queryModel.amount ||
+      this.queryModel.senderWalletNo ||
+      this.queryModel.receiverWalletNo ||
+      this.queryModel.transactionRefNo ||
+      this.queryModel.transactionStatus
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       if (this.dataTable) {
@@ -183,22 +218,26 @@ export class MerchantTransactionMonitorListComponent {
     const model = this.queryModel;
     model.pageNumber = 0;
     model.pageSize = -1;
-    this.merchantTransactionMonitorService.exportTransactionHistory(model).subscribe({
-      next: (res: any) => {
-        console.log(res);
-        this.downloadFile(res);
-        this.queryModel.pageSize = 10;
-      },
-      error: (err: any) => {
-        console.log(err);
-
-      }
-    })
+    this.merchantTransactionMonitorService
+      .exportTransactionHistory(model)
+      .subscribe({
+        next: (res: any) => {
+          this.downloadFile(res);
+          this.queryModel.pageSize = 10;
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(err);
+        },
+      });
   }
 
   downloadFile(res: any) {
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
-    const file = new File([blob], "Merchant Transaction History Report" + '.xlsx', { type: 'application/vnd.ms.excel' });
+    const file = new File(
+      [blob],
+      'Merchant Transaction History Report' + '.xlsx',
+      { type: 'application/vnd.ms.excel' }
+    );
     saveAs(file);
   }
 }

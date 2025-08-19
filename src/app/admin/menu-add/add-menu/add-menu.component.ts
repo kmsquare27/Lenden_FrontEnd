@@ -52,7 +52,6 @@ export class AddMenuComponent {
   }
 
   private handleError(error: any): void {
-    console.error('Error creating menu:', error);
     this.alertService.showCommonAlertMessage(
       'Error creating menu. Please try again.'
     );

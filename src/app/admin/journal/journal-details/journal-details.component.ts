@@ -34,7 +34,7 @@ export class JournalDetailsComponent {
     this.journalService.findJournalDetails(userIdentity).subscribe({
       next: (res: any) => {
         this.journalDetails = res.body.data;
-        console.log('Here', this.journalDetails);
+
         if (res.body.responseCode !== 'S100000') {
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
@@ -43,7 +43,6 @@ export class JournalDetailsComponent {
         }
       },
       error: (err: any) => {
-        console.log(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode

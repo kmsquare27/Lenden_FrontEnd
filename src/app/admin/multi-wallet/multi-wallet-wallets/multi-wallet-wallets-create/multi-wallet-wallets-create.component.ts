@@ -41,8 +41,8 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
       try {
         const decodedData = jwtDecode<any>(token);
         this.createdBy = decodedData.userIdentity;
-      } catch (err) {
-        console.error('Invalid token', err);
+      } catch (err: any) {
+        this.alertService.showErrorMessage(err);
       }
     }
   }

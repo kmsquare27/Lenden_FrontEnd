@@ -1,7 +1,12 @@
 import { TempRequestService } from './../../../core/services/temp-request.service';
 import { HttpResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FileService } from 'src/app/core/services/file.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
@@ -11,10 +16,9 @@ import { LanguageService } from '../language.service';
 @Component({
   selector: 'app-language-form',
   templateUrl: './language-form.component.html',
-  styleUrls: ['./language-form.component.scss']
+  styleUrls: ['./language-form.component.scss'],
 })
 export class LanguageFormComponent {
-
   languageForm: FormGroup | any;
   language: any;
   isSaving = false;
@@ -34,12 +38,12 @@ export class LanguageFormComponent {
     private fileService: FileService,
     private languageService: LanguageService,
     private tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     const id = this.activatedRoute.snapshot.params['id'];
     this.userType = this.activatedRoute.snapshot.params['type'];
-    if(id) {
+    if (id) {
       this.isEditMode = true;
       this.getDetails(id);
     }
@@ -61,25 +65,23 @@ export class LanguageFormComponent {
   }
 
   getDetails(id: string | any): void {
-    this.languageService.find(id, this.userType)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
+    this.languageService.find(id, this.userType).subscribe({
+      next: (res: any) => {
+        this.language = res.body.data;
 
-          this.language = res.body.data;
-          console.log(this.language);
-
-          this.updateForm(this.language);
-        },
-        error: (err: any) => console.log(err)
-      })
+        this.updateForm(this.language);
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
   updateForm(language: any) {
     this.languageForm.patchValue(language);
     this.languageForm.patchValue({
       flag: this.language.flag,
-      backgroundImage: this.language.backgroundImage
-    })
+      backgroundImage: this.language.backgroundImage,
+    });
   }
 
   onFiledSourceChange(event: any, formControl: string) {
@@ -87,21 +89,27 @@ export class LanguageFormComponent {
       const file = event.target.files[0];
       this.image = file;
       const formData = new FormData();
-      formData.append("file", this.image);
+      formData.append('file', this.image);
       this.fileService.public(formData).subscribe({
         next: (res: any) => {
           if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.languageForm?.patchValue({
-              [formControl]: res.body.data
+              [formControl]: res.body.data,
             });
           } else {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
     }
   }
 
@@ -134,33 +142,64 @@ export class LanguageFormComponent {
   submit() {
     this.loadData();
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-    
-      if(this.remarksDetails.startsWith('F')) {
-        this.languageService.update(this.languageForm?.value, this.userType, this.displayData, this.remarksDetails).subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            this.router.navigate(['/admin', 'language', this.userType])
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          }
-        })
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
+
+      if (this.remarksDetails.startsWith('F')) {
+        this.languageService
+          .update(
+            this.languageForm?.value,
+            this.userType,
+            this.displayData,
+            this.remarksDetails
+          )
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+              this.router.navigate(['/admin', 'language', this.userType]);
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
       } else {
-        this.alertService.showCommonAlertMessage("You haven't made any changes");
+        this.alertService.showCommonAlertMessage(
+          "You haven't made any changes"
+        );
       }
     } else {
-      this.remarksDetails = "New data has been created";
+      this.remarksDetails = 'New data has been created';
       delete this.languageForm?.value.id;
-      this.languageService.create(this.languageForm?.value, this.userType, this.displayData, this.remarksDetails).subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          this.router.navigate(['/admin', 'language', this.userType])
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+      this.languageService
+        .create(
+          this.languageForm?.value,
+          this.userType,
+          this.displayData,
+          this.remarksDetails
+        )
+        .subscribe({
+          next: (res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.router.navigate(['/admin', 'language', this.userType]);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     }
   }
 

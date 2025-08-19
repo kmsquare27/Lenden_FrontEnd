@@ -8,7 +8,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 @Component({
   selector: 'app-bulk-registration-ekyc-details',
   templateUrl: './bulk-registration-ekyc-details.component.html',
-  styleUrls: ['./bulk-registration-ekyc-details.component.scss']
+  styleUrls: ['./bulk-registration-ekyc-details.component.scss'],
 })
 export class BulkRegistrationEkycDetailsComponent {
   ekycDetails: any;
@@ -22,7 +22,7 @@ export class BulkRegistrationEkycDetailsComponent {
     private alertService: AlertService,
     private confirmationService: ConfirmationService,
     private tempRequestService: TempRequestService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.ekycDetails = JSON.parse(this.dialogConfig.data.ekycData);
@@ -36,8 +36,6 @@ export class BulkRegistrationEkycDetailsComponent {
     // Format the extracted values into "YYYY-MM-DD" format
     this.dateOfBirth = `${day}-${month}-${year}`;
 
-    this.ekycKeys = Object.keys(this.ekycDetails)
-    console.log(this.ekycDetails);
-    console.log(this.ekycKeys);
+    this.ekycKeys = Object.keys(this.ekycDetails);
   }
 }

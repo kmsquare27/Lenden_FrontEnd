@@ -7,13 +7,13 @@ import { LazyLoadEvent } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { BulkRegistrationEkycDetailsComponent } from '../bulk-registration-ekyc-details/bulk-registration-ekyc-details.component';
-import { BulkRegistrationDocumentComponent } from '../bulk-registration-document/bulk-registration-document.component'
+import { BulkRegistrationDocumentComponent } from '../bulk-registration-document/bulk-registration-document.component';
 
 @Component({
   selector: 'app-bulk-registration-details',
   templateUrl: './bulk-registration-details.component.html',
   styleUrls: ['./bulk-registration-details.component.scss'],
-  providers: [DialogService]
+  providers: [DialogService],
 })
 export class BulkRegistrationDetailsComponent {
   details: any[] = [];
@@ -32,7 +32,7 @@ export class BulkRegistrationDetailsComponent {
   accountType = [
     { value: 1, name: 'Personal Retail' },
     { value: 2, name: 'Merchant' },
-    { value: 3, name: 'Invalid'}
+    { value: 3, name: 'Invalid' },
   ];
 
   status = [
@@ -59,28 +59,27 @@ export class BulkRegistrationDetailsComponent {
     private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private commonService: CommonService,
-    private merchantService: MerchantBulkRegistrationService,
-  ) {
-  }
-  
-  ngOnInit() { 
+    private merchantService: MerchantBulkRegistrationService
+  ) {}
+
+  ngOnInit() {
     this.getDetails();
   }
 
   protected getDetails() {
     this.batchId = this.activatedRoute.snapshot.params['batchId'];
     this.fileName = this.activatedRoute.snapshot.params['fileName'];
-    
-    this.merchantService.getSingleMerchantBatchFileDetails( this.batchId, this.fileName )
+
+    this.merchantService
+      .getSingleMerchantBatchFileDetails(this.batchId, this.fileName)
       .subscribe({
         next: (res: any) => {
-          console.log(res);
           this.details = [...res.data];
           this.filteredMerchant = this.details;
         },
         error: (err: any) => {
-          console.log(err);
-        }
+          this.alertService.showErrorMessage(err);
+        },
       });
   }
 
@@ -93,12 +92,12 @@ export class BulkRegistrationDetailsComponent {
       data,
       header: data.featureCode,
       width: '70%',
-      maximizable: true
+      maximizable: true,
     });
 
     this.ref.onClose.subscribe((data: any) => {
       this.getDetails();
-    })
+    });
   }
 
   protected addDocuments(data: any) {
@@ -106,62 +105,64 @@ export class BulkRegistrationDetailsComponent {
       data,
       header: data.featureCode,
       width: '70%',
-      maximizable: true
+      maximizable: true,
     });
 
     this.ref.onClose.subscribe((data: any) => {
       this.getDetails();
-    })
+    });
   }
 
-  protected activeStatus(value: any){
+  protected activeStatus(value: any) {
     this.active = value;
   }
 
   protected sendRequest() {
     const remarks = this.remarks;
 
-    this.merchantService.makeRequest(this.batchId, this.fileName, this.active, remarks)
+    this.merchantService
+      .makeRequest(this.batchId, this.fileName, this.active, remarks)
       .subscribe({
         next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
           if (this.overlayPanel) {
             this.overlayPanel.hide();
           }
           this.remarks = '';
           this.router.navigate(['/admin/merchant-bulk-registration']);
-          },
-          error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
           if (this.overlayPanel) {
             this.overlayPanel.hide();
           }
           this.remarks = '';
           this.router.navigate(['/admin/merchant-bulk-registration']);
-          }
-      })
+        },
+      });
   }
 
   protected onFilter(op: any, event: any) {
     this.filteredMerchant = this.details.filter((merchant: any) =>
       merchant.walletNo.toLowerCase().includes(this.walletNo.toLowerCase())
     );
-    
+
     op.hide();
   }
 
   protected onReset(op: any, event: any) {
     this.walletNo = '';
     op.hide();
-    this.getDetails()
+    this.getDetails();
   }
 
   getAccountType(value: any) {
     return this.accountType.find((el) => el.value === value)?.name;
   }
 }
-
-
-
-
-

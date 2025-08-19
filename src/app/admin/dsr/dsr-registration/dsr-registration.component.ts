@@ -224,14 +224,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         this.getDistributorList(),
         this.fetchDropdownOptions('GENDER'),
       ]);
-
-      // Log gender options after loading
-      console.log(
-        'Gender options after loading:',
-        this.dropdownOptions['GENDER']
-      );
-    } catch (error) {
-      console.error('Error loading initial data:', error);
+    } catch (error: any) {
+      this.alertService.showErrorMessage(error);
     }
   }
 
@@ -302,7 +296,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           resolve();
         },
         error: (error) => {
-          console.error('Error fetching districts:', error);
           resolve();
         },
       });
@@ -315,7 +308,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       this.currentStep++;
     } else {
       currentForm.markAllAsTouched();
-      this.logInvalidFields(currentForm);
       this.alertService.showWarningMessage(
         'Please fill the required fields',
         `Step ${this.currentStep + 1}: ${this.steps[this.currentStep]}`
@@ -343,7 +335,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
       if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
         this.originalData = removeNullAndUndefined(res.body.data);
-        console.log(this.originalData);
         await this.populateFormWithDsrData(this.originalData);
         // Make fields read-only in edit mode
         this.makeFieldsReadOnlyInEditMode();
@@ -385,35 +376,14 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       permanentaddress: dsrData.ekycData?.permanentAddress,
     });
 
-    // Log form status after basic info population
-    console.log('Basic Info Form Status after population:', {
-      valid: this.basicInfoForm.valid,
-      invalid: this.basicInfoForm.invalid,
-      errors: this.basicInfoForm.errors,
-      controls: Object.keys(this.basicInfoForm.controls).map((key) => ({
-        field: key,
-        valid: this.basicInfoForm.get(key)?.valid,
-        errors: this.basicInfoForm.get(key)?.errors,
-        value: this.basicInfoForm.get(key)?.value,
-      })),
-    });
-
     const genderLabel = dsrData.ekycData?.gender;
-    console.log('Gender from DSR data:', genderLabel);
-
-    // Use the helper method for robust gender matching
     const genderOption = this.mapGenderValue(genderLabel);
-    console.log('Found gender option:', genderOption);
-    console.log('Available gender options:', this.dropdownOptions.GENDER);
 
     if (genderOption) {
       this.basicInfoForm.patchValue({
-        gender: genderOption.value, // Use the value ("M", "F", "O")
+        gender: genderOption.value,
       });
-      console.log('Gender set to:', genderOption);
     } else {
-      console.log('Gender option not found for:', dsrData.ekycData?.gender);
-      console.log('Available gender options:', this.dropdownOptions.GENDER);
     }
 
     // Set Distributor Wallet No
@@ -425,12 +395,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         this.basicInfoForm.patchValue({
           DistributorWalletNo: distributor,
         });
-        console.log('Distributor set to:', distributor);
       } else {
-        console.log(
-          'Distributor not found for:',
-          dsrData.userDetails.distributorWalletNo
-        );
       }
     }
 
@@ -463,7 +428,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
             );
 
             if (thana) {
-              console.log('Setting present thana:', thana);
               this.basicInfoForm.patchValue({
                 presentThana: thana.value,
               });
@@ -500,11 +464,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
                 }
               }
             } else {
-              console.log(
-                'Present thana not found:',
-                dsrData.ekycData.presentThana
-              );
-              console.log('Available thanas:', this.presentThanaOptions);
             }
           }
         }
@@ -541,7 +500,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
             );
 
             if (thana) {
-              console.log('Setting permanent thana:', thana);
               this.basicInfoForm.patchValue({
                 permanentThana: thana.value,
               });
@@ -578,11 +536,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
                 }
               }
             } else {
-              console.log(
-                'Permanent thana not found:',
-                dsrData.ekycData.permanentThana
-              );
-              console.log('Available thanas:', this.permanentThanaOptions);
             }
           }
         }
@@ -603,12 +556,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     const nidBackData = dsrData.ekycData?.nidBackImageData;
     const pictureData = dsrData.ekycData?.liveSelfieImageData;
     const signatureData = dsrData.ekycData?.signatureImageData;
-    console.log('Patching form with values:', {
-      nidFront: nidFrontData,
-      nidBack: nidBackData,
-      picture: pictureData,
-      signature: signatureData,
-    });
 
     // Update validators based on edit mode
     if (this.isEditMode) {
@@ -633,17 +580,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       this.attachmentInfoForm.get('signature')?.updateValueAndValidity();
     }
 
-    // Log form values after patching
-    console.log('Form values after patch:', this.attachmentInfoForm.value);
-    console.log('Form valid:', this.attachmentInfoForm.valid);
-    console.log('Form errors:', this.attachmentInfoForm.errors);
-    console.log('Form controls:', {
-      nidFront: this.attachmentInfoForm.get('nidFront')?.errors,
-      nidBack: this.attachmentInfoForm.get('nidBack')?.errors,
-      picture: this.attachmentInfoForm.get('picture')?.errors,
-      signature: this.attachmentInfoForm.get('signature')?.errors,
-    });
-
     // Set image previews using the existing getImageUrl method
     this.imagePreview = {
       nidFront: nidFrontData ? this.getImageUrl(nidFrontData) : '',
@@ -651,13 +587,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       picture: pictureData ? this.getImageUrl(pictureData) : '',
       signature: signatureData ? this.getImageUrl(signatureData) : '',
     };
-
-    // Log image preview URLs for debugging
-    console.log('=== Image Preview URLs ===');
-    console.log('nidFront:', this.imagePreview['nidFront']);
-    console.log('nidBack:', this.imagePreview['nidBack']);
-    console.log('picture:', this.imagePreview['picture']);
-    console.log('signature:', this.imagePreview['signature']);
 
     this.cdr.detectChanges();
 
@@ -669,28 +598,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     //   console.log('Automatically navigating to attachment step in edit mode');
     // }
 
-    console.log('=== Form Validation Status ===');
-    console.log('Attachment Form:', {
-      valid: this.attachmentInfoForm.valid,
-      invalid: this.attachmentInfoForm.invalid,
-      pristine: this.attachmentInfoForm.pristine,
-      dirty: this.attachmentInfoForm.dirty,
-      touched: this.attachmentInfoForm.touched,
-      errors: this.attachmentInfoForm.errors,
-    });
-
     Object.keys(this.attachmentInfoForm.controls).forEach((key) => {
       const control = this.attachmentInfoForm.get(key);
-      console.log(`${key}:`, {
-        value: control?.value,
-        valid: control?.valid,
-        invalid: control?.invalid,
-        errors: control?.errors,
-        touched: control?.touched,
-        dirty: control?.dirty,
-        hasImage: !!this.imagePreview[key],
-        imagePreview: this.imagePreview[key],
-      });
     });
 
     // Update form validity
@@ -713,15 +622,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     this.introducerInfoForm.markAsUntouched();
     this.attachmentInfoForm.markAsPristine();
     this.attachmentInfoForm.markAsUntouched();
-
-    console.log('=== Form Population Complete ===');
-    console.log('Initial form values set:', this.initialFormValues);
-    console.log('Form pristine status after population:', {
-      registrationForm: this.registrationForm.pristine,
-      basicInfo: this.basicInfoForm.pristine,
-      introducerInfo: this.introducerInfoForm.pristine,
-      attachmentInfo: this.attachmentInfoForm.pristine,
-    });
   }
 
   private async loadAddressDetails(
@@ -796,7 +696,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
     // Only track changes if initialFormValues is set
     if (this.initialFormValues) {
-      console.log('Starting form change tracking...');
       this.formChangesSubscription = merge(
         this.basicInfoForm.valueChanges,
         this.introducerInfoForm.valueChanges,
@@ -804,22 +703,16 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       )
         .pipe(debounceTime(300), distinctUntilChanged())
         .subscribe(() => {
-          console.log('Form change detected, checking for changes...');
           this.checkForChanges();
         });
     } else {
-      console.log(
-        'Form change tracking not started: initialFormValues not set'
-      );
     }
   }
 
   private checkForChanges(): void {
     if (!this.isEditMode || !this.originalData || !this.initialFormValues) {
       this.hasChanges = true;
-      console.log(
-        'Change detection skipped: missing isEditMode, originalData, or initialFormValues'
-      );
+
       return;
     }
 
@@ -829,30 +722,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       currentData
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
-
-    // Debug logging for change detection
-    console.log('=== CHANGE DETECTION DEBUG ===');
-    console.log('Has changes:', this.hasChanges);
-    console.log('Changed properties:', changedProperties);
-    console.log('Original data structure:', {
-      ekycData: this.originalData.ekycData
-        ? Object.keys(this.originalData.ekycData)
-        : 'No ekycData',
-      userDetails: this.originalData.userDetails
-        ? Object.keys(this.originalData.userDetails)
-        : 'No userDetails',
-    });
-    console.log('Current form values:', {
-      basicInfo: this.basicInfoForm.getRawValue(),
-      introducerInfo: this.introducerInfoForm.getRawValue(),
-      attachmentInfo: this.attachmentInfoForm.getRawValue(),
-    });
-    console.log('Form dirty status:', {
-      basicInfo: this.basicInfoForm.dirty,
-      introducerInfo: this.introducerInfoForm.dirty,
-      attachmentInfo: this.attachmentInfoForm.dirty,
-      registrationForm: this.registrationForm.dirty,
-    });
   }
   private getFileUploadComponent(fieldName: string): any {
     const components = this.fileUploads.toArray();
@@ -892,7 +761,9 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           }));
         }
       },
-      error: (error) => console.error('Error fetching thanas:', error),
+      error: (error) => {
+        this.alertService.showErrorMessage(error);
+      },
     });
   }
 
@@ -910,7 +781,9 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           }));
         }
       },
-      error: (error) => console.error('Error fetching post offices:', error),
+      error: (error) => {
+        this.alertService.showErrorMessage(error);
+      },
     });
   }
 
@@ -928,7 +801,9 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           }));
         }
       },
-      error: (error) => console.error('Error fetching thanas:', error),
+      error: (error) => {
+        this.alertService.showErrorMessage(error);
+      },
     });
   }
 
@@ -946,7 +821,9 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           }));
         }
       },
-      error: (error) => console.error('Error fetching post offices:', error),
+      error: (error) => {
+        this.alertService.showErrorMessage(error);
+      },
     });
   }
 
@@ -965,7 +842,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           resolve();
         },
         error: (error) => {
-          console.error('Error fetching DSR List:', error);
+          this.alertService.showErrorMessage(error);
           resolve();
         },
       });
@@ -983,15 +860,11 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
                 value: item.key,
               })
             );
-            console.log(
-              `${dropdownType} options loaded:`,
-              this.dropdownOptions[dropdownType]
-            );
           }
           resolve();
         },
         error: (error) => {
-          console.error(`Error fetching ${dropdownType} options:`, error);
+          this.alertService.showErrorMessage(error);
           resolve();
         },
       });
@@ -1028,18 +901,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           this.attachmentInfoForm.get(fieldName)?.setValue(fileId);
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
           this.imagePreview[fieldName] = this.getImageUrl(fileId);
-
-          // Debug logging for attachment changes
-          console.log(`=== ATTACHMENT CHANGE DETECTED ===`);
-          console.log(`Field: ${fieldName}`);
-          console.log(`New value: ${fileId}`);
-          console.log(
-            `Form value after update:`,
-            this.attachmentInfoForm.get(fieldName)?.value
-          );
-          console.log(`Form dirty:`, this.attachmentInfoForm.dirty);
-          console.log(`Form touched:`, this.attachmentInfoForm.touched);
-
           this.attachmentInfoForm.markAsDirty();
           this.registrationForm.markAsDirty();
 
@@ -1049,7 +910,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
             fileUpload.clear();
           }
 
-          // Trigger change detection after successful upload
           this.triggerChangeDetection();
 
           this.alertService.showCommonAlertMessage(
@@ -1078,7 +938,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     });
   }
   private triggerChangeDetection(): void {
-    console.log('Manually triggering change detection...');
     this.checkForChanges();
     this.cdr.detectChanges();
   }
@@ -1091,7 +950,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         value: this.basicInfoForm.get(key)?.value,
       }));
     if (invalidBasicFields.length > 0) {
-      console.log('Invalid Basic Info Fields:', invalidBasicFields);
     }
 
     // Introducer Info Form
@@ -1105,7 +963,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         value: this.introducerInfoForm.get(key)?.value,
       }));
     if (invalidIntroducerFields.length > 0) {
-      console.log('Invalid Introducer Fields:', invalidIntroducerFields);
     }
 
     // Attachment Info Form
@@ -1120,19 +977,10 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         hasImage: !!this.imagePreview[key],
       }));
     if (invalidAttachmentFields.length > 0) {
-      console.log('Invalid Attachment Fields:', invalidAttachmentFields);
     }
 
     ['nidFront', 'nidBack', 'picture', 'signature'].forEach((field) => {
       const control = this.attachmentInfoForm.get(field);
-      console.log(`${field}:`, {
-        value: control?.value,
-        valid: control?.valid,
-        invalid: control?.invalid,
-        errors: control?.errors,
-        hasImage: !!this.imagePreview[field],
-        required: control?.hasValidator(Validators.required),
-      });
     });
 
     // Force change detection check before submission
@@ -1141,23 +989,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     const payload = this.prepareRequestPayload();
 
     if (this.isEditMode) {
-      console.log('=== EDIT MODE SUBMISSION DEBUG ===');
-      console.log('Has changes:', this.hasChanges);
-      console.log('Form dirty status:', {
-        basicInfo: this.basicInfoForm.dirty,
-        introducerInfo: this.introducerInfoForm.dirty,
-        attachmentInfo: this.attachmentInfoForm.dirty,
-        registrationForm: this.registrationForm.dirty,
-      });
-      console.log(
-        'Current attachment values:',
-        this.attachmentInfoForm.getRawValue()
-      );
-      console.log(
-        'Initial attachment values:',
-        this.initialFormValues?.attachmentInfo
-      );
-
       if (!this.hasChanges) {
         this.alertService.showWarningMessage('No changes detected', 'WARNING');
         return;
@@ -1166,7 +997,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       const changedFields = removeNullAndUndefined(
         this.getChangedFields(this.originalData, payload)
       );
-      console.log('Changed fields to submit:', changedFields);
 
       this.dsrRegistration
         .updateDsr(this.originalData.phoneNo, changedFields, this.originalData)
@@ -1194,23 +1024,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       control.markAsTouched();
       if (control instanceof FormGroup) {
         this.markFormGroupTouched(control);
-      }
-    });
-  }
-
-  private logInvalidFields(form: FormGroup): void {
-    Object.keys(form.controls).forEach((key: string) => {
-      const control = form.get(key);
-      if (control && control.invalid) {
-        console.log(`Field ${key} is invalid:`, {
-          errors: control.errors,
-          value: control.value,
-          touched: control.touched,
-          dirty: control.dirty,
-          validators: control.validator
-            ? control.validator.toString()
-            : 'No validators',
-        });
       }
     });
   }
@@ -1427,24 +1240,13 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         );
         const currentValue = normalizeValue(currentData.ekycData[formField]);
 
-        console.log(`Attachment comparison for ${field}:`, {
-          originalValue,
-          currentValue,
-          formField,
-          hasChanged: originalValue !== currentValue,
-        });
-
         if (originalValue !== currentValue) {
           attachmentChanges[formField] = currentData.ekycData[formField];
-          console.log(
-            `Attachment change detected for ${field}: ${currentData.ekycData[formField]}`
-          );
         }
       });
 
       // Also check if the attachment form is dirty (indicating changes)
       if (this.attachmentInfoForm.dirty) {
-        console.log('Attachment form is dirty, checking for changes...');
         const currentAttachmentValues = this.attachmentInfoForm.getRawValue();
         const initialAttachmentValues = this.initialFormValues.attachmentInfo;
 
@@ -1461,9 +1263,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
           if (initialValue !== currentValue && currentValue) {
             attachmentChanges[formField] = currentValue;
-            console.log(
-              `Attachment change from form dirty state for ${field}: ${currentValue}`
-            );
           }
         });
       }
@@ -1481,8 +1280,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
       }
     }
-
-    console.log('Changed fields:', changes);
     return changes;
   }
   private handleSubmitResponse(res: any): void {
@@ -1787,7 +1584,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
   // Add this method after the triggerChangeDetection method
   public resetFormToOriginalState(): void {
     if (this.initialFormValues) {
-      console.log('Resetting form to original state...');
       this.basicInfoForm.patchValue(this.initialFormValues.basicInfo);
       this.introducerInfoForm.patchValue(this.initialFormValues.introducerInfo);
       this.attachmentInfoForm.patchValue(this.initialFormValues.attachmentInfo);
@@ -1803,7 +1599,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       this.attachmentInfoForm.markAsUntouched();
 
       this.hasChanges = false;
-      console.log('Form reset to original state');
     }
   }
 }

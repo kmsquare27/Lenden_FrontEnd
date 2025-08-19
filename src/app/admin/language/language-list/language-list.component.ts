@@ -2,7 +2,11 @@ import { Component } from '@angular/core';
 import { ActivatedRoute, Data, ParamMap, Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 
-import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'src/app/config/pagination.constants';
+import {
+  ITEMS_PER_PAGE,
+  PAGE_HEADER,
+  TOTAL_COUNT_RESPONSE_HEADER,
+} from 'src/app/config/pagination.constants';
 import { combineLatest, Observable, switchMap, tap } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -13,10 +17,9 @@ import { ILanguageFilter } from '../language.model';
 @Component({
   selector: 'app-language-list',
   templateUrl: './language-list.component.html',
-  styleUrls: ['./language-list.component.scss']
+  styleUrls: ['./language-list.component.scss'],
 })
 export class LanguageListComponent {
-
   queryModel: ILanguageFilter = new ILanguageFilter(0, -1);
   languages: ILanguageFilter[] | any[] = [];
   isLoading = false;
@@ -30,7 +33,7 @@ export class LanguageListComponent {
   status = [
     { name: 'Active', value: 'true' },
     { name: 'Inactive', value: 'false' },
-  ]
+  ];
   totalSize = 0;
 
   constructor(
@@ -38,29 +41,29 @@ export class LanguageListComponent {
     protected languageService: LanguageService,
     protected activatedRoute: ActivatedRoute,
     private alertService: AlertService,
-    protected commonService: CommonService,
-  ) { }
+    protected commonService: CommonService
+  ) {}
 
   ngOnInit() {
-    this.activatedRoute.params.subscribe(params => {
+    this.activatedRoute.params.subscribe((params) => {
       this.queryModel.userType = params['type'];
       this.getList();
-    })
+    });
   }
 
   protected getList() {
-    this.languageService.query(this.queryModel.userType, this.queryModel)
+    this.languageService
+      .query(this.queryModel.userType, this.queryModel)
       .subscribe({
         next: (res: any) => {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.languages = [...res.data];
-          console.log(this.languages);
         },
         error: (err: any) => {
-          console.log(err);
-        }
+          this.alertService.showErrorMessage(err);
+        },
       });
   }
 
@@ -74,10 +77,13 @@ export class LanguageListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
-
 
     if (
       this.queryModel.name ||
@@ -96,5 +102,4 @@ export class LanguageListComponent {
     this.getList();
     op.hide();
   }
-
 }

@@ -1,22 +1,26 @@
 import { Component } from '@angular/core';
-import {FormControl, FormGroup, Validators} from "@angular/forms";
-import {Router} from "@angular/router";
-import {AlertService} from "../../../../shared/services/alert.service";
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AlertService } from '../../../../shared/services/alert.service';
 import * as XLSX from 'xlsx';
-import {BulkBanglaQrCodeService} from "../bulk-bangla-qr-code.service";
-import {ResponseCodeEnum} from "../../../../shared/Entity/response.enum";
+import { BulkBanglaQrCodeService } from '../bulk-bangla-qr-code.service';
+import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 
 @Component({
   selector: 'app-bulk-bangla-qr-code-form',
   templateUrl: './bulk-bangla-qr-code-form.component.html',
-  styleUrls: ['./bulk-bangla-qr-code-form.component.scss']
+  styleUrls: ['./bulk-bangla-qr-code-form.component.scss'],
 })
 export class BulkBanglaQrCodeFormComponent {
   addBulkQRForm: FormGroup | null = null;
   remarksDetails: any;
-  displayData : any;
+  displayData: any;
 
-  constructor(private bulkBanglaQrCodeService: BulkBanglaQrCodeService, private router: Router, private alertService: AlertService) { }
+  constructor(
+    private bulkBanglaQrCodeService: BulkBanglaQrCodeService,
+    private router: Router,
+    private alertService: AlertService
+  ) {}
 
   ngOnInit(): void {
     this.initiateForm();
@@ -25,15 +29,15 @@ export class BulkBanglaQrCodeFormComponent {
   initiateForm() {
     this.addBulkQRForm = new FormGroup({
       file: new FormControl(null, [Validators.required]),
-      fileSource: new FormControl(null, [Validators.required])
-    })
+      fileSource: new FormControl(null, [Validators.required]),
+    });
   }
 
   onFiledSourceChange(event: any) {
     if (event?.target?.files?.length > 0) {
       const file = event.target.files[0];
       this.addBulkQRForm?.patchValue({
-        file: file
+        file: file,
       });
     }
   }
@@ -48,7 +52,6 @@ export class BulkBanglaQrCodeFormComponent {
         const sheetName = workbook.SheetNames[0];
         const sheet = workbook.Sheets[sheetName];
         const jsonData = XLSX.utils.sheet_to_json(sheet);
-        console.log("jsonData:",jsonData);
         const dataList = this.processData(jsonData);
         this.createQr(dataList);
       };
@@ -59,37 +62,37 @@ export class BulkBanglaQrCodeFormComponent {
   processData(jsonData: any[]): any[] {
     const dataList: any[] = [];
     for (const item of jsonData) {
-      console.log("inside processData: ",jsonData);
       const processedItem = {
-         'merchantNumber': item['Merchant_Number'],
+        merchantNumber: item['Merchant_Number'],
       };
       dataList.push(processedItem);
-      console.log("inside process data processedItem: ",processedItem);
-      console.log("inside process data DataList: ",dataList);
     }
     return dataList;
   }
 
   createQr(dataList: any[]) {
-    console.log("inside create qr datalist :",dataList);
     const displayData = JSON.stringify(dataList);
-    this.remarksDetails = "New Bulk Bangla QR code creation has been requested";
-    this.bulkBanglaQrCodeService.createQr(dataList,displayData, this.remarksDetails).subscribe({
-      next: (res: any) => {
-        console.log(res);
-        console.log(res);
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showSuccessMessage();
-        }
-        else {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-        }
-        this.router.navigate(['/admin/bulk-bangla-qr-code']);
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    });
+    this.remarksDetails = 'New Bulk Bangla QR code creation has been requested';
+    this.bulkBanglaQrCodeService
+      .createQr(dataList, displayData, this.remarksDetails)
+      .subscribe({
+        next: (res: any) => {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showSuccessMessage();
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+          this.router.navigate(['/admin/bulk-bangla-qr-code']);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 }

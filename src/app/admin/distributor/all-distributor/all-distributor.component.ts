@@ -179,7 +179,6 @@ export class AllDistributorComponent extends DistributorListBaseComponent {
         this.downloadFile(res);
       },
       error: (err: any) => {
-        console.log(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode

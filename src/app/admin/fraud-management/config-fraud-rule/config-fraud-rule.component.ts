@@ -315,7 +315,9 @@ export class ConfigFraudRuleComponent implements OnInit {
       next: (res: any) => {
         this.transactionFeatures = res.data;
       },
-      error: (err: any) => console.error(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
 
@@ -423,8 +425,6 @@ export class ConfigFraudRuleComponent implements OnInit {
     this.isSaving = true;
     this.loadData();
 
-    console.log('Fraud Rule Payload:', this.updatedData);
-
     if (this.isEditMode) {
       // Ensure ruleId is set to the current fraudRule.id in edit mode
       if (this.fraudRule && this.fraudRule.id) {
@@ -475,7 +475,9 @@ export class ConfigFraudRuleComponent implements OnInit {
           this.updateFormValidations();
         }
       },
-      error: (err: any) => console.error(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
 
@@ -695,9 +697,5 @@ export class ConfigFraudRuleComponent implements OnInit {
   onTransactionCountChange(event: any): void {
     const value = event.target.value;
     this.showUnitOfTime = value !== null && value !== '' && Number(value) > 0;
-  }
-
-  logUserType(event: any): void {
-    console.log('User Type selected:', event.value);
   }
 }

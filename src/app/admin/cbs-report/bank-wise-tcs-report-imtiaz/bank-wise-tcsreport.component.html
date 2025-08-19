@@ -4,7 +4,8 @@
       <h3 class="text-2xl">Bank Wise TCS Report</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-primary" *ngIf="selectedMonth && bankReportTemp?.length" (click)="exportBankReport()">Export</button>
+      <button class="btn btn-primary" *ngIf="selectedMonth && bankReportTemp?.length"
+        (click)="exportBankReport()">Export</button>
     </div>
   </section>
   <div class="row mb-4">
@@ -31,11 +32,11 @@
         <th>SI</th>
         <th>Bank Name</th>
         <th>Bank Account Number</th>
-        <th>TCSA (A)</th>
-        <th>Money In-Transit (B)</th>
-        <th>Invest. in Govt. Securities (C)</th>
-        <th>Invest. in FDR (D)</th>
-        <th>Total</th>
+        <th class="text-center">TCSA (A)</th>
+        <th class="text-center">Money In-Transit (B)</th>
+        <th class="text-center">Invest. in Govt. Securities (C)</th>
+        <th class="text-center">Invest. in FDR (D)</th>
+        <th class="text-center">Total</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-item let-i="rowIndex">
@@ -43,11 +44,11 @@
         <td>{{ i + 1 }}</td>
         <td>{{ item?.bankName ?? "" }}</td>
         <td>{{ item?.bankAccountNumber ?? "" }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.tcsaBalance) }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.moneyInTransit) }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.investmentGovtSecurities) }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.investmentFdr) }}</td>
-        <td>{{ formatNumberWithFourDecimals(item?.total) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item?.tcsaBalance) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item?.moneyInTransit) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item?.investmentGovtSecurities) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item?.investmentFdr) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item?.total) }}</td>
       </tr>
     </ng-template>
     <ng-template pTemplate="emptymessage">

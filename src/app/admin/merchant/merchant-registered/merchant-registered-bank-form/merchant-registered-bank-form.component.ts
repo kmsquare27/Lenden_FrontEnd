@@ -2,7 +2,10 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EMAIL_PATTERN, MOBILE_NUM_REGEX } from 'src/app/shared/common/common.constant';
+import {
+  EMAIL_PATTERN,
+  MOBILE_NUM_REGEX,
+} from 'src/app/shared/common/common.constant';
 import { WhiteSpaceValidator } from 'src/app/shared/common/common.validations';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -12,12 +15,12 @@ import { MerchantService } from '../../merchant.service';
 @Component({
   selector: 'app-merchant-registered-bank-form',
   templateUrl: './merchant-registered-bank-form.component.html',
-  styleUrls: ['./merchant-registered-bank-form.component.scss']
+  styleUrls: ['./merchant-registered-bank-form.component.scss'],
 })
 export class MerchantRegisteredBankFormComponent {
   merchantForm: FormGroup | null = null;
   merchantDetails: IMerchantBankAccount | null = null;
-  userIdentity : any;
+  userIdentity: any;
   merChantDropDown: any[] = [];
   merchantList: any[] = [];
   previousData: any;
@@ -26,74 +29,91 @@ export class MerchantRegisteredBankFormComponent {
   remarksDetails: any;
   isEditMode = false;
 
-
-  constructor(private activatedRoute: ActivatedRoute,
+  constructor(
+    private activatedRoute: ActivatedRoute,
     private merchantService: MerchantService,
-    private route: Router, private alertService: AlertService, private tempRequestService: TempRequestService) { }
+    private route: Router,
+    private alertService: AlertService,
+    private tempRequestService: TempRequestService
+  ) {}
 
   ngOnInit(): void {
     this.userIdentity = this.activatedRoute.snapshot.params['userIdentity'];
 
     this.getRegisteredMerchantList();
-    const id = this.activatedRoute?.snapshot?.params['id']
+    const id = this.activatedRoute?.snapshot?.params['id'];
     if (id) {
       this.isEditMode = true;
       this.initiateForm();
       this.getMerchantBankDetails(id);
-    }
-    else {
+    } else {
       this.initiateForm();
     }
   }
 
   protected getRegisteredMerchantList() {
     const merchantQueryModel = new IMerchantBankAccount(0, -1);
-    this.merchantService.merchantRegQuery(merchantQueryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.merchantList = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      });
+    this.merchantService.merchantRegQuery(merchantQueryModel).subscribe({
+      next: (res: any) => {
+        this.merchantList = [...res.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   getMerchantBankDetails(id: any) {
     this.merchantService.getMerchantBankAccountDetails(id).subscribe({
       next: (res: any) => {
-        console.log(res.body.data);
-        
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.merchantDetails = res.body.data;
           this.initiateForm();
           this.setValidation();
-        }
-        else {
-          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-        this.route.navigate(['/admin', 'merchant-user-management'])
-      }
-    })
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+        this.route.navigate(['/admin', 'merchant-user-management']);
+      },
+    });
   }
 
   initiateForm() {
     this.merchantForm = new FormGroup({
       id: new FormControl(this.merchantDetails?.id),
       userIdentity: new FormControl(this.userIdentity),
-      bankAccountName: new FormControl(this.merchantDetails?.bankAccountName, [Validators.required]),
-      bankName: new FormControl(this.merchantDetails?.bankName, [Validators.required]),
-      bankBranchName: new FormControl(this.merchantDetails?.bankBranchName, [Validators.required]),
-      bankAccountNo: new FormControl(this.merchantDetails?.bankAccountNo, [Validators.required]),
-      routingNumber: new FormControl(this.merchantDetails?.routingNumber, [Validators.required]),
-      remarks: new FormControl(this.merchantDetails?.remarks, [Validators.required]),
-      isActive: new FormControl(this.merchantDetails?.isActive || false ),
-
-    })
+      bankAccountName: new FormControl(this.merchantDetails?.bankAccountName, [
+        Validators.required,
+      ]),
+      bankName: new FormControl(this.merchantDetails?.bankName, [
+        Validators.required,
+      ]),
+      bankBranchName: new FormControl(this.merchantDetails?.bankBranchName, [
+        Validators.required,
+      ]),
+      bankAccountNo: new FormControl(this.merchantDetails?.bankAccountNo, [
+        Validators.required,
+      ]),
+      routingNumber: new FormControl(this.merchantDetails?.routingNumber, [
+        Validators.required,
+      ]),
+      remarks: new FormControl(this.merchantDetails?.remarks, [
+        Validators.required,
+      ]),
+      isActive: new FormControl(this.merchantDetails?.isActive || false),
+    });
   }
 
   setValidation() {
@@ -103,8 +123,8 @@ export class MerchantRegisteredBankFormComponent {
   }
 
   updateForm(bankDetails: any) {
-		this.merchantForm?.patchValue({
-		  userIdentity: this.userIdentity,
+    this.merchantForm?.patchValue({
+      userIdentity: this.userIdentity,
       bankAccountName: this.merchantDetails?.bankAccountName,
       bankName: this.merchantDetails?.bankName,
       bankBranchName: this.merchantDetails?.bankBranchName,
@@ -112,8 +132,8 @@ export class MerchantRegisteredBankFormComponent {
       routingNumber: this.merchantDetails?.routingNumber,
       remarks: this.merchantDetails?.remarks,
       isActive: this.merchantDetails?.isActive,
-		});
-	  }
+    });
+  }
 
   loadData() {
     this.previousData = {
@@ -144,57 +164,95 @@ export class MerchantRegisteredBankFormComponent {
   create() {
     this.merchantForm?.patchValue(this.userIdentity);
     this.loadData();
-    this.remarksDetails = "New merchant bank account has been created";
-    this.merchantService.createMerchantBankAC(this.merchantForm?.value, this.displayData, this.remarksDetails).subscribe({
-      next: (res: any) => {
-        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          this.initiateForm();
-        } else {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-        }
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-
-      }
-    })
+    this.remarksDetails = 'New merchant bank account has been created';
+    this.merchantService
+      .createMerchantBankAC(
+        this.merchantForm?.value,
+        this.displayData,
+        this.remarksDetails
+      )
+      .subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.initiateForm();
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 
   edit() {
     this.loadData();
-    this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
-    const payload = new IMerchantBankAccount(0,-1);
+    this.remarksDetails = this.tempRequestService.compareChanges(
+      this.previousData,
+      this.updatedData
+    );
+    const payload = new IMerchantBankAccount(0, -1);
     payload.userIdentity = this.merchantForm?.patchValue(this.userIdentity);
     payload.id = this.merchantForm?.get('id')?.value;
-    payload.bankAccountName = this.merchantForm?.get('bankAccountName')?.value || this.merchantDetails?.bankAccountName;
-    payload.bankName = this.merchantForm?.get('bankName')?.value || this.merchantDetails?.bankName;
-    payload.bankBranchName = this.merchantForm?.get('bankBranchName')?.value || this.merchantDetails?.bankBranchName;
-    payload.bankAccountNo = this.merchantForm?.get('bankAccountNo')?.value || this.merchantDetails?.bankAccountNo;
-    payload.routingNumber = this.merchantForm?.get('routingNumber')?.value || this.merchantDetails?.routingNumber;
-    payload.remarks = this.merchantForm?.get('remarks')?.value || this.merchantDetails?.remarks;
-    payload.isActive = this.merchantForm?.get('isActive')?.value || this.merchantDetails?.isActive;
+    payload.bankAccountName =
+      this.merchantForm?.get('bankAccountName')?.value ||
+      this.merchantDetails?.bankAccountName;
+    payload.bankName =
+      this.merchantForm?.get('bankName')?.value ||
+      this.merchantDetails?.bankName;
+    payload.bankBranchName =
+      this.merchantForm?.get('bankBranchName')?.value ||
+      this.merchantDetails?.bankBranchName;
+    payload.bankAccountNo =
+      this.merchantForm?.get('bankAccountNo')?.value ||
+      this.merchantDetails?.bankAccountNo;
+    payload.routingNumber =
+      this.merchantForm?.get('routingNumber')?.value ||
+      this.merchantDetails?.routingNumber;
+    payload.remarks =
+      this.merchantForm?.get('remarks')?.value || this.merchantDetails?.remarks;
+    payload.isActive =
+      this.merchantForm?.get('isActive')?.value ||
+      this.merchantDetails?.isActive;
 
-    if(this.remarksDetails.startsWith('F')) {
-      this.merchantService.editMerchantBankAC(payload, this.displayData, this.remarksDetails).subscribe({
-        next: (res: any) => {
-          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            // this.route.navigate(['/admin', 'merchant/requests'])
-          }
-          else {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            // this.route.navigate(['/admin', 'merchant/requests'])
-          }
-        },
-        error: (err: any) => {
-          this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+    if (this.remarksDetails.startsWith('F')) {
+      this.merchantService
+        .editMerchantBankAC(payload, this.displayData, this.remarksDetails)
+        .subscribe({
+          next: (res: any) => {
+            if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+              // this.route.navigate(['/admin', 'merchant/requests'])
+            } else {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+              // this.route.navigate(['/admin', 'merchant/requests'])
+            }
+          },
+          error: (err: any) => {
+            this.alertService.showErrorMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     } else {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
   }
-
-
 }

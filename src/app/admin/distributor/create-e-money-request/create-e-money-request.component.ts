@@ -100,7 +100,6 @@ export class CreateEMoneyRequestComponent {
         ...item,
         displayName: `${item.bankName} (${item.accountNumber})`,
       }));
-      console.log(this.banklist);
     });
   }
 
@@ -116,14 +115,11 @@ export class CreateEMoneyRequestComponent {
               ...item,
               displayName: `${item.walletNo} (${item.fullName})`, // Combine name and wallet number
             }));
-            console.log('Distributor List:', this.distributorList);
           } else {
-            console.error('Unexpected response structure:', res);
             this.distributorList = [];
           }
         },
         error: (err: any) => {
-          console.error('Error fetching distributor list:', err);
           this.alertService.showCommonAlertMessage(
             err.error?.responseMessage || 'An error occurred',
             err.error?.responseCode || 'Error'
@@ -364,9 +360,7 @@ export class CreateEMoneyRequestComponent {
 
   checkSubmit() {
     if (this.distributorEMoneyForm.valid) {
-      console.log('Form is valid and ready to submit');
     } else {
-      console.log('Check log Form is invalid');
       this.logInvalidFields(this.distributorEMoneyForm);
     }
   }
@@ -374,24 +368,21 @@ export class CreateEMoneyRequestComponent {
   featureCodeOnBankNameChange(bank: any) {
     const bankId = bank.id;
     const userType = 4;
-    console.log('Selected bank:', bankId);
+
     if (bankId) {
       this.chargeService
         .getFeatureCodeByBankId(userType, bankId, 'IN')
         .subscribe(
           (response: any) => {
-            console.log('Received response:', response);
-
             if (response?.data) {
               // Directly assign the data array
               this.distributorEMoneyForm.patchValue({
                 featureCode: response.data.featureCode,
               });
-              console.log('Feature Code:', response.data);
             }
           },
           (error) => {
-            console.error('Error fetching branches:', error);
+            this.alertService.showErrorMessage(error);
           }
         );
     }
@@ -401,10 +392,6 @@ export class CreateEMoneyRequestComponent {
     Object.keys(form.controls).forEach((controlName) => {
       const control = form.get(controlName);
       if (control?.invalid) {
-        console.log(
-          'Field' + controlName + 'is invalid. Errors:',
-          control.errors
-        );
       }
     });
   }

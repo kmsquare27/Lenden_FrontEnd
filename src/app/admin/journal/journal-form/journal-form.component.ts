@@ -1,21 +1,20 @@
-import {Component} from '@angular/core';
-import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {catchError, forkJoin, of} from 'rxjs';
-import {AlertService} from 'src/app/shared/services/alert.service';
-import {CbsReportService} from "../../cbs-report/cbs-report.service";
-import {JournalService} from "../journal.service";
-import {ErrorMessage} from "../../../shared/Entity/error-message.enum";
-import {ResponseCodeEnum} from "../../../shared/Entity/response.enum";
+import { Component } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CbsReportService } from '../../cbs-report/cbs-report.service';
+import { JournalService } from '../journal.service';
+import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
   selector: 'app-transaction-refund-form',
   templateUrl: './journal-form.component.html',
-  styleUrls: ['./journal-form.component.scss']
+  styleUrls: ['./journal-form.component.scss'],
 })
 export class JournalFormComponent {
-
   journalForm: FormGroup | any;
   glAccountList: any[] | any;
   selectedAccount: string | any;
@@ -34,9 +33,8 @@ export class JournalFormComponent {
     private alertService: AlertService,
     private cbsReportService: CbsReportService,
     private journalService: JournalService,
-    private commonService: CommonService,
-  ) {
-  }
+    private commonService: CommonService
+  ) {}
 
   ngOnInit(): void {
     this.getDropDowns();
@@ -45,12 +43,8 @@ export class JournalFormComponent {
 
   initForm() {
     this.journalForm = this.fb.group({
-      credits: this.fb.array([
-        this.createDebitCreditFormGroup(),
-      ]),
-      debits: this.fb.array([
-        this.createDebitCreditFormGroup(),
-      ]),
+      credits: this.fb.array([this.createDebitCreditFormGroup()]),
+      debits: this.fb.array([this.createDebitCreditFormGroup()]),
       referenceNumber: [''],
       submittedDate: [null, Validators.required],
     });
@@ -76,17 +70,19 @@ export class JournalFormComponent {
   }
 
   convertAmountsToFloat(formArray: FormArray) {
-    formArray.controls.forEach(controlGroup => {
+    formArray.controls.forEach((controlGroup) => {
       const amountControl = controlGroup.get('amount');
       if (amountControl) {
         const amountValue = amountControl.value;
-        if (typeof amountValue === 'string' || typeof amountValue === 'number') {
+        if (
+          typeof amountValue === 'string' ||
+          typeof amountValue === 'number'
+        ) {
           amountControl.setValue(parseFloat(String(amountValue)));
         }
       }
     });
   }
-
 
   onDebitIconClick(index: number) {
     const debitsFormArray = this.journalForm.get('debits') as FormArray;
@@ -110,15 +106,19 @@ export class JournalFormComponent {
 
   onGlAccountChange(event: any) {
     const selectedAccountId = this.journalForm.get('glAccountId').value;
-    this.selectedAccount = this.glAccountList.find((account: { id: any; }) => account.id === selectedAccountId);
+    this.selectedAccount = this.glAccountList.find(
+      (account: { id: any }) => account.id === selectedAccountId
+    );
   }
 
   private getDropDowns() {
     forkJoin({
-      glAccount: this.cbsReportService.getAllGlAccounts().pipe(catchError(error => of(error))),
+      glAccount: this.cbsReportService
+        .getAllGlAccounts()
+        .pipe(catchError((error) => of(error))),
     }).subscribe((res: any) => {
-      this.glAccountList = [...res.glAccount.data]
-    })
+      this.glAccountList = [...res.glAccount.data];
+    });
   }
 
   loadData() {
@@ -129,19 +129,24 @@ export class JournalFormComponent {
       submittedDate: this.journalForm.value.submittedDate,
     };
 
-    this.journalForm.value.credits[0].glAccountName = this.getGlAccountName(this.journalForm?.value.credits[0].glAccountId);
-    this.journalForm.value.debits[0].glAccountName = this.getGlAccountName(this.journalForm?.value.debits[0].glAccountId);
+    this.journalForm.value.credits[0].glAccountName = this.getGlAccountName(
+      this.journalForm?.value.credits[0].glAccountId
+    );
+    this.journalForm.value.debits[0].glAccountName = this.getGlAccountName(
+      this.journalForm?.value.debits[0].glAccountId
+    );
     this.displayData = JSON.stringify(this.updatedData);
-    console.log(this.displayData);
   }
 
   getGlAccountName(id: any) {
-    return this.glAccountList.find((data: any)=> data.id == id).name;
+    return this.glAccountList.find((data: any) => data.id == id).name;
   }
 
   submit() {
-
-    const submitDate = this.commonService.getUTCDate(this.journalForm?.get('submittedDate')?.value).toISOString().split('T')[0];
+    const submitDate = this.commonService
+      .getUTCDate(this.journalForm?.get('submittedDate')?.value)
+      .toISOString()
+      .split('T')[0];
     this.journalForm?.get('submittedDate').setValue(submitDate);
 
     this.checkDebitCreditAmountValidity();
@@ -154,19 +159,29 @@ export class JournalFormComponent {
     this.convertAmountsToFloat(this.journalForm.get('credits') as FormArray);
 
     this.loadData();
-    this.remarksDetails = "New journal Entry has been created";
-    this.journalService.createJournalEntries(this.journalForm?.value, this.displayData, this.remarksDetails).subscribe({
-      next: (res: any) => {
-        this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-        this.previousState();
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    });
-
+    this.remarksDetails = 'New journal Entry has been created';
+    this.journalService
+      .createJournalEntries(
+        this.journalForm?.value,
+        this.displayData,
+        this.remarksDetails
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          this.previousState();
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
-
 
   checkDebitCreditAmountValidity() {
     const debits = this.journalForm.get('debits') as FormArray;
@@ -183,7 +198,7 @@ export class JournalFormComponent {
     }, 0);
 
     if (totalDebit !== totalCredit) {
-      this.journalForm.setErrors({debitCreditMismatch: true});
+      this.journalForm.setErrors({ debitCreditMismatch: true });
 
       this.alertService.showCommonAlertMessage(
         ErrorMessage.DEBIT_CREDIT_MISMATCH,
@@ -192,10 +207,7 @@ export class JournalFormComponent {
     }
   }
 
-
   previousState(): void {
     window.history.back();
   }
-
-
 }

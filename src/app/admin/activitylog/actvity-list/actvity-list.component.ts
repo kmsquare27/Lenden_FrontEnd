@@ -30,7 +30,6 @@ export class ActvityListComponent implements OnInit {
   }
 
   updateQueryModel(event: any) {
-    console.log(event);
     this.queryModel.toDate = event.query.toDate;
     this.queryModel.fromDate = event.query.fromDate;
   }
@@ -67,11 +66,13 @@ export class ActvityListComponent implements OnInit {
   getFeatureTypeDropDown() {
     this.activityService.getFeatureDropDown().subscribe({
       next: (res: any) => {
-        console.log(res);
         this.dropdownItems = [...this.dropdownItems, ...res.data];
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
       },
     });
   }
@@ -79,7 +80,6 @@ export class ActvityListComponent implements OnInit {
   getActivity() {
     this.activityService.getActivityList(this.queryModel).subscribe({
       next: (res: any) => {
-        console.log(res);
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
@@ -121,7 +121,6 @@ export class ActvityListComponent implements OnInit {
           .toISOString()
           .split('T')[0]
       : null;
-    console.log(this.queryModel);
 
     if (
       this.queryModel.userName ||

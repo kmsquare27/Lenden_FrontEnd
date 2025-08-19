@@ -186,7 +186,11 @@ export class AgentEditDialogComponent implements OnInit {
         distributorWalletNo: this.editForm.value.DistributorWalletNo,
         dsrWalletNo: this.editForm.value.DSRWalletNo,
       };
-      this.agentDetailsService.updateDsrDistributor(payload).subscribe({
+      this.agentDetailsService.updateDsrDistributor({
+        data:payload,
+        displayData: JSON.stringify(payload, null, 2),
+        remarksDetails: `Distributor changed from ${this.data.currentDistributor || 'N/A'} to ${this.editForm.value.DistributorWalletNo || 'N/A'}, DSR changed from ${this.data.currentDsr || 'N/A'} to ${this.editForm.value.DSRWalletNo || 'N/A'}`,
+      }).subscribe({
         next: (response: any) => {
           if (response.body.responseCode.startsWith('S')) {
             this.alertService.showCommonAlertMessage(

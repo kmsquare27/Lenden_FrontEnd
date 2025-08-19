@@ -19,7 +19,6 @@ export class SuspiciouswalletdetailsComponent implements OnInit {
   ngOnInit(): void {
     // Get the wallet object from navigation state
     this.walletDetails = history.state.wallet;
-    console.log(this.walletDetails, 'wallete details of suspo=ious liust');
     if (this.walletDetails?.remarks) {
       this.remarks = this.walletDetails.remarks;
     }

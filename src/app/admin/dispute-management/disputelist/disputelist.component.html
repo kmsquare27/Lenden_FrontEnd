@@ -1,46 +1,93 @@
 <div class="col-12">
   <div class="card">
     <div class="card-title flex justify-between items-center">
-      <p class="text-2xl text-black">
-        Complaint List
-        <button
-          *ngIf="showButton"
-          (click)="navigateToRaiseComplaint()"
-          class="flex flex-row items-center gap-2 border border-[#0083CB] text-white bg-[#0083CB] px-3 py-2 rounded-lg"
-        >
-          <img
-            src="assets/images/svg/plusicon.svg"
-            alt="Export Icon"
-            class="w-4 h-4"
-          />
-          <span>Raise New Complaint</span>
-        </button>
-      </p>
+      <p class="text-2xl text-black">Complaint List</p>
+      <button
+        *ngIf="showButton"
+        (click)="navigateToRaiseComplaint()"
+        class="flex flex-row items-center gap-2 border border-[#0083CB] text-white bg-[#0083CB] px-3 py-2 rounded-lg"
+      >
+        <img
+          src="assets/images/svg/plusicon.svg"
+          alt="Export Icon"
+          class="w-4 h-4"
+        />
+        <span>Raise New Complaint</span>
+      </button>
     </div>
 
     <div class="flex justify-between items-center my-4">
-      <div class="flex gap-2 items-center flex-1 max-w-2xl">
-        <input
-          type="text"
-          placeholder="Search with Complaint ID or Transaction Ref No..."
-          [(ngModel)]="searchQuery"
-          (keyup)="onSearchInput()"
-          class="search-input w-full border border-[#D9DDE3] rounded-md px-3 py-2 focus:outline-none focus:border-[#87CEEB] focus:ring-1 focus:ring-[#87CEEB] transition-colors"
-        />
+      <div class="search-container-inline">
+        <div class="relative">
+          <div class="flex">
+            <!-- Search Type Toggle -->
+            <div class="flex border border-r-0 rounded-l bg-gray-50">
+              <button
+                type="button"
+                [class]="
+                  'px-3 py-2 text-xs transition-colors ' +
+                  (searchType === 'complainRefNo'
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200')
+                "
+                (click)="searchType = 'complainRefNo'; onSearchTypeChange()"
+              >
+                Complain ID
+              </button>
+              <button
+                type="button"
+                [class]="
+                  'px-3 py-2 text-xs transition-colors border-l ' +
+                  (searchType === 'transactionRefNo'
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200')
+                "
+                (click)="searchType = 'transactionRefNo'; onSearchTypeChange()"
+              >
+                Transaction ID
+              </button>
+            </div>
+
+            <!-- Search Input -->
+            <input
+              type="text"
+              [(ngModel)]="searchQuery"
+              (input)="onSearchInput()"
+              [placeholder]="
+                'Search by ' +
+                (searchType === 'complainRefNo'
+                  ? 'Complain ID'
+                  : 'Transaction ID')
+              "
+              class="flex-1 min-w-[250px] p-2 border border-l-0 rounded-r focus:outline-none focus:border-[#87CEEB] focus:ring-1 focus:ring-[#87CEEB] transition-colors"
+            />
+
+            <!-- Clear Button -->
+            <button
+              *ngIf="searchQuery"
+              type="button"
+              (click)="clearSearch()"
+              class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
       </div>
+
       <div class="flex gap-2 items-center">
         <button
-          class="btn btn-outline-primary mr-2"
+          class="btn btn-outline-primary"
           type="button"
           (click)="op.toggle($event)"
         >
           <i class="pi pi-filter"></i> Filter
         </button>
-        <button class="btn btn-primary m-1" (click)="export()">Export</button>
+        <button class="btn btn-primary" (click)="export()">Export</button>
         <img
           src="assets/images/svg/sort.svg"
           alt="Sort"
-          class="w-14 h-14 cursor-pointer"
+          class="w-9 h-9 cursor-pointer"
           (click)="toggleSort()"
         />
       </div>
@@ -102,7 +149,7 @@
       <p-table
         [value]="filteredDisputes"
         [lazy]="true"
-        [lazyLoadOnInit]="false"
+        (onLazyLoad)="loadDisputesLazy($event)"
         [rows]="rows"
         [totalRecords]="totalRecords"
         [paginator]="true"
