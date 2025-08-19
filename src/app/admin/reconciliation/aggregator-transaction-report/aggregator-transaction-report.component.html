@@ -51,12 +51,12 @@
         <th>Biller Transaction Ref</th>
         <th>Biller Type</th>
         <th>Biller Additional Info</th>
-        <th>Bill Amount</th>
-        <th>Service Charge</th>
-        <th>Vat</th>
-        <th>Total Amount</th>
-        <th>Distributor Commission</th>
-        <th>Agent Commission</th>
+        <th class='text-center'>Bill Amount</th>
+        <th class='text-center'>Service Charge</th>
+        <th class='text-center'>Vat</th>
+        <th class='text-center'>Total Amount</th>
+        <th class='text-center'>Distributor Commission</th>
+        <th class='text-center'>Agent Commission</th>
         <th>Transaction Status</th>
         <th>Settlement Status</th>
         <th>Date</th>
@@ -129,19 +129,19 @@
           </span>
         </td>
 
-        <td>
+        <td class='text-right'>
           {{ "BDT " + formatNumberWithFourDecimals(transaction?.billAmount) }}
         </td>
-        <td>
+        <td class='text-right'>
           {{
           "BDT " + formatNumberWithFourDecimals(transaction?.serviceCharge)
           }}
         </td>
-        <td>{{ "BDT " + formatNumberWithFourDecimals(transaction?.vat) }}</td>
-        <td>
+        <td class='text-right'>{{ "BDT " + formatNumberWithFourDecimals(transaction?.vat) }}</td>
+        <td class='text-right'>
           {{ "BDT " + formatNumberWithFourDecimals(transaction?.totalAmount) }}
         </td>
-        <td>
+        <td class='text-right'>
           {{
           "BDT " +
           formatNumberWithFourDecimals(
@@ -149,7 +149,7 @@
           )
           }}
         </td>
-        <td>
+        <td class='text-right'>
           {{
           "BDT " +
           formatNumberWithFourDecimals(

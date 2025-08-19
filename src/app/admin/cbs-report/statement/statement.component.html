@@ -4,9 +4,7 @@
   </div>
   <div>
     <form [formGroup]="statementForm" class="form-container">
-      <div
-        class="flex flex-col md:flex-row lg:flex-row lg:justify-between lg:items-end gap-4 2xl:gap-6 w-full"
-      >
+      <div class="flex flex-col md:flex-row lg:flex-row lg:justify-between lg:items-end gap-4 2xl:gap-6 w-full">
         <!-- Left Section: Inputs -->
         <div class="flex flex-wrap lg:flex-nowrap gap-2 w-full lg:w-3/4">
           <!-- User Identity -->
@@ -14,14 +12,8 @@
             <label for="phoneNo" class="block mb-1 text-sm font-medium">
               User Identity <span class="required">*</span>
             </label>
-            <input
-              pInputText
-              id="phoneNo"
-              type="text"
-              placeholder="Enter User Identity"
-              formControlName="userIdentity"
-              class="w-full py-[8px] border rounded-md px-3"
-            />
+            <input pInputText id="phoneNo" type="text" placeholder="Enter User Identity" formControlName="userIdentity"
+              class="w-full py-[8px] border rounded-md px-3" />
           </div>
 
           <!-- Start Date -->
@@ -29,15 +21,9 @@
             <label for="startDate" class="block mb-1 text-sm font-medium">
               Start Date <span class="required">*</span>
             </label>
-            <p-calendar
-              [showIcon]="true"
-              inputId="startDate"
-              [maxDate]="maxFromDate"
-              formControlName="startDate"
-              (onSelect)="onDateSelect($event, 'start')"
-              class="w-full"
-              inputStyleClass="h-10 border rounded-md px-3"
-            ></p-calendar>
+            <p-calendar [showIcon]="true" inputId="startDate" [maxDate]="maxFromDate" formControlName="startDate"
+              (onSelect)="onDateSelect($event, 'start')" class="w-full"
+              inputStyleClass="h-10 border rounded-md px-3"></p-calendar>
           </div>
 
           <!-- End Date -->
@@ -45,27 +31,16 @@
             <label for="endDate" class="block mb-1 text-sm font-medium">
               End Date <span class="required">*</span>
             </label>
-            <p-calendar
-              [showIcon]="true"
-              inputId="endDate"
-              [maxDate]="maxToDate"
-              [minDate]="minToDate"
-              formControlName="endDate"
-              (onSelect)="onDateSelect($event, 'end')"
-              class="w-full"
-              inputStyleClass="h-10 border rounded-md px-3"
-            ></p-calendar>
+            <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxToDate" [minDate]="minToDate"
+              formControlName="endDate" (onSelect)="onDateSelect($event, 'end')" class="w-full"
+              inputStyleClass="h-10 border rounded-md px-3"></p-calendar>
           </div>
         </div>
 
         <!-- Right Section: Buttons -->
         <div class="flex gap-2 lg:justify-end w-full lg:w-1/4">
-          <button
-            class="btn btn-primary py-[8px] px-3 text-sm"
-            type="button"
-            [disabled]="statementForm.invalid"
-            (click)="searchStatement()"
-          >
+          <button class="btn btn-primary py-[8px] px-3 text-sm" type="button" [disabled]="statementForm.invalid"
+            (click)="searchStatement()">
             <i class="pi pi-filter mr-2"></i>
             Filter
           </button>
@@ -108,7 +83,7 @@
         <b>Account Opening Date: </b>
         <span class="summary-value">{{
           statementData.accountOpeningDate
-        }}</span>
+          }}</span>
       </div>
       <div class="col-md-4">
         <b>Address:</b>
@@ -118,13 +93,13 @@
         <b>Date Range: </b>
         <span class="summary-value">{{
           statementData.statementDateRange
-        }}</span>
+          }}</span>
       </div>
       <div class="col-md-4">
         <b>Opening Balance: </b>
         <span class="summary-value">{{
           formatNumberWithFourDecimals(statementData.openingBalance)
-        }}</span>
+          }}</span>
       </div>
       <!-- <div class="col-md-4">
         <b>Current Balance: </b>
@@ -136,19 +111,19 @@
         <b>Total Credit:</b>
         <span class="summary-value">{{
           formatNumberWithFourDecimals(statementData.sumCreditAmount)
-        }}</span>
+          }}</span>
       </div>
       <div class="col-md-4">
         <b>Total Debit:</b>
         <span class="summary-value">{{
           formatNumberWithFourDecimals(statementData.sumDebitAmount)
-        }}</span>
+          }}</span>
       </div>
       <div class="col-md-4">
         <b>Closing Balance:</b>
         <span class="summary-value">{{
           formatNumberWithFourDecimals(statementData.closingBalance)
-        }}</span>
+          }}</span>
       </div>
     </div>
   </div>
@@ -171,9 +146,9 @@
         <th>To Account</th>
         <th>Transaction ID</th>
         <th>Description</th>
-        <th>Debit Amount</th>
-        <th>Credit Amount</th>
-        <th>Balance</th>
+        <th class='text-center'>Debit Amount</th>
+        <th class='text-center'>Credit Amount</th>
+        <th class='text-center'>Balance</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-row>
@@ -181,10 +156,10 @@
         <td>{{ row.sl }}</td>
         <td>
           {{
-            row.date && row.time
-              ? (combineDateTime(row.date, row.time)
-                | date : "MMM d, y, h:mm:ss a")
-              : ""
+          row.date && row.time
+          ? (combineDateTime(row.date, row.time)
+          | date : "MMM d, y, h:mm:ss a")
+          : ""
           }}
         </td>
         <td>{{ row.transactionType }}</td>
@@ -192,9 +167,9 @@
         <td>{{ row.toAccount }}</td>
         <td>{{ row.transactionId }}</td>
         <td>{{ row.description }}</td>
-        <td>{{ formatNumberWithFourDecimals(row.debitAmount) }}</td>
-        <td>{{ formatNumberWithFourDecimals(row.creditAmount) }}</td>
-        <td>{{ formatNumberWithFourDecimals(row.balance) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(row.debitAmount) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(row.creditAmount) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(row.balance) }}</td>
       </tr>
     </ng-template>
   </p-table>
