@@ -69,7 +69,7 @@ export class MultiWalletChargeConfigListComponent {
           this.totalSize = res?.data?.totalItems;
         },
         error: (err: any) => {
-          console.log(err);
+          this.alertService.showErrorMessage(err);
         },
       });
   }

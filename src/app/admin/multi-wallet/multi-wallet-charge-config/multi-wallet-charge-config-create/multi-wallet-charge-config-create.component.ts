@@ -44,10 +44,6 @@ export class MultiWalletChargeConfigCreateComponent {
     }).subscribe((res: any) => {
       this.walletIdList = [...res.walletInfoResponse?.data];
       this.transactionFeatureCodeList = [...res.featureCodeResponse?.data];
-      console.log(
-        'this.transactionFeatureCodeList',
-        this.transactionFeatureCodeList
-      );
       this.priorityRangeList = Array.from(
         {
           length: this.walletIdList?.length,
@@ -124,10 +120,6 @@ export class MultiWalletChargeConfigCreateComponent {
                 userType: [userType],
               })
             );
-            console.log(
-              'this.multiWalletChargeDetailsInfoList',
-              this.multiWalletChargeDetailsInfoList.value
-            );
           });
         }
       });
@@ -161,7 +153,6 @@ export class MultiWalletChargeConfigCreateComponent {
       obj.priority !== ''
     );
   }
-
 
   checkSubmissionValidity() {
     let isDisable = true;

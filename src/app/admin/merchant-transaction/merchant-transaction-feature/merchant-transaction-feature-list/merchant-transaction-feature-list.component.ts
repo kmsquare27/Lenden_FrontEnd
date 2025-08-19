@@ -4,26 +4,43 @@ import { ActivatedRoute, Router, ParamMap, Data } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { filter, switchMap, Observable, combineLatest, tap } from 'rxjs';
-import { ITEM_DELETED_EVENT, SORT, DEFAULT_SORT_DATA, ASC, DESC } from 'src/app/config/navigation.constants';
-import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'src/app/config/pagination.constants';
+import {
+  ITEM_DELETED_EVENT,
+  SORT,
+  DEFAULT_SORT_DATA,
+  ASC,
+  DESC,
+} from 'src/app/config/navigation.constants';
+import {
+  ITEMS_PER_PAGE,
+  PAGE_HEADER,
+  TOTAL_COUNT_RESPONSE_HEADER,
+} from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IMerchantTransactionCategoryFilter, IMerchantTransactionCategory } from '../../merchant-transaction-category/merchant-transaction-category.model';
+import {
+  IMerchantTransactionCategoryFilter,
+  IMerchantTransactionCategory,
+} from '../../merchant-transaction-category/merchant-transaction-category.model';
 import { MerchantTransactionCategoryService } from '../../merchant-transaction-category/merchant-transaction-category.service';
-import { IMerchantTransactionFeatureFilter, IMerchantTransactionFeature } from '../merchant-transaction-feature.model';
+import {
+  IMerchantTransactionFeatureFilter,
+  IMerchantTransactionFeature,
+} from '../merchant-transaction-feature.model';
 import { MerchantTransactionFeatureService } from '../merchant-transaction-feature.service';
 
 @Component({
   selector: 'app-merchant-transaction-feature-list',
   templateUrl: './merchant-transaction-feature-list.component.html',
-  styleUrls: ['./merchant-transaction-feature-list.component.scss']
+  styleUrls: ['./merchant-transaction-feature-list.component.scss'],
 })
 export class MerchantTransactionFeatureListComponent {
+  categoryQueryModel: IMerchantTransactionCategoryFilter =
+    new IMerchantTransactionCategoryFilter(0, -1);
+  transactionCategories: IMerchantTransactionCategory[] = [];
 
-  categoryQueryModel: IMerchantTransactionCategoryFilter = new IMerchantTransactionCategoryFilter(0, -1);
-  transactionCategories: IMerchantTransactionCategory[]  = [];
-
-  queryModel: IMerchantTransactionFeatureFilter = new IMerchantTransactionFeatureFilter(0, 10);
+  queryModel: IMerchantTransactionFeatureFilter =
+    new IMerchantTransactionFeatureFilter(0, 10);
   transactionFeatures: IMerchantTransactionFeature[] | any[] = [];
   isLoading = false;
 
@@ -46,13 +63,13 @@ export class MerchantTransactionFeatureListComponent {
     protected confirmationService: ConfirmationService,
     protected commonService: CommonService,
     protected transactionFeatureService: MerchantTransactionFeatureService,
-    protected transactionCategoryService: MerchantTransactionCategoryService,
+    protected transactionCategoryService: MerchantTransactionCategoryService
   ) {}
 
   // trackId = (_index: number, item: IMerchantTransactionFeature): number => this.transactionFeatureService.getMerchantTransactionFeatureIdentifier(item);
 
   ngOnInit(): void {
-    this.getMerchantTransactionCategories()
+    this.getMerchantTransactionCategories();
   }
 
   setMinMaxDate() {
@@ -62,34 +79,34 @@ export class MerchantTransactionFeatureListComponent {
   }
 
   protected getMerchantTransactionCategories() {
-    this.transactionCategoryService.query(this.categoryQueryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.transactionCategories = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err); 
-        }
-      });
+    this.transactionCategoryService.query(this.categoryQueryModel).subscribe({
+      next: (res: any) => {
+        this.transactionCategories = [...res.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   protected getList() {
-    this.transactionFeatureService.query(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.transactionFeatures = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err); 
-        }
-      });
+    this.transactionFeatureService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.data.currentPage;
+        this.queryModel.pageSize = res.data.pageSize;
+        this.totalSize = res.data.totalItems;
+        this.transactionFeatures = [...res.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -98,15 +115,18 @@ export class MerchantTransactionFeatureListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
 
-
     if (
-      this.queryModel.featureName || 
-      this.queryModel.featureCode || 
-      this.queryModel.transactionCategoryCode || 
+      this.queryModel.featureName ||
+      this.queryModel.featureCode ||
+      this.queryModel.transactionCategoryCode ||
       (this.queryModel.fromDate && this.queryModel.toDate)
     ) {
       this.queryModel.pageNumber = 0;
@@ -124,10 +144,10 @@ export class MerchantTransactionFeatureListComponent {
     op.hide();
   }
 
-
   protected delete(id: any) {
     this.confirmationService.confirm({
-      message: 'Are you sure that you want to delete this MerchantTransaction Feature?',
+      message:
+        'Are you sure that you want to delete this MerchantTransaction Feature?',
       header: 'Delete MerchantTransaction Feature',
       icon: 'pi pi-exclamation-triangle',
       rejectButtonStyleClass: 'confirm-dialog__reject',
@@ -137,9 +157,7 @@ export class MerchantTransactionFeatureListComponent {
       },
       reject: () => {
         this.alertService.showWarningMessage();
-      }
+      },
     });
   }
-
-  
 }

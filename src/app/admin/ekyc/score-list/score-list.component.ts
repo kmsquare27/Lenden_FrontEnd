@@ -86,7 +86,6 @@ export class ScoreListComponent implements OnInit {
   }
 
   protected onLoadError(error: any): void {
-    console.error('Error loading score configs:', error);
     this.messageService.add({
       severity: 'error',
       summary: 'Error',

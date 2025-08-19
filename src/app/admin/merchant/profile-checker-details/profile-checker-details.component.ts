@@ -7,13 +7,16 @@ import { ConfirmationService } from 'primeng/api';
 @Component({
   selector: 'app-profile-checker-details',
   templateUrl: './profile-checker-details.component.html',
-  styleUrls: ['./profile-checker-details.component.scss']
+  styleUrls: ['./profile-checker-details.component.scss'],
 })
 export class ProfileCheckerDetailsComponent {
   currentRequestData: any;
   comments: string = '';
 
-  constructor(public ref: DynamicDialogRef, public config: DynamicDialogConfig, private merchantProfileService: ProfileMakerCheckerService,
+  constructor(
+    public ref: DynamicDialogRef,
+    public config: DynamicDialogConfig,
+    private merchantProfileService: ProfileMakerCheckerService,
     private alertService: AlertService,
     private confirmationService: ConfirmationService
   ) {
@@ -24,7 +27,7 @@ export class ProfileCheckerDetailsComponent {
     this.ref.close();
   }
 
-  getRequestDetails(data: any): { key: string, value: string }[] {
+  getRequestDetails(data: any): { key: string; value: string }[] {
     const detailsObject = JSON.parse(data);
     //return Object.keys(detailsObject).map(key => ({ key, value: detailsObject[key] }));
     return [
@@ -43,34 +46,40 @@ export class ProfileCheckerDetailsComponent {
     const payload = {
       id: this.currentRequestData.id,
       remarks: this.comments,
-      status: statusPayload
-    }
-    console.log(payload)
+      status: statusPayload,
+    };
     this.comments = '';
     const type = status === 2 ? 'Approve' : 'Reject';
     this.confirmationService.confirm({
       message: `Are you sure that you want to ${type}?`,
       header: 'Update Status',
       icon: 'pi pi-exclamation-triangle',
-      rejectButtonStyleClass: status === 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      acceptButtonStyleClass: status !== 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      rejectButtonStyleClass:
+        status === 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      acceptButtonStyleClass:
+        status !== 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
       accept: () => {
-        this.merchantProfileService.checkProfileRequest(payload)
-          .subscribe({
-            next: (res) => {
-              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-              this.ref.close();
-            },
-            error: (err) => {
-              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-              this.ref.close();
-            }
-          })
+        this.merchantProfileService.checkProfileRequest(payload).subscribe({
+          next: (res) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.ref.close();
+          },
+          error: (err) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+            this.ref.close();
+          },
+        });
       },
       reject: () => {
         this.alertService.showWarningMessage();
         this.ref.close();
-      }
+      },
     });
-    }
+  }
 }

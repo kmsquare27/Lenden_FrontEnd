@@ -153,11 +153,11 @@ export class DashboardComponent implements OnInit {
 
   formatBalance(balance: any): string {
     if (_.isNil(balance) || balance === '') {
-      return '0.0000';
+      return '0.00';
     }
     const numericBalance = _.toNumber(_.replace(balance, /,/g, ''));
     if (_.isNaN(numericBalance)) {
-      return '0.0000';
+      return '0.00';
     }
 
     let value = numericBalance;
@@ -179,8 +179,8 @@ export class DashboardComponent implements OnInit {
     }
     return (
       value.toLocaleString('en-US', {
-        minimumFractionDigits: 4,
-        maximumFractionDigits: 4,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       }) + suffix
     );
   }

@@ -69,7 +69,7 @@ export class CommissionConfigFormComponent implements OnInit {
         this.configSelectors = [...res.data.data];
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
@@ -81,7 +81,9 @@ export class CommissionConfigFormComponent implements OnInit {
         this.previousData = res.body.data;
         this.updateForm(this.previousData);
       },
-      error: (err: any) => console.log(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
 
@@ -314,7 +316,6 @@ export class CommissionConfigFormComponent implements OnInit {
         }
       },
       error: (error: any) => {
-        console.error('Error loading wallet types:', error);
         this.walletTypes = [];
         this.alertService.showCommonAlertMessage(
           'Error loading wallet types',
@@ -349,7 +350,6 @@ export class CommissionConfigFormComponent implements OnInit {
         }
       },
       error: (error: any) => {
-        console.error('Error loading wallet types for edit mode:', error);
         this.walletTypes = [];
         this.alertService.showCommonAlertMessage(
           'Error loading wallet types',

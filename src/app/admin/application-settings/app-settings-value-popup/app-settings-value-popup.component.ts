@@ -8,7 +8,6 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./app-settings-value-popup.component.scss'],
 })
 export class AppSettingsValuePopupComponent {
-
   requestDetails: any;
   payload: any;
   dataKeys: any;
@@ -19,12 +18,11 @@ export class AppSettingsValuePopupComponent {
   ngOnInit() {
     this.requestDetails = this.dialogConfig.data;
     try {
-        this.payload = JSON.parse(this.requestDetails?.content);
-        console.log(this.payload);
-        this.dataKeys = Object.keys(this.payload);
-      } catch (error) {
-        this.payload = this.requestDetails?.content;
-      }
+      this.payload = JSON.parse(this.requestDetails?.content);
+      this.dataKeys = Object.keys(this.payload);
+    } catch (error) {
+      this.payload = this.requestDetails?.content;
+    }
   }
 
   toggleView() {

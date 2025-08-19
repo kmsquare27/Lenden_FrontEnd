@@ -31,7 +31,6 @@ export class MenudetailsComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading submenu details:', error);
         this.loading = false;
       },
     });

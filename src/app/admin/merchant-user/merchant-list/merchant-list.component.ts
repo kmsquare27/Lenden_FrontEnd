@@ -16,7 +16,7 @@ export class MerchantListComponent implements OnInit {
   totalSize: number = 0;
   merchantList: any[] = [];
   isLoading: boolean = false;
-  status:any;
+  status: any;
   roles = [
     { label: 'Admin', value: 1001 },
     { label: 'User', value: 1002 },
@@ -43,8 +43,6 @@ export class MerchantListComponent implements OnInit {
   getMerchantList() {
     this.merchantService.getList(this.queryModel).subscribe({
       next: (res: any) => {
-        console.log(res);
-
         this.queryModel.pageNumber = res.data.currentPage;
         this.queryModel.pageSize = res.data.pageSize;
         this.totalSize = res.data.totalItems;
@@ -69,11 +67,12 @@ export class MerchantListComponent implements OnInit {
   onFilter(op: OverlayPanel, event: any) {
     if (
       this.queryModel?.status ||
-      this.queryModel?.status === false || this.queryModel.userName 
-      || this.queryModel.merchantIdentity 
-      || this.queryModel.role
+      this.queryModel?.status === false ||
+      this.queryModel.userName ||
+      this.queryModel.merchantIdentity ||
+      this.queryModel.role
     ) {
-    // if ( this.queryModel.userName || this.queryModel.isActive) {
+      // if ( this.queryModel.userName || this.queryModel.isActive) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getMerchantList();
@@ -118,5 +117,5 @@ export class MerchantListComponent implements OnInit {
 
   getRoleLabel(value: any) {
     return this.roles.find((el: any) => el.value === value)?.label;
-   }
+  }
 }

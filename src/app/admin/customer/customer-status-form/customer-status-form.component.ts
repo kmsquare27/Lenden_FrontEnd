@@ -115,7 +115,7 @@ export class CustomerStatusFormComponent {
         // console.log(this.accountStatusOptions);
       },
       (error: any) => {
-        console.error('Error fetching account status options:', error);
+        this.alertService.showErrorMessage(error);
       }
     );
   }
@@ -139,7 +139,9 @@ export class CustomerStatusFormComponent {
         this.groupList = res.data;
         this.getCustomerInfo();
       },
-      error: (err: any) => console.error(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
   getCustomerInfo() {
@@ -297,19 +299,16 @@ export class CustomerStatusFormComponent {
       .updateUnscrsStatus(this.customerInfo?.userIdentity, payload)
       .subscribe({
         next: (res: any) => {
-          console.log('Full Response:', res);
           this.alertService.showSuccessMessage(
             res?.body?.responseMessage,
             res?.body?.responseCode
           );
-          console.log(res.responseMessage);
         },
         error: (err) => {
           this.alertService.showCommonAlertMessage(
             err.error.responseMessage,
             err.error.responseCode
           );
-          console.error(err.error.responseMessage);
         },
       });
   }

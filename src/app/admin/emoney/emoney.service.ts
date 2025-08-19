@@ -43,7 +43,10 @@ export class EmoneyService {
     //   remarks: FeatureCodeEnum.INITIATE_EMONEY_REQUEST
     // }
     // return this.tempRequestService.makeRequest(payload);
-    return this.http.post(`${this.distributorEMoneyRequest}/request/create`, data);
+    return this.http.post(
+      `${this.distributorEMoneyRequest}/request/create`,
+      data
+    );
   }
 
   createDistributorEMoneyRequest(data: any): Observable<any> {
@@ -56,7 +59,10 @@ export class EmoneyService {
     //   remarks: FeatureCodeEnum.INITIATE_EMONEY_REQUEST
     // }
     // return this.tempRequestService.makeRequest(payload);
-    return this.http.post(`${this.distributorEMoneyRequest}/request/create`, data);
+    return this.http.post(
+      `${this.distributorEMoneyRequest}/request/create`,
+      data
+    );
   }
 
   createDistributorPayoutRequest(data: any): Observable<any> {
@@ -69,7 +75,10 @@ export class EmoneyService {
     //   remarks: FeatureCodeEnum.INITIATE_EMONEY_REQUEST
     // }
     // return this.tempRequestService.makeRequest(payload);
-    return this.http.post(`${this.distributorEMoneyRequest}/request/payout-create`, data);
+    return this.http.post(
+      `${this.distributorEMoneyRequest}/request/payout-create`,
+      data
+    );
   }
 
   updateRequest(payload: any): Observable<any> {
@@ -86,17 +95,21 @@ export class EmoneyService {
   }
 
   find(id: any): Observable<any> {
-    console.log('URL' + id);
-    return this.http.get<any>(`${this.distributorEMoneyRequest}/request/get/by/${id}`, {
-      observe: 'response',
-    });
+    return this.http.get<any>(
+      `${this.distributorEMoneyRequest}/request/get/by/${id}`,
+      {
+        observe: 'response',
+      }
+    );
   }
 
   getFeatureCode(id: any): Observable<any> {
-    console.log('URL' + id);
-    return this.http.get<any>(`${this.distributorEMoneyRequest}/request/get/by/${id}`, {
-      observe: 'response',
-    });
+    return this.http.get<any>(
+      `${this.distributorEMoneyRequest}/request/get/by/${id}`,
+      {
+        observe: 'response',
+      }
+    );
   }
 
   queryAll(query?: any): Observable<any> {
@@ -188,5 +201,4 @@ export class EmoneyService {
 
     return this.http.get(`${api}`, { responseType: 'arraybuffer' });
   }
-
 }

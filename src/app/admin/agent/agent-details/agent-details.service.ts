@@ -36,9 +36,19 @@ export class AgentDetailsService {
       observe: 'response',
     });
   }
-  updateDsrDistributor(data: any): Observable<any> {
+  updateDsrDistributor({
+    data,
+    displayData,
+    remarksDetails,
+  }:{
+    data: any,
+    displayData: any,
+    remarksDetails: any,
+  }): Observable<any> {
     const payload = {
       data,
+      displayData,
+      remarksDetails,
       url: `/api/v1/user/update-distributor-parent`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.AGENT_DSR_DISTRIBUTOR_UPDATE,

@@ -104,14 +104,12 @@ export class BulkQrListComponent implements OnInit {
     // Call the API with the FormData object
     this.merchantService.bulkUpload(formData).subscribe({
       next: async (response: BulkUploadResponse) => {
-        console.log('Response:', response);
         if (response.responseCode === 'S100000') {
           this.qrDataList = response.data; // Store the data for the table
 
           // Clear the file input
           event.target.value = '';
         } else {
-          console.error('Error:', response.responseMessage);
           this.alertService.showCommonAlertMessage(
             response.responseMessage,
             response.responseCode
@@ -119,7 +117,6 @@ export class BulkQrListComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error:', error);
         this.alertService.showCommonAlertMessage(
           'An error occurred while processing the file.',
           'ERROR'
@@ -234,7 +231,7 @@ export class BulkQrListComponent implements OnInit {
           Promise.all(downloadPromises).then(() => {
             this.resetForm();
           });
-        }
+        },
       });
     } else {
       // Mark all fields as touched to trigger validation display

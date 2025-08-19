@@ -27,7 +27,7 @@
                 <th>Transaction Ref No</th>
                 <th>Features Name</th>
                 <th>Category</th>
-                <th>Amount</th>
+                <th class='text-center'>Amount</th>
                 <th>Date</th>
                 <th class="text-center align-middle">Status</th>
                 <th class="text-center">Action</th>
@@ -72,7 +72,7 @@
                         </button>
                     </div>
                 </td>
-                <td>{{ formatNumberWithFourDecimals(transaction?.transactionAmount) }}</td>
+                <td class='text-right'>{{ formatNumberWithFourDecimals(transaction?.transactionAmount) }}</td>
                 <td>{{ transaction?.transactionDate | date : "d' th 'MMM, y" : "Asia/Dhaka" }}</td>
                 <td class="text-center align-middle">
                     <span [ngClass]="{

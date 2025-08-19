@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormBuilder , FormGroup , Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -19,7 +19,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 @Component({
   selector: 'app-merchant-registered-details',
   templateUrl: './merchant-registered-details.component.html',
-  styleUrls: ['./merchant-registered-details.component.scss']
+  styleUrls: ['./merchant-registered-details.component.scss'],
 })
 export class MerchantRegisteredDetailsComponent {
   base64Image: string = '';
@@ -44,7 +44,7 @@ export class MerchantRegisteredDetailsComponent {
   genders = [];
   approximateSalaries = [];
   currentImgPath: string = '';
-  currentImgLabel: string = ''
+  currentImgLabel: string = '';
   blob: any;
   userIdentity: any;
   rateCardList: any;
@@ -53,10 +53,10 @@ export class MerchantRegisteredDetailsComponent {
   merchantBankList: IMerchantBankAccount | any = null;
 
   serviceChannelList = [
-    {value: 1, name: 'Physical'},
-    {value: 2, name: 'Online'},
-    {value: 3, name: 'Physical & Online'}
-  ]
+    { value: 1, name: 'Physical' },
+    { value: 2, name: 'Online' },
+    { value: 3, name: 'Physical & Online' },
+  ];
 
   constructor(
     private domSanitizer: DomSanitizer,
@@ -68,7 +68,7 @@ export class MerchantRegisteredDetailsComponent {
     protected merchantService: MerchantService,
     private bankService: BankManagementService,
     private merchantRateCardService: MerchantRateCardService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getMerchantBankList();
@@ -76,7 +76,7 @@ export class MerchantRegisteredDetailsComponent {
     this.getRateCardList();
     this.getMerchantDetails();
     this.fetchDocuments();
-	this.merchantQR();
+    this.merchantQR();
     this.getMerchantReqDetails();
     this.statusForm = this.fb.group({
       status: ['', Validators.required],
@@ -86,72 +86,74 @@ export class MerchantRegisteredDetailsComponent {
     });
   }
   fetchDocuments() {
-    const merchant_identity: any = this.activatedRoute.snapshot.params['userIdentity'];
+    const merchant_identity: any =
+      this.activatedRoute.snapshot.params['userIdentity'];
     this.commonService.getDocuments(merchant_identity).subscribe({
       next: (res: any) => {
         this.documents = res.body.data;
-        console.log('YO');
-        console.log(this.documents);
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
-  
+
   getRateCardList() {
     const model = new IMerchantRateCardFilter(0, -1);
-    this.merchantRateCardService.query(model)
-      .subscribe({
-        next: (res: any) => {
-          this.rateCardList = [...res.body.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.merchantRateCardService.query(model).subscribe({
+      next: (res: any) => {
+        this.rateCardList = [...res.body.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   getPersonalInfo() {
-    this.commonService.personalInfo()
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-          const personalInfo = res.body.data;
-          this.occupations = personalInfo.occupations;
-          this.salarySources = personalInfo.salarySources;
-          this.genders = personalInfo.genders;
-          this.approximateSalaries = personalInfo.approximateSalary;
-          if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
-
+    this.commonService.personalInfo().subscribe({
+      next: (res: any) => {
+        const personalInfo = res.body.data;
+        this.occupations = personalInfo.occupations;
+        this.salarySources = personalInfo.salarySources;
+        this.genders = personalInfo.genders;
+        this.approximateSalaries = personalInfo.approximateSalary;
+        if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
-  
+
   getMerchantReqDetails() {
     const userIdentity = this.activatedRoute.snapshot.params['userIdentity'];
-    this.merchantService.findMerchantRequest(userIdentity)
-      .subscribe({
-        next: (res: any) => {
-          this.merchantReqDetails = res.body.data;
-          console.log(this.merchantReqDetails);
-          this.statusForm.patchValue({ userIdentity });
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
-
+    this.merchantService.findMerchantRequest(userIdentity).subscribe({
+      next: (res: any) => {
+        this.merchantReqDetails = res.body.data;
+        this.statusForm.patchValue({ userIdentity });
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   getOccupation(val: any) {
@@ -172,55 +174,59 @@ export class MerchantRegisteredDetailsComponent {
   }
 
   getCheckerMakerStatus(value: any) {
-    return this.checkerMakerStatus.find(el => el.value === value)?.name || '';
+    return this.checkerMakerStatus.find((el) => el.value === value)?.name || '';
   }
 
   getEKYCStatus(value: any) {
-    return this.eKYCStatus.find(el => el.value === value)?.name || '';
+    return this.eKYCStatus.find((el) => el.value === value)?.name || '';
   }
 
-  getRateCard(value: any) {    
+  getRateCard(value: any) {
     return this.rateCardList.find((el: any) => el.id === value)?.name || '';
   }
 
   getMerchantDetails() {
     this.userIdentity = this.activatedRoute.snapshot.params['userIdentity'];
-    this.merchantService.findMerchantRegistered(this.userIdentity)
-      .subscribe({
-        next: (res: any) => {
-          this.merchantDetails = res.body.data;
-          console.log(this.merchantDetails);
-          this.getLinkedBankList();
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
-
+    this.merchantService.findMerchantRegistered(this.userIdentity).subscribe({
+      next: (res: any) => {
+        this.merchantDetails = res.body.data;
+        this.getLinkedBankList();
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   getMerchantBankList() {
     const userIdentity = this.activatedRoute.snapshot.params['userIdentity'];
-    this.merchantService.getMerchantBankAccountList(userIdentity)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res.body.data.data);
-          this.merchantBankList = res.body.data.data;
-          this.statusForm.patchValue({ userIdentity });
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
-
+    this.merchantService.getMerchantBankAccountList(userIdentity).subscribe({
+      next: (res: any) => {
+        this.merchantBankList = res.body.data.data;
+        this.statusForm.patchValue({ userIdentity });
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   getLinkedBankList() {
@@ -229,13 +235,15 @@ export class MerchantRegisteredDetailsComponent {
     queryModel.userType = 2;
     this.bankService.getLinkedBankList(queryModel).subscribe({
       next: (res: any) => {
-        console.log(res.data);
-        this.userLinkedBankList = [...res.data.data]
+        this.userLinkedBankList = [...res.data.data];
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   getServiceChannel(data: any) {
@@ -247,25 +255,31 @@ export class MerchantRegisteredDetailsComponent {
   }
 
   exportFormPdf() {
-    this.merchantService.generateFormPDF(this.userIdentity)
-      .subscribe({
-        next: (res: any) => {
-          this.downloadFile(res);
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
+    this.merchantService.generateFormPDF(this.userIdentity).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   downloadFile(res: any) {
     const fileName = this.userIdentity + '-' + this.merchantDetails.fullNameEN;
     const blob = new Blob([res], { type: 'application/pdf' });
-    const file = new File([blob], fileName + '.pdf', { type: 'application/pdf' });
+    const file = new File([blob], fileName + '.pdf', {
+      type: 'application/pdf',
+    });
     saveAs(file);
   }
 
@@ -277,14 +291,15 @@ export class MerchantRegisteredDetailsComponent {
   }
 
   isImage(document: any): boolean {
-    if(document === null) return true;
+    if (document === null) return true;
     let ext = '';
-    for(let i = document.length - 1; i>=0; i--) {
-      if(document[i] == '.') break;
-      ext += document[i]; 
+    for (let i = document.length - 1; i >= 0; i--) {
+      if (document[i] == '.') break;
+      ext += document[i];
     }
-    ext = ext.split("").reverse().join("");
-    if(ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg') return true;
+    ext = ext.split('').reverse().join('');
+    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg')
+      return true;
     else return false;
   }
 
@@ -298,22 +313,27 @@ export class MerchantRegisteredDetailsComponent {
     return data.split(' ')[0];
   }
 
-  merchantQR(){
-    const merchantIdentity = this.activatedRoute.snapshot.params['userIdentity'];
-    this.merchantService.merchantQRDownload(merchantIdentity)
-      .subscribe({
-        next: (res: any) => {
-          this.base64Image = 'data:image/png;base64,' + res.body.data.qr;        
-          this.qrUrl = res.body.data.qrUrl;
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        },
-      });
+  merchantQR() {
+    const merchantIdentity =
+      this.activatedRoute.snapshot.params['userIdentity'];
+    this.merchantService.merchantQRDownload(merchantIdentity).subscribe({
+      next: (res: any) => {
+        this.base64Image = 'data:image/png;base64,' + res.body.data.qr;
+        this.qrUrl = res.body.data.qrUrl;
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   downloadQR() {
@@ -322,20 +342,23 @@ export class MerchantRegisteredDetailsComponent {
     link.download = 'qr_code.png';
     link.click();
   }
-  
+
   copyQrUrl() {
     if (!this.qrUrl || this.qrUrl.trim() === '') {
       this.alertService.showErrorMessage('QR URL is not available.', 'Error');
       return;
     }
-  
+
     const el = document.createElement('textarea');
     el.value = this.qrUrl;
     document.body.appendChild(el);
     el.select();
     document.execCommand('copy');
     document.body.removeChild(el);
-  
-    this.alertService.showSuccessMessage('QR URL copied to clipboard!', 'Success');
+
+    this.alertService.showSuccessMessage(
+      'QR URL copied to clipboard!',
+      'Success'
+    );
   }
 }

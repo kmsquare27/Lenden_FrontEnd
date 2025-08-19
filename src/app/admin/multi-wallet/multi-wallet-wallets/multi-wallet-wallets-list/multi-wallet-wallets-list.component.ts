@@ -10,6 +10,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { SelectItem } from 'primeng/api';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-multi-wallet-wallets-list',
@@ -33,13 +34,20 @@ export class MultiWalletWalletsListComponent {
     { label: 'DSR', value: UserType.DSR },
     { label: 'Retail Merchant', value: UserType.RETAIL_MERCHANT },
   ];
+  statusOptions: SelectItem[] = [
+    { label: 'All', value: 'all' },
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' },
+  ];
 
   constructor(
     private multiWalletService: MultiWalletService,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private alertService: AlertService
   ) {}
 
   ngOnInit() {
+    this.queryModel.status = 'all';
     this.getList();
   }
 
@@ -52,7 +60,7 @@ export class MultiWalletWalletsListComponent {
         this.multiWalletList = [...res?.data];
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
@@ -65,7 +73,11 @@ export class MultiWalletWalletsListComponent {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.walletName || this.queryModel.userType) {
+    if (
+      this.queryModel.walletName ||
+      this.queryModel.userType ||
+      this.queryModel.status
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
@@ -75,6 +87,7 @@ export class MultiWalletWalletsListComponent {
 
   onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new MultiWalletFeatureConfigFilter(0, 10);
+    this.queryModel.status = 'all';
     this.getList();
     op.hide();
   }

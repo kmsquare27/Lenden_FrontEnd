@@ -36,10 +36,9 @@
         <th scope="col">Category Code</th>
         <th scope="col">Feature Code</th>
         <th scope="col">Group Code</th> -->
-        <th scope="col">Daily Limit</th>
-        <th scope="col">Monthly Limit</th>
+        <th class='text-center' scope="col">Daily Limit</th>
+        <th class='text-center' scope="col">Mssthly Limit</th>
         <th scope="col">UserType</th>
-
         <th scope="col" class="text-center">Action</th>
       </tr>
     </ng-template>
@@ -55,10 +54,10 @@
           {{ limit.transactionFeatureName || limit.transactionFeatureCode }}
         </td>
         <td>{{ limit.groupCode }}</td> -->
-        <td>
+        <td class='text-right'>
           {{ formatNumberWithFourDecimals(limit.dailyTransactionAmountLimit) }}
         </td>
-        <td>
+        <td class='text-right'>
           {{
             formatNumberWithFourDecimals(limit.monthlyTransactionAmountLimit)
           }}

@@ -2,14 +2,18 @@ import { Component, OnInit } from '@angular/core';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { BillerCategoryFilter, IBillerCategory } from '../biller-management.model';
+import {
+  BillerCategoryFilter,
+  IBillerCategory,
+} from '../biller-management.model';
 import { BillingManagementService } from '../billing-management.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-biller-category-list',
   templateUrl: './biller-category-list.component.html',
   styleUrls: ['./biller-category-list.component.scss'],
-  providers: [ConfirmationService]
+  providers: [ConfirmationService],
 })
 export class BillerCategoryListComponent implements OnInit {
   queryModel: BillerCategoryFilter = new BillerCategoryFilter(0, 10);
@@ -18,11 +22,16 @@ export class BillerCategoryListComponent implements OnInit {
   isLoading: boolean = false;
 
   status = [
-    {value: true, name: 'Active'},
-    {value: false, name: 'Inactive'}
-  ]
+    { value: true, name: 'Active' },
+    { value: false, name: 'Inactive' },
+  ];
 
-  constructor(private billerService: BillingManagementService, private confirmationService: ConfirmationService, private commonService: CommonService) { }
+  constructor(
+    private billerService: BillingManagementService,
+    private confirmationService: ConfirmationService,
+    private commonService: CommonService,
+    private alertService: AlertService
+  ) {}
 
   ngOnInit(): void {
     // this.getBillerCategoryList()
@@ -34,21 +43,28 @@ export class BillerCategoryListComponent implements OnInit {
         this.queryModel.pageNumber = res.data.currentPage;
         this.queryModel.pageSize = res.data.pageSize;
         this.totalSize = res.data.totalItems;
-        this.billerCategoryList = [...res.data.data]
+        this.billerCategoryList = [...res.data.data];
       },
       error: (err: any) => {
-        console.log(err);
-      }
-    })
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getBillerCategoryList();
   }
 
-  onFilter(op:OverlayPanel, event:any) {
-    if (this.queryModel?.categoryCode || this.queryModel.parentCategoryName || (this.queryModel?.status === true || this.queryModel?.status === false)) {
+  onFilter(op: OverlayPanel, event: any) {
+    if (
+      this.queryModel?.categoryCode ||
+      this.queryModel.parentCategoryName ||
+      this.queryModel?.status === true ||
+      this.queryModel?.status === false
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getBillerCategoryList();
@@ -56,10 +72,9 @@ export class BillerCategoryListComponent implements OnInit {
     op.toggle(event);
   }
 
-  onReset (op:OverlayPanel, event:any) {
+  onReset(op: OverlayPanel, event: any) {
     op.toggle(event);
     this.queryModel = new BillerCategoryFilter(0, 10);
     this.getBillerCategoryList();
   }
-
 }

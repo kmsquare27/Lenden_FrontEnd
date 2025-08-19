@@ -17,14 +17,14 @@ export class BankPendingRequestFilter extends QueryModel {
   selector: 'app-merchant-profile-maker-checker',
   templateUrl: './merchant-profile-maker-checker.component.html',
   styleUrls: ['./merchant-profile-maker-checker.component.scss'],
-  providers: [DialogService]
+  providers: [DialogService],
 })
 export class MerchantProfileMakerCheckerComponent {
   totalSize = 0;
   pendingRequestList: any[] = [];
   comments: any = '';
   currentRequestData: any;
-  queryModel: BankPendingRequestFilter = new BankPendingRequestFilter(0,10);
+  queryModel: BankPendingRequestFilter = new BankPendingRequestFilter(0, 10);
   ref: DynamicDialogRef | any;
 
   constructor(
@@ -34,48 +34,51 @@ export class MerchantProfileMakerCheckerComponent {
     private confirmationService: ConfirmationService,
     public dialogService: DialogService,
     private merchantProfileService: ProfileMakerCheckerService
-  ) { }
+  ) {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   protected getList() {
-    this.merchantProfileService.pendingList(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage - 1;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.pendingRequestList = [...res.body.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.merchantProfileService.pendingList(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage - 1;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.pendingRequestList = [...res.body.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   showDetails(data: any) {
     this.ref = this.dialogService.open(ProfileCheckerDetailsComponent, {
       data: {
-        currentRequestData: data
+        currentRequestData: data,
       },
       header: 'Approval Form',
       width: '70%',
-      maximizable: true
+      maximizable: true,
     });
 
     this.ref.onClose.subscribe((data: any) => {
       this.getList();
-    })
+    });
   }
 
-  getRequestDetails(data: any): { key: string, value: string }[] {
+  getRequestDetails(data: any): { key: string; value: string }[] {
     const detailsObject = JSON.parse(data);
-    return Object.keys(detailsObject).map(key => ({ key, value: detailsObject[key] }));
+    return Object.keys(detailsObject).map((key) => ({
+      key,
+      value: detailsObject[key],
+    }));
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -88,39 +91,45 @@ export class MerchantProfileMakerCheckerComponent {
     const payload = {
       id: id,
       remarks: this.comments,
-      status: statusPayload
-    }
-    console.log(payload)
+      status: statusPayload,
+    };
     this.comments = '';
     const type = status === 2 ? 'Approve' : 'Reject';
     this.confirmationService.confirm({
       message: `Are you sure that you want to ${type}?`,
       header: 'Update Status',
       icon: 'pi pi-exclamation-triangle',
-      rejectButtonStyleClass: status === 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      acceptButtonStyleClass: status !== 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      rejectButtonStyleClass:
+        status === 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      acceptButtonStyleClass:
+        status !== 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
       accept: () => {
-        this.merchantProfileService.checkProfileRequest(payload)
-          .subscribe({
-            next: (res) => {
-              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-              this.queryModel.pageNumber = 0;
-              this.queryModel.pageSize = 10;
-              this.getList();
-            },
-            error: (err) => {
-              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-            }
-          })
+        this.merchantProfileService.checkProfileRequest(payload).subscribe({
+          next: (res) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = 10;
+            this.getList();
+          },
+          error: (err) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
       },
       reject: () => {
         this.alertService.showWarningMessage();
-      }
+      },
     });
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if ((this.queryModel.userIdentity)) {
+    if (this.queryModel.userIdentity) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();

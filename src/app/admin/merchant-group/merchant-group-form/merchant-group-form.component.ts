@@ -10,7 +10,7 @@ import { AuthService } from 'src/app/auth/auth.service';
 @Component({
   selector: 'app-merchant-group-form',
   templateUrl: './merchant-group-form.component.html',
-  styleUrls: ['./merchant-group-form.component.scss']
+  styleUrls: ['./merchant-group-form.component.scss'],
 })
 export class MerchantGroupFormComponent {
   groupForm: FormGroup | any;
@@ -47,7 +47,7 @@ export class MerchantGroupFormComponent {
     private tempRequestService: TempRequestService,
     private merchantUserService: MerchantUserService,
     private authService: AuthService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.username = this.authService.getLoggedInuserInfo?.userIdentity;
@@ -63,106 +63,116 @@ export class MerchantGroupFormComponent {
 
   init() {
     this.groupForm = this.fb.group({
-      groupCode : [''],
-      groupName : ['', Validators.required],
+      groupCode: [''],
+      groupName: ['', Validators.required],
     });
   }
 
   getDetails(groupCode: any): void {
-    this.merchantGroupService.find(groupCode)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
+    this.merchantGroupService.find(groupCode).subscribe({
+      next: (res: any) => {
+        this.groupDetails = res.body.data;
 
-          this.groupDetails = res.body.data;
-          console.log(this.groupDetails);
-
-          this.updateForm(this.groupDetails);
-        },
-        error: (err: any) => console.log(err)
-      })
+        this.updateForm(this.groupDetails);
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
-  
+
   updateForm(groupDetails: any) {
     this.groupForm.patchValue(groupDetails);
   }
 
   getGroupFeatureList(groupCode: any) {
-    this.merchantGroupService.groupFeatures(groupCode)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
+    this.merchantGroupService.groupFeatures(groupCode).subscribe({
+      next: (res: any) => {
+        this.featureList = res.body.data.feature;
 
-          this.featureList = res.body.data.feature;
+        const myQrIndex = this.featureList.findIndex(
+          (feature: any) => feature.featureName === 'My QR'
+        );
+        if (myQrIndex !== -1) {
+          this.featureList.splice(myQrIndex, 1);
+        }
 
-          const myQrIndex = this.featureList.findIndex((feature: any) => feature.featureName === "My QR");
-          if (myQrIndex !== -1) {
-            this.featureList.splice(myQrIndex, 1);
-          }
-
-          this.previousData = {
-            groupName: this.groupDetails.groupName,
-            feature: this.featureList.map((feature: any) => ({
-              featureName: feature.featureName,
-              activeStatus: feature.activeStatus ? true : false
-            }))
-          }
-          console.log(this.featureList);
-        },
-        error: (err: any) => console.log(err)
-      })
+        this.previousData = {
+          groupName: this.groupDetails.groupName,
+          feature: this.featureList.map((feature: any) => ({
+            featureName: feature.featureName,
+            activeStatus: feature.activeStatus ? true : false,
+          })),
+        };
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   getGroupMenuList(groupCode: any) {
-    this.merchantGroupService.groupMenus(groupCode)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-
-          this.menuList = res.body.data;
-          console.log(this.menuList);
-          this.previousMenu = res.body.data.map((menu :any)=> menu);
-          console.log(this.previousMenu);
-          this.menusCopy = JSON.parse(JSON.stringify(this.previousMenu));
-        },
-        error: (err: any) => console.log(err)
-      })
+    this.merchantGroupService.groupMenus(groupCode).subscribe({
+      next: (res: any) => {
+        this.menuList = res.body.data;
+        this.previousMenu = res.body.data.map((menu: any) => menu);
+        this.menusCopy = JSON.parse(JSON.stringify(this.previousMenu));
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   updateFeatures() {
     let haveChangesBefore = false;
 
-    const myQrIndex = this.featureList.findIndex((feature: any) => feature.featureName === "My QR");
+    const myQrIndex = this.featureList.findIndex(
+      (feature: any) => feature.featureName === 'My QR'
+    );
     if (myQrIndex !== -1) {
       this.featureList.splice(myQrIndex, 1);
     }
 
     const payload = {
       groupCode: this.groupCode,
-      feature: [...this.featureList]
-    }
-
+      feature: [...this.featureList],
+    };
 
     this.updatedData = {
       groupName: this.groupDetails.groupName,
       feature: this.featureList.map((feature: any) => ({
         featureName: feature.featureName,
-        activeStatus: feature.isActive
-      }))
-    }
+        activeStatus: feature.isActive,
+      })),
+    };
     // compareChangesInArray (fieldName: any, keyField: any, previousDataArray: any, updatedDataArray: any, haveChangesBefore: boolean)
-    this.remarksDetails = this.tempRequestService.compareChangesInArray("Features", "featureName", this.previousData.feature, this.updatedData.feature, haveChangesBefore);
+    this.remarksDetails = this.tempRequestService.compareChangesInArray(
+      'Features',
+      'featureName',
+      this.previousData.feature,
+      this.updatedData.feature,
+      haveChangesBefore
+    );
     this.displayData = JSON.stringify(this.updatedData);
 
-    if(this.remarksDetails.startsWith('F')) {
-      this.merchantGroupService.updateGroupFeatures(payload, this.displayData, this.remarksDetails).subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+    if (this.remarksDetails.startsWith('F')) {
+      this.merchantGroupService
+        .updateGroupFeatures(payload, this.displayData, this.remarksDetails)
+        .subscribe({
+          next: (res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     } else {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
@@ -171,46 +181,65 @@ export class MerchantGroupFormComponent {
   submit() {
     if (this.isEditMode) {
       this.updatedData = {
-        groupName: this.groupForm.value.groupName
-      }
-  
-      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
+        groupName: this.groupForm.value.groupName,
+      };
+
+      this.remarksDetails = this.tempRequestService.compareChanges(
+        this.previousData,
+        this.updatedData
+      );
       this.displayData = JSON.stringify(this.updatedData);
 
       // if(this.remarksDetails.startsWith('F')) {
-        this.merchantGroupService.update(this.groupForm?.value, this.displayData, this.remarksDetails).subscribe({
+      this.merchantGroupService
+        .update(this.groupForm?.value, this.displayData, this.remarksDetails)
+        .subscribe({
           next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            this.router.navigate(['/admin', 'merchant-group'])
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.router.navigate(['/admin', 'merchant-group']);
           },
           error: (err: any) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          }
-        })
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
       // } else {
       //   this.alertService.showCommonAlertMessage("You haven't made any changes");
       // }
     } else {
-      this.remarksDetails = "New data has been created";
+      this.remarksDetails = 'New data has been created';
       this.displayData = {
-        groupName: this.groupForm?.value.groupName
+        groupName: this.groupForm?.value.groupName,
       };
       this.displayData = JSON.stringify(this.displayData);
 
-      this.merchantGroupService.create(this.groupForm?.value, this.displayData, this.remarksDetails).subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-          this.router.navigate(['/admin', 'merchant-group'])
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
-      })
+      this.merchantGroupService
+        .create(this.groupForm?.value, this.displayData, this.remarksDetails)
+        .subscribe({
+          next: (res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.router.navigate(['/admin', 'merchant-group']);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     }
   }
 
   loadData() {
-    this.previousMenus = this.menusCopy.map((data:any) => ({
+    this.previousMenus = this.menusCopy.map((data: any) => ({
       menuLink: data.menuLink,
       menuLinkCode: data.menuLinkCode,
       menuTitle: data.menuTitle,
@@ -218,7 +247,7 @@ export class MerchantGroupFormComponent {
       menuResponses: data.menuResponses,
     }));
 
-    this.updatedMenus = this.menuList.map(menu => ({
+    this.updatedMenus = this.menuList.map((menu) => ({
       menuLink: menu.menuLink,
       menuLinkCode: menu.menuLinkCode,
       menuTitle: menu.menuTitle,
@@ -226,56 +255,75 @@ export class MerchantGroupFormComponent {
       menuResponses: menu.menuResponses,
     }));
     this.displayMenus = this.updatedMenus;
-    this.displayMenus.push({userName: this.username});
-    console.log(this.displayMenus);
+    this.displayMenus.push({ userName: this.username });
     this.displayMenus = JSON.stringify(this.displayMenus);
-    console.log('Previous Menus:', this.previousMenus);
-    console.log('Updated Menus:', this.updatedMenus);
   }
 
   submitMenus() {
     this.loadData();
 
-    let menuLinkCodeSet = new Set<string>(this.findAllByKey(this.menuList, 'menuLinkCode'));
-    menuLinkCodeSet = new Set([...menuLinkCodeSet, ...this.findAllByKeySubMenus()]);
+    let menuLinkCodeSet = new Set<string>(
+      this.findAllByKey(this.menuList, 'menuLinkCode')
+    );
+    menuLinkCodeSet = new Set([
+      ...menuLinkCodeSet,
+      ...this.findAllByKeySubMenus(),
+    ]);
     const menuLinkCode = Array.from(menuLinkCodeSet);
-    
+
     const payload = {
       menuLinkCode,
       groupId: this.groupCode,
-    }
+    };
 
-    this.remarksDetailsMenus = this.tempRequestService.compareChangesInArrayForMenuPermission('','menuTitle',this.previousMenus, this.updatedMenus,false);
-    console.log(payload);
-    console.log(this.findAllByKey(this.menuList, 'menuLinkCode'));
+    this.remarksDetailsMenus =
+      this.tempRequestService.compareChangesInArrayForMenuPermission(
+        '',
+        'menuTitle',
+        this.previousMenus,
+        this.updatedMenus,
+        false
+      );
 
-    this.merchantGroupService.updateGroupMenus(payload, this.displayMenus, this.remarksDetailsMenus).subscribe({
-      next: (res: any) => {
-        console.log(res);
-        this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+    this.merchantGroupService
+      .updateGroupMenus(payload, this.displayMenus, this.remarksDetailsMenus)
+      .subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 
   findAllByKey(obj: any, keyToFind: any): any {
     if (obj.hasAccess !== 'N') {
       return Object.entries(obj)
-        .reduce((acc, [key, value]: any) => (key === keyToFind)
-          ? acc.concat(value)
-          : (typeof value === 'object')
-          ? acc.concat(this.findAllByKey(value, keyToFind))
-          : acc
-        , []).filter(item => item);
+        .reduce(
+          (acc, [key, value]: any) =>
+            key === keyToFind
+              ? acc.concat(value)
+              : typeof value === 'object'
+              ? acc.concat(this.findAllByKey(value, keyToFind))
+              : acc,
+          []
+        )
+        .filter((item) => item);
     }
   }
 
   findAllByKeySubMenus(): any {
-    const subMenuLinkCode= this.menuList.map(menu => this.findAllByKey(menu.menuResponses, 'menuLinkCode'));
+    const subMenuLinkCode = this.menuList.map((menu) =>
+      this.findAllByKey(menu.menuResponses, 'menuLinkCode')
+    );
     return subMenuLinkCode.flat();
-    
   }
 
   previousState(): void {

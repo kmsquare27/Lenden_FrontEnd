@@ -79,10 +79,12 @@ export class UnSanctionService {
       remarks: 'EDIT_SANCTIONED_USER',
     };
     return this.tempRequestService.makeRequest(payload);
-    // return this.http.post<ITransactionFeature>(
-    //   `${this.resourceUrl}/edit`,
-    //   transactionFeature,
-    //   { observe: 'response' }
-    // );
+  }
+  checkUnSanctionedUser(mobileNo: string | null): Observable<any> {
+    return this.http.get<any>(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/un-sanction/check-phone'
+      )}/${mobileNo}`
+    );
   }
 }

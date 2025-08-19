@@ -139,7 +139,7 @@ export class MerchantChargeConfigComponent implements OnInit {
         }
       },
       error: (err: any) => {
-        console.error('Error loading charge configuration:', err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
@@ -445,7 +445,6 @@ export class MerchantChargeConfigComponent implements OnInit {
   isFormValidAndChanged(): boolean {
     const isValid = this.chargeForm.valid;
     const hasChanges = this.hasFormChanges;
-    console.log('Form valid:', isValid, 'Has changes:', hasChanges);
     return isValid && hasChanges;
   }
 

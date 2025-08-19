@@ -4,11 +4,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { MerchantUserService } from '../merchant-user.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
-
 @Component({
   selector: 'app-merchant-menu-permission',
   templateUrl: './merchant-menu-permission.component.html',
-  styleUrls: ['./merchant-menu-permission.component.scss']
+  styleUrls: ['./merchant-menu-permission.component.scss'],
 })
 export class MerchantMenuPermissionComponent {
   menus: any[] = [];
@@ -26,8 +25,8 @@ export class MerchantMenuPermissionComponent {
     private alertService: AlertService,
     private activatedRoute: ActivatedRoute,
     private merchantUserService: MerchantUserService,
-    private tempRequestService: TempRequestService,
-  ) { }
+    private tempRequestService: TempRequestService
+  ) {}
 
   ngOnInit() {
     this.username = this.activatedRoute.snapshot.params['username'];
@@ -38,55 +37,52 @@ export class MerchantMenuPermissionComponent {
   getMenuByUser(username: any) {
     this.merchantUserService.merchantUserMenusByUser(username).subscribe({
       next: (res: any) => {
-
         // const sortedMenus = res.body.data.sort((a: any, b: any) => {
         //   return a.position - b.position;
         // });
         // this.merchantMenus = res.body.data;
         this.menus = res.body.data;
-        this.previousMenu = res.body.data.map((menu :any)=> menu);
-        console.log(this.previousMenu);
+        this.previousMenu = res.body.data.map((menu: any) => menu);
         this.menusCopy = JSON.parse(JSON.stringify(this.previousMenu));
-
-
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
-  checkPermissions() {
+  checkPermissions() {}
 
-  }
-
-  updatePermission(event: any) {
-    console.log(event);
-
-  }
+  updatePermission(event: any) {}
 
   findAllByKey(obj: any, keyToFind: any): any {
     if (obj.hasAccess !== 'N') {
       return Object.entries(obj)
-        .reduce((acc, [key, value]: any) => (key === keyToFind)
-          ? acc.concat(value)
-          : (typeof value === 'object')
-          ? acc.concat(this.findAllByKey(value, keyToFind))
-          : acc
-        , []).filter(item => item);
+        .reduce(
+          (acc, [key, value]: any) =>
+            key === keyToFind
+              ? acc.concat(value)
+              : typeof value === 'object'
+              ? acc.concat(this.findAllByKey(value, keyToFind))
+              : acc,
+          []
+        )
+        .filter((item) => item);
     }
   }
 
   findAllByKeySubMenus(): any {
-    const subMenuLinkCode= this.menus.map(menu => this.findAllByKey(menu.subMenus, 'menuLinkCode'));
+    const subMenuLinkCode = this.menus.map((menu) =>
+      this.findAllByKey(menu.subMenus, 'menuLinkCode')
+    );
     return subMenuLinkCode.flat();
-
   }
 
-
-
   loadData() {
-    this.previousData = this.menusCopy.map((data:any) => ({
+    this.previousData = this.menusCopy.map((data: any) => ({
       menuLink: data.menuLink,
       menuLinkCode: data.menuLinkCode,
       menuTitle: data.menuName,
@@ -94,7 +90,7 @@ export class MerchantMenuPermissionComponent {
       menuResponses: data.subMenus,
     }));
 
-    this.updatedData = this.menus.map(menu => ({
+    this.updatedData = this.menus.map((menu) => ({
       menuLink: menu.menuLink,
       menuLinkCode: menu.menuLinkCode,
       menuTitle: menu.menuName,
@@ -102,47 +98,58 @@ export class MerchantMenuPermissionComponent {
       menuResponses: menu.subMenus,
     }));
     this.displayData = this.updatedData;
-    this.displayData = this.updatedData.map((menu:any) => {
+    this.displayData = this.updatedData.map((menu: any) => {
       const { menuResponses, ...rest } = menu;
       return rest;
     });
-    this.displayData.push({userName: this.username});
-    console.log(this.displayData);
+    this.displayData.push({ userName: this.username });
     this.displayData = JSON.stringify(this.displayData);
-    console.log('Previous Data:', this.previousData);
-    console.log('Updated Data:', this.updatedData);
   }
 
   submit() {
     this.loadData();
-    let menuLinkCodeSet = new Set<string>(this.findAllByKey(this.menus, 'menuLinkCode'));
-    menuLinkCodeSet = new Set([...menuLinkCodeSet, ...this.findAllByKeySubMenus()]);
+    let menuLinkCodeSet = new Set<string>(
+      this.findAllByKey(this.menus, 'menuLinkCode')
+    );
+    menuLinkCodeSet = new Set([
+      ...menuLinkCodeSet,
+      ...this.findAllByKeySubMenus(),
+    ]);
     const menuLinkCode = Array.from(menuLinkCodeSet);
 
     const payload = {
       menuLinkCode,
       userName: this.username,
-    }
+    };
 
+    this.remarksDetails =
+      this.tempRequestService.compareChangesInArrayForMenuPermission(
+        '',
+        'menuTitle',
+        this.previousData,
+        this.updatedData,
+        false
+      );
 
-    this.remarksDetails = this.tempRequestService.compareChangesInArrayForMenuPermission('','menuTitle',this.previousData, this.updatedData,false);
-    console.log(payload);
-    console.log(this.findAllByKey(this.menus, 'menuLinkCode'));
-
-  // if (this.remarksDetails?.startsWith('M')) {
-    this.merchantUserService.updateMerchantUserMenus(payload,this.displayData,this.remarksDetails)
+    // if (this.remarksDetails?.startsWith('M')) {
+    this.merchantUserService
+      .updateMerchantUserMenus(payload, this.displayData, this.remarksDetails)
       .subscribe({
         next: (res: any) => {
-          console.log(res);
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-        }
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
       });
-  // }else {
-  //   this.alertService.showCommonAlertMessage("You haven't made any changes");
-  // }
+    // }else {
+    //   this.alertService.showCommonAlertMessage("You haven't made any changes");
+    // }
   }
-
 }

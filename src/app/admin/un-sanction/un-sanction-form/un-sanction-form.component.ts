@@ -142,7 +142,9 @@ export class UnSanctionFormComponent implements OnInit {
         this.unSanction = res.body.data;
         this.updateForm(this.unSanction as any);
       },
-      error: (err: any) => console.log(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
 
@@ -231,12 +233,10 @@ export class UnSanctionFormComponent implements OnInit {
       ...this.getFormDefaults(),
       ...unsanction,
     };
-    form.reset(
-      {
-        ...unSanctionRawValue,
-        id: { value: unSanctionRawValue.id, disabled: true },
-      } as any 
-    );
+    form.reset({
+      ...unSanctionRawValue,
+      id: { value: unSanctionRawValue.id, disabled: true },
+    } as any);
   }
 
   loadData() {
@@ -246,7 +246,6 @@ export class UnSanctionFormComponent implements OnInit {
       unscrStartDate: this.unSanction?.unscrStartDate,
       unscrEndDate: this.unSanction?.unscrEndDate,
       status: this.unSanction?.status,
-      createDate: this.unSanction?.createDate,
     };
 
     this.updatedData = {
@@ -255,7 +254,6 @@ export class UnSanctionFormComponent implements OnInit {
       unscrStartDate: this.editForm?.value.unscrStartDate,
       unscrEndDate: this.editForm?.value.unscrEndDate,
       status: this.editForm?.value.status,
-      createDate: this.editForm?.value.createDate,
     };
   }
 
@@ -292,7 +290,6 @@ export class UnSanctionFormComponent implements OnInit {
     this.displayData = JSON.stringify(this.updatedData);
     this.isSaving = true;
     const unsanction = this.getUnSanction(this.editForm);
-    console.log('UN Sanctioned Data--->>>', unsanction);
 
     if (this.isEditMode) {
       this.remarksDetails = this.tempRequestService.compareChanges(
@@ -315,14 +312,30 @@ export class UnSanctionFormComponent implements OnInit {
         );
       }
     } else {
-      this.remarksDetails = 'New data has been created';
-      this.subscribeToSaveResponse(
-        this.unSanctionService.create(
-          unsanction,
-          this.displayData,
-          this.remarksDetails
-        )
-      );
+
+      this.remarksDetails = `New sanction is created for ${unsanction.phoneNumber}`;
+      this.unSanctionService
+        .checkUnSanctionedUser(unsanction.phoneNumber)
+        .subscribe({
+          next: (res: any) => {
+            if (res.data.is_exist) {
+              this.alertService.showCommonAlertMessage(
+                'This wallet number is already in sanction, Please update from sanction list.'
+              );
+            } else {
+              this.subscribeToSaveResponse(
+                this.unSanctionService.create(
+                  unsanction,
+                  this.displayData,
+                  this.remarksDetails
+                )
+              );
+            }
+          },
+          error: (err: any) => {
+            console.log('err', err);
+          },
+        });
     }
   }
 

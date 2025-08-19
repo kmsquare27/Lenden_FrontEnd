@@ -1,7 +1,7 @@
 variables:
   CHARTREPO: oci://registry.telecash.finance/telecash-helm
   DR_CHARTREPO: oci://dr-registry.telecash.finance/telecash-helm
-  GIT_STRATEGY: clone
+  GIT_STRATEGY: fetch
   DOCKER_BUILDKIT: 1  
   GIT_DEPTH: 0
   DISCORD_WEBHOOK_URL: https://discord.com/api/webhooks/1386997303956738069/Ob7pPlqKeTMU4RCpi-fDRucrq1Fsr-trdMyI6CrikBe069Iitjy4hZiob6o01bmYvM1_
@@ -9,8 +9,9 @@ variables:
 workflow:
   rules:
   - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-  - if: $CI_COMMIT_BRANCH == "telecash/development/prod"
+  - if: $CI_COMMIT_BRANCH == "telecash/development/uat"
   - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
+  - if: $CI_COMMIT_BRANCH == "telecash/development/prod"
 
 stages:
 - build
@@ -42,22 +43,22 @@ build:
     variables:
       APP_ENV: dev
 
-build_preprod:
-  variables:
-    ENV: preprod
-    APP_ENV: prod
+build-uat:
   stage: build
   tags:
-    - prod-builder
+    - stage-builder
   script:
-    - echo "Building for $APP_ENV environment"
+    - echo "Building for devops-$ENV branch"
     - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$ENV
     - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-latest
     - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA
     - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-latest
-  only:
-    - telecash/development/prod
+  rules:
+  - if: $CI_COMMIT_BRANCH == "telecash/development/uat"
+    variables:
+      APP_ENV: alpha
+      ENV: uat
 
 build_prod:
   variables:
@@ -106,6 +107,7 @@ scan-sonar_alpha:
   only:
     - telecash/development/alpha
     - telecash/development/dev
+    - telecash/development/uat
 
 scan-sonar_prod:
   <<: *scan_definition
@@ -144,6 +146,11 @@ deploy:
       HELM_NAMESPACE: dev
       APP_ENV: dev
       ENV: $APP_ENV
+  - if: $CI_COMMIT_BRANCH == "telecash/development/uat"
+    variables:
+      HELM_NAMESPACE: uat
+      APP_ENV: alpha
+      ENV: uat
 
 deploy_prod:
   <<: *deploy_definition
