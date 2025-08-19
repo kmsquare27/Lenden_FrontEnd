@@ -37,6 +37,7 @@ export class ForgotPasswordComponent implements OnInit {
   resendTimer: number = 180;
   canResend: boolean = false;
   timerInterval: any;
+  recaptchaWidgetId: any = null;
 
   steps = ['Step 1', 'Step 2', 'Step 3', 'Step 4'];
   stepHeaders = [
@@ -87,7 +88,9 @@ export class ForgotPasswordComponent implements OnInit {
 
   ngOnInit() {
     this.getForgotPasswordConfig();
-    this.loadRecaptchaScript();
+  }
+  ngOnDestroy() {
+    this.resetRecaptcha();
   }
 
   getForgotPasswordConfig() {
@@ -95,8 +98,11 @@ export class ForgotPasswordComponent implements OnInit {
       next: (config: ResetPasswordConfigResponse) => {
         console.log('Config loaded:', config);
         this.resetPasswordConfig = config.data;
-        if (!this.resetPasswordConfig.captchaEnabled) {
-          this.forgotPasswordForm.get('recaptcha')?.setValue(null);
+
+        if (this.resetPasswordConfig.captchaEnabled) {
+          this.loadRecaptchaScript();
+        } else {
+          this.forgotPasswordForm.get('recaptcha')?.setValue('DISABLED');
           this.forgotPasswordForm.get('recaptcha')?.clearValidators();
           this.forgotPasswordForm.get('recaptcha')?.updateValueAndValidity();
         }
@@ -106,17 +112,66 @@ export class ForgotPasswordComponent implements OnInit {
       },
     });
   }
+  loadRecaptchaScript() {
+    if (document.getElementById('recaptcha-script')) {
+      this.renderRecaptcha();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.id = 'recaptcha-script';
+    script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => {
+      this.renderRecaptcha();
+    };
+    document.head.appendChild(script);
+  }
+
+  renderRecaptcha() {
+    // Wait a bit for the DOM to be ready
+    setTimeout(() => {
+      if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
+        const recaptchaContainer = document.getElementById(
+          'recaptcha-container'
+        );
+        if (recaptchaContainer) {
+          this.recaptchaWidgetId = grecaptcha.render('recaptcha-container', {
+            sitekey: '6LdKMqIrAAAAAAWstDozOF5yrHEHMXWCGZ1JY0gZ',
+            callback: (response: string) => {
+              this.forgotPasswordForm.get('recaptcha')?.setValue(response);
+            },
+            'expired-callback': () => {
+              this.forgotPasswordForm.get('recaptcha')?.setValue('');
+            },
+            'error-callback': () => {
+              this.forgotPasswordForm.get('recaptcha')?.setValue('');
+            },
+          });
+        }
+      }
+    }, 500);
+  }
+
+  resetRecaptcha() {
+    if (this.recaptchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
+      grecaptcha.reset(this.recaptchaWidgetId);
+    }
+  }
 
   sendVerificationCode() {
     if (this.forgotPasswordForm.get('email')?.invalid) {
       return;
     }
 
+    const captchaToken = this.resetPasswordConfig?.captchaEnabled
+      ? this.forgotPasswordForm.get('recaptcha')?.value
+      : 'DISABLED';
+
     const payload = {
       email: this.forgotPasswordForm.get('email')?.value,
-      userCaptchaResponseToken: this.resetPasswordConfig?.captchaEnabled
-        ? this.forgotPasswordForm.get('recaptcha')?.value
-        : null,
+      userCaptchaResponseToken: captchaToken,
     };
 
     this.forgotPasswordService.sendVerificationCode(payload).subscribe({
@@ -128,12 +183,14 @@ export class ForgotPasswordComponent implements OnInit {
         );
         this.startResendTimer();
         this.nextStep();
+        this.resetRecaptcha();
       },
       error: (error) => {
         this.alertService.showCommonAlertMessage(
           error.error.responseMessage,
           error.error.responseCode
         );
+        this.resetRecaptcha();
       },
     });
   }
@@ -321,19 +378,6 @@ export class ForgotPasswordComponent implements OnInit {
     } else {
       formGroup.get('confirmPassword')?.setErrors(null);
     }
-  }
-
-  loadRecaptchaScript() {
-    if (document.getElementById('recaptcha-script')) {
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.id = 'recaptcha-script';
-    script.src = 'https://www.google.com/recaptcha/api.js';
-    script.async = true;
-    script.defer = true;
-    document.head.appendChild(script);
   }
 
   onRecaptchaClick() {
