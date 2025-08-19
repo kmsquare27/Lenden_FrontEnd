@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -21,17 +21,13 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
   // Dropdown with number values
   userTypeList = USER_TYPE_LIST;
 
-  status = [
-    { name: 'Active', value: 'true' },
-    { name: 'Inactive', value: 'false' },
-  ];
-
   constructor(
     private route: Router,
     private fb: FormBuilder,
     private alertService: AlertService,
     private multiWalletService: MultiWalletService,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -53,8 +49,42 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
       walletCode: [this.walletDetails?.walletCode || '', Validators.required],
       walletDescription: [this.walletDetails?.walletDescription || ''],
       userType: [this.walletDetails?.userType || null, Validators.required],
-      isActive: [this.walletDetails?.active || '', Validators.required],
+      isActive: [this.walletDetails?.active || false, Validators.required],
+      applyPrimaryWalletCharge: [
+        this.walletDetails?.applyPrimaryWalletCharge || false,
+      ],
     });
+
+    // Subscribe to isActive value changes to control applyPrimaryWalletCharge
+    this.walletForm
+      .get('isActive')
+      .valueChanges.subscribe((isActive: boolean) => {
+        if (!isActive) {
+          this.walletForm.get('applyPrimaryWalletCharge').setValue(false);
+          this.walletForm.get('applyPrimaryWalletCharge').disable();
+        } else {
+          this.walletForm.get('applyPrimaryWalletCharge').enable();
+        }
+      });
+
+    // Set initial state for applyPrimaryWalletCharge based on isActive
+    if (!this.walletForm.get('isActive').value) {
+      this.walletForm.get('applyPrimaryWalletCharge').disable();
+    }
+
+    // Force change detection to ensure UI reflects initial state
+    this.cdr.detectChanges();
+  }
+  cancel() {
+    // Reset the form to its initial state
+    this.walletForm.reset({
+      isActive: false,
+      applyPrimaryWalletCharge: false,
+    });
+
+    if (!this.walletForm.get('isActive').value) {
+      this.walletForm.get('applyPrimaryWalletCharge').disable();
+    }
   }
 
   submit() {
@@ -67,6 +97,7 @@ export class MultiWalletWalletsCreateComponent implements OnInit {
       ...this.walletForm.value,
       createdBy: this.createdBy,
       userType: Number(this.walletForm.value.userType),
+      applyPrimaryWalletCharge: this.walletForm.value.applyPrimaryWalletCharge,
     };
 
     this.multiWalletService
