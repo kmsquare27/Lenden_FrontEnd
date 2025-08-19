@@ -195,11 +195,17 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.bankInfoForm = this.fb.group({
-      accountNumber: ['', Validators.required],
-      accountName: ['', Validators.required],
-      bankName: ['', Validators.required],
-      branchName: ['', Validators.required],
-      routingNumber: ['', Validators.required],
+      //TODO: All fileds will be set required according to client instruction
+      // accountNumber: ['', Validators.required],
+      // accountName: ['', Validators.required],
+      // bankName: ['', Validators.required],
+      // branchName: ['', Validators.required],
+      // routingNumber: ['', Validators.required],
+      accountNumber: [''],
+      accountName: [''],
+      bankName: [''],
+      branchName: [''],
+      routingNumber: [''],
     });
 
     this.introducerInfoForm = this.fb.group({
@@ -224,20 +230,33 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.nomineeInfoForm = this.fb.group({
-      nomineeName: ['', Validators.required],
+      nomineeName: [''],
       nomineeNID: [
         '',
         [
-          Validators.required,
           Validators.pattern('^[0-9]+$'),
           this.nidlengthvalidation.nidLengthValidator(),
         ],
       ],
       nomineePhone: [
         '',
-        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+        [Validators.pattern('^[0-9]{11}$')],
       ],
-      nomineeRelation: ['', Validators.required],
+      nomineeRelation: [''],
+      // nomineeName: ['', Validators.required],
+      // nomineeNID: [
+      //   '',
+      //   [
+      //     Validators.required,
+      //     Validators.pattern('^[0-9]+$'),
+      //     this.nidlengthvalidation.nidLengthValidator(),
+      //   ],
+      // ],
+      // nomineePhone: [
+      //   '',
+      //   [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      // ],
+      // nomineeRelation: ['', Validators.required],
     });
 
     this.licenseInfoForm = this.fb.group({

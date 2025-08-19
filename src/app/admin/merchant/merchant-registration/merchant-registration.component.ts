@@ -208,11 +208,17 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.bankInfoForm = this.fb.group({
-      accountNumber: ['', Validators.required],
-      accountName: ['', Validators.required],
-      bankName: ['', Validators.required],
-      branchName: ['', Validators.required],
-      routingNumber: ['', Validators.required],
+      accountNumber: ['',],
+      accountName: ['',],
+      bankName: ['',],
+      branchName: ['',],
+      routingNumber: ['',],
+
+      // accountNumber: ['', Validators.required],
+      // accountName: ['', Validators.required],
+      // bankName: ['', Validators.required],
+      // branchName: ['', Validators.required],
+      // routingNumber: ['', Validators.required],
     });
 
     this.introducerInfoForm = this.fb.group({
@@ -237,20 +243,34 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.nomineeInfoForm = this.fb.group({
-      nomineeName: ['', Validators.required],
+      nomineeName: [''],
       nomineeNID: [
         '',
         [
-          Validators.required,
           Validators.pattern('^[0-9]+$'),
           this.nidlengthValidator.nidLengthValidator(),
         ],
       ],
       nomineePhone: [
         '',
-        [Validators.required, Validators.pattern('^[0-9]{11}$')],
+        [Validators.pattern('^[0-9]{11}$')],
       ],
-      nomineeRelation: ['', Validators.required],
+      nomineeRelation: [''],
+
+      // nomineeName: ['', Validators.required],
+      // nomineeNID: [
+      //   '',
+      //   [
+      //     Validators.required,
+      //     Validators.pattern('^[0-9]+$'),
+      //     this.nidlengthValidator.nidLengthValidator(),
+      //   ],
+      // ],
+      // nomineePhone: [
+      //   '',
+      //   [Validators.required, Validators.pattern('^[0-9]{11}$')],
+      // ],
+      // nomineeRelation: ['', Validators.required],
     });
 
     this.licenseInfoForm = this.fb.group({
