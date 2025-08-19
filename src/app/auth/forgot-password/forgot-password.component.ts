@@ -138,7 +138,7 @@ export class ForgotPasswordComponent implements OnInit {
         );
         if (recaptchaContainer) {
           this.recaptchaWidgetId = grecaptcha.render('recaptcha-container', {
-            sitekey: '6LdKMqIrAAAAAAWstDozOF5yrHEHMXWCGZ1JY0gZ',
+            sitekey: '6LdKMqIrAAAAAPjHMs6Z9XftnjD5UO5A_G01ASwM',
             callback: (response: string) => {
               this.forgotPasswordForm.get('recaptcha')?.setValue(response);
             },
