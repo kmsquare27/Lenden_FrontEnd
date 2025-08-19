@@ -298,16 +298,17 @@
   (click)="closePreview()"
 >
   <div
-    class="relative w-full max-w-4xl h-[80vh]"
+    class="relative w-full max-w-4xl max-h-[70vh] bg-white rounded-lg overflow-hidden"
     (click)="$event.stopPropagation()"
   >
     <button
       (click)="closePreview()"
-      class="absolute -top-10 right-0 text-white text-3xl z-10 hover:text-gray-300 transition-colors"
+      class="absolute top-3 right-3 z-50 text-gray-600 hover:text-gray-900 bg-white rounded-full w-8 h-8 flex items-center justify-center shadow-md transition-colors"
     >
-      &times;
+      <span class="text-xl font-bold">&times;</span>
     </button>
-    <div class="h-full flex items-center justify-center">
+
+    <div class="h-full flex items-center justify-center p-4">
       <img
         [src]="imageUrl"
         alt="Document preview"
