@@ -9,6 +9,73 @@ import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-menu',
   templateUrl: './app.menu.component.html',
+  styles: [
+    `
+      .search-container {
+        padding: 0 1rem;
+        margin-bottom: 0.5rem;
+        position: relative;
+        background: inherit;
+        margin-left: -0.5rem;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+
+      .search-input-wrapper {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding-left: 1rem;
+        padding-right: 2.5rem;
+        height: 2.5rem;
+        border-radius: 6px;
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 0.875rem;
+        outline: none;
+        transition: all 0.3s ease;
+      }
+
+      .search-input:enabled:hover {
+        border-color: rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .search-input:enabled:focus {
+        box-shadow: 0 0 0 0.2rem rgba(100, 181, 246, 0.25);
+        border-color: #a6d5fa;
+        outline: none;
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .search-input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.875rem;
+      }
+
+      .search-icon {
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: rgba(255, 255, 255, 0.7);
+        pointer-events: none;
+        font-size: 0.875rem;
+      }
+
+      .search-highlight {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-left: 3px solid var(--primary-color);
+      }
+    `,
+  ],
 })
 export class AppMenuComponent implements OnInit {
   model: any[] = [];
@@ -20,6 +87,8 @@ export class AppMenuComponent implements OnInit {
   roleList: any;
   roleId: any;
   isProd: boolean = false;
+  filteredMenuItems: any[] | null = null;
+  searchQuery: string = '';
 
   constructor(
     public layoutService: LayoutService,
@@ -470,12 +539,17 @@ export class AppMenuComponent implements OnInit {
     ];
   }
 
+  // getAssignedMenus() {
+  //   const userAssignedMenus: any = localStorage.getItem('userAssignedMenus');
+  //   const model = JSON.parse(userAssignedMenus);
+  //   this.userMenuModel = [{ subMenus: [...model] }];
+  // }
+
   getAssignedMenus() {
     const userAssignedMenus: any = localStorage.getItem('userAssignedMenus');
     const model = JSON.parse(userAssignedMenus);
-    this.userMenuModel = [{ subMenus: [...model] }];
+    this.userMenuModel = model;
   }
-
   getUniqueListBy(arr: any, key: any) {
     return [...new Map(arr.map((item: any) => [item[key], item])).values()];
   }
@@ -483,15 +557,11 @@ export class AppMenuComponent implements OnInit {
   getAccount() {
     this.accountService.fetch().subscribe({
       next: (res: any) => {
-        console.log(res);
         this.account = res.data;
-        const roleIds = this.account.roleList.map((item: any) => {
-          return item.roleId;
-        });
-        roleIds.map((roleId: any) => {
+        const roleIds = this.account.roleList.map((item: any) => item.roleId);
+        roleIds.forEach((roleId: any) => {
           this.getMenuByRole(roleId);
         });
-        // console.log(this.userMenuModel);
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
@@ -505,17 +575,12 @@ export class AppMenuComponent implements OnInit {
   getMenuByRole(roleId: any) {
     this.dynamicMenuService.menuByRole(roleId).subscribe({
       next: (res: any) => {
-        console.log(res);
-        // this.menus = res.body.data;
         this.menus.push(...res.body.data);
-        console.log(this.menus);
-
         const uniqueList = this.getUniqueListBy(this.menus, 'menuName');
-        const sortedMenus = uniqueList.sort((a: any, b: any) => {
-          return a.position - b.position;
-        });
+        const sortedMenus = uniqueList.sort(
+          (a: any, b: any) => a.position - b.position
+        );
         this.userMenuModel = sortedMenus;
-        console.log(this.userMenuModel);
       },
       error: (err: any) => {
         this.alertService.showCommonAlertMessage(
@@ -524,5 +589,55 @@ export class AppMenuComponent implements OnInit {
         );
       },
     });
+  }
+
+  filterMenuItems() {
+    if (!this.searchQuery) {
+      this.filteredMenuItems = null;
+      this.layoutService.searchActive = false;
+      return;
+    }
+
+    const query = this.searchQuery.toLowerCase();
+    this.layoutService.searchActive = true;
+
+    const mapped = this.userMenuModel.map((item: any) => ({
+      ...item,
+      subMenus: this.filterMenuRecursive(item.subMenus || [], query),
+      isSearchResult: item.menuName?.toLowerCase().includes(query),
+    }));
+
+    // keep only top-level items that matched or have matched children
+    this.filteredMenuItems = mapped.filter(
+      (i: any) => i.isSearchResult || (i.subMenus && i.subMenus.length > 0)
+    );
+  }
+
+  filterMenuRecursive(items: any[], query: string): any[] {
+    return items
+      .map((item) => {
+        const isMatch = (item.menuName || '').toLowerCase().includes(query);
+        let filteredSubs: any[] = [];
+
+        if (item.subMenus?.length) {
+          filteredSubs = this.filterMenuRecursive(item.subMenus, query);
+        }
+
+        if (isMatch || filteredSubs.length) {
+          return {
+            ...item,
+            subMenus: isMatch ? item.subMenus : filteredSubs,
+            isSearchResult: isMatch,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+  }
+
+  clearSearch() {
+    this.searchQuery = '';
+    this.filteredMenuItems = null;
+    this.layoutService.searchActive = false;
   }
 }
