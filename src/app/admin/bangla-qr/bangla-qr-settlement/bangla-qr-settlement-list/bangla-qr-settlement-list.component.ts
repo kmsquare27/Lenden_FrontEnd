@@ -1,20 +1,24 @@
-import {ChangeDetectorRef, Component} from '@angular/core';
-import {ITEMS_PER_PAGE} from "../../../../config/pagination.constants";
-import {ActivatedRoute, Router} from "@angular/router";
-import {AlertService} from "../../../../shared/services/alert.service";
-import {CommonService} from "../../../../shared/services/common.service";
-import {ConfirmationService, LazyLoadEvent, MessageService} from "primeng/api";
-import {PayoutService} from "../../../payout/payout.service";
-import {OverlayPanel} from "primeng/overlaypanel";
-import {saveAs} from "file-saver";
-import {BanglaQrSettlementService} from "../bangla-qr-settlement.service";
-import {IBanglaQrSettlementFilter} from "../bangla-qr-settlement.model";
-import {ResponseCodeEnum} from "../../../../shared/Entity/response.enum";
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { ITEMS_PER_PAGE } from '../../../../config/pagination.constants';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AlertService } from '../../../../shared/services/alert.service';
+import { CommonService } from '../../../../shared/services/common.service';
+import {
+  ConfirmationService,
+  LazyLoadEvent,
+  MessageService,
+} from 'primeng/api';
+import { PayoutService } from '../../../payout/payout.service';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { saveAs } from 'file-saver';
+import { BanglaQrSettlementService } from '../bangla-qr-settlement.service';
+import { IBanglaQrSettlementFilter } from '../bangla-qr-settlement.model';
+import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 
 @Component({
   selector: 'app-bangla-qr-settlement-list',
   templateUrl: './bangla-qr-settlement-list.component.html',
-  styleUrls: ['./bangla-qr-settlement-list.component.scss']
+  styleUrls: ['./bangla-qr-settlement-list.component.scss'],
 })
 export class BanglaQrSettlementListComponent {
   queryModel: IBanglaQrSettlementFilter = new IBanglaQrSettlementFilter(0, 10);
@@ -24,14 +28,13 @@ export class BanglaQrSettlementListComponent {
   selectedPayout: any;
   selectedActions: any = {};
 
-
   isLoading = false;
   remarksDetails: any;
   actionOptions: any[] = [
     { label: 'Do Settlement', value: 1 },
     { label: 'Do Deposit', value: 2 },
     { label: 'Do Reverse', value: 3 },
-    { label: 'Do Status Update', value: 4 }
+    { label: 'Do Status Update', value: 4 },
   ];
   selectedAction: any;
 
@@ -51,7 +54,7 @@ export class BanglaQrSettlementListComponent {
   requestPayload = {
     status: 5,
     settlementGroupId: null,
-    remarks: null
+    remarks: null,
   };
 
   showApproveButton: boolean = true;
@@ -64,11 +67,11 @@ export class BanglaQrSettlementListComponent {
   comments: any;
 
   payoutStatus = [
-    { value: 1, name: 'Pending'},
-    { value: 2, name: 'Initiated'},
-    { value: 3, name: 'Rejected'},
-    { value: 4, name: 'Approved'},
-  ]
+    { value: 1, name: 'Pending' },
+    { value: 2, name: 'Initiated' },
+    { value: 3, name: 'Rejected' },
+    { value: 4, name: 'Approved' },
+  ];
 
   constructor(
     public router: Router,
@@ -78,15 +81,14 @@ export class BanglaQrSettlementListComponent {
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
     private payoutService: PayoutService,
-    private banglaQrSettlementService:BanglaQrSettlementService,
-  ) { }
-
+    private banglaQrSettlementService: BanglaQrSettlementService
+  ) {}
 
   ngOnInit() {
     /*this.getGlAccounts();
     this.getList();*/
     this.setDefaultFilters();
-this.getBanglaQrSettlementHistories();
+    this.getBanglaQrSettlementHistories();
   }
   setDefaultFilters(): void {
     const yesterday = new Date();
@@ -104,15 +106,14 @@ this.getBanglaQrSettlementHistories();
     return date.toISOString().split('T')[0];
   }
   getGlAccounts() {
-    this.payoutService.queryGlAccountList()
-      .subscribe({
-        next: (res: any) => {
-          this.glAccountList = [...res.body.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.payoutService.queryGlAccountList().subscribe({
+      next: (res: any) => {
+        this.glAccountList = [...res.body.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   getGlAccountName(id: any) {
@@ -120,33 +121,31 @@ this.getBanglaQrSettlementHistories();
   }
 
   protected getList() {
-    this.payoutService.queryPending(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.payoutList = [...res.body.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.payoutService.queryPending(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.payoutList = [...res.body.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
   getBanglaQrSettlementHistories(): void {
-    this.banglaQrSettlementService.getBanglaQrSettlementHistories(this.queryModel)
+    this.banglaQrSettlementService
+      .getBanglaQrSettlementHistories(this.queryModel)
       .subscribe({
         next: (res: any) => {
-          console.log("get settlement history: ",res)
           this.banglaQrSettlementList = res.data;
-          console.log("settlement list : ",this.banglaQrSettlementList);
         },
         error: (err: any) => {
-          console.log(err);
-        }
+          this.alertService.showErrorMessage(err);
+        },
       });
   }
-  merchantWalletDetails(index: any, id:any) {
+  merchantWalletDetails(index: any, id: any) {
     this.dialogIndex = index;
     this.showDialog = true;
     this.showApproveButton = false;
@@ -155,16 +154,20 @@ this.getBanglaQrSettlementHistories();
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
-   // this.getList();
-    this.getBanglaQrSettlementHistories()
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+    // this.getList();
+    this.getBanglaQrSettlementHistories();
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if ( this.queryModel.glAccountId ||
+    if (
+      this.queryModel.glAccountId ||
       this.queryModel.merchantWallet ||
       this.queryModel.fromDate ||
-      this.queryModel.toDate) {
+      this.queryModel.toDate
+    ) {
       this.queryModel.updatedFromDate = this.queryModel.fromDate;
       this.queryModel.updatedToDate = this.queryModel.toDate;
       this.queryModel.pageNumber = 0;
@@ -187,21 +190,26 @@ this.getBanglaQrSettlementHistories();
     model.settlementGroupId = this.exportId;
     model.status = 2;
     model.settlementStatus = false;
-    model.sortBy = 'updatedDate'
-    model.sortOrder = 'asc'
-    this.payoutService.reportMerchant(model)
-      .subscribe({
-        next: (res: any) => {
-          this.downloadFile(res);
-          this.queryModel.pageSize = 10;
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
-          }
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(err.responseMessage, err.responseCode);
-        },
-      });
+    model.sortBy = 'updatedDate';
+    model.sortOrder = 'asc';
+    this.payoutService.reportMerchant(model).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+        this.queryModel.pageSize = 10;
+        if (res.body.responseCode !== 'S100000') {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.responseMessage,
+          err.responseCode
+        );
+      },
+    });
   }
   onExport() {
     const model = this.queryModel;
@@ -209,20 +217,20 @@ this.getBanglaQrSettlementHistories();
     model.pageSize = -1;
     this.banglaQrSettlementService.exportTransactionHistory(model).subscribe({
       next: (res: any) => {
-        console.log(res);
         this.downloadFile(res);
         this.queryModel.pageSize = 10;
       },
       error: (err: any) => {
-        console.log(err);
-
-      }
-    })
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
   downloadFile(res: any) {
     const fileName = 'Merchant-Payout-Pending';
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
-    const file = new File([blob], fileName + '.xlsx', { type: 'application/vnd.ms.excel' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
     saveAs(file);
   }
 
@@ -239,28 +247,30 @@ this.getBanglaQrSettlementHistories();
     this.showDepositDialog = false;
   }
   doSettlement(selectedPayout: any) {
-    console.log("this is selected payout inside settlement method", selectedPayout)
-    console.log("inside create qr datalist :",    this.requestPayload.status);
     const displayData = JSON.stringify(this.requestPayload);
     //this.remarksDetails = "New Bulk Bangla QR code creation has been requested";
-    this.banglaQrSettlementService.doSettlement(this.requestPayload,displayData, this.remarksDetails).subscribe({
-      next: (res: any) => {
-        console.log(res);
-        console.log(res);
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showSuccessMessage();
-        }
-        else {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-        }
-        this.router.navigate(['/admin/bangla-qr-settlement']);
-        this.showSettlementDialog = false;
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    });
+    this.banglaQrSettlementService
+      .doSettlement(this.requestPayload, displayData, this.remarksDetails)
+      .subscribe({
+        next: (res: any) => {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showSuccessMessage();
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+          this.router.navigate(['/admin/bangla-qr-settlement']);
+          this.showSettlementDialog = false;
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
   /*
   doReverse() {
@@ -300,37 +310,26 @@ this.getBanglaQrSettlementHistories();
       }
     })
   }*/
-//--------------------------------------------------------------------
+  //--------------------------------------------------------------------
   // Method to handle action option and show dialog with details
-/*
+  /*
   handleActionAndShowDetails(id: any, index: any, status: any, action: number) {
 */
   handleActionAndShowDetails(index: any, action: number) {
-    // Reset comments and set necessary values
-    console.log("index",index);
-    console.log("status",status);
-    console.log("action",action);
     this.comments = '';
-   // this.requestPayload.settlementGroupId = id;
+    // this.requestPayload.settlementGroupId = id;
     this.dialogIndex = index;
     //this.exportId = id;
     this.totalTransaction = 0;
-   // this.selectedPayout = this.banglaQrSettlementList[index];
+    // this.selectedPayout = this.banglaQrSettlementList[index];
     this.selectedPayout = this.banglaQrSettlementList[index];
 
-    console.log("selected payout bqr:",this.selectedPayout)
-    console.log('Settlement Data:', this.banglaQrSettlementList); // Check settlement data
-    console.log('Dialog Index:', this.dialogIndex); // Check dialog index
-/*
-    this.selectedActions[index] = action;
-*/
-
     // Show the dialog based on the selected action
-    switch(action) {
+    switch (action) {
       case 1:
-/*
+        /*
         this.showSettlementDialog = true;
-*/      this.showSettlementDialog = true;
+*/ this.showSettlementDialog = true;
         break;
       case 2:
         this.showDepositDialog = true;
@@ -343,44 +342,43 @@ this.getBanglaQrSettlementHistories();
     }
 
     // Set showRemarksButton based on status
-  //  this.showRemarksButton = status === 1 || status === 2 || status === 3;
+    //  this.showRemarksButton = status === 1 || status === 2 || status === 3;
   }
   doDeposit(id: any) {
     // Implement your logic for deposit method
   }
 
-// Method to perform reverse
+  // Method to perform reverse
   doReverse(selectedPayout: any) {
-    console.log("this is selected payout inside settlement method", selectedPayout)
-    console.log("inside create qr datalist :",    this.requestPayload.status);
     const displayData = JSON.stringify(this.selectedPayout);
-    this.remarksDetails = "Do Reverse has been requested";
+    this.remarksDetails = 'Do Reverse has been requested';
     const reverseRequestBody = {
       traceId: selectedPayout.traceId,
       retrievalReferenceNumber: selectedPayout.retrievalReferenceNumber,
       transactionStatus: selectedPayout.transactionStatus,
-      amount: selectedPayout.amount
+      amount: selectedPayout.amount,
     };
-    console.log("reverse requet data in component: ",reverseRequestBody);
-    this.banglaQrSettlementService.doReverse(reverseRequestBody, displayData, this.remarksDetails).subscribe({
-      next: (res: any) => {
-        console.log(res);
-        console.log(res);
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showSuccessMessage();
-        }
-        else {
-          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-        }
-        this.router.navigate(['/admin/bangla-qr-settlement']);
-        this.showSettlementDialog = false;
-      },
-      error: (err: any) => {
-        console.log(err);
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    });
+    this.banglaQrSettlementService
+      .doReverse(reverseRequestBody, displayData, this.remarksDetails)
+      .subscribe({
+        next: (res: any) => {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showSuccessMessage();
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+          this.router.navigate(['/admin/bangla-qr-settlement']);
+          this.showSettlementDialog = false;
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
-
-
 }

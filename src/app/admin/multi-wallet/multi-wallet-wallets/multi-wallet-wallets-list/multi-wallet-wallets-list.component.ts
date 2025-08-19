@@ -7,54 +7,62 @@ import {
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { MultiWalletService } from '../../multi-wallet.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent } from 'primeng/api';
+import { UserType } from 'src/app/shared/common/common.constant';
+import { SelectItem } from 'primeng/api';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-multi-wallet-wallets-list',
   templateUrl: './multi-wallet-wallets-list.component.html',
   styleUrls: ['./multi-wallet-wallets-list.component.scss'],
-  // standalone: true,
 })
-
 export class MultiWalletWalletsListComponent {
   multiWalletList: IMappedResponseList[] = [];
   queryModel: MultiWalletFeatureConfigFilter =
     new MultiWalletFeatureConfigFilter(1, 10);
-  maxFromDate: any = new Date();
-  minFromDate: any;
-  maxToDate: any = new Date();
-  minToDate: any;
-  ascending = true;
-
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
   totalSize = 0;
   walletIdList: any;
 
+  userTypeOptions: SelectItem[] = [
+    { label: 'Customer', value: UserType.CUSTOMER },
+    { label: 'Merchant', value: UserType.MERCHANT },
+    { label: 'Agent', value: UserType.AGENT },
+    { label: 'Distributor', value: UserType.DISTRIBUTOR },
+    { label: 'DSR', value: UserType.DSR },
+    { label: 'Retail Merchant', value: UserType.RETAIL_MERCHANT },
+  ];
+  statusOptions: SelectItem[] = [
+    { label: 'All', value: 'all' },
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' },
+  ];
+
   constructor(
     private multiWalletService: MultiWalletService,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private alertService: AlertService
   ) {}
 
   ngOnInit() {
+    this.queryModel.status = 'all';
     this.getList();
   }
 
   protected getList() {
-    this.multiWalletService
-      .getWalletListInfo(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res?.data?.currentPage;
-          this.queryModel.pageSize = res?.data?.pageSize;
-          this.totalSize = res?.data?.totalItems;
-          this.multiWalletList = [...res?.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        },
-      });
+    this.multiWalletService.getWalletListInfo(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res?.data?.currentPage;
+        this.queryModel.pageSize = res?.data?.pageSize;
+        this.totalSize = res?.data?.totalItems;
+        this.multiWalletList = [...res?.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   loadData(event: LazyLoadEvent) {
@@ -65,23 +73,10 @@ export class MultiWalletWalletsListComponent {
   }
 
   onFilter(op: OverlayPanel, event: Event) {
-    this.queryModel.fromDate = this.queryModel?.fromDate
-      ? this.commonService
-        .getUTCDate(this.queryModel.fromDate)
-        .toISOString()
-        .split('T')[0]
-      : null;
-    this.queryModel.toDate = this.queryModel?.toDate
-      ? this.commonService
-        .getUTCDate(this.queryModel.toDate)
-        .toISOString()
-        .split('T')[0]
-      : null;
-
     if (
-      this.queryModel.fromDate ||
-      this.queryModel.toDate ||
-      this.queryModel.featureName
+      this.queryModel.walletName ||
+      this.queryModel.userType ||
+      this.queryModel.status
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
@@ -91,9 +86,8 @@ export class MultiWalletWalletsListComponent {
   }
 
   onReset(op: OverlayPanel, event: Event) {
-    this.maxFromDate = new Date();
-    this.maxToDate = new Date();
     this.queryModel = new MultiWalletFeatureConfigFilter(0, 10);
+    this.queryModel.status = 'all';
     this.getList();
     op.hide();
   }

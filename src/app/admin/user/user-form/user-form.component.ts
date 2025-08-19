@@ -18,6 +18,8 @@ import { AdminUser } from '../user.model';
 import { TempRequestService } from './../../../core/services/temp-request.service';
 import { FileService } from 'src/app/core/services/file.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { catchError, tap } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
 
 @Component({
   selector: 'app-user-form',
@@ -53,19 +55,25 @@ export class UserFormComponent implements OnInit {
 
   ngOnInit(): void {
     const userName = this.activatedRoute?.snapshot?.params['id'];
-    if (userName) {
-      this.getUserInfo(userName);
-    } else {
-      this.getRoles();
-      this.initializeForm();
-    }
-    this.fetchDropdownOptions('GENDER');
+
+    this.fetchDropdownOptions('GENDER').subscribe({
+      next: () => {
+        if (userName) {
+          this.getUserInfo(userName);
+        } else {
+          this.getRoles();
+          this.initializeForm();
+        }
+      },
+      error: (err) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   getUserInfo(id: string) {
     this.userService.getUserInformation(id).subscribe({
       next: (res: any) => {
-        console.log(res);
         if (res) {
           this.userData = res.data;
           this.getRoles();
@@ -92,8 +100,6 @@ export class UserFormComponent implements OnInit {
     const roleQuery = new IRoleFilter(0, -1);
     this.roleService.query(roleQuery).subscribe({
       next: (res: any) => {
-        console.log(res);
-
         if (res) {
           this.roles = res.data.data;
         } else {
@@ -113,6 +119,9 @@ export class UserFormComponent implements OnInit {
   }
 
   private initializeForm() {
+    const genderOption = this.dropdownOptions.GENDER.find(
+      (option: any) => option.value === this.userData?.gender
+    );
     this.userForm = new FormGroup({
       id: new FormControl(this.userData?.id ?? null),
       userName: new FormControl(this.userData?.userName ?? '', [
@@ -159,13 +168,11 @@ export class UserFormComponent implements OnInit {
         Validators.pattern('^[0-9]+$'),
         this.nidlengthvalidator.nidLengthValidator(),
       ]),
-      gender: new FormControl(this.userData?.gender ?? '', [
-        Validators.required,
-      ]),
+      gender: new FormControl(genderOption?.key || '', [Validators.required]),
       presentAddress: new FormControl(this.userData?.presentAddress ?? '', [
         Validators.required,
       ]),
-      picture: new FormControl(this.userData?.imageUrl ?? null, [
+      imageUrl: new FormControl(this.userData?.imageUrl ?? null, [
         ...(this.userData ? [] : [Validators.required]), // Required only for new users
       ]),
       permanentAddress: new FormControl(this.userData?.permanentAddress ?? '', [
@@ -213,7 +220,7 @@ export class UserFormComponent implements OnInit {
       gender: this.userData?.gender,
       presentAddress: this.userData?.presentAddress,
       permanentAddress: this.userData?.permanentAddress,
-      picture: this.userData?.imageUrl,
+      imageUrl: this.userData?.imageUrl,
     };
     this.updatedData = {
       userName: this.userForm?.value.userName,
@@ -229,16 +236,9 @@ export class UserFormComponent implements OnInit {
       gender: this.userForm?.value.gender,
       presentAddress: this.userForm?.value.presentAddress,
       permanentAddress: this.userForm?.value.permanentAddress,
-      picture: this.userForm?.value.picture,
+      imageUrl: this.userForm?.value.imageUrl,
     };
     this.displayData = JSON.stringify(this.updatedData);
-
-    console.log('Picture data tracking:', {
-      previousPicture: this.previousData.picture,
-      updatedPicture: this.updatedData.picture,
-      formPictureValue: this.userForm?.value.picture,
-      userDataImageUrl: this.userData?.imageUrl,
-    });
   }
 
   AddNewUser() {
@@ -251,7 +251,6 @@ export class UserFormComponent implements OnInit {
       ...this.userForm?.value,
       roleId: roleId,
       dob: moment(this.userForm?.value.dob).format('YYYY-MM-DD'),
-      imageUrl: this.userForm?.value.picture, // Include picture in payload
     };
     this.userService
       .create(payload, this.displayData, this.remarksDetails)
@@ -284,7 +283,7 @@ export class UserFormComponent implements OnInit {
       ...this.userForm?.value,
       roleId: roleId,
       dob: moment(this.userForm?.value.dob).format('YYYY-MM-DD'),
-      imageUrl: this.userForm?.value.picture, // Include picture in payload
+      imageUrl: this.userForm?.value.imageUrl,
     };
     if (this.remarksDetails.startsWith('F')) {
       this.userService
@@ -308,23 +307,22 @@ export class UserFormComponent implements OnInit {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
   }
-
-  fetchDropdownOptions(dropdownType: string): void {
-    this.dropdownservice.getDropdownData(dropdownType).subscribe({
-      next: (response: any) => {
+  fetchDropdownOptions(dropdownType: string): Observable<any> {
+    return this.dropdownservice.getDropdownData(dropdownType).pipe(
+      tap((response: any) => {
         if (response?.data) {
           this.dropdownOptions[dropdownType] = response.data;
         }
-      },
-      error: (error) => {
+      }),
+      catchError((error) => {
         this.alertService.showWarningMessage(
           `Failed to load ${dropdownType.toLowerCase()} options`,
           'ERROR'
         );
-      },
-    });
+        return throwError(error);
+      })
+    );
   }
-
   get dobError(): string {
     return AgeValidatorService.getErrorMessage(
       this.userForm?.get('dob') || null
@@ -346,22 +344,17 @@ export class UserFormComponent implements OnInit {
     }
     this.imagePreview = '';
     if (!this.userForm) return;
-    this.userForm.get('picture')!.setValue(null);
+    this.userForm.get('imageUrl')!.setValue(null);
     const formData = new FormData();
     formData.append('file', file);
     this.fileService.public(formData).subscribe({
       next: (res: any) => {
         if (res.body?.data) {
           if (!this.userForm) return;
-          this.userForm.get('picture')!.setValue(res.body.data);
-          this.userForm.get('picture')!.markAsTouched();
+          this.userForm.get('imageUrl')!.setValue(res.body.data);
+          this.userForm.get('imageUrl')!.markAsTouched();
           this.imagePreview = this.commonService.getImageUrl(res.body.data);
           this.userForm.markAsDirty();
-          console.log('Picture uploaded successfully:', {
-            fileUrl: res.body.data,
-            imagePreview: this.imagePreview,
-            formValue: this.userForm.get('picture')!.value,
-          });
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
             res.body.responseCode

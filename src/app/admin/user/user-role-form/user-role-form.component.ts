@@ -10,22 +10,26 @@ import { AdminUser } from '../user.model';
 @Component({
   selector: 'app-user-role-form',
   templateUrl: './user-role-form.component.html',
-  styleUrls: ['./user-role-form.component.scss']
+  styleUrls: ['./user-role-form.component.scss'],
 })
 export class UserRoleFormComponent {
   roles: any[] = [];
   userRoleForm: FormGroup | any;
   userData: any;
 
-  constructor(private activatedRoute: ActivatedRoute, private userService: UserManagementService,
-    private route: Router, private alertService: AlertService, private roleService: RoleService) { }
+  constructor(
+    private activatedRoute: ActivatedRoute,
+    private userService: UserManagementService,
+    private route: Router,
+    private alertService: AlertService,
+    private roleService: RoleService
+  ) {}
 
   ngOnInit(): void {
     const userName = this.activatedRoute?.snapshot?.params['id'];
     if (userName) {
       this.getUserInfo(userName);
-    }
-    else {
+    } else {
       this.getRoles();
       this.initializeForm();
     }
@@ -34,43 +38,48 @@ export class UserRoleFormComponent {
   getUserInfo(id: string) {
     this.userService.getUserInformation(id).subscribe({
       next: (res: any) => {
-        console.log(res);
         if (res) {
           this.userData = res.data;
-          console.log(this.userData);
           this.getRoles();
           this.initializeForm();
-        }
-        else {
-          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
           this.route.navigate(['/admin/users']);
         }
-
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
         this.route.navigate(['/admin/users']);
-      }
-    })
-
+      },
+    });
   }
 
   getRoles() {
-   const roleQuery = new IRoleFilter(0, -1)
-   this.roleService.query(roleQuery).subscribe({
-    next: (res: any) => {
-      console.log(res);
-      
-      if (res) {
-        this.roles = res.data.data;
-      } else {
-        this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
-      }
-    },
-    error: (err: any) => {
-      this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-    }
-  })
+    const roleQuery = new IRoleFilter(0, -1);
+    this.roleService.query(roleQuery).subscribe({
+      next: (res: any) => {
+        if (res) {
+          this.roles = res.data.data;
+        } else {
+          this.alertService.showAlertMessage(
+            res.responseCode,
+            res.responseMessage
+          );
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   private initializeForm() {
@@ -84,8 +93,6 @@ export class UserRoleFormComponent {
   }
 
   AddNewUser() {
-    console.log(this.userRoleForm.value);
-    
     // delete this.userRoleForm?.value['id'];
     // console.log(this.userRoleForm?.value);
     // this.userService.create(this.userRoleForm?.value).subscribe({
@@ -100,8 +107,6 @@ export class UserRoleFormComponent {
   }
 
   editUserInfo() {
-    
-    console.log(this.userRoleForm?.value);
     // this.userService.edit(this.userRoleForm?.value).subscribe({
     //   next: (res: any) => {
     //     this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);

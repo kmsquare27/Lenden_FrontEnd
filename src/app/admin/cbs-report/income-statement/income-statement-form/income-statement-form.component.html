@@ -1,8 +1,15 @@
 <div class="col-12">
   <div class="card">
-    <div class="card-title">
-      <h3>Income Statement</h3>
-    </div>
+    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+      <div class="limit-list-header__title col-6 text-left">
+        <h3>Income Statement</h3>
+      </div>
+      <div class="user-list-header__action col-6 text-right">
+        <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!listLength" (click)="downloadXlsx()">
+          Export
+        </button>
+      </div>
+    </section>
     <div class="col-12 border-red flex flex-row">
       <form [formGroup]="incomeStatementForm" class="form-container w-100">
         <div class="p-fluid p-formgrid grid d-flex flex-row align-items-center justify-content-between w-100">
@@ -29,11 +36,6 @@
       </form>
     </div>
     <div *ngIf="isResponse" class="mt-3">
-      <div class="user-list-header__action col-12 text-right">
-        <button class="btn btn-primary m-1" [disabled]="!listLength" (click)="downloadXlsx()">
-          Export
-        </button>
-      </div>
       <p-table [value]="dataList.data.data" id="incomeStatementTable">
         <ng-template pTemplate="header">
           <tr>
@@ -45,7 +47,7 @@
         <ng-template pTemplate="body" let-rowData>
           <tr>
             <ng-container *ngFor="let cell of rowData.row; let j = index">
-              <td *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'" [ngClass]="{'fw-bold': j == 0}">
+              <td class='text-right' *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'" [ngClass]="{'fw-bold': j == 0}">
                 {{ formatNumberWithFourDecimals(cell) }}
               </td>
               <td *ngIf="dataList.data.columnHeaders[j].columnType !== 'numeric'" [ngClass]="{ 'fw-bold': j == 0 }">

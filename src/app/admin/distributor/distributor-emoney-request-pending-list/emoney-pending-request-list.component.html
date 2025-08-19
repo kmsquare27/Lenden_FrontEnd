@@ -21,17 +21,10 @@
         <th>From A/C</th>
         <th>To A/C</th>
         <th>Distributor Name</th>
-        <th>Initiator</th>
-        <th>purpose</th>
         <th>Amount</th>
         <th>Bank</th>
-        <th>Branch</th>
-        <th>A/C Name</th>
-        <th>Routing No.</th>
         <th>Deposit Date</th>
-        <th>Checker</th>
         <th>Approved Date</th>
-        <th>User Identity</th>
         <th>Status</th>
         <th>Remarks</th>
         <th>Document</th>
@@ -45,25 +38,18 @@
         <td>{{ request.fromAccountNumber }}</td>
         <td>{{ request.toAccountNumber }}</td>
         <td>{{ request.userName }}</td>
-        <td>{{ request.portalIdentity }}</td>
-        <td>{{ request.purposeList }}</td>
         <td>{{ request.amount }}</td>
         <td>{{ request.bankName }}</td>
-        <td>{{ request.branchName }}</td>
-        <td>{{ request.accountName }}</td>
-        <td>{{ request.routingNumber }}</td>
         <td>{{ request.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
             request.createdDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
-        <td>{{ request.updatedBy }}</td>
         <td>{{ request.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
             request.approvedDate | date : "h:mm a" : "Asia/Dhaka"
             }}</small>
         </td>
-        <td>{{ request.userIdentity }}</td>
         <td>{{ getEmoneyStatus(request.status) }}</td>
         <td>{{ request.remarks }}</td>
         <!-- <td>

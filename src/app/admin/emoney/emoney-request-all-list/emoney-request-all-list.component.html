@@ -4,38 +4,22 @@
       <h3>All Emoney Requests</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
       <!-- <button class="btn btn-primary" [routerLink]="['/admin/emoney/request', 'create']">
         Create
       </button> -->
-      <button
-        class="btn btn-primary ms-1"
-        type="button"
-        (click)="exportReport()"
-      >
+      <button class="btn btn-primary ms-1" type="button" (click)="exportReport()">
         Export
       </button>
     </div>
   </section>
 
-  <p-table
-    [value]="requestList"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table [value]="requestList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -43,23 +27,13 @@
         <th>From A/C</th>
         <th>To A/C</th>
         <th>Merchant Name</th>
-        <th>Initiator</th>
-        <th>Checker</th>
-        <th>Approver</th>
-        <th>Purpose</th>
         <th>Amount</th>
         <th>Bank</th>
-        <th>Branch</th>
-        <th>A/C Name</th>
-        <th>Routing No.</th>
         <th>Deposit Date</th>
         <th>Transaction No.</th>
         <th>Reference No.</th>
         <th>Approved Date</th>
-        <th>User Identity</th>
         <th>Status</th>
-        <th>Comments (Checker)</th>
-        <th>Comments (Approver)</th>
         <th>Remarks</th>
         <th>Document</th>
         <th>Action</th>
@@ -72,20 +46,13 @@
         <td>{{ request.fromAccountNumber }}</td>
         <td>{{ request.toAccountNumber }}</td>
         <td>{{ request.merchantName }}</td>
-        <td>{{ request.portalIdentity }}</td>
-        <td>{{ request.updatedBy }}</td>
-        <td>{{ request.approvedBy }}</td>
-        <td>{{ request.purposeList }}</td>
         <td>{{ request.amount }}</td>
         <td>{{ request.bankName }}</td>
-        <td>{{ request.branchName }}</td>
-        <td>{{ request.accountName }}</td>
-        <td>{{ request.routingNumber }}</td>
         <td>
           {{ request.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
             request.createdDate | date : "h:mm a" : "Asia/Dhaka"
-          }}</small>
+            }}</small>
         </td>
         <td>{{ request.transactionNumber }}</td>
         <td>{{ request.referenceNo }}</td>
@@ -93,53 +60,30 @@
           {{ request.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
             request.approvedDate | date : "h:mm a" : "Asia/Dhaka"
-          }}</small>
+            }}</small>
         </td>
-        <td>{{ request.userIdentity }}</td>
         <td>{{ getEmoneyStatus(request.status) }}</td>
-        <td>{{ request.makerComments }}</td>
-        <td>{{ request.checkerComments }}</td>
         <td>{{ request.remarks }}</td>
         <!-- <td>
           <p-image [alt]="request.tnxRefNo" [src]="request.uploadedDocuments ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'" [preview]="true" [width]="'150'"></p-image>
         </td> -->
         <td *ngIf="request.uploadedDocumentList.length > 1">
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-file"
-            [pTooltip]="
+          <button pButton pRipple type="button" icon="pi pi-file" [pTooltip]="
               'View ' + request.uploadedDocumentList.length + ' documents'
-            "
-            tooltipPosition="top"
-            class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"
-          ></button>
+            " tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
+            (click)="showDetails(request)"></button>
         </td>
         <td *ngIf="request.uploadedDocumentList.length <= 1">
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-file"
-            [pTooltip]="
+          <button pButton pRipple type="button" icon="pi pi-file" [pTooltip]="
               'View ' + request.uploadedDocumentList.length + ' document'
-            "
-            tooltipPosition="top"
-            class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"
-          ></button>
+            " tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
+            (click)="showDetails(request)"></button>
         </td>
         <td>
           <!-- <button [disabled]=" request.status !== 1 || (request.status !== 1 || request.isEditable === false)" pButton pRipple type="button" icon="pi pi-pencil" -->
-          <p-button
-            icon="fa-regular fa-pen-to-square"
-            styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit"
-            tooltipPosition="top"
-            [routerLink]="['/admin/emoney/request', 'edit', request?.id]"
-          ></p-button>
+          <p-button icon="fa-regular fa-pen-to-square"
+            styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+            tooltipPosition="top" [routerLink]="['/admin/emoney/request', 'edit', request?.id]"></p-button>
         </td>
       </tr>
     </ng-template>
@@ -157,47 +101,27 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="bankName">Bank</label>
-          <input
-            pInputText
-            placeholder="Bank Name"
-            id="bankName"
-            type="text"
-            [(ngModel)]="queryModel.bankName"
-          />
+          <input pInputText placeholder="Bank Name" id="bankName" type="text" [(ngModel)]="queryModel.bankName" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="userIdentity">User Identity</label>
-          <input
-            pInputText
-            placeholder="User Identity"
-            id="userIdentity"
-            type="text"
-            [(ngModel)]="queryModel.userIdentity"
-          />
+          <input pInputText placeholder="User Identity" id="userIdentity" type="text"
+            [(ngModel)]="queryModel.userIdentity" />
         </div>
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
           <div class="row">
             <div class="col">
               <label htmlFor="username">From Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="from"
-              ></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
             </div>
             <div class="col">
               <label htmlFor="username">To Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="to"
-              ></app-custom-calendar>
+              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
             </div>
           </div>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
           <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">

@@ -1,61 +1,45 @@
 <div class="col-12">
   <div class="card" *ngIf="statusForm">
-    <div class="card-title">
-      <h3 class="text-muted">
-        Update Status and Group for {{ customerInfo?.userIdentity }}
-      </h3>
-    </div>
-    <div class="col-12">
-      <form [formGroup]="statusForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="customerStatus">Account Status</label>
-            <p-dropdown
-              [options]="accountStatusOptions"
-              placeholder="Select Account Status"
-              formControlName="customerStatus"
-              optionLabel="name"
-              optionValue="code"
-            ></p-dropdown>
-          </div>
-
-          <div
-            *ngIf="
-              customerInfo?.accountStatus !== 1 &&
-              customerInfo?.accountStatus !== 3 &&
-              customerInfo?.accountStatus !== 5
-            "
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          ></div>
-          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="ekycStatus">eKYC Status</label>
-            <p-dropdown [options]="ekycStatusList" placeholder="Select eKYC Status" formControlName="ekycStatus"
-                    optionLabel="name" optionValue="value"></p-dropdown>
-          </div> -->
-
-          <div
-            class="m-3 col-lg-6 col-md-12 col-sm-12 text-center"
-            *ngIf="
-              customerInfo?.accountStatus === 1 ||
-              customerInfo?.accountStatus === 3 ||
-              customerInfo?.accountStatus === 5
-            "
-          >
-            <button
-              [disabled]="statusForm.invalid"
-              class="btn btn-primary m-1"
-              type="button"
-              (click)="updateStatus()"
-            >
-              Update Status
-            </button>
+    <div class="card-body">
+      <!-- Header Section -->
+      <div class="row align-items-center mb-1">
+        <div class="col">
+          <div class="d-flex align-items-center">
+            <i class="mdi mdi-account-cog text-primary me-3" style="font-size: 2rem;"></i>
+            <div>
+              <h3 class="mb-0 text-dark fw-bold">Perform Updates: Wallet Status, Group Assignment, and Device
+                Blacklisting</h3>
+              <p class="text-muted mb-0" *ngIf="customerInfo?.userIdentity">
+                Phone: {{customerInfo?.userIdentity}}
+              </p>
+              <p class="text-muted mb-0" *ngIf="customerInfo?.fullName || customerInfo?.userIdentity">
+                {{ customerInfo?.fullName }} | {{ customerInfo?.userIdentity }}
+              </p>
+            </div>
           </div>
         </div>
-      </form>
-    </div>
-    <div class="col-12">
+      </div>
+
+      <hr class="mb-3" />
+      <div class="col-12">
+        <form [formGroup]="statusForm" class="form-container">
+          <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="customerStatus">Wallet Status</label>
+              <p-dropdown [options]="accountStatusOptions" placeholder="Select Account Status"
+                formControlName="customerStatus" optionLabel="name" optionValue="code"></p-dropdown>
+            </div>
+
+            <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+              <button [disabled]="statusForm.invalid" class="btn btn-primary m-1" type="button"
+                (click)="updateStatus()">
+                Update Status
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <!-- <div class="col-12">
       <form [formGroup]="groupForm" class="form-container">
         <div
           class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
@@ -84,8 +68,8 @@
           </div>
         </div>
       </form>
-    </div>
-    <div class="col-12">
+    </div> -->
+      <!-- <div class="col-12">
       <form [formGroup]="unscrsForm" class="form-container">
         <div
           class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
@@ -114,69 +98,47 @@
           </div>
         </div>
       </form>
-    </div>
-    <div class="col-12" *ngIf="isDeviceBinded">
-      <form [formGroup]="deviceBlacklistForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="isBlacklisted">Blacklist Device</label>
-            <p-dropdown
-              [options]="deviceBlacklistStatusList"
-              placeholder="Select status"
-              formControlName="isBlacklisted"
-              optionLabel="name"
-              optionValue="value"
-            ></p-dropdown>
-          </div>
+    </div> -->
+      <div class="col-12" *ngIf="isDeviceBinded">
+        <form [formGroup]="deviceBlacklistForm" class="form-container">
+          <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="isBlacklisted">Blacklist Device</label>
+              <p-dropdown [options]="deviceBlacklistStatusList" placeholder="Select status"
+                formControlName="isBlacklisted" optionLabel="name" optionValue="value"></p-dropdown>
+            </div>
 
-          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-            <button
-              [disabled]="deviceBlacklistForm.invalid"
-              class="btn btn-primary m-1"
-              type="button"
-              (click)="updateDeviceBlacklistStatus()"
-            >
-              Update Status
-            </button>
+            <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+              <button [disabled]="deviceBlacklistForm.invalid" class="btn btn-primary m-1" type="button"
+                (click)="updateDeviceBlacklistStatus()">
+                Update Status
+              </button>
+            </div>
           </div>
-        </div>
-      </form>
-    </div>
+        </form>
+      </div>
 
-    <div class="col-12" *ngIf="customerInfo?.accountStatus === 4">
-      <form [formGroup]="walletLock" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label>Account Status</label>
-            <div class="text-bold text-danger">Account Temporarily Blocked</div>
-          </div>
+      <div class="col-12" *ngIf="customerInfo?.accountStatus === 4">
+        <form [formGroup]="walletLock" class="form-container">
+          <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label>Account Status</label>
+              <div class="text-bold text-danger">Account Temporarily Blocked</div>
+            </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="isWalletLock">Wallet Lock Status</label>
-            <p-dropdown
-              [options]="walletLockdrop"
-              placeholder="Select status"
-              formControlName="isWalletLock"
-              optionLabel="name"
-              optionValue="value"
-            ></p-dropdown>
-          </div>
+            <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+              <label htmlFor="isWalletLock">Wallet Lock Status</label>
+              <p-dropdown [options]="walletLockdrop" placeholder="Select status" formControlName="isWalletLock"
+                optionLabel="name" optionValue="value"></p-dropdown>
+            </div>
 
-          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-            <button
-              class="btn btn-primary m-1"
-              type="button"
-              (click)="updateWalletLockStatus()"
-            >
-              Unblock Account
-            </button>
+            <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+              <button class="btn btn-primary m-1" type="button" (click)="updateWalletLockStatus()">
+                Unblock Account
+              </button>
+            </div>
           </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
-</div>

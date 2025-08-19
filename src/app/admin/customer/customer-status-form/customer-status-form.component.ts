@@ -115,7 +115,7 @@ export class CustomerStatusFormComponent {
         // console.log(this.accountStatusOptions);
       },
       (error: any) => {
-        console.error('Error fetching account status options:', error);
+        this.alertService.showErrorMessage(error);
       }
     );
   }
@@ -139,7 +139,9 @@ export class CustomerStatusFormComponent {
         this.groupList = res.data;
         this.getCustomerInfo();
       },
-      error: (err: any) => console.error(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
   getCustomerInfo() {
@@ -288,7 +290,7 @@ export class CustomerStatusFormComponent {
     }
   }
 
-  updateUnscrsStatus() {
+  updateUnscrsStatus(): void {
     const payload = {
       isYes: this.unscrsForm.value.isUnscrStatusYes,
     };
@@ -297,9 +299,9 @@ export class CustomerStatusFormComponent {
       .updateUnscrsStatus(this.customerInfo?.userIdentity, payload)
       .subscribe({
         next: (res: any) => {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
+          this.alertService.showSuccessMessage(
+            res?.body?.responseMessage,
+            res?.body?.responseCode
           );
         },
         error: (err) => {
@@ -314,7 +316,7 @@ export class CustomerStatusFormComponent {
   updateDeviceBlacklistStatus() {
     const payload = {
       deviceUniqueId: this.customerInfo?.deviceDetails?.deviceUniqueId,
-      isBlacklisted: this.deviceBlacklistForm.value.isBlacklisted
+      isBlacklisted: this.deviceBlacklistForm.value.isBlacklisted,
     };
 
     this.customerService
@@ -338,9 +340,20 @@ export class CustomerStatusFormComponent {
   updateWalletLockStatus() {
     const userIdentity = this.customerInfo.userIdentity;
     const isWalletLock = this.walletLock.value.isWalletLock;
+    const fullName = this.customerInfo.fullName;
+    const displayData = {
+      userIdentity: userIdentity,
+      fullName: fullName,
+      isWalletLock: isWalletLock ? 'Unblocked' : 'Blocked',
+    };
+    const stringifiedDisplayData = JSON.stringify(displayData);
 
     this.customerService
-      .updateWalletLockStatus(userIdentity, isWalletLock)
+      .updateWalletLockStatus(
+        userIdentity,
+        isWalletLock,
+        stringifiedDisplayData
+      )
       .subscribe({
         next: (res: any) => {
           this.alertService.showAlertMessage(

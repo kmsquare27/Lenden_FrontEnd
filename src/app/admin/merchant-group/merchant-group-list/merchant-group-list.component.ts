@@ -11,7 +11,7 @@ import { MerchantGroupService } from '../merchant-group.service';
 @Component({
   selector: 'app-merchant-group-list',
   templateUrl: './merchant-group-list.component.html',
-  styleUrls: ['./merchant-group-list.component.scss']
+  styleUrls: ['./merchant-group-list.component.scss'],
 })
 export class MerchantGroupListComponent {
   queryModel: IMerchantGroupFilter = new IMerchantGroupFilter(0, 10);
@@ -33,30 +33,28 @@ export class MerchantGroupListComponent {
     private alertService: AlertService,
     private commonService: CommonService,
     private merchantGroupService: MerchantGroupService
-  ) { }
+  ) {}
 
-
-  ngOnInit() { }
+  ngOnInit() {}
 
   protected getList() {
-    this.merchantGroupService.query(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.groupList = [...res.body.data.data];
-          console.log(this.groupList);
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.merchantGroupService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.groupList = [...res.body.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 

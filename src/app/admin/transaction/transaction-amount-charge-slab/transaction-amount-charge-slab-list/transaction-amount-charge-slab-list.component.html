@@ -74,9 +74,20 @@
           <p-dropdown
             [options]="configSelectors"
             placeholder="Select Feature"
-            optionLabel="transactionFeatureDescription"
+            optionLabel="displayName"
             optionValue="transactionFeatureCode"
             [(ngModel)]="queryModel.transactionFeatureCode"
+            [filter]="true"
+          ></p-dropdown>
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="userType">User Type</label>
+          <p-dropdown
+            [options]="userTypeOptions"
+            placeholder="Select User Type"
+            optionLabel="userTypeName"
+            optionValue="userTypeCode"
+            [(ngModel)]="queryModel.userType"
             [filter]="true"
           ></p-dropdown>
         </div>

@@ -14,13 +14,11 @@ export class EMoneyDetailsComponent {
     const navigation = this.router.getCurrentNavigation();
     const state = navigation?.extras?.state as { selectedRequest: any };
     if (state?.selectedRequest?.uploadedDocumentList) {
-      console.log('Documents:', state.selectedRequest.uploadedDocumentList);
     }
   }
 
   ngOnInit() {
     this.selectedRequest = history.state.selectedRequest;
-    console.log(this.selectedRequest);
   }
 
   isImage(path: string): boolean {

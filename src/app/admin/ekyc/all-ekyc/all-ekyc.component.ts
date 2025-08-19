@@ -85,7 +85,6 @@ export class AllEkycComponent implements OnInit {
   }
 
   private handleListError(error: any): void {
-    console.error('Error loading eKYC data:', error);
     this.alertService.showErrorMessage('Failed to load eKYC data');
     this.ekycList = [];
     this.totalSize = 0;
@@ -154,12 +153,10 @@ export class AllEkycComponent implements OnInit {
     if (data instanceof Blob) {
       this.downloadFile(data);
     } else {
-      console.log('Export data received:', data);
     }
   }
 
   private handleExportError(error: any): void {
-    console.error('Error exporting eKYC data:', error);
     this.alertService.showErrorMessage('Failed to export eKYC data');
   }
 
@@ -202,7 +199,6 @@ export class AllEkycComponent implements OnInit {
   }
 
   private handleDetailsError(error: any): void {
-    console.error('Error fetching eKYC details:', error);
     this.alertService.showErrorMessage('Failed to load eKYC details');
     this.displayDetailsDialog = true;
   }

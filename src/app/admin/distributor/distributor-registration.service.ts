@@ -45,12 +45,10 @@ export class DistributorRegistrationService {
       this.applicationConfigService.getEndpointFor('user/list/distributor');
   }
   getDropdownData(dropdownType: string) {
-    console.log('calling drop down data');
     const url = `${this.basedropdownUrl}?dropdownType=${dropdownType}`;
     return this.http.get(url);
   }
   getBankList(): Observable<any> {
-    console.log('Fetching bank list data');
     return this.http.get<any>(this.basebankUrl);
   }
   getBranches(bankName: string): Observable<any> {

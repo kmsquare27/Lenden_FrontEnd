@@ -55,6 +55,9 @@ export class CustomerDetailsComponent {
   searchingForm: FormGroup = this.fb.group({
     walletNo: [null],
   });
+
+  showPinResetModal: boolean = false;
+  isResettingPin: boolean = false;
   constructor(
     private fb: FormBuilder,
     protected activatedRoute: ActivatedRoute,
@@ -100,6 +103,13 @@ export class CustomerDetailsComponent {
         );
       },
     });
+  }
+  openPinResetModal(): void {
+    this.showPinResetModal = true;
+  }
+
+  closePinResetModal(): void {
+    this.showPinResetModal = false;
   }
 
   getOccupation(val: any) {
@@ -208,10 +218,59 @@ export class CustomerDetailsComponent {
     }
   }
 
+  confirmPinReset(): void {
+    this.isResettingPin = true;
+    const sessionId = 'undefined';
+
+    // First get the customer info for PIN reset
+    this.customerService
+      .customerInfoForPinReset(this.customerInfo.userIdentity, sessionId)
+      .subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            const customerData = res.body.data;
+            const payload = {
+              userIdentity: this.customerInfo.userIdentity,
+              accountCreationDate: customerData.accountCreationDate,
+            };
+            this.customerService.generateTempPassword(payload).subscribe({
+              next: (genRes: any) => {
+                this.alertService.showCommonAlertMessage(
+                  genRes.body?.responseMessage || genRes.responseMessage,
+                  genRes.body?.responseCode || genRes.responseCode
+                );
+                this.isResettingPin = false;
+                this.closePinResetModal();
+              },
+              error: (genErr: any) => {
+                this.alertService.showCommonAlertMessage(
+                  genErr.error?.responseMessage || genErr.message,
+                  genErr.error?.responseCode || genErr.status
+                );
+                this.isResettingPin = false;
+              },
+            });
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.isResettingPin = false;
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error?.responseMessage || err.message,
+            err.error?.responseCode || err.status
+          );
+          this.isResettingPin = false;
+        },
+      });
+  }
+
   exportFormPdf(userIdentity: string) {
     this.customerService.generateFormPDF(userIdentity).subscribe({
       next: (res: any) => {
-        // For arraybuffer responses, the data is directly in res, not res.body
         this.downloadFile(res);
       },
       error: (err: any) => {

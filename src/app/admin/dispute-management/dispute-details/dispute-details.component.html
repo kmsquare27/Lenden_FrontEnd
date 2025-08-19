@@ -115,7 +115,8 @@
           <img
             [src]="imageUrl"
             alt="Uploaded document"
-            class="max-w-[48px] h-auto rounded-md border border-gray-200"
+            class="max-w-[48px] h-auto rounded-md border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
+            (click)="openPreview()"
           />
         </div>
       </div>
@@ -288,6 +289,31 @@
           Submit
         </button>
       </div>
+    </div>
+  </div>
+</div>
+<div
+  *ngIf="showPreviewModal"
+  class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4"
+  (click)="closePreview()"
+>
+  <div
+    class="relative w-full max-w-4xl max-h-[70vh] bg-white rounded-lg overflow-hidden"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      (click)="closePreview()"
+      class="absolute top-3 right-3 z-50 text-gray-600 hover:text-gray-900 bg-white rounded-full w-8 h-8 flex items-center justify-center shadow-md transition-colors"
+    >
+      <span class="text-xl font-bold">&times;</span>
+    </button>
+
+    <div class="h-full flex items-center justify-center p-4">
+      <img
+        [src]="imageUrl"
+        alt="Document preview"
+        class="max-w-full max-h-full object-contain"
+      />
     </div>
   </div>
 </div>

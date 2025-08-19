@@ -38,24 +38,24 @@ export class MerchantRegisteredListComponent {
   minToDate: any;
 
   accountStatus = [
-    { value: "1", name: 'Active' },
-    { value: "2", name: 'Password Need To Reset' },
-    { value: "3", name: 'Account Restricted' },
-    { value: "4", name: 'Account Temporary Blocked' },
-    { value: "5", name: 'Account Closed' },
-    { value: "6", name: 'Password Expired' },
-    { value: "7", name: 'Basic Customer' },
-    { value: "8", name: 'Unauthorized Customer' },
-    { value: "9", name: 'Customer Pin Not Set' },
-    { value: "10", name: 'Unauthorized Customer Force Password Change' },
-    { value: "11", name: 'Device Binding Needed' },
-    { value: "12", name: 'Password Need To Reset' },
+    { value: '1', name: 'Active' },
+    { value: '2', name: 'Password Need To Reset' },
+    { value: '3', name: 'Account Restricted' },
+    { value: '4', name: 'Account Temporary Blocked' },
+    { value: '5', name: 'Account Closed' },
+    { value: '6', name: 'Password Expired' },
+    { value: '7', name: 'Basic Customer' },
+    { value: '8', name: 'Unauthorized Customer' },
+    { value: '9', name: 'Customer Pin Not Set' },
+    { value: '10', name: 'Unauthorized Customer Force Password Change' },
+    { value: '11', name: 'Device Binding Needed' },
+    { value: '12', name: 'Password Need To Reset' },
   ];
 
   settlementModeOptions = [
-    { name: "Auto", value: -1},
-    { name: 'Manual', value: 0},
-  ]
+    { name: 'Auto', value: -1 },
+    { name: 'Manual', value: 0 },
+  ];
 
   accountType = [
     { value: 1, name: 'Personal Retail' },
@@ -93,7 +93,6 @@ export class MerchantRegisteredListComponent {
         this.merchantRegistereds = [...res.data.data];
       },
       error: (err: any) => {
-        console.log(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode
@@ -137,7 +136,7 @@ export class MerchantRegisteredListComponent {
     }
 
     let settlementInDaysOfFilterValue = false;
-    if(this.queryModel.settlementInDays === 0) {
+    if (this.queryModel.settlementInDays === 0) {
       settlementInDaysOfFilterValue = true;
     }
 
@@ -145,20 +144,19 @@ export class MerchantRegisteredListComponent {
       this.queryModel.userIdentity ||
       this.queryModel.walletNo ||
       this.queryModel.approvedDate ||
-      (this.queryModel.fromDate &&
-      this.queryModel.toDate) ||
+      (this.queryModel.fromDate && this.queryModel.toDate) ||
       this.queryModel.ownerName ||
       this.queryModel.merchantName ||
       this.queryModel.accountType ||
       this.queryModel.nationalId ||
       this.queryModel.settlementInDays ||
       settlementInDaysOfFilterValue ||
-      this.queryModel.accountSource 
+      this.queryModel.accountSource
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
-      if(this.dataTable) {
+      if (this.dataTable) {
         this.dataTable.reset();
       }
       op.hide();
@@ -170,7 +168,7 @@ export class MerchantRegisteredListComponent {
     this.maxToDate = new Date();
     this.queryModel = new IMerchantRegisteredFilter(0, 10);
     this.getList();
-    if(this.dataTable) {
+    if (this.dataTable) {
       this.dataTable.reset();
     }
     op.hide();

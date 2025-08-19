@@ -10,22 +10,15 @@
         <button class="btn btn-primary">Process Last Day Trust Fund EOD</button>
         <br><br>
         <p-checkbox [(ngModel)]="showDateInputs" [binary]="true" inputId="dateCheckbox"></p-checkbox>
-        <label for="dateCheckbox" class="p-ml-2">  Do you want to process multiple Trust Fund EOD</label>
+        <label for="dateCheckbox" class="p-ml-2"> Do you want to process multiple Trust Fund EOD</label>
       </div>
 
       <div>
         <div class="field col-6 md:col-12 p-2">
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="fromDate"
-            >From Date<span class="required">*</span></label
-            >
-            <p-calendar
-              [showIcon]="true"
-              inputId="endDate"
-              [maxDate]="maxFromDate"
-              formControlName="endDate"
-              (onSelect)="onDateSelect($event)"
-            >
+            <label htmlFor="fromDate">From Date<span class="required">*</span></label>
+            <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxFromDate" formControlName="endDate"
+              (onSelect)="onDateSelect($event)">
             </p-calendar>
           </div>
         </div>
@@ -38,69 +31,43 @@
   <div class="row mb-4">
     <div class="col-12 col-md-4 mx-auto">
       <label class="block mb-2">Month<span class="text-red-500">*</span></label>
-      <p-dropdown
-        [options]="months"
-        [(ngModel)]="selectedMonth"
-        optionLabel="name"
-        placeholder="Select Month"
-        [required]="true"
-        styleClass="w-full"
-        (onChange)="onMonthChange($event.value.value)"
-      >
+      <p-dropdown [options]="months" [(ngModel)]="selectedMonth" optionLabel="name" placeholder="Select Month"
+        [required]="true" styleClass="w-full" (onChange)="onMonthChange($event.value.value)">
       </p-dropdown>
     </div>
     <div class="col-12 col-md-4 mx-auto">
       <label class="block mb-2">Year<span class="text-red-500">*</span></label>
-      <p-dropdown
-        [options]="years"
-        [(ngModel)]="selectedYear"
-        optionLabel="year"
-        placeholder="Select Year"
-        [required]="true"
-        styleClass="w-full"
-        (onChange)="onYearChange($event.value.value)"
-      >
+      <p-dropdown [options]="years" [(ngModel)]="selectedYear" optionLabel="year" placeholder="Select Year"
+        [required]="true" styleClass="w-full" (onChange)="onYearChange($event.value.value)">
       </p-dropdown>
     </div>
-    <div
-      class="col-12 col-md-2 mx-auto d-flex justify-content-end align-items-center mt-3"
-    >
+    <div class="col-12 col-md-2 mx-auto d-flex justify-content-end align-items-center mt-3">
       <button class="btn btn-primary" (click)="applyFilter()">Filter</button>
+      <button class="btn btn-primary ms-2" *ngIf="selectedMonth && tcsReportTemp?.length"
+        (click)="exportTcsReport()">Export</button>
     </div>
   </div>
-  <!-- Export button - only show when month is selected -->
-  <div
-    class="flex justify-end mb-2"
-    *ngIf="selectedMonth && tcsReportTemp?.length"
-  >
-    <button class="btn btn-primary" (click)="exportTcsReport()">Export</button>
-  </div>
-  <p-table
-    [value]="tcsReportTemp"
-    [lazy]="true"
-    (onLazyLoad)="onLazyLoad($event)"
-    styleClass="p-datatable-sm"
-  >
+  <p-table [value]="tcsReportTemp" [lazy]="true" (onLazyLoad)="onLazyLoad($event)" styleClass="p-datatable-sm">
     <ng-template pTemplate="header">
       <tr>
         <th>Date</th>
-        <th>TCSA (A)</th>
-        <th>Money In-Transit (B)</th>
-        <th>Invest. in Govt. Securities</th>
-        <th>Invest. in FDR (D)</th>
-        <th>Wallet Balance (E)</th>
-        <th>Difference</th>
+        <th class='text-center'>TCSA (A)</th>
+        <th class='text-center'>Money In-Transit (B)</th>
+        <th class='text-center'>Invest. in Govt. Securities</th>
+        <th class='text-center'>Invest. in FDR (D)</th>
+        <th class='text-center'>Wallet Balance (E)</th>
+        <th class='text-center'>Difference</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-item let-i="rowIndex">
       <tr>
         <td>{{ item.eodDate }}</td>
-        <td>{{ formatNumberWithFourDecimals(item.totalTCSACurrentBalance) }}</td>
-        <td>{{ formatNumberWithFourDecimals(item.totalMoneyInTransitCurrentBalance) }}</td>
-        <td>{{ formatNumberWithFourDecimals(item.totalInvestmentGovtSecuritiesCurrentBalance) }}</td>
-        <td>{{ formatNumberWithFourDecimals(item.totalInvestmentFdrCurrentBalance) }}</td>
-        <td>{{ formatNumberWithFourDecimals(item.walletBalance) }}</td>
-        <td>{{ formatNumberWithFourDecimals(item.balanceDifference) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item.totalTCSACurrentBalance) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item.totalMoneyInTransitCurrentBalance) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item.totalInvestmentGovtSecuritiesCurrentBalance) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item.totalInvestmentFdrCurrentBalance) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item.walletBalance) }}</td>
+        <td class='text-right'>{{ formatNumberWithFourDecimals(item.balanceDifference) }}</td>
       </tr>
     </ng-template>
     <ng-template pTemplate="emptymessage">

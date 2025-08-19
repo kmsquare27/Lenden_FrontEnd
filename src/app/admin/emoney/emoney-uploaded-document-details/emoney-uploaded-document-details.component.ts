@@ -5,17 +5,16 @@ import { EmoneyService } from '../emoney.service';
 @Component({
   selector: 'app-emoney-uploaded-document-details',
   templateUrl: './emoney-uploaded-document-details.component.html',
-  styleUrls: ['./emoney-uploaded-document-details.component.scss']
+  styleUrls: ['./emoney-uploaded-document-details.component.scss'],
 })
 export class EmoneyUploadedDocumentDetailsComponent {
-
   documents: any;
 
   constructor(
     public dialogRef: DynamicDialogRef,
     public dialogConfig: DynamicDialogConfig,
-    public emoneyService: EmoneyService,
-  ) { }
+    public emoneyService: EmoneyService
+  ) {}
 
   ngOnInit() {
     this.documents = this.dialogConfig.data.uploadedDocumentList;
@@ -23,15 +22,14 @@ export class EmoneyUploadedDocumentDetailsComponent {
 
   isImage(document: any): boolean {
     let ext = '';
-    for(let i = document.length - 1; i>=0; i--) {
-      if(document[i] == '.') break;
-      ext += document[i]; 
+    for (let i = document.length - 1; i >= 0; i--) {
+      if (document[i] == '.') break;
+      ext += document[i];
     }
-    ext = ext.split("").reverse().join("");
+    ext = ext.split('').reverse().join('');
 
-    console.log("ex", ext);
-
-    if(ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg') return true;
+    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg')
+      return true;
     else return false;
   }
 

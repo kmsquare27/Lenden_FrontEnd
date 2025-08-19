@@ -83,7 +83,6 @@ export class AppConfigFormComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error loading app config:', error);
         this.alertService.showCommonAlertMessage(
           error.error?.responseMessage || 'Error loading app configuration',
           'error'

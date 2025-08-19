@@ -33,7 +33,19 @@ interface SlabFormGroup extends FormGroup {
 export function minAmountValidator(
   control: AbstractControl
 ): ValidationErrors | null {
-  return control.value < 0 ? { minAmount: true } : null;
+  const value = control.value;
+
+  // Check if value is negative
+  if (value < 0) {
+    return { minAmount: true };
+  }
+
+  // Check for more than 4 decimal places
+  if (value && value.toString().split('.')[1]?.length > 4) {
+    return { decimalPlaces: true };
+  }
+
+  return null;
 }
 
 // Validator for maxAmount >= minAmount
@@ -85,6 +97,40 @@ export function slabArrayValidator(
   return null;
 }
 
+//wallete uniqueness validators
+export function uniquePriorityValidator(
+  control: AbstractControl
+): ValidationErrors | null {
+  const formArray = control as FormArray;
+  const priorities = formArray.controls.map(
+    (walletGroup) => walletGroup.get('priority')?.value
+  );
+
+  const duplicates = priorities.filter(
+    (priority, index) => priorities.indexOf(priority) !== index
+  );
+
+  return duplicates.length > 0 ? { duplicatePriorities: true } : null;
+}
+
+export function decimalPlacesValidator(
+  control: AbstractControl
+): ValidationErrors | null {
+  const value = control.value;
+
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  // Check for more than 4 decimal places
+  const decimalPart = value.toString().split('.')[1];
+  if (decimalPart && decimalPart.length > 4) {
+    return { decimalPlaces: true };
+  }
+
+  return null;
+}
+
 @Component({
   selector: 'app-transaction-amount-charge-slab-form',
   templateUrl: './transaction-amount-charge-slab-form.component.html',
@@ -110,16 +156,23 @@ export class TransactionAmountChargeSlabFormComponent {
   private initialNoSlabId: number | null = null;
   private initialSlabMode: boolean | null = null;
   private previousSlabMode: boolean | null = null;
+  private initialNoSlabIds: number[] = [];
 
   get filteredFeatureCodeOptions(): any[] {
     if (this.isEditMode && this.selectedFeatureCode) {
       const options = this.featureCodeOptions || [];
+
       const selected = options.find(
         (option) => option.transactionFeatureCode === this.selectedFeatureCode
       );
+
       const filtered = options.filter(
-        (option) => option && option.hasSlabConfiguration === false
+        (option) =>
+          option &&
+          option.hasSlabConfiguration === false &&
+          option.isTransactionalFeature === true
       );
+
       if (
         selected &&
         !filtered.some(
@@ -128,10 +181,15 @@ export class TransactionAmountChargeSlabFormComponent {
       ) {
         filtered.push(selected);
       }
+
       return filtered;
     }
+
     return (this.featureCodeOptions || []).filter(
-      (option) => option && option.hasSlabConfiguration === false
+      (option) =>
+        option &&
+        option.hasSlabConfiguration === false &&
+        option.isTransactionalFeature === true
     );
   }
 
@@ -176,7 +234,7 @@ export class TransactionAmountChargeSlabFormComponent {
     this.chargeForm = this.fb.group({
       transactionFeatureCode: ['', Validators.required],
       hasNoSlab: [true],
-      walletChargeSlabRequestList: this.fb.array([]),
+      walletChargeSlabRequestList: this.fb.array([], uniquePriorityValidator),
       chargeSlabDeleteList: [[]],
     });
 
@@ -270,7 +328,7 @@ export class TransactionAmountChargeSlabFormComponent {
       },
       error: (error) => {
         this.chargeSelectors = [];
-        console.error('Error loading charge selectors:', error);
+        this.alertService.showErrorMessage(error);
       },
     });
   }
@@ -286,6 +344,8 @@ export class TransactionAmountChargeSlabFormComponent {
       hasNoSlab: data.hasNoSlab,
     });
 
+    this.initialNoSlabIds = [];
+
     if (data.hasNoSlab && data.walletConfigResponseList) {
       data.walletConfigResponseList.forEach((wallet: any) => {
         if (
@@ -293,8 +353,8 @@ export class TransactionAmountChargeSlabFormComponent {
           wallet.walletWiseSlabConfigResponseList.length > 0
         ) {
           const slab = wallet.walletWiseSlabConfigResponseList[0];
-          console.log(slab);
           if (slab.id && slab.id !== -1) {
+            this.initialNoSlabIds.push(slab.id);
             this.initialNoSlabId = slab.id;
           }
         }
@@ -335,10 +395,19 @@ export class TransactionAmountChargeSlabFormComponent {
                 slab.minAmount,
                 [Validators.required, minAmountValidator],
               ],
-              maxAmount: [slab.maxAmount, [Validators.required]],
+              maxAmount: [
+                slab.maxAmount,
+                [Validators.required, decimalPlacesValidator],
+              ],
               chargeSelector: [slab.chargeSelector ?? 101, Validators.required],
-              percentageCharge: [slab.percentageCharge],
-              fixedChargeValue: [slab.fixedChargeValue],
+              percentageCharge: [
+                slab.percentageCharge,
+                [Validators.required, decimalPlacesValidator],
+              ],
+              fixedChargeValue: [
+                slab.fixedChargeValue,
+                [Validators.required, decimalPlacesValidator],
+              ],
             },
             {
               validators: [
@@ -372,25 +441,17 @@ export class TransactionAmountChargeSlabFormComponent {
     this.cdr.detectChanges();
 
     if (this.chargeForm.invalid) {
-      console.warn('Form is invalid after patching. Invalid controls:');
       Object.keys(this.chargeForm.controls).forEach((key) => {
         const control = this.chargeForm.get(key);
         if (control && control.invalid) {
-          console.warn(`- ${key}:`, control.value, control.errors);
         }
       });
       this.walletChargeForms.controls.forEach(
         (walletGroup: any, idx: number) => {
           if (walletGroup.invalid) {
-            console.warn(
-              `Wallet form [${idx}] is invalid:`,
-              walletGroup.value,
-              walletGroup.errors
-            );
             Object.keys(walletGroup.controls).forEach((wKey) => {
               const wControl = walletGroup.get(wKey);
               if (wControl && wControl.invalid) {
-                console.warn(`  - ${wKey}:`, wControl.value, wControl.errors);
               }
             });
           }
@@ -398,19 +459,9 @@ export class TransactionAmountChargeSlabFormComponent {
             const slabArray = walletGroup.get('slabConfigs') as FormArray;
             slabArray.controls.forEach((slabGroup: any, sIdx: number) => {
               if (slabGroup.invalid) {
-                console.warn(
-                  `    Slab [${sIdx}] is invalid:`,
-                  slabGroup.value,
-                  slabGroup.errors
-                );
                 Object.keys(slabGroup.controls).forEach((sKey) => {
                   const sControl = slabGroup.get(sKey);
                   if (sControl && sControl.invalid) {
-                    console.warn(
-                      `      - ${sKey}:`,
-                      sControl.value,
-                      sControl.errors
-                    );
                   }
                 });
               }
@@ -434,6 +485,11 @@ export class TransactionAmountChargeSlabFormComponent {
     this.selectedFeature = this.filteredFeatureCodeOptions.find(
       (f) => f.transactionFeatureCode === this.selectedFeatureCode
     );
+    this.walletChargeForms.clear();
+    this.syncToggle = false; // Reset sync toggle
+    this.chargeForm.patchValue({
+      chargeSlabDeleteList: [],
+    });
 
     if (this.selectedFeature) {
       this.chargeForm.patchValue({
@@ -481,6 +537,9 @@ export class TransactionAmountChargeSlabFormComponent {
     this.walletList.forEach((wallet, index) => {
       const walletForm = this.createWalletFormGroup(wallet, index + 1);
       this.walletChargeForms.push(walletForm);
+      if (this.isSlabMode) {
+        this.addSlabConfig(index);
+      }
       const chargeSelectorControl = walletForm.get('chargeSelector');
       if (this.isSlabMode) {
         chargeSelectorControl?.clearValidators();
@@ -502,8 +561,8 @@ export class TransactionAmountChargeSlabFormComponent {
       priority: [priority, Validators.required],
       walletName: [wallet.value, Validators.required],
       chargeSelector: [101],
-      percentageCharge: [0],
-      fixedChargeValue: [0],
+      percentageCharge: [0, [Validators.required, decimalPlacesValidator]],
+      fixedChargeValue: [0, [Validators.required, decimalPlacesValidator]],
       slabConfigs: this.fb.array([]),
     });
 
@@ -517,10 +576,12 @@ export class TransactionAmountChargeSlabFormComponent {
 
     const percentageChargeControl = group.get('percentageCharge');
     const fixedChargeValueControl = group.get('fixedChargeValue');
+    const priorityControl = group.get('priority');
+    priorityControl?.valueChanges.subscribe(() => {
+      this.walletChargeForms.updateValueAndValidity();
+    });
 
     chargeSelectorControl?.valueChanges.subscribe((value) => {
-      console.log(`Wallet ${wallet.value} chargeSelector changed to:`, value);
-
       if (value === 101) {
         percentageChargeControl?.setValidators([Validators.required]);
         fixedChargeValueControl?.clearValidators();
@@ -553,11 +614,14 @@ export class TransactionAmountChargeSlabFormComponent {
     const slabConfig = this.fb.group(
       {
         id: [-1],
-        minAmount: [0, [Validators.required, minAmountValidator]],
-        maxAmount: [0, [Validators.required]],
+        minAmount: [
+          0,
+          [Validators.required, minAmountValidator, decimalPlacesValidator],
+        ],
+        maxAmount: [0, [Validators.required, decimalPlacesValidator]],
         chargeSelector: [101, Validators.required],
-        percentageCharge: [0],
-        fixedChargeValue: [0],
+        percentageCharge: [0, [Validators.required, decimalPlacesValidator]],
+        fixedChargeValue: [0, [Validators.required, decimalPlacesValidator]],
       },
       {
         validators: [
@@ -573,8 +637,6 @@ export class TransactionAmountChargeSlabFormComponent {
     const fixedChargeValueControl = slabConfig.get('fixedChargeValue');
 
     chargeSelectorControl?.valueChanges.subscribe((value) => {
-      console.log(`Slab ${index} chargeSelector changed to:`, value);
-
       if (value === 101) {
         percentageChargeControl?.setValidators([Validators.required]);
         fixedChargeValueControl?.clearValidators();
@@ -621,41 +683,76 @@ export class TransactionAmountChargeSlabFormComponent {
     this.cdr.detectChanges();
   }
 
-  // Add debug logs to track state
-  private logState() {
-    console.log('Current State:', {
-      isEditMode: this.isEditMode,
-      initialHasNoSlab: this.initialHasNoSlab,
-      currentHasNoSlab: this.chargeForm.get('hasNoSlab')?.value,
-      selectedFeatureCode: this.selectedFeatureCode,
-    });
+  preventNegative(e: KeyboardEvent) {
+    const input = e.target as HTMLInputElement;
+    const value = input.value;
+
+    // Prevent negative sign, 'e' for scientific notation
+    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+      e.preventDefault();
+      return;
+    }
+
+    // Check if we're adding a decimal point
+    if (e.key === '.') {
+      // If there's already a decimal point, prevent adding another
+      if (value.includes('.')) {
+        e.preventDefault();
+      }
+      return;
+    }
+
+    // If we're adding a digit after a decimal point
+    if (value.includes('.')) {
+      const decimalPart = value.split('.')[1];
+      if (
+        decimalPart &&
+        decimalPart.length >= 4 &&
+        e.key !== 'Backspace' &&
+        e.key !== 'Delete'
+      ) {
+        e.preventDefault();
+      }
+    }
   }
 
   toggleMode(isSlabMode: boolean): void {
-    // Set initial mode on first call if not set
     if (this.initialSlabMode === null) {
       this.initialSlabMode = this.isSlabMode;
     }
 
-    // Track previous mode
     const prevMode = this.isSlabMode;
     this.isSlabMode = isSlabMode;
     this.chargeForm.patchValue({ hasNoSlab: !isSlabMode });
 
-    // If toggling back to initial mode and we have initial data
     if (this.isEditMode && isSlabMode === !this.initialHasNoSlab) {
-      console.log(
-        'Reloading initial data because toggled back to original mode'
-      );
       this.patchFormForEdit(this.editRawData);
       return;
     }
 
-    // If switching to slab mode from no-slab (initial was no-slab)
+    // Handle switching from slab to no-slab in edit mode
+    if (this.isEditMode && prevMode && !isSlabMode) {
+      const deleteIds: number[] =
+        this.chargeForm.get('chargeSlabDeleteList')?.value || [];
+
+      // Collect all slab IDs from all wallets
+      this.walletChargeForms.controls.forEach((walletGroup: any) => {
+        const slabArray = walletGroup.get('slabConfigs') as FormArray;
+        slabArray.controls.forEach((slabGroup: any) => {
+          const slabId = slabGroup.get('id')?.value;
+          if (slabId && slabId !== -1 && !deleteIds.includes(slabId)) {
+            deleteIds.push(slabId);
+          }
+        });
+        slabArray.clear();
+      });
+
+      this.chargeForm.patchValue({ chargeSlabDeleteList: deleteIds });
+      this.cdr.detectChanges();
+      return;
+    }
+
     if (isSlabMode && this.initialHasNoSlab === true) {
-      console.log(
-        'Initial was no-slab, switching to slab mode - creating empty slabs'
-      );
       this.walletChargeForms.controls.forEach((walletGroup, idx) => {
         const slabArray = walletGroup.get('slabConfigs') as FormArray;
         slabArray.clear();
@@ -666,39 +763,11 @@ export class TransactionAmountChargeSlabFormComponent {
       return;
     }
 
-    // If switching to no-slab from slab (initial was slab)
-    if (!isSlabMode && this.initialHasNoSlab === false) {
-      console.log(
-        'Initial was slab, switching to no-slab mode - clearing slabs'
-      );
-      const deleteIds: number[] = [];
-      this.walletChargeForms.controls.forEach((walletGroup: any) => {
-        const slabArray = walletGroup.get('slabConfigs') as FormArray;
-        slabArray.controls.forEach((slabGroup: any) => {
-          const slabId = slabGroup.get('id')?.value;
-          if (slabId && slabId !== -1) {
-            deleteIds.push(slabId);
-          }
-        });
-        slabArray.clear();
-      });
-      this.chargeForm.patchValue({ chargeSlabDeleteList: deleteIds });
-      this.cdr.detectChanges();
-      return;
-    }
-
     this.initializeWalletForms();
-    if (this.isSlabMode && this.walletChargeForms.length > 0) {
-      this.addSlabConfig(0);
-    }
     this.forceRevalidation();
     this.cdr.detectChanges();
   }
   syncWithPrimary(event: any) {
-    console.log('=== SYNC WITH PRIMARY ===');
-    console.log('Sync toggle value:', event);
-    console.log('Is Slab Mode:', this.isSlabMode);
-
     if (!this.isSlabMode && event) {
       const primaryWallet = this.walletChargeForms.at(0) as FormGroup;
       const chargeSelector = primaryWallet.get('chargeSelector')?.value;
@@ -718,16 +787,10 @@ export class TransactionAmountChargeSlabFormComponent {
   }
 
   updateChargeFields(index: number) {
-    console.log(`=== UPDATE CHARGE FIELDS FOR WALLET ${index} ===`);
     const walletGroup = this.walletChargeForms.at(index) as FormGroup;
     const chargeSelector = walletGroup.get('chargeSelector')?.value;
     const currentPercentageCharge = walletGroup.get('percentageCharge')?.value;
     const currentFixedChargeValue = walletGroup.get('fixedChargeValue')?.value;
-
-    console.log('Current values:');
-    console.log('- chargeSelector:', chargeSelector);
-    console.log('- currentPercentageCharge:', currentPercentageCharge);
-    console.log('- currentFixedChargeValue:', currentFixedChargeValue);
 
     walletGroup.patchValue({
       percentageCharge:
@@ -739,16 +802,6 @@ export class TransactionAmountChargeSlabFormComponent {
           ? walletGroup.get('fixedChargeValue')?.value || 0
           : 0,
     });
-
-    console.log('After update:');
-    console.log(
-      '- percentageCharge:',
-      walletGroup.get('percentageCharge')?.value
-    );
-    console.log(
-      '- fixedChargeValue:',
-      walletGroup.get('fixedChargeValue')?.value
-    );
 
     this.cdr.detectChanges();
   }
@@ -807,7 +860,6 @@ export class TransactionAmountChargeSlabFormComponent {
         );
     submit$.subscribe({
       next: (response) => {
-        console.log('Service response:', response);
         this.alertService.showSuccessMessage(
           response.responseMessage || 'Request send to checker successfully',
           'success'
@@ -815,7 +867,6 @@ export class TransactionAmountChargeSlabFormComponent {
         this.router.navigate(['/admin/transaction-amount-charge-slab']);
       },
       error: (error) => {
-        console.error('Service error:', error);
         this.alertService.showCommonAlertMessage(
           error.error?.responseMessage || 'Error saving charge slab',
           'error'
@@ -826,15 +877,12 @@ export class TransactionAmountChargeSlabFormComponent {
 
   preparePayload() {
     const formValue = this.chargeForm.value;
-    console.log('Raw form value:', JSON.stringify(formValue, null, 2));
-    console.log('Initial No Slab ID:', this.initialNoSlabId);
-    console.log('Current hasNoSlab:', formValue.hasNoSlab);
 
     const payload = {
       transactionFeatureCode: formValue.transactionFeatureCode,
       hasNoSlab: formValue.hasNoSlab,
       walletChargeSlabRequestList: formValue.walletChargeSlabRequestList.map(
-        (wallet: any) => {
+        (wallet: any, index: number) => {
           if (this.isSlabMode) {
             const walletPayload = {
               transactionFeatureCode: wallet.transactionFeatureCode,
@@ -858,12 +906,9 @@ export class TransactionAmountChargeSlabFormComponent {
                 })
               ),
             };
-            console.log(
-              'Slab mode wallet payload:',
-              JSON.stringify(walletPayload, null, 2)
-            );
             return walletPayload;
           } else {
+            const originalId = this.initialNoSlabIds[index] || -1;
             return {
               transactionFeatureCode: wallet.transactionFeatureCode,
               hasNoSlab: true,
@@ -871,7 +916,7 @@ export class TransactionAmountChargeSlabFormComponent {
               priority: wallet.priority,
               walletWiseSlabConfigRequestList: [
                 {
-                  id: -1,
+                  id: originalId,
                   minAmount: 0,
                   maxAmount: 0,
                   chargeSelector: wallet.chargeSelector,
@@ -898,14 +943,8 @@ export class TransactionAmountChargeSlabFormComponent {
       !formValue.hasNoSlab &&
       !payload.chargeSlabDeleteList.includes(this.initialNoSlabId)
     ) {
-      console.log(
-        'Adding initial no-slab ID to delete list:',
-        this.initialNoSlabId
-      );
       payload.chargeSlabDeleteList.push(this.initialNoSlabId);
     }
-
-    console.log('Final payload:', payload);
 
     if (
       this.editRawData &&
@@ -946,64 +985,59 @@ export class TransactionAmountChargeSlabFormComponent {
       wallets: [] as any[],
     };
 
-    if (this.isSlabMode) {
-      formValue.walletChargeSlabRequestList.forEach(
-        (wallet: any, index: number) => {
-          const walletData = {
-            walletNumber: index + 1,
-            walletName: wallet.walletName,
-            priority: wallet.priority,
-            slabConfigs: wallet.slabConfigs.map(
-              (slab: any, slabIndex: number) => ({
+    formValue.walletChargeSlabRequestList.forEach(
+      (wallet: any, index: number) => {
+        const walletData: any = {
+          walletNumber: index + 1,
+          walletName: wallet.walletName,
+          priority: wallet.priority,
+        };
+
+        if (this.isSlabMode) {
+          walletData.slabConfigs = wallet.slabConfigs.map(
+            (slab: any, slabIndex: number) => {
+              const config: any = {
                 slabNumber: slabIndex + 1,
-                config: {
-                  id: slab.id,
-                  minAmount: slab.minAmount || 0,
-                  maxAmount: slab.maxAmount || 0,
-                  chargeSelector: slab.chargeSelector,
-                  percentageCharge:
-                    slab.chargeSelector === 101
-                      ? slab.percentageCharge || 0
-                      : 0,
-                  fixedChargeValue:
-                    slab.chargeSelector === 102
-                      ? slab.fixedChargeValue || 0
-                      : 0,
-                },
-              })
-            ),
-          };
-          displayDataObj.wallets.push(walletData);
+                chargeType: this.getChargeSelectorLabel(slab.chargeSelector),
+              };
+
+              if (slab.chargeSelector === 101) {
+                config.percentageCharge = slab.percentageCharge || 0;
+              } else if (slab.chargeSelector === 102) {
+                config.fixedCharge = slab.fixedChargeValue || 0;
+              }
+
+              // Only include min/max in slab mode
+              config.minAmount = slab.minAmount || 0;
+              config.maxAmount = slab.maxAmount || 0;
+
+              return config;
+            }
+          );
+        } else {
+          // No-slab mode - simplified structure
+          walletData.chargeType = this.getChargeSelectorLabel(
+            wallet.chargeSelector
+          );
+
+          if (wallet.chargeSelector === 101) {
+            walletData.percentageCharge = wallet.percentageCharge || 0;
+          } else if (wallet.chargeSelector === 102) {
+            walletData.fixedCharge = wallet.fixedChargeValue || 0;
+          }
         }
-      );
-    } else {
-      formValue.walletChargeSlabRequestList.forEach(
-        (wallet: any, index: number) => {
-          const walletData = {
-            walletNumber: index + 1,
-            walletName: wallet.walletName,
-            priority: wallet.priority,
-            slabConfig: {
-              id: -1,
-              minAmount: 0,
-              maxAmount: 0,
-              chargeSelector: wallet.chargeSelector,
-              percentageCharge:
-                wallet.chargeSelector === 101
-                  ? wallet.percentageCharge || 0
-                  : 0,
-              fixedChargeValue:
-                wallet.chargeSelector === 102
-                  ? wallet.fixedChargeValue || 0
-                  : 0,
-            },
-          };
-          displayDataObj.wallets.push(walletData);
-        }
-      );
-    }
+
+        displayDataObj.wallets.push(walletData);
+      }
+    );
 
     return JSON.stringify(displayDataObj, null, 2);
+  }
+  private getChargeSelectorLabel(selectorCode: number): string {
+    const selector = this.chargeSelectors.find(
+      (s) => s.selectorCode === selectorCode
+    );
+    return selector ? selector.selectorType : 'Unknown';
   }
 
   logValidationErrors(formGroup: FormGroup, path: string = '') {
@@ -1019,17 +1053,11 @@ export class TransactionAmountChargeSlabFormComponent {
             this.logValidationErrors(arrayControl, `${currentPath}[${index}]`);
           } else {
             if (arrayControl.invalid) {
-              console.error(
-                `Validation error at ${currentPath}[${index}]:`,
-                arrayControl.errors
-              );
             }
           }
         });
       } else {
         if (control?.invalid) {
-          console.error(`Validation error at ${currentPath}:`, control.errors);
-          console.error(`Value at ${currentPath}:`, control.value);
         }
       }
     });
@@ -1053,6 +1081,15 @@ export class TransactionAmountChargeSlabFormComponent {
       onlySelf: false,
       emitEvent: false,
     });
+  }
+  getChargeLabel(control: AbstractControl): string {
+    if (!control) return 'Charge Value';
+    const selector = control.get('chargeSelector')?.value;
+    return selector === 101
+      ? 'Percentage Charge '
+      : selector === 102
+      ? 'Fixed Charge '
+      : 'Charge Value ';
   }
 
   private validateSlabConfigs(): boolean {

@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DisputeService } from '../dispute.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { environment } from 'src/environments/environment';
 import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dispute-details',
@@ -20,11 +21,13 @@ export class DisputeDetailsComponent implements OnInit {
   remarks = '';
   showForm: boolean = true;
   userTypeList = USER_TYPE_LIST;
+  showPreviewModal = false;
 
   constructor(
     private route: ActivatedRoute,
     private complainService: DisputeService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -130,6 +133,22 @@ export class DisputeDetailsComponent implements OnInit {
       minute: '2-digit',
     });
   }
+  openPreview(): void {
+    this.showPreviewModal = true;
+    document.body.style.overflow = 'hidden';
+  }
+
+  closePreview(): void {
+    this.showPreviewModal = false;
+    document.body.style.overflow = 'auto';
+  }
+  @HostListener('document:keydown.escape', ['$event'])
+  onKeydownHandler(event: KeyboardEvent) {
+    if (this.showPreviewModal) {
+      this.closePreview();
+    }
+  }
+
   onAssign(): void {
     this.prepareAndSubmitPayload(1);
   }
@@ -155,6 +174,7 @@ export class DisputeDetailsComponent implements OnInit {
               response.responseMessage,
               response.responseCode
             );
+            this.router.navigate(['/admin/complain/list']);
           },
           error: (error: any) => {
             this.alertService.showCommonAlertMessage(
@@ -191,6 +211,7 @@ export class DisputeDetailsComponent implements OnInit {
             response.responseCode
           );
           this.showForm = false;
+          this.router.navigate(['/admin/complain/list']);
         }
       },
       error: (error) => {

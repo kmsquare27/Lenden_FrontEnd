@@ -65,7 +65,6 @@ export class SuspiciousWalletListComponent implements OnInit {
         this.suspiciousWallets = [...res.data.data];
       },
       error: (err: any) => {
-        console.error(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode

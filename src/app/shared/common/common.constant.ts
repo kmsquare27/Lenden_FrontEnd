@@ -130,23 +130,42 @@ export function formatNumberWithFourDecimalsWithoutPadding(
   return trimmedDec ? `${intPart}.${trimmedDec}` : intPart;
 }
 
-export function formatNumberWithFourDecimals(value: string | number): string {
+// export function formatNumberWithFourDecimals(value: string | number): string {
+//   if (
+//     _.isNil(value) ||
+//     _.isNaN(Number(value)) ||
+//     _.isEmpty(value.toString().trim())
+//   )
+//     return '';
+
+//   const num = Number(value);
+
+//   if (Number.isInteger(num)) {
+//     return num.toString();
+//   }
+
+//   return num.toFixed(4);
+// }
+
+export const formatNumberWithFourDecimals = (
+  value: number | string
+): string => {
   if (
     _.isNil(value) ||
     _.isNaN(Number(value)) ||
     _.isEmpty(value.toString().trim())
   )
     return '';
+  if (value === null || value === undefined) return '0.0000';
 
-  const num = Number(value);
+  const num = typeof value === 'string' ? parseFloat(value) : value;
 
-  // Check if the number is an integer
-  if (Number.isInteger(num)) {
-    return num.toString();
-  }
-
-  return num.toFixed(4); // Always 4 decimal places, with trailing zeros
-}
+  if (isNaN(num)) return '0.0000';
+  return num.toLocaleString('en-US', {
+    minimumFractionDigits: 4,
+    maximumFractionDigits: 4,
+  });
+};
 
 export enum LogoutErrorCode {
   SessionTimeout = 'ER10000', // Session timeout

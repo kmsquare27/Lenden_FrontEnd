@@ -40,17 +40,15 @@ export class SubMenuAddComponent implements OnInit {
         if (this.MainMenu?.data) {
           this.menuItems = this.MainMenu.data; // Assign menu items to dropdown
         }
-        console.log('Main menu loaded:', this.MainMenu);
       },
       (error) => {
-        console.error('Error fetching main menu:', error);
+        this.alertService.showErrorMessage(error);
       }
     );
   }
 
   onSubmit(): void {
     if (this.menuForm.invalid) {
-      console.error('Form is not valid');
       return;
     }
 
@@ -68,7 +66,6 @@ export class SubMenuAddComponent implements OnInit {
         });
       },
       error: (error) => {
-        console.error('Error creating menu:', error);
         this.alertService.showCommonAlertMessage(
           'Error creating menu. Please try again.',
           '500'

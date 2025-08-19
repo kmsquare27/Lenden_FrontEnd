@@ -11,7 +11,7 @@ import { BulkRegistrationEkycDetailsComponent } from '../bulk-registration-ekyc-
   selector: 'app-bulk-approved-actions-details',
   templateUrl: './bulk-approved-actions-details.component.html',
   styleUrls: ['./bulk-approved-actions-details.component.scss'],
-  providers: [DialogService]
+  providers: [DialogService],
 })
 export class BulkApprovedActionsDetailsComponent {
   details: any[] = [];
@@ -50,11 +50,10 @@ export class BulkApprovedActionsDetailsComponent {
     public dialogService: DialogService,
     private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
-    private merchantService: MerchantBulkRegistrationService,
-  ) {
-  }
-  
-  ngOnInit() { 
+    private merchantService: MerchantBulkRegistrationService
+  ) {}
+
+  ngOnInit() {
     this.getDetails();
   }
 
@@ -62,16 +61,16 @@ export class BulkApprovedActionsDetailsComponent {
     this.batchId = this.activatedRoute.snapshot.params['batchId'];
     this.fileName = this.activatedRoute.snapshot.params['fileName'];
     this.isActive = this.activatedRoute.snapshot.params['isActive'];
-    this.merchantService.getApprovedSingleMerchantBatchFileDetails( this.batchId, this.fileName )
+    this.merchantService
+      .getApprovedSingleMerchantBatchFileDetails(this.batchId, this.fileName)
       .subscribe({
         next: (res: any) => {
-          console.log(res);
           this.details = [...res.data];
           this.filteredMerchant = this.details;
         },
         error: (err: any) => {
-          console.log(err);
-        }
+          this.alertService.showErrorMessage(err);
+        },
       });
   }
 
@@ -84,30 +83,25 @@ export class BulkApprovedActionsDetailsComponent {
       data,
       header: data.featureCode,
       width: '70%',
-      maximizable: true
+      maximizable: true,
     });
 
     this.ref.onClose.subscribe((data: any) => {
       this.getDetails();
-    })
+    });
   }
 
   protected onFilter(op: any, event: any) {
     this.filteredMerchant = this.details.filter((merchant: any) =>
       merchant.walletNo.toLowerCase().includes(this.walletNo.toLowerCase())
     );
-    
+
     op.hide();
   }
 
   protected onReset(op: any, event: any) {
     this.walletNo = '';
     op.hide();
-    this.getDetails()
+    this.getDetails();
   }
 }
-
-
-
-
-
