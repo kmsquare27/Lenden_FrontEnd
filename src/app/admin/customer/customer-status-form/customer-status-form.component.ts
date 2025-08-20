@@ -7,6 +7,7 @@ import { ChargeService } from '../../charges-fees/charge.service';
 import { ICustomer } from '../customer.model';
 import { CustomerService } from '../customer.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { KYC_STATUS } from '../../../shared/common/common.constant';
 
 @Component({
   selector: 'app-customer-status-form',
@@ -57,11 +58,7 @@ export class CustomerStatusFormComponent {
     { value: 3, name: 'Account Restricted' },
   ];
 
-  ekycStatusList = [
-    { value: 1, name: 'Basic' },
-    { value: 2, name: 'Intermediate' },
-    { value: 3, name: 'Graduate' },
-  ];
+  ekycStatusList = KYC_STATUS;
 
   groupList: any = [];
   previousData: any;
@@ -125,7 +122,7 @@ export class CustomerStatusFormComponent {
   }
 
   getEkycStatus(value: any) {
-    return this.ekycStatusList.find((el) => el.value === value)?.name;
+    return this.ekycStatusList.find((el) => el.value === value)?.value;
   }
 
   getGroupName(groupCode: any) {

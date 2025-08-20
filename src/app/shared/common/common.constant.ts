@@ -10,7 +10,6 @@ export const BANK_OPERATION_TYPE = [
   // {code: 102, name: "Send Money"},
   { code: 103, name: 'Add & send money from bank' },
 ];
-
 export const TRANSACTION_STATUS = [
   { value: 'Transaction Successful', label: 'Transaction Successful' },
   { value: 'Transaction Pending', label: 'Transaction Pending' },
@@ -190,3 +189,17 @@ export const LOGOUT_ERROR_CODES = [
   LogoutErrorCode.UNAUTHORIZED_RESOURCE_ACCESS,
   LogoutErrorCode.GATEWAY_ERROR,
 ];
+
+export const KYC_STATUS = [
+  { value: 1, label: 'BASIC', code: 'KYC_NOT_SUBMITTED' },
+  { value: 2, label: 'INTERMEDIATE', code: 'KYC_SUBMITTED' },
+  { value: 3, label: 'GRADUATE', code: 'KYC_APPROVED' },
+  { value: 4, label: 'REJECTED', code: 'KYC_REJECTED' },
+];
+
+export enum KYCStatus {
+  KYC_NOT_SUBMITTED = 1,
+  KYC_SUBMITTED = 2,
+  KYC_APPROVED = 3,
+  KYC_REJECTED = 4,
+}
