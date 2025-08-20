@@ -159,7 +159,7 @@ export class CustomerStatusFormComponent {
             this.customerInfo.accountStatus
           ),
           ekycStatus: this.getEkycStatus(this.customerInfo.ekycStatus),
-          groupName: this.getGroupName(this.customerInfo.groupId),
+          // groupName: this.getGroupName(this.customerInfo.groupId),
         };
 
         // const isGroupExist = this.groupList.find((group: any) => group.groupCode == this.customerInfo.groupId);
