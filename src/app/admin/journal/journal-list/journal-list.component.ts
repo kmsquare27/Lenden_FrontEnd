@@ -140,11 +140,10 @@ export class JournalListComponent {
 
     this.journalService.exportJournalEntries(this.params).subscribe({
       next: (res: any) => {
-        this.downloadFile(res);
-        if (res.body.responseCode !== 'S100000') {
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
+            res.responseMessage,
+            res.responseCode
           );
         }
       },
@@ -157,12 +156,12 @@ export class JournalListComponent {
     });
   }
 
-  downloadFile(res: any) {
-    const fileName = `Journal Report ${new Date().toISOString().split('T')[0]}`;
-    const blob = new Blob([res], { type: 'application/xlsx' });
-    const file = new File([blob], fileName + '.xlsx', {
-      type: 'application/xlsx',
-    });
-    saveAs(file);
-  }
+  // downloadFile(res: any) {
+  //   const fileName = `Journal Report ${new Date().toISOString().split('T')[0]}`;
+  //   const blob = new Blob([res], { type: 'application/xlsx' });
+  //   const file = new File([blob], fileName + '.xlsx', {
+  //     type: 'application/xlsx',
+  //   });
+  //   saveAs(file);
+  // }
 }
