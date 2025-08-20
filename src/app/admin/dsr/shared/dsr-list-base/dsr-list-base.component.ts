@@ -33,12 +33,10 @@ export class DsrListBaseComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // For pending and approved pages, set default status and load data
     if (!this.config.showStatusFilter && this.config.defaultStatus) {
       this.selectedStatus = this.config.defaultStatus;
       this.getList();
     } else if (this.config.showStatusFilter) {
-      // For all page, load all data initially
       this.getList();
     }
   }
@@ -62,8 +60,6 @@ export class DsrListBaseComponent implements OnInit {
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.dsrList = [...res.data.data];
-
-          // Ensure we are on the first page when data is changed by filter
           if (
             this.dataTable &&
             this.dataTable.first !== 0 &&
@@ -89,25 +85,33 @@ export class DsrListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onApprove() {
+  onStatusUpdate(status: 'Approved' | 'Rejected') {
+    const statusMessages = {
+      Approved: {
+        success: 'DSR approved successfully',
+        error: 'Failed to approve DSR',
+      },
+      Rejected: {
+        success: 'DSR rejected successfully',
+        error: 'Failed to reject DSR',
+      },
+    };
+
     this.dsrListService
-      .updateDsrStatus(this.selectedDsr, this.remarks, true)
+      .updateDsrStatus(this.selectedDsr, this.remarks, status)
       .subscribe({
         next: (res) => {
           if (res.responseCode === 'S100000') {
-            this.alertService.showSuccessMessage('DSR approved successfully');
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
+            this.alertService.showSuccessMessage(
+              statusMessages[status].success
+            );
+            this.resetPaginationAndRefresh();
           } else {
-            this.alertService.showErrorMessage('Failed to approve DSR');
+            this.alertService.showErrorMessage(statusMessages[status].error);
           }
         },
         error: () => {
-          this.alertService.showErrorMessage('Failed to approve DSR');
+          this.alertService.showErrorMessage(statusMessages[status].error);
         },
         complete: () => {
           this.displayDialog = false;
@@ -115,30 +119,21 @@ export class DsrListBaseComponent implements OnInit {
       });
   }
 
+  onApprove() {
+    this.onStatusUpdate('Approved');
+  }
+
   onReject() {
-    this.dsrListService
-      .updateDsrStatus(this.selectedDsr, this.remarks, false)
-      .subscribe({
-        next: (res) => {
-          if (res.responseCode === 'S100000') {
-            this.alertService.showSuccessMessage('DSR rejected successfully');
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
-          } else {
-            this.alertService.showErrorMessage('Failed to reject DSR');
-          }
-        },
-        error: () => {
-          this.alertService.showErrorMessage('Failed to reject DSR');
-        },
-        complete: () => {
-          this.displayDialog = false;
-        },
-      });
+    this.onStatusUpdate('Rejected');
+  }
+
+  private resetPaginationAndRefresh() {
+    // Reset pagination to first page
+    this.queryModel.pageNumber = 0;
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+    this.getList();
   }
 
   onFilter(op: OverlayPanel, event: Event) {

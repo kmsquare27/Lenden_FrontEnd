@@ -102,14 +102,9 @@ export class CustomerStatusFormComponent {
 
   fetchAccountStatusOptions() {
     this.currentStatus = this.activatedRoute.snapshot.params['status'];
-    // console.log(`fjkdsjg: ${this.currentStatus}`);
     this.customerService.getAccountStatusOptions().subscribe(
       (data: any[]) => {
-        const currentAccountStatus = this.customerInfo?.accountStatus;
-        // console.log(data[0].code);
-        // this.accountStatusOptions = data.filter(option => option.code != this.currentStatus);
         this.accountStatusOptions = data;
-        // console.log(this.accountStatusOptions);
       },
       (error: any) => {
         this.alertService.showErrorMessage(error);
@@ -122,7 +117,7 @@ export class CustomerStatusFormComponent {
   }
 
   getEkycStatus(value: any) {
-    return this.ekycStatusList.find((el) => el.value === value)?.value;
+    return this.ekycStatusList.find((el) => el.code === value)?.value;
   }
 
   getGroupName(groupCode: any) {
@@ -146,11 +141,12 @@ export class CustomerStatusFormComponent {
     this.customerService.find(id).subscribe({
       next: (customerInfo: any) => {
         this.customerInfo = customerInfo.data;
+        console.log('customerInfo', this.customerInfo);
 
         this.statusForm.patchValue({
           userIdentity: this.customerInfo?.userIdentity,
           customerStatus: this.customerInfo.accountStatus,
-          ekycStatus: this.customerInfo.ekycStatus,
+          ekycStatus: this.getEkycStatus(this.customerInfo.ekycStatus),
         });
 
         this.previousData = {
@@ -161,6 +157,8 @@ export class CustomerStatusFormComponent {
           ekycStatus: this.getEkycStatus(this.customerInfo.ekycStatus),
           // groupName: this.getGroupName(this.customerInfo.groupId),
         };
+
+        console.log('this.previousData', this.previousData);
 
         // const isGroupExist = this.groupList.find((group: any) => group.groupCode == this.customerInfo.groupId);
         // const groupId = !isGroupExist ? this.customerInfo.groupId : null;

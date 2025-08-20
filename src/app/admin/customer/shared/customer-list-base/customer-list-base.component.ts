@@ -89,88 +89,63 @@ export class CustomerListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onApprove() {
+  onStatusUpdate(status: 'Approved' | 'Rejected' | 'Reverted') {
+    const statusMessages = {
+      Approved: {
+        success: 'Customer approved successfully',
+        error: 'Failed to approve customer',
+      },
+      Rejected: {
+        success: 'Customer rejected successfully',
+        error: 'Failed to reject customer',
+      },
+      Reverted: {
+        success: 'Customer reverted successfully',
+        error: 'Failed to revert customer',
+      },
+    };
+
     this.customerListService
-      .updateCustomerStatus(this.selectedCustomer, this.remarks, 'Approved')
+      .updateCustomerStatus(this.selectedCustomer, this.remarks, status)
       .subscribe({
         next: (res) => {
           if (res.responseCode === 'S100000') {
             this.alertService.showSuccessMessage(
-              'Customer approved successfully'
+              statusMessages[status].success
             );
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
+            this.resetPaginationAndRefresh();
           } else {
-            this.alertService.showErrorMessage('Failed to approve customer');
+            this.alertService.showErrorMessage(statusMessages[status].error);
           }
         },
         error: () => {
-          this.alertService.showErrorMessage('Failed to approve customer');
+          this.alertService.showErrorMessage(statusMessages[status].error);
         },
         complete: () => {
           this.displayDialog = false;
         },
       });
+  }
+
+  onApprove() {
+    this.onStatusUpdate('Approved');
   }
 
   onReject() {
-    this.customerListService
-      .updateCustomerStatus(this.selectedCustomer, this.remarks, 'Rejected')
-      .subscribe({
-        next: (res) => {
-          if (res.responseCode === 'S100000') {
-            this.alertService.showSuccessMessage(
-              'Customer rejected successfully'
-            );
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
-          } else {
-            this.alertService.showErrorMessage('Failed to reject customer');
-          }
-        },
-        error: () => {
-          this.alertService.showErrorMessage('Failed to reject customer');
-        },
-        complete: () => {
-          this.displayDialog = false;
-        },
-      });
+    this.onStatusUpdate('Rejected');
   }
 
   onRevert() {
-    this.customerListService
-      .updateCustomerStatus(this.selectedCustomer, this.remarks, 'Reverted')
-      .subscribe({
-        next: (res) => {
-          if (res.responseCode === 'S100000') {
-            this.alertService.showSuccessMessage(
-              'Customer reverted successfully'
-            );
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
-          } else {
-            this.alertService.showErrorMessage('Failed to revert customer');
-          }
-        },
-        error: () => {
-          this.alertService.showErrorMessage('Failed to revert customer');
-        },
-        complete: () => {
-          this.displayDialog = false;
-        },
-      });
+    this.onStatusUpdate('Reverted');
+  }
+
+  private resetPaginationAndRefresh() {
+    // Reset pagination to first page
+    this.queryModel.pageNumber = 0;
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+    this.getList();
   }
 
   onFilter(op: OverlayPanel, event: Event) {

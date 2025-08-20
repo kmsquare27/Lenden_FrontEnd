@@ -155,13 +155,4 @@ export class JournalListComponent {
       },
     });
   }
-
-  // downloadFile(res: any) {
-  //   const fileName = `Journal Report ${new Date().toISOString().split('T')[0]}`;
-  //   const blob = new Blob([res], { type: 'application/xlsx' });
-  //   const file = new File([blob], fileName + '.xlsx', {
-  //     type: 'application/xlsx',
-  //   });
-  //   saveAs(file);
-  // }
 }
