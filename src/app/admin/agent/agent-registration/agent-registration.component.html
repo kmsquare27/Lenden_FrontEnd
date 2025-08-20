@@ -453,6 +453,7 @@
               </label>
               <!-- [readonlyInput]="true" -->
               <!-- [disabled]="isEditMode" -->
+              <!-- 'opacity-50 cursor-not-allowed': isEditMode -->
               <p-calendar
                 formControlName="dob"
                 [showIcon]="true"
@@ -464,7 +465,6 @@
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['dob'].touched &&
                     basicInfoForm.controls['dob'].invalid,
-                  'opacity-50 cursor-not-allowed': isEditMode
                 }"
               >
               </p-calendar>
