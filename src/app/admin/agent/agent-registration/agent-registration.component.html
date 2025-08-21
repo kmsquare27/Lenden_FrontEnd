@@ -328,29 +328,30 @@
                 >Full Name is required</span
               >
             </div>
+                <!-- [readonly]="isEditMode"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }" -->
             <div>
               <label for="nid" class="block font-semibold">
-                NID <span class="text-red-400">*</span>
+                NID
+                <!--TODO <span class="text-red-400">*</span> -->
               </label>
               <input
                 id="nid"
                 formControlName="nid"
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                [readonly]="isEditMode"
-                [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
-                }"
               />
 
-              <span
+              <!--TODO <span
                 *ngIf="
                   basicInfoForm.controls['nid'].touched &&
                   basicInfoForm.controls['nid'].hasError('required')
                 "
                 class="text-red-500 text-sm"
                 >NID is required</span
-              >
+              > -->
 
               <span
                 *ngIf="

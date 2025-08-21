@@ -373,9 +373,12 @@
               </small>
             </div>
             <!-- NID -->
+            <!--TODO 'bg-gray-100 cursor-not-allowed': isEditMode -->
+            <!--TODO [readonly]="isEditMode" -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                NID <span class="text-red-500">*</span>
+                NID
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -386,12 +389,10 @@
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['nid'].touched &&
                     basicInfoForm.controls['nid'].invalid,
-                  'bg-gray-100 cursor-not-allowed': isEditMode
                 }"
-                [readonly]="isEditMode"
               />
               <div class="mt-1">
-                <small
+                <!--TODO <small
                   class="text-red-500 block"
                   *ngIf="
                     basicInfoForm.controls['nid'].touched &&
@@ -399,7 +400,7 @@
                   "
                 >
                   NID is required
-                </small>
+                </small> -->
                 <small
                   class="text-red-500 block"
                   *ngIf="

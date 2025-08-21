@@ -186,7 +186,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       nid: [
         '',
         [
-          Validators.required,
           Validators.pattern('^[0-9]+$'),
           this.nidlengthvalidation.nidLengthValidator(),
         ],
@@ -335,8 +334,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
       // Make phone, NID, and DOB read-only in edit mode
-      // const readOnlyFields = ['phone', 'nid', 'dob'];
-      const readOnlyFields = ['phone', 'nid'];
+      //TODO const readOnlyFields = ['phone', 'nid', 'dob'];
+      const readOnlyFields = ['phone'];
       readOnlyFields.forEach((field) => {
         const control = this.basicInfoForm.get(field);
         if (control) {
@@ -1584,8 +1583,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     // Check Basic Info
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       // Skip read-only fields in edit mode
-      // if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
-      if (this.isEditMode && ['phone', 'nid'].includes(key)) {
+      //TODO if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+      if (this.isEditMode && ['phone'].includes(key)) {
         continue;
       }
 

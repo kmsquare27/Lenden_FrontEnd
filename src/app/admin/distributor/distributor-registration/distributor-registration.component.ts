@@ -165,14 +165,22 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
+      //TODO: NID fileds will be set required according to client instruction
       nid: [
         '',
         [
-          Validators.required,
           Validators.pattern('^[0-9]+$'),
           this.nidlengthvalidation.nidLengthValidator(),
         ],
       ],
+      // nid: [
+      //   '',
+      //   [
+      //     Validators.required,
+      //     Validators.pattern('^[0-9]+$'),
+      //     this.nidlengthvalidation.nidLengthValidator(),
+      //   ],
+      // ],
       email: ['', [Validators.email]],
       dob: ['', [Validators.required, AgeValidatorService.validate()]],
       presentaddress: ['', Validators.required],
@@ -342,7 +350,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
       // Make phone, NID, and DOB read-only in edit mode
-      const readOnlyFields = ['phone', 'nid'];
+      const readOnlyFields = ['phone'];
       // const readOnlyFields = ['phone', 'nid', 'dob'];
       readOnlyFields.forEach((field) => {
         const control = this.basicInfoForm.get(field);
@@ -999,7 +1007,7 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       // Skip read-only fields in edit mode
       // if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
-      if (this.isEditMode && ['phone', 'nid'].includes(key)) {
+      if (this.isEditMode && ['phone'].includes(key)) {
         continue;
       }
 
