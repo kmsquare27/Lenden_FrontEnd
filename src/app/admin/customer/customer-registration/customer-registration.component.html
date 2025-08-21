@@ -177,15 +177,15 @@
               <label for="phone" class="block font-semibold">
                 Phone <span class="text-red-400">*</span>
               </label>
+                <!-- [readonly]="isEditMode"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }" -->
               <input
                 id="phone"
                 formControlName="phone"
                 type="tel"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                [readonly]="isEditMode"
-                [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
-                }"
                 (input)="onPhoneChange()"
               />
               <span
@@ -243,15 +243,15 @@
               <label for="nid" class="block font-semibold">
                 NID <span class="text-red-400">*</span>
               </label>
+                <!-- [readonly]="isEditMode"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }" -->
               <input
                 id="nid"
                 formControlName="nid"
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                [readonly]="isEditMode"
-                [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
-                }"
               />
 
               <span
@@ -353,6 +353,14 @@
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Date of Birth <span class="text-red-500">*</span>
               </label>
+              <!-- [readonlyInput]="true"
+              [disabled]="isEditMode" -->
+                <!-- [ngClass]="{
+                  'ng-invalid ng-dirty':
+                    basicInfoForm.controls['dob'].touched &&
+                    basicInfoForm.controls['dob'].invalid,
+                  'opacity-50 cursor-not-allowed': isEditMode
+                }" -->
               <p-calendar
                 formControlName="dob"
                 [showIcon]="true"
@@ -360,14 +368,6 @@
                 styleClass="w-full"
                 [defaultDate]="defaultCalendarDate"
                 [maxDate]="defaultCalendarDate"
-                [readonlyInput]="true"
-                [disabled]="isEditMode"
-                [ngClass]="{
-                  'ng-invalid ng-dirty':
-                    basicInfoForm.controls['dob'].touched &&
-                    basicInfoForm.controls['dob'].invalid,
-                  'opacity-50 cursor-not-allowed': isEditMode
-                }"
               >
               </p-calendar>
               <small
