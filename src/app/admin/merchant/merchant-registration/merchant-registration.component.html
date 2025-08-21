@@ -1436,7 +1436,8 @@
             <!-- Tax ID Number -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Tax ID Number <span class="text-red-500">*</span>
+                Tax ID Number
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1449,12 +1450,12 @@
                     licenseInfoForm.get('taxIdNumber')?.invalid
                 }"
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="hasError('taxIdNumber', 'required')"
               >
                 Tax ID Number is required
-              </small>
+              </small> -->
             </div>
           </div>
         </div>
