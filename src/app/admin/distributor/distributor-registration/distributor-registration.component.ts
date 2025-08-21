@@ -342,7 +342,8 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
       // Make phone, NID, and DOB read-only in edit mode
-      const readOnlyFields = ['phone', 'nid', 'dob'];
+      const readOnlyFields = ['phone'];
+      // const readOnlyFields = ['phone', 'nid', 'dob'];
       readOnlyFields.forEach((field) => {
         const control = this.basicInfoForm.get(field);
         if (control) {
@@ -997,7 +998,8 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     // Check Basic Info (exclude read-only fields in edit mode)
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       // Skip read-only fields in edit mode
-      if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+      // if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+      if (this.isEditMode && ['phone'].includes(key)) {
         continue;
       }
 

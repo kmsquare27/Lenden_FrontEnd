@@ -1,6 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import * as saveAs from 'file-saver';
+import { Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -41,10 +40,10 @@ export class JournalListComponent {
 
   fromDate: any = new Date();
   toDate: any = new Date();
+  reportedDate: any;
 
   constructor(
     public router: Router,
-    private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private commonService: CommonService,
     private journalService: JournalService,
@@ -132,20 +131,31 @@ export class JournalListComponent {
     this.minDate = new Date(this.queryModel.fromDate);
   }
 
-  exportJournalReport() {
-    this.params.glAccountId = this.queryModel.glAccountId;
-    this.params.transactionId = this.queryModel.transactionId;
-    this.params.fromDate = this.queryModel.fromDate;
-    this.params.toDate = this.queryModel.toDate;
+  exportJournalReport(op?: OverlayPanel) {
+    if (!this.reportedDate) {
+      this.alertService.showCommonAlertMessage(
+        'Reported date is required',
+        'VALIDATION'
+      );
+      return;
+    }
+
+    const dateStr = this.commonService
+      .getUTCDate(this.reportedDate)
+      .toISOString()
+      .split('T')[0];
+
+    this.params.fromDate = dateStr;
+    this.params.toDate = dateStr;
 
     this.journalService.exportJournalEntries(this.params).subscribe({
       next: (res: any) => {
-        this.downloadFile(res);
-        if (res.body.responseCode !== 'S100000') {
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
+            res.responseMessage,
+            res.responseCode
           );
+          op?.hide();
         }
       },
       error: (err: any) => {
@@ -157,12 +167,9 @@ export class JournalListComponent {
     });
   }
 
-  downloadFile(res: any) {
-    const fileName = `Journal Report ${new Date().toISOString().split('T')[0]}`;
-    const blob = new Blob([res], { type: 'application/xlsx' });
-    const file = new File([blob], fileName + '.xlsx', {
-      type: 'application/xlsx',
-    });
-    saveAs(file);
+  onExportReset(op: OverlayPanel, event: Event) {
+    this.params = new JournalExport();
+    this.reportedDate = null;
+    op.hide();
   }
 }
