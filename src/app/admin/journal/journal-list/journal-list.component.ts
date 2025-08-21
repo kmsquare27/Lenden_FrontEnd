@@ -41,6 +41,7 @@ export class JournalListComponent {
 
   fromDate: any = new Date();
   toDate: any = new Date();
+  reportedDate: any;
 
   constructor(
     public router: Router,
@@ -132,11 +133,22 @@ export class JournalListComponent {
     this.minDate = new Date(this.queryModel.fromDate);
   }
 
-  exportJournalReport() {
-    this.params.glAccountId = this.queryModel.glAccountId;
-    this.params.transactionId = this.queryModel.transactionId;
-    this.params.fromDate = this.queryModel.fromDate;
-    this.params.toDate = this.queryModel.toDate;
+  exportJournalReport(op?: OverlayPanel) {
+    if (!this.reportedDate) {
+      this.alertService.showCommonAlertMessage(
+        'Reported date is required',
+        'VALIDATION'
+      );
+      return;
+    }
+
+    const dateStr = this.commonService
+      .getUTCDate(this.reportedDate)
+      .toISOString()
+      .split('T')[0];
+
+    this.params.fromDate = dateStr;
+    this.params.toDate = dateStr;
 
     this.journalService.exportJournalEntries(this.params).subscribe({
       next: (res: any) => {
@@ -145,6 +157,7 @@ export class JournalListComponent {
             res.responseMessage,
             res.responseCode
           );
+          op?.hide();
         }
       },
       error: (err: any) => {
@@ -154,5 +167,11 @@ export class JournalListComponent {
         );
       },
     });
+  }
+
+  onExportReset(op: OverlayPanel, event: Event) {
+    this.params = new JournalExport();
+    this.reportedDate = null;
+    op.hide();
   }
 }
