@@ -1,13 +1,13 @@
 <div class="col-12">
-  <div class="card" *ngIf="statusForm">
+  <div class="card min-h-screen" *ngIf="statusForm">
     <div class="card-body">
       <!-- Header Section -->
       <div class="row align-items-center mb-1">
         <div class="col">
           <div class="d-flex align-items-center">
-            <i class="mdi mdi-account-cog text-primary me-3" style="font-size: 2rem;"></i>
+            <i class="mdi mdi-account-cog text-primary me-3" style="font-size: 4rem;"></i>
             <div>
-              <h3 class="mb-0 text-dark fw-bold">Perform Updates: Wallet Status, Group Assignment, and Device
+              <h3 class="mb-0 text-dark fw-bold">Perform Updates: Wallet Status and Device
                 Blacklisting</h3>
               <p class="text-muted mb-0" *ngIf="customerInfo?.userIdentity">
                 Phone: {{customerInfo?.userIdentity}}
