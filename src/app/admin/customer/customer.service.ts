@@ -449,4 +449,27 @@ export class CustomerService {
 
     return this.tempRequestService.makeRequest(payload);
   }
+
+  checkUpdateValidation({
+    phoneNo,
+    newUserIdentity,
+    nid,
+  }: {
+    phoneNo: string;
+    newUserIdentity: string;
+    nid: string;
+  }): Observable<any> {
+    return this.http.post<any>(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/paper-kyc/validate-user'
+      )}/${phoneNo}`,
+      {
+        newUserIdentity,
+        nid,
+      },
+      {
+        observe: 'response',
+      }
+    );
+  }
 }
