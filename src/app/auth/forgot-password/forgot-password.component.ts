@@ -132,8 +132,6 @@ export class ForgotPasswordComponent implements OnInit {
   }
 
   renderRecaptcha() {
-    console.log('Rendering reCAPTCHA...');
-    console.log('Site key:', '6LfRTK0rAAAAAOnErUL5vGWZMPb5GZ5EwYNNJx1s');
     setTimeout(() => {
       if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
         const recaptchaContainer = document.getElementById(
@@ -143,7 +141,7 @@ export class ForgotPasswordComponent implements OnInit {
           recaptchaContainer.innerHTML = '';
 
           this.recaptchaWidgetId = grecaptcha.render('recaptcha-container', {
-            sitekey: '6LfRTK0rAAAAAOnErUL5vGWZMPb5GZ5EwYNNJx1s',
+            sitekey: '6LfEUK0rAAAAABcwmZk7fZh7G22MK2Ck0RoFSi_m',
             theme: 'light',
             size: 'normal',
             callback: (response: string) => {
