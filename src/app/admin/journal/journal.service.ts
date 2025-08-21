@@ -51,7 +51,7 @@ export class JournalService {
   }
   exportJournalEntries(query:any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
-    return this.http.get(`${this.resourceUrl}/all/export?${options}`, { responseType: 'arraybuffer' });
+    return this.http.get(`${this.resourceUrl}/all/export?${options}`);
   }
 
 
