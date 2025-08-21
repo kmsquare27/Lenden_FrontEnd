@@ -88,6 +88,7 @@ export class ForgotPasswordComponent implements OnInit {
 
   ngOnInit() {
     this.getForgotPasswordConfig();
+    this.updateRecaptchaValidation();
   }
   ngOnDestroy() {
     this.resetRecaptcha();
@@ -113,6 +114,7 @@ export class ForgotPasswordComponent implements OnInit {
     });
   }
   loadRecaptchaScript() {
+    console.log('Loading reCAPTCHA script...');
     if (document.getElementById('recaptcha-script')) {
       this.renderRecaptcha();
       return;
@@ -130,23 +132,38 @@ export class ForgotPasswordComponent implements OnInit {
   }
 
   renderRecaptcha() {
-    // Wait a bit for the DOM to be ready
+    console.log('Rendering reCAPTCHA...');
+    console.log('Site key:', '6LfRTK0rAAAAAOnErUL5vGWZMPb5GZ5EwYNNJx1s');
     setTimeout(() => {
       if (typeof grecaptcha !== 'undefined' && grecaptcha.render) {
         const recaptchaContainer = document.getElementById(
           'recaptcha-container'
         );
         if (recaptchaContainer) {
+          recaptchaContainer.innerHTML = '';
+
           this.recaptchaWidgetId = grecaptcha.render('recaptcha-container', {
-            sitekey: '6LdKMqIrAAAAAPjHMs6Z9XftnjD5UO5A_G01ASwM',
+            sitekey: '6LfRTK0rAAAAAOnErUL5vGWZMPb5GZ5EwYNNJx1s',
+            theme: 'light',
+            size: 'normal',
             callback: (response: string) => {
+              console.log('reCAPTCHA response:', response);
               this.forgotPasswordForm.get('recaptcha')?.setValue(response);
+              this.forgotPasswordForm.get('recaptcha')?.markAsTouched();
             },
             'expired-callback': () => {
+              console.log('reCAPTCHA expired');
               this.forgotPasswordForm.get('recaptcha')?.setValue('');
+              this.forgotPasswordForm
+                .get('recaptcha')
+                ?.setErrors({ expired: true });
             },
             'error-callback': () => {
+              console.log('reCAPTCHA error');
               this.forgotPasswordForm.get('recaptcha')?.setValue('');
+              this.forgotPasswordForm
+                .get('recaptcha')
+                ?.setErrors({ error: true });
             },
           });
         }
@@ -158,6 +175,17 @@ export class ForgotPasswordComponent implements OnInit {
     if (this.recaptchaWidgetId !== null && typeof grecaptcha !== 'undefined') {
       grecaptcha.reset(this.recaptchaWidgetId);
     }
+  }
+  private updateRecaptchaValidation() {
+    if (this.resetPasswordConfig?.captchaEnabled) {
+      this.forgotPasswordForm
+        .get('recaptcha')
+        ?.setValidators([Validators.required]);
+    } else {
+      this.forgotPasswordForm.get('recaptcha')?.clearValidators();
+      this.forgotPasswordForm.get('recaptcha')?.setValue('DISABLED');
+    }
+    this.forgotPasswordForm.get('recaptcha')?.updateValueAndValidity();
   }
 
   sendVerificationCode() {
