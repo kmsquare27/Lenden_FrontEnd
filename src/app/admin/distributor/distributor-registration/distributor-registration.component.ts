@@ -165,22 +165,14 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
-      //TODO: NID fileds will be set required according to client instruction
       nid: [
         '',
         [
+          Validators.required,
           Validators.pattern('^[0-9]+$'),
           this.nidlengthvalidation.nidLengthValidator(),
         ],
       ],
-      // nid: [
-      //   '',
-      //   [
-      //     Validators.required,
-      //     Validators.pattern('^[0-9]+$'),
-      //     this.nidlengthvalidation.nidLengthValidator(),
-      //   ],
-      // ],
       email: ['', [Validators.email]],
       dob: ['', [Validators.required, AgeValidatorService.validate()]],
       presentaddress: ['', Validators.required],

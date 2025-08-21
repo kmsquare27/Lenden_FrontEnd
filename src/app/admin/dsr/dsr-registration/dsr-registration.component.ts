@@ -171,6 +171,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       nid: [
         '',
         [
+          Validators.required,
           Validators.pattern('^[0-9]+$'),
           this.nidlengthvalidation.nidLengthValidator(),
         ],
@@ -352,7 +353,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
-      //TODO Make phone, NID, and DOB read-only in edit mode
+      // Make phone, NID, and DOB read-only in edit mode
       const readOnlyFields = ['phone'];
       // const readOnlyFields = ['phone', 'nid', 'dob'];
       readOnlyFields.forEach((field) => {

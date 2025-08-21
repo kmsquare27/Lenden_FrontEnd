@@ -334,8 +334,7 @@
                 }" -->
             <div>
               <label for="nid" class="block font-semibold">
-                NID
-                <!--TODO <span class="text-red-400">*</span> -->
+                NID <span class="text-red-400">*</span>
               </label>
               <input
                 id="nid"
@@ -344,14 +343,14 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
 
-              <!--TODO <span
+              <span
                 *ngIf="
                   basicInfoForm.controls['nid'].touched &&
                   basicInfoForm.controls['nid'].hasError('required')
                 "
                 class="text-red-500 text-sm"
                 >NID is required</span
-              > -->
+              >
 
               <span
                 *ngIf="

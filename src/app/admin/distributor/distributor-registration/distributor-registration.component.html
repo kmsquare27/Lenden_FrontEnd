@@ -240,8 +240,7 @@
             <!--TODO [readonly]="isEditMode" -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                NID
-                <!-- <span class="text-red-500">*</span> -->
+                NID <span class="text-red-500">*</span>
               </label>
               <input
                 pInputText
@@ -255,7 +254,7 @@
                 }"
               />
               <div class="mt-1">
-                <!--TODO  <small
+                <small
                   class="text-red-500 block"
                   *ngIf="
                     basicInfoForm.controls['nid'].touched &&
@@ -263,7 +262,7 @@
                   "
                 >
                   NID is required
-                </small> -->
+                </small>
                 <small
                   class="text-red-500 block"
                   *ngIf="
