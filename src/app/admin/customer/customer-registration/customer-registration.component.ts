@@ -222,28 +222,10 @@ export class CustomerRegistrationComponent implements OnInit {
 
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
-      if (this.originalData.ekycData.userLevel === 5) {
-        this.basicInfoForm.get('phone')?.enable();
-        this.basicInfoForm.get('nid')?.enable();
-        this.basicInfoForm.get('dob')?.enable();
-        this.basicInfoForm
-          .get('phone')
-          ?.valueChanges.subscribe((phoneValue) => {
-            if (phoneValue) {
-              this.walletNo = phoneValue;
-              this.basicInfoForm.patchValue(
-                {
-                  walletNo: phoneValue,
-                },
-                { emitEvent: false }
-              );
-            }
-          });
-      } else {
-        this.basicInfoForm.get('phone')?.disable();
-        this.basicInfoForm.get('nid')?.disable();
-        this.basicInfoForm.get('dob')?.disable();
-      }
+      // Disable phone, NID, and DOB fields in edit mode
+      this.basicInfoForm.get('phone')?.disable();
+      this.basicInfoForm.get('nid')?.disable();
+      this.basicInfoForm.get('dob')?.disable();
     }
   }
   private async populateFormWithCustomerData(customerData: any): Promise<void> {
@@ -468,12 +450,6 @@ export class CustomerRegistrationComponent implements OnInit {
 
   onPhoneChange(): void {
     if (!this.isEditMode) {
-      const phoneValue = this.basicInfoForm.get('phone')?.value;
-      this.walletNo = phoneValue;
-      this.basicInfoForm.patchValue({
-        walletNo: phoneValue,
-      });
-    } else if (this.originalData.ekycData.userLevel === 5) {
       const phoneValue = this.basicInfoForm.get('phone')?.value;
       this.walletNo = phoneValue;
       this.basicInfoForm.patchValue({
@@ -748,82 +724,24 @@ export class CustomerRegistrationComponent implements OnInit {
         this.alertService.showAlertMessage('No changes detected', 'WARNING');
         return;
       }
-      if (this.originalData.ekycData.userLevel === 5) {
-        this.customerService
-          .checkUpdateValidation({
-            phoneNo: this.originalData.phoneNo,
-            newUserIdentity: this.basicInfoForm.get('phone')?.value,
-            nid: this.basicInfoForm.get('nid')?.value,
-          })
-          .subscribe({
-            next: (res: any) => {
-              if (res.body.responseCode === 'S100000') {
-                const changedFields = removeNullAndUndefined(
-                  this.getChangedFields(this.originalData, formData)
-                );
-                this.customerService
-                  .updateCustomer(changedFields, this.originalData)
-                  .subscribe({
-                    next: (res: any) => {
-                      this.handleSubmitResponse(res);
-                    },
-                    error: (err: any) => {
-                      this.alertService.showCommonAlertMessage(
-                        err.error.responseMessage,
-                        err.error.responseCode
-                      );
-                    },
-                  });
-              } else {
-                this.alertService.showCommonAlertMessage(
-                  res.body.responseMessage,
-                  res.body.responseCode
-                );
-              }
-            },
-            error: (err: any) => {
-              this.alertService.showCommonAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            },
-          });
-      } else {
-        const changedFields = removeNullAndUndefined(
-          this.getChangedFields(this.originalData, formData)
-        );
-        this.customerService
-          .updateCustomer(changedFields, this.originalData)
-          .subscribe({
-            next: (res: any) => {
-              this.handleSubmitResponse(res);
-            },
-            error: (err: any) => {
-              this.alertService.showCommonAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            },
-          });
-      }
 
       // Only send changed fields in edit mode
-      // const changedFields = removeNullAndUndefined(
-      //   this.getChangedFields(this.originalData, formData)
-      // );
-      // this.customerService
-      //   .updateCustomer(changedFields, this.originalData)
-      //   .subscribe({
-      //     next: (res: any) => {
-      //       this.handleSubmitResponse(res);
-      //     },
-      //     error: (err: any) => {
-      //       this.alertService.showCommonAlertMessage(
-      //         err.error.responseMessage,
-      //         err.error.responseCode
-      //       );
-      //     },
-      //   });
+      const changedFields = removeNullAndUndefined(
+        this.getChangedFields(this.originalData, formData)
+      );
+      this.customerService
+        .updateCustomer(changedFields, this.originalData)
+        .subscribe({
+          next: (res: any) => {
+            this.handleSubmitResponse(res);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
     } else {
       this.customerService.onSubmit(formData).subscribe({
         next: (res: any) => {
@@ -892,7 +810,7 @@ export class CustomerRegistrationComponent implements OnInit {
               filter((response: any) => !!response?.data?.data)
             )
             .subscribe(() => {
-      
+              // Once post offices are loaded, set the postal code
               this.basicInfoForm.patchValue({
                 permanentPostalcode:
                   this.basicInfoForm.get('presentPostalcode')?.value,
@@ -1261,28 +1179,8 @@ export class CustomerRegistrationComponent implements OnInit {
         }
       }
     });
-    if (this.isEditMode && this.originalData?.ekycData?.userLevel === 5) {
-      const cur = this.basicInfoForm.getRawValue();
-      const init = this.initialFormValues?.basicInfo || {};
 
-      // phoneNo (top-level)
-      if (hasFieldChanged('phone', init.phone, cur.phone)) {
-        changes.phoneNo = normalizeValue(cur.phone);
-      }
-
-      // nid (ekycData)
-      if (hasFieldChanged('nid', init.nid, cur.nid)) {
-        changes.ekycData = { ...(changes.ekycData || {}) };
-        changes.ekycData.nid = normalizeValue(cur.nid);
-      }
-
-      // dob (ekycData) -> yyyy-mm-dd
-      if (hasFieldChanged('dob', init.dob, cur.dob)) {
-        changes.ekycData = { ...(changes.ekycData || {}) };
-        changes.ekycData.dob = moment(cur.dob).format('YYYY-MM-DD');
-      }
-    }
-
+    // Check phone number (only if not in edit mode)
     if (
       !this.isEditMode &&
       hasFieldChanged('phone', initialBasicInfo.phone, currentFormValues.phone)
