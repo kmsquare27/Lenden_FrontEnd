@@ -15,6 +15,8 @@ import { AggregatorTransactionReportDetailsComponent } from './aggregator-transa
 import { SettlementComponent } from './settlement/settlement.component';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
+import { AggregatorTransactionSummaryComponent } from './aggregator-transaction-summary/aggregator-transaction-summary.component';
+import { ChartModule } from 'primeng/chart';
 @NgModule({
   declarations: [
     ReconciliationMerchantListComponent,
@@ -24,6 +26,7 @@ import { DialogModule } from 'primeng/dialog';
     TcsReconciliationComponent,
     AggregatorTransactionReportComponent,
     AggregatorTransactionReportDetailsComponent,
+    AggregatorTransactionSummaryComponent,
     SettlementComponent,
   ],
   imports: [
@@ -32,6 +35,7 @@ import { DialogModule } from 'primeng/dialog';
     FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
+    ChartModule,
     ReconciliationRoutingModule,
     SharedModule,
     DialogModule,
