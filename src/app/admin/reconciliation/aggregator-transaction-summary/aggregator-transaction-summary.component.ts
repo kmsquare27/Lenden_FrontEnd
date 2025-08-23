@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ReconciliationService } from '../reconciliation.service';
 import { AggregatorTransactionSummaryDTOList, AggregatorTransactionSummaryResponse, EuphoriaTransactionDataList } from './aggregator-trasaction-summary.interface';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { OverlayPanel } from 'primeng/overlaypanel';
 
 @Component({
   selector: 'app-aggregator-transaction-summary',
@@ -13,6 +14,10 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
   aggregatorData: AggregatorTransactionSummaryDTOList[] = [];
   euphoriaData: EuphoriaTransactionDataList[] = [];
   comparisonData: any[] = [];
+
+  queryModel: any = {};
+  isResetting = false;
+
   formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   chartData: any = {};
@@ -55,50 +60,73 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
 
     const labels = this.comparisonData.map((row: any) => row.name);
 
-    const buildChart = (aggKey: string, eupKey: string) => ({
-      labels,
-      datasets: [
-        { label: 'Aggregator', data: this.comparisonData.map((r: any) => r.aggregator?.[aggKey] || 0) },
-        { label: 'Euphoria', data: this.comparisonData.map((r: any) => r.euphoria?.[eupKey] || 0) }
-      ]
-    });
+    // const buildChart = (aggKey: string, eupKey: string) => ({
+    //   labels,
+    //   datasets: [
+    //     { label: 'Aggregator', data: this.comparisonData.map((r: any) => r.aggregator?.[aggKey] || 0) },
+    //     { label: 'Euphoria', data: this.comparisonData.map((r: any) => r.euphoria?.[eupKey] || 0) }
+    //   ]
+    // });
 
-    this.chartData = {
-      total: buildChart('totalAmount', 'totalAmount'),
-      success: buildChart('successAmount', 'successAmount'),
-      pending: buildChart('pendingAmount', 'pendingAmount'),
-      failed: buildChart('failedAmount', 'failedAmount'),
-      refund: buildChart('refundAmount', 'refundAmount'),
-      unreconciled: buildChart('totalUnReconciledCount', 'refundAmount') // euphoria has no unreconciled
-    };
+    // this.chartData = {
+    //   total: buildChart('totalAmount', 'totalAmount'),
+    //   success: buildChart('successAmount', 'successAmount'),
+    //   pending: buildChart('pendingAmount', 'pendingAmount'),
+    //   failed: buildChart('failedAmount', 'failedAmount'),
+    //   refund: buildChart('refundAmount', 'refundAmount'),
+    //   unreconciled: buildChart('totalUnReconciledCount', 'refundAmount') // euphoria has no unreconciled
+    // };
 
 
-      this.chartOptions = {
-        // indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        aspectRatio: 0.5,
-        plugins: {
-          legend: {
-            position: 'top'
-          },
-          tooltip: {
-            mode: 'index',
-            intersect: false
-          }
-        },
-        scales: {
-          x: {
-            beginAtZero: true
-          },
-          y: {
-            ticks: {
-              autoSkip: false,
-              maxRotation: 0
-            }
-          }
-        }
-    };
+    //   this.chartOptions = {
+    //     // indexAxis: 'y',
+    //     responsive: true,
+    //     maintainAspectRatio: false,
+    //     aspectRatio: 0.5,
+    //     plugins: {
+    //       legend: {
+    //         position: 'top'
+    //       },
+    //       tooltip: {
+    //         mode: 'index',
+    //         intersect: false
+    //       }
+    //     },
+    //     scales: {
+    //       x: {
+    //         beginAtZero: true
+    //       },
+    //       y: {
+    //         ticks: {
+    //           autoSkip: false,
+    //           maxRotation: 0
+    //         }
+    //       }
+    //     }
+    // };
   }
+
+   onFilter(op: OverlayPanel, event: any) {
+      event.preventDefault();
+      if (
+        this.queryModel.fromDate ||
+        this.queryModel.toDate
+      ) {
+        // this.getAggregatorTransactionReport();
+      }
+      op.hide();
+    }
+
+    onReset(op: OverlayPanel, event: any) {
+      event.preventDefault();
+      this.isResetting = true;
+      // this.getAggregatorTransactionReport();
+      // if (this.dataTable) {
+      //   this.dataTable.reset();
+      // }
+      this.isResetting = false;
+      op.hide();
+    }
+
 
 }
