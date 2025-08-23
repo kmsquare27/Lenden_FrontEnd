@@ -26,6 +26,10 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
   constructor(private reconciliationService: ReconciliationService) {}
 
   ngOnInit(): void {
+    this.getAggregatorTransactionSummary();
+  }
+
+  getAggregatorTransactionSummary() {
     this.reconciliationService.getTransactionSummary().subscribe({
       next: (res: AggregatorTransactionSummaryResponse) => {
         this.aggregatorData = res.data.aggregatorTransactionSummaryDTOList ?? [];
@@ -36,7 +40,29 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
     });
   }
 
-  formatTransactionSummary() {
+   onFilter(op: OverlayPanel, event: any) {
+      event.preventDefault();
+      if (
+        this.queryModel.fromDate ||
+        this.queryModel.toDate
+      ) {
+        this.getAggregatorTransactionSummary();
+      }
+      op.hide();
+    }
+
+    onReset(op: OverlayPanel, event: any) {
+      event.preventDefault();
+      this.isResetting = true;
+      this.getAggregatorTransactionSummary();
+      // if (this.dataTable) {
+      //   this.dataTable.reset();
+      // }
+      this.isResetting = false;
+      op.hide();
+    }
+
+  private formatTransactionSummary() {
     const map: any = {};
 
     this.aggregatorData.forEach(a => {
@@ -105,28 +131,4 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
     //     }
     // };
   }
-
-   onFilter(op: OverlayPanel, event: any) {
-      event.preventDefault();
-      if (
-        this.queryModel.fromDate ||
-        this.queryModel.toDate
-      ) {
-        // this.getAggregatorTransactionReport();
-      }
-      op.hide();
-    }
-
-    onReset(op: OverlayPanel, event: any) {
-      event.preventDefault();
-      this.isResetting = true;
-      // this.getAggregatorTransactionReport();
-      // if (this.dataTable) {
-      //   this.dataTable.reset();
-      // }
-      this.isResetting = false;
-      op.hide();
-    }
-
-
 }
