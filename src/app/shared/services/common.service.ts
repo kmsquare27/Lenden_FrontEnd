@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { LazyLoadEvent } from 'primeng/api';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { QueryModel } from '../common/query.model';
 import { ResponseCodeEnum } from '../Entity/response.enum';
@@ -12,6 +12,8 @@ import { IMAGE_BASE_URL } from '../common/common.constant';
   providedIn: 'root',
 })
 export class CommonService {
+  unsubscribe$ = new Subject<boolean>();
+
   accountStatus = [
     { value: 1, name: 'Active' },
     { value: 2, name: 'Password Need To Reset' },
