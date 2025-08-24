@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
@@ -14,9 +14,9 @@ import {
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
 } from 'src/app/shared/common/common.constant';
-import { EmoneyUploadedDocumentDetailsComponent } from '../emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-emoney-request-pending-list',
@@ -34,7 +34,6 @@ export class EmoneyRequestPendingListComponent {
 
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
-  // page = 1;
   totalSize = 0;
 
   status = [
@@ -60,8 +59,8 @@ export class EmoneyRequestPendingListComponent {
     public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationService,
-    private emoneyService: EmoneyService
+    private emoneyService: EmoneyService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -110,6 +109,8 @@ export class EmoneyRequestPendingListComponent {
     if (
       this.queryModel.bankName ||
       this.queryModel.userIdentity ||
+      this.queryModel.tnxRefNo ||
+      this.queryModel.toAccountNumber ||
       (this.queryModel.fromDate && this.queryModel.toDate)
     ) {
       this.queryModel.pageNumber = 0;
@@ -142,143 +143,104 @@ export class EmoneyRequestPendingListComponent {
     return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
   }
 
-  protected async downloadDocument(doc: any, req?: any): Promise<void> {
+  protected downloadDocument(doc: any, req?: any): void {
     if (!doc?.path) return;
-
-    try {
-      const res = await fetch(doc.path, { mode: 'cors' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const blob = await res.blob();
-
-      const cd = res.headers.get('content-disposition');
-      const headerName = this.parseContentDispositionFilename(cd);
-      const filename = this.buildFileName(doc, req, headerName, blob.type);
-      const safeName = this.cleanDisplayName(filename);
-
-      const blobUrl = window.URL.createObjectURL(blob);
-      const a = window.document.createElement('a');
-      a.href = blobUrl;
-      a.download = safeName;
-      window.document.body.appendChild(a);
-      a.click();
-      window.document.body.removeChild(a);
-      window.URL.revokeObjectURL(blobUrl);
-    } catch {
-      const a = window.document.createElement('a');
-      a.href = doc.path;
-      a.download = this.cleanDisplayName(this.buildFileName(doc, req));
-      a.target = '_blank';
-      window.document.body.appendChild(a);
-      a.click();
-      window.document.body.removeChild(a);
-    }
-  }
-
-  private parseContentDispositionFilename(
-    cd: string | null
-  ): string | undefined {
-    if (!cd) return undefined;
-    const utf8 = cd.match(/filename\*=UTF-8''([^;]+)/i);
-    if (utf8?.[1]) return decodeURIComponent(utf8[1]);
-    const quoted = cd.match(/filename="([^"]+)"/i);
-    if (quoted?.[1]) return quoted[1];
-    const plain = cd.match(/filename=([^;]+)/i);
-    if (plain?.[1]) return plain[1];
-    return undefined;
-  }
-
-  private buildFileName(
-    doc: any,
-    req?: any,
-    headerName?: string,
-    mime?: string
-  ): string {
-    const urlBase = this.urlBaseName(doc?.path);
-    let base =
-      headerName ||
-      doc?.fileName ||
-      doc?.type ||
-      urlBase ||
-      (req?.tnxRefNo || req?.userIdentity || 'document').toString();
-
-    base = this.sanitizeFileName(base);
-
-    const hasExt = /\.[a-z0-9]{2,6}$/i.test(base);
-    if (!hasExt) {
-      const ext =
-        this.extFrom(doc?.type) ||
-        this.extFrom(urlBase) ||
-        this.extFromMime(mime) ||
-        'jpg';
-      base = `${base}.${ext}`;
-    }
-    return base;
-  }
-
-  private urlBaseName(url?: string): string | undefined {
-    if (!url) return undefined;
-    try {
-      const u = new URL(url);
-      const last = u.pathname.split('/').pop() || '';
-      return last || undefined;
-    } catch {
-      const last = url.split('?')[0].split('#')[0].split('/').pop() || '';
-      return last || undefined;
-    }
-  }
-
-  private extFrom(name?: string): string | undefined {
-    if (!name) return undefined;
-    const clean = name.split('?')[0].split('#')[0];
-    const last = clean.split('/').pop() || clean;
-    const dot = last.lastIndexOf('.');
-    return dot > -1 ? last.substring(dot + 1).toLowerCase() : undefined;
-  }
-
-  private extFromMime(mime?: string): string | undefined {
-    switch ((mime || '').toLowerCase()) {
-      case 'image/jpeg':
-        return 'jpg';
-      case 'image/png':
-        return 'png';
-      case 'image/svg+xml':
-        return 'svg';
-      case 'image/webp':
-        return 'webp';
-      default:
-        return undefined;
-    }
-  }
-
-  private sanitizeFileName(name: string): string {
-    return name
-      .replace(/[\\/:*?"<>|]+/g, '-')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  private cleanDisplayName(name: string): string {
-    if (!name) return 'document';
-    const m = name.match(/\.([a-z0-9]{2,6})$/i);
-    const ext = m ? m[0] : '';
-    let stem = ext ? name.slice(0, -ext.length) : name;
-    stem = stem.replace(/\s*\(\d+\)\s*$/, '');
-    stem = stem.replace(/(^|[_\-\s])REC(?=($|[_\-\s]))/gi, '$1');
-    stem = stem
-      .replace(/^[_\-\s]+|[_\-\s]+$/g, '')
-      .replace(/[_\-\s]{2,}/g, ' ');
-
-    const cleaned = (stem || 'document') + (ext || '');
-    return this.sanitizeFileName(cleaned);
-  }
-
-  protected showDetails(data: any) {
-    this.ref = this.dialogService.open(EmoneyUploadedDocumentDetailsComponent, {
-      data,
-      header: 'Uploaded Documents',
-      width: '70%',
-      maximizable: true,
+    const filename = this.getSimpleFileName(doc, req);
+    this.http.get(doc.path, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: () => {
+        const link = document.createElement('a');
+        link.href = doc.path;
+        link.download = filename;
+        link.target = '_blank';
+        link.click();
+      },
     });
+  }
+
+  private getSimpleFileName(doc: any, req?: any): string {
+    let name = doc?.type || doc?.fileName || 'document';
+    if (req?.tnxRefNo) {
+      name = `${req.tnxRefNo}_${name}`;
+    }
+    if (!name.includes('.')) {
+      const ext = this.getFileExtension(doc?.path) || 'jpg';
+      name = `${name}.${ext}`;
+    }
+    return name.replace(/[<>:"/\\|?*]/g, '_');
+  }
+
+  private getFileExtension(path?: string): string | null {
+    if (!path) return null;
+    const match = path.match(/\.([a-zA-Z0-9]+)(\?|$)/);
+    return match ? match[1].toLowerCase() : null;
+  }
+
+  protected copyToClipboard(text: string, event: Event): void {
+    event.stopPropagation();
+    this.copyingFields.add(text);
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(text)
+        .then(() => {
+          this.showCopySuccess();
+          this.resetCopyState(text);
+        })
+        .catch(() => {
+          this.showCopyError();
+          this.copyingFields.delete(text);
+        });
+    } else {
+      // For non-secure contexts, show user-friendly message
+      this.alertService.showAlertMessage(
+        'INFO',
+        'Copy not supported in this context. Please copy manually.'
+      );
+      this.copyingFields.delete(text);
+    }
+  }
+
+  private resetCopyState(text: string): void {
+    setTimeout(() => {
+      this.copyingFields.delete(text);
+    }, 2000);
+  }
+
+  private showCopySuccess(): void {
+    this.alertService.showSuccessMessage(
+      'Text copied to clipboard!',
+      'Copied!'
+    );
+  }
+
+  private showCopyError(): void {
+    this.alertService.showErrorMessage('Failed to copy to clipboard');
+  }
+  private copyingFields = new Set<string>();
+
+  protected getCopyButtonIcon(fieldValue: string): string {
+    if (this.copyingFields.has(fieldValue)) {
+      return 'pi pi-check';
+    }
+    return 'pi pi-copy';
+  }
+
+  protected getCopyButtonTooltip(fieldValue: string): string {
+    if (this.copyingFields.has(fieldValue)) {
+      return 'Copied!';
+    }
+    return 'Copy to clipboard';
+  }
+
+  protected isCopying(fieldValue: string): boolean {
+    return this.copyingFields.has(fieldValue);
   }
 
   updateRequestStatus(request: any) {

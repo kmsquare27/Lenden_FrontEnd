@@ -34,13 +34,45 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td [innerHTML]="formatFieldToTwoLines(request.tnxRefNo, request.tnxRefNo.length, request.tnxRefNo.length/2)">
+        <td>
+          <div class="text-cell" [pTooltip]="request.tnxRefNo?.length > 10 ? request.tnxRefNo : ''"
+            tooltipPosition="top" [showDelay]="500">
+            <span class="text-content">{{ request.tnxRefNo?.length > 10 ? (request.tnxRefNo | slice:0:10) + '...' :
+              request.tnxRefNo }}</span>
+            <button *ngIf="request.tnxRefNo?.length > 10" pButton pRipple type="button"
+              [icon]="getCopyButtonIcon(request.tnxRefNo)" class="p-button-rounded p-button-text p-button-sm copy-btn"
+              [pTooltip]="getCopyButtonTooltip(request.tnxRefNo)" tooltipPosition="top"
+              (click)="copyToClipboard(request.tnxRefNo, $event)" [disabled]="isCopying(request.tnxRefNo)">
+            </button>
+          </div>
         </td>
-        <td
-          [innerHTML]="formatFieldToTwoLines(request.fromAccountNumber, request.fromAccountNumber.length, request.fromAccountNumber.length/2)">
+        <td>
+          <div class="text-cell" [pTooltip]="request.fromAccountNumber?.length > 10 ? request.fromAccountNumber : ''"
+            tooltipPosition="top" [showDelay]="500">
+            <span class="text-content">{{ request.fromAccountNumber?.length > 10 ? (request.fromAccountNumber |
+              slice:0:10) + '...' : request.fromAccountNumber }}</span>
+            <button *ngIf="request.fromAccountNumber?.length > 10" pButton pRipple type="button"
+              [icon]="getCopyButtonIcon(request.fromAccountNumber)"
+              class="p-button-rounded p-button-text p-button-sm copy-btn"
+              [pTooltip]="getCopyButtonTooltip(request.fromAccountNumber)" tooltipPosition="top"
+              (click)="copyToClipboard(request.fromAccountNumber, $event)"
+              [disabled]="isCopying(request.fromAccountNumber)">
+            </button>
+          </div>
         </td>
-        <td
-          [innerHTML]="formatFieldToTwoLines(request.toAccountNumber, request.toAccountNumber.length, request.toAccountNumber.length/2)">
+        <td>
+          <div class="text-cell" [pTooltip]="request.toAccountNumber?.length > 10 ? request.toAccountNumber : ''"
+            tooltipPosition="top" [showDelay]="500">
+            <span class="text-content">{{ request.toAccountNumber?.length > 10 ? (request.toAccountNumber | slice:0:10)
+              + '...' : request.toAccountNumber }}</span>
+            <button *ngIf="request.toAccountNumber?.length > 10" pButton pRipple type="button"
+              [icon]="getCopyButtonIcon(request.toAccountNumber)"
+              class="p-button-rounded p-button-text p-button-sm copy-btn"
+              [pTooltip]="getCopyButtonTooltip(request.toAccountNumber)" tooltipPosition="top"
+              (click)="copyToClipboard(request.toAccountNumber, $event)"
+              [disabled]="isCopying(request.toAccountNumber)">
+            </button>
+          </div>
         </td>
         <td>{{ request.userName }}</td>
         <td>{{ request.accountName }}</td>
@@ -97,9 +129,10 @@
               class="p-button-rounded p-button-secondary p-button-text"
               [routerLink]="['/admin/distributor/e-money/details']" [state]="{ selectedRequest: request }"></button> -->
 
-              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-                pTooltip="View Details" tooltipPosition="top"  [routerLink]="['/admin/distributor/e-money/details']" [state]="{ selectedRequest: request }">
-              </p-button>
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top" [routerLink]="['/admin/distributor/e-money/details']"
+              [state]="{ selectedRequest: request }">
+            </p-button>
           </div>
         </td>
       </tr>
@@ -154,6 +187,16 @@
           <label htmlFor="userIdentity">User Identity</label>
           <input pInputText placeholder="User Identity" id="userIdentity" type="text"
             [(ngModel)]="queryModel.userIdentity" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="tnxRefNo">Transaction Ref No</label>
+          <input pInputText placeholder="Transaction Ref No" id="tnxRefNo" type="text"
+            [(ngModel)]="queryModel.tnxRefNo" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="toAccountNumber">To Account Number</label>
+          <input pInputText placeholder="To Account Number" id="toAccountNumber" type="text"
+            [(ngModel)]="queryModel.toAccountNumber" />
         </div>
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
           <div class="row">
