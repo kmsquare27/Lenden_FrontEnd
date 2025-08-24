@@ -7,33 +7,27 @@ export interface AggregatorTransactionSummaryResponse {
 export interface Data {
   totalUnReconciledTransactions:       number;
   aggregatorTransactionSummaryDTOList: AggregatorTransactionSummaryDTOList[];
-  euphoriaTransactionDataList:         EuphoriaTransactionDataList[];
 }
 
 export interface AggregatorTransactionSummaryDTOList {
-  transactionFeatureCode: string;
-  transactionFeatureName: string;
-  totalCount:             number;
-  totalAmount:            number;
-  billAmount:             number;
-  successCount:           number;
-  successAmount:          number;
-  pendingCount:           number;
-  pendingAmount:          number;
-  failedCount:            number;
-  failedAmount:           number;
-  totalUnReconciledCount: number;
-}
-
-export interface EuphoriaTransactionDataList {
-  billerName:        null | string;
-  totalAmount:       number;
-  totalCount:        number;
-  successCount:      number;
-  successAmount:     number;
-  billerFeatureCode: null | string;
-  pendingCount:      number;
-  pendingAmount:     number;
-  refundCount:       number;
-  refundAmount:      number;
+  transactionFeatureCode: null | string;
+  transactionFeatureName: null | string;
+  totalCount:             number | null;
+  billerTotalCount:       number;
+  totalAmount:            number | null;
+  billAmount:             number | null;
+  billerBillAmount:       number;
+  successCount:           number | null;
+  successAmount:          number | null;
+  billerSuccessCount:     number;
+  billerSuccessAmount:    number;
+  pendingCount:           number | null;
+  billerPendingCount:     number;
+  pendingAmount:          number | null;
+  billerPendingAmount:    number;
+  failedCount:            number | null;
+  billerFailedCount:      number;
+  failedAmount:           number | null;
+  billerFailedAmount:     number;
+  totalUnReconciledCount: number | null;
 }

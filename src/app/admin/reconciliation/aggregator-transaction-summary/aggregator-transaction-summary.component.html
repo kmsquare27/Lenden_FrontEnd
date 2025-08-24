@@ -1,125 +1,98 @@
 <div class="card">
-  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="col-6 text-left text-2xl">
+  <section class="limit-list-header flex justify-between items-center mb-2">
+    <div class="text-left text-2xl">
       <h3>Detailed Biller-wise Comparison</h3>
     </div>
-    <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
-        <i class="pi pi-filter"></i> Filter
-      </button>
-    </div>
-  </section>
-  <!-- 📊 Charts Section -->
-  <!-- <div class="grid grid-cols-2 gap-6 mb-2"> -->
-    <!-- Total Amount -->
-    <!-- <p-card header="Total Amount Comparison">
-      <p-chart type="bar" [data]="chartData.total" [options]="chartOptions"></p-chart>
-    </p-card> -->
-
-    <!-- Success Amount -->
-    <!-- <p-card header="Success Amount Comparison">
-      <p-chart type="bar" [data]="chartData.success" [options]="chartOptions"></p-chart>
-    </p-card> -->
-
-    <!-- Pending Amount -->
-    <!-- <p-card header="Pending Amount Comparison">
-      <p-chart type="bar" [data]="chartData.pending" [options]="chartOptions"></p-chart>
-    </p-card> -->
-
-    <!-- Failed Amount -->
-    <!-- <p-card header="Failed Amount Comparison">
-      <p-chart type="bar" [data]="chartData.failed" [options]="chartOptions"></p-chart>
-    </p-card> -->
-
-    <!-- Refund Amount -->
-    <!-- <p-card header="Refund Amount Comparison">
-      <p-chart type="bar" [data]="chartData.refund" [options]="chartOptions"></p-chart>
-    </p-card> -->
-
-    <!-- Unreconciled -->
-    <!-- <p-card header="Unreconciled Amount Comparison">
-      <p-chart type="bar" [data]="chartData.unreconciled" [options]="chartOptions"></p-chart>
-    </p-card> -->
-  <!-- </div> -->
-
-  <!-- 📋 Detailed Table Section -->
-  <p-table [value]="comparisonData" [scrollable]="true" scrollHeight="500px">
-    <ng-template pTemplate="frozenheader">
-      <tr>
-        <th>Biller</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="frozenbody" let-row>
-      <tr>
-        <td>{{ row.billerName }}</td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="header">
-      <tr>
-        <th class="min-w-[200px]" pFrozenColumn>Biller</th>
-        <th>Total (Agg)</th>
-        <th>Total (Eup)</th>
-        <th>Success (Agg)</th>
-        <th>Success (Eup)</th>
-        <th>Pending (Agg)</th>
-        <th>Pending (Eup)</th>
-        <th>Failed (Agg)</th>
-        <th>Failed (Eup)</th>
-        <th>Refund (Agg)</th>
-        <th>Refund (Eup)</th>
-        <th>Unreconciled</th>
-      </tr>
-    </ng-template>
-
-    <ng-template pTemplate="body" let-row>
-      <tr>
-        <td class="min-w-[200px]" pFrozenColumn>{{ row.name }}</td>
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.totalAmount || 0) }}</td>
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.totalAmount || 0) }}</td>
-
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.successAmount || 0) }}</td>
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.successAmount || 0) }}</td>
-
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.pendingAmount || 0) }}</td>
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.pendingAmount || 0) }}</td>
-
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.failedAmount || 0) }}</td>
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.failedAmount || 0) }}</td>
-
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.refundAmount || 0) }}</td>
-        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.refundAmount || 0) }}</td>
-
-        <td class="text-right">{{ row.aggregator?.totalUnReconciledCount || 0 }}</td>
-      </tr>
-    </ng-template>
-  </p-table>
-</div>
-
-
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="p-fluid p-formgrid grid d-flex flex-wrap">
-          <div class="field col-6 md:col-12 p-2">
-            <label htmlFor="fromDate">From Date</label>
-            <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
-          </div>
-
-          <div class="field col-6 md:col-12 p-2">
-            <label htmlFor="toDate">To Date</label>
-            <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
-          </div>
+    <div class="user-list-header__action text-right">
+      <div class="p-fluid p-formgrid flex flex-wrap gap-4">
+        <div class="field">
+          <label htmlFor="fromDate">From Date</label>
+          <app-custom-calendar [queryModel]="this.queryModel"
+            calendarType="from"></app-custom-calendar>
         </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-            Reset
-          </button>
-          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
+
+        <div class="field">
+          <label htmlFor="toDate">To Date</label>
+          <app-custom-calendar [queryModel]="this.queryModel"
+            calendarType="to" ></app-custom-calendar>
         </div>
+        <button class="btn btn-outline-primary self-center mt-[1.5rem] mr-2" type="button" (click)="getDateWiseSummary($event)">
+          <i class="pi pi-search"></i> Search
+        </button>
       </div>
     </div>
-  </ng-template>
-</p-overlayPanel>
+  </section>
+
+  <!-- 📋 Detailed Table Section -->
+   <ng-container *ngIf="comparisonData && comparisonData.length;else noData">
+     <p-table [value]="comparisonData" [scrollable]="true" scrollHeight="flex"
+       class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]">
+       <ng-template pTemplate="header">
+         <tr>
+           <th class="min-w-[200px]" pFrozenColumn>Biller</th>
+           <th>Total Amount (Agg)</th>
+           <th>Total Amount (Eup)</th>
+           <th>Success Amount (Agg)</th>
+           <th>Success Amount (Eup)</th>
+           <th>Pending Amount (Agg)</th>
+           <th>Pending Amount (Eup)</th>
+           <th>Failed Amount (Agg)</th>
+           <th>Failed Amount (Eup)</th>
+           <th>Total Count (Agg)</th>
+           <th>Total Count (Eup)</th>
+           <th>Success Count (Agg)</th>
+           <th>Success Count (Eup)</th>
+           <th>Pending Count (Agg)</th>
+           <th>Pending Count (Eup)</th>
+           <th>Failed Count (Agg)</th>
+           <th>Failed Count (Eup)</th>
+           <th>Unreconciled</th>
+         </tr>
+       </ng-template>
+
+       <ng-template pTemplate="body" let-row>
+         <tr>
+           <td class="min-w-[200px]" pFrozenColumn>{{ row.name }}</td>
+           <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.totalAmount || 0) }}
+           </td>
+           <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.billAmount || 0) }}
+           </td>
+
+           <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.successAmount || 0)
+             }}</td>
+           <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.billerSuccessAmount
+             || 0) }}</td>
+
+           <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.pendingAmount || 0)
+             }}</td>
+           <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.billerPendingAmount
+             || 0) }}</td>
+
+           <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.failedAmount || 0) }}
+           </td>
+           <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.billerFailedAmount ||
+             0) }}</td>
+
+           <td class="text-right">{{ row.aggregator?.totalCount || 0 }}</td>
+           <td class="text-right">{{ row.aggregator?.billerTotalCount || 0 }}</td>
+
+           <td class="text-right">{{ row.aggregator?.successCount || 0 }}</td>
+           <td class="text-right">{{ row.aggregator?.billerSuccessCount || 0 }}</td>
+
+           <td class="text-right">{{ row.aggregator?.pendingCount || 0 }}</td>
+           <td class="text-right">{{ row.aggregator?.billerPendingCount || 0 }}</td>
+
+           <td class="text-right">{{ row.aggregator?.failedCount || 0 }}</td>
+           <td class="text-right">{{ row.aggregator?.billerFailedCount || 0 }}</td>
+
+           <td class="text-right">{{ row.aggregator?.totalUnReconciledCount || 0 }}</td>
+         </tr>
+       </ng-template>
+     </p-table>
+   </ng-container>
+   <ng-template #noData>
+      <div class="card h-[400px] flex items-center justify-center border border-slate-400">
+        <h3 class="text-2xl font-semibold">Select From Date and To Date to get transaction summary</h3>
+      </div>
+   </ng-template>
+</div>
