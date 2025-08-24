@@ -17,6 +17,8 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
 import { AggregatorTransactionSummaryComponent } from './aggregator-transaction-summary/aggregator-transaction-summary.component';
 import { ChartModule } from 'primeng/chart';
+import { ClipboardModule } from 'ngx-clipboard';
+
 @NgModule({
   declarations: [
     ReconciliationMerchantListComponent,
@@ -36,6 +38,7 @@ import { ChartModule } from 'primeng/chart';
     ReactiveFormsModule,
     UIComponentModule,
     ChartModule,
+    ClipboardModule,
     ReconciliationRoutingModule,
     SharedModule,
     DialogModule,
