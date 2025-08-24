@@ -15,7 +15,7 @@ import {
 import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-details/maker-checker-request-details.component';
 import { RemarksDetailsComponent } from '../remarks-details/remarks-details.component';
 import { FormControl } from '@angular/forms';
-import { debounceTime, filter, takeUntil } from 'rxjs';
+import { debounceTime, filter, takeUntil, map } from 'rxjs';
 
 @Component({
   selector: 'app-maker-checker-request-list',
@@ -69,6 +69,7 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
     this.searchedText.valueChanges
     .pipe(
       debounceTime(500),
+      map((text: any) => (text ? String(text).toLowerCase().trim() : '')),
       filter((text: any) => text.length === 0 || text.length >= 5),
       takeUntil(this.commonService.unsubscribe$)
     )
