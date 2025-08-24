@@ -892,7 +892,6 @@ export class CustomerRegistrationComponent implements OnInit {
               filter((response: any) => !!response?.data?.data)
             )
             .subscribe(() => {
-      
               this.basicInfoForm.patchValue({
                 permanentPostalcode:
                   this.basicInfoForm.get('presentPostalcode')?.value,
