@@ -61,6 +61,12 @@ export class AggregatorTransactionReportComponent {
     this.queryModel.transactionCategoryCode = null;
   }
 
+  copy($event: any, str: string) {
+    let msg = str ? `Successfully Copied ${str}: ` : 'Successfully Copied: ';
+    msg += $event.content;
+    this.alertService.showSuccessMessage(msg, 'Success');
+  }
+
   exportAggregatorTransactionReport() {
     this.isExporting = true;
     const originalPageSize = this.queryModel.pageSize;
@@ -129,15 +135,16 @@ export class AggregatorTransactionReportComponent {
       this.transactionFeatures = [];
     }
   }
-  show(content: string) {
+  show(content: string, isRemarks = false) {
     this.ref = this.dialogService.open(
       AggregatorTransactionReportDetailsComponent,
       {
         data: {
           content: content,
+          isRemarks: isRemarks,
         },
-        header: 'Aggregator Transaction Report Details',
-        width: '60%',
+        header: isRemarks ? 'Remarks' : 'Aggregator Transaction Report Details',
+        width: '600px',
         contentStyle: { overflow: 'auto' },
         baseZIndex: 10000,
         maximizable: true,
