@@ -54,7 +54,7 @@ export class JournalFormComponent {
     return this.fb.group({
       glAccountId: ['', Validators.required],
       glAccountName: [''],
-      amount: [0, Validators.required],
+      amount: ['', Validators.required],
     });
   }
 
@@ -78,7 +78,10 @@ export class JournalFormComponent {
           typeof amountValue === 'string' ||
           typeof amountValue === 'number'
         ) {
-          amountControl.setValue(parseFloat(String(amountValue)));
+          const numericValue = parseFloat(amountValue.toString());
+          if (!isNaN(numericValue)) {
+            amountControl.setValue(amountValue.toString());
+          }
         }
       }
     });
@@ -135,7 +138,12 @@ export class JournalFormComponent {
     this.journalForm.value.debits[0].glAccountName = this.getGlAccountName(
       this.journalForm?.value.debits[0].glAccountId
     );
-    this.displayData = JSON.stringify(this.updatedData);
+    this.displayData = JSON.stringify({
+      credits: JSON.stringify(this.journalForm.value.credits[0]),
+      debits: JSON.stringify(this.journalForm.value.debits[0]),
+      referenceNumber: this.journalForm.value.referenceNumber,
+      submittedDate: this.journalForm.value.submittedDate,
+    });
   }
 
   getGlAccountName(id: any) {
