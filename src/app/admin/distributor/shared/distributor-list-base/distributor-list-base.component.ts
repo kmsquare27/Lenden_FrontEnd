@@ -40,24 +40,20 @@ export class DistributorListBaseComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // For pending and approved pages, set default status and load data
     if (!this.config.showStatusFilter && this.config.defaultStatus) {
       this.selectedStatus = this.config.defaultStatus;
       this.getList();
     } else if (this.config.showStatusFilter) {
-      // For all page, load all data initially
       this.getList();
     }
   }
 
   protected getList() {
-    // Create a new query model with all current filter values
     const queryParams = {
       ...this.queryModel,
       status: this.selectedStatus,
     };
 
-    // Ensure page number is set properly
     if (this.dataTable && queryParams.pageNumber === 0) {
       this.dataTable.first = 0;
     }
@@ -69,8 +65,6 @@ export class DistributorListBaseComponent implements OnInit {
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.distributors = [...res.data.data];
-
-          // Ensure we are on the first page when data is changed by filter
           if (
             this.dataTable &&
             this.dataTable.first !== 0 &&
@@ -96,27 +90,33 @@ export class DistributorListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onApprove() {
+  onStatusUpdate(status: 'Approved' | 'Rejected') {
+    const statusMessages = {
+      'Approved': {
+        success: 'Distributor approved successfully',
+        error: 'Failed to approve distributor',
+      },
+      'Rejected': {
+        success: 'Distributor rejected successfully',
+        error: 'Failed to reject distributor',
+      },
+    };
+
     this.distributorListService
-      .updateDistributorStatus(this.selectedDistributor, this.remarks, true)
+      .updateDistributorStatus(this.selectedDistributor, this.remarks, status)
       .subscribe({
         next: (res) => {
           if (res.responseCode === 'S100000') {
             this.alertService.showSuccessMessage(
-              'Distributor approved successfully'
+              statusMessages[status].success
             );
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
+            this.resetPaginationAndRefresh();
           } else {
-            this.alertService.showErrorMessage('Failed to approve distributor');
+            this.alertService.showErrorMessage(statusMessages[status].error);
           }
         },
         error: () => {
-          this.alertService.showErrorMessage('Failed to approve distributor');
+          this.alertService.showErrorMessage(statusMessages[status].error);
         },
         complete: () => {
           this.displayDialog = false;
@@ -124,32 +124,20 @@ export class DistributorListBaseComponent implements OnInit {
       });
   }
 
+  onApprove() {
+    this.onStatusUpdate('Approved');
+  }
+
   onReject() {
-    this.distributorListService
-      .updateDistributorStatus(this.selectedDistributor, this.remarks, false)
-      .subscribe({
-        next: (res) => {
-          if (res.responseCode === 'S100000') {
-            this.alertService.showSuccessMessage(
-              'Distributor rejected successfully'
-            );
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
-          } else {
-            this.alertService.showErrorMessage('Failed to reject distributor');
-          }
-        },
-        error: () => {
-          this.alertService.showErrorMessage('Failed to reject distributor');
-        },
-        complete: () => {
-          this.displayDialog = false;
-        },
-      });
+    this.onStatusUpdate('Rejected');
+  }
+
+  private resetPaginationAndRefresh() {
+    this.queryModel.pageNumber = 0;
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+    this.getList();
   }
 
   onFilter(op: OverlayPanel, event: Event) {

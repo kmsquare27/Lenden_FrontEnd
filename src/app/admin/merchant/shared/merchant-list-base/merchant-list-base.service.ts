@@ -70,10 +70,10 @@ export class MerchantListBaseService {
   updateMerchantStatus(
     merchant: any,
     remarks: string = '',
-    isApproved: boolean
+    status: string
   ): Observable<any> {
     return this.http.patch(
-      `${this.approveUrl}/${merchant.phoneNumber}?approved=${isApproved}`,
+      `${this.approveUrl}/${merchant.phoneNumber}?status=${status}`,
       {
         userId: merchant.userId,
         remarks: remarks,

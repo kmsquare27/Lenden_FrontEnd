@@ -66,10 +66,10 @@ export class PraListBaseService {
   updatePRAStatus(
     pra: any,
     remarks: string = '',
-    isApproved: boolean
+    status: string
   ): Observable<any> {
     return this.http.patch(
-      `${this.approveUrl}/${pra.phoneNumber}?approved=${isApproved}`,
+      `${this.approveUrl}/${pra.phoneNumber}?status=${status}`,
       {
         userId: pra.userId,
         remarks: remarks,

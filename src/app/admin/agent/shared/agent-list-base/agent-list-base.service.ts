@@ -67,10 +67,10 @@ export class AgentListBaseService {
   updateAgentStatus(
     agent: any,
     remarks: string = '',
-    isApproved: boolean
+    status: string
   ): Observable<any> {
     return this.http.patch(
-      `${this.approveUrl}/${agent.phoneNumber}?approved=${isApproved}`,
+      `${this.approveUrl}/${agent.phoneNumber}?status=${status}`,
       {
         userId: agent.userId,
         remarks: remarks,
