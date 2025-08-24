@@ -4,49 +4,20 @@
       <h3>RIT Report</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-primary" *ngIf="selectedMonth && selectedYear" (click)="exportRitReport()">Export</button>
+      <button class="btn btn-primary" *ngIf="selectedDate" (click)="exportRitReport()">Export</button>
     </div>
   </section>
   <div class="row mb-4">
     <div class="col-12 col-md-4 mx-auto">
-      <label class="block mb-2">Month<span class="text-red-500">*</span></label>
-      <p-dropdown
-        [options]="month"
-        [(ngModel)]="selectedMonth"
-        optionLabel="name"
-        placeholder="Select Month"
-        [required]="true"
-        styleClass="w-full"
-        (onChange)="onMonthChange($event.value)"
-      >
-      </p-dropdown>
-    </div>
-    <div class="col-12 col-md-4 mx-auto">
-      <label class="block mb-2">Year<span class="text-red-500">*</span></label>
-      <p-dropdown
-        [options]="yearOptions"
-        [(ngModel)]="selectedYear"
-        optionLabel="label"
-        optionValue="value"
-        placeholder="Select Year"
-        [required]="true"
-        styleClass="w-full"
-        (onChange)="onYearChange($event.value)"
-      >
-      </p-dropdown>
+      <label class="block mb-2">Date<span class="text-red-500">*</span></label>
+      <p-calendar [(ngModel)]="selectedDate" dateFormat="yy-mm-dd" placeholder="Select Date" [required]="true"
+        styleClass="w-full" (onSelect)="onDateChange($event)" [showIcon]="true" [showButtonBar]="true">
+      </p-calendar>
     </div>
   </div>
-  <p-table
-    [value]="ritReportTemp"
-    [rows]="rows"
-    [totalRecords]="totalRecords"
-    [rowsPerPageOptions]="[5, 10, 20, 50, 100, 200, 300]"
-    [lazy]="true"
-    (onLazyLoad)="onLazyLoad($event)"
-    [paginator]="true"
-    [first]="first"
-    styleClass="p-datatable-sm"
-  >
+  <p-table [value]="ritReportTemp" [rows]="rows" [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="[5, 10, 20, 50, 100, 200, 300]" [lazy]="true" (onLazyLoad)="onLazyLoad($event)"
+    [paginator]="true" [first]="first" styleClass="p-datatable-sm">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
