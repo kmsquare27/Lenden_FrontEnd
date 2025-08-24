@@ -43,56 +43,56 @@
   <!-- </div> -->
 
   <!-- 📋 Detailed Table Section -->
-    <p-table [value]="comparisonData" [scrollable]="true" scrollHeight="500px">
-      <ng-template pTemplate="frozenheader">
-        <tr>
-          <th>Biller</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="frozenbody" let-row>
-        <tr>
-          <td>{{ row.billerName }}</td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="header">
-        <tr>
-          <th class="min-w-[200px]" pFrozenColumn>Biller</th>
-          <th>Total (Agg)</th>
-          <th>Total (Eup)</th>
-          <th>Success (Agg)</th>
-          <th>Success (Eup)</th>
-          <th>Pending (Agg)</th>
-          <th>Pending (Eup)</th>
-          <th>Failed (Agg)</th>
-          <th>Failed (Eup)</th>
-          <th>Refund (Agg)</th>
-          <th>Refund (Eup)</th>
-          <th>Unreconciled</th>
-        </tr>
-      </ng-template>
+  <p-table [value]="comparisonData" [scrollable]="true" scrollHeight="500px">
+    <ng-template pTemplate="frozenheader">
+      <tr>
+        <th>Biller</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="frozenbody" let-row>
+      <tr>
+        <td>{{ row.billerName }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="min-w-[200px]" pFrozenColumn>Biller</th>
+        <th>Total (Agg)</th>
+        <th>Total (Eup)</th>
+        <th>Success (Agg)</th>
+        <th>Success (Eup)</th>
+        <th>Pending (Agg)</th>
+        <th>Pending (Eup)</th>
+        <th>Failed (Agg)</th>
+        <th>Failed (Eup)</th>
+        <th>Refund (Agg)</th>
+        <th>Refund (Eup)</th>
+        <th>Unreconciled</th>
+      </tr>
+    </ng-template>
 
-      <ng-template pTemplate="body" let-row>
-        <tr>
-          <td class="min-w-[200px]" pFrozenColumn>{{ row.name }}</td>
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.totalAmount || 0) }}</td>
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.totalAmount || 0) }}</td>
+    <ng-template pTemplate="body" let-row>
+      <tr>
+        <td class="min-w-[200px]" pFrozenColumn>{{ row.name }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.totalAmount || 0) }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.totalAmount || 0) }}</td>
 
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.successAmount || 0) }}</td>
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.successAmount || 0) }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.successAmount || 0) }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.successAmount || 0) }}</td>
 
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.pendingAmount || 0) }}</td>
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.pendingAmount || 0) }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.pendingAmount || 0) }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.pendingAmount || 0) }}</td>
 
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.failedAmount || 0) }}</td>
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.failedAmount || 0) }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.failedAmount || 0) }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.failedAmount || 0) }}</td>
 
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.refundAmount || 0) }}</td>
-          <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.refundAmount || 0) }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.aggregator?.refundAmount || 0) }}</td>
+        <td class="text-right">{{ formatNumberWithFourDecimals(row.euphoria?.refundAmount || 0) }}</td>
 
-          <td class="text-right">{{ row.aggregator?.totalUnReconciledCount || 0 }}</td>
-        </tr>
-      </ng-template>
-    </p-table>
+        <td class="text-right">{{ row.aggregator?.totalUnReconciledCount || 0 }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
 </div>
 
 
