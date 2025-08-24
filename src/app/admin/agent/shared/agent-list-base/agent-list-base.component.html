@@ -83,10 +83,11 @@
           <th>SL</th>
           <th>Mobile</th>
           <th>Name</th>
+          <th>Business Name</th>
           <th>NID</th>
           <th>DOB</th>
           <th>User Level</th>
-          <th>Gender</th>
+          <!-- <th>Gender</th> -->
           <th>Onboarder</th>
           <th>Requested At</th>
           <th class='text-center'>Actions</th>
@@ -96,9 +97,10 @@
         <tr>
           <td>{{ i + 1 }}</td>
           <td>{{ agent.phoneNumber }}</td>
-          <td>{{ agent.fullName }}</td>
+          <td class="min-w-[120px]">{{ agent.fullName }}</td>
+          <td class="min-w-[120px]">{{ agent.businessName }}</td>
           <td>{{ agent.nid }}</td>
-          <td>{{ agent.dob | date }}</td>
+          <td class="min-w-[120px]">{{ agent.dob | date }}</td>
           <td>
             <span [ngClass]="{
                 'bg-green-100 text-green-800':
@@ -112,14 +114,14 @@
               {{ agent.userLevel }}
             </span>
           </td>
-          <td>{{ agent.gender }}</td>
+          <!-- <td>{{ agent.gender }}</td> -->
           <td>
             {{ agent.onboarderIdentity }}
             <small class="text-muted d-block">{{
               agent.onboarderUserType
               }}</small>
           </td>
-          <td>
+          <td class='min-w-[120px]'>
             {{ agent.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
               agent.requstedAt | date : "h:mm a" : "Asia/Dhaka"

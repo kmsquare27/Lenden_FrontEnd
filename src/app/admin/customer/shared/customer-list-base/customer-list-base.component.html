@@ -21,12 +21,13 @@
               <label htmlFor="kycStatus">KYC Status</label>
               <p-dropdown id="kycStatus" [options]="[
                       {
-                        label: 'Not Submitted',value: kycStatus.KYC_NOT_SUBMITTED
+                        label: 'Not Submitted',
+                        value: kycStatus.KYC_NOT_SUBMITTED
                       },
                       { label: 'Submitted', value: kycStatus.KYC_SUBMITTED },
                       { label: 'Approved', value: kycStatus.KYC_APPROVED },
-                      { label: 'Reverted', value: kycStatus.KYC_REVERTED },
                       { label: 'Rejected', value: kycStatus.KYC_REJECTED },
+                      { label: 'Reverted', value: kycStatus.KYC_REVERTED }
                     ]" [(ngModel)]="selectedStatus" optionLabel="label" optionValue="value" placeholder="Select Status"
                 [filter]="true">
               </p-dropdown>
@@ -86,7 +87,6 @@
           <th>NID</th>
           <th>DOB</th>
           <th>User Level</th>
-          <th>Gender</th>
           <th>Onboarder</th>
           <th>Requested At</th>
           <th class='text-center'>Actions</th>
@@ -96,9 +96,9 @@
         <tr>
           <td>{{ i + 1 }}</td>
           <td>{{ customer.phoneNumber }}</td>
-          <td>{{ customer.fullName }}</td>
+          <td class="min-w-[120px]">{{ customer.fullName }}</td>
           <td>{{ customer.nid }}</td>
-          <td>{{ customer.dob | date }}</td>
+          <td class="min-w-[120px]">{{ customer.dob | date }}</td>
           <td>
             <span [ngClass]="{
                  'bg-blue-100 text-blue-800':
@@ -109,14 +109,13 @@
               {{ customer.userLevel }}
             </span>
           </td>
-          <td>{{ customer.gender }}</td>
           <td>
             {{ customer.onboarderIdentity }}
             <small class="text-muted d-block">{{
               customer.onboarderUserType
               }}</small>
           </td>
-          <td>
+          <td class="min-w-[120px]">
             {{ customer.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
               customer.requstedAt | date : "h:mm a" : "Asia/Dhaka"

@@ -83,10 +83,11 @@
           <th>SL</th>
           <th>Mobile</th>
           <th>Name</th>
+          <th>Business Name</th>
           <th>NID</th>
           <th>DOB</th>
           <th>User Level</th>
-          <th>Gender</th>
+          <!-- <th>Gender</th> -->
           <th>Onboarder</th>
           <th>Requested At</th>
           <th class='text-center'>Actions</th>
@@ -96,9 +97,10 @@
         <tr>
           <td>{{ i + 1 }}</td>
           <td>{{ merchant.phoneNumber }}</td>
-          <td>{{ merchant.fullName }}</td>
+          <td class="min-w-[120px]">{{ merchant.fullName }}</td>
+          <td class="min-w-[120px]">{{ merchant.businessName }}</td>
           <td>{{ merchant.nid }}</td>
-          <td>{{ merchant.dob | date }}</td>
+          <td class="min-w-[120px]">{{ merchant.dob | date }}</td>
           <td>
             <span [ngClass]="{
                 'bg-green-100 text-green-800':
@@ -112,14 +114,14 @@
               {{ merchant.userLevel }}
             </span>
           </td>
-          <td>{{ merchant.gender }}</td>
+          <!-- <td>{{ merchant.gender }}</td> -->
           <td>
             {{ merchant.onboarderIdentity }}
             <small class="text-muted d-block">{{
               merchant.onboarderUserType
               }}</small>
           </td>
-          <td>
+          <td class="min-w-[120px]">
             {{ merchant.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
               merchant.requstedAt | date : "h:mm a" : "Asia/Dhaka"

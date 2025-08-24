@@ -83,10 +83,11 @@
           <th>SL</th>
           <th>Mobile</th>
           <th>Name</th>
+          <th>Distributor</th>
           <th>NID</th>
           <th>DOB</th>
           <th>User Level</th>
-          <th>Gender</th>
+          <!-- <th>Gender</th> -->
           <th>Onboarder</th>
           <!-- <th>Introducer</th> -->
           <th>Requested At</th>
@@ -97,9 +98,10 @@
         <tr>
           <td>{{ i + 1 }}</td>
           <td>{{ dsr?.phoneNumber }}</td>
-          <td>{{ dsr?.fullName }}</td>
+          <td class="min-w-[120px]">{{ dsr?.fullName }}</td>
+          <td class="min-w-[120px]">{{ dsr?.businessName }}</td>
           <td>{{ dsr?.nid }}</td>
-          <td>{{ dsr?.dob | date }}</td>
+          <td class="min-w-[120px]">{{ dsr?.dob | date }}</td>
           <td>
             <span [ngClass]="{
                 'bg-green-100 text-green-800':
@@ -112,7 +114,7 @@
               {{ dsr?.userLevel }}
             </span>
           </td>
-          <td>{{ dsr?.gender }}</td>
+          <!-- <td>{{ dsr?.gender }}</td> -->
           <td>
             {{ dsr?.onboarderIdentity }}
             <small class="text-muted d-block">{{
@@ -122,7 +124,12 @@
           <!-- <td>
             {{ dsr?.introducerName }}
           </td> -->
-          <td>{{ dsr?.requstedAt | date : "MMM d, y, h:mm a" }}</td>
+          <td class="min-w-[120px]">
+            {{ dsr.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
+            <small class="text-muted d-block">{{
+              dsr.requstedAt | date : "h:mm a" : "Asia/Dhaka"
+              }}</small>
+          </td>
           <td>
             <div class="btn-wrapper">
               <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-success p-button-text p-button-raised"
