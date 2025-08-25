@@ -1,9 +1,13 @@
 <div class="card">
   <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
+    <div class="col-6 text-left text-2xl">
       <h3>All Pending Actions</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
+      <span class="p-input-icon-left">
+        <i class="pi pi-search"></i>
+        <input type="text" class="p-inputtext-sm" pInputText pKeyFilter="alphanum" [formControl]="searchedText" placeholder="Search" />
+      </span>
       <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>

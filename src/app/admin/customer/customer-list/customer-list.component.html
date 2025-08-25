@@ -22,6 +22,8 @@
         <th>SL</th>
         <th>Wallet No.</th>
         <th>Name</th>
+        <th>Business Name</th>
+        <th>User Type</th>
         <th>Status</th>
         <th>eKYC</th>
         <th>Referral Code</th>
@@ -34,6 +36,8 @@
         <td>{{ i + 1 }}</td>
         <td>{{ customer.userIdentity }}</td>
         <td>{{ customer.fullName }}</td>
+        <td>{{ customer.businessName ?? '--'}}</td>
+        <td>{{ customer.userType ?? '--' }}</td>
         <td>
           <span [ngClass]="{
             'bg-green-100 text-green-800': customer.accountStatus === AccountStatus.ACTIVE,

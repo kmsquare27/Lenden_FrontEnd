@@ -92,27 +92,33 @@ export class MerchantListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onApprove() {
+  onStatusUpdate(status: 'Approved' | 'Rejected') {
+    const statusMessages = {
+      Approved: {
+        success: 'Merchant approved successfully',
+        error: 'Failed to approve merchant',
+      },
+      Rejected: {
+        success: 'Merchant rejected successfully',
+        error: 'Failed to reject merchant',
+      },
+    };
+
     this.merchantListBaseService
-      .updateMerchantStatus(this.selectedMerchant, this.remarks, true)
+      .updateMerchantStatus(this.selectedMerchant, this.remarks, status)
       .subscribe({
         next: (res) => {
           if (res.responseCode === 'S100000') {
             this.alertService.showSuccessMessage(
-              'Merchant approved successfully'
+              statusMessages[status].success
             );
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
+            this.resetPaginationAndRefresh();
           } else {
             this.alertService.showErrorMessage(res.responseMessage);
           }
         },
         error: (err: any) => {
-          this.alertService.showErrorMessage('Failed to approve merchant');
+          this.alertService.showErrorMessage(statusMessages[status].error);
         },
         complete: () => {
           this.displayDialog = false;
@@ -120,32 +126,21 @@ export class MerchantListBaseComponent implements OnInit {
       });
   }
 
+  onApprove() {
+    this.onStatusUpdate('Approved');
+  }
+
   onReject() {
-    this.merchantListBaseService
-      .updateMerchantStatus(this.selectedMerchant, this.remarks, false)
-      .subscribe({
-        next: (res) => {
-          if (res.responseCode === 'S100000') {
-            this.alertService.showSuccessMessage(
-              'Merchant rejected successfully'
-            );
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
-          } else {
-            this.alertService.showErrorMessage('Failed to reject merchant');
-          }
-        },
-        error: () => {
-          this.alertService.showErrorMessage('Failed to reject merchant');
-        },
-        complete: () => {
-          this.displayDialog = false;
-        },
-      });
+    this.onStatusUpdate('Rejected');
+  }
+
+  private resetPaginationAndRefresh() {
+    // Reset pagination to first page
+    this.queryModel.pageNumber = 0;
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+    this.getList();
   }
 
   onFilter(op: OverlayPanel, event: Event) {

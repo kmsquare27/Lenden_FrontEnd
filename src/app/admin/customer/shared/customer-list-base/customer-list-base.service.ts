@@ -66,10 +66,10 @@ export class CustomerListBaseService {
   updateCustomerStatus(
     customer: any,
     remarks: string = '',
-    isApproved: boolean
+    status: string
   ): Observable<any> {
     return this.http.patch(
-      `${this.approveUrl}/${customer.phoneNumber}?approved=${isApproved}`,
+      `${this.approveUrl}/${customer.phoneNumber}?status=${status}`,
       {
         userId: customer.userId,
         remarks: remarks,
