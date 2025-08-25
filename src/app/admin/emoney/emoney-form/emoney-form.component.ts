@@ -3,6 +3,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { Location } from '@angular/common';
 import { EmoneyService } from '../emoney.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { EMONEY_STATUS, EMONEY_STATUS_STYLE } from '../../../shared/common/common.constant';
 
 @Component({
   selector: 'app-emoney-form',
@@ -12,7 +13,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 export class EmoneyFormComponent implements OnInit {
   emoneyDetails: any;
   reqId: any;
-
+  emoneyStatus = EMONEY_STATUS;
   constructor(
     private activatedRoute: ActivatedRoute,
     private location: Location,
@@ -47,30 +48,14 @@ export class EmoneyFormComponent implements OnInit {
     return imageExtensions.includes(extension || '');
   }
 
-  getStatusClass(status: number): string {
-    switch (status) {
-      case 1:
-        return 'text-green-600 font-semibold';
-      case 2:
-        return 'text-yellow-600 font-semibold';
-      case 3:
-        return 'text-red-600 font-semibold';
-      default:
-        return 'text-gray-600';
-    }
+
+ getEmoneyStatus(value: any) {
+    return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
   }
 
-  getStatusText(status: number): string {
-    switch (status) {
-      case 1:
-        return 'Active';
-      case 2:
-        return 'Pending';
-      case 3:
-        return 'Rejected';
-      default:
-        return 'Unknown';
-    }
+  getEmoneyStatusClass(value: any): string {
+    const key = String(value);
+    return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
   }
 
   goBack(): void {

@@ -126,10 +126,6 @@
             <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check" pTooltip="Approve or Reject"
               tooltipPosition="top" class="p-button-rounded p-button-warning p-button-text p-button-raised"
               (click)="updateRequestStatus(request)"></button>
-            <!-- <button pButton pRipple type="button" icon="pi pi-eye"
-              class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="['/admin/distributor/e-money/details']" [state]="{ selectedRequest: request }"></button> -->
-
             <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
               pTooltip="View Details" tooltipPosition="top" [routerLink]="['/admin/distributor/e-money/details']"
               [state]="{ selectedRequest: request }">
@@ -223,5 +219,3 @@
     </div>
   </ng-template>
 </p-overlayPanel>
-
-<!-- Remove the p-confirmDialog since we don't need confirmation anymore -->

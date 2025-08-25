@@ -10,7 +10,6 @@ import { IEmoneyRequestFilter } from '../emoney.model';
 import { EmoneyService } from '../emoney.service';
 import {
   EMONEY_STATUS,
-  formatFieldToTwoLines,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
 } from 'src/app/shared/common/common.constant';
@@ -48,7 +47,6 @@ export class EmoneyRequestPendingListComponent {
   emoneyStatus = EMONEY_STATUS;
   comments: any;
   currentRequestData: any;
-  formatFieldToTwoLines = formatFieldToTwoLines;
   displayDialog: boolean = false;
   selectedRequest: any = null;
   remarks: string = '';

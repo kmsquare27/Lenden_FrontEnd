@@ -200,18 +200,3 @@ export const LOGOUT_ERROR_CODES = [
   LogoutErrorCode.GATEWAY_ERROR,
 ];
 
-export const formatFieldToTwoLines = (
-  value: string,
-  splitLength: number = 10,
-  splitPosition?: number
-): string => {
-  if (!value?.trim() || value.length !== splitLength) {
-    return value || '';
-  }
-  const splitPos = splitPosition ?? Math.floor(splitLength / 2);
-  if (splitPos <= 0 || splitPos >= splitLength) {
-    return value;
-  }
-
-  return `${value.substring(0, splitPos)}<br>${value.substring(splitPos)}`;
-};

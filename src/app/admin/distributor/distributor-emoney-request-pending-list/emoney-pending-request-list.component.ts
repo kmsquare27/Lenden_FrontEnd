@@ -8,7 +8,6 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import {
   EMONEY_STATUS,
-  formatFieldToTwoLines,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
 } from 'src/app/shared/common/common.constant';
@@ -47,7 +46,6 @@ export class DistributorEmoneyRequestPendingListComponent {
   emoneyStatus = EMONEY_STATUS;
   comments: any;
   currentRequestData: any;
-  formatFieldToTwoLines = formatFieldToTwoLines;
   displayDialog: boolean = false;
   selectedRequest: any = null;
   remarks: string = '';

@@ -9,7 +9,6 @@ import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
-  formatFieldToTwoLines,
   formatNumberWithFourDecimals,
 } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -29,7 +28,6 @@ export class EmoneyAllRequestListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
   requestList: any[] = [];
   isLoading = false;
-  formatFieldToTwoLines = formatFieldToTwoLines;
   predicate = 'id';
   ascending = true;
   bankList: { label: string; value: string }[] = [];

@@ -128,7 +128,7 @@
               (click)="updateRequestStatus(request)"></button>
             <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
               pTooltip="View Details" tooltipPosition="top"
-              [routerLink]="['/admin/emoney/request', 'edit', request?.id]" [state]="{ selectedRequest: request }">
+              [routerLink]="['/admin/emoney/request', 'details', request?.id]" [state]="{ selectedRequest: request }">
             </p-button>
           </div>
         </td>
