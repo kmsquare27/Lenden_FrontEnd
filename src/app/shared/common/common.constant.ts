@@ -19,11 +19,11 @@ export const TRANSACTION_STATUS = [
 
 export const EMONEY_STATUS = [
   { value: '1', label: 'Pending' },
-  { value: '2', label: 'Approved by Checker' },
-  { value: '3', label: 'Rejected by Checker' },
-  { value: '4', label: 'Approved by Approver' },
-  { value: '5', label: 'Rejected by Approver' },
-  { value: '6', label: 'Transaction Failed' },
+  { value: '2', label: 'Checker Approved' },
+  { value: '3', label: 'Checker Rejected' },
+  { value: '4', label: 'Approved' },
+  { value: '5', label: 'Rejected' },
+  { value: '6', label: 'Failed' },
 ];
 
 export const EMONEY_STATUS_STYLE: Record<string, string> = {
