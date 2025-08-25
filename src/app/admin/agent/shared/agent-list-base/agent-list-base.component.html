@@ -47,6 +47,17 @@
               <p-calendar [(ngModel)]="queryModel.dob" [showIcon]="true" dateFormat="yy-mm-dd" [showButtonBar]="true"
                 class="w-100"></p-calendar>
             </div>
+
+            <div class="form-group m-1 col-12 w-100">
+              <label>Distributor</label>
+              <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.distributorIdentity" />
+            </div>
+
+            <div class="form-group m-1 col-12 w-100">
+              <label>DSR</label>
+              <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.dsrIdentity" />
+            </div>
+
             <div class="form-group m-1 col-12 w-100">
               <label>Date Range</label>
               <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
@@ -66,7 +77,7 @@
                 Reset
               </button>
               <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-                Apply
+                Apply here
               </button>
             </div>
           </div>
