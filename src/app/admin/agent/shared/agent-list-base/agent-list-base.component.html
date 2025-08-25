@@ -24,7 +24,6 @@
           <th>Mobile</th>
           <th>Name</th>
           <th>Business Name</th>
-          <th>User Type</th>
           <th>NID</th>
           <th>DOB</th>
           <th>User Level</th>
@@ -40,8 +39,7 @@
           <td>{{ agent.phoneNumber }}</td>
           <td>{{ agent.fullName }}</td>
           <td class="min-w-[150px] w-[150px]">{{ agent.businessName }}</td>
-          <td>{{ agent.userType }}</td>
-          <td [appTruncateCopy]="agent.nid" [truncateLength]="10" [pTooltip]="agent?.nid && agent.nid.length >10 ? agent.nid : null"></td>
+          <td>{{agent.nid}}</td>
           <td class="min-w-[120px]">{{ agent.dob | date }}</td>
           <td>
             <span [ngClass]="{
