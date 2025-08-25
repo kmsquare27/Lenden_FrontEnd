@@ -17,6 +17,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 
 @Component({
   selector: 'app-emoney-all-request-list',
@@ -31,7 +32,7 @@ export class EmoneyAllRequestListComponent {
   formatFieldToTwoLines = formatFieldToTwoLines;
   predicate = 'id';
   ascending = true;
-
+  bankList: { label: string; value: string }[] = [];
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
   // page = 1;
@@ -59,7 +60,9 @@ export class EmoneyAllRequestListComponent {
     private http: HttpClient
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.getBankList();
+  }
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -87,7 +90,6 @@ export class EmoneyAllRequestListComponent {
     };
     this.getList();
   }
-
 
   protected onFilter(op: OverlayPanel, event: Event) {
     if (this.queryModel?.fromDate && this.queryModel?.toDate) {
@@ -250,7 +252,6 @@ export class EmoneyAllRequestListComponent {
     return this.commonService.getImageUrl(imageUrl);
   }
 
- 
   exportReport() {
     this.queryModel.pageSize = -1;
     this.emoneyService.exportRequestHistory(this.queryModel).subscribe({
@@ -281,5 +282,22 @@ export class EmoneyAllRequestListComponent {
       type: 'application/vnd.ms.excel',
     });
     saveAs(file);
+  }
+  getBankList() {
+    this.emoneyService.bankList().subscribe({
+      next: (res) => {
+        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankList = res.body.data.map((bank: any) => ({
+            label: bank.bankName,
+            value: bank.bankName,
+          }));
+        } else {
+          this.alertService.showCommonAlertMessage(
+            'Failed to load banks',
+            'ERROR'
+          );
+        }
+      },
+    });
   }
 }
