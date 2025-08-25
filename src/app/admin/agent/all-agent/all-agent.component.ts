@@ -92,6 +92,14 @@ export class AllAgentComponent extends AgentListBaseComponent {
       cleaned.toDate = undefined;
     }
 
+    if (!cleaned.distributorIdentity) {
+      cleaned.distributorIdentity = undefined;
+    }
+
+    if (!cleaned.dsrIdentity) {
+      cleaned.dsrIdentity = undefined;
+    }
+
     return cleaned;
   }
 
@@ -106,7 +114,9 @@ export class AllAgentComponent extends AgentListBaseComponent {
       cleaned.nid ||
       cleaned.dob ||
       cleaned.fromDate ||
-      cleaned.toDate
+      cleaned.toDate ||
+      cleaned.distributorIdentity ||
+      cleaned.dsrIdentity
     );
   }
 

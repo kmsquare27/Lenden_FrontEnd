@@ -61,6 +61,11 @@
               </div>
             </div>
 
+            <div class="form-group m-1 col-12 w-100">
+              <label>Distributor</label>
+              <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.distributorIdentity" />
+            </div>
+
             <div class="m-1 col-12 w-100 text-right">
               <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
                 Reset
