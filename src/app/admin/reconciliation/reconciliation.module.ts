@@ -18,6 +18,7 @@ import { DialogModule } from 'primeng/dialog';
 import { AggregatorTransactionSummaryComponent } from './aggregator-transaction-summary/aggregator-transaction-summary.component';
 import { ChartModule } from 'primeng/chart';
 import { ClipboardModule } from 'ngx-clipboard';
+import { AccordionModule } from 'primeng/accordion';
 
 @NgModule({
   declarations: [
@@ -36,6 +37,7 @@ import { ClipboardModule } from 'ngx-clipboard';
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    AccordionModule,
     UIComponentModule,
     ChartModule,
     ClipboardModule,

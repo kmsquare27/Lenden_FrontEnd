@@ -7,6 +7,7 @@ import {
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Subject, takeUntil } from 'rxjs';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-aggregator-transaction-summary',
@@ -16,6 +17,7 @@ import { Subject, takeUntil } from 'rxjs';
 export class AggregatorTransactionSummaryComponent implements OnInit {
   summaryData: AggregatorTransactionSummaryDTOList[] = [];
   comparisonData: AggregatorTransactionSummaryDTOList[] = [];
+  billerWiseSummary: any[] = [];
 
   queryModel: any = {};
   isResetting = false;
@@ -27,7 +29,7 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
 
   $unsubscribe = new Subject<boolean>();
 
-  constructor(private reconciliationService: ReconciliationService) {}
+  constructor(private reconciliationService: ReconciliationService, private alertService: AlertService) {}
 
   ngOnInit(): void {
     // this.getAggregatorTransactionSummary();
@@ -84,9 +86,13 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
         .pipe(takeUntil(this.$unsubscribe))
         .subscribe({
           next: (res: any) => {
-            this.summaryData =
-              res.data.aggregatorTransactionSummaryDTOList ?? [];
-            this.formatTransactionSummary();
+            if (res.responseCode === 'S100000') {
+              this.summaryData = res.data ?? [];
+              // this.formatTransactionSummary();
+              this.prepareSummary();
+            } else {
+              this.alertService.showErrorMessage('Failed to load agents');
+            }
           },
           error: () => {
             this.queryModel = { fromDate: null, toDate: null};
@@ -96,21 +102,64 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
 
   }
 
-  private formatTransactionSummary() {
-    const map: any = {};
+  private prepareSummary() {
+    this.billerWiseSummary = this.summaryData.map((item: any) => {
+      const differences = {
+        totalAmount: (item.totalAmount ?? 0) - (item.billerBillAmount ?? 0),
+        successAmount: (item.successAmount ?? 0) - (item.billerSuccessAmount ?? 0),
+        pendingAmount: (item.pendingAmount ?? 0) - (item.billerPendingAmount ?? 0),
+        failedAmount: (item.failedAmount ?? 0) - (item.billerFailedAmount ?? 0),
+        totalCount: (item.totalCount ?? 0) - (item.billerBillCount ?? 0),
+        successCount: (item.successCount ?? 0) - (item.billerSuccessCount ?? 0),
+        pendingCount: (item.pendingCount ?? 0) - (item.billerPendingCount ?? 0),
+        failedCount: (item.failedCount ?? 0) - (item.billerFailedCount ?? 0),
+      };
 
-    this.summaryData.map((a) => {
-      if (!a.transactionFeatureCode) {
-        return;
-      }
+      const reconciled = Object.values(differences).every((d) => d === 0);
 
-      map[a.transactionFeatureCode] = {
-        name: a.transactionFeatureName,
-        aggregator: a,
+      return {
+        billerName: item.transactionFeatureName ?? 'Unknown Biller',
+        telecash: {
+          totalAmount: item.totalAmount,
+          successAmount: item.successAmount,
+          pendingAmount: item.pendingAmount,
+          failedAmount: item.failedAmount,
+          totalCount: item.totalCount,
+          successCount: item.successCount,
+          pendingCount: item.pendingCount,
+          failedCount: item.failedCount,
+        },
+        euphoria: {
+          totalAmount: item.billerBillAmount,
+          successAmount: item.billerSuccessAmount,
+          pendingAmount: item.billerPendingAmount,
+          failedAmount: item.billerFailedAmount,
+          totalCount: item.billerTotalCount,
+          successCount: item.billerSuccessCount,
+          pendingCount: item.billerPendingCount,
+          failedCount: item.billerFailedCount,
+        },
+        difference: differences,
+        reconciled,
       };
     });
+  }
 
-    this.comparisonData = Object.values(map);
+  private formatTransactionSummary() {
+    // const map: any = {};
+
+    // this.summaryData.map((a) => {
+    //   if (!a.transactionFeatureCode) {
+    //     return;
+    //   }
+
+    //   map[a.transactionFeatureCode] = {
+    //     name: a.transactionFeatureName,
+    //     aggregator: a,
+    //   };
+    // });
+
+    // this.comparisonData = Object.values(map);
 
     // const labels = this.comparisonData.map((row: any) => row.name);
 

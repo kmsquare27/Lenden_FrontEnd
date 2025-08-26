@@ -24,8 +24,150 @@
   </section>
 
   <!-- 📋 Detailed Table Section -->
-   <ng-container *ngIf="comparisonData && comparisonData.length;else noData">
-     <p-table [value]="comparisonData" [scrollable]="true" scrollHeight="flex"
+   <ng-container *ngIf="billerWiseSummary && billerWiseSummary.length;else noData">
+    <p-accordion [activeIndex]="0">
+      <p-accordionTab *ngFor="let biller of billerWiseSummary" [selected]="false">
+
+        <ng-template pTemplate="header">
+          <div class="flex justify-between items-center w-full">
+            <span>
+              <i class="pi pi-calendar mr-2"></i>
+              <span class="vertical-align-middle">{{ biller.billerName }}</span>
+            </span>
+            <span [ngClass]="biller.reconciled ? 'text-success mr-4' : 'text-danger mr-4'">
+              {{ biller.reconciled ? 'Reconciled' : 'Unreconciled' }}
+              <ng-container *ngTemplateOutlet="reconcileIcon; context: {$implicit: biller.reconciled ? 0 : -1}">
+              </ng-container>
+            </span>
+          </div>
+        </ng-template>
+        <ng-template pTemplate="content">
+          <div class="mx-4">
+            <table class="w-full">
+              <thead>
+                <tr class="border-bottom border-gray-500">
+                  <th class="p-2"></th>
+                  <th class="p-2 text-left">Metric</th>
+                  <th class="p-2 text-right">Telecash</th>
+                  <th class="p-2 text-right">Euphoria</th>
+                  <th class="p-2 text-right">Difference</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-bottom border-gray-500">
+                  <td class="p-2 text-center">
+                    <ng-container *ngTemplateOutlet="reconcileIcon; context: {$implicit: biller.difference.totalAmount}">
+                    </ng-container>
+                  </td>
+                  <td class="p-2">Total Amount</td>
+                  <td class="p-2 text-right">{{ formatNumberWithFourDecimals(biller.telecash.totalAmount) }}</td>
+                  <td class="p-2 text-right">{{ formatNumberWithFourDecimals(biller.euphoria.totalAmount) }}</td>
+                  <td class="p-2 text-right"
+                      [ngClass]="biller.difference.totalAmount === 0 ? 'text-success' : 'text-danger'">
+                    {{ formatNumberWithFourDecimals(biller.difference.totalAmount) }}
+                  </td>
+                </tr>
+                <tr class="border-bottom border-gray-500">
+                  <td class="p-2 text-center">
+                    <ng-container *ngTemplateOutlet="reconcileIcon; context: {$implicit: biller.difference.successAmount}">
+                    </ng-container>
+                  </td>
+                  <td class="p-2">Success Amount</td>
+                  <td class="p-2 text-right">{{ formatNumberWithFourDecimals(biller.telecash.successAmount) }}</td>
+                  <td class="p-2 text-right">{{ formatNumberWithFourDecimals(biller.euphoria.successAmount) }}</td>
+                  <td class="p-2 text-right"
+                      [ngClass]="biller.difference.successAmount === 0 ? 'text-success' : 'text-danger'">
+                    {{ formatNumberWithFourDecimals(biller.difference.successAmount) }}
+                  </td>
+                </tr>
+                <tr class="border-bottom border-gray-500">
+                  <td class="p-2 text-center">
+                    <ng-container *ngTemplateOutlet="reconcileIcon; context: {$implicit: biller.difference.pendingAmount}">
+                    </ng-container>
+                  </td>
+                  <td class="p-2">Pending Amount</td>
+                  <td class="p-2 text-right">{{ formatNumberWithFourDecimals(biller.telecash.pendingAmount) }}</td>
+                  <td class="p-2 text-right">{{ formatNumberWithFourDecimals(biller.euphoria.pendingAmount) }}</td>
+                  <td class="p-2 text-right"
+                      [ngClass]="biller.difference.pendingAmount === 0 ? 'text-success' : 'text-danger'">
+                    {{ formatNumberWithFourDecimals(biller.difference.pendingAmount) }}
+                  </td>
+                </tr>
+                <tr class="border-bottom border-gray-500">
+                  <td class="p-2 text-center">
+                    <ng-container *ngTemplateOutlet="reconcileIcon; context: {$implicit: biller.difference.failedAmount}">
+                    </ng-container>
+                  </td>
+                  <td class="p-2">Failed Amount</td>
+                  <td class="p-2 text-right">{{ formatNumberWithFourDecimals(biller.telecash.failedAmount) }}</td>
+                  <td class="p-2 text-right">{{ formatNumberWithFourDecimals(biller.euphoria.failedAmount) }}</td>
+                  <td class="p-2 text-right"
+                      [ngClass]="biller.difference.failedAmount === 0 ? 'text-success' : 'text-danger'">
+                    {{ formatNumberWithFourDecimals(biller.difference.failedAmount) }}
+                  </td>
+                </tr>
+
+
+                <tr class="border-bottom border-gray-500">
+                  <td class="p-2 text-center">
+                    <ng-container *ngTemplateOutlet="reconcileIcon; context: {$implicit: biller.difference.totalAmount}">
+                    </ng-container>
+                  </td>
+                  <td class="p-2">Total Count</td>
+                  <td class="p-2 text-right">{{ biller.telecash.totalCount }}</td>
+                  <td class="p-2 text-right">{{ biller.euphoria.totalCount }}</td>
+                  <td class="p-2 text-right"
+                      [ngClass]="biller.difference.totalCount === 0 ? 'text-success' : 'text-danger'">
+                    {{ biller.difference.totalCount }}
+                  </td>
+                </tr>
+                <tr class="border-bottom border-gray-500">
+                  <td class="p-2 text-center">
+                    <ng-container *ngTemplateOutlet="reconcileIcon; context: {$implicit: biller.difference.successCount}">
+                    </ng-container>
+                  </td>
+                  <td class="p-2">Success Count</td>
+                  <td class="p-2 text-right">{{ biller.telecash.successCount }}</td>
+                  <td class="p-2 text-right">{{ biller.euphoria.successCount }}</td>
+                  <td class="p-2 text-right"
+                      [ngClass]="biller.difference.successCount === 0 ? 'text-success' : 'text-danger'">
+                    {{ biller.difference.successCount }}
+                  </td>
+                </tr>
+                <tr class="border-bottom border-gray-500">
+                  <td class="p-2 text-center">
+                    <ng-container *ngTemplateOutlet="reconcileIcon; context: {$implicit: biller.difference.pendingCount}">
+                    </ng-container>
+                  </td>
+                  <td class="p-2">Pending Count</td>
+                  <td class="p-2 text-right">{{ biller.telecash.pendingCount }}</td>
+                  <td class="p-2 text-right">{{ biller.euphoria.pendingCount }}</td>
+                  <td class="p-2 text-right"
+                      [ngClass]="biller.difference.pendingCount === 0 ? 'text-success' : 'text-danger'">
+                    {{ biller.difference.pendingCount }}
+                  </td>
+                </tr>
+                <tr class="border-bottom border-gray-500">
+                  <td class="p-2 text-center">
+                    <ng-container *ngTemplateOutlet="reconcileIcon; context: {$implicit: biller.difference.failedCount}">
+                    </ng-container>
+                  </td>
+                  <td class="p-2">Failed Count</td>
+                  <td class="p-2 text-right">{{ biller.telecash.failedCount }}</td>
+                  <td class="p-2 text-right">{{ biller.euphoria.failedCount }}</td>
+                  <td class="p-2 text-right"
+                      [ngClass]="biller.difference.failedCount === 0 ? 'text-success' : 'text-danger'">
+                    {{ biller.difference.failedCount }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-template>
+      </p-accordionTab>
+    </p-accordion>
+
+     <!-- <p-table [value]="comparisonData" [scrollable]="true" scrollHeight="flex"
        class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]">
        <ng-template pTemplate="header">
          <tr>
@@ -88,7 +230,7 @@
            <td class="text-right">{{ row.aggregator?.totalUnReconciledCount || 0 }}</td>
          </tr>
        </ng-template>
-     </p-table>
+     </p-table> -->
    </ng-container>
    <ng-template #noData>
       <div class="card h-[400px] flex items-center justify-center border border-slate-400">
@@ -96,3 +238,12 @@
       </div>
    </ng-template>
 </div>
+
+<ng-template #reconcileIcon let-value>
+  <ng-container *ngIf="value === 0; else notMatched">
+    <i class="pi pi-check-circle text-success"></i>
+  </ng-container>
+  <ng-template #notMatched>
+    <i class="pi pi-times-circle text-danger"></i>
+  </ng-template>
+</ng-template>
