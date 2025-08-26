@@ -32,8 +32,9 @@ export class EmoneyService {
       this.applicationConfigService.getEndpointFor('send-money/e-money');
     this.newBankList =
       this.applicationConfigService.getEndpointFor('meta/e-money');
-    this.basebankUrl =
-      this.applicationConfigService.getEndpointFor('meta/bank/list');
+    this.basebankUrl = this.applicationConfigService.getEndpointFor(
+      'meta/e-money/bank/list'
+    );
   }
 
   createRequest(data: any): Observable<any> {
