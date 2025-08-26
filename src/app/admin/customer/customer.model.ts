@@ -44,6 +44,7 @@ export enum KycStatus {
   KYC_SUBMITTED = 'KYC_SUBMITTED',
   KYC_APPROVED = 'KYC_APPROVED',
   KYC_REJECTED = 'KYC_REJECTED',
+  KYC_REVERTED = 'KYC_REVERTED',
 }
 
 export interface KycStatusDetail {
@@ -106,5 +107,10 @@ export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {
     code: 4,
     level: 'REJECTED',
     status: KycStatus.KYC_REJECTED,
+  },
+  [KycStatus.KYC_REVERTED]: {
+    code: 5,
+    level: 'REVERTED',
+    status: KycStatus.KYC_REVERTED,
   },
 };

@@ -13,7 +13,7 @@
         <div class="row align-items-center mb-1">
           <div class="col">
             <div class="d-flex align-items-center">
-              <i class="mdi mdi-account-circle text-primary me-3" style="font-size: 2rem"></i>
+              <i class="mdi mdi-account-circle text-primary me-3" style="font-size: 4rem"></i>
               <div>
                 <h3 class="mb-0 text-dark fw-bold">{{ customerInfo.userType }} Details</h3>
                 <p class="text-muted mb-0" *ngIf="customerInfo?.fullName || customerInfo?.userIdentity ">
@@ -112,9 +112,7 @@
                   </p>
                   <p class="text-muted" *ngIf="customerInfo?.ekycStatus">
                     <strong>eKYC Status :</strong>
-                    <span class="ms-2">{{
-                      getEkycStatus(customerInfo?.ekycStatus)
-                      }}</span>
+                    <span class="ms-2">{{ customerInfo?.ekycStatus }}</span>
                   </p>
                   <p class="text-muted" *ngIf="customerInfo?.customerNid">
                     <strong>NID :</strong>
@@ -259,9 +257,7 @@
                   </p>
                   <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.occupation">
                     <strong>Occupation :</strong>
-                    <span class="ms-2">{{
-                      getOccupation(customerInfo?.ekycDetails?.occupation)
-                      }}</span>
+                    <span class="ms-2">{{customerInfo?.ekycDetails?.occupation}}</span>
                   </p>
                   <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.bloodGroup">
                     <strong>Blood Group :</strong>
@@ -306,13 +302,6 @@
                     <strong>Permanent Address (Bengali) :</strong>
                     <span class="ms-2">{{
                       customerInfo?.ekycDetails?.permanentAddressBN
-                      }}</span>
-                  </p>
-
-                  <p class="text-muted" *ngIf="customerInfo?.ekycDetails?.profession">
-                    <strong>Profession :</strong>
-                    <span class="ms-2">{{
-                      customerInfo?.ekycDetails?.profession
                       }}</span>
                   </p>
 

@@ -83,10 +83,11 @@
           <th>SL</th>
           <th>Mobile</th>
           <th>Name</th>
+          <th>Business Name</th>
           <th>NID</th>
           <th>DOB</th>
           <th>User Level</th>
-          <th>Gender</th>
+          <!-- <th>Gender</th> -->
           <th>Onboarder</th>
           <th>Requested At</th>
           <th class='text-center'>Actions</th>
@@ -96,7 +97,8 @@
         <tr>
           <td>{{ i + 1 }}</td>
           <td>{{ distributor.phoneNumber }}</td>
-          <td>{{ distributor.fullName }}</td>
+          <td class='min-w-[120px]'>{{ distributor.fullName }}</td>
+          <td class='min-w-[120px]'>{{ distributor.businessName }}</td>
           <td>{{ distributor.nid }}</td>
           <td>{{ distributor.dob | date }}</td>
           <td>
@@ -113,14 +115,14 @@
               {{ distributor.userLevel }}
             </span>
           </td>
-          <td>{{ distributor.gender }}</td>
+          <!-- <td>{{ distributor.gender }}</td> -->
           <td>
             {{ distributor.onboarderIdentity }}
             <small class="text-muted d-block">{{
               distributor.onboarderUserType
               }}</small>
           </td>
-          <td>
+          <td class="min-w-[120px]">
             {{ distributor.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
               distributor.requstedAt | date : "h:mm a" : "Asia/Dhaka"

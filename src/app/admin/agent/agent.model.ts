@@ -22,6 +22,9 @@ export interface AgentListConfig {
 export class AgentFilter extends QueryModel {
   status?: KycStatus | null;
   userIdentity?: string | null;
+  distributorIdentity?: string | null;
+  dsrIdentity?: string | null;
+
   nid?: string | null;
   dob?: Date | null;
   fromDate?: Date | null;

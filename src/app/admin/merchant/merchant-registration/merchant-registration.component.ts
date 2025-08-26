@@ -276,7 +276,8 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     this.licenseInfoForm = this.fb.group({
       tradeLicenseNumber: ['', Validators.required],
       tradeLicenseAuthority: ['', Validators.required],
-      taxIdNumber: ['', Validators.required],
+      taxIdNumber: [''],
+      // taxIdNumber: ['', Validators.required],
       tradeLicenseExpiryDate: [null, Validators.required],
     });
 

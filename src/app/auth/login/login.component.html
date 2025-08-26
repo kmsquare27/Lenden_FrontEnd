@@ -1,60 +1,109 @@
 <div class="login-page-wrapper auth-background">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-xxl-4 col-lg-4">
-                <div class="card" style="background-color: #ffffff; z-index: 2; border-radius: 10px;">
-                    <header class="text-center w-75 m-auto mb-2 flex flex-col items-center justify-center space-y-3">
-                        <h1 class="text-dark-50 text-center pb-0 fw-bold">
-                            <img src="/assets/images/logo/Logo.svg" alt="Company Logo" class="login-logo" width="150"
-                                height="150">
-                        </h1>
-                        <h5 class='my-3'>Login to your account</h5>
-                    </header>
-                    <form [formGroup]="loginForm" (ngSubmit)="login()" autocomplete="off">
-                        <div class="input-wrapper">
-                            <div class="input-field">
-                                <i class="pi pi-user input-icon"></i>
-                                <input type="text" pInputText id="userIdentity" class="w-100"
-                                    [ngClass]="{'ng-invalid ng-dirty': loginForm.get('userIdentity')?.invalid && loginForm.get('userIdentity')?.touched}"
-                                    formControlName="userIdentity" required placeholder="Username">
-                            </div>
-                            <small class="text-danger"
-                                *ngIf="loginForm.get('userIdentity')?.invalid && loginForm.get('userIdentity')?.touched">
-                                Username is required
-                            </small>
-                        </div>
-                        <div class="input-wrapper">
-                            <div class="input-field">
-                                <i class="pi pi-lock input-icon"></i>
-                                <input type="password" pInputText id="password" class="w-100"
-                                    [type]="showPassword ? 'text' : 'password'"
-                                    [ngClass]="{'ng-invalid ng-dirty': loginForm.get('password')?.invalid && loginForm.get('password')?.touched}"
-                                    formControlName="password" required placeholder="Password" autocomplete="off">
-                                <!-- <i class="pi pi-eye password-toggle" [class.pi-eye-slash]="!showPassword"
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-xxl-4 col-lg-4">
+        <div
+          class="card"
+          style="background-color: #ffffff; z-index: 2; border-radius: 10px"
+        >
+          <header
+            class="text-center w-75 m-auto mb-2 flex flex-col items-center justify-center space-y-3"
+          >
+            <h1 class="text-dark-50 text-center pb-0 fw-bold">
+              <img
+                src="/assets/images/logo/Logo.svg"
+                alt="Company Logo"
+                class="login-logo"
+                width="150"
+                height="150"
+              />
+            </h1>
+            <h5 class="my-3">Login to your account</h5>
+          </header>
+          <form [formGroup]="loginForm" (ngSubmit)="login()" autocomplete="off">
+            <div class="input-wrapper">
+              <div class="input-field">
+                <i class="pi pi-user input-icon"></i>
+                <input
+                  type="text"
+                  pInputText
+                  id="userIdentity"
+                  class="w-100"
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      loginForm.get('userIdentity')?.invalid &&
+                      loginForm.get('userIdentity')?.touched
+                  }"
+                  formControlName="userIdentity"
+                  required
+                  placeholder="Username"
+                />
+              </div>
+              <small
+                class="text-danger"
+                *ngIf="
+                  loginForm.get('userIdentity')?.invalid &&
+                  loginForm.get('userIdentity')?.touched
+                "
+              >
+                Username is required
+              </small>
+            </div>
+            <div class="input-wrapper">
+              <div class="input-field">
+                <i class="pi pi-lock input-icon"></i>
+                <input
+                  type="password"
+                  pInputText
+                  id="password"
+                  class="w-100"
+                  [type]="showPassword ? 'text' : 'password'"
+                  [ngClass]="{
+                    'ng-invalid ng-dirty':
+                      loginForm.get('password')?.invalid &&
+                      loginForm.get('password')?.touched
+                  }"
+                  formControlName="password"
+                  required
+                  placeholder="Password"
+                  autocomplete="off"
+                />
+                <!-- <i class="pi pi-eye password-toggle" [class.pi-eye-slash]="!showPassword"
                                     (click)="togglePasswordVisibility()">
                                 </i> -->
-                            </div>
-                            <small class="text-danger"
-                                *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
-                                Password is required
-                            </small>
-                        </div>
-                        <!-- <div class="mb-3">
-                            <div class="form-check">
-                                <input type="checkbox" class="form-check-input" formControlName="rememberMe"
-                                    id="checkbox-signin" checked="">
-                                <label class="form-check-label" for="checkbox-signin">Remember me</label>
-                            </div>
-                        </div> -->
-                        <div class="mb-3 text-center">
-                            <button class="btn btn-primary login-btn py-2" type="submit" [disabled]="loginForm.invalid"
-                                aria-label="Login button">
-                                Log In
-                            </button>
-                        </div>
-                    </form>
-                </div>
+              </div>
+              <small
+                class="text-danger"
+                *ngIf="
+                  loginForm.get('password')?.invalid &&
+                  loginForm.get('password')?.touched
+                "
+              >
+                Password is required
+              </small>
+              <div
+                class="flex justify-end -mt-3"
+                routerLink="/auth/forgot-password"
+              >
+                <p class="font-inter hover:underline hover:cursor-pointer">
+                  Forgot Password?
+                </p>
+              </div>
             </div>
+
+            <div class="mb-3 text-center mt-4">
+              <button
+                class="btn btn-primary login-btn py-2"
+                type="submit"
+                [disabled]="loginForm.invalid"
+                aria-label="Login button"
+              >
+                Log In
+              </button>
+            </div>
+          </form>
         </div>
+      </div>
     </div>
+  </div>
 </div>

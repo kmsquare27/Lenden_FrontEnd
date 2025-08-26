@@ -71,10 +71,10 @@ export class DistributorListBaseService {
   updateDistributorStatus(
     distributor: any,
     remarks: string = '',
-    isApproved: boolean
+    status: string
   ): Observable<any> {
     return this.http.patch(
-      `${this.approveUrl}/${distributor.phoneNumber}?approved=${isApproved}`,
+      `${this.approveUrl}/${distributor.phoneNumber}?status=${status}`,
       {
         userId: distributor.userId,
         remarks: remarks,
