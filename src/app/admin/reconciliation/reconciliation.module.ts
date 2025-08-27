@@ -19,6 +19,10 @@ import { AggregatorTransactionSummaryComponent } from './aggregator-transaction-
 import { ChartModule } from 'primeng/chart';
 import { ClipboardModule } from 'ngx-clipboard';
 import { AccordionModule } from 'primeng/accordion';
+import { PanelModule } from 'primeng/panel';
+import { AggregatorTransactionMismatchComponent } from './aggregator-transaction-mismatch/aggregator-transaction-mismatch.component';
+import { AggregatorTransactionMismatchDetailsComponent } from './aggregator-transaction-mismatch-details/aggregator-transaction-mismatch-details.component';
+import { TagModule } from 'primeng/tag';
 
 @NgModule({
   declarations: [
@@ -30,7 +34,9 @@ import { AccordionModule } from 'primeng/accordion';
     AggregatorTransactionReportComponent,
     AggregatorTransactionReportDetailsComponent,
     AggregatorTransactionSummaryComponent,
+    AggregatorTransactionMismatchComponent,
     SettlementComponent,
+    AggregatorTransactionMismatchDetailsComponent,
   ],
   imports: [
     CheckboxModule,
@@ -38,6 +44,8 @@ import { AccordionModule } from 'primeng/accordion';
     FormsModule,
     ReactiveFormsModule,
     AccordionModule,
+    PanelModule,
+    TagModule,
     UIComponentModule,
     ChartModule,
     ClipboardModule,
