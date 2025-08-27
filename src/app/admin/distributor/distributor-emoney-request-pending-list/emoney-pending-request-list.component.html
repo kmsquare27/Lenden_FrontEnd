@@ -36,49 +36,62 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td>
-          <div class="text-cell" [pTooltip]="request.tnxRefNo?.length > 10 ? request.tnxRefNo : ''"
-            tooltipPosition="top" [showDelay]="500">
-            <span class="text-content">{{ request.tnxRefNo?.length > 10 ? (request.tnxRefNo | slice:0:10) + '...' :
-              request.tnxRefNo }}</span>
-            <button *ngIf="request.tnxRefNo?.length > 10" pButton pRipple type="button"
-              [icon]="getCopyButtonIcon(request.tnxRefNo)" class="p-button-rounded p-button-text p-button-sm copy-btn"
-              [pTooltip]="getCopyButtonTooltip(request.tnxRefNo)" tooltipPosition="top"
-              (click)="copyToClipboard(request.tnxRefNo, $event)" [disabled]="isCopying(request.tnxRefNo)">
+          <div class="text-cell" [pTooltip]="request?.tnxRefNo?.length > 10 ? request?.tnxRefNo : ''"
+            tooltipPosition="top" [showDelay]="500" [autoHide]="false">
+            <span class="text-content">{{ request?.tnxRefNo?.length > 10 ? (request?.tnxRefNo | slice:0:10) + '...' :
+              request?.tnxRefNo }}</span>
+            <button *ngIf="request?.tnxRefNo?.length > 10" pButton pRipple type="button"
+              [icon]="getCopyButtonIcon(request?.tnxRefNo)" class="p-button-rounded p-button-text p-button-sm copy-btn"
+              [pTooltip]="getCopyButtonTooltip(request?.tnxRefNo)" tooltipPosition="top"
+              (click)="copyToClipboard(request?.tnxRefNo, $event)" [disabled]="isCopying(request?.tnxRefNo)">
             </button>
           </div>
         </td>
         <td>
-          <div class="text-cell" [pTooltip]="request.fromAccountNumber?.length > 10 ? request.fromAccountNumber : ''"
+          <div class="text-cell min-w-[140px]" [pTooltip]="request?.fromAccountNumber?.length > 10 ? request?.fromAccountNumber : ''"
             tooltipPosition="top" [showDelay]="500">
-            <span class="text-content">{{ request.fromAccountNumber?.length > 10 ? (request.fromAccountNumber |
-              slice:0:10) + '...' : request.fromAccountNumber }}</span>
-            <button *ngIf="request.fromAccountNumber?.length > 10" pButton pRipple type="button"
-              [icon]="getCopyButtonIcon(request.fromAccountNumber)"
+            <span class="text-content">{{ request?.fromAccountNumber?.length > 10 ? (request?.fromAccountNumber |
+              slice:0:10) + '...' : request?.fromAccountNumber }}</span>
+            <button *ngIf="request?.fromAccountNumber?.length > 10" pButton pRipple type="button"
+              [icon]="getCopyButtonIcon(request?.fromAccountNumber)"
               class="p-button-rounded p-button-text p-button-sm copy-btn"
-              [pTooltip]="getCopyButtonTooltip(request.fromAccountNumber)" tooltipPosition="top"
-              (click)="copyToClipboard(request.fromAccountNumber, $event)"
-              [disabled]="isCopying(request.fromAccountNumber)">
+              [pTooltip]="getCopyButtonTooltip(request?.fromAccountNumber)" tooltipPosition="top"
+              (click)="copyToClipboard(request?.fromAccountNumber, $event)"
+              [disabled]="isCopying(request?.fromAccountNumber)">
             </button>
           </div>
         </td>
         <td>
-          <div class="text-cell" [pTooltip]="request.toAccountNumber?.length > 10 ? request.toAccountNumber : ''"
+          <div class="text-cell" [pTooltip]="request?.toAccountNumber?.length > 10 ? request?.toAccountNumber : ''"
             tooltipPosition="top" [showDelay]="500">
-            <span class="text-content">{{ request.toAccountNumber?.length > 10 ? (request.toAccountNumber | slice:0:10)
-              + '...' : request.toAccountNumber }}</span>
-            <button *ngIf="request.toAccountNumber?.length > 10" pButton pRipple type="button"
-              [icon]="getCopyButtonIcon(request.toAccountNumber)"
+            <span class="text-content">{{ request?.toAccountNumber?.length > 10 ? (request?.toAccountNumber |
+              slice:0:10)
+              + '...' : request?.toAccountNumber }}</span>
+            <button *ngIf="request?.toAccountNumber?.length > 10" pButton pRipple type="button"
+              [icon]="getCopyButtonIcon(request?.toAccountNumber)"
               class="p-button-rounded p-button-text p-button-sm copy-btn"
-              [pTooltip]="getCopyButtonTooltip(request.toAccountNumber)" tooltipPosition="top"
-              (click)="copyToClipboard(request.toAccountNumber, $event)"
-              [disabled]="isCopying(request.toAccountNumber)">
+              [pTooltip]="getCopyButtonTooltip(request?.toAccountNumber)" tooltipPosition="top"
+              (click)="copyToClipboard(request?.toAccountNumber, $event)"
+              [disabled]="isCopying(request?.toAccountNumber)">
             </button>
           </div>
         </td>
-        <td>{{ request.userName }}</td>
-        <td>{{ request.accountName }}</td>
+        <td>
+          <div class="text-cell" [pTooltip]="request?.userName?.length > 15 ? request?.userName : ''"
+            tooltipPosition="top" [showDelay]="500" [autoHide]="false">
+            <span class="text-content">{{ request?.userName?.length > 15 ? (request?.userName | slice:0:15) + '...' :
+              request?.userName }}</span>
+          </div>
+        </td>
+        <td>
+          <div class="text-cell" [pTooltip]="request?.accountName?.length > 10 ? request?.accountName : ''"
+            tooltipPosition="top" [showDelay]="500" [autoHide]="false">
+            <span class="text-content">{{ request?.accountName?.length > 10 ? (request?.accountName | slice:0:10) +
+              '...' : request?.accountName }}</span>
+          </div>
+        </td>
         <td>{{ request?.bankName | slice : 0 : 15 }}
-          <span *ngIf="request?.bankName.length > 15">...</span>
+          <span *ngIf="request?.bankName?.length > 15">...</span>
           <span>
             <button *ngIf="request?.bankName?.length > 15" pButton pRipple type="button" icon="pi pi-arrow-up-right"
               class="p-button-rounded p-button-secondary p-button-text"
@@ -87,34 +100,34 @@
         </td>
         <td class="min-w-[120px]">
           <div class="flex flex-col items-start">
-            {{ request.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
-            <small class="text-muted d-block">{{ request.createdDate | date : "h:mm a" : "Asia/Dhaka" }}</small>
+            {{ request?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
+            <small class="text-muted d-block">{{ request?.createdDate | date : "h:mm a" : "Asia/Dhaka" }}</small>
           </div>
         </td>
         <td class="document-column">
           <div class="document-downloads">
-            <div *ngFor="let document of request.uploadedDocumentList; let i = index" class="document-item">
+            <div *ngFor="let document of request?.uploadedDocumentList; let i = index" class="document-item">
               <button pButton pRipple type="button" icon="pi pi-download"
                 class="p-button-rounded p-button-secondary p-button-text document-link"
-                [pTooltip]="'Download ' + (document.type || 'document')" tooltipPosition="top"
+                [pTooltip]="'Download ' + (document?.type || 'document')" tooltipPosition="top"
                 (click)="downloadDocument(document)">
-                <span class="document-name">{{ document.type || 'Document' }}</span>
+                <span class="document-name">{{ document?.type || 'Document' }}</span>
               </button>
-              <a [href]="document.path" [download]="document.type || 'document'" class="fallback-download"
+              <a [href]="document?.path" [download]="document?.type || 'document'" class="fallback-download"
                 style="display: none;" #fallbackLink>
               </a>
             </div>
           </div>
         </td>
-        <td>{{ formatNumberWithFourDecimals(request.amount) }}</td>
+        <td>{{ formatNumberWithFourDecimals(request?.amount) }}</td>
         <td>
-          <span [ngClass]="getEmoneyStatusClass(request.status)"
+          <span [ngClass]="getEmoneyStatusClass(request?.status)"
             class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-            {{ getEmoneyStatus(request.status) }}
+            {{ getEmoneyStatus(request?.status) }}
           </span>
         </td>
-        <td>{{ request.remarks | slice : 0 : 15 }}
-          <span *ngIf="request?.remarks.length > 15">...</span>
+        <td>{{ request?.remarks | slice : 0 : 15 }}
+          <span *ngIf="request?.remarks?.length > 15">...</span>
           <span>
             <button *ngIf="request?.remarks?.length > 15" pButton pRipple type="button" icon="pi pi-arrow-up-right"
               class="p-button-rounded p-button-secondary p-button-text"
