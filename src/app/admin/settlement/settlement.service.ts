@@ -167,7 +167,7 @@ export class SettlementService {
       data,
       displayData,
       remarksDetails,
-      url: `/api/v1/user/successful-transaction/process`,
+      url: `/api/v1/user/transaction/reverse`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.REVERSE_TRANSACTION,
       remarks: FeatureCodeEnum.REVERSE_TRANSACTION,
