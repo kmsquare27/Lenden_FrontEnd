@@ -112,20 +112,17 @@
             [(ngModel)]="queryModel.transactionId" />
         </div>
         <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="queryModel.fromDate" [showButtonBar]="true" inputId="fromDate"
-            [maxDate]="maxFromDate"></p-calendar>
-        </div>
-        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="queryModel.toDate" [showButtonBar]="true" inputId="toDate" [maxDate]="maxToDate"
-            [minDate]="queryModel.fromDate"></p-calendar>
+          <label htmlFor="reportDate">Report Date</label>
+          <p-calendar [(ngModel)]="reportDate" [showButtonBar]="true" inputId="reportDate"
+            [maxDate]="maxToDate"></p-calendar>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
           <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
-          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+          <button class="btn btn-primary m-1"
+            [disabled]="!reportDate && !queryModel.glAccountId && !queryModel.transactionId"
+            (click)="onFilter(op, $event)">
             Apply
           </button>
         </div>
@@ -159,7 +156,7 @@
             Reset
           </button>
           <button class="btn btn-primary m-1" [disabled]="!reportedDate" (click)="exportJournalReport(exportOp)">
-            Send Report
+            Send Report Via Email
           </button>
         </div>
       </div>
