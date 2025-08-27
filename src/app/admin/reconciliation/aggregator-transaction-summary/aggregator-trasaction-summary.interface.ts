@@ -30,4 +30,5 @@ export interface AggregatorTransactionSummaryDTOList {
   failedAmount:           number | null;
   billerFailedAmount:     number;
   totalUnReconciledCount: number | null;
+  status: string;
 }
