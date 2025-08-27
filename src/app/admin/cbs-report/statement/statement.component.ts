@@ -59,7 +59,7 @@ export class StatementComponent {
     this.statementForm = this.formBuilder.group({
       userType: [''],
       userIdentity: ['', Validators.required],
-      endDate: ['', Validators.required],
+      // endDate: ['', Validators.required],
       startDate: ['', Validators.required],
     });
   }
@@ -83,22 +83,24 @@ export class StatementComponent {
 
   checkDateValidity() {
     const startDate = this.statementForm.get('startDate').value;
-    const endDate = this.statementForm.get('endDate').value;
+    // TODO: When end date when enabled, uncomment below line
+    // const endDate = this.statementForm.get('endDate').value;
 
-    if (startDate && endDate && startDate > endDate) {
-      this.statementForm
-        .get('startDate')
-        .setErrors({ greaterThanEndDate: true });
-      this.statementForm.get('endDate').setErrors({ lessThanStartDate: true });
+    // TODO: When end date when enabled, uncomment below lines
+    // if (startDate && endDate && startDate > endDate) {
+    //   this.statementForm
+    //     .get('startDate')
+    //     .setErrors({ greaterThanEndDate: true });
+    //   this.statementForm.get('endDate').setErrors({ lessThanStartDate: true });
 
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.GREATER_THAN_END_DATE,
-        ResponseCodeEnum.DATE_ERROR
-      );
-    } else {
-      this.statementForm.get('startDate').setErrors(null);
-      this.statementForm.get('endDate').setErrors(null);
-    }
+    //   this.alertService.showCommonAlertMessage(
+    //     ErrorMessage.GREATER_THAN_END_DATE,
+    //     ResponseCodeEnum.DATE_ERROR
+    //   );
+    // } else {
+    //   this.statementForm.get('startDate').setErrors(null);
+    //   this.statementForm.get('endDate').setErrors(null);
+    // }
 
     if (startDate && startDate > this.today) {
       this.statementForm.get('startDate').setErrors({ greaterThanToday: true });
@@ -110,15 +112,16 @@ export class StatementComponent {
       this.statementForm.get('startDate').setErrors(null);
     }
 
-    if (endDate && endDate > this.today) {
-      this.statementForm.get('endDate').setErrors({ greaterThanToday: true });
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.END_DATE_GREATER_THAN_TODAY,
-        ResponseCodeEnum.DATE_ERROR
-      );
-    } else {
-      this.statementForm.get('endDate').setErrors(null);
-    }
+    // TODO: When end date when enabled, uncomment below lines
+    // if (endDate && endDate > this.today) {
+    //   this.statementForm.get('endDate').setErrors({ greaterThanToday: true });
+    //   this.alertService.showCommonAlertMessage(
+    //     ErrorMessage.END_DATE_GREATER_THAN_TODAY,
+    //     ResponseCodeEnum.DATE_ERROR
+    //   );
+    // } else {
+    //   this.statementForm.get('endDate').setErrors(null);
+    // }
   }
 
   export() {
@@ -132,7 +135,7 @@ export class StatementComponent {
       .getSatementReport(
         this.statementForm?.value,
         this.formattedStartDate,
-        this.formattedEndDate
+        this.formattedStartDate // TODO: this will end date when enabled
       )
       .subscribe({
         next: (res: any) => {
@@ -192,9 +195,10 @@ export class StatementComponent {
     }
     const userIdentity = this.statementForm.value.userIdentity;
     const fromDate = this.formatDate(this.statementForm.value.startDate);
-    const toDate = this.formatDate(this.statementForm.value.endDate);
+    // TODO when end time enabled uncomment below lines
+    // const toDate = this.formatDate(this.statementForm.value.endDate);
     this.cbsReportService
-      .getUserStatement(userIdentity, fromDate, toDate)
+      .getUserStatement(userIdentity, fromDate, fromDate)
       .subscribe({
         next: (res) => {
           this.statementData = res?.data || null;

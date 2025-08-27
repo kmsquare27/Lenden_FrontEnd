@@ -102,10 +102,10 @@ export class CbsReportService {
 
   getSatementReport(data: any, stDate: any, enDate: any): Observable<any> {
     let params = '';
-    if (data.startDate) {
+    if (stDate) {
       params += `fromDate=${stDate}`;
     }
-    if (data.endDate) {
+    if (enDate) {
       params += params != '' ? '&' : '';
       params += `toDate=${enDate}`;
     }
