@@ -42,8 +42,6 @@ export class PushNotificationListComponent {
       .getNotificationTemplateList(this.queryModel)
       .subscribe({
         next: (res: any) => {
-          console.log(res);
-
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;

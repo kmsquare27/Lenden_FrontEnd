@@ -916,9 +916,10 @@
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="flex flex-wrap gap-4">
             <div class="w-full md:w-[48%] mb-1">
-              <label for="accountNumber" class="block font-semibold"
-                >Account No <span class="text-red-400">*</span></label
-              >
+              <label for="accountNumber" class="block font-semibold">
+                Account No
+                <!-- <span class="text-red-400">*</span> -->
+                </label>
 
               <input
                 id="accountNumber"
@@ -926,7 +927,7 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
-              <span
+              <!-- <span
                 *ngIf="
                   bankInfoForm.get('accountNumber')?.touched &&
                   bankInfoForm.get('accountNumber')?.hasError('required')
@@ -934,12 +935,13 @@
                 class="text-red-500 text-sm"
               >
                 Field is required
-              </span>
+              </span> -->
             </div>
             <div class="w-full md:w-[48%] mb-1">
-              <label for="accountName" class="block font-semibold"
-                >Account Name <span class="text-red-400">*</span></label
-              >
+              <label for="accountName" class="block font-semibold">
+                Account Name
+                <!-- <span class="text-red-400">*</span> -->
+              </label>
 
               <input
                 id="accountName"
@@ -947,7 +949,7 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
-              <span
+              <!-- <span
                 *ngIf="
                   bankInfoForm.get('accountName')?.touched &&
                   bankInfoForm.get('accountName')?.hasError('required')
@@ -955,12 +957,13 @@
                 class="text-red-500 text-sm"
               >
                 Field is required
-              </span>
+              </span> -->
             </div>
 
             <div class="w-full md:w-[48%] mb-1">
               <label for="bankName" class="block font-semibold">
-                Select Bank <span class="text-red-400">*</span>
+                Select Bank
+                <!-- <span class="text-red-400">*</span> -->
               </label>
               <p-dropdown
                 id="bank"
@@ -973,7 +976,7 @@
                 [filter]="true"
                 (onChange)="onBankChange()"
               ></p-dropdown>
-              <span
+              <!-- <span
                 *ngIf="
                   bankInfoForm.get('bankName')?.touched &&
                   bankInfoForm.get('bankName')?.hasError('required')
@@ -981,11 +984,12 @@
                 class="text-red-500 text-sm"
               >
                 Field is required
-              </span>
+              </span> -->
             </div>
             <div class="w-full md:w-[48%] mb-1">
               <label for="branchList" class="block font-semibold">
-                Select Bank Branch <span class="text-red-400">*</span>
+                Select Bank Branch
+                <!-- <span class="text-red-400">*</span> -->
               </label>
               <p-dropdown
                 id="bank"
@@ -998,7 +1002,7 @@
                 [showClear]="true"
                 [filter]="true"
               ></p-dropdown>
-              <span
+              <!-- <span
                 *ngIf="
                   bankInfoForm.get('branchName')?.touched &&
                   bankInfoForm.get('branchName')?.hasError('required')
@@ -1006,12 +1010,13 @@
                 class="text-red-500 text-sm"
               >
                 Field is required
-              </span>
+              </span> -->
             </div>
             <!-- Routing Number -->
             <div class="w-full md:w-[48%] mb-1">
               <label for="routingNumber" class="block font-semibold">
-                Routing Number <span class="text-red-400">*</span>
+                Routing Number
+                <!-- <span class="text-red-400">*</span> -->
               </label>
               <input
                 pInputText
@@ -1019,7 +1024,7 @@
                 class="w-full"
                 readonly
               />
-              <span
+              <!-- <span
                 *ngIf="
                   bankInfoForm.get('routingNumber')?.touched &&
                   bankInfoForm.get('routingNumber')?.hasError('required')
@@ -1027,7 +1032,7 @@
                 class="text-red-500 text-sm"
               >
                 Field is required
-              </span>
+              </span> -->
             </div>
           </div>
         </div>
@@ -1201,7 +1206,8 @@
             <!-- Nominee Name -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Name <span class="text-red-500">*</span>
+                Name
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1214,18 +1220,19 @@
                     nomineeInfoForm.get('nomineeName')?.invalid
                 }"
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="hasError('nomineeName', 'required')"
               >
                 Nominee Name is required
-              </small>
+              </small> -->
             </div>
 
             <!-- Nominee NID -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                NID <span class="text-red-500">*</span>
+                NID
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1239,12 +1246,12 @@
                 }"
               />
               <div class="mt-1">
-                <small
+                <!-- <small
                   class="text-red-500 block"
                   *ngIf="hasError('nomineeNID', 'required')"
                 >
                   NID is required
-                </small>
+                </small> -->
                 <small
                   class="text-red-500 block"
                   *ngIf="hasError('nomineeNID', 'pattern')"
@@ -1263,7 +1270,8 @@
             <!-- Nominee Phone -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Phone <span class="text-red-500">*</span>
+                Phone
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1276,18 +1284,19 @@
                     nomineeInfoForm.get('nomineePhone')?.invalid
                 }"
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="hasError('nomineePhone', 'required')"
               >
                 Nominee Phone is required
-              </small>
+              </small> -->
             </div>
 
             <!-- Nominee Relation -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Relation <span class="text-red-500">*</span>
+                Relation
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1300,12 +1309,12 @@
                     nomineeInfoForm.get('nomineeRelation')?.invalid
                 }"
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="hasError('nomineeRelation', 'required')"
               >
                 Nominee Relation is required
-              </small>
+              </small> -->
             </div>
           </div>
         </div>
@@ -1427,7 +1436,8 @@
             <!-- Tax ID Number -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Tax ID Number <span class="text-red-500">*</span>
+                Tax ID Number
+                <!-- <span class="text-red-500">*</span> -->
               </label>
               <input
                 pInputText
@@ -1440,12 +1450,12 @@
                     licenseInfoForm.get('taxIdNumber')?.invalid
                 }"
               />
-              <small
+              <!-- <small
                 class="text-red-500 mt-1 block"
                 *ngIf="hasError('taxIdNumber', 'required')"
               >
                 Tax ID Number is required
-              </small>
+              </small> -->
             </div>
           </div>
         </div>

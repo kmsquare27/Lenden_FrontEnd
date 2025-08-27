@@ -63,10 +63,9 @@ export class TransactionAmountChargeSlabListComponent {
         this.queryModel.pageSize = res.data.pageSize;
         this.totalSize = res.data.totalItems;
         this.transactionAmountChargeSlabs = [...res.data.data];
-        console.log(this.transactionAmountChargeSlabs);
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
@@ -83,7 +82,6 @@ export class TransactionAmountChargeSlabListComponent {
           }));
       },
       error: (err: any) => {
-        console.log(err);
         this.configSelectors = [];
       },
     });

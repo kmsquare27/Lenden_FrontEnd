@@ -65,7 +65,6 @@ export class FeedbackListComponent {
       this.queryModel = new IFeedbackFilter(0, 10);
       this.getList();
     });
-    console.log(this.userType);
   }
 
   show(content: string) {
@@ -90,16 +89,13 @@ export class FeedbackListComponent {
   protected getList() {
     this.feedbackService.query(this.userType, this.queryModel).subscribe({
       next: (res: any) => {
-        console.log(res);
-        console.log(res);
-
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.feedbackList = [...res.body.data.data];
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
@@ -115,18 +111,19 @@ export class FeedbackListComponent {
     if (this.queryModel?.fromDate && this.queryModel?.toDate) {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
-      
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
-    
-    console.log(this.queryModel.fromDate);
-    console.log(this.queryModel.toDate);
 
     if (
-      (this.queryModel.fromDate &&
-      this.queryModel.toDate) || this.queryModel.rating) {
-  
+      (this.queryModel.fromDate && this.queryModel.toDate) ||
+      this.queryModel.rating
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();

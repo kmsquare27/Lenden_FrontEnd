@@ -335,7 +335,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
       // Make phone, NID, and DOB read-only in edit mode
-      const readOnlyFields = ['phone', 'nid', 'dob'];
+      // const readOnlyFields = ['phone', 'nid', 'dob'];
+      const readOnlyFields = ['phone'];
       readOnlyFields.forEach((field) => {
         const control = this.basicInfoForm.get(field);
         if (control) {
@@ -404,25 +405,21 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       const requests = [
         this.loadDivisions().pipe(
           catchError((error) => {
-            console.error('Error loading divisions:', error);
             return of(null); // Continue with null
           })
         ),
         this.loadDistricts().pipe(
           catchError((error) => {
-            console.error('Error loading districts:', error);
             return of(null);
           })
         ),
         this.getDistributorList().pipe(
           catchError((error) => {
-            console.error('Error loading distributors:', error);
             return of(null);
           })
         ),
         this.fetchDropdownOptions('GENDER').pipe(
           catchError((error) => {
-            console.error('Error loading GENDER options:', error);
             return of(null);
           })
         ),
@@ -639,7 +636,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private getDSRList(distributorWalletNo: string): Observable<any> {
-    console.log('dsr list call for api');
     return this.agentRegistration.getDSRList(distributorWalletNo).pipe(
       tap({
         next: (response: any) => {
@@ -694,19 +690,9 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
                 value: option.key,
               })
             );
-            console.log(
-              `${dropdownType} options loaded:`,
-              this.dropdownOptions[dropdownType]
-            );
-            // Log the structure for debugging
-            console.log('Gender dropdown structure:', response.data);
           } else {
             this.dropdownOptions[dropdownType] = response.data;
           }
-          console.log(
-            `${dropdownType} options loaded:`,
-            this.dropdownOptions[dropdownType]
-          );
         }
       }),
       catchError((error) => {
@@ -740,10 +726,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   }
 
   onBusinessDistrictChange(): void {
-    console.log('thana value changed');
     const district = this.businessInfoForm.get('businessDistrict')?.value;
     if (!district) return;
-    console.log('after if condition');
 
     this.addressService.getThanas(district).subscribe({
       next: (response: any) => {
@@ -791,14 +775,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
           this.imagePreview[fieldName] = this.getImageUrl(res.body.data);
           this.attachmentInfoForm.markAsDirty();
-
-          // Debug logging for attachment changes
-          console.log(`=== ATTACHMENT UPLOADED: ${fieldName} ===`);
-          console.log('New value:', res.body.data);
-          console.log(
-            'Form value after update:',
-            this.attachmentInfoForm.get(fieldName)?.value
-          );
 
           // Clear the file input
           const fileUpload = this.getFileUploadComponent(fieldName);
@@ -896,7 +872,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private handleSubmitResponse(res: any): void {
-    console.log(res);
     if (res.responseCode.startsWith('S')) {
       this.alertService.showSuccessMessage(
         res.responseMessage,
@@ -950,7 +925,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     const formattedExpiryDate = licenseExpiryDate
       ? moment(licenseExpiryDate).format('YYYY-MM-DD')
       : null;
-    console.log(businessInfo.businessType, 'business type');
 
     return {
       userType: UserType.AGENT,
@@ -1296,7 +1270,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       console.error('Gender options not loaded, fetching...');
       await this.fetchDropdownOptions('GENDER').toPromise();
     }
-    console.log('Gender options loaded:', this.dropdownOptions.GENDER);
 
     const occupationOption = this.dropdownOptions.OCCUPATION.find(
       (opt: DropdownOption) =>
@@ -1316,12 +1289,9 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     }
 
     const genderLabel = agentData.ekycData?.gender;
-    console.log('Gender from agent data:', genderLabel);
 
     // Use the helper method for robust gender matching
     const genderOption = this.mapGenderValue(genderLabel);
-    console.log('Found gender option:', genderOption);
-    console.log('Available gender options:', this.dropdownOptions.GENDER);
 
     // Basic Info
     this.basicInfoForm.patchValue({
@@ -1353,11 +1323,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
         ) || null,
     });
 
-    // Log the gender value after patching
-    console.log(
-      'Gender value after patching:',
-      this.basicInfoForm.get('gender')?.value
-    );
     this.cdr.detectChanges();
 
     // Present Address
@@ -1434,25 +1399,20 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       this.businessInfoForm.patchValue({
         businessDivision: businessDivisionValue.value,
       });
-      console.log(businessDivisionValue.value, 'agent call for division');
+
       await this.loadBusinessDistricts(businessDivisionValue.value);
       if (agentData.userDetails?.businessDistrict) {
         const businessDistrictValue = {
           label: agentData.userDetails.businessDistrict,
           value: agentData.userDetails.businessDistrict,
         };
-        console.log(businessDistrictValue, 'business district values');
+
         this.businessInfoForm.patchValue({
           businessDistrict: businessDistrictValue.value,
         });
         await this.loadBusinessThanas(businessDistrictValue.value);
-        console.log(
-          'district value to set the thana ',
-          businessDistrictValue.value
-        );
 
         if (agentData.userDetails?.businessThana) {
-          console.log('inside the if', agentData.userDetails.businessThana);
           this.setBusinessThanaWithRetry(agentData.userDetails.businessThana);
         }
       }
@@ -1571,11 +1531,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       currentData
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
-
-    // Debug logging for change detection
-    console.log('=== CHANGE DETECTION RESULT ===');
-    console.log('Has changes:', this.hasChanges);
-    console.log('Changed properties:', changedProperties);
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
@@ -1594,13 +1549,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       licenseInfo: this.licenseInfoForm.getRawValue(),
       attachmentInfo: this.attachmentInfoForm.getRawValue(),
     };
-
-    // Debug logging
-    console.log('=== CHANGE DETECTION DEBUG ===');
-    console.log('Initial form values:', this.initialFormValues);
-    console.log('Current form values:', currentFormValues);
-    console.log('Original data:', originalData);
-    console.log('Current data:', currentData);
 
     function normalizeValue(value: any): any {
       if (value === null || value === undefined || value === '') {
@@ -1636,7 +1584,8 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     // Check Basic Info
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       // Skip read-only fields in edit mode
-      if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+      // if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+      if (this.isEditMode && ['phone'].includes(key)) {
         continue;
       }
 
@@ -1677,23 +1626,16 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       }
     }
 
-    // Check Nominee Info
-    console.log('=== NOMINEE INFO CHECK ===');
     for (const key of Object.keys(currentFormValues.nomineeInfo)) {
       const initialValue = normalizeValue(
         this.initialFormValues.nomineeInfo?.[key]
       );
       const currentValue = normalizeValue(currentFormValues.nomineeInfo[key]);
-      console.log(`Nominee ${key}:`, {
-        initialValue,
-        currentValue,
-        changed: initialValue !== currentValue,
-      });
+
       if (initialValue !== currentValue) {
         formChanges.nomineeInfo[key] = currentValue;
       }
     }
-    console.log('Nominee form changes:', formChanges.nomineeInfo);
 
     // Check License Info
     for (const key of Object.keys(currentFormValues.licenseInfo)) {
@@ -1848,30 +1790,16 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           currentData.userDetails.introducerRelation;
       }
 
-      // Map nomineeInfo changes
-      console.log('=== NOMINEE MAPPING ===');
-      console.log('Nominee form changes:', formChanges.nomineeInfo);
-      console.log(
-        'Current data basicInformation:',
-        currentData.basicInformation
-      );
-
       if (formChanges.nomineeInfo.nomineeName) {
         basicInfoChanges.nomineeName = currentData.basicInformation.nomineeName;
-        console.log('Mapped nomineeName:', basicInfoChanges.nomineeName);
       }
       if (formChanges.nomineeInfo.nomineeNID) {
         basicInfoChanges.nomineeNidNumber =
           currentData.basicInformation.nomineeNidNumber;
-        console.log(
-          'Mapped nomineeNidNumber:',
-          basicInfoChanges.nomineeNidNumber
-        );
       }
       if (formChanges.nomineeInfo.nomineePhone) {
         basicInfoChanges.nomineePhoneNo =
           currentData.basicInformation.nomineePhoneNo;
-        console.log('Mapped nomineePhoneNo:', basicInfoChanges.nomineePhoneNo);
       }
       if (formChanges.nomineeInfo.nomineeRelation) {
         basicInfoChanges.nomineeRelation =
@@ -1920,11 +1848,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           const currentValue = normalizeValue(
             currentData[currentDataSource][formField]
           );
-
-          console.log(`=== ATTACHMENT CHANGE CHECK: ${field} ===`);
-          console.log('Original value:', originalValue);
-          console.log('Current value:', currentValue);
-          console.log('Changed:', originalValue !== currentValue);
 
           if (originalValue !== currentValue) {
             attachmentChanges[formField] =
@@ -1988,7 +1911,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
 
       const isValid = form.valid;
 
-      // Re-disable the controls that were disabled
       Object.keys(disabledControls).forEach((key) => {
         const control = form.get(key);
         if (control) {
@@ -1999,7 +1921,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       return isValid && this.hasChanges;
     }
 
-    // In create mode, just check if form is valid
     return form.valid;
   }
 
@@ -2086,18 +2007,15 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     maxRetries = 3,
     retryInterval = 100
   ): void {
-    console.log('called to set business thana');
     const attemptSetThana = (retries: number) => {
       const matchingThana = this.businessThanaOptions.find(
         (option) => option.value === thanaValue
       );
-      console.log('matching thana found', matchingThana);
       if (matchingThana) {
         this.businessInfoForm.patchValue({
           businessThana: matchingThana.value,
         });
         this.businessInfoForm.get('businessThana')?.updateValueAndValidity();
-        console.log('Business Thana set successfully:', matchingThana.value);
       } else if (retries > 0) {
         console.warn(`Retrying to set businessThana (${retries} retries left)`);
         setTimeout(() => attemptSetThana(retries - 1), retryInterval);

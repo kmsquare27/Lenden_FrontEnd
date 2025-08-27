@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
-import {BankFilter} from "../../../bank-management/bank-management.models";
-import {BankManagementService} from "../../../bank-management/bank-management.service";
-import {CommonService} from "../../../../shared/services/common.service";
-import {AlertService} from "../../../../shared/services/alert.service";
-import {LazyLoadEvent} from "primeng/api";
-import {OverlayPanel} from "primeng/overlaypanel";
+import { BankFilter } from '../../../bank-management/bank-management.models';
+import { BankManagementService } from '../../../bank-management/bank-management.service';
+import { CommonService } from '../../../../shared/services/common.service';
+import { AlertService } from '../../../../shared/services/alert.service';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
 
 @Component({
   selector: 'app-bulk-bangla-qr-code-list',
   templateUrl: './bulk-bangla-qr-code-list.component.html',
-  styleUrls: ['./bulk-bangla-qr-code-list.component.scss']
+  styleUrls: ['./bulk-bangla-qr-code-list.component.scss'],
 })
 export class BulkBanglaQrCodeListComponent {
   queryModel: BankFilter = new BankFilter(0, 10);
@@ -20,12 +20,13 @@ export class BulkBanglaQrCodeListComponent {
   maxToDate: any = new Date();
   minToDate: any;
 
-  constructor(private bankService: BankManagementService,
-              private commonService:CommonService,
-              private alertService: AlertService) { }
+  constructor(
+    private bankService: BankManagementService,
+    private commonService: CommonService,
+    private alertService: AlertService
+  ) {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -36,12 +37,9 @@ export class BulkBanglaQrCodeListComponent {
   fetchBankList() {
     this.bankService.getBankList(this.queryModel).subscribe({
       next: (res: any) => {
-        console.log(res.data);
-
-        if(res.data === null){
+        if (res.data === null) {
           this.bankList = [];
-        }
-        else {
+        } else {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
@@ -50,18 +48,23 @@ export class BulkBanglaQrCodeListComponent {
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+        this.alertService.showErrorMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
   loadData(event: LazyLoadEvent) {
-    this.queryModel = {...this.commonService.getPaginationQuery(event, this.queryModel)}
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.fetchBankList();
   }
 
-  onFilter(op:OverlayPanel, event:any) {
-    if(
+  onFilter(op: OverlayPanel, event: any) {
+    if (
       this.queryModel.instituteCode ||
       this.queryModel.instituteName ||
       this.queryModel.operationType ||
@@ -70,11 +73,11 @@ export class BulkBanglaQrCodeListComponent {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.fetchBankList();
-      op.toggle(event)
+      op.toggle(event);
     }
   }
 
-  onReset (op:OverlayPanel, event:any) {
+  onReset(op: OverlayPanel, event: any) {
     op.toggle(event);
     this.queryModel = new BankFilter(0, 10);
     this.fetchBankList();

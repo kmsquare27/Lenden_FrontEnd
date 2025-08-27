@@ -216,7 +216,7 @@ export class CreateMappingComponent implements OnInit {
         }));
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }

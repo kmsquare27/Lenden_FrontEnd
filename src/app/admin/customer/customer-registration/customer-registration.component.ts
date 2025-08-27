@@ -222,10 +222,28 @@ export class CustomerRegistrationComponent implements OnInit {
 
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
-      // Disable phone, NID, and DOB fields in edit mode
-      this.basicInfoForm.get('phone')?.disable();
-      this.basicInfoForm.get('nid')?.disable();
-      this.basicInfoForm.get('dob')?.disable();
+      if (this.originalData.ekycData.userLevel === 5) {
+        this.basicInfoForm.get('phone')?.enable();
+        this.basicInfoForm.get('nid')?.enable();
+        this.basicInfoForm.get('dob')?.enable();
+        this.basicInfoForm
+          .get('phone')
+          ?.valueChanges.subscribe((phoneValue) => {
+            if (phoneValue) {
+              this.walletNo = phoneValue;
+              this.basicInfoForm.patchValue(
+                {
+                  walletNo: phoneValue,
+                },
+                { emitEvent: false }
+              );
+            }
+          });
+      } else {
+        this.basicInfoForm.get('phone')?.disable();
+        this.basicInfoForm.get('nid')?.disable();
+        this.basicInfoForm.get('dob')?.disable();
+      }
     }
   }
   private async populateFormWithCustomerData(customerData: any): Promise<void> {
@@ -368,14 +386,6 @@ export class CustomerRegistrationComponent implements OnInit {
     this.basicInfoForm.markAsUntouched();
     this.attachmentInfoForm.markAsPristine();
     this.attachmentInfoForm.markAsUntouched();
-
-    console.log('=== Form Population Complete ===');
-    console.log('Initial form values set:', this.initialFormValues);
-    console.log('Form pristine status after population:', {
-      registrationForm: this.registrationForm.pristine,
-      basicInfo: this.basicInfoForm.pristine,
-      attachmentInfo: this.attachmentInfoForm.pristine,
-    });
   }
 
   private loadThanas(prefix: string, district: string): Promise<void> {
@@ -463,6 +473,12 @@ export class CustomerRegistrationComponent implements OnInit {
       this.basicInfoForm.patchValue({
         walletNo: phoneValue,
       });
+    } else if (this.originalData.ekycData.userLevel === 5) {
+      const phoneValue = this.basicInfoForm.get('phone')?.value;
+      this.walletNo = phoneValue;
+      this.basicInfoForm.patchValue({
+        walletNo: phoneValue,
+      });
     }
   }
 
@@ -475,7 +491,6 @@ export class CustomerRegistrationComponent implements OnInit {
             value: district.district,
           }));
         } else {
-          console.error('Received districts data is not an array:', response);
           this.alertService.showWarningMessage(
             'Failed to load districts',
             'ERROR'
@@ -483,7 +498,6 @@ export class CustomerRegistrationComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error('Error fetching districts:', error);
         this.alertService.showWarningMessage(
           'Failed to load districts',
           'ERROR'
@@ -568,18 +582,6 @@ export class CustomerRegistrationComponent implements OnInit {
           this.attachmentInfoForm.get(fieldName)?.setValue(fileId);
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
           this.imagePreview[fieldName] = this.getImageUrl(fileId);
-
-          // Debug logging for attachment changes
-          console.log(`=== ATTACHMENT CHANGE DETECTED ===`);
-          console.log(`Field: ${fieldName}`);
-          console.log(`New value: ${fileId}`);
-          console.log(
-            `Form value after update:`,
-            this.attachmentInfoForm.get(fieldName)?.value
-          );
-          console.log(`Form dirty:`, this.attachmentInfoForm.dirty);
-          console.log(`Form touched:`, this.attachmentInfoForm.touched);
-
           this.attachmentInfoForm.markAsDirty();
           this.registrationForm.markAsDirty();
 
@@ -742,45 +744,86 @@ export class CustomerRegistrationComponent implements OnInit {
     const formData = this.prepareRequestPayload();
 
     if (this.isEditMode) {
-      console.log('=== EDIT MODE SUBMISSION DEBUG ===');
-      console.log('Has changes:', this.hasChanges);
-      console.log('Form dirty status:', {
-        basicInfo: this.basicInfoForm.dirty,
-        attachmentInfo: this.attachmentInfoForm.dirty,
-        registrationForm: this.registrationForm.dirty,
-      });
-      console.log(
-        'Current attachment values:',
-        this.attachmentInfoForm.getRawValue()
-      );
-      console.log(
-        'Initial attachment values:',
-        this.initialFormValues?.attachmentInfo
-      );
-
       if (!this.hasChanges) {
         this.alertService.showAlertMessage('No changes detected', 'WARNING');
         return;
       }
+      if (this.originalData.ekycData.userLevel === 5) {
+        this.customerService
+          .checkUpdateValidation({
+            phoneNo: this.originalData.phoneNo,
+            newUserIdentity: this.basicInfoForm.get('phone')?.value,
+            nid: this.basicInfoForm.get('nid')?.value,
+          })
+          .subscribe({
+            next: (res: any) => {
+              if (res.body.responseCode === 'S100000') {
+                const changedFields = removeNullAndUndefined(
+                  this.getChangedFields(this.originalData, formData)
+                );
+                this.customerService
+                  .updateCustomer(changedFields, this.originalData)
+                  .subscribe({
+                    next: (res: any) => {
+                      this.handleSubmitResponse(res);
+                    },
+                    error: (err: any) => {
+                      this.alertService.showCommonAlertMessage(
+                        err.error.responseMessage,
+                        err.error.responseCode
+                      );
+                    },
+                  });
+              } else {
+                this.alertService.showCommonAlertMessage(
+                  res.body.responseMessage,
+                  res.body.responseCode
+                );
+              }
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
+      } else {
+        const changedFields = removeNullAndUndefined(
+          this.getChangedFields(this.originalData, formData)
+        );
+        this.customerService
+          .updateCustomer(changedFields, this.originalData)
+          .subscribe({
+            next: (res: any) => {
+              this.handleSubmitResponse(res);
+            },
+            error: (err: any) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
+      }
 
       // Only send changed fields in edit mode
-      const changedFields = removeNullAndUndefined(
-        this.getChangedFields(this.originalData, formData)
-      );
-      console.log('the changed data are', changedFields);
-      this.customerService
-        .updateCustomer(changedFields, this.originalData)
-        .subscribe({
-          next: (res: any) => {
-            this.handleSubmitResponse(res);
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+      // const changedFields = removeNullAndUndefined(
+      //   this.getChangedFields(this.originalData, formData)
+      // );
+      // this.customerService
+      //   .updateCustomer(changedFields, this.originalData)
+      //   .subscribe({
+      //     next: (res: any) => {
+      //       this.handleSubmitResponse(res);
+      //     },
+      //     error: (err: any) => {
+      //       this.alertService.showCommonAlertMessage(
+      //         err.error.responseMessage,
+      //         err.error.responseCode
+      //       );
+      //     },
+      //   });
     } else {
       this.customerService.onSubmit(formData).subscribe({
         next: (res: any) => {
@@ -849,7 +892,6 @@ export class CustomerRegistrationComponent implements OnInit {
               filter((response: any) => !!response?.data?.data)
             )
             .subscribe(() => {
-              // Once post offices are loaded, set the postal code
               this.basicInfoForm.patchValue({
                 permanentPostalcode:
                   this.basicInfoForm.get('presentPostalcode')?.value,
@@ -984,13 +1026,11 @@ export class CustomerRegistrationComponent implements OnInit {
   }
 
   private triggerChangeDetection(): void {
-    console.log('Manually triggering change detection...');
     this.checkForChanges();
   }
 
   public resetFormToOriginalState(): void {
     if (this.initialFormValues) {
-      console.log('Resetting form to original state...');
       this.basicInfoForm.patchValue(this.initialFormValues.basicInfo);
       this.attachmentInfoForm.patchValue(this.initialFormValues.attachmentInfo);
 
@@ -1003,7 +1043,6 @@ export class CustomerRegistrationComponent implements OnInit {
       this.attachmentInfoForm.markAsUntouched();
 
       this.hasChanges = false;
-      console.log('Form reset to original state');
     }
   }
 
@@ -1027,29 +1066,21 @@ export class CustomerRegistrationComponent implements OnInit {
     }
 
     if (this.initialFormValues) {
-      console.log('Starting form change tracking...');
       this.formChangesSubscription = merge(
         this.basicInfoForm.valueChanges,
         this.attachmentInfoForm.valueChanges
       )
         .pipe(debounceTime(300), distinctUntilChanged())
         .subscribe(() => {
-          console.log('Form change detected, checking for changes...');
           this.checkForChanges();
         });
     } else {
-      console.log(
-        'Form change tracking not started: initialFormValues not set'
-      );
     }
   }
 
   private checkForChanges(): void {
     if (!this.isEditMode || !this.originalData || !this.initialFormValues) {
       this.hasChanges = true;
-      console.log(
-        'Change detection skipped: missing isEditMode, originalData, or initialFormValues'
-      );
       return;
     }
 
@@ -1062,17 +1093,6 @@ export class CustomerRegistrationComponent implements OnInit {
     this.hasChanges =
       JSON.stringify(currentFormData) !==
       JSON.stringify(this.initialFormValues);
-
-    // Debug logging for change detection
-    console.log('=== CHANGE DETECTION DEBUG ===');
-    console.log('Has changes:', this.hasChanges);
-    console.log('Current form data:', currentFormData);
-    console.log('Initial form values:', this.initialFormValues);
-    console.log('Form dirty status:', {
-      basicInfo: this.basicInfoForm.dirty,
-      attachmentInfo: this.attachmentInfoForm.dirty,
-      registrationForm: this.registrationForm.dirty,
-    });
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
@@ -1240,8 +1260,28 @@ export class CustomerRegistrationComponent implements OnInit {
         }
       }
     });
+    if (this.isEditMode && this.originalData?.ekycData?.userLevel === 5) {
+      const cur = this.basicInfoForm.getRawValue();
+      const init = this.initialFormValues?.basicInfo || {};
 
-    // Check phone number (only if not in edit mode)
+      // phoneNo (top-level)
+      if (hasFieldChanged('phone', init.phone, cur.phone)) {
+        changes.phoneNo = normalizeValue(cur.phone);
+      }
+
+      // nid (ekycData)
+      if (hasFieldChanged('nid', init.nid, cur.nid)) {
+        changes.ekycData = { ...(changes.ekycData || {}) };
+        changes.ekycData.nid = normalizeValue(cur.nid);
+      }
+
+      // dob (ekycData) -> yyyy-mm-dd
+      if (hasFieldChanged('dob', init.dob, cur.dob)) {
+        changes.ekycData = { ...(changes.ekycData || {}) };
+        changes.ekycData.dob = moment(cur.dob).format('YYYY-MM-DD');
+      }
+    }
+
     if (
       !this.isEditMode &&
       hasFieldChanged('phone', initialBasicInfo.phone, currentFormValues.phone)
@@ -1254,25 +1294,15 @@ export class CustomerRegistrationComponent implements OnInit {
       const initialValue = normalizeValue(initialAttachmentInfo[field]);
       const currentValue = normalizeValue(currentAttachmentValues[field]);
 
-      console.log(`Attachment comparison for ${field}:`, {
-        initialValue,
-        currentValue,
-        hasChanged: initialValue !== currentValue,
-      });
-
       if (initialValue !== currentValue) {
         const formField =
           field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
         attachmentChanges[formField] = currentData.ekycData[formField];
-        console.log(
-          `Attachment change detected for ${field}: ${currentData.ekycData[formField]}`
-        );
       }
     });
 
     // Also check if the attachment form is dirty (indicating changes)
     if (this.attachmentInfoForm.dirty) {
-      console.log('Attachment form is dirty, checking for changes...');
       Object.keys(currentAttachmentValues).forEach((field) => {
         const formField =
           field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
@@ -1282,9 +1312,6 @@ export class CustomerRegistrationComponent implements OnInit {
 
         if (initialValue !== currentValue && currentValue) {
           attachmentChanges[formField] = currentValue;
-          console.log(
-            `Attachment change from form dirty state for ${field}: ${currentValue}`
-          );
         }
       });
     }

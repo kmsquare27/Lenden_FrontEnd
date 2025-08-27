@@ -328,6 +328,10 @@
                 >Full Name is required</span
               >
             </div>
+                <!-- [readonly]="isEditMode"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': isEditMode
+                }" -->
             <div>
               <label for="nid" class="block font-semibold">
                 NID <span class="text-red-400">*</span>
@@ -337,10 +341,6 @@
                 formControlName="nid"
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                [readonly]="isEditMode"
-                [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
-                }"
               />
 
               <span
@@ -449,8 +449,11 @@
             <!-- Date of Birth -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
-                Date of Birth <span class="text-red-500">*</span>
+                Date of Birth <span class="text-slate-500 text-xs">(format 1990-01-30)</span> <span class="text-red-500">*</span>
               </label>
+              <!-- [readonlyInput]="true" -->
+              <!-- [disabled]="isEditMode" -->
+              <!-- 'opacity-50 cursor-not-allowed': isEditMode -->
               <p-calendar
                 formControlName="dob"
                 [showIcon]="true"
@@ -458,13 +461,10 @@
                 styleClass="w-full"
                 [defaultDate]="defaultCalendarDate"
                 [maxDate]="defaultCalendarDate"
-                [readonlyInput]="true"
-                [disabled]="isEditMode"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['dob'].touched &&
                     basicInfoForm.controls['dob'].invalid,
-                  'opacity-50 cursor-not-allowed': isEditMode
                 }"
               >
               </p-calendar>

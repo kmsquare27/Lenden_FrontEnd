@@ -5,16 +5,20 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IMerchantTransactionConfigSelectorFilter, IMerchantTransactionConfigSelector } from '../merchant-transaction-config-selector.model';
+import {
+  IMerchantTransactionConfigSelectorFilter,
+  IMerchantTransactionConfigSelector,
+} from '../merchant-transaction-config-selector.model';
 import { MerchantTransactionConfigSelectorService } from '../merchant-transaction-config-selector.service';
 
 @Component({
   selector: 'app-merchant-transaction-config-selector-list',
   templateUrl: './merchant-transaction-config-selector-list.component.html',
-  styleUrls: ['./merchant-transaction-config-selector-list.component.scss']
+  styleUrls: ['./merchant-transaction-config-selector-list.component.scss'],
 })
 export class MerchantTransactionConfigSelectorListComponent {
-  queryModel: IMerchantTransactionConfigSelectorFilter = new IMerchantTransactionConfigSelectorFilter(0, 10);
+  queryModel: IMerchantTransactionConfigSelectorFilter =
+    new IMerchantTransactionConfigSelectorFilter(0, 10);
   transactionConfigSelectors: IMerchantTransactionConfigSelector[] | any[] = [];
   isLoading = false;
 
@@ -29,7 +33,7 @@ export class MerchantTransactionConfigSelectorListComponent {
   status = [
     { name: 'Active', value: 'true' },
     { name: 'Inactive', value: 'false' },
-  ]
+  ];
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();
@@ -41,9 +45,9 @@ export class MerchantTransactionConfigSelectorListComponent {
     private alertService: AlertService,
     protected commonService: CommonService,
     protected transactionConfigSelectorService: MerchantTransactionConfigSelectorService
-  ) { }
+  ) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -52,22 +56,23 @@ export class MerchantTransactionConfigSelectorListComponent {
   }
 
   protected getList() {
-    this.transactionConfigSelectorService.query(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.transactionConfigSelectors = [...res.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.transactionConfigSelectorService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.data.currentPage;
+        this.queryModel.pageSize = res.data.pageSize;
+        this.totalSize = res.data.totalItems;
+        this.transactionConfigSelectors = [...res.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -76,19 +81,21 @@ export class MerchantTransactionConfigSelectorListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
 
-    
     if (
       this.queryModel.transactionCategoryCode ||
       this.queryModel.transactionFeatureCode ||
       this.queryModel.selectorName ||
       this.queryModel.senderGroupCode ||
       this.queryModel.receiverGroupCode ||
-      (this.queryModel.fromDate &&
-      this.queryModel.toDate)
+      (this.queryModel.fromDate && this.queryModel.toDate)
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
@@ -104,5 +111,4 @@ export class MerchantTransactionConfigSelectorListComponent {
     this.getList();
     op.hide();
   }
-
 }

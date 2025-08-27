@@ -92,6 +92,10 @@ export class AllDsrListComponent extends DsrListBaseComponent {
       cleaned.toDate = undefined;
     }
 
+    if (!cleaned.distributorIdentity) {
+      cleaned.distributorIdentity = undefined;
+    }
+
     return cleaned;
   }
 
@@ -106,7 +110,8 @@ export class AllDsrListComponent extends DsrListBaseComponent {
       cleaned.nid ||
       cleaned.dob ||
       cleaned.fromDate ||
-      cleaned.toDate
+      cleaned.toDate ||
+      cleaned.distributorIdentity
     );
   }
 

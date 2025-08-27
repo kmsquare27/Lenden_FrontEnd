@@ -11,14 +11,14 @@ import { BankPendingRequestFilter } from '../merchant.model';
 @Component({
   selector: 'app-merchant-bank-pending-approval',
   templateUrl: './merchant-bank-pending-approval.component.html',
-  styleUrls: ['./merchant-bank-pending-approval.component.scss']
+  styleUrls: ['./merchant-bank-pending-approval.component.scss'],
 })
 export class MerchantBankPendingApprovalComponent {
   totalSize = 0;
   pendingRequestList: any[] = [];
   comments: any;
   currentRequestData: any;
-  queryModel: BankPendingRequestFilter = new BankPendingRequestFilter(0,10);
+  queryModel: BankPendingRequestFilter = new BankPendingRequestFilter(0, 10);
 
   constructor(
     private commonService: CommonService,
@@ -26,28 +26,28 @@ export class MerchantBankPendingApprovalComponent {
     private router: Router,
     private confirmationService: ConfirmationService,
     private merchantService: MerchantService
-  ) { }
+  ) {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   protected getList() {
-    this.merchantService.queryChecker(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.pendingRequestList = [...res.body.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.merchantService.queryChecker(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.pendingRequestList = [...res.body.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -60,37 +60,44 @@ export class MerchantBankPendingApprovalComponent {
       id: id,
       remarks: this.comments,
       actionTypeCode: typeCode,
-      actionCode: status
-    }
+      actionCode: status,
+    };
     const type = status === 2 ? 'Approve' : 'Reject';
     this.confirmationService.confirm({
       message: `Are you sure that you want to ${type}?`,
       header: 'Update Status',
       icon: 'pi pi-exclamation-triangle',
-      rejectButtonStyleClass: status === 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      acceptButtonStyleClass: status !== 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      rejectButtonStyleClass:
+        status === 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      acceptButtonStyleClass:
+        status !== 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
       accept: () => {
-        this.merchantService.approveBankRequest(payload)
-          .subscribe({
-            next: (res) => {
-              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-              this.queryModel.pageNumber = 0;
-              this.queryModel.pageSize = 10;
-              this.getList();
-            },
-            error: (err) => {
-              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-            }
-          })
+        this.merchantService.approveBankRequest(payload).subscribe({
+          next: (res) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = 10;
+            this.getList();
+          },
+          error: (err) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
       },
       reject: () => {
         this.alertService.showWarningMessage();
-      }
+      },
     });
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if ((this.queryModel.userIdentity)) {
+    if (this.queryModel.userIdentity) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();

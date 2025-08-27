@@ -85,7 +85,6 @@ export class DistributorEmoneyRequestPendingListComponent {
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.requestList = [...res.body.data.data];
-        console.log('requestList', this.requestList);
       },
       error: (err: any) => {},
     });

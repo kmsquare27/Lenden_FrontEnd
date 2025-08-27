@@ -11,6 +11,7 @@ export interface IMakerCheckerRequest {
 }
 
 export class IMakerCheckerRequestFilter extends QueryModel {
+  searchText?: string | number | null;
   featureCode?: string | any;
   createdBy?: string | any;
   fromDate?: any | null;

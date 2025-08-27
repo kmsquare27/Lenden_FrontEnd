@@ -67,10 +67,10 @@ export class DsrListBaseService {
   updateDsrStatus(
     dsr: any,
     remarks: string = '',
-    isApproved: boolean
+    status: string
   ): Observable<any> {
     return this.http.patch(
-      `${this.approveUrl}/${dsr.phoneNumber}?approved=${isApproved}`,
+      `${this.approveUrl}/${dsr.phoneNumber}?status=${status}`,
       {
         userId: dsr.userId,
         remarks: remarks,

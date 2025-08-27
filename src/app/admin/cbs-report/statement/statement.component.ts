@@ -6,6 +6,8 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { CbsReportService } from '../cbs-report.service';
+import { formatNumberWithFourDecimals } from '../../../shared/common/common.constant';
+import { DynamicDialogRef } from 'primeng/dynamicdialog';
 
 @Component({
   selector: 'app-statement',
@@ -19,7 +21,8 @@ export class StatementComponent {
   minToDate: any;
   maxDate: any;
   minDate: any;
-
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  ref: DynamicDialogRef | undefined;
   fromDate: any = new Date();
   toDate: any = new Date();
 

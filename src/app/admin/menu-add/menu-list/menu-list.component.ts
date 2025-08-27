@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MenuItem, SubMenuItem } from '../menu-add.model';
 import { MenuService } from '../menu.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-menu-list',
@@ -20,7 +21,11 @@ export class MenuListComponent implements OnInit {
   selectedMainMenu: MenuItem | null = null;
   mainMenus: MenuItem[] = [];
 
-  constructor(private menuService: MenuService, private router: Router) {}
+  constructor(
+    private menuService: MenuService,
+    private router: Router,
+    private alertService: AlertService
+  ) {}
 
   ngOnInit(): void {
     this.loadMenuItems();
@@ -34,14 +39,12 @@ export class MenuListComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading menu items:', error);
         this.loading = false;
       },
     });
   }
 
   viewSubMenuDetails(subMenu: SubMenuItem): void {
-    console.log('call for details component');
     this.router.navigate(['admin/menu/details', subMenu.id]);
   }
 
@@ -80,10 +83,6 @@ export class MenuListComponent implements OnInit {
 
   updateSubMenu(): void {
     if (this.selectedSubMenu) {
-      console.log('selectedSubMenu', this.selectedSubMenu);
-
-      console.log('selectedMainMenu', this.selectedMainMenu);
-
       this.menuService
         .updateSubMenu({
           id: this.selectedSubMenu.id,
@@ -101,7 +100,9 @@ export class MenuListComponent implements OnInit {
             this.showSubMenuDialog = false;
             this.loadMenuItems();
           },
-          error: (error) => console.error('Update failed', error),
+          error: (error) => {
+            this.alertService.showErrorMessage(error);
+          },
         });
     }
   }
@@ -123,7 +124,9 @@ export class MenuListComponent implements OnInit {
             this.showMainMenuDialog = false;
             this.loadMenuItems();
           },
-          error: (error) => console.error('Update failed', error),
+          error: (error) => {
+            this.alertService.showErrorMessage(error);
+          },
         });
     }
   }
@@ -132,7 +135,9 @@ export class MenuListComponent implements OnInit {
     this.menuService.getMenu().subscribe({
       next: (response) =>
         (this.mainMenus = response.data.filter((menu: any) => menu.isActive)),
-      error: (error) => console.error('Error loading main menus', error),
+      error: (error) => {
+        this.alertService.showErrorMessage(error);
+      },
     });
   }
 

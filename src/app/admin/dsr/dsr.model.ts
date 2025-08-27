@@ -23,6 +23,7 @@ export interface DsrListConfig {
 export class DsrFilter extends QueryModel {
   status?: KycStatus | null;
   userIdentity?: string | null;
+  distributorIdentity?: string | null;
   nid?: string | null;
   dob?: Date | null;
   fromDate?: Date | null;

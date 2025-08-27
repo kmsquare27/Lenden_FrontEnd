@@ -14,7 +14,7 @@ import { MonthendProcessDetailsComponent } from '../monthend-process-details/mon
 @Component({
   selector: 'app-monthend-process-list',
   templateUrl: './monthend-process-list.component.html',
-  styleUrls: ['./monthend-process-list.component.scss']
+  styleUrls: ['./monthend-process-list.component.scss'],
 })
 export class MonthendProcessListComponent {
   queryModel: any; //IMonthendProcessFilter = new IMonthendProcessFilter(0, 10);
@@ -29,7 +29,7 @@ export class MonthendProcessListComponent {
   page = 1;
   ref: DynamicDialogRef | any;
   totalSize = 0;
-  currentDate: any = new Date();// getStartAndEndDateOfMonth();
+  currentDate: any = new Date(); // getStartAndEndDateOfMonth();
   endDate: any = new Date();
   maxToDate: any = new Date();
   month: any = new Date();
@@ -39,35 +39,42 @@ export class MonthendProcessListComponent {
     public router: Router,
     public dialogService: DialogService,
     private monthendProcessService: MonthendProcessService
-  ) { }
+  ) {}
 
-  ngOnInit() { 
+  ngOnInit() {
     this.month = this.currentDate.setMonth(this.currentDate.getMonth());
-    this.getList()
+    this.getList();
   }
 
   protected getList() {
     this.monthendProcessList = [];
     const month = new Date(this.month);
-    const startDate = (getStartAndEndDateOfMonth(month.getFullYear(), month.getMonth()).startDate || this.currentDate.startDate).toISOString().split('T')[0] || '';
-    const endDate = (getStartAndEndDateOfMonth(month.getFullYear(), month.getMonth()).endDate || this.currentDate.endDate).toISOString().split('T')[0] || '';
+    const startDate =
+      (
+        getStartAndEndDateOfMonth(month.getFullYear(), month.getMonth())
+          .startDate || this.currentDate.startDate
+      )
+        .toISOString()
+        .split('T')[0] || '';
+    const endDate =
+      (
+        getStartAndEndDateOfMonth(month.getFullYear(), month.getMonth())
+          .endDate || this.currentDate.endDate
+      )
+        .toISOString()
+        .split('T')[0] || '';
     this.payload = {
       startDate,
       endDate,
-      viewOnly: true
-    }
+      viewOnly: true,
+    };
 
-    this.monthendProcessService.query(this.payload)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-          this.monthendProcessList = [...res.body.data];
-          console.log(this.monthendProcessList);
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.monthendProcessService.query(this.payload).subscribe({
+      next: (res: any) => {
+        this.monthendProcessList = [...res.body.data];
+      },
+      error: (err: any) => {},
+    });
   }
 
   showDetails(data: any) {
@@ -80,7 +87,7 @@ export class MonthendProcessListComponent {
 
     this.ref.onClose.subscribe((data: any) => {
       this.getList();
-    })
+    });
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {

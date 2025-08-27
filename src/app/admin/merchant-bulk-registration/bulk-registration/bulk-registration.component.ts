@@ -8,11 +8,10 @@ import { IMerchantBatchInfo } from '../merchant-bulk-registration.models';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 
-
 @Component({
   selector: 'app-bulk-registration',
   templateUrl: './bulk-registration.component.html',
-  styleUrls: ['./bulk-registration.component.scss']
+  styleUrls: ['./bulk-registration.component.scss'],
 })
 export class BulkRegistrationComponent implements OnInit {
   queryModel: IMerchantBatchInfo = new IMerchantBatchInfo(0, 10);
@@ -21,7 +20,7 @@ export class BulkRegistrationComponent implements OnInit {
   merchantList: any[] = [];
   fileName: any = '';
   hasData: any = false;
-  
+
   status = [
     { value: 1, name: 'INITIATE' },
     { value: 2, name: 'PENDING' },
@@ -34,7 +33,12 @@ export class BulkRegistrationComponent implements OnInit {
   totalItems = 0;
   page = 1;
 
-  constructor(private merchantService: MerchantBulkRegistrationService, private router: Router, private alertService: AlertService, private commonService: CommonService) { }
+  constructor(
+    private merchantService: MerchantBulkRegistrationService,
+    private router: Router,
+    private alertService: AlertService,
+    private commonService: CommonService
+  ) {}
 
   ngOnInit(): void {
     this.initiateForm();
@@ -44,27 +48,35 @@ export class BulkRegistrationComponent implements OnInit {
   initiateForm() {
     this.addMerchantForm = new FormGroup({
       file: new FormControl(null, [Validators.required]),
-      fileSource: new FormControl(null, [Validators.required])
-    })
+      fileSource: new FormControl(null, [Validators.required]),
+    });
   }
 
   protected fetchMerchantList() {
-    this.merchantService.getMerchantBatchFileDetails(this.queryModel).subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.data.currentPage;
-        this.queryModel.pageSize = res.data.pageSize;
-        this.totalSize = res.data.totalItems;
-        this.merchantList = [...res.data.data];
-        if(this.merchantList.length > 0 && !this.hasData) this.hasData = true;
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+    this.merchantService
+      .getMerchantBatchFileDetails(this.queryModel)
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.merchantList = [...res.data.data];
+          if (this.merchantList.length > 0 && !this.hasData)
+            this.hasData = true;
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = {...this.commonService.getPaginationQuery(event, this.queryModel)};
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.fetchMerchantList();
   }
 
@@ -72,7 +84,7 @@ export class BulkRegistrationComponent implements OnInit {
     if (event?.target?.files?.length > 0) {
       const file = event.target.files[0];
       this.addMerchantForm?.patchValue({
-        file: file
+        file: file,
       });
     }
   }
@@ -80,25 +92,29 @@ export class BulkRegistrationComponent implements OnInit {
   protected AddMerchant() {
     if (this.addMerchantForm?.valid) {
       const formData = new FormData();
-      formData.append("file", this.addMerchantForm?.value.file);
+      formData.append('file', this.addMerchantForm?.value.file);
       this.merchantService.addMerchant(formData).subscribe({
         next: (res: any) => {
-          console.log(res);
           this.router.navigate(['/admin/merchant-bulk-registration']);
-          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
 
-          this.initiateForm();  
+          this.initiateForm();
           setTimeout(() => {
             this.fetchMerchantList();
           }, 2500);
         },
         error: (err: any) => {
-          console.log(err);
-          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
 
           this.initiateForm();
-        }
-      })
+        },
+      });
     }
   }
 
@@ -107,11 +123,18 @@ export class BulkRegistrationComponent implements OnInit {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
 
-    if((this.queryModel.fromDate && this.queryModel.toDate) || (!this.queryModel.fromDate && !this.queryModel.toDate)){
+    if (
+      (this.queryModel.fromDate && this.queryModel.toDate) ||
+      (!this.queryModel.fromDate && !this.queryModel.toDate)
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.fetchMerchantList();
@@ -122,13 +145,6 @@ export class BulkRegistrationComponent implements OnInit {
   protected onReset(op: any, event: any) {
     this.queryModel = new IMerchantBatchInfo(0, 10);
     op.toggle(event);
-    this.fetchMerchantList()
+    this.fetchMerchantList();
   }
 }
-
-
-
-
-
-
-

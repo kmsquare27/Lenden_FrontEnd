@@ -11,7 +11,7 @@ import { AggregatorService } from '../aggregator.service';
 @Component({
   selector: 'app-aggregator-list',
   templateUrl: './aggregator-list.component.html',
-  styleUrls: ['./aggregator-list.component.scss']
+  styleUrls: ['./aggregator-list.component.scss'],
 })
 export class AggregatorListComponent {
   queryModel: IAggregatorFilter = new IAggregatorFilter(0, 10);
@@ -33,29 +33,28 @@ export class AggregatorListComponent {
     private alertService: AlertService,
     private commonService: CommonService,
     private aggregatorService: AggregatorService
-  ) { }
+  ) {}
 
-
-  ngOnInit() { }
+  ngOnInit() {}
 
   protected getList() {
-    this.aggregatorService.query(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          console.log(res);
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.aggregatorList = [...res.body.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.aggregatorService.query(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.aggregatorList = [...res.body.data.data];
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 

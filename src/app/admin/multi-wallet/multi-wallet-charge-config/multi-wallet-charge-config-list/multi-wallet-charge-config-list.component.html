@@ -4,43 +4,27 @@
       <h3>Multi Wallet Configured Charge List</h3>
     </div>
     <div
-      class="user-list-header__action col-10 col-md-6 d-flex flex-column flex-md-row align-items-center justify-content-end gap-2 my-2"
-    >
-      <button
-        class="btn btn-outline-primary"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      class="user-list-header__action col-10 col-md-6 d-flex flex-column flex-md-row align-items-center justify-content-end gap-2 my-2">
+      <button class="btn btn-outline-primary" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
-      <button
-        class="btn btn-primary"
-        [routerLink]="['/admin/multi-wallet/charge-config/create']"
-      >
+      <button class="btn btn-primary" [routerLink]="['/admin/multi-wallet/charge-config/create']">
         <i class="uil-plus"></i> Create
       </button>
     </div>
   </section>
 
   <div class="col-12 md:col-12">
-    <p-table
-      [value]="multiWalletChargeConfigList"
-      [lazy]="true"
-      (onLazyLoad)="loadData($event)"
-      [paginator]="true"
-      [rows]="queryModel.pageSize"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="totalSize"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    >
+    <p-table [value]="multiWalletChargeConfigList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+      [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+      [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
       <ng-template pTemplate="header">
         <tr>
           <th>SL</th>
           <th>Transaction Feature Code</th>
           <th>Wallet Title</th>
           <th>Wallet Id</th>
-          <th>Charge Value (Percent)</th>
+          <th class='text-center'>Charge Value (Percent)</th>
           <th>Priority</th>
           <th>Config</th>
         </tr>
@@ -52,16 +36,15 @@
           <td>{{ chargeInfo.walletTitle }}</td>
           <!-- <td>{{ chargeInfo.walletName }}</td> -->
           <td>{{ chargeInfo.walletId }}</td>
-          <td>{{ formatNumberWithFourDecimals(chargeInfo.chargeValueInPercent) }}</td>
+          <td class='text-right'>{{ formatNumberWithFourDecimals(chargeInfo.chargeValueInPercent) }}</td>
           <td>{{ chargeInfo.priority }}</td>
           <td>
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-            pTooltip="Edit" tooltipPosition="top"
-              [routerLink]="[
+            <p-button icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+              tooltipPosition="top" [routerLink]="[
                 '/admin/multi-wallet/charge-config/details',
                 chargeInfo?.featureCode
-              ]"
-            ></p-button>
+              ]"></p-button>
           </td>
         </tr>
       </ng-template>
@@ -76,18 +59,12 @@
         <div class="p-fluid p-formgrid grid d-flex flex-wrap">
           <div class="field col-6 md:col-12 p-2">
             <label htmlFor="zip">From Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="from"
-            ></app-custom-calendar>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
           </div>
 
           <div class="field col-6 md:col-12 p-2">
             <label htmlFor="zip">To Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="to"
-            ></app-custom-calendar>
+            <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
           </div>
         </div>
 
@@ -95,34 +72,21 @@
           <div class="p-fluid p-formgrid grid d-flex flex-wrap">
             <div class="field col-6 md:col-12 p-2">
               <label htmlFor="search">Feature List</label>
-              <p-dropdown
-                [options]="featureList"
-                [filter]="true"
-                placeholder="Select Feature"
-                [(ngModel)]="queryModel.featureCode"
-                optionLabel="transactionFeatureDescription"
-                optionValue="transactionFeatureCode"
-              ></p-dropdown>
+              <p-dropdown [options]="featureList" [filter]="true" placeholder="Select Feature"
+                [(ngModel)]="queryModel.featureCode" optionLabel="transactionFeatureDescription"
+                optionValue="transactionFeatureCode"></p-dropdown>
             </div>
           </div>
         </div>
 
         <div class="btn-box col-12 md:col-12 p-2 text-right">
-          <button
-            class="btn btn-md btn-secondary mx-1"
-            type="button"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-md btn-secondary mx-1" type="button" (click)="onReset(op, $event)">
             Reset
           </button>
-          <button
-            class="btn btn-primary m-1"
-            [disabled]="
+          <button class="btn btn-primary m-1" [disabled]="
               (!queryModel.toDate && queryModel.fromDate) ||
               (!queryModel.fromDate && queryModel.toDate)
-            "
-            (click)="onFilter(op, $event)"
-          >
+            " (click)="onFilter(op, $event)">
             Apply
           </button>
         </div>

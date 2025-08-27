@@ -19,7 +19,7 @@ import { AppSettingsValuePopupComponent } from '../app-settings-value-popup/app-
   styleUrls: ['./appsettings-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
 })
-export class AppsettingsListComponent implements OnInit{
+export class AppsettingsListComponent implements OnInit {
   ref: DynamicDialogRef | undefined;
   queryModel: AppSettingsFilter = new AppSettingsFilter(0, 10);
   totalSize: number = 0;
@@ -29,11 +29,12 @@ export class AppsettingsListComponent implements OnInit{
 
   constructor(
     private activatedRoute: ActivatedRoute,
-    private appsettingService: AppsettingsService,     
-    private commonService:CommonService,
+    private appsettingService: AppsettingsService,
+    private commonService: CommonService,
     private alertService: AlertService,
     public dialogService: DialogService,
-    public ref2: DynamicDialogRef) { }
+    public ref2: DynamicDialogRef
+  ) {}
 
   ngOnInit(): void {
     this.serviceType = this.activatedRoute?.snapshot?.queryParams['service'];
@@ -42,28 +43,32 @@ export class AppsettingsListComponent implements OnInit{
 
   getAppSettingsList() {
     this.queryModel.isActive = true;
-    this.appsettingService.getList(this.queryModel, this.serviceType).subscribe({
-      next: (res: any) => {
-        console.log(res);
-        
-        this.queryModel.pageNumber = res.data.currentPage;
-        this.queryModel.pageSize = res.data.pageSize;
-        this.totalSize = res.data.totalItems;
-        this.settingsList = [...res.data.data]
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
-      }
-    })
+    this.appsettingService
+      .getList(this.queryModel, this.serviceType)
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.settingsList = [...res.data.data];
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 
   loadData(event: LazyLoadEvent) {
-    this.queryModel = {...this.commonService.getPaginationQuery(event, this.queryModel)}
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getAppSettingsList();
   }
 
   show(content: string) {
-    // console.log(content);
     this.ref = this.dialogService.open(AppSettingsValuePopupComponent, {
       data: {
         content: content,
@@ -76,17 +81,20 @@ export class AppsettingsListComponent implements OnInit{
     });
   }
 
-
-  onFilter(op:OverlayPanel, event:any) {
-    if(this.queryModel.isActive || this.queryModel.settingCode || this.queryModel.settingName) {
+  onFilter(op: OverlayPanel, event: any) {
+    if (
+      this.queryModel.isActive ||
+      this.queryModel.settingCode ||
+      this.queryModel.settingName
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getAppSettingsList();
     }
-    op.toggle(event)
+    op.toggle(event);
   }
 
-  onReset (op:OverlayPanel, event:any) {
+  onReset(op: OverlayPanel, event: any) {
     op.toggle(event);
     this.queryModel = new AppSettingsFilter(0, 10);
     this.getAppSettingsList();

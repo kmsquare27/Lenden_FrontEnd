@@ -11,9 +11,9 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { environment } from 'src/environments/environment';
 import { SignatoryHierarchyService } from '../signatory-hierarchy.service';
 import { MessageService } from 'primeng/api';
-import {IMerchantRegisteredFilter} from "../../merchant-registered.model";
-import {MerchantService} from "../../../merchant.service";
-import {ResponseCodeEnum} from "../../../../../shared/Entity/response.enum";
+import { IMerchantRegisteredFilter } from '../../merchant-registered.model';
+import { MerchantService } from '../../../merchant.service';
+import { ResponseCodeEnum } from '../../../../../shared/Entity/response.enum';
 const { v4: uuidv4 } = require('uuid');
 interface UploadEvent {
   originalEvent: Event;
@@ -50,7 +50,6 @@ export class SignatoryHierarchySetComponent {
 
   baseUrl = environment.baseUrl;
 
-
   constructor(
     private fb: FormBuilder,
     private activatedRoute: ActivatedRoute,
@@ -58,7 +57,7 @@ export class SignatoryHierarchySetComponent {
     private signatoryHierarchyService: SignatoryHierarchyService,
     private messageService: MessageService,
     private merchantService: MerchantService,
-    private route: Router,
+    private route: Router
   ) {
     this.maxDate = new Date();
   }
@@ -69,16 +68,13 @@ export class SignatoryHierarchySetComponent {
     // this.merchantIdentity = this.authService.getLoggedInuserInfo.merchantIdentity;
   }
 
-
   protected getRegisteredMerchantList() {
     const merchantQueryModel = new IMerchantRegisteredFilter(0, -1);
     this.merchantService.merchantRegQuery(merchantQueryModel).subscribe({
       next: (res: any) => {
         this.merchantList = [...res.data.data];
-        console.log('Merchant List:', this.merchantList);
       },
       error: (err: any) => {
-        console.log(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode
@@ -90,26 +86,25 @@ export class SignatoryHierarchySetComponent {
   initializeForm() {
     this.signatoryHierarchySetForm = this.fb.group({
       merchantIdentity: ['', Validators.required], // Ensure this field exists
-      hierarchyCount: ['', [Validators.required, Validators.min(2), Validators.max(10)]],
+      hierarchyCount: [
+        '',
+        [Validators.required, Validators.min(2), Validators.max(10)],
+      ],
     });
     this.logInvalidFields(this.signatoryHierarchySetForm);
   }
 
   submit() {
     if (this.signatoryHierarchySetForm.invalid) {
-      console.log("Form is invalid. Please check the errors.");
       this.logInvalidFields(this.signatoryHierarchySetForm);
       return;
     }
     const formData = this.signatoryHierarchySetForm.value;
-    console.log("Submitting Data:", formData);
 
     this.remarksDetails = 'New data has been created';
-    this.displayData =  JSON.stringify(formData);
+    this.displayData = JSON.stringify(formData);
     this.signatoryHierarchyService
-      .setHierarchyConfig(
-        formData, this.displayData, this.remarksDetails
-      )
+      .setHierarchyConfig(formData, this.displayData, this.remarksDetails)
       .subscribe({
         next: (res: any) => {
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
@@ -139,7 +134,6 @@ export class SignatoryHierarchySetComponent {
     Object.keys(form.controls).forEach((controlName) => {
       const control = form.get(controlName);
       if (control?.invalid) {
-        console.log("Field" + controlName + "is invalid. Errors:", control.errors);
       }
     });
   }

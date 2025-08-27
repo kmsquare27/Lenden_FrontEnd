@@ -1,5 +1,5 @@
 export const environment = {
-  production: true,
+  production: false,
   imageBaseUrl: 'https://dev-admin-api.telecash.finance',
   baseUrl: 'https://dev-admin-api.telecash.finance',
   secretKey: 'TELE_c@sh_123',

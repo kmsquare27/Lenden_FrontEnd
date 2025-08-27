@@ -173,7 +173,9 @@ export class TransactionCategoryFormComponent {
         this.transactionCategory = res.body.data;
         this.updateForm(this.transactionCategory as any);
       },
-      error: (err: any) => console.log(err),
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
     });
   }
 

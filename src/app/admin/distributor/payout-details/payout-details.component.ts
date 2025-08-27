@@ -14,6 +14,5 @@ export class PayoutDetailsComponent {
 
   ngOnInit() {
     this.selectedRequest = history.state.selectedRequest;
-    console.log(this.selectedRequest);
   }
 }
