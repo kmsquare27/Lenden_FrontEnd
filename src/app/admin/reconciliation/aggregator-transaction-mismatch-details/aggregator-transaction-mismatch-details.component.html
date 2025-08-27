@@ -1,0 +1,123 @@
+<div class="card shadow-sm rounded-xl p-4 container">
+  <!-- Transaction Information -->
+  <h5 class="text-lg font-semibold mb-3 text-primary flex items-center gap-2">
+    <i class="pi pi-credit-card text-primary"></i> Transaction Information
+  </h5>
+
+  <div class="grid gap-4">
+    <!-- Reference IDs -->
+    <p-panel header="Reference IDs" [toggleable]="true" class="rounded-xl">
+      <div class="grid gap-3">
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Aggregator Ref ID:</span>
+          <span>{{transaction?.aggregatorRefId}}</span>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Middleware Aggregator Ref ID:</span>
+          <span>{{transaction?.middlewareAggregatorRefId}}</span>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Biller Transaction Ref:</span>
+          <span>{{transaction?.billerTransactionRefNo}}</span>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Middleware Biller Transaction Ref:</span>
+          <span>{{transaction?.middlewareBillerTransactionRefNo}}</span>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Transaction Ref No:</span>
+          <span>{{transaction?.transactionRefNo}}</span>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Middleware Transaction Ref No:</span>
+          <span>{{transaction?.middlewareRedDotTransactionRefNo}}</span>
+        </div>
+      </div>
+    </p-panel>
+
+    <!-- Transaction Details -->
+    <p-panel header="Transaction Details" [toggleable]="true" class="rounded-xl">
+      <div class="grid gap-3">
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Amount:</span>
+          <span>{{transaction?.transactionAmount | number:'1.4-4'}}</span>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Middleware Amount:</span>
+          <span>{{transaction?.middlewareTransactionAmount | number:'1.4-4'}}</span>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Status:</span>
+          <p-tag severity="success" *ngIf="transaction?.transactionStatus === 'SUCCESS'; else otherStatus">
+            SUCCESS
+          </p-tag>
+          <ng-template #otherStatus>
+            <p-tag severity="warning">{{transaction?.transactionStatus}}</p-tag>
+          </ng-template>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Middleware Status:</span>
+          <p-tag severity="success" *ngIf="transaction?.transactionStatus === 'SUCCESS'; else otherStatus">
+            SUCCESS
+          </p-tag>
+          <ng-template #otherStatus>
+            <p-tag severity="warning">{{transaction?.middlewareTransactionStatus}}</p-tag>
+          </ng-template>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Feature Code:</span>
+          <span>{{transaction?.featureCode}}</span>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Wallet Account:</span>
+          <span>{{transaction?.walletAccount}}</span>
+        </div>
+        <div class="col-12 md:col-6 flex justify-between">
+          <span class="font-medium">Middleware Wallet Account:</span>
+          <span>{{transaction?.middlewareWalletAccount}}</span>
+        </div>
+      </div>
+    </p-panel>
+  </div>
+
+  <!-- Reconciliation Information -->
+  <h5 class="text-lg font-semibold mt-6 mb-3 text-primary flex items-center gap-2">
+    <i class="pi pi-check-circle text-primary"></i> Reconciliation Status
+  </h5>
+
+  <p-panel header="Reconciliation Details" [toggleable]="true" class="rounded-xl">
+    <div class="grid gap-3">
+      <div class="col-12 md:col-4 flex justify-between">
+        <span class="font-medium">Created At:</span>
+        <span>{{transaction?.createdAt | date:'MMM d, y, h:mm:ss a' }}</span>
+      </div>
+      <div class="col-12 md:col-4 flex justify-between">
+        <span class="font-medium">Reconciliation Date:</span>
+        <span>{{transaction?.reconciliationDate || '--'}}</span>
+      </div>
+      <div class="col-12 md:col-4 flex justify-between">
+        <span class="font-medium">Resolution Status:</span>
+        <p-tag [severity]="transaction?.resolved ? 'success' : 'danger'">
+          {{transaction?.resolved ? 'Resolved' : 'Not Resolved'}}
+        </p-tag>
+      </div>
+      <div class="col-12 md:col-4 flex justify-between">
+        <span class="font-medium">Resolved At:</span>
+        <span>{{transaction?.resolvedAt | date:'MMM d, y, h:mm:ss a' || '--'}}</span>
+      </div>
+      <div class="col-12 md:col-4 flex justify-between">
+        <span class="font-medium">Resolved By:</span>
+        <span>{{transaction?.resolvedBy || '--'}}</span>
+      </div>
+      <div class="col-12 md:col-4 flex justify-between">
+        <span class="font-medium">Mismatch Reason:</span>
+        <span>{{transaction?.mismatchReason || '--'}}</span>
+      </div>
+      <div class="col-12" *ngIf="transaction?.resolutionNotes">
+        <span class="font-medium">Resolution Notes:</span>
+        <span>{{transaction?.resolutionNotes}}</span>
+      </div>
+    </div>
+  </p-panel>
+</div>
+
