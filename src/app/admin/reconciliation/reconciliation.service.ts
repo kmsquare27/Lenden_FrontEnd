@@ -162,7 +162,7 @@ export class ReconciliationService {
     const resourceUrl = this.applicationConfigService.getEndpointFor(
       'payment/portal/reconciliation-settlement/mismatch-transaction'
     );
-    return this.http.get(`${resourceUrl}?fromDate=2025-08-03&toDate=2025-08-03&${options}`);
+    return this.http.get(`${resourceUrl}?${options}`);
   }
 
 
