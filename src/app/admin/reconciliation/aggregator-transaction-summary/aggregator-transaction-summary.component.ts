@@ -4,6 +4,9 @@ import { AggregatorTransactionSummaryDTOList } from './aggregator-trasaction-sum
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { isAfter, addDays } from 'date-fns';
+import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
   selector: 'app-aggregator-transaction-summary',
@@ -19,45 +22,106 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
   isResetting = false;
 
   formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-
-  chartData: any = {};
-  chartOptions: any;
+  dateForm!: FormGroup;
+  today: Date = new Date();
+  maxTodate: Date = new Date();
 
   $unsubscribe = new Subject<boolean>();
 
   constructor(
     private reconciliationService: ReconciliationService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private fb: FormBuilder,
+    private commonService: CommonService
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.initializeForm();
+  }
 
   ngOnDestroy(): void {
     this.$unsubscribe.next(true);
     this.$unsubscribe.complete();
   }
 
-  getDateWiseSummary($event: any) {
-    $event.preventDefault();
+  initializeForm() {
+    this.dateForm = this.fb.group({
+      fromDate: [null, Validators.required],
+      toDate: [null, Validators.required],
+    });
+  }
 
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      this.reconciliationService
-        .getTransactionSummary(this.queryModel.fromDate, this.queryModel.toDate)
-        .pipe(takeUntil(this.$unsubscribe))
-        .subscribe({
-          next: (res: any) => {
-            if (res.responseCode === 'S100000') {
-              this.summaryData = res.data ?? [];
-              this.prepareSummary();
-            } else {
-              this.alertService.showErrorMessage('Failed to load agents');
-            }
-          },
-          error: () => {
-            this.queryModel = { fromDate: null, toDate: null };
-          },
-        });
+  setMaxToDate() {
+    const value = this.dateForm.get('fromDate')?.value;
+    this.dateForm.get('toDate')?.setValue(null);
+
+    if (!value) {
+      return;
     }
+
+    let nextSevenDays = addDays(value, 6);
+    if (isAfter(nextSevenDays, new Date())) {
+      nextSevenDays = new Date();
+    }
+    this.maxTodate = new Date(nextSevenDays);
+  }
+
+  onSearch(event: any) {
+    event.preventDefault();
+
+    if (this.dateForm.valid) {
+      const fromDate = this.dateForm.get('fromDate')?.value;
+      const toDate = this.dateForm.get('toDate')?.value;
+
+      this.queryModel.fromDate = fromDate
+        ? this.commonService.formatDate(fromDate)
+        : null;
+      this.queryModel.toDate = toDate
+        ? this.commonService.formatDate(toDate)
+        : null;
+
+      this.getSummaryData();
+    } else {
+      this.alertService.showWarningMessage(
+        'Please select both From Date and To Date'
+      );
+    }
+  }
+
+  setDays(dayCount: number) {
+    const today = new Date();
+    const startDate = addDays(today, -dayCount);
+    this.dateForm.get('fromDate')?.setValue(startDate);
+    this.dateForm.get('toDate')?.setValue(today);
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.dateForm.reset();
+  }
+
+  getSummaryData() {
+    this.reconciliationService
+      .getTransactionSummary(this.queryModel.fromDate, this.queryModel.toDate)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (res: any) => {
+          if (res.responseCode === 'S100000') {
+            this.summaryData = res.data ?? [];
+            this.prepareSummary();
+
+            if (this.summaryData.length == 0) {
+              this.alertService.showResponseAlert('Warning', 'No records found in this date range');
+            }
+          } else {
+            this.alertService.showErrorMessage('Failed to load data. ' + res?.responseMessage);
+          }
+        },
+        error: () => {
+          this.queryModel = { fromDate: null, toDate: null };
+        },
+      });
   }
 
   private prepareSummary() {

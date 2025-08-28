@@ -4,7 +4,34 @@
       <h3>Detailed Biller-wise Comparison</h3>
     </div>
     <div class="user-list-header__action text-right">
-      <div class="p-fluid p-formgrid flex flex-wrap gap-4">
+      <form [formGroup]="dateForm" (ngSubmit)="onSearch($event)">
+        <div class="flex gap-2 items-center justify-end">
+          <div class="flex flex-col">
+            <span class="p-float-label">
+              <p-calendar formControlName="fromDate" [showIcon]="true" appendTo="body"
+                dateFormat="yy-mm-dd" [maxDate]="today" (onSelect)="setMaxToDate()">
+                  <ng-template pTemplate="footer">
+                    <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+                  </ng-template>
+              </p-calendar>
+              <label htmlFor="fromDate">From Date</label>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <span class="p-float-label">
+              <p-calendar formControlName="toDate" [showIcon]="true" appendTo="body"
+                dateFormat="yy-mm-dd" [maxDate]="maxTodate">
+                  <ng-template pTemplate="footer">
+                    <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+                  </ng-template>
+              </p-calendar>
+              <label htmlFor="toDate">To Date</label>
+            </span>
+          </div>
+          <p-button icon="pi pi-search" label="Search" type="submit"></p-button>
+        </div>
+      </form>
+      <!-- <div class="p-fluid p-formgrid flex flex-wrap gap-4">
         <div class="field">
           <label htmlFor="fromDate">From Date</label>
           <app-custom-calendar [queryModel]="this.queryModel"
@@ -19,7 +46,7 @@
         <button class="btn btn-outline-primary self-center mt-[1.5rem] mr-2" type="button" (click)="getDateWiseSummary($event)">
           <i class="pi pi-search"></i> Search
         </button>
-      </div>
+      </div> -->
     </div>
   </section>
 
@@ -185,4 +212,27 @@
   <ng-template #notMatched>
     <i class="pi pi-times-circle text-danger"></i>
   </ng-template>
+</ng-template>
+
+
+<ng-template #calendarFooter>
+  <div class="border-top p-2">
+    <button
+      type="button"
+      (click)="setDays(0)"
+      class="p-ripple p-element p-button-text p-button p-component"
+    >
+      Today
+    </button>
+    <button
+      type="button"
+      (click)="setDays(6)"
+      class="p-ripple p-element p-button-text p-button p-component"
+    >
+      Last 7 days
+    </button>
+    <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">
+      Reset
+    </button>
+  </div>
 </ng-template>
