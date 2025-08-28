@@ -3,56 +3,215 @@
     <div class="col-6 text-left text-xl">
       <h3>Aggregator Transaction Mismatch</h3>
     </div>
-    <div class="user-list-header__action col-6 text-right">
-      <!-- <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
-        <i class="pi pi-filter"></i> Filter
-      </button> -->
+    <div class="user-list-header__action col-6 text-right flex items-center justify-end gap-2">
+      <form [formGroup]="dateForm" (ngSubmit)="onSearch($event)">
+        <div class="flex gap-2 items-center justify-end">
+          <div class="flex flex-col">
+            <span class="p-float-label">
+              <p-calendar formControlName="fromDate" [showIcon]="true" appendTo="body"
+                dateFormat="yy-mm-dd" [maxDate]="today" (onSelect)="setMaxToDate()">
+                  <ng-template pTemplate="footer">
+                    <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+                  </ng-template>
+              </p-calendar>
+              <label htmlFor="fromDate">From Date</label>
+            </span>
+          </div>
+          <div class="flex flex-col">
+            <span class="p-float-label">
+              <p-calendar formControlName="toDate" [showIcon]="true" appendTo="body"
+                dateFormat="yy-mm-dd" [maxDate]="maxTodate">
+                  <ng-template pTemplate="footer">
+                    <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+                  </ng-template>
+              </p-calendar>
+              <label htmlFor="toDate">To Date</label>
+            </span>
+          </div>
+          <p-button icon="pi pi-search" label="Search" type="submit"></p-button>
+        </div>
+      </form>
+      <p-button icon="pi pi-filter" pTooltip="Filter" tooltipPosition="top" [disabled]="dateForm.invalid" (onClick)="op.toggle($event)"></p-button>
     </div>
   </section>
 
-  <p-table #dataTable [value]="aggregatorTransactionMismatch" [lazy]="true"
-    (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-    class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    <ng-template pTemplate="header">
-      <tr>
-        <th pFrozenColumn>Feature Code</th>
-        <th>Wallet Account</th>
-        <th>Middleware Wallet Account</th>
-        <th>Aggregator Ref ID</th>
-        <th>Middleware Aggregator Ref ID</th>
-        <!-- <th>Biller Transaction Ref No</th>
-        <th>Middleware Biller Transaction Ref No</th> -->
-        <th>Transaction Amount</th>
-        <th>Middleware Transaction Amount</th>
-        <th>Transaction Status</th>
-        <th>Middleware Transaction Status</th>
-        <th>Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-transaction>
-      <tr>
-        <td class="min-w-[150px]" pFrozenColumn>{{transaction?.featureCode}}</td>
-        <td class="min-w-[150px]">{{transaction?.walletAccount}}</td>
-        <td class="min-w-[150px]">{{transaction?.middlewareWalletAccount}}</td>
-        <td class="min-w-[150px]">{{transaction?.aggregatorRefId}}</td>
-        <td class="min-w-[150px]">{{transaction?.middlewareAggregatorRefId}}</td>
-        <!-- <td class="min-w-[150px]">{{transaction?.billerTransactionRefNo}}</td>
-        <td class="min-w-[150px]">{{transaction?.middlewareBillerTransactionRefNo}}</td> -->
-        <td class="min-w-[200px] text-right">{{transaction?.transactionAmount | number:'1.4-4'}}</td>
-        <td class="min-w-[200px] text-right">{{transaction?.middlewareTransactionAmount | number:'1.4-4'}}</td>
-        <td class="min-w-[150px]">{{transaction?.transactionStatus}}</td>
-        <td class="min-w-[150px]">{{transaction?.middlewareTransactionStatus}}</td>
-        <td class="min-w-[80px]">
+  <ng-container *ngIf="aggregatorTransactionMismatch && aggregatorTransactionMismatch.length;else noData">
+    <p-table #dataTable [value]="aggregatorTransactionMismatch" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" [paginator]="true"
+      [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+      [totalRecords]="totalSize" [showCurrentPageReport]="true" [scrollable]="true"
+      scrollHeight="flex"
+      class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      <ng-template pTemplate="header">
+        <tr>
+          <th pFrozenColumn>Feature Name</th>
+          <th>Feature Code</th>
+          <th>Wallet Account</th>
+          <th>Middleware Wallet Account</th>
+          <th>Aggregator Ref ID</th>
+          <th>Middleware Aggregator Ref ID</th>
+          <!-- <th>Biller Transaction Ref No</th>
+          <th>Middleware Biller Transaction Ref No</th> -->
+          <th>Transaction Amount</th>
+          <th>Middleware Transaction Amount</th>
+          <th>Transaction Date</th>
+          <th>Middleware Transaction Date</th>
+          <!-- <th>Transaction Status</th>
+          <th>Middleware Transaction Status</th> -->
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-transaction>
+        <tr>
+          <td class="min-w-[150px]" pFrozenColumn>{{transaction?.featureName}}</td>
+          <td class="min-w-[150px]">{{transaction?.featureCode}}</td>
+          <td class="min-w-[150px]">{{transaction?.walletAccount}}</td>
+          <td class="min-w-[150px]">{{transaction?.middlewareWalletAccount}}</td>
+          <td class="min-w-[150px]">{{transaction?.aggregatorRefId}}</td>
+          <td class="min-w-[150px]">{{transaction?.middlewareAggregatorRefId}}</td>
+          <!-- <td class="min-w-[150px]">{{transaction?.billerTransactionRefNo}}</td>
+          <td class="min-w-[150px]">{{transaction?.middlewareBillerTransactionRefNo}}</td> -->
+          <td class="min-w-[200px] text-right">
+            {{formatNumberWithFourDecimals(transaction?.transactionAmount)}}</td>
+          <td class="min-w-[200px] text-right">
+            {{formatNumberWithFourDecimals(transaction?.middlewareTransactionAmount)}}</td>
+          <td class="min-w-[150px]">
+            <ng-container
+              *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.transactionDate}"></ng-container>
+          </td>
+          <td class="min-w-[150px]">
+            <ng-container
+              *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.middlewareTransactionDateStr}"></ng-container>
+          </td>
+          <!-- <td class="min-w-[150px]">{{transaction?.transactionStatus}}</td>
+          <td class="min-w-[150px]">{{transaction?.middlewareTransactionStatus}}</td> -->
+          <td class="min-w-[150px]">
+            <p-tag [severity]="transaction?.resolved ? 'success' : 'danger'">
+              {{transaction?.resolved ? 'Resolved' : 'Not Resolved'}}
+            </p-tag>
+          </td>
+          <td class="min-w-[80px]">
             <button pButton pRipple icon="pi pi-external-link" pTooltip="View Details"
-            class="p-button-rounded p-button-primary p-button-text text-xs"
-            (click)="onShowDetails(transaction)"></button>
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
+              class="p-button-rounded p-button-primary p-button-text text-xs"
+              (click)="onShowDetails(transaction)"></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </ng-container>
+  <ng-template #noData>
+    <div class="card h-[400px] flex items-center justify-center border border-slate-400">
+      <h3 class="text-2xl font-semibold">Select From Date and To Date to get transaction mismatch</h3>
+    </div>
+  </ng-template>
 </div>
 
+<ng-template #dateTemplate let-dateValue>
+  <ng-container *ngIf="dateValue; else notFound">
+    {{ dateValue | date : "MMM d, y" : "Asia/Dhaka" }}
+    <small class="text-muted d-block">
+      {{ dateValue | date : "h:mm a" : "Asia/Dhaka" }}
+    </small>
+  </ng-container>
+  <ng-template #notFound>
+    --
+  </ng-template>
+</ng-template>
 
+<ng-template #calendarFooter>
+  <div class="border-top p-2">
+    <button
+      type="button"
+      (click)="setDays(0)"
+      class="p-ripple p-element p-button-text p-button p-component"
+    >
+      Today
+    </button>
+    <button
+      type="button"
+      (click)="setDays(6)"
+      class="p-ripple p-element p-button-text p-button p-component"
+    >
+      Last 7 days
+    </button>
+    <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">
+      Reset
+    </button>
+  </div>
+</ng-template>
+
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="walletAccount">Wallet Account</label>
+          <input pInputText placeholder="Filter by account number" id="walletAccount"
+            type="text" [(ngModel)]="queryModel.walletAccount"
+            (ngModelChange)="queryModel.walletAccount = $event.trim()" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="middlewareWalletAccount">Middleware Wallet Account</label>
+          <input pInputText placeholder="Filter by account number" id="middlewareWalletAccount"
+            type="text" [(ngModel)]="queryModel.middlewareWalletAccount"
+            (ngModelChange)="queryModel.middlewareWalletAccount = $event.trim()" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="featureCode">Feature Code</label>
+          <input pInputText placeholder="Filter by account number" id="featureCode"
+            type="text" [(ngModel)]="queryModel.featureCode"
+            (ngModelChange)="queryModel.featureCode = $event.trim()" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="resolved">Resolved Status</label>
+          <p-dropdown [options]="transactionStatus" [filter]="false" placeholder="Select status"
+            optionLabel="label" optionValue="value"
+            [(ngModel)]="queryModel.resolved"></p-dropdown>
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="transactionAmount">Transaction Amount</label>
+          <input pInputText placeholder="Filter by transaction amount" id="transactionAmount" type="number"
+            [(ngModel)]="queryModel.transactionAmount" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="transactionRefNo">Transaction Ref Id</label>
+          <input pInputText placeholder="Filter by transaction amount" id="transactionRefNo" type="number"
+            [(ngModel)]="queryModel.transactionRefNo" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="aggregatorRefId">Aggregator Ref Id</label>
+          <input pInputText placeholder="Filter by transaction amount" id="aggregatorRefId" type="number"
+            [(ngModel)]="queryModel.aggregatorRefId" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="middlewareAggregatorRefId">Middleware Aggregator Ref Id</label>
+          <input pInputText placeholder="Filter by transaction amount" id="middlewareAggregatorRefId" type="number"
+            [(ngModel)]="queryModel.middlewareAggregatorRefId" />
+        </div>
+        <!-- <div class="p-fluid p-formgrid grid d-flex flex-wrap">
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="fromDate">From Date</label>
+            <app-custom-calendar [queryModel]="this.queryModel"
+              calendarType="from"></app-custom-calendar>
+          </div>
+
+          <div class="field col-6 md:col-12 p-2">
+            <label htmlFor="toDate">To Date</label>
+            <app-custom-calendar [queryModel]="this.queryModel"
+              calendarType="to"></app-custom-calendar>
+          </div>
+        </div> -->
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onResetFilter(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

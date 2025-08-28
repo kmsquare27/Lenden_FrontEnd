@@ -1,4 +1,12 @@
-<div class="card shadow-sm rounded-xl p-4 container">
+<div class="card shadow-sm rounded-xl pt-2 px-4 pb-4 container">
+  <div class="card-header pt-0 pl-0 text-xl">
+    <span>{{transaction?.featureCode + ' - '}}</span>
+    <p-tag [severity]="transaction?.resolved ? 'success' : 'danger'">
+      <span class="text-lg">
+        {{transaction?.resolved ? 'Resolved' : 'Not Resolved'}}
+      </span>
+    </p-tag>
+  </div>
   <!-- Transaction Information -->
   <h5 class="text-lg font-semibold mb-3 text-primary flex items-center gap-2">
     <i class="pi pi-credit-card text-primary"></i> Transaction Information
@@ -48,21 +56,12 @@
         </div>
         <div class="col-12 md:col-6 flex justify-between">
           <span class="font-medium">Status:</span>
-          <p-tag severity="success" *ngIf="transaction?.transactionStatus === 'SUCCESS'; else otherStatus">
-            SUCCESS
-          </p-tag>
-          <ng-template #otherStatus>
-            <p-tag severity="warning">{{transaction?.transactionStatus}}</p-tag>
-          </ng-template>
+          <ng-container *ngTemplateOutlet="status; context: {$implicit:transaction?.transactionStatus}"></ng-container>
         </div>
         <div class="col-12 md:col-6 flex justify-between">
           <span class="font-medium">Middleware Status:</span>
-          <p-tag severity="success" *ngIf="transaction?.transactionStatus === 'SUCCESS'; else otherStatus">
-            SUCCESS
-          </p-tag>
-          <ng-template #otherStatus>
-            <p-tag severity="warning">{{transaction?.middlewareTransactionStatus}}</p-tag>
-          </ng-template>
+          <ng-container *ngTemplateOutlet="status; context: {$implicit:transaction?.middlewareTransactionStatus}"></ng-container>
+
         </div>
         <div class="col-12 md:col-6 flex justify-between">
           <span class="font-medium">Feature Code:</span>
@@ -75,6 +74,18 @@
         <div class="col-12 md:col-6 flex justify-between">
           <span class="font-medium">Middleware Wallet Account:</span>
           <span>{{transaction?.middlewareWalletAccount}}</span>
+        </div>
+        <div class="col-12 md:col-4 flex justify-between">
+          <span class="font-medium">Transaction At:</span>
+          <span class="text-right">
+            <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.transactionDate}"></ng-container>
+          </span>
+        </div>
+        <div class="col-12 md:col-4 flex justify-between">
+          <span class="font-medium">Middleware Transaction At:</span>
+          <span class="text-right">
+            <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.middlewareTransactionDateStr}"></ng-container>
+          </span>
         </div>
       </div>
     </p-panel>
@@ -89,21 +100,27 @@
     <div class="grid gap-3">
       <div class="col-12 md:col-4 flex justify-between">
         <span class="font-medium">Created At:</span>
-        <span>{{transaction?.createdAt | date:'MMM d, y, h:mm:ss a' }}</span>
+        <span class="text-right">
+          <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.createdAt}"></ng-container>
+        </span>
       </div>
       <div class="col-12 md:col-4 flex justify-between">
         <span class="font-medium">Reconciliation Date:</span>
-        <span>{{transaction?.reconciliationDate || '--'}}</span>
+        <span class="text-right">
+          <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.reconciliationDate}"></ng-container>
+        </span>
       </div>
-      <div class="col-12 md:col-4 flex justify-between">
+      <!-- <div class="col-12 md:col-4 flex justify-between">
         <span class="font-medium">Resolution Status:</span>
         <p-tag [severity]="transaction?.resolved ? 'success' : 'danger'">
           {{transaction?.resolved ? 'Resolved' : 'Not Resolved'}}
         </p-tag>
-      </div>
+      </div> -->
       <div class="col-12 md:col-4 flex justify-between">
         <span class="font-medium">Resolved At:</span>
-        <span>{{transaction?.resolvedAt | date:'MMM d, y, h:mm:ss a' || '--'}}</span>
+        <span>
+          <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.resolvedAt}"></ng-container>
+        </span>
       </div>
       <div class="col-12 md:col-4 flex justify-between">
         <span class="font-medium">Resolved By:</span>
@@ -121,3 +138,20 @@
   </p-panel>
 </div>
 
+<ng-template #dateTemplate let-dateValue>
+  <ng-container *ngIf="dateValue; else notFound">
+    {{ dateValue | date : "MMM d, y h:mm a" : "Asia/Dhaka" }}
+  </ng-container>
+  <ng-template #notFound>
+      --
+  </ng-template>
+</ng-template>
+
+<ng-template #status let-transactionStatus>
+  <p-tag severity="success" *ngIf="transactionStatus === 'SUCCESS'; else otherStatus">
+    SUCCESS
+  </p-tag>
+  <ng-template #otherStatus>
+    <p-tag severity="warning">{{ transactionStatus }}</p-tag>
+  </ng-template>
+</ng-template>
