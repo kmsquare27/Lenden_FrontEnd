@@ -70,14 +70,14 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-transaction>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td class="min-w-[100px]">{{ transaction?.transactionRefNo }}</td>
-        <td class="min-w-[100px]">{{ transaction?.walletAccount }}</td>
-        <td class="min-w-[100px] text-center">
+        <td class="min-w-[120px]">{{ transaction?.transactionRefNo }}</td>
+        <td class="min-w-[120px]">{{ transaction?.walletAccount }}</td>
+        <td class="min-w-[120px] text-center">
           <p-button icon="pi pi-copy" pTooltip="{{ 'Copy Request Id: ' + transaction?.requestId | slice:0:30 }}"
             styleClass="p-button-rounded p-button-help p-button-text" (cbOnSuccess)="copy($event, 'Request Id')"
             ngxClipboard [cbContent]="transaction?.requestId"></p-button>
         </td>
-        <td class="min-w-[100px] text-center">
+        <td class="min-w-[120px] text-center">
           <a *ngIf="transaction?.postSettlementJournalEntryRef" [routerLink]="[
               '/admin/journal',
               transaction?.postSettlementJournalEntryRef
@@ -88,7 +88,7 @@
           <span *ngIf="!transaction?.postSettlementJournalEntryRef">-</span>
         </td>
 
-        <td class="min-w-[150px]"
+        <td class="min-w-[120px]"
         [autoHide]="false"
         [pTooltip]="transaction?.transactionCategoryName && transaction.transactionCategoryName.length > 20 ? transaction.transactionCategoryName : null">
         {{ transaction?.transactionCategoryName | slice:0:20 }}
@@ -102,7 +102,7 @@
           </span> -->
         </td>
 
-        <td class="min-w-[150px]"
+        <td class="min-w-[120px]"
         [autoHide]="false"
         [pTooltip]="transaction?.transactionFeatureName && transaction.transactionFeatureName.length > 20 ? transaction.transactionFeatureName : null">
           {{ transaction?.transactionFeatureName | slice:0:20 }}
@@ -114,7 +114,7 @@
               (click)="show(transaction?.transactionFeatureName)"></button>
           </span> -->
         </td>
-        <td>
+        <td class="min-w-[120px]">
             <p-button icon="pi pi-copy" pTooltip="{{ 'Copy Aggregator Ref. Id: ' + transaction?.aggregatorRefId | slice:0:40 }}"
             styleClass="p-button-rounded p-button-help p-button-text" (cbOnSuccess)="copy($event, 'Aggregator Ref. Id')"
             ngxClipboard [cbContent]="transaction?.aggregatorRefId"></p-button>
@@ -126,7 +126,7 @@
               (click)="show(transaction?.aggregatorRefId)"></button>
           </span> -->
         </td>
-        <td>
+        <td class="min-w-[120px]">
           {{ transaction?.billerTransactionRefNo | slice : 0 : 20 }}
           <span *ngIf="transaction?.billerTransactionRefNo?.length > 20">...</span>
           <span>
@@ -136,9 +136,9 @@
               (click)="show(transaction?.billerTransactionRefNo)"></button>
           </span>
         </td>
-        <td>{{ transaction?.billerType }}</td>
+        <td class="min-w-[120px]">{{ transaction?.billerType }}</td>
 
-        <td class="min-w-[100px]">
+        <td class="min-w-[120px]">
           <!-- {{ transaction?.billerAdditionalInfo | slice : 0 : 20 }} -->
           <!-- <span *ngIf="transaction?.billerAdditionalInfo?.length > 20">...</span> -->
           <button pButton pRipple type="button" icon="pi pi-arrow-up-right" pTooltip="View Details"
@@ -146,24 +146,24 @@
             (click)="show(transaction?.billerAdditionalInfo)"></button>
         </td>
 
-        <td class='text-right'>
+        <td class='min-w-[120px] text-right'>
           {{ formatNumberWithFourDecimals(transaction?.billAmount) }}
         </td>
-        <td class='text-right'>
+        <td class='min-w-[120px] text-right'>
           {{ formatNumberWithFourDecimals(transaction?.serviceCharge) }}
         </td>
-        <td class='text-right'>{{ formatNumberWithFourDecimals(transaction?.vat) }}</td>
-        <td class='text-right'>
+        <td class='min-w-[120px] text-right'>{{ formatNumberWithFourDecimals(transaction?.vat) }}</td>
+        <td class='min-w-[120px] text-right'>
           {{ formatNumberWithFourDecimals(transaction?.totalAmount) }}
         </td>
-        <td class='text-right'>
+        <td class='min-w-[120px] text-right'>
           {{ formatNumberWithFourDecimals(transaction?.distributorCommissionTotalAmount)}}
         </td>
-        <td class='text-right'>
+        <td class='min-w-[120px] text-right'>
           {{ formatNumberWithFourDecimals(transaction?.agentCommissionTotalAmount) }}
         </td>
 
-        <td>
+        <td class="min-w-[120px]">
           {{ transaction?.transactionStatusStr | slice : 0 : 10 }}
           <span *ngIf="transaction?.transactionStatusStr?.length > 10">...</span>
           <span>
