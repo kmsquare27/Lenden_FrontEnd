@@ -19,22 +19,22 @@
           <!-- Start Date -->
           <div class="form-group w-full lg:w-[200px]">
             <label for="startDate" class="block mb-1 text-sm font-medium">
-              Start Date <span class="required">*</span>
+              Date <span class="required">*</span>
             </label>
             <p-calendar [showIcon]="true" inputId="startDate" [maxDate]="maxFromDate" formControlName="startDate"
               (onSelect)="onDateSelect($event, 'start')" class="w-full"
               inputStyleClass="h-10 border rounded-md px-3"></p-calendar>
           </div>
 
-          <!-- End Date -->
-          <div class="form-group w-full lg:w-[200px]">
+          <!--TODO: End date will be enabled later, End Date -->
+          <!-- <div class="form-group w-full lg:w-[200px]">
             <label for="endDate" class="block mb-1 text-sm font-medium">
               End Date <span class="required">*</span>
             </label>
             <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxToDate" [minDate]="minToDate"
               formControlName="endDate" (onSelect)="onDateSelect($event, 'end')" class="w-full"
               inputStyleClass="h-10 border rounded-md px-3"></p-calendar>
-          </div>
+          </div> -->
         </div>
 
         <!-- Right Section: Buttons -->
@@ -45,14 +45,14 @@
             Filter
           </button>
 
-          <!-- <button
+          <button
             class="btn btn-primary py-[8px] px-4 text-sm"
             type="button"
             [disabled]="statementForm.invalid"
             (click)="export()"
           >
             Export
-          </button> -->
+          </button>
         </div>
       </div>
     </form>

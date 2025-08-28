@@ -31,16 +31,10 @@ export class JournalListComponent {
   itemsPerPage = ITEMS_PER_PAGE;
   totalSize = 0;
 
-  maxFromDate: any = new Date();
-  minFromDate: any;
   maxToDate: any = new Date();
-  minToDate: any;
-  maxDate: any;
-  minDate: any;
 
-  fromDate: any = new Date();
-  toDate: any = new Date();
   reportedDate: any;
+  reportDate: any;
 
   constructor(
     public router: Router,
@@ -94,24 +88,24 @@ export class JournalListComponent {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    this.queryModel.fromDate = this.queryModel?.fromDate
-      ? this.commonService
-          .getUTCDate(this.queryModel.fromDate)
-          .toISOString()
-          .split('T')[0]
-      : null;
-    this.queryModel.toDate = this.queryModel?.toDate
-      ? this.commonService
-          .getUTCDate(this.queryModel.toDate)
-          .toISOString()
-          .split('T')[0]
-      : null;
+    if (this.reportDate) {
+      const dateStr = this.commonService
+        .getUTCDate(this.reportDate)
+        .toISOString()
+        .split('T')[0];
 
+      this.queryModel.fromDate = dateStr;
+      this.queryModel.toDate = dateStr;
+    } else {
+      this.queryModel.fromDate = null;
+      this.queryModel.toDate = null;
+    }
+
+    // Check if at least one filter is applied
     if (
       this.queryModel.glAccountId ||
       this.queryModel.transactionId ||
-      this.queryModel.fromDate ||
-      this.queryModel.toDate
+      this.reportDate
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
@@ -122,13 +116,9 @@ export class JournalListComponent {
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new JournalFilter(0, 10);
+    this.reportDate = null;
     this.getJournalList();
     op.hide();
-  }
-
-  setMinMaxDate() {
-    this.maxDate = new Date(this.queryModel.toDate);
-    this.minDate = new Date(this.queryModel.fromDate);
   }
 
   exportJournalReport(op?: OverlayPanel) {
