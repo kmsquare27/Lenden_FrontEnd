@@ -22,11 +22,6 @@ const routes: Routes = [
     component: EmoneyRequestAllListComponent,
     data: { breadcrumb: null },
   },
-  // {
-  //   path: 'request',
-  //   component: EmoneyRequestListComponent,
-  //   data: { breadcrumb: null },
-  // },
   {
     path: 'request-pending',
     component: EmoneyRequestPendingListComponent,

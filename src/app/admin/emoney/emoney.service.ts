@@ -159,6 +159,23 @@ export class EmoneyService {
       { observe: 'response' }
     );
   }
+  updateRequestMakerChecker(
+    payload: any,
+    displayData: string
+  ): Observable<any> {
+    console.log(payload);
+    const url = '/api/v1/send-money/e-money/request/update/status';
+    const data = payload;
+    const requestPayload = {
+      data,
+      url,
+      displayData,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.UPDATE_EMONEY_REQUEST,
+      remarks: FeatureCodeEnum.UPDATE_EMONEY_REQUEST,
+    };
+    return this.tempRequestService.makeRequest(requestPayload);
+  }
 
   updatePayoutStatus(payload: any): Observable<any> {
     return this.http.put<any[]>(

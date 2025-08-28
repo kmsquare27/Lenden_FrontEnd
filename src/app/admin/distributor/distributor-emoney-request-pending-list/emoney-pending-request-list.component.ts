@@ -136,12 +136,77 @@ export class DistributorEmoneyRequestPendingListComponent {
     this.comments = '';
   }
 
+  // updateStatus(id: any, status: any) {
+  //   const payload = {
+  //     id,
+  //     status,
+  //     comments: this.comments,
+  //   };
+  //   const type = status === 4 ? 'Approve' : 'Reject';
+  //   this.confirmationService.confirm({
+  //     message: `Are you sure that you want to ${type}?`,
+  //     header: 'Update Status',
+  //     icon: 'pi pi-exclamation-triangle',
+  //     rejectButtonStyleClass:
+  //       status === 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+  //     acceptButtonStyleClass:
+  //       status !== 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+  //     accept: () => {
+  //       this.emoneyService.updateRequestMakerChecker(payload).subscribe({
+  //         next: (res) => {
+  //           this.alertService.showCommonAlertMessage(
+  //             res.body.responseMessage,
+  //             res.body.responseCode
+  //           );
+  //           this.queryModel.pageNumber = 0;
+  //           this.queryModel.pageSize = 10;
+  //           this.getList();
+  //         },
+  //         error: (err) => {
+  //           this.alertService.showCommonAlertMessage(
+  //             err.error.responseMessage,
+  //             err.error.responseCode
+  //           );
+  //         },
+  //       });
+  //     },
+  //     reject: () => {
+  //       this.alertService.showWarningMessage();
+  //     },
+  //   });
+
+  //   this.comments = '';
+  // }
+
   updateStatus(id: any, status: any) {
+    const displayData = {
+      requestName: 'E-Money approval request',
+      userType: 'Distributor',
+      transactionReference: this.currentRequestData.tnxRefNo,
+      toAccount: this.currentRequestData.toAccountNumber,
+      requestDistributorName: this.currentRequestData.userName,
+      bank: this.currentRequestData.bankName,
+      depositDate: new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Dhaka',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+      }).format(new Date(this.currentRequestData.createdDate)),
+      amount: this.currentRequestData.amount,
+    };
+
     const payload = {
       id,
       status,
       comments: this.comments,
     };
+
+    const stringifiedDisplayData = JSON.stringify(displayData);
+
     const type = status === 4 ? 'Approve' : 'Reject';
     this.confirmationService.confirm({
       message: `Are you sure that you want to ${type}?`,
@@ -152,23 +217,25 @@ export class DistributorEmoneyRequestPendingListComponent {
       acceptButtonStyleClass:
         status !== 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
       accept: () => {
-        this.emoneyService.updateStatus(payload).subscribe({
-          next: (res) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.queryModel.pageNumber = 0;
-            this.queryModel.pageSize = 10;
-            this.getList();
-          },
-          error: (err) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+        this.emoneyService
+          .updateRequestMakerChecker(payload, stringifiedDisplayData)
+          .subscribe({
+            next: (res) => {
+              this.alertService.showCommonAlertMessage(
+                res.body.responseMessage,
+                res.body.responseCode
+              );
+              this.queryModel.pageNumber = 0;
+              this.queryModel.pageSize = 10;
+              this.getList();
+            },
+            error: (err) => {
+              this.alertService.showCommonAlertMessage(
+                err.error.responseMessage,
+                err.error.responseCode
+              );
+            },
+          });
       },
       reject: () => {
         this.alertService.showWarningMessage();
