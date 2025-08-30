@@ -43,9 +43,6 @@ export class EmoneyRequestListComponent {
   emoneyStatus = EMONEY_STATUS;
   comments: any;
   currentRequestData: any;
-  fromDate: string | null = null;
-  toDate: string | null = null;
-  applyButtonDisabled: boolean = false;
 
   constructor(
     public router: Router,
@@ -65,9 +62,10 @@ export class EmoneyRequestListComponent {
   }
 
   protected getList() {
-    this.emoneyService.queryMaker(this.queryModel).subscribe({
+    this.queryModel.userType = 2;
+    this.emoneyService.firstLevelEmoneyList(this.queryModel).subscribe({
       next: (res: any) => {
-        this.queryModel.pageNumber = res.body.data.currentPage - 1;
+        this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.requestList = [...res.body.data.data];
@@ -81,17 +79,6 @@ export class EmoneyRequestListComponent {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
     this.getList();
-  }
-
-  onDateSelected() {
-    if (
-      (this.queryModel.fromDate && !this.queryModel.toDate) ||
-      (!this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
-      this.applyButtonDisabled = true;
-    } else {
-      this.applyButtonDisabled = false;
-    }
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
@@ -132,70 +119,12 @@ export class EmoneyRequestListComponent {
     this.comments = '';
   }
 
-  // updateStatus(id: any, status: any) {
-
-  //   const payload = {
-  //     id,
-  //     status,
-  //     comments: this.comments
-  //   }
-  //   const type = status === 2 ? 'Approve' : 'Reject';
-  //   this.confirmationService.confirm({
-  //     message: `Are you sure that you want to ${type}?`,
-  //     header: 'Update Status',
-  //     icon: 'pi pi-exclamation-triangle',
-  //     rejectButtonStyleClass: status === 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-  //     acceptButtonStyleClass: status !== 2 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-  //     accept: () => {
-  //       this.emoneyService.updateStatus(payload)
-  //         .subscribe({
-  //           next: (res) => {
-  //             this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-  //             // this.queryModel.pageNumber = 0;
-  //             this.getList();
-  //           },
-  //           error: (err) => {
-  //             this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-  //           }
-  //         })
-  //     },
-  //     reject: () => {
-  //       this.alertService.showWarningMessage();
-  //     }
-  //   });
-
-  //   this.comments = '';
-  // }
-
   updateStatus(id: any, status: any) {
-    const displayData = {
-      requestName: 'E-Money approval request',
-      userType: 'Merchant',
-      transactionReference: this.currentRequestData.tnxRefNo,
-      toAccount: this.currentRequestData.toAccountNumber,
-      requestMerchantName: this.currentRequestData.userName,
-      bank: this.currentRequestData.bankName,
-      depositDate: new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Dhaka',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true,
-      }).format(new Date(this.currentRequestData.createdDate)),
-      amount: this.currentRequestData.amount,
-    };
-
     const payload = {
       id,
       status,
       comments: this.comments,
     };
-
-    const stringifiedDisplayData = JSON.stringify(displayData);
-
     const type = status === 4 ? 'Approve' : 'Reject';
     this.confirmationService.confirm({
       message: `Are you sure that you want to ${type}?`,
@@ -206,25 +135,23 @@ export class EmoneyRequestListComponent {
       acceptButtonStyleClass:
         status !== 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
       accept: () => {
-        this.emoneyService
-          .updateRequestMakerChecker(payload, stringifiedDisplayData)
-          .subscribe({
-            next: (res) => {
-              this.alertService.showCommonAlertMessage(
-                res.body.responseMessage,
-                res.body.responseCode
-              );
-              this.queryModel.pageNumber = 0;
-              this.queryModel.pageSize = 10;
-              this.getList();
-            },
-            error: (err) => {
-              this.alertService.showCommonAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            },
-          });
+        this.emoneyService.updateFirstLevelEmoneyStatus(payload).subscribe({
+          next: (res) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = 10;
+            this.getList();
+          },
+          error: (err) => {
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          },
+        });
       },
       reject: () => {
         this.alertService.showWarningMessage();

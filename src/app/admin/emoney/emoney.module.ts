@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { EmoneyRoutingModule } from './emoney-routing.module';
-import { EmoneyRequestListComponent } from './emoney-request-list/emoney-request-list.component';
+import { EmoneyRequestListComponent } from './emoney-first-level-request-list/emoney-request-list.component';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { ImageModule } from 'primeng/image';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
@@ -13,14 +13,13 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { FileUploadModule } from 'primeng/fileupload';
 import { EmoneyUploadedDocumentDetailsComponent } from './emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 
-
 @NgModule({
   declarations: [
     EmoneyRequestListComponent,
     EmoneyRequestPendingListComponent,
     EmoneyRequestAllListComponent,
     EmoneyFormComponent,
-    EmoneyUploadedDocumentDetailsComponent
+    EmoneyUploadedDocumentDetailsComponent,
   ],
   imports: [
     CommonModule,
@@ -29,7 +28,7 @@ import { EmoneyUploadedDocumentDetailsComponent } from './emoney-uploaded-docume
     SharedModule,
     ImageModule,
     EmoneyRoutingModule,
-    FileUploadModule
-  ]
+    FileUploadModule,
+  ],
 })
-export class EmoneyModule { }
+export class EmoneyModule {}

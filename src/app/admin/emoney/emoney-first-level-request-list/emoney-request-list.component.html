@@ -1,7 +1,7 @@
 <div class="card">
   <section class="user-list-header col-12 d-flex justify-content-space mb-2">
     <div class="user-list-header__title col-6 text-left">
-      <h3>All Initiated Emoney Requests</h3>
+      <h3>Merchant First-Level E-Money Request List</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
       <button
@@ -33,16 +33,10 @@
         <th>From A/C</th>
         <th>To A/C</th>
         <th>Merchant Name</th>
-        <th>Initiator</th>
-        <th>Purpose</th>
         <th>Amount</th>
         <th>Bank</th>
-        <th>Branch</th>
-        <th>A/C Name</th>
-        <th>Routing No.</th>
         <th>Deposit Date</th>
         <th>Approved Date</th>
-        <th>User Identity</th>
         <th>Status</th>
         <th>Remarks</th>
         <th>Document</th>
@@ -56,16 +50,20 @@
         <td>{{ request.fromAccountNumber }}</td>
         <td>{{ request.toAccountNumber }}</td>
         <td>{{ request.merchantName }}</td>
-        <td>{{ request.portalIdentity }}</td>
-        <td>{{ request.purposeList }}</td>
         <td>{{ request.amount }}</td>
         <td>{{ request.bankName }}</td>
-        <td>{{ request.branchName }}</td>
-        <td>{{ request.accountName }}</td>
-        <td>{{ request.routingNumber }}</td>
-        <td>{{ request.depositeDate }}</td>
-        <td>{{ request.approvedDate | date }}</td>
-        <td>{{ request.userIdentity }}</td>
+        <td>
+          {{ request.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
+          <small class="text-muted d-block">{{
+            request.createdDate | date : "h:mm a" : "Asia/Dhaka"
+          }}</small>
+        </td>
+        <td>
+          {{ request.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
+          <small class="text-muted d-block">{{
+            request.approvedDate | date : "h:mm a" : "Asia/Dhaka"
+          }}</small>
+        </td>
         <td>{{ getEmoneyStatus(request.status) }}</td>
         <td>{{ request.remarks }}</td>
         <!-- <td>
@@ -77,32 +75,28 @@
           ></p-image>
         </td> -->
         <td *ngIf="request.uploadedDocumentList.length > 1">
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-file"
-            [pTooltip]="
-              'View ' + request.uploadedDocumentList.length + ' documents'
-            "
-            tooltipPosition="top"
-            class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"
-          ></button>
+          <div class="btn-wrapper">
+            <p-button
+              icon="pi pi-file"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details"
+              tooltipPosition="top"
+              (click)="showDetails(request)"
+            ></p-button>
+          </div>
         </td>
         <td *ngIf="request.uploadedDocumentList.length <= 1">
-          <button
-            pButton
-            pRipple
-            type="button"
-            icon="pi pi-file"
-            [pTooltip]="
-              'View ' + request.uploadedDocumentList.length + ' document'
-            "
-            tooltipPosition="top"
-            class="p-button-rounded p-button-secondary p-button-text"
-            (click)="showDetails(request)"
-          ></button>
+          <div class="btn-wrapper">
+            <p-button
+              icon="pi pi-file"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              [pTooltip]="
+                'View ' + request.uploadedDocumentList.length + ' document'
+              "
+              tooltipPosition="top"
+              (click)="showDetails(request)"
+            ></p-button>
+          </div>
         </td>
         <td>
           <div class="btn-wrapper">
@@ -128,25 +122,20 @@
               class="p-button-rounded p-button-danger p-button-text p-button-danger"
               (click)="rejectForm.toggle($event); currentRequestData = request"
             ></button>
-            <td>
-              <button
-                pButton
-                pRipple
-                type="button"
-                icon="pi pi-eye"
-                class="p-button-rounded p-button-secondary p-button-text"
-                [routerLink]="['/admin/emoney/request', 'edit', request?.id]"
-              ></button>
-            </td>
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-eye"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [routerLink]="['/admin/emoney/request', 'edit', request?.id]"
+            ></button>
           </div>
         </td>
       </tr>
     </ng-template>
     <ng-template pTemplate="paginatorleft"> </ng-template>
     <ng-template pTemplate="paginatorright"> </ng-template>
-    <tr>
-      <td>{{ totalSize }}</td>
-    </tr>
   </p-table>
 </div>
 
@@ -167,7 +156,7 @@
           </button>
           <button
             class="btn btn-primary m-1"
-            (click)="updateStatus(currentRequestData.id, 2)"
+            (click)="updateStatus(currentRequestData.id, 4)"
           >
             Send to Checker
           </button>
@@ -204,7 +193,7 @@
           </button>
           <button
             class="btn btn-danger m-1"
-            (click)="updateStatus(currentRequestData.id, 3)"
+            (click)="updateStatus(currentRequestData.id, 5)"
           >
             Reject
           </button>
@@ -245,7 +234,6 @@
               <app-custom-calendar
                 [queryModel]="this.queryModel"
                 calendarType="from"
-                (calendarClick)="onDateSelected()"
               ></app-custom-calendar>
             </div>
             <div class="col">
@@ -253,7 +241,6 @@
               <app-custom-calendar
                 [queryModel]="this.queryModel"
                 calendarType="to"
-                (calendarClick)="onDateSelected()"
               ></app-custom-calendar>
             </div>
           </div>

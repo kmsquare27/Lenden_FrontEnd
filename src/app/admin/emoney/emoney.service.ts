@@ -136,6 +136,14 @@ export class EmoneyService {
     );
   }
 
+  firstLevelEmoneyList(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(
+      `${this.distributorEMoneyRequest}/request/list/final/first-level/approved?${options}`,
+      { observe: 'response' }
+    );
+  }
+
   queryChecker(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get<any[]>(
@@ -151,6 +159,13 @@ export class EmoneyService {
       { observe: 'response' }
     );
   }
+  updateFirstLevelEmoneyStatus(payload: any): Observable<any> {
+    return this.http.put<any[]>(
+      `${this.distributorEMoneyRequest}/request/update/first-level/status`,
+      payload,
+      { observe: 'response' }
+    );
+  }
 
   updateStatus(payload: any): Observable<any> {
     return this.http.put<any[]>(
@@ -158,23 +173,6 @@ export class EmoneyService {
       payload,
       { observe: 'response' }
     );
-  }
-  updateRequestMakerChecker(
-    payload: any,
-    displayData: string
-  ): Observable<any> {
-    console.log(payload);
-    const url = '/api/v1/send-money/e-money/request/update/status';
-    const data = payload;
-    const requestPayload = {
-      data,
-      url,
-      displayData,
-      actionType: ActionTypeEnum.PUT,
-      featureCode: FeatureCodeEnum.UPDATE_EMONEY_REQUEST,
-      remarks: FeatureCodeEnum.UPDATE_EMONEY_REQUEST,
-    };
-    return this.tempRequestService.makeRequest(requestPayload);
   }
 
   updatePayoutStatus(payload: any): Observable<any> {
