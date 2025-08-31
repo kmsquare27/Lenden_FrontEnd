@@ -26,6 +26,7 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
   dateForm!: FormGroup;
   today: Date = new Date();
   maxTodate: Date = new Date();
+  minTodate: Date = new Date();
 
   $unsubscribe = new Subject<boolean>();
 
@@ -52,7 +53,7 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
     });
   }
 
-  setMaxToDate() {
+  setMinMaxToDate() {
     const value = this.dateForm.get('fromDate')?.value;
     this.dateForm.get('toDate')?.setValue(null);
 
@@ -65,28 +66,7 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
       nextSevenDays = new Date();
     }
     this.maxTodate = new Date(nextSevenDays);
-  }
-
-  onSearch(event: any) {
-    event.preventDefault();
-
-    if (this.dateForm.valid) {
-      const fromDate = this.dateForm.get('fromDate')?.value;
-      const toDate = this.dateForm.get('toDate')?.value;
-
-      this.queryModel.fromDate = fromDate
-        ? format(fromDate, 'yyyy-MM-dd')
-        : null;
-      this.queryModel.toDate = toDate
-        ? format(toDate, 'yyyy-MM-dd')
-        : null;
-
-      this.getSummaryData();
-    } else {
-      this.alertService.showWarningMessage(
-        'Please select both From Date and To Date'
-      );
-    }
+    this.minTodate = new Date(value);
   }
 
   setDays(dayCount: number) {
@@ -102,6 +82,26 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
     this.dateForm.reset();
   }
 
+  onSearch(event: any) {
+    event.preventDefault();
+
+    if (this.dateForm.valid) {
+      const fromDate = this.dateForm.get('fromDate')?.value;
+      const toDate = this.dateForm.get('toDate')?.value;
+
+      this.queryModel.fromDate = fromDate
+        ? format(fromDate, 'yyyy-MM-dd')
+        : null;
+      this.queryModel.toDate = toDate ? format(toDate, 'yyyy-MM-dd') : null;
+
+      this.getSummaryData();
+    } else {
+      this.alertService.showWarningMessage(
+        'Please select both From Date and To Date'
+      );
+    }
+  }
+
   getSummaryData() {
     this.reconciliationService
       .getTransactionSummary(this.queryModel.fromDate, this.queryModel.toDate)
@@ -113,19 +113,28 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
             this.prepareSummary();
 
             if (this.summaryData.length == 0) {
-              this.alertService.showResponseAlert('Warning', 'No records found in this date range');
+              this.alertService.showResponseAlert(
+                'Warning',
+                'No records found in this date range'
+              );
             }
           } else {
-            this.alertService.showErrorMessage('Failed to load data. ' + res?.responseMessage);
+            this.alertService.showErrorMessage(
+              'Failed to load data. ' + res?.responseMessage
+            );
           }
         },
-        error: () => {
+        error: (err) => {
           this.queryModel = { fromDate: null, toDate: null };
+
+          this.alertService.showErrorMessage(
+            'Failed to load data. ' + err?.responseMessage
+          );
         },
       });
   }
 
-  onDownloadSummary(event: any){
+  onDownloadSummary(event: any) {
     event.preventDefault();
     if (!this.dateForm.valid) {
       this.alertService.showWarningMessage(
@@ -133,41 +142,35 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
       );
       return;
     }
-      const fromDate = this.dateForm.get('fromDate')?.value;
-      const toDate = this.dateForm.get('toDate')?.value;
+    const fromDate = this.dateForm.get('fromDate')?.value;
+    const toDate = this.dateForm.get('toDate')?.value;
 
-      this.queryModel.fromDate = fromDate
-        ? format(fromDate, 'yyyy-MM-dd')
-        : null;
-      this.queryModel.toDate = toDate
-        ? format(toDate, 'yyyy-MM-dd')
-        : null;
+    this.queryModel.fromDate = fromDate ? format(fromDate, 'yyyy-MM-dd') : null;
+    this.queryModel.toDate = toDate ? format(toDate, 'yyyy-MM-dd') : null;
 
-    this.reconciliationService
-      .downloadSummaryData(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          // console.log(res);
+    this.reconciliationService.downloadSummaryData(this.queryModel).subscribe({
+      next: (res: any) => {
+        // console.log(res);
 
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            return;
-          }
-          this.downloadFile(res);
-        },
-        error: (err: any) => {
+        if (res.body.responseCode !== 'S100000') {
           this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
+            res.body.responseMessage,
+            res.body.responseCode
           );
-        },
-      });
+          return;
+        }
+        this.downloadFile(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
 
-  onTriggerSummary(event: any){
+  onTriggerSummary(event: any) {
     event.preventDefault();
 
     if (!this.dateForm.valid) {
@@ -176,161 +179,163 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
       );
       return;
     }
-      const fromDate = this.dateForm.get('fromDate')?.value;
-      const toDate = this.dateForm.get('toDate')?.value;
+    const fromDate = this.dateForm.get('fromDate')?.value;
+    const toDate = this.dateForm.get('toDate')?.value;
 
-      this.queryModel.fromDate = fromDate
-        ? format(fromDate, 'yyyy-MM-dd')
-        : null;
-      this.queryModel.toDate = toDate
-        ? format(toDate, 'yyyy-MM-dd')
-        : null;
+    this.queryModel.fromDate = fromDate ? format(fromDate, 'yyyy-MM-dd') : null;
+    this.queryModel.toDate = toDate ? format(toDate, 'yyyy-MM-dd') : null;
 
-    this.reconciliationService
-      .triggerSummaryData(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            return;
-          }
-
-        },
-        error: (err: any) => {
+    this.reconciliationService.triggerSummaryData(this.queryModel).subscribe({
+      next: (res: any) => {
+        if (res.responseCode == 'S100000') {
           this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
+            res.data || res.responseMessage,
+            res.responseCode
           );
-        },
-      });
+          return;
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
+    });
   }
-
 
   private downloadFile(res: any) {
-      const fileName = `Aggregator Transaction Summary ${
-        format(new Date(), 'yyyy-MM-dd')
-      }`;
-      const blob = new Blob([res], { type: 'application/xlsx' });
-      const file = new File([blob], fileName + '.xlsx', {
-        type: 'application/xlsx',
-      });
-      saveAs(file);
-    }
-
+    const fileName = `Aggregator Transaction Summary ${format(
+      new Date(),
+      'yyyy-MM-dd'
+    )}`;
+    const blob = new Blob([res], { type: 'application/xlsx' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/xlsx',
+    });
+    saveAs(file);
+  }
 
   private prepareSummary() {
     const statusOrder: Record<string, number> = {
       Unreconciled: 1,
       Pending: 2,
       Processing: 3,
-      Reconciled: 4
+      Reconciled: 4,
     };
 
-    const featureCodes = Array.from(new Set(this.summaryData.filter(item => item.transactionFeatureName)
-    .map(item => item.transactionFeatureCode))).sort();
+    const featureCodes = Array.from(
+      new Set(
+        this.summaryData
+          .filter((item) => item.transactionFeatureName)
+          .map((item) => item.transactionFeatureCode)
+      )
+    ).sort();
 
     // console.log(featureCodes);
-    const featureWiseItems: { [key: string]: {
-      billerName: string | null;
-      telecash: {
-        totalAmount: number | null;
-        successAmount: number | null;
-        pendingAmount: number | null;
-        failedAmount: number | null;
-        totalCount: number | null;
-        successCount: number | null;
-        pendingCount: number | null;
-        failedCount: number | null;
-      },
-      euphoria: {
-        totalAmount: number | null;
-        successAmount: number | null;
-        pendingAmount: number | null;
-        failedAmount: number | null;
-        totalCount: number | null;
-        successCount: number | null;
-        pendingCount: number | null;
-        failedCount: number | null;
-      },
-      difference: {
-        totalAmount: number;
-        successAmount: number;
-        pendingAmount: number;
-        failedAmount: number;
-        totalCount: number;
-        successCount: number;
-        pendingCount: number;
-        failedCount: number;
-      },
-      status: string;
-      reconciliationDate: string;
-      totalUnreconciledCount: number | null;
-    }[]
+    const featureWiseItems: {
+      [key: string]: {
+        billerName: string | null;
+        telecash: {
+          totalAmount: number | null;
+          successAmount: number | null;
+          pendingAmount: number | null;
+          failedAmount: number | null;
+          totalCount: number | null;
+          successCount: number | null;
+          pendingCount: number | null;
+          failedCount: number | null;
+        };
+        euphoria: {
+          totalAmount: number | null;
+          successAmount: number | null;
+          pendingAmount: number | null;
+          failedAmount: number | null;
+          totalCount: number | null;
+          successCount: number | null;
+          pendingCount: number | null;
+          failedCount: number | null;
+        };
+        difference: {
+          totalAmount: number;
+          successAmount: number;
+          pendingAmount: number;
+          failedAmount: number;
+          totalCount: number;
+          successCount: number;
+          pendingCount: number;
+          failedCount: number;
+        };
+        status: string;
+        reconciliationDate: string;
+        totalUnreconciledCount: number | null;
+      }[];
     } = {};
 
     featureCodes.forEach((code: string | null) => {
-      const items = this.summaryData.filter(item => item.transactionFeatureCode === code);
+      const items = this.summaryData.filter(
+        (item) => item.transactionFeatureCode === code
+      );
       if (!code) {
         return;
       }
 
-      featureWiseItems[code] = items.sort((a, b) => {
-        const dateA = new Date(a.reconciliationDate).getTime();
-        const dateB = new Date(b.reconciliationDate).getTime();
-        // if (dateA !== dateB) {
+      featureWiseItems[code] = items
+        .sort((a, b) => {
+          const dateA = new Date(a.reconciliationDate).getTime();
+          const dateB = new Date(b.reconciliationDate).getTime();
+          // if (dateA !== dateB) {
           return dateB - dateA;
-        // }
-        // if (a.status === b.status) return 0;
-        // return statusOrder[a.status] - statusOrder[b.status];
-      })
-      .map((item: AggregatorTransactionSummaryDTOList) => {
-        const differences = {
-          totalAmount: (item.totalAmount ?? 0) - (item.billerBillAmount ?? 0),
-          successAmount:
-            (item.successAmount ?? 0) - (item.billerSuccessAmount ?? 0),
-          pendingAmount:
-            (item.pendingAmount ?? 0) - (item.billerPendingAmount ?? 0),
-          failedAmount:
-            (item.failedAmount ?? 0) - (item.billerFailedAmount ?? 0),
-          totalCount: (item.totalCount ?? 0) - (item.billerTotalCount ?? 0),
-          successCount:
-            (item.successCount ?? 0) - (item.billerSuccessCount ?? 0),
-          pendingCount:
-            (item.pendingCount ?? 0) - (item.billerPendingCount ?? 0),
-          failedCount: (item.failedCount ?? 0) - (item.billerFailedCount ?? 0),
-        };
+          // }
+          // if (a.status === b.status) return 0;
+          // return statusOrder[a.status] - statusOrder[b.status];
+        })
+        .map((item: AggregatorTransactionSummaryDTOList) => {
+          const differences = {
+            totalAmount: (item.totalAmount ?? 0) - (item.billerBillAmount ?? 0),
+            successAmount:
+              (item.successAmount ?? 0) - (item.billerSuccessAmount ?? 0),
+            pendingAmount:
+              (item.pendingAmount ?? 0) - (item.billerPendingAmount ?? 0),
+            failedAmount:
+              (item.failedAmount ?? 0) - (item.billerFailedAmount ?? 0),
+            totalCount: (item.totalCount ?? 0) - (item.billerTotalCount ?? 0),
+            successCount:
+              (item.successCount ?? 0) - (item.billerSuccessCount ?? 0),
+            pendingCount:
+              (item.pendingCount ?? 0) - (item.billerPendingCount ?? 0),
+            failedCount:
+              (item.failedCount ?? 0) - (item.billerFailedCount ?? 0),
+          };
 
-        return {
-          billerName: item.transactionFeatureName,
-          telecash: {
-            totalAmount: item.totalAmount,
-            successAmount: item.successAmount,
-            pendingAmount: item.pendingAmount,
-            failedAmount: item.failedAmount,
-            totalCount: item.totalCount,
-            successCount: item.successCount,
-            pendingCount: item.pendingCount,
-            failedCount: item.failedCount,
-          },
-          euphoria: {
-            totalAmount: item.billerBillAmount,
-            successAmount: item.billerSuccessAmount,
-            pendingAmount: item.billerPendingAmount,
-            failedAmount: item.billerFailedAmount,
-            totalCount: item.billerTotalCount,
-            successCount: item.billerSuccessCount,
-            pendingCount: item.billerPendingCount,
-            failedCount: item.billerFailedCount,
-          },
-          difference: differences,
-          status: item.status,
-          reconciliationDate: item.reconciliationDate,
-          totalUnreconciledCount: item.totalUnReconciledCount,
-        };
-      });
+          return {
+            billerName: item.transactionFeatureName,
+            telecash: {
+              totalAmount: item.totalAmount,
+              successAmount: item.successAmount,
+              pendingAmount: item.pendingAmount,
+              failedAmount: item.failedAmount,
+              totalCount: item.totalCount,
+              successCount: item.successCount,
+              pendingCount: item.pendingCount,
+              failedCount: item.failedCount,
+            },
+            euphoria: {
+              totalAmount: item.billerBillAmount,
+              successAmount: item.billerSuccessAmount,
+              pendingAmount: item.billerPendingAmount,
+              failedAmount: item.billerFailedAmount,
+              totalCount: item.billerTotalCount,
+              successCount: item.billerSuccessCount,
+              pendingCount: item.billerPendingCount,
+              failedCount: item.billerFailedCount,
+            },
+            difference: differences,
+            status: item.status,
+            reconciliationDate: item.reconciliationDate,
+            totalUnreconciledCount: item.totalUnReconciledCount,
+          };
+        });
     });
 
     this.billerWiseSummary = featureWiseItems;
