@@ -56,11 +56,13 @@
         </div>
         <div class="col-12 md:col-6 flex justify-between">
           <span class="font-medium">Status:</span>
-          <ng-container *ngTemplateOutlet="status; context: {$implicit:transaction?.transactionStatus}"></ng-container>
+          <ng-container
+            *ngTemplateOutlet="status; context: {$implicit:transaction?.transactionStatus}"></ng-container>
         </div>
         <div class="col-12 md:col-6 flex justify-between">
           <span class="font-medium">Middleware Status:</span>
-          <ng-container *ngTemplateOutlet="status; context: {$implicit:transaction?.middlewareTransactionStatus}"></ng-container>
+          <ng-container
+            *ngTemplateOutlet="status; context: {$implicit:transaction?.middlewareTransactionStatus}"></ng-container>
 
         </div>
         <div class="col-12 md:col-6 flex justify-between">
@@ -78,13 +80,15 @@
         <div class="col-12 md:col-4 flex justify-between">
           <span class="font-medium">Transaction At:</span>
           <span class="text-right">
-            <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.transactionDate}"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.transactionDate}"></ng-container>
           </span>
         </div>
         <div class="col-12 md:col-4 flex justify-between">
           <span class="font-medium">Middleware Transaction At:</span>
           <span class="text-right">
-            <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.middlewareTransactionDateStr}"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.middlewareTransactionDateStr}"></ng-container>
           </span>
         </div>
       </div>
@@ -96,18 +100,20 @@
     <i class="pi pi-check-circle text-primary"></i> Reconciliation Status
   </h5>
 
-  <p-panel header="Reconciliation Details" [toggleable]="true" class="rounded-xl">
+  <p-panel header="Reconciliation Details" [toggleable]="true" class="rounded-xl mb-3">
     <div class="grid gap-3">
       <div class="col-12 md:col-4 flex justify-between">
         <span class="font-medium">Created At:</span>
         <span class="text-right">
-          <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.createdAt}"></ng-container>
+          <ng-container
+            *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.createdAt}"></ng-container>
         </span>
       </div>
       <div class="col-12 md:col-4 flex justify-between">
         <span class="font-medium">Reconciliation Date:</span>
         <span class="text-right">
-          <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.reconciliationDate}"></ng-container>
+          <ng-container
+            *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.reconciliationDate}"></ng-container>
         </span>
       </div>
       <!-- <div class="col-12 md:col-4 flex justify-between">
@@ -119,20 +125,36 @@
       <div class="col-12 md:col-4 flex justify-between">
         <span class="font-medium">Resolved At:</span>
         <span>
-          <ng-container *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.resolvedAt}"></ng-container>
+          <ng-container
+            *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.resolvedAt}"></ng-container>
         </span>
       </div>
       <div class="col-12 md:col-4 flex justify-between">
         <span class="font-medium">Resolved By:</span>
         <span>{{transaction?.resolvedBy || '--'}}</span>
       </div>
-      <div class="col-12 md:col-4 flex justify-between">
-        <span class="font-medium">Mismatch Reason:</span>
-        <span>{{transaction?.mismatchReason || '--'}}</span>
+      <div class="col-12 md:col-4 flex justify-between" *ngIf="transaction?.mismatchReason">
+        <span class="font-medium w-[120px]">Mismatch Reason:</span>
+        <span class="font-medium max-w-1/2">{{transaction?.mismatchReason}}</span>
       </div>
-      <div class="col-12" *ngIf="transaction?.resolutionNotes">
-        <span class="font-medium">Resolution Notes:</span>
-        <span>{{transaction?.resolutionNotes}}</span>
+      <div class="col-12 md:col-4 flex justify-between" *ngIf="transaction?.resolutionNotes">
+        <span class="font-medium w-[120px]">Resolution Notes:</span>
+        <span class="font-medium max-w-1/2">{{transaction?.resolutionNotes}}</span>
+      </div>
+    </div>
+  </p-panel>
+
+  <p-panel header="Action" [toggleable]="true" class="rounded-xl" *ngIf="!transaction.resolved">
+    <div class="grid gap-3">
+      <div class="col-12">
+        <textarea rows="5" class="form-control" pInputTextarea [formControl]="remarksControl" maxlength="255" placeholder="Remarks" ></textarea>
+      </div>
+      <div class="mt-2">
+        <div class="flex justify-content">
+          <button class="btn btn-success" type="button" (click)="onReconcile()">
+            Resolve
+          </button>
+        </div>
       </div>
     </div>
   </p-panel>
@@ -143,7 +165,7 @@
     {{ dateValue | date : "MMM d, y h:mm a" : "Asia/Dhaka" }}
   </ng-container>
   <ng-template #notFound>
-      --
+    --
   </ng-template>
 </ng-template>
 
