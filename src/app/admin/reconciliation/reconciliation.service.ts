@@ -251,4 +251,26 @@ export class ReconciliationService {
     };
     return this.tempRequestService.makeRequest(payload);
   }
+
+  downloadSummaryData(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'payment/portal/reconciliation-settlement/download-summary-in-xlsx'
+    );
+    return this.http.get(`${resourceUrl}?${options}`, {
+
+      responseType: 'arraybuffer',
+    });
+  }
+
+  // /api/v1/payment/portal/reconciliation-settlement/trigger-reconciliation
+
+
+  triggerSummaryData(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'payment/portal/reconciliation-settlement/trigger-reconciliation'
+    );
+    return this.http.get(`${resourceUrl}?${options}`);
+  }
 }
