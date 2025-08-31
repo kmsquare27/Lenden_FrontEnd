@@ -11,7 +11,8 @@ import { AggregatorTransactionMismatchDetailsComponent } from '../aggregator-tra
 import { AggregatorTransactionMismatch, AggregatorTransactionMismatchDataResponse } from './AggregatorTransactionMismatchResponse';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
-import { isAfter, addDays } from 'date-fns'
+import { addDays, format } from 'date-fns'
+import * as saveAs from 'file-saver';
 
 @Component({
   selector: 'app-aggregator-transaction-mismatch',
@@ -31,10 +32,9 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
   today: Date = new Date();
   maxTodate: Date = new Date();
   transactionStatus: any[] | any = [
-  { value: 0, label: 'Not Resolved' },
-  { value: 1, label: 'Resolved' },
+  { value: false, label: 'Not Resolved' },
+  { value: true, label: 'Resolved' },
 ];
-
   $unsubscribe = new Subject<boolean>();
 
   constructor(
@@ -57,24 +57,24 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
   initializeForm() {
     this.dateForm = this.fb.group({
       fromDate: [null, Validators.required],
-      toDate: [null, Validators.required]
+      // toDate: [null, Validators.required] // TODO for single date selection temporary
     });
   }
 
-  setMaxToDate() {
-    const value = this.dateForm.get('fromDate')?.value;
-    this.dateForm.get('toDate')?.setValue(null);
+  // setMaxToDate() {
+  //   const value = this.dateForm.get('fromDate')?.value;
+  //   this.dateForm.get('toDate')?.setValue(null);
 
-    if (!value) {
-      return;
-    }
+  //   if (!value) {
+  //     return;
+  //   }
 
-    let nextSevenDays = addDays(value, 6);
-    if (isAfter(nextSevenDays, new Date())) {
-      nextSevenDays = new Date();
-    }
-    this.maxTodate = new Date(nextSevenDays);
-  }
+  //   let nextSevenDays = addDays(value, 6);
+  //   if (isAfter(nextSevenDays, new Date())) {
+  //     nextSevenDays = new Date();
+  //   }
+  //   this.maxTodate = new Date(nextSevenDays);
+  // }
 
   onSearch(event: any) {
     event.preventDefault();
@@ -82,7 +82,8 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
 
     if (this.dateForm.valid) {
       const fromDate = this.dateForm.get('fromDate')?.value;
-      const toDate = this.dateForm.get('toDate')?.value;
+      // const toDate = this.dateForm.get('toDate')?.value; TODO for single date selection temporary
+      const toDate = fromDate;
 
       this.queryModel.fromDate = fromDate ? this.commonService.formatDate(fromDate) : null;
       this.queryModel.toDate = toDate ? this.commonService.formatDate(toDate) : null;
@@ -96,7 +97,7 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
       }
       this.getAggregatorTransactionMismatch();
     } else {
-      this.alertService.showWarningMessage('Please select both From Date and To Date');
+      this.alertService.showWarningMessage('Please select date to search the mismatch data');
     }
 
   }
@@ -188,15 +189,12 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
   onResetFilter(op: OverlayPanel, event: any) {
     event.preventDefault();
     this.isResetting = true;
-
-    this.queryModel.pageNumber = 0;
-    this.queryModel.pageSize = 10;
-    this.queryModel.sortBy = 'id';
-    this.queryModel.sortOrder = 'desc';
+    this.queryModel = new IAggregatorReportFilter(0, 10, 'id', 'desc');
 
     if (this.dateForm.valid) {
       const fromDate = this.dateForm.get('fromDate')?.value;
-      const toDate = this.dateForm.get('toDate')?.value;
+      const toDate = fromDate;
+      // const toDate = this.dateForm.get('toDate')?.value;
 
       this.queryModel.fromDate = fromDate ? this.commonService.formatDate(fromDate) : null;
       this.queryModel.toDate = toDate ? this.commonService.formatDate(toDate) : null;
@@ -223,8 +221,53 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
         baseZIndex: 10000,
         maximizable: true,
       }
-    );
+    ).onClose.pipe(takeUntil(this.$unsubscribe))
+    .subscribe((res) => {
+      if (res) {
+        this.getAggregatorTransactionMismatch();
+      }
+    });
   }
+
+  onDownloadMismatch(event: any){
+      event.preventDefault();
+      if (!this.dateForm.valid) {
+        this.alertService.showWarningMessage(
+          'Please select date to download the report'
+        );
+        return;
+      }
+      const fromDate = this.dateForm.get('fromDate')?.value;
+      // const toDate = this.dateForm.get('toDate')?.value; TODO for single date selection temporary
+      const toDate = fromDate;
+
+      this.queryModel.fromDate = fromDate ? format(fromDate, 'yyyy-MM-dd') : null;
+      this.queryModel.toDate = toDate ? format(toDate, 'yyyy-MM-dd') : null;
+
+      this.reconciliationService.downloadMismatchData(this.queryModel).subscribe({
+        next: (res: any) => {
+          this.downloadFile(res);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+  }
+
+    private downloadFile(res: any) {
+      const fileName = `Aggregator Transaction Mismatch ${format(
+        new Date(),
+        'yyyy-MM-dd'
+      )}`;
+      const blob = new Blob([res], { type: 'application/xlsx' });
+      const file = new File([blob], fileName + '.xlsx', {
+        type: 'application/xlsx',
+      });
+      saveAs(file);
+    }
 
   private reset() {
     this.dateForm.reset();
