@@ -690,6 +690,14 @@ const routes: Routes = [
         data: { breadcrumb: 'Page Not Found' },
       },
       { path: 'error/:code', component: ServerErrorComponent },
+      {
+        path: 'settlement-configuration',
+        loadChildren: () =>
+          import(
+            './transaction/settlement-configuration/settlement-configuration.module'
+          ).then((m) => m.SettlementConfigurationModule),
+        data: { breadcrumb: 'Settlement Configuration' },
+      },
     ],
   },
 ];

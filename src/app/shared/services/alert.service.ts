@@ -29,6 +29,7 @@ export class AlertService {
     E000120I: 'INCORRECT_CURRENT_PASSWORD',
     E000121R: 'Please fill Required field',
     E000122R: 'No Bank Info Found',
+    GE4001: 'You are not authorized to access this resource',
   };
 
   constructor(private messageService: MessageService) {}
@@ -68,6 +69,10 @@ export class AlertService {
       case 'I':
         severity = 'info';
         summary = 'Information';
+        break;
+      case 'G':
+        severity = 'warn';
+        summary = 'Warning';
         break;
       default:
         severity = 'info';
