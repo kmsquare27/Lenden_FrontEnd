@@ -217,14 +217,11 @@ export class ReconciliationService {
     fromDate: string,
     toDate: string
   ) {
-    // // https://alpha-api.telecash.finance/api/v1/payment/aggregator-transaction-history/summary?fromDate=2025-08-10&toDate=2025-08-11
-    // https://alpha-api.telecash.finance/api/v1/payment/portal/reconciliation-settlement/summary?fromDate=2025-08-10&toDate=2025-08-11
     const apiUrl = this.applicationConfigService.getEndpointFor(
       `payment/portal/reconciliation-settlement/summary`
     )
 
     return this.http.get(apiUrl, { params: {fromDate, toDate} });
-    // return of(this.dummySummaryResponse);
   }
 
   create(data: any, displayData: any, remarksDetails: any): Observable<any> {
@@ -239,6 +236,7 @@ export class ReconciliationService {
     };
     return this.tempRequestService.makeRequest(payload);
   }
+
   updateTransactionStatus(data: any, displayData: any, remarksDetails: any) {
     const payload = {
       data,
@@ -263,14 +261,29 @@ export class ReconciliationService {
     });
   }
 
-  // /api/v1/payment/portal/reconciliation-settlement/trigger-reconciliation
-
-
   triggerSummaryData(query: any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const resourceUrl = this.applicationConfigService.getEndpointFor(
       'payment/portal/reconciliation-settlement/trigger-reconciliation'
     );
     return this.http.get(`${resourceUrl}?${options}`);
+  }
+
+  downloadMismatchData(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'payment/portal/reconciliation-settlement/download-mismatch-transaction-in-xlsx'
+    );
+    return this.http.get(`${resourceUrl}?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
+
+  resolveReconciliation(data: {id:number; resolutionNotes: string; resolvedBy: string}): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'payment/portal/reconciliation-settlement/resolved-mismatch-transaction'
+    );
+
+    return this.http.post<any>(resourceUrl, data);
   }
 }
