@@ -12,6 +12,7 @@ export interface Data {
 export interface AggregatorTransactionSummaryDTOList {
   transactionFeatureCode: null | string;
   transactionFeatureName: null | string;
+  numberOfMismatchTransaction: number | null;
   totalCount:             number | null;
   billerTotalCount:       number;
   totalAmount:            number | null;

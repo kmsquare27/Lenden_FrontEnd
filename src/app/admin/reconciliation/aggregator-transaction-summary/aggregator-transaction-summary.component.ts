@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ReconciliationService } from '../reconciliation.service';
 import { AggregatorTransactionSummaryDTOList } from './aggregator-trasaction-summary.interface';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
@@ -21,20 +22,22 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
 
   queryModel: any = {};
   isResetting = false;
+  copiedItems: { [key: string]: boolean } = {};
+  private timeouts: { [key: string]: any } = {};
 
   formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   dateForm!: FormGroup;
   today: Date = new Date();
   maxTodate: Date = new Date();
   minTodate: Date = new Date();
-
   $unsubscribe = new Subject<boolean>();
 
   constructor(
     private reconciliationService: ReconciliationService,
     private alertService: AlertService,
     private fb: FormBuilder,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -44,6 +47,11 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
   ngOnDestroy(): void {
     this.$unsubscribe.next(true);
     this.$unsubscribe.complete();
+
+    Object.values(this.timeouts).forEach(timeout => {
+      clearTimeout(timeout);
+    });
+    this.timeouts = {};
   }
 
   initializeForm() {
@@ -51,6 +59,18 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
       fromDate: [null, Validators.required],
       toDate: [null, Validators.required],
     });
+  }
+
+  showCopiedMessage(billerKey: string) {
+    if (this.timeouts[billerKey]) {
+      clearTimeout(this.timeouts[billerKey]);
+    }
+
+    this.copiedItems[billerKey] = true;
+    this.timeouts[billerKey] = setTimeout(() => {
+      this.copiedItems[billerKey] = false;
+      delete this.timeouts[billerKey];
+    }, 900);
   }
 
   setMinMaxToDate() {
@@ -216,6 +236,17 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
     saveAs(file);
   }
 
+  navigateToMismatch(date: string, featureCode: string) {
+    const formattedDate = format(new Date(date), 'yyyy-MM-dd');
+
+    this.router.navigate(['/admin/reconciliation/aggregator-transaction-mismatch'], {
+      queryParams: {
+        date: formattedDate,
+        featureCode: featureCode
+      }
+    });
+  }
+
   private prepareSummary() {
     const statusOrder: Record<string, number> = {
       Unreconciled: 1,
@@ -334,6 +365,7 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
             status: item.status,
             reconciliationDate: item.reconciliationDate,
             totalUnreconciledCount: item.totalUnReconciledCount,
+            noOfMismatcheTransaction: item.numberOfMismatchTransaction
           };
         });
     });

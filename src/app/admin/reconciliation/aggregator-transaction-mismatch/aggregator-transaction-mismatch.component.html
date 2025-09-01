@@ -154,12 +154,12 @@
             type="text" [(ngModel)]="queryModel.walletAccount"
             (ngModelChange)="queryModel.walletAccount = $event.trim()" />
         </div>
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+        <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="middlewareWalletAccount">Middleware Wallet Account</label>
           <input pInputText placeholder="Filter by account number" id="middlewareWalletAccount"
             type="text" [(ngModel)]="queryModel.middlewareWalletAccount"
             (ngModelChange)="queryModel.middlewareWalletAccount = $event.trim()" />
-        </div>
+        </div> -->
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="featureCode">Feature Code</label>
           <input pInputText placeholder="Filter by account number" id="featureCode"
@@ -167,10 +167,10 @@
             (ngModelChange)="queryModel.featureCode = $event.trim()" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="resolved">Resolved Status</label>
+          <label htmlFor="isResolved">Resolved Status</label>
           <p-dropdown [options]="transactionStatus" [filter]="false" placeholder="Select status"
             optionLabel="label" optionValue="value"
-            [(ngModel)]="queryModel.resolved"></p-dropdown>
+            [(ngModel)]="queryModel.isResolved"></p-dropdown>
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="transactionAmount">Transaction Amount</label>
@@ -187,11 +187,11 @@
           <input pInputText placeholder="Filter by transaction amount" id="aggregatorRefId" type="number"
             [(ngModel)]="queryModel.aggregatorRefId" />
         </div>
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+        <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="middlewareAggregatorRefId">Middleware Aggregator Ref Id</label>
           <input pInputText placeholder="Filter by transaction amount" id="middlewareAggregatorRefId" type="number"
             [(ngModel)]="queryModel.middlewareAggregatorRefId" />
-        </div>
+        </div> -->
         <!-- <div class="p-fluid p-formgrid grid d-flex flex-wrap">
           <div class="field col-6 md:col-12 p-2">
             <label htmlFor="fromDate">From Date</label>

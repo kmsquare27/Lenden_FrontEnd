@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -43,10 +44,33 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
     private alertService: AlertService,
     private dialogService: DialogService,
     private fb: FormBuilder,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
     this.initializeForm();
+
+    // Subscribe to query parameters
+    this.route.queryParams
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe(params => {
+        const date = params['date'];
+        const featureCode = params['featureCode'];
+
+        if (date) {
+          this.dateForm.get('fromDate')?.setValue(new Date(date));
+
+          const fromDate = new Date(date);
+          this.queryModel.fromDate = this.commonService.formatDate(fromDate);
+          this.queryModel.toDate = this.commonService.formatDate(fromDate);
+
+          if (featureCode) {
+            this.queryModel.featureCode = featureCode;
+          }
+
+          this.applyFilter(false);
+        }
+      });
   }
 
   ngOnDestroy(): void {
@@ -162,17 +186,14 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
     this.dateForm.reset();
   }
 
-  onFilter(op: OverlayPanel, event: any) {
-    event.preventDefault();
+  applyFilter(hideOverlay: boolean = true) {
     if (
       this.queryModel.walletAccount ||
-      this.queryModel.middlewareWalletAccount ||
       this.queryModel.featureCode ||
-      this.queryModel.resolved ||
+      this.queryModel.isResolved ||
       this.queryModel.transactionAmount ||
       this.queryModel.transactionRefNo ||
-      this.queryModel.aggregatorRefId ||
-      this.queryModel.middlewareAggregatorRefId
+      this.queryModel.aggregatorRefId
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
@@ -183,6 +204,11 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
       }
       this.getAggregatorTransactionMismatch();
     }
+  }
+
+  onFilter(op: OverlayPanel, event: any) {
+    event.preventDefault();
+    this.applyFilter();
     op.hide();
   }
 
