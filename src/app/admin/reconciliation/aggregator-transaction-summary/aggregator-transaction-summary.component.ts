@@ -228,14 +228,20 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
   }
 
   navigateToMismatch(date: string, featureCode: string) {
-    const formattedDate = format(new Date(date), 'yyyy-MM-dd');
+    // const formattedDate = format(new Date(date), 'yyyy-MM-dd');
 
-    this.router.navigate(['/admin/reconciliation/aggregator-transaction-mismatch'], {
-      queryParams: {
-        date: formattedDate,
-        featureCode: featureCode
-      }
-    });
+    // this.router.navigate(['/admin/reconciliation/aggregator-transaction-mismatch'], {
+    //   queryParams: {
+    //     date: formattedDate,
+    //     featureCode: featureCode
+    //   }
+    // });
+
+    const formattedDate = format(new Date(date), 'yyyy-MM-dd');
+    const baseUrl = window.location.origin;
+    const url = `${baseUrl}/admin/reconciliation/aggregator-transaction-mismatch?date=${formattedDate}&featureCode=${featureCode}`;
+
+    window.open(url, '_blank');
   }
 
   private prepareSummary() {
