@@ -170,15 +170,6 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
 
     this.reconciliationService.downloadSummaryData(this.queryModel).subscribe({
       next: (res: any) => {
-        // console.log(res);
-
-        if (res.body.responseCode !== 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-          return;
-        }
         this.downloadFile(res);
       },
       error: (err: any) => {
