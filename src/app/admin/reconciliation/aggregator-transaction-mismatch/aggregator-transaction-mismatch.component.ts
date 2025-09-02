@@ -9,10 +9,13 @@ import { ReconciliationService } from '../reconciliation.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { AggregatorTransactionMismatchDetailsComponent } from '../aggregator-transaction-mismatch-details/aggregator-transaction-mismatch-details.component';
-import { AggregatorTransactionMismatch, AggregatorTransactionMismatchDataResponse } from './AggregatorTransactionMismatchResponse';
+import {
+  AggregatorTransactionMismatch,
+  AggregatorTransactionMismatchDataResponse,
+} from './AggregatorTransactionMismatchResponse';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
-import { addDays, format } from 'date-fns'
+import { addDays, format } from 'date-fns';
 import * as saveAs from 'file-saver';
 
 @Component({
@@ -21,7 +24,9 @@ import * as saveAs from 'file-saver';
   styleUrls: ['./aggregator-transaction-mismatch.component.scss'],
   providers: [DialogService, DynamicDialogRef],
 })
-export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy {
+export class AggregatorTransactionMismatchComponent
+  implements OnInit, OnDestroy
+{
   isResetting = false;
   date = null;
   totalSize = 0;
@@ -33,9 +38,9 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
   today: Date = new Date();
   maxTodate: Date = new Date();
   transactionStatus: any[] | any = [
-  { value: false, label: 'Not Resolved' },
-  { value: true, label: 'Resolved' },
-];
+    { value: false, label: 'Not Resolved' },
+    { value: true, label: 'Resolved' },
+  ];
   $unsubscribe = new Subject<boolean>();
 
   constructor(
@@ -53,7 +58,7 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
     // Subscribe to query parameters
     this.route.queryParams
       .pipe(takeUntil(this.$unsubscribe))
-      .subscribe(params => {
+      .subscribe((params) => {
         const date = params['date'];
         const featureCode = params['featureCode'];
 
@@ -109,8 +114,12 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
       // const toDate = this.dateForm.get('toDate')?.value; TODO for single date selection temporary
       const toDate = fromDate;
 
-      this.queryModel.fromDate = fromDate ? this.commonService.formatDate(fromDate) : null;
-      this.queryModel.toDate = toDate ? this.commonService.formatDate(toDate) : null;
+      this.queryModel.fromDate = fromDate
+        ? this.commonService.formatDate(fromDate)
+        : null;
+      this.queryModel.toDate = toDate
+        ? this.commonService.formatDate(toDate)
+        : null;
 
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
@@ -121,9 +130,10 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
       }
       this.getAggregatorTransactionMismatch();
     } else {
-      this.alertService.showWarningMessage('Please select date to search the mismatch data');
+      this.alertService.showWarningMessage(
+        'Please select date to search the mismatch data'
+      );
     }
-
   }
 
   getAggregatorTransactionMismatch() {
@@ -139,12 +149,15 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
             this.aggregatorTransactionMismatch = res.data.data;
 
             if (this.aggregatorTransactionMismatch.length == 0) {
-              this.alertService.showResponseAlert('Warning', 'No records found in this date range');
+              this.alertService.showResponseAlert(
+                'Warning',
+                'No records found in this date range'
+              );
             }
-          }
-          else {
+          } else {
             this.alertService.showErrorMessage(
-              res.responseMessage || 'Error fetching aggregator transaction report'
+              res.responseMessage ||
+                'Error fetching aggregator transaction report'
             );
           }
         },
@@ -165,7 +178,6 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
     if (!this.dateForm.valid) {
       return;
     }
-
 
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
@@ -202,7 +214,21 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
       if (this.dataTable) {
         this.dataTable.first = 0;
       }
-      this.getAggregatorTransactionMismatch();
+
+      if (this.dateForm.valid) {
+        const fromDate = this.dateForm.get('fromDate')?.value;
+        const toDate = fromDate;
+        // const toDate = this.dateForm.get('toDate')?.value;
+
+        this.queryModel.fromDate = fromDate
+          ? this.commonService.formatDate(fromDate)
+          : null;
+        this.queryModel.toDate = toDate
+          ? this.commonService.formatDate(toDate)
+          : null;
+        this.getAggregatorTransactionMismatch();
+      }
+      // this.getAggregatorTransactionMismatch();
     }
   }
 
@@ -222,78 +248,81 @@ export class AggregatorTransactionMismatchComponent implements OnInit, OnDestroy
       const toDate = fromDate;
       // const toDate = this.dateForm.get('toDate')?.value;
 
-      this.queryModel.fromDate = fromDate ? this.commonService.formatDate(fromDate) : null;
-      this.queryModel.toDate = toDate ? this.commonService.formatDate(toDate) : null;
+      this.queryModel.fromDate = fromDate
+        ? this.commonService.formatDate(fromDate)
+        : null;
+      this.queryModel.toDate = toDate
+        ? this.commonService.formatDate(toDate)
+        : null;
       this.getAggregatorTransactionMismatch();
     }
 
     if (this.dataTable) {
-        this.dataTable.reset();
+      this.dataTable.reset();
     }
     this.isResetting = false;
     op.hide();
   }
 
   onShowDetails(transaction: any) {
-    this.dialogService.open(
-      AggregatorTransactionMismatchDetailsComponent,
-      {
+    this.dialogService
+      .open(AggregatorTransactionMismatchDetailsComponent, {
         data: {
-          transaction: transaction
+          transaction: transaction,
         },
         header: 'Mismatch Details',
         width: '800px',
         contentStyle: { overflow: 'auto' },
         baseZIndex: 10000,
         maximizable: true,
-      }
-    ).onClose.pipe(takeUntil(this.$unsubscribe))
-    .subscribe((res) => {
-      if (res) {
-        this.getAggregatorTransactionMismatch();
-      }
+      })
+      .onClose.pipe(takeUntil(this.$unsubscribe))
+      .subscribe((res) => {
+        if (res) {
+          this.getAggregatorTransactionMismatch();
+        }
+      });
+  }
+
+  onDownloadMismatch(event: any) {
+    event.preventDefault();
+    if (!this.dateForm.valid) {
+      this.alertService.showWarningMessage(
+        'Please select date to download the report'
+      );
+      return;
+    }
+    const fromDate = this.dateForm.get('fromDate')?.value;
+    // const toDate = this.dateForm.get('toDate')?.value; TODO for single date selection temporary
+    const toDate = fromDate;
+
+    this.queryModel.fromDate = fromDate ? format(fromDate, 'yyyy-MM-dd') : null;
+    this.queryModel.toDate = toDate ? format(toDate, 'yyyy-MM-dd') : null;
+
+    this.reconciliationService.downloadMismatchData(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.downloadFile(res);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+      },
     });
   }
 
-  onDownloadMismatch(event: any){
-      event.preventDefault();
-      if (!this.dateForm.valid) {
-        this.alertService.showWarningMessage(
-          'Please select date to download the report'
-        );
-        return;
-      }
-      const fromDate = this.dateForm.get('fromDate')?.value;
-      // const toDate = this.dateForm.get('toDate')?.value; TODO for single date selection temporary
-      const toDate = fromDate;
-
-      this.queryModel.fromDate = fromDate ? format(fromDate, 'yyyy-MM-dd') : null;
-      this.queryModel.toDate = toDate ? format(toDate, 'yyyy-MM-dd') : null;
-
-      this.reconciliationService.downloadMismatchData(this.queryModel).subscribe({
-        next: (res: any) => {
-          this.downloadFile(res);
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
+  private downloadFile(res: any) {
+    const fileName = `Aggregator Transaction Mismatch ${format(
+      new Date(),
+      'yyyy-MM-dd'
+    )}`;
+    const blob = new Blob([res], { type: 'application/xlsx' });
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/xlsx',
+    });
+    saveAs(file);
   }
-
-    private downloadFile(res: any) {
-      const fileName = `Aggregator Transaction Mismatch ${format(
-        new Date(),
-        'yyyy-MM-dd'
-      )}`;
-      const blob = new Blob([res], { type: 'application/xlsx' });
-      const file = new File([blob], fileName + '.xlsx', {
-        type: 'application/xlsx',
-      });
-      saveAs(file);
-    }
 
   private reset() {
     this.dateForm.reset();
