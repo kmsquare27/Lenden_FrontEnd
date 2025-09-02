@@ -1,10 +1,8 @@
 <div class="container mx-auto px-2 py-2">
   <!-- Back Button -->
   <div class="mb-2 flex flex-row justify-between">
-    <button
-      (click)="goBack()"
-      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
-    >
+    <button (click)="goBack()"
+      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
       <i class="pi pi-arrow-left mr-2"></i>
       Back
     </button>
@@ -14,7 +12,7 @@
     <div class="flex items-center justify-between">
       <div class="flex-col justify-start items-center space-y-3">
         <h1 class="text-2xl font-bold text-gray-800">
-          {{ agent?.ekycData?.fullName }}
+          {{ agent?.userDetails?.businessName }} | {{ agent?.userDetails?.distributorBusinessName }}
         </h1>
         <div class="flex items-center gap-2 text-sm text-gray-600">
           <div class="flex items-center">
@@ -30,13 +28,9 @@
             DSR: {{ agent?.userDetails?.dsrWalletNo || "N/A" }}
           </div>
           <div class="flex items-center">
-            <p-button
-              icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-sm p-button-rounded p-button-text p-button-secondary p-button-raised"
-              pTooltip="Edit"
-              tooltipPosition="top"
-              (onClick)="openDistributorEditModal()"
-            >
+            <p-button icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-sm p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+              tooltipPosition="top" (onClick)="openDistributorEditModal()">
             </p-button>
           </div>
         </div>
@@ -44,39 +38,29 @@
       <div class="flex items-center gap-4">
         <!-- Balance Display -->
         <div
-          class="ring-2 ring-blue-100 rounded-lg px-6 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 shadow-sm hover:shadow-md transition-all duration-300"
-        >
+          class="ring-2 ring-blue-100 rounded-lg px-6 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 shadow-sm hover:shadow-md transition-all duration-300">
           <div class="flex items-center gap-3">
-            <span
-              class="text-sm text-blue-600 font-medium uppercase tracking-wide"
-              >Account Balance:</span
-            >
+            <span class="text-sm text-blue-600 font-medium uppercase tracking-wide">Account Balance:</span>
             <span class="text-xl font-bold text-gray-800">
               {{
-                agent?.currentBalance
-                  ? formatNumberWithFourDecimals(agent.currentBalance) + " ৳"
-                  : "0.00 ৳"
+              agent?.currentBalance
+              ? formatNumberWithFourDecimals(agent.currentBalance) + " ৳"
+              : "0.00 ৳"
               }}
             </span>
           </div>
         </div>
         <!-- Status Badge -->
-        <span
-          class="px-4 py-2 rounded-full font-medium shadow-sm transition-all duration-300"
-          [ngClass]="{
+        <span class="px-4 py-2 rounded-full font-medium shadow-sm transition-all duration-300" [ngClass]="{
             'bg-gradient-to-r from-green-100 to-green-200 text-green-800 hover:shadow-md':
               agent?.basicInformation?.isActive,
             'bg-gradient-to-r from-red-100 to-red-200 text-red-800 hover:shadow-md':
               !agent?.basicInformation?.isActive
-          }"
-        >
-          <i
-            class="pi"
-            [ngClass]="{
+          }">
+          <i class="pi" [ngClass]="{
               'pi-check-circle mr-1': agent?.basicInformation?.isActive,
               'pi-times-circle mr-1': !agent?.basicInformation?.isActive
-            }"
-          ></i>
+            }"></i>
           {{ agent?.basicInformation?.isActive ? "Active" : "Inactive" }}
         </span>
       </div>
@@ -296,19 +280,12 @@
             NID Front Side
           </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div
-              *ngIf="isImageLoading(agent?.ekycData?.nidFrontImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
-            >
+            <div *ngIf="isImageLoading(agent?.ekycData?.nidFrontImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image
-              *ngIf="agent?.ekycData?.nidFrontImageData"
-              [src]="getImageUrl(agent?.ekycData?.nidFrontImageData)"
-              alt="NID Front"
-              [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg"
-            >
+            <p-image *ngIf="agent?.ekycData?.nidFrontImageData" [src]="getImageUrl(agent?.ekycData?.nidFrontImageData)"
+              alt="NID Front" [preview]="true" imageClass="w-full h-[300px] object-contain rounded-lg">
             </p-image>
           </div>
         </div>
@@ -318,19 +295,12 @@
             NID Back Side
           </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div
-              *ngIf="isImageLoading(agent?.ekycData?.nidBackImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
-            >
+            <div *ngIf="isImageLoading(agent?.ekycData?.nidBackImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image
-              *ngIf="agent?.ekycData?.nidBackImageData"
-              [src]="getImageUrl(agent?.ekycData?.nidBackImageData)"
-              alt="NID Back"
-              [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg"
-            >
+            <p-image *ngIf="agent?.ekycData?.nidBackImageData" [src]="getImageUrl(agent?.ekycData?.nidBackImageData)"
+              alt="NID Back" [preview]="true" imageClass="w-full h-[300px] object-contain rounded-lg">
             </p-image>
           </div>
         </div>
@@ -340,19 +310,13 @@
             Signature
           </h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div
-              *ngIf="isImageLoading(agent?.ekycData?.signatureImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
-            >
+            <div *ngIf="isImageLoading(agent?.ekycData?.signatureImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image
-              *ngIf="agent?.ekycData?.signatureImageData"
-              [src]="getImageUrl(agent?.ekycData?.signatureImageData)"
-              alt="Signature"
-              [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg"
-            >
+            <p-image *ngIf="agent?.ekycData?.signatureImageData"
+              [src]="getImageUrl(agent?.ekycData?.signatureImageData)" alt="Signature" [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg">
             </p-image>
           </div>
         </div>
@@ -360,19 +324,13 @@
         <div *ngIf="agent?.ekycData?.liveSelfieImageData" class="space-y-2">
           <h3 class="text-lg font-medium text-gray-700 text-center">Photo</h3>
           <div class="flex justify-center relative min-h-[300px]">
-            <div
-              *ngIf="isImageLoading(agent?.ekycData?.liveSelfieImageData)"
-              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg"
-            >
+            <div *ngIf="isImageLoading(agent?.ekycData?.liveSelfieImageData)"
+              class="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
               <i class="pi pi-spin pi-spinner text-2xl"></i>
             </div>
-            <p-image
-              *ngIf="agent?.ekycData?.liveSelfieImageData"
-              [src]="getImageUrl(agent?.ekycData?.liveSelfieImageData)"
-              alt="Photo"
-              [preview]="true"
-              imageClass="w-full h-[300px] object-contain rounded-lg"
-            >
+            <p-image *ngIf="agent?.ekycData?.liveSelfieImageData"
+              [src]="getImageUrl(agent?.ekycData?.liveSelfieImageData)" alt="Photo" [preview]="true"
+              imageClass="w-full h-[300px] object-contain rounded-lg">
             </p-image>
           </div>
         </div>

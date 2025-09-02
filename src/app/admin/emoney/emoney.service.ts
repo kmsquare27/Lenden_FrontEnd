@@ -140,6 +140,14 @@ export class EmoneyService {
     );
   }
 
+  firstLevelEmoneyList(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(
+      `${this.distributorEMoneyRequest}/request/list/final/first-level/approved?${options}`,
+      { observe: 'response' }
+    );
+  }
+
   queryChecker(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get<any[]>(
@@ -152,6 +160,13 @@ export class EmoneyService {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get<any[]>(
       `${this.distributorEMoneyRequest}/request/list/final/payout-approved?${options}`,
+      { observe: 'response' }
+    );
+  }
+  updateFirstLevelEmoneyStatus(payload: any): Observable<any> {
+    return this.http.put<any[]>(
+      `${this.distributorEMoneyRequest}/request/update/first-level/status`,
+      payload,
       { observe: 'response' }
     );
   }

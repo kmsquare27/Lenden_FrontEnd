@@ -89,25 +89,37 @@ export class AgentListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onApprove() {
+  onStatusUpdate(status: 'Approved' | 'Rejected') {
+    const statusMessages = {
+      Approved: {
+        success: 'Agent approved successfully',
+        error: 'Failed to approve agent',
+      },
+      Rejected: {
+        success: 'Agent rejected successfully',
+        error: 'Failed to reject agent',
+      },
+    };
+
     this.agentListService
-      .updateAgentStatus(this.selectedAgent, this.remarks, true)
+      .updateAgentStatus(
+        this.selectedAgent,
+        this.remarks,
+        status
+      )
       .subscribe({
         next: (res) => {
           if (res.responseCode === 'S100000') {
-            this.alertService.showSuccessMessage('Agent approved successfully');
-             // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
+            this.alertService.showSuccessMessage(
+              statusMessages[status].success
+            );
+            this.resetPaginationAndRefresh();
           } else {
-            this.alertService.showErrorMessage('Failed to approve agent');
+            this.alertService.showErrorMessage(statusMessages[status].error);
           }
         },
         error: () => {
-          this.alertService.showErrorMessage('Failed to approve agent');
+          this.alertService.showErrorMessage(statusMessages[status].error);
         },
         complete: () => {
           this.displayDialog = false;
@@ -115,30 +127,21 @@ export class AgentListBaseComponent implements OnInit {
       });
   }
 
+  onApprove() {
+    this.onStatusUpdate('Approved');
+  }
+
   onReject() {
-    this.agentListService
-      .updateAgentStatus(this.selectedAgent, this.remarks, false)
-      .subscribe({
-        next: (res) => {
-          if (res.responseCode === 'S100000') {
-            this.alertService.showSuccessMessage('Agent rejected successfully');
-            // Reset pagination to first page
-            this.queryModel.pageNumber = 0;
-            if (this.dataTable) {
-              this.dataTable.first = 0;
-            }
-            this.getList();
-          } else {
-            this.alertService.showErrorMessage('Failed to reject agent');
-          }
-        },
-        error: () => {
-          this.alertService.showErrorMessage('Failed to reject agent');
-        },
-        complete: () => {
-          this.displayDialog = false;
-        },
-      });
+    this.onStatusUpdate('Rejected');
+  }
+
+  private resetPaginationAndRefresh() {
+    // Reset pagination to first page
+    this.queryModel.pageNumber = 0;
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+    this.getList();
   }
 
   onFilter(op: OverlayPanel, event: Event) {

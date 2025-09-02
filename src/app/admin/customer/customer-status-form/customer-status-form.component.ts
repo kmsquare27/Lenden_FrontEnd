@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { MessageService } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ChargeService } from '../../charges-fees/charge.service';
 import { ICustomer } from '../customer.model';
 import { CustomerService } from '../customer.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { KYC_STATUS } from '../../../shared/common/common.constant';
 
 @Component({
   selector: 'app-customer-status-form',
@@ -57,11 +57,7 @@ export class CustomerStatusFormComponent {
     { value: 3, name: 'Account Restricted' },
   ];
 
-  ekycStatusList = [
-    { value: 1, name: 'Basic' },
-    { value: 2, name: 'Intermediate' },
-    { value: 3, name: 'Graduate' },
-  ];
+  ekycStatusList = KYC_STATUS;
 
   groupList: any = [];
   previousData: any;
@@ -105,14 +101,9 @@ export class CustomerStatusFormComponent {
 
   fetchAccountStatusOptions() {
     this.currentStatus = this.activatedRoute.snapshot.params['status'];
-    // console.log(`fjkdsjg: ${this.currentStatus}`);
     this.customerService.getAccountStatusOptions().subscribe(
       (data: any[]) => {
-        const currentAccountStatus = this.customerInfo?.accountStatus;
-        // console.log(data[0].code);
-        // this.accountStatusOptions = data.filter(option => option.code != this.currentStatus);
         this.accountStatusOptions = data;
-        // console.log(this.accountStatusOptions);
       },
       (error: any) => {
         this.alertService.showErrorMessage(error);
@@ -125,7 +116,7 @@ export class CustomerStatusFormComponent {
   }
 
   getEkycStatus(value: any) {
-    return this.ekycStatusList.find((el) => el.value === value)?.name;
+    return this.ekycStatusList.find((el) => el.code === value)?.value;
   }
 
   getGroupName(groupCode: any) {
@@ -149,11 +140,12 @@ export class CustomerStatusFormComponent {
     this.customerService.find(id).subscribe({
       next: (customerInfo: any) => {
         this.customerInfo = customerInfo.data;
+        console.log('customerInfo', this.customerInfo);
 
         this.statusForm.patchValue({
           userIdentity: this.customerInfo?.userIdentity,
           customerStatus: this.customerInfo.accountStatus,
-          ekycStatus: this.customerInfo.ekycStatus,
+          ekycStatus: this.getEkycStatus(this.customerInfo.ekycStatus),
         });
 
         this.previousData = {
@@ -162,8 +154,10 @@ export class CustomerStatusFormComponent {
             this.customerInfo.accountStatus
           ),
           ekycStatus: this.getEkycStatus(this.customerInfo.ekycStatus),
-          groupName: this.getGroupName(this.customerInfo.groupId),
+          // groupName: this.getGroupName(this.customerInfo.groupId),
         };
+
+        console.log('this.previousData', this.previousData);
 
         // const isGroupExist = this.groupList.find((group: any) => group.groupCode == this.customerInfo.groupId);
         // const groupId = !isGroupExist ? this.customerInfo.groupId : null;

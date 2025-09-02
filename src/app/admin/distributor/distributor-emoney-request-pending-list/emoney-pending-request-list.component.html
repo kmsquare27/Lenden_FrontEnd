@@ -48,8 +48,9 @@
           </div>
         </td>
         <td>
-          <div class="text-cell min-w-[140px]" [pTooltip]="request?.fromAccountNumber?.length > 10 ? request?.fromAccountNumber : ''"
-            tooltipPosition="top" [showDelay]="500">
+          <div class="text-cell min-w-[140px]"
+            [pTooltip]="request?.fromAccountNumber?.length > 10 ? request?.fromAccountNumber : ''" tooltipPosition="top"
+            [showDelay]="500">
             <span class="text-content">{{ request?.fromAccountNumber?.length > 10 ? (request?.fromAccountNumber |
               slice:0:10) + '...' : request?.fromAccountNumber }}</span>
             <button *ngIf="request?.fromAccountNumber?.length > 10" pButton pRipple type="button"

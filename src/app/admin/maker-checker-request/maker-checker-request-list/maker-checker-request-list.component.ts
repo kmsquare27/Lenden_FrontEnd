@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -14,6 +14,8 @@ import {
 } from '../maker-checker-request';
 import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-details/maker-checker-request-details.component';
 import { RemarksDetailsComponent } from '../remarks-details/remarks-details.component';
+import { FormControl } from '@angular/forms';
+import { debounceTime, filter, takeUntil, map } from 'rxjs';
 
 @Component({
   selector: 'app-maker-checker-request-list',
@@ -21,11 +23,13 @@ import { RemarksDetailsComponent } from '../remarks-details/remarks-details.comp
   styleUrls: ['./maker-checker-request-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
 })
-export class MakerCheckerRequestListComponent {
+export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
   queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(
     0,
     10
   );
+
+  searchedText = new FormControl('');
   requestList: IMakerCheckerRequest[] | any[] = [];
   isLoading = false;
 
@@ -57,7 +61,25 @@ export class MakerCheckerRequestListComponent {
     private datePipe: DatePipe
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.initGlobalSearch();
+  }
+
+  initGlobalSearch() {
+    this.searchedText.valueChanges
+    .pipe(
+      debounceTime(500),
+      map((text: any) => (text ? String(text).toLowerCase().trim() : '')),
+      filter((text: any) => text.length === 0 || text.length >= 5),
+      takeUntil(this.commonService.unsubscribe$)
+    )
+    .subscribe((text) => {
+      this.queryModel.searchText = text ?? '';
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+      this.getList();
+    });
+  }
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -185,6 +207,7 @@ export class MakerCheckerRequestListComponent {
     if (this.ref) {
       this.ref.close();
     }
+    this.commonService.unsubscribe$.next(true);
   }
 
   convertTo12HourFormat(dateTimeString: string): string {

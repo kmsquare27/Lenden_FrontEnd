@@ -127,41 +127,33 @@
       </section>
     </div> -->
 
-    <p-table
-      [value]="transactionList"
-      [lazy]="true"
-      (onLazyLoad)="loadData($event)"
-      [paginator]="true"
-      [rows]="queryModel.pageSize"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="totalSize"
-      [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    >
+    <p-table [value]="transactionList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+      [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+      [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
       <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
+        <tr>
+          <th>SL</th>
           <th>User Identity</th>
           <th>Transaction Reference</th>
           <!-- <th>Feature</th> -->
           <th>Sender</th>
           <!-- <th>Receiver</th> -->
           <th>Status</th>
-          <th>Amount</th>
+          <th class='text-center'>Amount</th>
           <th>Date</th>
           <!-- <th>Action</th> -->
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-i="rowIndex" let-transactionInfo>
         <tr>
-        <td>{{i + 1}}</td>
+          <td>{{i + 1}}</td>
           <td>{{ transactionInfo.userIdentity }}</td>
           <td>{{ transactionInfo.transactionRef }}</td>
           <!-- <td>{{ transactionInfo.transactionFeatureName }}</td> -->
           <td>{{ transactionInfo.senderName }}</td>
           <!-- <td>{{ transactionInfo.receiverName }}</td> -->
           <td>{{ transactionInfo.transactionStatus }}</td>
-          <td>{{ formatNumberWithFourDecimals(transactionInfo.transactionAmount) }}</td>
+          <td class='text-right'>{{ formatNumberWithFourDecimals(transactionInfo.transactionAmount) }}</td>
           <td>
             {{ transactionInfo.transactionDate?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
             <small class="text-muted d-block">{{
@@ -191,9 +183,7 @@
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="userIdentity">User Identity</label>
           <input pInputText placeholder="Filter By User Identity" id="userIdentity" type="text"
-            [(ngModel)]="queryModel.userIdentity" 
-            (ngModelChange)="queryModel.userIdentity= $event.trim()"
-          />
+            [(ngModel)]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity= $event.trim()" />
         </div>
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
@@ -205,13 +195,13 @@
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="sender">Sender</label>
           <input pInputText placeholder="Filter By Sender" id="sender" type="text"
-            [(ngModel)]="queryModel.senderAccountName"/>
+            [(ngModel)]="queryModel.senderAccountName" />
         </div>
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="status">Status</label>
           <input pInputText placeholder="Filter By Status" id="transactionStatus" type="text"
-            [(ngModel)]="queryModel.transactionStatus"/>
+            [(ngModel)]="queryModel.transactionStatus" />
         </div>
 
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">

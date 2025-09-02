@@ -192,7 +192,7 @@ export class StatisticalDashboardComponent implements OnInit {
     // Remove trailing zeros after decimal, but keep up to 4 decimals
     return num % 1 === 0
       ? num.toString()
-      : num.toFixed(4).replace(/\.?0+$/, '');
+      : num.toFixed(2).replace(/\.?0+$/, '');
   }
 
   // Update formatValue to use the new function
@@ -233,8 +233,8 @@ export class StatisticalDashboardComponent implements OnInit {
     const inThousand = value / 1000;
     return (
       inThousand.toLocaleString('en-US', {
-        minimumFractionDigits: 4,
-        maximumFractionDigits: 4,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       }) + ' K'
     );
   }
@@ -244,8 +244,8 @@ export class StatisticalDashboardComponent implements OnInit {
     const inLakh = value / 100000;
     return (
       inLakh.toLocaleString('en-US', {
-        minimumFractionDigits: 4,
-        maximumFractionDigits: 4,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       }) + ' L'
     );
   }
@@ -255,8 +255,8 @@ export class StatisticalDashboardComponent implements OnInit {
     const inMillion = value / 1000000;
     return (
       inMillion.toLocaleString('en-US', {
-        minimumFractionDigits: 4,
-        maximumFractionDigits: 4,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
       }) + ' M'
     );
   }

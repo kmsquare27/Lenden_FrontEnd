@@ -7,11 +7,13 @@ import { ResetPasswordComponent } from './reset-password/reset-password.componen
 import { PasswordModule } from 'primeng/password';
 import { DividerModule } from 'primeng/divider';
 import { UIComponentModule } from '../uicomponent/uicomponent.module';
+import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 
 @NgModule({
   declarations: [
     LoginComponent,
-    ResetPasswordComponent
+    ResetPasswordComponent,
+    ForgotPasswordComponent
   ],
   imports: [
     CommonModule,

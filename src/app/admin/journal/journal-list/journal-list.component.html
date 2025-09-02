@@ -4,35 +4,22 @@
       <h3>Journal Entry</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
+      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
       <button class="btn btn-primary" [routerLink]="['create']">
         <i class="uil-plus"></i>
         Create
       </button>
-      <!-- <button class="btn btn-primary m-1" (click)="exportJournalReport()">
+      <button class="btn btn-primary m-1" (click)="exportOp.toggle($event)">
         Export
-      </button> -->
+      </button>
     </div>
   </section>
 
-  <p-table
-    #dataTable
-    [value]="journalList"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
+  <p-table #dataTable [value]="journalList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <!-- <th>GL Account ID</th> -->
@@ -65,43 +52,35 @@
         <td>{{ journal.glAccountCode }}</td>
         <td>{{ journal.glAccountName }}</td>
         <td>{{ journal.glAccountType.value }}</td>
-        <td
-          *ngIf="
+        <td *ngIf="
             journal.entryType.value.toLowerCase() === 'debit';
             else creditCell
-          "
-        >
+          ">
           {{
-            journal.amount !== undefined
-              ? journal.amount % 1 !== 0
-                ? journal.amount.toFixed(2)
-                : journal.amount
-              : " "
+          journal.amount !== undefined
+          ? journal.amount % 1 !== 0
+          ? journal.amount.toFixed(2)
+          : journal.amount
+          : " "
           }}
         </td>
-        <td
-          *ngIf="
+        <td *ngIf="
             journal.entryType.value.toLowerCase() === 'credit';
             else debitCell
-          "
-        >
+          ">
           {{
-            journal.amount !== undefined
-              ? journal.amount % 1 !== 0
-                ? journal.amount.toFixed(2)
-                : journal.amount
-              : " "
+          journal.amount !== undefined
+          ? journal.amount % 1 !== 0
+          ? journal.amount.toFixed(2)
+          : journal.amount
+          : " "
           }}
         </td>
         <td>
           <div class="btn-wrapper">
-            <p-button
-              icon="pi pi-eye"
-              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details"
-              tooltipPosition="top"
-              [routerLink]="['/admin/journal', journal?.transactionId]"
-            ></p-button>
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
+              [routerLink]="['/admin/journal', journal?.transactionId]"></p-button>
           </div>
         </td>
       </tr>
@@ -123,55 +102,61 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="glAccountId">GL Account Name</label>
-          <p-dropdown
-            [options]="glAccountList"
-            placeholder="Filter by GL Account Name"
-            optionLabel="name"
-            optionValue="id"
-            [filter]="true"
-            filterBy="name"
-            [(ngModel)]="queryModel.glAccountId"
-            [showClear]="true"
-          ></p-dropdown>
+          <p-dropdown [options]="glAccountList" placeholder="Filter by GL Account Name" optionLabel="name"
+            optionValue="id" [filter]="true" filterBy="name" [(ngModel)]="queryModel.glAccountId"
+            [showClear]="true"></p-dropdown>
         </div>
         <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label for="transactionId">Settlement Id</label>
-          <input
-            pInputText
-            placeholder="Filter by Transaction Id"
-            id="transactionId"
-            type="text"
-            [(ngModel)]="queryModel.transactionId"
-          />
+          <input pInputText placeholder="Filter by Transaction Id" id="transactionId" type="text"
+            [(ngModel)]="queryModel.transactionId" />
         </div>
         <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="fromDate">From Date</label>
-          <p-calendar
-            [(ngModel)]="queryModel.fromDate"
-            [showButtonBar]="true"
-            inputId="fromDate"
-            [maxDate]="maxFromDate"
-          ></p-calendar>
-        </div>
-        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="toDate">To Date</label>
-          <p-calendar
-            [(ngModel)]="queryModel.toDate"
-            [showButtonBar]="true"
-            inputId="toDate"
-            [maxDate]="maxToDate"
-            [minDate]="queryModel.fromDate"
-          ></p-calendar>
+          <label htmlFor="reportDate">Report Date</label>
+          <p-calendar [(ngModel)]="reportDate" [showButtonBar]="true" inputId="reportDate"
+            [maxDate]="maxToDate"></p-calendar>
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
             Reset
           </button>
-          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+          <button class="btn btn-primary m-1"
+            [disabled]="!reportDate && !queryModel.glAccountId && !queryModel.transactionId"
+            (click)="onFilter(op, $event)">
             Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<p-overlayPanel #exportOp [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="glAccountId">GL Account Name</label>
+          <p-dropdown [options]="glAccountList" placeholder="Filter by GL Account Name" optionLabel="name"
+            optionValue="id" [filter]="true" filterBy="name" [(ngModel)]="params.glAccountId"
+            [showClear]="true"></p-dropdown>
+        </div>
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="exportTransactionId">Settlement Id</label>
+          <input pInputText placeholder="Filter by Transaction Id" id="exportTransactionId" type="text"
+            [(ngModel)]="params.transactionId" />
+        </div>
+        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="reportedDate">Report Date <span class="text-danger">*</span></label>
+          <p-calendar [(ngModel)]="reportedDate" [showButtonBar]="true" inputId="reportedDate"
+            [maxDate]="maxToDate"></p-calendar>
+        </div>
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onExportReset(exportOp, $event)">
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" [disabled]="!reportedDate" (click)="exportJournalReport(exportOp)">
+            Send Report Via Email
           </button>
         </div>
       </div>

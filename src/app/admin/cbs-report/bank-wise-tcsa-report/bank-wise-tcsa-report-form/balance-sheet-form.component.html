@@ -42,7 +42,7 @@
       <ng-template pTemplate="body" let-rowData>
         <tr>
           <ng-container *ngFor="let cell of rowData.row; let j = index">
-            <td *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'" [ngClass]="{'fw-bold': j == 0}">
+            <td class='text-right' *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'" [ngClass]="{'fw-bold': j == 0}">
               {{ formatNumberWithFourDecimals(cell) }}
             </td>
             <td *ngIf="dataList.data.columnHeaders[j].columnType !== 'numeric'" [ngClass]="{'fw-bold': j == 0}">

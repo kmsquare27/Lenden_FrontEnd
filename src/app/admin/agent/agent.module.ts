@@ -22,6 +22,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { AgentEditDialogComponent } from './agent-details/agent-edit-dialog/agent-edit-dialog.component';
 import { PendingAgentComponent } from './pending-agent/pending-agent.component';
 import { AgentListBaseComponent } from './shared/agent-list-base/agent-list-base.component';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
   declarations: [
@@ -35,6 +36,7 @@ import { AgentListBaseComponent } from './shared/agent-list-base/agent-list-base
   imports: [
     CommonModule,
     FormsModule,
+    SharedModule,
     ReactiveFormsModule,
     AgentRoutingModule,
     AgentRegistrationComponent,

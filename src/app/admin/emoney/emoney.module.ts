@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EmoneyRoutingModule } from './emoney-routing.module';
-import { EmoneyRequestListComponent } from './emoney-request-list/emoney-request-list.component';
+import { EmoneyRequestListComponent } from './emoney-first-level-request-list/emoney-request-list.component';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { ImageModule } from 'primeng/image';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
