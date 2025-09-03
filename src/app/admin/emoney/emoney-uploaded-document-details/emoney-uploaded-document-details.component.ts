@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { EmoneyService } from '../emoney.service';
+import { ConfirmationService } from 'primeng/api';
 
 @Component({
   selector: 'app-emoney-uploaded-document-details',
@@ -13,7 +14,8 @@ export class EmoneyUploadedDocumentDetailsComponent {
   constructor(
     public dialogRef: DynamicDialogRef,
     public dialogConfig: DynamicDialogConfig,
-    public emoneyService: EmoneyService
+    public emoneyService: EmoneyService,
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit() {
