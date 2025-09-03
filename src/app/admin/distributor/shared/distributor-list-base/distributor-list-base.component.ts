@@ -90,17 +90,21 @@ export class DistributorListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onStatusUpdate(status: 'Approved' | 'Rejected') {
+onStatusUpdate(status: 'Approved' | 'Rejected' | 'Reverted') {
     const statusMessages = {
-      'Approved': {
+      Approved: {
         success: 'Distributor approved successfully',
         error: 'Failed to approve distributor',
       },
-      'Rejected': {
+      Rejected: {
         success: 'Distributor rejected successfully',
         error: 'Failed to reject distributor',
       },
-    };
+      Reverted: {
+        success: 'Distributor reverted successfully',
+        error: 'Failed to revert distributor',
+      },
+    }
 
     this.distributorListService
       .updateDistributorStatus(this.selectedDistributor, this.remarks, status)
@@ -130,6 +134,10 @@ export class DistributorListBaseComponent implements OnInit {
 
   onReject() {
     this.onStatusUpdate('Rejected');
+  }
+
+  onRevert() {
+    this.onStatusUpdate('Reverted');
   }
 
   private resetPaginationAndRefresh() {
