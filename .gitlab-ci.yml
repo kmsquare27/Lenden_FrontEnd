@@ -1,10 +1,20 @@
+# .mercantile: &mercantile
+#   IMAGE_REGISTRY: $MERCANTILE_REGISTRY
+#   IMAGE_CONTAINERD_USERNAME: $MERCANTILE_CONTAINERD_USERNAME
+#   IMAGE_CONTAINERD_PASSWORD: $MERCANTILE_CONTAINERD_PASSWORD
+#   IMAGE_SONAR_TOKEN: $MERCANTILE_SONAR_TOKEN
+#   IMAGE_SONAR_HOST_URL: $MERCANTILE_SONAR_HOST_URL
+
+.len-den: &len-den
+  IMAGE_REGISTRY: $LEN_DEN_REGISTRY
+  REGISTRY_USERNAME: $LEN_DEN_CONTAINERD_USERNAME
+  REGISTRY_PASSWORD: $LEN_DEN_CONTAINERD_PASSWORD
+  PROJECT_SONAR_TOKEN: $LEN_DEN_SONAR_TOKEN
+  PROJECT_SONAR_HOST_URL: $LEN_DEN_SONAR_HOST_URL
+
 variables:
-  CHARTREPO: oci://registry.telecash.finance/telecash-helm
-  DR_CHARTREPO: oci://dr-registry.telecash.finance/telecash-helm
   GIT_STRATEGY: fetch
-  DOCKER_BUILDKIT: 1  
   GIT_DEPTH: 0
-  DISCORD_WEBHOOK_URL: https://discord.com/api/webhooks/1386997303956738069/Ob7pPlqKeTMU4RCpi-fDRucrq1Fsr-trdMyI6CrikBe069Iitjy4hZiob6o01bmYvM1_
 
 workflow:
   rules:
@@ -12,6 +22,8 @@ workflow:
   - if: $CI_COMMIT_BRANCH == "telecash/development/uat"
   - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
   - if: $CI_COMMIT_BRANCH == "telecash/development/prod"
+  - if: $CI_COMMIT_BRANCH == "lenden/dev"
+    variables: *len-den
 
 stages:
 - build
@@ -20,208 +32,6 @@ stages:
 - deploy
 - notify
 
-#######################################################################
-######                        BUILD IMAGE                          ####
-#######################################################################
-
-build:
-  stage: build
-  tags:
-    - stage-builder
-  script:
-    - echo "Building for devops-$APP_ENV branch"
-    - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
-    - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-    - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
-    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-  rules:
-  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-    variables:
-      APP_ENV: alpha
-  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-    variables:
-      APP_ENV: dev
-
-build-uat:
-  stage: build
-  tags:
-    - stage-builder
-  script:
-    - echo "Building for devops-$ENV branch"
-    - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$ENV
-    - docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-latest
-    - docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
-    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-$CI_COMMIT_SHA
-    - docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$ENV-latest
-  rules:
-  - if: $CI_COMMIT_BRANCH == "telecash/development/uat"
-    variables:
-      APP_ENV: alpha
-      ENV: uat
-
-build_prod:
-  variables:
-    APP_ENV: prod
-  stage: build
-  tags:
-    - prod-builder
-  script:
-    - echo "Building for devops-$APP_ENV branch"
-    - docker build . -t $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV
-    - |
-      echo "Pushing to DC..."
-      docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-      docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $REGISTRY
-      docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-      docker push $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-    - |
-      echo "Pushing to DR..."
-      docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-      docker tag $REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-      docker login -u $CONTAINERD_USERNAME -p $CONTAINERD_PASSWORD $DR_REGISTRY
-      docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-      docker push $DR_REGISTRY/telecash-${APP_ENV}/$CI_PROJECT_NAME:$APP_ENV-latest
-  only:
-    - telecash/development/prod
-
-
-#######################################################################
-######                        SOANR SCAN                           ####
-#######################################################################
-
-.scan_template: &scan_definition
-  stage: scan
-  variables:
-    GIT_STRATEGY: none
-  script:
-    - curl -s -u "${SONAR_TOKEN}:" ${SONAR_HOST_URL}/api/projects/create -d project=${CI_PROJECT_NAME} -d name=${CI_PROJECT_NAME}
-    - export SONAR_SCANNER_OPTS="-Dsonar.projectKey=${CI_PROJECT_NAME} -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=1000 -Dsonar.sources=src -Dsonar.tests=src -Dsonar.test.inclusions=**/*.spec.ts -Dsonar.typescript.lcov.reportPaths=coverage/lcov.info -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info -Dsonar.sourceEncoding=UTF-8 -Dsonar.exclusions=**/node_modules/**,**/*.spec.ts,**/test.ts,**/polyfills.ts,**/main.ts -Dsonar.coverage.jacoco.reportPaths=target/jacoco.exec -Dsonar.coverage.exclusions=**/node_modules/**,**/*.spec.ts,**/test.ts,**/polyfills.ts,**/main.ts"
-    - sonar-scanner
-  allow_failure: true
-
-scan-sonar_alpha:
-  <<: *scan_definition
-  tags:
-    - stage-builder
-  only:
-    - telecash/development/alpha
-    - telecash/development/dev
-    - telecash/development/uat
-
-scan-sonar_prod:
-  <<: *scan_definition
-  tags:
-    - prod-builder
-  only:
-    - telecash/development/prod
-
-#######################################################################
-######                           DEPLOY                            ####
-#######################################################################
-
-.deploy_template: &deploy_definition
-  stage: deploy
-  script:
-    - echo "Deploying to ${TARGET_NAME} (${HELM_KUBECONTEXT})"
-    - helm upgrade --install telecash ${HELM_REPO_URL}/telecash-chart-${APP_ENV} --set images.admin-frontend=${ENV}-${CI_COMMIT_SHA} --reuse-values -n ${HELM_NAMESPACE}
-    - kubectl --context ${HELM_KUBECONTEXT} --namespace ${HELM_NAMESPACE} rollout status deploy admin-frontend -w
-
-deploy:
-  <<: *deploy_definition
-  variables:
-    HELM_REPO_URL: $CHARTREPO
-    HELM_KUBECONTEXT: kubernetes-admin@telecash-staging
-    TARGET_NAME: "Alpha"
-  tags:
-    - stage-builder
-  rules:
-  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-    variables:
-      HELM_NAMESPACE: alpha
-      APP_ENV: alpha
-      ENV: $APP_ENV
-  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
-    variables:
-      HELM_NAMESPACE: dev
-      APP_ENV: dev
-      ENV: $APP_ENV
-  - if: $CI_COMMIT_BRANCH == "telecash/development/uat"
-    variables:
-      HELM_NAMESPACE: uat
-      APP_ENV: alpha
-      ENV: uat
-
-deploy_prod:
-  <<: *deploy_definition
-  variables:
-    APP_ENV: prod
-    ENV: $APP_ENV
-    HELM_NAMESPACE: prod
-  tags:
-    - prod-builder
-  parallel:
-    matrix:
-      - TARGET_NAME: "DC"
-        HELM_REPO_URL: $CHARTREPO
-        HELM_KUBECONTEXT: kubernetes-admin@telecash-production
-      - TARGET_NAME: "DR"
-        HELM_REPO_URL: $DR_CHARTREPO
-        HELM_KUBECONTEXT: telecash-dr@telecash-dr
-  when: manual
-  only:
-    - telecash/development/prod
-
-
-#######################################################################
-######                           Notify                            ####
-#######################################################################
-
-.notify_template: &notify_template
-  stage: notify
-  tags:
-    - dr-builder
-  script:
-    - |
-      curl -H "Content-Type: application/json" \
-           -X POST \
-           -d "{
-             \"embeds\": [{
-               \"title\": \"${TITLE}- ${CI_PROJECT_NAME}\",
-               \"description\": \"Pipeline #${CI_PIPELINE_ID} ${DESCRIPTION_SUFFIX}\",
-               \"color\": ${COLOR},
-               \"fields\": [
-                 {\"name\": \"Project\", \"value\": \"${CI_PROJECT_NAME}\", \"inline\": true},
-                 {\"name\": \"Branch\", \"value\": \"${CI_COMMIT_REF_NAME}\", \"inline\": true},
-                 {\"name\": \"Commit\", \"value\": \"[${CI_COMMIT_SHORT_SHA}](${CI_PROJECT_URL}/-/commit/${CI_COMMIT_SHA})\", \"inline\": true},
-                 {\"name\": \"Author\", \"value\": \"${CI_COMMIT_AUTHOR%% <*}\", \"inline\": true},
-                 {\"name\": \"Pipeline\", \"value\": \"[View Pipeline](${CI_PIPELINE_URL})\", \"inline\": true}
-               ],
-               \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%S.000Z)\"
-             }]
-           }" \
-           $DISCORD_WEBHOOK_URL
-
-notify_success:
-  <<: *notify_template
-  variables:
-    TITLE: "✅ Pipeline Success"
-    DESCRIPTION_SUFFIX: "completed successfully"
-    COLOR: "65280"
-  needs:
-    - deploy_prod
-  when: on_success
-  only:
-    - telecash/development/prod
-
-notify_failure:
-  <<: *notify_template
-  variables:
-    TITLE: "❌ Pipeline Failed"
-    DESCRIPTION_SUFFIX: "failed"
-    COLOR: "16711680"
-  needs:
-    - deploy_prod
-  when: on_failure
-  only:
-    - telecash/development/prod
+include:
+  - local: 'pipelines/telecash.yml'
+  - local: "pipelines/prime.yml"
