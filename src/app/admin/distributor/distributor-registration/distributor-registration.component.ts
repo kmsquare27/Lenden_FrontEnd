@@ -25,6 +25,7 @@ import {
   tap,
   debounceTime,
   distinctUntilChanged,
+  takeUntil,
 } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { UserType } from 'src/app/shared/common/common.constant';
@@ -36,7 +37,7 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AddressService } from '../address.service';
 import { DistributorRegistrationService } from '../distributor-registration.service';
 import { DistributorDetailsService } from '../distributor-details/distributor-details.service';
-import { lastValueFrom, Subscription, merge } from 'rxjs';
+import { lastValueFrom, Subscription, merge, Subject } from 'rxjs';
 import { removeNullAndUndefined } from 'src/app/shared/common/common.constant'; // Assuming this utility exists
 
 interface Branch {
@@ -122,10 +123,12 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   showBulkUploadResult = false;
   bulkUploadResult: any = null;
   isEditMode = false;
+  isReverted = false;
   private formChangesSubscription: Subscription = new Subscription();
   hasChanges: boolean = false;
   private originalData: any = null;
   private initialFormValues: any = null;
+  $unsubscribe = new Subject<boolean>();
 
   constructor(
     private fb: FormBuilder,
@@ -155,6 +158,15 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         await this.loadDistributorData(params['mobile']);
       }
     });
+  }
+
+
+  ngOnDestroy(): void {
+    this.$unsubscribe.next(true);
+    this.$unsubscribe.complete();
+    if (this.formChangesSubscription) {
+      this.formChangesSubscription.unsubscribe();
+    }
   }
   private initializeForms(): void {
     // Initialize all form groups
@@ -346,8 +358,29 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
       // const readOnlyFields = ['phone', 'nid', 'dob'];
       readOnlyFields.forEach((field) => {
         const control = this.basicInfoForm.get(field);
-        if (control) {
+        if (!control) {
+          return;
+        }
+        if (!this.isReverted) {
           control.disable();
+        }
+        else {
+          control.enable({emitEvent: false});
+          this.basicInfoForm
+            .get('phone')
+            ?.valueChanges
+            .pipe(takeUntil(this.$unsubscribe))
+            .subscribe((phoneValue) => {
+              if (phoneValue) {
+                this.walletNo = phoneValue;
+                this.basicInfoForm.patchValue(
+                  {
+                    walletNo: phoneValue,
+                  },
+                  { emitEvent: false }
+                );
+              }
+            });
         }
       });
     }
@@ -417,6 +450,8 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     ) {
       await this.fetchDropdownOptions('GENDER');
     }
+
+    this.isReverted = distributorData.ekycData?.userLevel === 5;
 
     const genderLabel = distributorData.ekycData?.gender;
 
@@ -998,8 +1033,8 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
     // Check Basic Info (exclude read-only fields in edit mode)
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       // Skip read-only fields in edit mode
-      // if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
-      if (this.isEditMode && ['phone'].includes(key)) {
+      //TODO if (this.isEditMode && !this.isReverted && ['phone', 'nid', 'dob'].includes(key)) {
+      if (this.isEditMode && !this.isReverted && ['phone'].includes(key)) {
         continue;
       }
 
@@ -1978,12 +2013,6 @@ export class DistributorRegistrationComponent implements OnInit, OnDestroy {
         );
       },
     });
-  }
-
-  ngOnDestroy(): void {
-    if (this.formChangesSubscription) {
-      this.formChangesSubscription.unsubscribe();
-    }
   }
 
   private logInvalidFields(form: FormGroup): void {

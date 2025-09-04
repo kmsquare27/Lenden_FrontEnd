@@ -134,7 +134,7 @@
               }}</small>
           </td>
           <td class='min-w-[150px]'>
-            <div class="btn-wrapper flex justify-center items-center">
+            <div class="flex gap-1 justify-center items-center">
               <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
                 pTooltip="View Details" tooltipPosition="top" [routerLink]="[
                   '/admin/distributor/details',
@@ -145,9 +145,9 @@
                 tooltipPosition="top" [routerLink]="['/admin/distributor/registration']"
                 [queryParams]="{ mobile: distributor.phoneNumber, mode: 'edit' }">
               </p-button>
-              <p-button *ngIf="distributor.userLevel === 'KYC_SUBMITTED'" icon="pi pi-check-square"
+              <p-button *ngIf="distributor.userLevel !== 'KYC_APPROVED'" icon="pi pi-check-square"
                 styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
-                pTooltip="Approve or Reject" tooltipPosition="top" (click)="updateDistributorStatus(distributor)">
+                pTooltip="Action" tooltipPosition="top" (click)="updateDistributorStatus(distributor)">
               </p-button>
             </div>
           </td>
@@ -196,8 +196,8 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Revert" class="p-button-warning" (click)="onRevert()" [disabled]="!remarks"></button>
-      <button pButton label="Reject" class="p-button-danger" (click)="onReject()" [disabled]="!remarks"></button>
+      <button pButton label="Revert" class="p-button-warning" *ngIf="selectedDistributor?.userLevel !== 'KYC_REVERTED'"  (click)="onRevert()" [disabled]="!remarks"></button>
+      <button pButton label="Reject" class="p-button-danger" *ngIf="selectedDistributor?.userLevel !== 'KYC_REJECTED'" (click)="onReject()" [disabled]="!remarks"></button>
       <button pButton label="Approve" class="p-button-success" (click)="onApprove()" [disabled]="!remarks"></button>
     </div>
   </ng-template>
