@@ -13,6 +13,7 @@ import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-
 import { PendingDistributorComponent } from './pending-distributor/pending-distributor.component';
 import { EMoneyDetailsComponent } from './e-money-details/e-money-details.component';
 import { PayoutDetailsComponent } from './payout-details/payout-details.component';
+import { FirstLevelEmoneyListComponent } from './first-level-emoney-list/first-level-emoney-list.component';
 
 const routes: Routes = [
   { path: 'registration', component: DistributorRegistrationComponent },
@@ -32,6 +33,10 @@ const routes: Routes = [
   {
     path: 'e-money/all-request-list',
     component: EmoneyAllRequestListComponent,
+  },
+  {
+    path: 'e-money/first-level/request-list',
+    component: FirstLevelEmoneyListComponent,
   },
   {
     path: 'e-money/request-pending',

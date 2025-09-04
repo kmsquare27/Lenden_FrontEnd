@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { EmoneyRequestListComponent } from './emoney-request-list/emoney-request-list.component';
+import { EmoneyRequestListComponent } from './emoney-first-level-request-list/emoney-request-list.component';
 import { EmoneyRequestPendingListComponent } from './emoney-request-pending-list/emoney-request-pending-list.component';
 import { EmoneyRequestAllListComponent } from './emoney-request-all-list/emoney-request-all-list.component';
 import { EmoneyFormComponent } from './emoney-form/emoney-form.component';
@@ -13,7 +13,7 @@ const routes: Routes = [
   //   data: { breadcrumb: null },
   // },
   {
-    path: 'request/edit/:id',
+    path: 'request/details/:id',
     component: EmoneyFormComponent,
     data: { breadcrumb: null },
   },
@@ -22,11 +22,11 @@ const routes: Routes = [
     component: EmoneyRequestAllListComponent,
     data: { breadcrumb: null },
   },
-  // {
-  //   path: 'request',
-  //   component: EmoneyRequestListComponent,
-  //   data: { breadcrumb: null },
-  // },
+  {
+    path: 'first-level/request/list',
+    component: EmoneyRequestListComponent,
+    data: { breadcrumb: null },
+  },
   {
     path: 'request-pending',
     component: EmoneyRequestPendingListComponent,

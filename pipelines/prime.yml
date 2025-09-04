@@ -1,0 +1,81 @@
+variables:
+  HELM_NAME: len-den
+  HELM_IMAGE_KEY: admin-frontend
+  HELM_KUBECONTEXT: len-den-stage
+  HELM_REPO_URL: oci://$IMAGE_REGISTRY/len-den-helm
+  HELM_NAMESPACE: $APP_ENV
+
+.build-template:
+  stage: build
+  script:
+    - echo "Building for $APP_ENV"
+    - docker build . -t $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV --build-arg REGISTRY=$IMAGE_REGISTRY/$APP_ENV
+    - docker tag $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD $IMAGE_REGISTRY
+    - docker push $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+    - docker push $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-latest
+
+.scan-template:
+  stage: scan
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - curl -s -u "$PROJECT_SONAR_TOKEN:" $PROJECT_SONAR_HOST_URL/api/projects/create -d project=$CI_PROJECT_NAME -d name=$CI_PROJECT_NAME
+    - export SONAR_SCANNER_OPTS="-Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.projectVersion=${CI_COMMIT_SHORT_SHA} -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=1000 -Dsonar.java.binaries=classes"
+    - docker run --entrypoint /bin/sh --name $CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+    - docker cp $CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA:/app/classes classes
+    - sonar-scanner -Dsonar.host.url="$PROJECT_SONAR_HOST_URL" -Dsonar.token="$PROJECT_SONAR_TOKEN"
+  allow_failure: true
+
+.clean-template:
+  stage: clean-scan
+  script:
+    - docker rm $CI_PROJECT_NAME-${CI_COMMIT_SHORT_SHA}
+  allow_failure: true
+
+.deploy-template:
+  stage: deploy
+  script:
+    - echo "Deploying to ${APP_ENV} (${HELM_KUBECONTEXT})"
+    - helm upgrade --install ${HELM_NAME} ${HELM_REPO_URL}/chart-${APP_ENV} --set images.${HELM_IMAGE_KEY}=${APP_ENV}-${CI_COMMIT_SHA} --reuse-values -n ${HELM_NAMESPACE} --username $REGISTRY_USERNAME --password $REGISTRY_PASSWORD
+    - kubectl --context ${HELM_KUBECONTEXT} --namespace ${HELM_NAMESPACE} rollout status deploy ${HELM_IMAGE_KEY} -w
+
+# ================================================================= #
+# Jobs using rules for dynamic tags and environment.                #
+# ================================================================= #
+
+len-den-build:
+  extends: .build-template
+  tags:
+  - len-den-stage-builder
+  variables:
+    APP_ENV: dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
+
+len-den-scan:
+  extends: .scan-template
+  tags:
+    - len-den-stage-builder
+  variables:
+    APP_ENV: dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
+
+len-den-clean-scan:
+  extends: .clean-template
+  tags:
+    - len-den-stage-builder
+  variables:
+    APP_ENV: dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
+
+len-den-deploy:
+  extends: .deploy-template
+  tags:
+    - len-den-stage-builder
+  variables:
+    APP_ENV: dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/dev"'

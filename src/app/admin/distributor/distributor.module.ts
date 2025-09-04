@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -27,6 +27,8 @@ import { DistributorListBaseComponent } from './shared/distributor-list-base/dis
 import { PendingDistributorComponent } from './pending-distributor/pending-distributor.component';
 import { EMoneyDetailsComponent } from './e-money-details/e-money-details.component';
 import { PayoutDetailsComponent } from './payout-details/payout-details.component';
+import { DistributorEmoneyTableDetailsComponent } from './distributor-emoney-table-details/distributor-emoney-table-details.component';
+import { FirstLevelEmoneyListComponent } from './first-level-emoney-list/first-level-emoney-list.component';
 
 @NgModule({
   declarations: [
@@ -46,6 +48,8 @@ import { PayoutDetailsComponent } from './payout-details/payout-details.componen
     PendingDistributorComponent,
     EMoneyDetailsComponent,
     PayoutDetailsComponent,
+    DistributorEmoneyTableDetailsComponent,
+    FirstLevelEmoneyListComponent,
   ],
   imports: [
     CommonModule,
