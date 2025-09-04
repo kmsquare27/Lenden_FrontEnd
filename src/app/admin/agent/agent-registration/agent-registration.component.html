@@ -253,9 +253,9 @@
                 type="tel"
                 placeholder="Ex. 01XXXXXXXXX"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                [readonly]="isEditMode"
+                [readonly]="isEditMode && !isReverted"
                 [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
+                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted
                 }"
                 (input)="onPhoneChange()"
               />
@@ -328,9 +328,9 @@
                 >Full Name is required</span
               >
             </div>
-                <!-- [readonly]="isEditMode"
+                <!-- [readonly]="isEditMode && !isReverted"
                 [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
+                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted
                 }" -->
             <div>
               <label for="nid" class="block font-semibold">
@@ -451,9 +451,8 @@
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 Date of Birth <span class="text-slate-500 text-xs">(format 1990-01-30)</span> <span class="text-red-500">*</span>
               </label>
-              <!-- [readonlyInput]="true" -->
-              <!-- [disabled]="isEditMode" -->
-              <!-- 'opacity-50 cursor-not-allowed': isEditMode -->
+              <!-- [disabled]="isEditMode && !isReverted" -->
+              <!-- 'opacity-50 cursor-not-allowed': isEditMode && !isReverted -->
               <p-calendar
                 formControlName="dob"
                 [showIcon]="true"
@@ -1623,16 +1622,9 @@
       *ngIf="currentStep === steps.length - 1"
       type="submit"
       (click)="onSubmit()"
-      [disabled]="
-        isEditMode ? !isFormValid(registrationForm) : registrationForm.invalid
-      "
-      [ngClass]="{
-        'bg-green-500': isEditMode
-          ? isFormValid(registrationForm)
-          : registrationForm.valid,
-        'bg-gray-400 cursor-not-allowed': isEditMode
-          ? !isFormValid(registrationForm)
-          : registrationForm.invalid
+      [disabled]="isEditMode ? !isFormValid(registrationForm) : registrationForm.invalid"
+      [ngClass]="{ 'bg-green-500': isEditMode ? isFormValid(registrationForm) : registrationForm.valid,
+        'bg-gray-400 cursor-not-allowed': isEditMode ? !isFormValid(registrationForm) : registrationForm.invalid
       }"
       class="text-white py-2 px-4 rounded"
     >

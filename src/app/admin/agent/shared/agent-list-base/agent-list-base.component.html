@@ -154,10 +154,10 @@
                 styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
                 tooltipPosition="top" [routerLink]="['/admin/agent/details', agent.phoneNumber, 'edit']">
               </p-button>
-              <p-button *ngIf="agent.userLevel === 'KYC_SUBMITTED'"
+              <p-button *ngIf="agent.userLevel !== 'KYC_APPROVED'"
                 icon="pi pi-check-square"
                 styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
-                pTooltip="Approve or Reject" tooltipPosition="top" (click)="updateAgentStatus(agent)">
+                pTooltip="Action" tooltipPosition="top" (click)="updateAgentStatus(agent)">
               </p-button>
             </div>
           </td>
@@ -206,8 +206,8 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Revert" class="p-button-warning" (click)="onRevert()" [disabled]="!remarks"></button>
-      <button pButton label="Reject" class="p-button-danger" (click)="onReject()" [disabled]="!remarks"></button>
+      <button pButton label="Revert" class="p-button-warning" *ngIf="selectedAgent?.userLevel !== 'KYC_REVERTED'" (click)="onRevert()" [disabled]="!remarks"></button>
+      <button pButton label="Reject" class="p-button-danger" *ngIf="selectedAgent?.userLevel !== 'KYC_REJECTED'" (click)="onReject()" [disabled]="!remarks"></button>
       <button pButton label="Approve" class="p-button-success" (click)="onApprove()" [disabled]="!remarks"></button>
     </div>
   </ng-template>
