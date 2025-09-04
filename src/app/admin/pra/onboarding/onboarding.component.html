@@ -182,9 +182,9 @@
                 type="tel"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
                 [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
+                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted
                 }"
-                [readonly]="isEditMode"
+                [readonly]="isEditMode && !isReverted"
                 (input)="onPhoneChange()"
               />
               <span
@@ -248,9 +248,9 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
                 [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
+                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted
                 }"
-                [readonly]="isEditMode"
+                [readonly]="isEditMode && !isReverted"
               />
 
               <span
@@ -350,13 +350,12 @@
                 styleClass="w-full"
                 [defaultDate]="defaultCalendarDate"
                 [maxDate]="defaultCalendarDate"
-                [readonlyInput]="true"
-                [disabled]="isEditMode"
+                [disabled]="isEditMode && !isReverted"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['dob'].touched &&
                     basicInfoForm.controls['dob'].invalid,
-                  'opacity-50 cursor-not-allowed': isEditMode
+                  'opacity-50 cursor-not-allowed': isEditMode && !isReverted
                 }"
               >
               </p-calendar>
