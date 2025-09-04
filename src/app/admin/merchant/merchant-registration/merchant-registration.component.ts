@@ -18,12 +18,13 @@ import moment from 'moment';
 import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
-import { lastValueFrom, merge } from 'rxjs';
+import { lastValueFrom, merge, Subject } from 'rxjs';
 import {
   debounceTime,
   distinctUntilChanged,
   filter,
   take,
+  takeUntil,
   tap,
 } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
@@ -106,6 +107,8 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   bankInfo: any = null;
   previousBankInfo: any = null;
 
+  $unsubscribe = new Subject<boolean>();
+
   markFormGroupTouched(formGroup: FormGroup): void {
     Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
@@ -130,6 +133,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   showBulkUploadResult = false;
   bulkUploadResult: any = null;
   hasChanges: boolean = false;
+  isReverted = false;
   formChangesSubscription: any;
   private initialFormValues: any = null;
 
@@ -427,14 +431,39 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
-      // Disable phone, NID, and DOB fields in edit mode
-      this.basicInfoForm.get('phone')?.disable();
-      this.basicInfoForm.get('nid')?.disable();
-      this.basicInfoForm.get('dob')?.disable();
+      // Disable phone, NID, and DOB fields in edit mode if not reverted
+      if (!this.isReverted) {
+        this.basicInfoForm.get('phone')?.disable();
+        this.basicInfoForm.get('nid')?.disable();
+        this.basicInfoForm.get('dob')?.disable();
+      }
+      else {
+        this.basicInfoForm.get('phone')?.enable({emitEvent: false});
+        this.basicInfoForm.get('nid')?.enable({emitEvent: false});
+        this.basicInfoForm.get('dob')?.enable({emitEvent: false});
+        this.basicInfoForm
+          .get('phone')
+          ?.valueChanges
+          .pipe(takeUntil(this.$unsubscribe))
+          .subscribe((phoneValue) => {
+            if (phoneValue) {
+              this.walletNo = phoneValue;
+              this.basicInfoForm.patchValue(
+                {
+                  walletNo: phoneValue,
+                },
+                { emitEvent: false }
+              );
+            }
+          });
+      }
     }
   }
 
   private async populateFormWithMerchantData(merchantData: any): Promise<void> {
+    // Set isReverted based on userLevel
+    this.isReverted = merchantData.ekycData?.userLevel === 5;
+
     // Ensure dropdown options are loaded
     if (
       !this.dropdownOptions.GENDER.length ||
@@ -1182,7 +1211,8 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     // Check Basic Info (exclude read-only fields in edit mode)
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       // Skip read-only fields in edit mode
-      if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+
+      if (this.isEditMode && !this.isReverted && ['phone', 'nid', 'dob'].includes(key)) {
         continue;
       }
 
@@ -2038,6 +2068,8 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.$unsubscribe.next(true);
+    this.$unsubscribe.complete();
     if (this.formChangesSubscription) {
       this.formChangesSubscription.unsubscribe();
     }
