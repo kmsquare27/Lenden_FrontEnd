@@ -1557,8 +1557,6 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       currentData
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
-    console.log(this.hasChanges);
-
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
