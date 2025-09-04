@@ -150,9 +150,29 @@ export class SettlementService {
   getTransactionByReference(refNo: string): Observable<any> {
     return this.http.get(`${this.settlementUrl}/${refNo}`);
   }
-  processTransaction(transactionRef: string): Observable<any> {
-    const payload = { transactionRefNo: transactionRef };
-    return this.http.post(`${this.settlementReverseUrl}`, payload);
+  // processTransaction(transactionRef: string): Observable<any> {
+  //   const payload = { transactionRefNo: transactionRef };
+  //   return this.http.post(`${this.settlementReverseUrl}`, payload);
+  // }
+  processTransaction({
+    data,
+    displayData,
+    remarksDetails
+  }: {
+    data: any;
+    displayData: any;
+    remarksDetails: any;
+  }): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/user/transaction/reverse`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.REVERSE_TRANSACTION,
+      remarks: FeatureCodeEnum.REVERSE_TRANSACTION,
+    };
+    return this.tempRequestService.makeRequest(payload);
   }
 
   getDisputeTransaction(query?: IDisputeTransactionFilter): Observable<any> {
@@ -178,7 +198,11 @@ export class SettlementService {
     );
   }
 
-  disputeResolve(data: any, displayData: any, remarksDetails: any): Observable<any> {
+  disputeResolve(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
     const payload = {
       data,
       displayData,

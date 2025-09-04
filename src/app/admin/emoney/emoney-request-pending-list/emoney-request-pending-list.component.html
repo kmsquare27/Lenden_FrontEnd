@@ -12,7 +12,8 @@
 
   <p-table [value]="requestList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
     [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
@@ -20,139 +21,193 @@
         <th>Trx Ref.</th>
         <th>From A/C</th>
         <th>To A/C</th>
-        <th>Merchant Name</th>
-        <th>Amount</th>
+        <th>Requester Name</th>
+        <th>A/C Name</th>
         <th>Bank</th>
         <th>Deposit Date</th>
-        <th>Approved Date</th>
+        <th>Document</th>
+        <th>Amount</th>
         <th>Status</th>
         <th>Remarks</th>
-        <th>Document</th>
         <th class="text-center">Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td>{{ request.tnxRefNo }}</td>
-        <td>{{ request.fromAccountNumber }}</td>
-        <td>{{ request.toAccountNumber }}</td>
-        <td>{{ request.merchantName }}</td>
-        <td>{{ request.amount }}</td>
-        <td>{{ request.bankName }}</td>
-        <td>{{ request.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">{{
-            request.createdDate | date : "h:mm a" : "Asia/Dhaka"
-            }}</small>
-        </td>
-        <td>{{ request.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">{{
-            request.approvedDate | date : "h:mm a" : "Asia/Dhaka"
-            }}</small>
-        </td>
-        <td>{{ getEmoneyStatus(request.status) }}</td>
-        <td>{{ request.remarks }}</td>
-        <!-- <td>
-          <p-image 
-            [alt]="request.tnxRefNo" 
-            [preview]="true"
-            [width]="'150'"
-            [src]="request.uploadedDocuments ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'" 
-          ></p-image>
-        </td> -->
-        <td *ngIf="request.uploadedDocumentList.length > 1">
-          <div class="btn-wrapper">
-            <p-button icon="pi pi-file" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top" (click)="showDetails(request)"></p-button>
-          </div>
-        </td>
-        <td *ngIf="request.uploadedDocumentList.length <= 1">
-          <div class="btn-wrapper">
-            <p-button icon="pi pi-file" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              [pTooltip]="
-              'View ' + request.uploadedDocumentList.length + ' document'
-            " tooltipPosition="top" (click)="showDetails(request)"></p-button>
+        <td>
+          <div class="text-cell" [pTooltip]="request?.tnxRefNo?.length > 10 ? request?.tnxRefNo : ''"
+            tooltipPosition="top" [showDelay]="500">
+            <span class="text-content">{{ request?.tnxRefNo?.length > 10 ? (request?.tnxRefNo | slice:0:10) + '...' :
+              request?.tnxRefNo }}</span>
+            <button *ngIf="request?.tnxRefNo?.length > 10" pButton pRipple type="button"
+              [icon]="getCopyButtonIcon(request?.tnxRefNo)" class="p-button-rounded p-button-text p-button-sm copy-btn"
+              [pTooltip]="getCopyButtonTooltip(request?.tnxRefNo)" tooltipPosition="top"
+              (click)="copyToClipboard(request?.tnxRefNo, $event)" [disabled]="isCopying(request?.tnxRefNo)">
+            </button>
           </div>
         </td>
         <td>
-          <div class="btn-wrapper">
-            <!-- <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details" tooltipPosition="top"
-              class="p-button-rounded p-button-secondary p-button-text"></button> -->
-            <button pButton pRipple type="button" icon="pi pi-check" pTooltip="Approve" tooltipPosition="top"
-              class="p-button-rounded p-button-success p-button-text"
-              (click)="approveForm.toggle($event); currentRequestData = request"></button>
-            <button pButton pRipple type="button" icon="pi pi-times" pTooltip="Reject" tooltipPosition="top"
-              class="p-button-rounded p-button-danger p-button-text p-button-danger"
-              (click)="rejectForm.toggle($event); currentRequestData = request"></button>
-            <button pButton pRipple type="button" icon="pi pi-eye"
+          <div class="text-cell min-w-[140px]"
+            [pTooltip]="request?.fromAccountNumber?.length > 10 ? request?.fromAccountNumber : ''" tooltipPosition="top"
+            [showDelay]="500">
+            <span class="text-content">{{ request?.fromAccountNumber?.length > 10 ? (request?.fromAccountNumber |
+              slice:0:10) + '...' : request?.fromAccountNumber }}</span>
+            <button *ngIf="request?.fromAccountNumber?.length > 10" pButton pRipple type="button"
+              [icon]="getCopyButtonIcon(request?.fromAccountNumber)"
+              class="p-button-rounded p-button-text p-button-sm copy-btn"
+              [pTooltip]="getCopyButtonTooltip(request?.fromAccountNumber)" tooltipPosition="top"
+              (click)="copyToClipboard(request?.fromAccountNumber, $event)"
+              [disabled]="isCopying(request?.fromAccountNumber)">
+            </button>
+          </div>
+        </td>
+        <td>
+          <div class="text-cell" [pTooltip]="request?.toAccountNumber?.length > 10 ? request?.toAccountNumber : ''"
+            tooltipPosition="top" [showDelay]="500">
+            <span class="text-content">{{ request?.toAccountNumber?.length > 10 ? (request?.toAccountNumber |
+              slice:0:10)
+              + '...' : request?.toAccountNumber }}</span>
+            <button *ngIf="request?.toAccountNumber?.length > 10" pButton pRipple type="button"
+              [icon]="getCopyButtonIcon(request?.toAccountNumber)"
+              class="p-button-rounded p-button-text p-button-sm copy-btn"
+              [pTooltip]="getCopyButtonTooltip(request?.toAccountNumber)" tooltipPosition="top"
+              (click)="copyToClipboard(request?.toAccountNumber, $event)"
+              [disabled]="isCopying(request?.toAccountNumber)">
+            </button>
+          </div>
+        </td>
+        <td>
+          <div class="text-cell" [pTooltip]="request?.userName?.length > 15 ? request?.userName : ''"
+            tooltipPosition="top" [showDelay]="500" [autoHide]="false">
+            <span class="text-content">{{ request?.userName?.length > 15 ? (request?.userName | slice:0:15) + '...' :
+              request?.userName }}</span>
+          </div>
+        </td>
+        <td>
+          <div class="text-cell" [pTooltip]="request?.accountName?.length > 10 ? request?.accountName : ''"
+            tooltipPosition="top" [showDelay]="500" [autoHide]="false">
+            <span class="text-content">{{ request?.accountName?.length > 10 ? (request?.accountName | slice:0:10) +
+              '...' : request?.accountName }}</span>
+          </div>
+        </td>
+        <td>{{ request?.bankName | slice : 0 : 15 }}
+          <span *ngIf="request?.bankName?.length > 15">...</span>
+          <span>
+            <button *ngIf="request?.bankName?.length > 15" pButton pRipple type="button" icon="pi pi-arrow-up-right"
               class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="['/admin/emoney/request', 'edit', request?.id]"></button>
+              (click)="show(request?.bankName, 'Bank')"></button>
+          </span>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="flex flex-col items-start">
+            {{ request?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
+            <small class="text-muted d-block">{{ request?.createdDate | date : "h:mm a" : "Asia/Dhaka" }}</small>
+          </div>
+        </td>
+        <td class="document-column">
+          <div class="document-downloads">
+            <div *ngFor="let document of request?.uploadedDocumentList; let i = index" class="document-item">
+              <button pButton pRipple type="button" icon="pi pi-download"
+                class="p-button-rounded p-button-secondary p-button-text document-link"
+                [pTooltip]="'Download ' + (document?.type || 'document')" tooltipPosition="top"
+                (click)="downloadDocument(document, request)">
+                <span class="document-name">{{ document?.type || 'Document' }}</span>
+              </button>
+              <a [href]="document?.path" [download]="document?.type || 'document'" class="fallback-download"
+                style="display: none;" #fallbackLink>
+              </a>
+            </div>
+          </div>
+        </td>
+        <td>{{ formatNumberWithFourDecimals(request?.amount) }}</td>
+        <td>
+          <span [ngClass]="getEmoneyStatusClass(request?.status)"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+            {{ getEmoneyStatus(request?.status) }}
+          </span>
+        </td>
+        <td>{{ request?.remarks | slice : 0 : 15 }}
+          <span *ngIf="request?.remarks?.length > 15">...</span>
+          <span>
+            <button *ngIf="request?.remarks?.length > 15" pButton pRipple type="button" icon="pi pi-arrow-up-right"
+              class="p-button-rounded p-button-secondary p-button-text"
+              (click)="show(request?.remarks, 'Remarks')"></button>
+          </span>
+        </td>
+        <td>
+          <div class="btn-wrapper">
+            <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check" pTooltip="Approve or Reject"
+              tooltipPosition="top" class="p-button-rounded p-button-warning p-button-text p-button-raised"
+              (click)="updateRequestStatus(request)">
+            </button>
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
+              [routerLink]="['/admin/emoney/request', 'details', request?.id]" [state]="{ selectedRequest: request }">
+            </p-button>
           </div>
         </td>
       </tr>
     </ng-template>
-    <ng-template pTemplate="paginatorleft"> </ng-template>
-    <ng-template pTemplate="paginatorright"> </ng-template>
   </p-table>
 </div>
 
-<p-overlayPanel #approveForm [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-12">
-        <div class="col-12">
-          <div class="p-inputgroup">
-            <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" />
-          </div>
+<!-- Status Update Dialog -->
+<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }" header="Request Status Update"
+  [modal]="true" [draggable]="false" [resizable]="false" styleClass="kyc-status-dialog"
+  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }" [closeOnEscape]="true" [dismissableMask]="true">
+  <div class="p-fluid">
+    <div class="request-info mb-2 border-round surface-ground">
+      <div class="grid">
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Transaction Ref</label>
+          <span>{{ selectedRequest?.tnxRefNo }}</span>
         </div>
-
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(approveForm, $event)">
-            Cancel
-          </button>
-          <button class="btn btn-primary m-1" (click)="updateStatus(currentRequestData.id, 4)">
-            Approve
-          </button>
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Amount</label>
+          <span>{{ selectedRequest?.amount }}</span>
         </div>
       </div>
     </div>
-  </ng-template>
-</p-overlayPanel>
-<p-overlayPanel #rejectForm [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-12">
-        <div class="col-12">
-          <div class="p-inputgroup">
-            <input type="text" pInputText placeholder="Enter Remarks" [(ngModel)]="comments" />
-          </div>
-        </div>
 
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(rejectForm, $event)">
-            Cancel
-          </button>
-          <button class="btn btn-danger m-1" (click)="updateStatus(currentRequestData.id, 5)">
-            Reject
-          </button>
-        </div>
-      </div>
+    <div class="field">
+      <label for="remarks" class="font-medium required-field">Remarks</label>
+      <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
+        placeholder="Please enter your remarks here..." class="w-full"></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button pButton label="Reject" class="p-button-danger" (click)="onReject()" [disabled]="!remarks.trim()"></button>
+      <button pButton label="Approve" class="p-button-success" (click)="onApprove()"
+        [disabled]="!remarks.trim()"></button>
     </div>
   </ng-template>
-</p-overlayPanel>
-
+</p-dialog>
+<!-- Filter Overlay Panel -->
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="col-12 form-container">
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="bankName">Bank</label>
-          <input pInputText placeholder="Bank Name" id="bankName" type="text" [(ngModel)]="queryModel.bankName" />
+          <p-dropdown [options]="bankList" [(ngModel)]="queryModel.bankName" placeholder="Select Bank" [filter]="true"
+            optionLabel="label" optionValue="value" [showClear]="true"></p-dropdown>
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="userIdentity">User Identity</label>
           <input pInputText placeholder="User Identity" id="userIdentity" type="text"
             [(ngModel)]="queryModel.userIdentity" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="tnxRefNo">Transaction Ref No</label>
+          <input pInputText placeholder="Transaction Ref No" id="tnxRefNo" type="text"
+            [(ngModel)]="queryModel.tnxRefNo" />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="toAccountNumber">To Account Number</label>
+          <input pInputText placeholder="To Account Number" id="toAccountNumber" type="text"
+            [(ngModel)]="queryModel.toAccountNumber" />
         </div>
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
           <div class="row">
@@ -178,5 +233,3 @@
     </div>
   </ng-template>
 </p-overlayPanel>
-
-<p-confirmDialog></p-confirmDialog>
