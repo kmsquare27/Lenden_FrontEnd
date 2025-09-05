@@ -1,19 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, FormControl, AbstractControl, ValidationErrors, Validators } from '@angular/forms';
 import moment from 'moment';
-import { forkJoin, catchError, of, switchMap } from 'rxjs';
+import { forkJoin, catchError, of, switchMap, takeUntil, Subject } from 'rxjs';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ReconciliationService } from '../../reconciliation.service';
+import { SettlementConfigurationService } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.service';
 
 @Component({
   selector: 'app-settelement-create',
   templateUrl: './settelement-create.component.html',
   styleUrls: ['./settelement-create.component.scss']
 })
-export class SettelementCreateComponent implements OnInit {
+export class SettelementCreateComponent implements OnInit, OnDestroy {
   settlementForm!: FormGroup;
+  settlementConfigList: any[] = [];
   transactionFeatures: any[] = [];
   glAccounts: any[] = [];
   isLoadingGlAccounts = true;
@@ -28,26 +30,27 @@ export class SettelementCreateComponent implements OnInit {
   displayConfirmationDialog = false;
   isProcessing = false;
   today: Date = new Date();
+  Validators = Validators;
+
+  unsubscribr$ = new Subject<boolean>();
+
   constructor(
     private fb: FormBuilder,
     private reconciliationService: ReconciliationService,
     private alertService: AlertService,
+    private settlementConfigService: SettlementConfigurationService
   ) {}
 
   ngOnInit() {
-    this.settlementForm = this.fb.group({
-      transactionFeatureCode: ['', Validators.required],
-      liabilityAccountId: ['', Validators.required],
-      tcsAccountId: ['', Validators.required],
-      toDate: ['', [Validators.required, this.noFutureDateValidator]],
-      hasTransactionFee: [false],
-      remarks: ['', Validators.required],
-    });
+    this.initForm();
+    this.getSubscriptionData();
 
     // Dynamically add/remove transactionFee control
     this.settlementForm
       .get('hasTransactionFee')
-      ?.valueChanges.subscribe((checked) => {
+      ?.valueChanges
+      .pipe(takeUntil(this.unsubscribr$))
+      .subscribe((checked) => {
         if (checked) {
           this.settlementForm.addControl(
             'transactionFee',
@@ -79,36 +82,140 @@ export class SettelementCreateComponent implements OnInit {
     this.setupToDateListener();
   }
 
+  ngOnDestroy(): void {
+    this.unsubscribr$.next(true);
+    this.unsubscribr$.complete();
+  };
+
+  isRequiredValidation(controlName: string): boolean {
+    const control = this.settlementForm.get(controlName);
+    if (!control) return false;
+    return control.hasValidator(Validators.required);
+  }
+
+  private initForm() {
+    this.settlementForm = this.fb.group({
+      configurationId: ['', Validators.required],
+      transactionFeatureCode: [{value:'', disabled: true}],
+      liabilityAccountId: [{value:'', disabled: true}],
+      tcsAccountId: [{value:'', disabled: true}],
+      toDate: ['', [Validators.required, this.noFutureDateValidator]],
+      hasTransactionFee: [false],
+      remarks: ['', Validators.required],
+    });
+  }
+
+  private getSubscriptionData() {
+    this.settlementConfigService.transactionFeatures$
+    .pipe(takeUntil(this.unsubscribr$))
+    .subscribe(features => {
+      this.transactionFeatures = features;
+    });
+
+    this.settlementConfigService.glAccounts$
+    .pipe(takeUntil(this.unsubscribr$))
+    .subscribe(accounts => {
+      this.glAccounts = accounts;
+    });
+  }
+
   private loadDropDownData(): void {
-    forkJoin({
-      features: this.reconciliationService
+    const apiCalls: any = {
+      list: this.settlementConfigService
+        .getSettlementConfigurationList()
+        .pipe(catchError(() => of({ responseCode: 'ERROR', data: {} })))
+    };
+
+    // Only add features API call if no data exists
+    if (!this.transactionFeatures?.length) {
+      apiCalls.features = this.reconciliationService
         .getFeatureCodeDropDown()
-        .pipe(catchError(() => of({ data: [] }))),
-      glAccounts: this.reconciliationService
+        .pipe(catchError(() => of({ data: [] })));
+    }
+
+    // Only add glAccounts API call if no data exists
+    if (!this.glAccounts?.length) {
+      apiCalls.glAccounts = this.reconciliationService
         .getAllGlAccounts()
-        .pipe(catchError(() => of({ data: [] }))),
-    }).subscribe((response: any) => {
-      this.transactionFeatures = response.features.data;
-      this.glAccounts = [...response.glAccounts.data];
+        .pipe(catchError(() => of({ data: [] })));
+    }
+
+    forkJoin(apiCalls).subscribe((response: any) => {
+      this.settlementConfigList = response.list.data.data || [];
+
+      // Update features only if we made the API call
+      if (response.features) {
+        this.transactionFeatures = response.features.data;
+      }
+
+      // Update glAccounts only if we made the API call
+      if (response.glAccounts) {
+        this.glAccounts = [...response.glAccounts.data];
+      }
+
       this.isLoadingGlAccounts = false;
     });
   }
-  onLiabilityAccountChange(event: any) {
-    event.preventDefault();
-    const selectedAccountId =
-      this.settlementForm.get('liabilityAccountId')?.value;
-    this.liabilityAccount = this.glAccounts.find(
-      (account: { id: any }) => account.id === selectedAccountId
-    );
+
+  onConfigChange(event: any) {
+    console.log(event);
+    this.settlementConfigService.getSettlementConfigDetailsById(event.value).pipe(
+      takeUntil(this.unsubscribr$)
+    ).subscribe({
+      next: (res: any) => {
+      if (res && res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+        const configDetails = res.data as any;
+        this.settlementForm.patchValue({
+          transactionFeatureCode: configDetails.transactionFeatureCode,
+          liabilityAccountId: configDetails.liabilityAccountId,
+          tcsAccountId: configDetails.tcsAccountId
+        });
+      } else {
+        this.alertService.showCommonAlertMessage(
+          'Failed to load settlement configuration details',
+          'ERROR'
+        );
+        this.settlementForm.patchValue({
+          transactionFeatureCode: '',
+          liabilityAccountId: '',
+          tcsAccountId: ''
+        });
+        this.liabilityAccount = null;
+        this.tcsAccount = null;
+      }
+    },
+    error: () => {
+      this.alertService.showCommonAlertMessage(
+        'Failed to load settlement configuration details',
+        'ERROR'
+      );
+      this.settlementForm.patchValue({
+        transactionFeatureCode: '',
+        liabilityAccountId: '',
+        tcsAccountId: ''
+      });
+      this.liabilityAccount = null;
+      this.tcsAccount = null;
+    }
+  });
   }
 
-  onTcsAccountChange(event: any) {
-    event.preventDefault();
-    const selectedAccountId = this.settlementForm.get('tcsAccountId')?.value;
-    this.tcsAccount = this.glAccounts.find(
-      (account: { id: any }) => account.id === selectedAccountId
-    );
-  }
+  // onLiabilityAccountChange(event: any) {
+  //   event.preventDefault();
+  //   const selectedAccountId =
+  //     this.settlementForm.get('liabilityAccountId')?.value;
+  //   this.liabilityAccount = this.glAccounts.find(
+  //     (account: { id: any }) => account.id === selectedAccountId
+  //   );
+  // }
+
+  // onTcsAccountChange(event: any) {
+  //   event.preventDefault();
+  //   const selectedAccountId = this.settlementForm.get('tcsAccountId')?.value;
+  //   this.tcsAccount = this.glAccounts.find(
+  //     (account: { id: any }) => account.id === selectedAccountId
+  //   );
+  // }
 
   private setupTransactionFeatureListener(): void {
     this.settlementForm
@@ -291,3 +398,7 @@ export class SettelementCreateComponent implements OnInit {
     return inputDate.isAfter(today) ? { futureDate: true } : null;
   }
 }
+function ngOnDestroy() {
+  throw new Error('Function not implemented.');
+}
+
