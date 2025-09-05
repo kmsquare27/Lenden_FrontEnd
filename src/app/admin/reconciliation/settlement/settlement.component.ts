@@ -7,9 +7,9 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { SettlementConfigurationService } from '../../transaction/settlement-configuration/settlement-configuration.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { forkJoin, catchError, of } from 'rxjs';
+import { forkJoin, catchError, of, shareReplay } from 'rxjs';
 import { SettlementList } from './settlement-response.interface';
-import { sortBy } from 'lodash';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-settlement',
@@ -34,7 +34,10 @@ export class SettlementComponent implements OnInit {
 
   itemsPerPage = ITEMS_PER_PAGE;
   totalSize = 0;
+
+  formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   private isInitialized = false;
+  formattedRateCard: any = null;
 
   // Status options
   readonly status = [
@@ -50,9 +53,7 @@ export class SettlementComponent implements OnInit {
     private reconciliationService: ReconciliationService
   ) {}
 
-  ngOnInit() {
-
-  }
+  ngOnInit() {}
 
   protected loadData(event: LazyLoadEvent): void {
     if (!this.isInitialized) {
@@ -72,7 +73,8 @@ export class SettlementComponent implements OnInit {
     forkJoin({
       features: this.reconciliationService
         .getFeatureCodeDropDown()
-        .pipe(catchError(() => of({ data: [] }))),
+        .pipe(shareReplay({ bufferSize: 1, refCount: true }),
+        catchError(() => of({ data: [] }))),
       glAccounts: this.reconciliationService
         .getAllGlAccounts()
         .pipe(catchError(() => of({ data: [] }))),
@@ -83,6 +85,9 @@ export class SettlementComponent implements OnInit {
       next: (response: any) => {
         this.transactionFeatures = response.features.data;
         this.glAccounts = response.glAccounts.data;
+        this.settlementConfigurationService.setTransactionFeatures(this.transactionFeatures);
+        this.settlementConfigurationService.setGLAccounts(this.glAccounts);
+
         this.processListResponse(response.list);
         this.isLoading = false;
       },
@@ -166,6 +171,35 @@ export class SettlementComponent implements OnInit {
       (f) => f.transactionFeatureCode === featureCode
     );
     return feature?.transactionFeatureDescription || featureCode || '';
+  }
+
+  protected showRateCard(event: Event, rateCard: string, op: OverlayPanel): void {
+    try {
+      if (rateCard) {
+        const parsedRateCard = JSON.parse(rateCard);
+
+        // Map account numbers to account names for liability account
+        if (parsedRateCard.debitFromLiabilityAccount) {
+          const liabilityGLAccount = this.glAccounts.find(
+            acc => acc.accountNumber === parsedRateCard.debitFromLiabilityAccount.account
+          );
+          parsedRateCard.debitFromLiabilityAccount.accountName = liabilityGLAccount?.accountName || '-';
+        }
+
+        // Map account numbers to account names for TCS account
+        if (parsedRateCard.creditToTCSAccount) {
+          const tcsGLAccount = this.glAccounts.find(
+            acc => acc.accountNumber === parsedRateCard.creditToTCSAccount.account
+          );
+          parsedRateCard.creditToTCSAccount.accountName = tcsGLAccount?.accountName || '-';
+        }
+
+        this.formattedRateCard = parsedRateCard;
+        op.toggle(event);
+      }
+    } catch (error) {
+      this.alertService.showCommonAlertMessage('Invalid rate card format', 'ERROR');
+    }
   }
 
 }

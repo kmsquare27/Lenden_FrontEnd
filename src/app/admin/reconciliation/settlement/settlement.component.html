@@ -1,134 +1,206 @@
 <div class="card">
-    <section class="user-list-header flex justify-between items-center mb-2">
-        <div class="user-list-header__title text-left text-2xl">
-            <h3>Settlement List</h3>
-        </div>
-        <div class="flex gap-2 items-center justify-end">
-          <p-button label="Filter" icon="pi pi-filter" styleClass="p-button-outlined" (onClick)="op.toggle($event)"></p-button>
-          <p-button label="Create" [routerLink]="['create']"></p-button>
-        </div>
-    </section>
+  <section class="user-list-header flex justify-between items-center mb-2">
+    <div class="user-list-header__title text-left text-2xl">
+      <h3>Settlement List</h3>
+    </div>
+    <div class="flex gap-2 items-center justify-end">
+      <p-button label="Filter" icon="pi pi-filter" styleClass="p-button-outlined"
+        (onClick)="op.toggle($event)"></p-button>
+      <p-button label="Create" [routerLink]="['create']"></p-button>
+    </div>
+  </section>
 
-    <p-table [value]="settlementList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-        [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-        [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-        class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
-        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-        <ng-template pTemplate="header">
-            <tr>
-                <th>SL</th>
-                <th>Feature Code</th>
-                <th>Feature Name</th>
-                <th>Liability Account</th>
-                <th>TCS Account</th>
-                <th>Transaction Count</th>
-                <th>Total Amount</th>
-                <th>Transaction Fee</th>
-                <th>Status</th>
-                <th>Created By</th>
-                <th>Created Date</th>
-                <th>Approved By</th>
-                <th>Approved Date</th>
-                <th>Remarks</th>
-                <!-- <th class="text-center">Action</th> -->
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-i="rowIndex" let-settlement>
-            <tr>
-                <td>{{ i + 1 }}</td>
-                <td class="min-w-[120px]">
-                    <div class="text-cell" [pTooltip]="settlement?.transactionFeatureCode" tooltipPosition="top"
-                        [showDelay]="500" [autoHide]="false">
-                        {{ settlement?.transactionFeatureCode }}
-                    </div>
-                </td>
-                <td class="min-w-[120px]">
-                    <div class="text-cell" [pTooltip]="settlement?.transactionFeatureName" tooltipPosition="top"
-                        [showDelay]="500" [autoHide]="false">
-                        {{ settlement?.transactionFeatureName }}
-                    </div>
-                </td>
-                <td class="min-w-[120px]">{{ settlement?.liabilityAccountName }}</td>
-                <td>{{ settlement?.tcsAccountName }}</td>
-                <td class="min-w-[120px] text-right">{{ settlement?.transactionCount }}</td>
-                <td class="min-w-[120px] text-right">{{ settlement?.totalAmount }}</td>
-                <td class="min-w-[120px] text-right">{{ settlement?.transactionFee }}</td>
-                <td class="min-w-[120px]">
-                    <span [ngClass]="getStatusClass(settlement?.status)"
-                        class="px-3 py-1 text-sm font-medium rounded-full inline-block">
-                        {{ getStatusText(settlement?.status) }}
-                    </span>
-                </td>
-                <td class="min-w-[120px]">
-                    <div class="text-cell" [pTooltip]="settlement?.createdBy" tooltipPosition="top"
-                        [showDelay]="500" [autoHide]="false">
-                        {{ settlement?.createdBy || '-' }}
-                    </div>
-                </td>
-                <td class="min-w-[120px]">
-                    <div class="flex flex-col items-start">
-                        {{ settlement?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
-                        <small class="text-muted d-block">
-                          {{ settlement?.createdDate | date : "h:mm a" : "Asia/Dhaka"}}
-                        </small>
-                    </div>
-                </td>
-                <td class="min-w-[120px]">
-                    <div class="text-cell" [pTooltip]="settlement?.approvedBy" tooltipPosition="top"
-                        [showDelay]="500" [autoHide]="false">
-                        {{ settlement?.approvedBy || '-' }}
-                    </div>
-                </td>
-                <td class="min-w-[120px]">
-                    <div class="flex flex-col items-start">
-                        {{ settlement?.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
-                        <small class="text-muted d-block">
-                          {{ settlement?.approvedDate | date : "h:mm a" : "Asia/Dhaka"}}
-                        </small>
-                    </div>
-                </td>
-                <td class="min-w-[120px]">
-                    <div class="text-cell" [pTooltip]="settlement?.remarks" tooltipPosition="top"
-                        [showDelay]="500" [autoHide]="false">
-                        {{ settlement?.remarks || '-' }}
-                    </div>
-                </td>
-                <!-- <td class="text-center">
-                    <div class="btn-wrapper">
-                        <button pButton pRipple type="button" class="p-button-text p-button-rounded p-button-secondary"
-                            [routerLink]="[settlement.id, 'view']">
-                            <i class="pi pi-eye"></i>
-                        </button>
-                    </div>
-                </td> -->
-            </tr>
-        </ng-template>
-    </p-table>
+  <p-table [value]="settlementList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Feature Code</th>
+        <th>Feature Name</th>
+        <th>Liability Account</th>
+        <th>TCS Account</th>
+        <th class="text-center">Transaction Count</th>
+        <th class="text-center">Total Amount</th>
+        <th class="text-center">Transaction Fee</th>
+        <th class="text-center">Rate Card</th>
+        <th>Status</th>
+        <th>Created By</th>
+        <th>Created Date</th>
+        <th>Approved By</th>
+        <th>Approved Date</th>
+        <th>Remarks</th>
+        <!-- <th class="text-center">Action</th> -->
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-settlement>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td class="min-w-[120px]">
+          <div class="text-cell"
+            [pTooltip]="settlement?.transactionFeatureCode?.length > 20 ? settlement?.transactionFeatureCode : null"
+            tooltipPosition="top" [showDelay]="300" [autoHide]="false"
+            [appTruncateCopy]="settlement?.transactionFeatureCode" [truncateLength]="20">
+            <!-- {{ settlement?.transactionFeatureCode }} -->
+          </div>
+        </td>
+        <td class="min-w-[200px] max-w-[200px]">
+          <div class="text-cell text-truncate"
+            [pTooltip]="settlement?.transactionFeatureName?.length > 30 ? settlement?.transactionFeatureName : null"
+            tooltipPosition="top" [showDelay]="300">
+            {{ settlement?.transactionFeatureName }}
+          </div>
+        </td>
+        <td class="min-w-[120px] max-w-[200px] text-nowrap">{{ settlement?.liabilityAccountName || "-"}}</td>
+        <td class="min-w-[120px] max-w-[200px] text-nowrap">{{ settlement?.tcsAccountName || "-"}}</td>
+        <td class="min-w-[155px] max-w-[200px] text-right">{{ settlement?.transactionCount }}</td>
+        <td class="min-w-[155px] max-w-[200px] text-right">{{ formatNumberWithFourDecimals(settlement?.totalAmount) }}</td>
+        <td class="min-w-[155px] max-w-[200px] text-right">{{ formatNumberWithFourDecimals(settlement?.transactionFee)  || "-"}}</td>
+        <td class="min-w-[120px]">
+          <div class="text-center">
+            <button pButton type="button" icon="pi pi-eye" class="p-button-text p-button-rounded"
+                    (click)="showRateCard($event, settlement?.rateCard, rateCardOP)"
+                    [pTooltip]="'View Rate Card'" tooltipPosition="top">
+            </button>
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <span [ngClass]="getStatusClass(settlement?.status)"
+            class="px-3 py-1 text-sm font-medium rounded-full inline-block">
+            {{ getStatusText(settlement?.status) }}
+          </span>
+        </td>
+        <td class="min-w-[150px] max-w-[150px]">
+          <div class="text-cell text-truncate"
+            [pTooltip]="settlement?.createdBy?.length > 20 ? settlement?.createdBy : null"
+            tooltipPosition="top" [showDelay]="300">
+            {{ settlement?.createdBy || '-' }}
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="flex flex-col items-start">
+            {{ settlement?.createdDate | date : "MMM d, y" : "Asia/Dhaka" || "-" }}
+            <small class="text-muted d-block">
+              {{ settlement?.createdDate | date : "h:mm a" : "Asia/Dhaka" || "-"}}
+            </small>
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="text-cell text-truncate"
+            [pTooltip]="settlement?.approvedBy?.length > 20 ? settlement?.approvedBy : null"
+            tooltipPosition="top" [showDelay]="300">
+            {{ settlement?.approvedBy || '-' }}
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="flex flex-col items-start">
+            {{ settlement?.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
+            <small class="text-muted d-block">
+              {{ settlement?.approvedDate | date : "h:mm a" : "Asia/Dhaka"}}
+            </small>
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="text-cell cursor-pointer flex justify-center"
+            *ngIf="settlement?.remarks;else noRemarks" (click)="remarksOP.toggle($event)">
+            <i class="pi pi-comments text-indigo-300"></i>
+            <p-overlayPanel [showCloseIcon]="true" #remarksOP>
+              <ng-template pTemplate>
+                <div class="p-3 max-w-[300px] text-md text-gray-700 whitespace-normal break-words leading-relaxed">
+                  {{ settlement?.remarks }}
+                </div>
+              </ng-template>
+            </p-overlayPanel>
+          </div>
+          <ng-template #noRemarks>-</ng-template>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
 </div>
 
 <!-- Filter Overlay Panel -->
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-    <ng-template pTemplate>
-        <div class="col-12 form-container">
-            <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-                <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-                    <label for="featureCode">Transaction Feature <span class="text-red-500">*</span></label>
-                    <p-dropdown [options]="transactionFeatures"
-                              [(ngModel)]="queryModel.featureCode"
-                              optionLabel="transactionFeatureDescription"
-                              optionValue="transactionFeatureCode"
-                              placeholder="Select feature">
-                    </p-dropdown>
-                </div>
-                <div class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 text-right">
-                    <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-                        Reset
-                    </button>
-                    <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
-                        Apply
-                    </button>
-                </div>
-            </div>
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <label for="featureCode">Transaction Feature <span class="text-red-500">*</span></label>
+          <p-dropdown [options]="transactionFeatures" [(ngModel)]="queryModel.featureCode"
+            optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
+            placeholder="Select feature">
+          </p-dropdown>
         </div>
-    </ng-template>
+        <div class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<!-- Rate Card Preview Overlay Panel -->
+<p-overlayPanel #rateCardOP [showCloseIcon]="true" appendTo="body" [style]="{ width: '500px' }">
+  <ng-template pTemplate>
+    <div class="p-3">
+      <h4 class="mb-3">Rate Card Details</h4>
+      <div class="grid">
+        <div class="col-12">
+          <h5 class="mb-2">Debit From Liability Account</h5>
+          <p-table [value]="[formattedRateCard?.debitFromLiabilityAccount]" [tableStyle]="{ 'min-width': '500px' }">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Account Type</th>
+                <th>Account Number</th>
+                <th>Account Name</th>
+                <th>Transaction Type</th>
+                <th>Equation</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-account>
+              <tr>
+                <td>{{account?.accountType}}</td>
+                <td>{{account?.account}}</td>
+                <td>{{account?.accountName}}</td>
+                <td>{{account?.transactionType}}</td>
+                <td>{{account?.equation}}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+
+        <div class="col-12 mt-3">
+          <h5 class="mb-2">Credit To TCS Account</h5>
+          <p-table [value]="[formattedRateCard?.creditToTCSAccount]" [tableStyle]="{ 'min-width': '500px' }">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Account Type</th>
+                <th>Account Number</th>
+                <th>Account Name</th>
+                <th>Transaction Type</th>
+                <th>Equation</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-account>
+              <tr>
+                <td>{{account?.accountType}}</td>
+                <td>{{account?.account}}</td>
+                <td>{{account?.accountName}}</td>
+                <td>{{account?.transactionType}}</td>
+                <td>{{account?.equation}}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+    </div>
+  </ng-template>
 </p-overlayPanel>

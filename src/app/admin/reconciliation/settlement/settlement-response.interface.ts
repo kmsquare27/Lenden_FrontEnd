@@ -25,9 +25,9 @@ export interface SettlementList {
   remarks:                string;
   fromDate:               null;
   toDate:                 Date;
-  createdBy:              null | string;
+  createdBy:              string | null;
   createdDate:            Date | null;
-  approvedBy:             null | string;
+  approvedBy:             string | null;
   approvedDate:           Date | null;
-  rateCard:               null | string;
+  rateCard:               string | null;
 }
