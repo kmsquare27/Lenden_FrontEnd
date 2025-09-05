@@ -16,6 +16,7 @@ export class EmoneyService {
   requestUrl: string;
   distributorEMoneyRequest: string;
   newBankList: string;
+  basebankUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -31,6 +32,9 @@ export class EmoneyService {
       this.applicationConfigService.getEndpointFor('send-money/e-money');
     this.newBankList =
       this.applicationConfigService.getEndpointFor('meta/e-money');
+    this.basebankUrl = this.applicationConfigService.getEndpointFor(
+      'meta/e-money/bank/list'
+    );
   }
 
   createRequest(data: any): Observable<any> {
@@ -136,6 +140,14 @@ export class EmoneyService {
     );
   }
 
+  firstLevelEmoneyList(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(
+      `${this.distributorEMoneyRequest}/request/list/final/first-level/approved?${options}`,
+      { observe: 'response' }
+    );
+  }
+
   queryChecker(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get<any[]>(
@@ -148,6 +160,13 @@ export class EmoneyService {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get<any[]>(
       `${this.distributorEMoneyRequest}/request/list/final/payout-approved?${options}`,
+      { observe: 'response' }
+    );
+  }
+  updateFirstLevelEmoneyStatus(payload: any): Observable<any> {
+    return this.http.put<any[]>(
+      `${this.distributorEMoneyRequest}/request/update/first-level/status`,
+      payload,
       { observe: 'response' }
     );
   }
@@ -181,7 +200,7 @@ export class EmoneyService {
   }
 
   bankList(): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/request/bank/list`, {
+    return this.http.get<any>(`${this.basebankUrl}`, {
       observe: 'response',
     });
   }
