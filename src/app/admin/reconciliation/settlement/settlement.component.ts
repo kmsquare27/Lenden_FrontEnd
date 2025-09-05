@@ -1,19 +1,15 @@
 import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  Validators,
-  AbstractControl,
-  ValidationErrors,
-} from '@angular/forms';
-import moment from 'moment';
-import { forkJoin, of } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ReconciliationService } from '../reconciliation.service';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { Router } from '@angular/router';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { SettlementConfigurationService } from '../../transaction/settlement-configuration/settlement-configuration.service';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { forkJoin, catchError, of } from 'rxjs';
+import { SettlementList } from './settlement-response.interface';
+import { sortBy } from 'lodash';
 
 @Component({
   selector: 'app-settlement',
@@ -21,73 +17,58 @@ import { ReconciliationService } from '../reconciliation.service';
   styleUrls: ['./settlement.component.scss'],
 })
 export class SettlementComponent implements OnInit {
-  settlementForm!: FormGroup;
+  queryModel = {
+    pageNumber: 0,
+    pageSize: 10,
+    sortBy: 'id',
+    sortOrder: 'desc',
+    featureCode: '',
+  };
+  settlementList: SettlementList[] = [];
+
+  isLoading = false;
+  isLoadingGlAccounts = true;
+
   transactionFeatures: any[] = [];
   glAccounts: any[] = [];
-  isLoadingGlAccounts = true;
-  lastSettledDate: string | null = null;
-  liabilityAccount: any | null = null;
-  tcsAccount: any | null = null;
-  formattedLastSettledDate: string | null = null;
-  maxTransactionID: number = 0;
-  totalAmount: number = 0;
-  transactionCount: number = 0;
-  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-  displayConfirmationDialog = false;
-  isProcessing = false;
-  today: Date = new Date();
+
+  itemsPerPage = ITEMS_PER_PAGE;
+  totalSize = 0;
+  private isInitialized = false;
+
+  // Status options
+  readonly status = [
+    { name: 'Active', value: 'true' },
+    { name: 'Inactive', value: 'false' },
+  ];
+
   constructor(
-    private fb: FormBuilder,
-    private reconciliationService: ReconciliationService,
+    public router: Router,
     private alertService: AlertService,
+    private commonService: CommonService,
+    private settlementConfigurationService: SettlementConfigurationService,
+    private reconciliationService: ReconciliationService
   ) {}
 
   ngOnInit() {
-    this.settlementForm = this.fb.group({
-      transactionFeatureCode: ['', Validators.required],
-      liabilityAccountId: ['', Validators.required],
-      tcsAccountId: ['', Validators.required],
-      toDate: ['', [Validators.required, this.noFutureDateValidator]],
-      hasTransactionFee: [false],
-      remarks: ['', Validators.required],
-    });
 
-    // Dynamically add/remove transactionFee control
-    this.settlementForm
-      .get('hasTransactionFee')
-      ?.valueChanges.subscribe((checked) => {
-        if (checked) {
-          this.settlementForm.addControl(
-            'transactionFee',
-            new FormControl(null, [
-              Validators.required,
-              Validators.pattern(/^\d+(\.\d+)?$/),
-              Validators.max(100),
-            ])
-          );
-        } else {
-          this.settlementForm.removeControl('transactionFee');
-        }
-      });
-
-    // If you want to show the input on load if hasTransactionFee is true
-    if (this.settlementForm.get('hasTransactionFee')?.value) {
-      this.settlementForm.addControl(
-        'transactionFee',
-        new FormControl(null, [
-          Validators.required,
-          Validators.pattern(/^\d+(\.\d+)?$/),
-          Validators.max(100),
-        ])
-      );
-    }
-
-    this.loadDropDownData();
-    this.setupTransactionFeatureListener();
-    this.setupToDateListener();
   }
 
-  private loadDropDownData(): void {
+  protected loadData(event: LazyLoadEvent): void {
+    if (!this.isInitialized) {
+      this.isInitialized = true;
+      this.loadInitialData();
+    } else {
+      this.queryModel = {
+        ...this.commonService.getPaginationQuery(event, this.queryModel),
+      };
+      this.getList();
+    }
+  }
+
+  private loadInitialData(): void {
+    this.isLoading = true;
+
     forkJoin({
       features: this.reconciliationService
         .getFeatureCodeDropDown()
@@ -95,207 +76,96 @@ export class SettlementComponent implements OnInit {
       glAccounts: this.reconciliationService
         .getAllGlAccounts()
         .pipe(catchError(() => of({ data: [] }))),
-    }).subscribe((response: any) => {
-      this.transactionFeatures = response.features.data;
-      this.glAccounts = [...response.glAccounts.data];
-      this.isLoadingGlAccounts = false;
+      list: this.settlementConfigurationService
+        .getSettlementList(this.queryModel)
+        .pipe(catchError(() => of({ responseCode: 'ERROR', data: {} })))
+    }).subscribe({
+      next: (response: any) => {
+        this.transactionFeatures = response.features.data;
+        this.glAccounts = response.glAccounts.data;
+        this.processListResponse(response.list);
+        this.isLoading = false;
+      },
+      error: () => {
+        this.isLoading = false;
+        this.alertService.showCommonAlertMessage(
+          'Failed to load initial data',
+          'ERROR'
+        );
+      },
     });
   }
-  onLiabilityAccountChange(event: any) {
-    event.preventDefault();
-    const selectedAccountId =
-      this.settlementForm.get('liabilityAccountId')?.value;
-    this.liabilityAccount = this.glAccounts.find(
-      (account: { id: any }) => account.id === selectedAccountId
-    );
-  }
 
-  onTcsAccountChange(event: any) {
-    event.preventDefault();
-    const selectedAccountId = this.settlementForm.get('tcsAccountId')?.value;
-    this.tcsAccount = this.glAccounts.find(
-      (account: { id: any }) => account.id === selectedAccountId
-    );
-  }
+  protected getList(): void {
+    this.isLoading = true;
 
-  private setupTransactionFeatureListener(): void {
-    this.settlementForm
-      .get('transactionFeatureCode')
-      ?.valueChanges.pipe(
-        switchMap((transactionFeatureCode: string) => {
-          if (transactionFeatureCode) {
-            return this.reconciliationService
-              .getLastSettledTransactionDate(transactionFeatureCode)
-              .pipe(catchError(() => of(null)));
-          }
-          return of(null);
-        })
-      )
-      .subscribe((response: any) => {
-        if (
-          response &&
-          response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
-        ) {
-          this.lastSettledDate = response.data;
-          this.formattedLastSettledDate =
-            this.lastSettledDate !== null
-              ? moment(this.lastSettledDate).format('DD MMMM YYYY')
-              : null;
-        } else {
-          this.lastSettledDate = null;
-          this.formattedLastSettledDate = null;
-        }
-      });
-  }
-
-  private setupToDateListener(): void {
-    this.settlementForm
-      .get('toDate')
-      ?.valueChanges.pipe(
-        switchMap((toDate: any) => {
-          const transactionFeatureCode = this.settlementForm.get(
-            'transactionFeatureCode'
-          )?.value;
-          if (toDate && transactionFeatureCode) {
-            const formattedDate = moment(toDate).format('YYYY-MM-DD');
-            return this.reconciliationService
-              .getTransactionCountWithAmount(
-                transactionFeatureCode,
-                formattedDate
-              )
-              .pipe(catchError(() => of(null)));
-          }
-          return of(null);
-        })
-      )
-      .subscribe((response: any) => {
-        if (
-          response &&
-          response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
-        ) {
-          this.transactionCount = response.data.transactionCount;
-          this.totalAmount = response.data.totalAmount;
-          this.maxTransactionID = response.data.maxTransactionID;
-        }
-      });
-  }
-
-  private cleanObject(obj: any): any {
-    return Object.fromEntries(
-      Object.entries(obj)
-        .filter(([_, value]) => value !== undefined && value !== '')
-        .map(([key, value]) => [
-          key,
-          value === null
-            ? null
-            : typeof value === 'object'
-            ? this.cleanObject(value)
-            : value,
-        ])
-    );
-  }
-
-  showConfirmationDialog() {
-    if (this.settlementForm.invalid) {
-      return;
-    }
-    this.displayConfirmationDialog = true;
-  }
-
-  onConfirmSettlement() {
-    this.displayConfirmationDialog = false;
-    this.processSettlement();
-  }
-
-  onCancelSettlement() {
-    this.displayConfirmationDialog = false;
-    this.resetForm();
-  }
-
-  private processSettlement() {
-    this.isProcessing = true;
-    const remarksDetails = 'Settlement has been processed';
-    const formValue = this.settlementForm.value;
-    const payload = {
-      transactionFeatureCode: formValue.transactionFeatureCode,
-      liabilityAccountId: formValue.liabilityAccountId,
-      tcsAccountId: formValue.tcsAccountId,
-      totalAmount: this.totalAmount,
-      maxTransactionID: this.maxTransactionID,
-      transactionCount: this.transactionCount,
-      transactionFee: formValue.hasTransactionFee
-        ? formValue.transactionFee
-        : 0,
-      remarks: formValue.remarks,
-      fromDate: this.formattedLastSettledDate
-        ? moment(this.formattedLastSettledDate, 'DD MMMM YYYY').format(
-            'YYYY-MM-DD'
-          )
-        : '',
-      toDate: formValue.toDate
-        ? moment(formValue.toDate).format('YYYY-MM-DD')
-        : '',
-    };
-    const cleanedPayload = JSON.stringify(this.cleanObject(payload));
-    this.reconciliationService
-      .create(payload, cleanedPayload, remarksDetails)
+    this.settlementConfigurationService
+      .getSettlementList(this.queryModel)
       .subscribe({
-        next: (res: any) => {
+        next: (res: any) => this.processListResponse(res),
+        error: () => {
           this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
+            'Failed to load settlements',
+            'ERROR'
           );
-          this.resetForm();
-          this.isProcessing = false;
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-          this.isProcessing = false;
+          this.isLoading = false;
         },
       });
   }
 
-  private resetForm() {
-    this.settlementForm.reset();
-    this.lastSettledDate = null;
-    this.formattedLastSettledDate = null;
-    this.liabilityAccount = null;
-    this.tcsAccount = null;
-    this.maxTransactionID = 0;
-    this.totalAmount = 0;
-    this.transactionCount = 0;
-
-    // Reset the hasTransactionFee checkbox
-    this.settlementForm.patchValue({
-      hasTransactionFee: false,
-    });
-  }
-
-  get toDate(): string | null {
-    const toDateValue = this.settlementForm?.get('toDate')?.value;
-    if (!toDateValue) {
-      return null;
+  private processListResponse(res: any): void {
+    if (res.responseCode === 'S100000') {
+      this.queryModel.pageNumber = res.data.currentPage;
+      this.queryModel.pageSize = res.data.pageSize;
+      this.totalSize = res.data.totalItems;
+      this.settlementList = [...res.data.data];
+      this.settlementConfigurationService
+      .mapAccountsNames(this.settlementList, this.glAccounts);
+    } else {
+      this.settlementList = [];
+      this.alertService.showCommonAlertMessage(
+        res.responseMessage || 'Failed to load settlements',
+        'ERROR'
+      );
     }
-    return moment(toDateValue).format('DD MMMM YYYY');
+    this.isLoading = false;
   }
 
-  get selectedTransactionFeatureDescription(): string {
-    const code = this.settlementForm.get('transactionFeatureCode')?.value;
-    if (!code) return 'N/A';
+  protected onFilter(op: OverlayPanel, event: Event): void {
+    if (this.queryModel.featureCode) {
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
+      this.getList();
+      op.hide();
+    }
+  }
+
+  protected onReset(op: OverlayPanel, event: Event): void {
+    this.queryModel = {
+      pageNumber: 0,
+      pageSize: 10,
+      sortBy: 'id',
+      sortOrder: 'desc',
+      featureCode: '',
+    };
+    this.getList();
+    op.hide();
+  }
+
+  getStatusClass(status: string): string {
+    return status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+  }
+
+  getStatusText(status: string): string {
+    return status === 'ACTIVE' ? 'Active' : 'Inactive';
+  }
+
+  protected getTransactionFeatureDescription(featureCode: string | undefined): string {
+    if (!featureCode) return '';
     const feature = this.transactionFeatures.find(
-      (f) => f.transactionFeatureCode === code
+      (f) => f.transactionFeatureCode === featureCode
     );
-    return feature?.transactionFeatureDescription || 'N/A';
+    return feature?.transactionFeatureDescription || featureCode || '';
   }
 
-  // Validator to ensure date is not in the future
-  noFutureDateValidator(control: AbstractControl): ValidationErrors | null {
-    if (!control.value) return null;
-    const inputDate = moment(control.value);
-    const today = moment().endOf('day');
-    return inputDate.isAfter(today) ? { futureDate: true } : null;
-  }
 }
