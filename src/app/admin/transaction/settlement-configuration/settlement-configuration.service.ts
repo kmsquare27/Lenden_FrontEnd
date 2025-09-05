@@ -6,6 +6,7 @@ import { ApplicationConfigService } from '../../../core/config/application-confi
 import { TempRequestService } from '../../../core/services/temp-request.service';
 import { ActionTypeEnum } from '../../../shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from '../../../shared/Entity/feature-code.enum';
+import { SettlementGetResponse } from '../../reconciliation/settlement/settlement-response.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -67,5 +68,39 @@ export class SettlementConfigurationService {
       remarks: FeatureCodeEnum.SETTLEMENT_CONFIGURATION_UPDATE,
     };
     return this.tempRequestService.makeRequest(payload);
+  }
+
+  getSettlementList(query?: any): Observable<SettlementGetResponse> {
+    const options: any = this.commonService.toQueryString(query);
+    const queryString = options ? `?${options}` : '';
+    const url = this.applicationConfigService.getEndpointFor(
+      'payment/settlement/list'
+    );
+    return this.http.get<SettlementGetResponse>(`${url}${queryString}`);
+  }
+
+  mapAccountsNames(list: any[] = [], glAccounts: any[] = []) {
+    if (glAccounts.length > 0 && list.length > 0) {
+      list.forEach((item: any) => {
+        const liabilityAccount = glAccounts.find(
+          (account) => account.id === item.liabilityAccountId
+        );
+
+        item.liabilityAccountName =
+          `${liabilityAccount?.name} (${liabilityAccount?.glCode})` || '';
+
+        const tcsAccount = glAccounts.find(
+          (account) => account.id === item.tcsAccountId
+        );
+
+        item.tcsAccountName =
+          `${tcsAccount?.name} (${tcsAccount?.glCode})` || '';
+      });
+    } else if (list.length > 0) {
+      list.forEach((item: any) => {
+        item.liabilityAccountName = '';
+        item.tcsAccountName = '';
+      });
+    }
   }
 }

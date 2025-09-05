@@ -122,7 +122,9 @@ export class SettlementConfigurationListComponent implements OnInit {
       this.queryModel.pageSize = res.data.pageSize;
       this.totalSize = res.data.totalItems;
       this.configurationList = [...res.data.data];
-      this.mapAccountNames();
+      this.settlementConfigurationService
+      .mapAccountsNames(this.configurationList, this.glAccounts);
+
     } else {
       this.configurationList = [];
       this.alertService.showCommonAlertMessage(
@@ -131,28 +133,6 @@ export class SettlementConfigurationListComponent implements OnInit {
       );
     }
     this.isLoading = false;
-  }
-
-  private mapAccountNames(): void {
-    if (this.glAccounts.length > 0 && this.configurationList.length > 0) {
-      this.configurationList.forEach((config) => {
-        const liabilityAccount = this.glAccounts.find(
-          (account) => account.id === config.liabilityAccountId
-        );
-        config.liabilityAccountName =
-          `${liabilityAccount?.name} (${liabilityAccount?.glCode})` || '';
-        const tcsAccount = this.glAccounts.find(
-          (account) => account.id === config.tcsAccountId
-        );
-        config.tcsAccountName =
-          `${tcsAccount?.name} (${tcsAccount?.glCode})` || '';
-      });
-    } else if (this.configurationList.length > 0) {
-      this.configurationList.forEach((config) => {
-        config.liabilityAccountName = '';
-        config.tcsAccountName = '';
-      });
-    }
   }
 
   protected onFilter(op: OverlayPanel, event: Event): void {
