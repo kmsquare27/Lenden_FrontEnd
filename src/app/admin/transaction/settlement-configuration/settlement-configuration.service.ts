@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { CommonService } from '../../../shared/services/common.service';
 import { ApplicationConfigService } from '../../../core/config/application-config.service';
 import { TempRequestService } from '../../../core/services/temp-request.service';
@@ -12,12 +12,27 @@ import { SettlementGetResponse } from '../../reconciliation/settlement/settlemen
   providedIn: 'root',
 })
 export class SettlementConfigurationService {
+  private transactionFeatures = new BehaviorSubject<any[]>([]);
+  private glAccounts = new BehaviorSubject<any[]>([]);
+  transactionFeatures$ = this.transactionFeatures.asObservable();
+  glAccounts$ = this.glAccounts.asObservable();
+
   constructor(
     protected http: HttpClient,
     protected commonService: CommonService,
     protected applicationConfigService: ApplicationConfigService,
     protected tempRequestService: TempRequestService
   ) {}
+
+
+  setTransactionFeatures(data: any[]) {
+    this.transactionFeatures.next(data);
+  }
+
+  setGLAccounts(data: any[]) {
+    this.glAccounts.next(data);
+  }
+
 
   getSettlementConfigurationList(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query);
@@ -77,6 +92,13 @@ export class SettlementConfigurationService {
       'payment/settlement/list'
     );
     return this.http.get<SettlementGetResponse>(`${url}${queryString}`);
+  }
+
+  getSettlementConfigDetailsById(id: number): Observable<SettlementGetResponse> {
+    const url = this.applicationConfigService.getEndpointFor(
+      `payment/settlement-configuration/details/${id}`
+    );
+    return this.http.get<SettlementGetResponse>(url);
   }
 
   mapAccountsNames(list: any[] = [], glAccounts: any[] = []) {
