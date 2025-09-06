@@ -7,6 +7,8 @@ import { ReconciliationAggregatorDetailsComponent } from './aggregator/reconcili
 import { TcsReconciliationComponent } from './tcs-reconciliation/tcs-reconciliation.component';
 import { AggregatorTransactionReportComponent } from './aggregator-transaction-report/aggregator-transaction-report.component';
 import { SettlementComponent } from './settlement/settlement.component';
+import { AggregatorTransactionSummaryComponent } from './aggregator-transaction-summary/aggregator-transaction-summary.component';
+import { AggregatorTransactionMismatchComponent } from './aggregator-transaction-mismatch/aggregator-transaction-mismatch.component';
 
 const routes: Routes = [
   {
@@ -32,6 +34,14 @@ const routes: Routes = [
   {
     path: 'aggregator-transaction',
     component: AggregatorTransactionReportComponent,
+  },
+  {
+    path: 'aggregator-transaction-summary',
+    component: AggregatorTransactionSummaryComponent,
+  },
+  {
+    path: 'aggregator-transaction-mismatch',
+    component: AggregatorTransactionMismatchComponent,
   },
   {
     path: 'settlement',

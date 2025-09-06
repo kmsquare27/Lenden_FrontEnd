@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
@@ -37,6 +37,7 @@ export class ReconciliationService {
     this.aggregatorRequestUrl = this.applicationConfigService.getRequestUrlFor(
       'payment/reconciliation/aggregator-reconciliation'
     );
+
     this.tcsResourceUrl = this.applicationConfigService.getEndpointFor(
       'admin/tsc-reconciliation'
     );
@@ -112,6 +113,7 @@ export class ReconciliationService {
     };
     return this.tempRequestService.makeRequest(payload);
   }
+
   approveRequestTcs(data: any): Observable<any> {
     const payload = {
       data,
@@ -152,6 +154,17 @@ export class ReconciliationService {
     );
     return this.http.get(`${resourceUrl}?${options}`);
   }
+
+    getAggregatorTransactionMismatch(
+    query: IAggregatorReportFilter
+  ): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'payment/portal/reconciliation-settlement/mismatch-transaction'
+    );
+    return this.http.get(`${resourceUrl}?${options}`);
+  }
+
 
   downloadAggregatorTransactionReport(query: any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
@@ -200,6 +213,17 @@ export class ReconciliationService {
     );
   }
 
+  getTransactionSummary(
+    fromDate: string,
+    toDate: string
+  ) {
+    const apiUrl = this.applicationConfigService.getEndpointFor(
+      `payment/portal/reconciliation-settlement/summary`
+    )
+
+    return this.http.get(apiUrl, { params: {fromDate, toDate} });
+  }
+
   create(data: any, displayData: any, remarksDetails: any): Observable<any> {
     const payload = {
       data,
@@ -212,6 +236,7 @@ export class ReconciliationService {
     };
     return this.tempRequestService.makeRequest(payload);
   }
+
   updateTransactionStatus(data: any, displayData: any, remarksDetails: any) {
     const payload = {
       data,
@@ -223,5 +248,42 @@ export class ReconciliationService {
       remarks: FeatureCodeEnum.AGGREGATOR_TRANSACTION_HISTORY_RESOLVE,
     };
     return this.tempRequestService.makeRequest(payload);
+  }
+
+  downloadSummaryData(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'payment/portal/reconciliation-settlement/download-summary-in-xlsx'
+    );
+    return this.http.get(`${resourceUrl}?${options}`, {
+
+      responseType: 'arraybuffer',
+    });
+  }
+
+  triggerSummaryData(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'payment/portal/reconciliation-settlement/trigger-reconciliation'
+    );
+    return this.http.get(`${resourceUrl}?${options}`);
+  }
+
+  downloadMismatchData(query: any) {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'payment/portal/reconciliation-settlement/download-mismatch-transaction-in-xlsx'
+    );
+    return this.http.get(`${resourceUrl}?${options}`, {
+      responseType: 'arraybuffer',
+    });
+  }
+
+  resolveReconciliation(data: {id:number; resolutionNotes: string; resolvedBy: string}): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'payment/portal/reconciliation-settlement/resolved-mismatch-transaction'
+    );
+
+    return this.http.post<any>(resourceUrl, data);
   }
 }
