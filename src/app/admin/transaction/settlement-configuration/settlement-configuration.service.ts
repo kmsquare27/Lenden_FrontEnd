@@ -105,14 +105,14 @@ export class SettlementConfigurationService {
     if (glAccounts.length > 0 && list.length > 0) {
       list.forEach((item: any) => {
         const liabilityAccount = glAccounts.find(
-          (account) => account.id === item.liabilityAccountId
+          (account) => +account.id === +item.liabilityAccountId
         );
 
         item.liabilityAccountName =
           `${liabilityAccount?.name} (${liabilityAccount?.glCode})` || '';
 
         const tcsAccount = glAccounts.find(
-          (account) => account.id === item.tcsAccountId
+          (account) => +account.id === +item.tcsAccountId
         );
 
         item.tcsAccountName =

@@ -10,11 +10,14 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { forkJoin, catchError, of, shareReplay } from 'rxjs';
 import { SettlementList } from './settlement-response.interface';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { DialogService } from 'primeng/dynamicdialog';
+import { SettlementRateCardDetailsComponent } from './settlement-rate-card-details/settlement-rate-card-details.component';
 
 @Component({
   selector: 'app-settlement',
   templateUrl: './settlement.component.html',
   styleUrls: ['./settlement.component.scss'],
+  providers: [DialogService],
 })
 export class SettlementComponent implements OnInit {
   queryModel = {
@@ -50,7 +53,8 @@ export class SettlementComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private settlementConfigurationService: SettlementConfigurationService,
-    private reconciliationService: ReconciliationService
+    private reconciliationService: ReconciliationService,
+    public dialogService: DialogService
   ) {}
 
   ngOnInit() {}
@@ -158,11 +162,13 @@ export class SettlementComponent implements OnInit {
   }
 
   getStatusClass(status: string): string {
-    return status === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+    // TODO: status will be Success or Failed in string
+    return status.toUpperCase() === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
   }
 
   getStatusText(status: string): string {
-    return status === 'ACTIVE' ? 'Active' : 'Inactive';
+    // TODO: status will be Success or Failed in string
+    return status.toUpperCase() === 'ACTIVE' ? 'Success' : 'Failed';
   }
 
   protected getTransactionFeatureDescription(featureCode: string | undefined): string {
@@ -173,29 +179,34 @@ export class SettlementComponent implements OnInit {
     return feature?.transactionFeatureDescription || featureCode || '';
   }
 
-  protected showRateCard(event: Event, rateCard: string, op: OverlayPanel): void {
+  protected showRateCard(event: Event, rateCard: string): void {
     try {
       if (rateCard) {
         const parsedRateCard = JSON.parse(rateCard);
+        console.log(parsedRateCard);
 
-        // Map account numbers to account names for liability account
         if (parsedRateCard.debitFromLiabilityAccount) {
           const liabilityGLAccount = this.glAccounts.find(
-            acc => acc.accountNumber === parsedRateCard.debitFromLiabilityAccount.account
+            acc => acc.id === +parsedRateCard.debitFromLiabilityAccount.account
           );
-          parsedRateCard.debitFromLiabilityAccount.accountName = liabilityGLAccount?.accountName || '-';
+          parsedRateCard.debitFromLiabilityAccount.accountName = liabilityGLAccount?.name || '-';
         }
 
-        // Map account numbers to account names for TCS account
         if (parsedRateCard.creditToTCSAccount) {
           const tcsGLAccount = this.glAccounts.find(
-            acc => acc.accountNumber === parsedRateCard.creditToTCSAccount.account
+            acc => acc.id === +parsedRateCard.creditToTCSAccount.account
           );
-          parsedRateCard.creditToTCSAccount.accountName = tcsGLAccount?.accountName || '-';
+          parsedRateCard.creditToTCSAccount.accountName = tcsGLAccount?.name || '-';
         }
 
         this.formattedRateCard = parsedRateCard;
-        op.toggle(event);
+        this.dialogService.open(SettlementRateCardDetailsComponent, {
+          header: 'Rate Card Details',
+          width: '50%',
+          data: { rateCard: this.formattedRateCard },
+          baseZIndex: 10000,
+          contentStyle: { "max-height": "500px", "overflow": "auto" }
+        });
       }
     } catch (error) {
       this.alertService.showCommonAlertMessage('Invalid rate card format', 'ERROR');
