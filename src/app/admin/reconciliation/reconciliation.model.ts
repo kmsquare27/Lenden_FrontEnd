@@ -33,9 +33,12 @@ export class IAggregatorReportFilter extends QueryModel {
   );
   toDate?: string = formatDate(new Date());
   // toWalletAccount?: string;
+
   transactionRefNo?: string | null;
   transactionStatus?: string | null;
   amount?: string | null;
+
+  isReconcile?: boolean | null;
 }
 
 
@@ -44,4 +47,9 @@ export const TRANSACTION_STATUS = [
   { value: 'PENDING', label: 'Pending' },
   { value: 'FAILED', label: 'Failed' },
   { value: 'REVERSE', label: 'Reverse' },
+];
+
+export const RECONCILIATION_STATUS = [
+  { value: true, label: 'Reconciled' },
+  { value: false, label: 'No Reconciled' },
 ];

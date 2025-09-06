@@ -15,6 +15,7 @@ import { TransactionFeatureService } from '../../transaction/transaction-feature
 import { AggregatorTransactionReportDetailsComponent } from '../aggregator-transaction-report-details/aggregator-transaction-report-details.component';
 import {
   IAggregatorReportFilter,
+  RECONCILIATION_STATUS,
   TRANSACTION_STATUS,
 } from '../reconciliation.model';
 import { ReconciliationService } from '../reconciliation.service';
@@ -36,6 +37,8 @@ export class AggregatorTransactionReportComponent {
   ];
   transactionFeatures: any[] | any;
   transactionStatus: any[] | any = [...TRANSACTION_STATUS];
+  reconciliationStatus: any[] | any = RECONCILIATION_STATUS;
+
   ref: DynamicDialogRef | undefined;
   isExporting: boolean = false;
   private isResetting = false;
@@ -186,6 +189,8 @@ export class AggregatorTransactionReportComponent {
   onFilter(op: OverlayPanel, event: any) {
     event.preventDefault();
     if (
+      this.queryModel.transactionRefNo ||
+      this.queryModel.isReconcile !== null ||
       this.queryModel.fromDate ||
       this.queryModel.toDate ||
       this.queryModel.fromWalletAccount ||
@@ -227,20 +232,34 @@ export class AggregatorTransactionReportComponent {
     saveAs(file);
   }
 
-  getSettlementStatusDisplay(settlementStatus: boolean | null): string {
-    if (settlementStatus === null || settlementStatus === undefined) {
-      return '⏳ Pending';
-    }
-    return settlementStatus ? 'Settled' : 'Not Settled';
-  }
-
-  getSettlementStatusClass(settlementStatus: boolean | null): string {
-    if (settlementStatus === null || settlementStatus === undefined) {
+  getBooleanStatusClass(status: boolean | null): string {
+    if (status === null || status === undefined) {
       return '';
     }
-    return settlementStatus
-      ? 'text-green-600 font-semibold'
-      : 'text-yellow-600 font-semibold';
+    return status
+      ? 'px-2 py-1 text-sm rounded-full text-white bg-success'
+      : 'px-2 py-1 text-sm rounded-full text-white bg-danger';
+  }
+
+  getTransactionStatusClass(status: string | null): string {
+    let sts = '';
+    switch (status) {
+      case 'PENDING':
+        sts = "px-2 py-1 text-sm rounded-full text-white bg-primary";
+        break;
+      case 'SUCCESS':
+        sts = "px-2 py-1 text-sm rounded-full text-white bg-success";
+        break;
+      case 'FAILED':
+        sts = "px-2 py-1 text-sm rounded-full text-white bg-danger";
+        break;
+
+      default:
+        sts = "px-2 py-1 text-sm rounded-full text-white bg-gray-500";
+        break;
+    }
+
+    return sts;
   }
 
   retryTransaction(transactionRefNo: string) {
