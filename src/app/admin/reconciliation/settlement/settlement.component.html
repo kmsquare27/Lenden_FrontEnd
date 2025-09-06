@@ -18,7 +18,8 @@
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
-        <th>Settlement Config. Name</th>
+        <th>SL</th>
+        <!-- <th>Settlement Config. Name</th> -->
         <th>Feature Name</th>
         <th>Feature Code</th>
         <th>Liability Account</th>
@@ -38,15 +39,15 @@
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-settlement>
       <tr>
-        <!-- <td>{{ i + 1 }}</td> -->
-        <td class="min-w-[200px] max-w-[200px]">
+        <td>{{ i + 1 }}</td>
+        <!-- <td class="min-w-[200px] max-w-[200px]">
           <div class="text-cell"
             [pTooltip]="settlement?.configName?.length > 30 ? settlement?.configName : null"
             tooltipPosition="top" [showDelay]="300">
             {{ settlement?.configName | slice:0:30 }}
             <span *ngIf="settlement?.configName?.length > 30">...</span>
           </div>
-        </td>
+        </td> -->
         <td class="min-w-[200px] max-w-[200px]">
           <div class="text-cell"
             [pTooltip]="settlement?.transactionFeatureName?.length > 30 ? settlement?.transactionFeatureName : null"

@@ -13,6 +13,7 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
+import { AccountService } from 'src/app/auth/account.service';
 
 @Component({
   selector: 'app-settlement-component-form',
@@ -35,6 +36,7 @@ export class SettlementComponentFormComponent implements OnInit {
   transactionFeatures: any[] = [];
   glAccounts: any[] = [];
   isLoadingGlAccounts = true;
+  username = '';
 
   constructor(
     private fb: FormBuilder,
@@ -43,7 +45,8 @@ export class SettlementComponentFormComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private alertService: AlertService,
-    private tempRequestService: TempRequestService
+    private tempRequestService: TempRequestService,
+    private accService: AccountService
   ) {
     this.settlementForm = this.fb.group({
       configurationName: ['', [Validators.required, Validators.minLength(3)]],
@@ -58,6 +61,12 @@ export class SettlementComponentFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadDropDownData();
+
+    this.accService.identity().subscribe((account: any) => {
+      if (account) {
+        this.username = account?.userName || account?.data?.username || '';
+      }
+    });
 
     // // Dynamically add/remove transactionFee control
     // this.settlementForm
@@ -212,12 +221,13 @@ export class SettlementComponentFormComponent implements OnInit {
             },
           });
       } else {
-        const displayData = JSON.stringify(payload);
+        const payloadWithCreatedInfo = {...payload, createdBy: this.username, createdDate: new Date() };
+        const displayData = JSON.stringify(payloadWithCreatedInfo);
         const remarksDetails = 'Settlement configuration created';
 
         this.settlementService
           .createSettlementConfiguration(
-            payload as any,
+            payloadWithCreatedInfo as any,
             displayData,
             remarksDetails
           )

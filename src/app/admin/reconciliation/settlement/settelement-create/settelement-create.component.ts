@@ -158,7 +158,6 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   }
 
   onConfigChange(event: any) {
-    console.log(event);
     this.settlementConfigService.getSettlementConfigDetailsById(event.value).pipe(
       takeUntil(this.unsubscribr$)
     ).subscribe({
