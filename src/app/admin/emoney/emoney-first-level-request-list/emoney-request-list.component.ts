@@ -282,7 +282,7 @@ export class EmoneyRequestListComponent {
         status: 5,
         comments: this.remarks,
       };
-      this.emoneyService.updateStatus(payload).subscribe({
+      this.emoneyService.updateFirstLevelEmoneyStatus(payload).subscribe({
         next: (res) => {
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
