@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { ReconciliationService } from '../reconciliation.service';
 import { AggregatorTransactionSummaryDTOList } from './aggregator-trasaction-summary.interface';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
@@ -7,13 +6,16 @@ import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { isAfter, addDays, format } from 'date-fns';
-import { CommonService } from 'src/app/shared/services/common.service';
 import * as saveAs from 'file-saver';
+import { ConfirmationService } from 'primeng/api';
+
+const MAX_DATE_RANGE = 30;
 
 @Component({
   selector: 'app-aggregator-transaction-summary',
   templateUrl: './aggregator-transaction-summary.component.html',
   styleUrls: ['./aggregator-transaction-summary.component.scss'],
+  providers: [ConfirmationService],
 })
 export class AggregatorTransactionSummaryComponent implements OnInit {
   summaryData: AggregatorTransactionSummaryDTOList[] = [];
@@ -36,8 +38,7 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
     private reconciliationService: ReconciliationService,
     private alertService: AlertService,
     private fb: FormBuilder,
-    private commonService: CommonService,
-    private router: Router
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
@@ -48,7 +49,7 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
     this.$unsubscribe.next(true);
     this.$unsubscribe.complete();
 
-    Object.values(this.timeouts).forEach(timeout => {
+    Object.values(this.timeouts).forEach((timeout) => {
       clearTimeout(timeout);
     });
     this.timeouts = {};
@@ -81,11 +82,11 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
       return;
     }
 
-    let nextSevenDays = addDays(value, 6);
-    if (isAfter(nextSevenDays, new Date())) {
-      nextSevenDays = new Date();
+    let nextNumberDays = addDays(value, MAX_DATE_RANGE);
+    if (isAfter(nextNumberDays, new Date())) {
+      nextNumberDays = new Date();
     }
-    this.maxTodate = new Date(nextSevenDays);
+    this.maxTodate = new Date(nextNumberDays);
     this.minTodate = new Date(value);
   }
 
@@ -181,7 +182,7 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
     });
   }
 
-  onTriggerSummary(event: any) {
+  onTrigger(event: any, date?: string, featureCode?: string) {
     event.preventDefault();
 
     if (!this.dateForm.valid) {
@@ -190,29 +191,53 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
       );
       return;
     }
-    const fromDate = this.dateForm.get('fromDate')?.value;
-    const toDate = this.dateForm.get('toDate')?.value;
 
-    this.queryModel.fromDate = fromDate ? format(fromDate, 'yyyy-MM-dd') : null;
-    this.queryModel.toDate = toDate ? format(toDate, 'yyyy-MM-dd') : null;
-
-    this.reconciliationService.triggerSummaryData(this.queryModel).subscribe({
-      next: (res: any) => {
-        if (res.responseCode == 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.data || res.responseMessage,
-            res.responseCode
-          );
-          return;
-        }
+    this.confirmationService.confirm({
+      message: 'Are you sure that you want to proceed?',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.triggerReconciliation(date, featureCode);
       },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
+      reject: () => {},
     });
+  }
+
+  private triggerReconciliation(date?: string, featureCode?: string) {
+    if (date && featureCode) {
+      this.queryModel.fromDate = date;
+      this.queryModel.toDate = date;
+      this.queryModel.featureCode = featureCode;
+    } else {
+      const fromDate = this.dateForm.get('fromDate')?.value;
+      const toDate = this.dateForm.get('toDate')?.value;
+
+      this.queryModel.fromDate = fromDate
+        ? format(fromDate, 'yyyy-MM-dd')
+        : null;
+      this.queryModel.toDate = toDate ? format(toDate, 'yyyy-MM-dd') : null;
+    }
+
+    this.reconciliationService
+      .triggerSummaryData(this.queryModel)
+      .subscribe({
+        next: (res: any) => {
+          if (res.responseCode == 'S100000') {
+            this.alertService.showCommonAlertMessage(
+              res.data || res.responseMessage,
+              res.responseCode
+            );
+
+            this.getSummaryData();
+            return;
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 
   private downloadFile(res: any) {
@@ -362,7 +387,7 @@ export class AggregatorTransactionSummaryComponent implements OnInit {
             status: item.status,
             reconciliationDate: item.reconciliationDate,
             totalUnreconciledCount: item.totalUnReconciledCount,
-            noOfMismatcheTransaction: item.numberOfMismatchTransaction
+            noOfMismatcheTransaction: item.numberOfMismatchTransaction,
           };
         });
     });

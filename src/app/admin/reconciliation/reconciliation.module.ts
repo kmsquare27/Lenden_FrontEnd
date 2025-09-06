@@ -23,6 +23,7 @@ import { PanelModule } from 'primeng/panel';
 import { AggregatorTransactionMismatchComponent } from './aggregator-transaction-mismatch/aggregator-transaction-mismatch.component';
 import { AggregatorTransactionMismatchDetailsComponent } from './aggregator-transaction-mismatch-details/aggregator-transaction-mismatch-details.component';
 import { TagModule } from 'primeng/tag';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @NgModule({
   declarations: [
@@ -52,6 +53,7 @@ import { TagModule } from 'primeng/tag';
     ReconciliationRoutingModule,
     SharedModule,
     DialogModule,
+    ConfirmDialogModule
   ],
 })
 export class ReconciliationModule {}

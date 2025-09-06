@@ -33,9 +33,7 @@
           </div>
         </form>
       </div>
-      <p-button icon="pi pi-refresh" label="Trigger"
-        (onClick)="onTriggerSummary($event)"></p-button>
-      <p-button icon="pi pi-file-export" label="Export"
+      <p-button icon="pi pi-file-export" label="Export" styleClass="p-button-help"
         (onClick)="onDownloadSummary($event)"></p-button>
     </div>
   </section>
@@ -53,10 +51,13 @@
               <span class="vertical-align-middle">{{ (billerSummaryItem?.value || []).length ?
                 billerSummaryItem.value[0]?.['billerName'] : ''}}</span>
               <span class="text-muted">{{ ' ('+ billerSummaryItem.key + ')'}}</span>
-              <p-button icon="pi pi-copy" styleClass="p-button-rounded p-button-secondary p-button-text"
-              ngxClipboard [cbContent]="billerSummaryItem.key" (cbOnSuccess)="showCopiedMessage(billerSummaryItem.key)"
-              (click)="$event.stopPropagation()"></p-button>
-              <span *ngIf="copiedItems[billerSummaryItem.key]" class="text-sm text-secondary animate-fade-out">Copied!</span>
+              <p-button icon="pi pi-copy"
+                styleClass="p-button-rounded p-button-secondary p-button-text" ngxClipboard
+                [cbContent]="billerSummaryItem.key"
+                (cbOnSuccess)="showCopiedMessage(billerSummaryItem.key)"
+                (click)="$event.stopPropagation()"></p-button>
+              <span *ngIf="copiedItems[billerSummaryItem.key]"
+                class="text-sm text-secondary animate-fade-out">Copied!</span>
             </span>
           </div>
         </ng-template>
@@ -71,7 +72,8 @@
                       <span class="vertical-align-middle">{{ biller.reconciliationDate }}</span>
                     </span>
                     <span>
-                      <p-button styleClass="p-button-outlined p-button-danger" pTooltip="View Mismatches" pTooltipPosition="top"
+                      <p-button styleClass="p-button-outlined p-button-danger"
+                        pTooltip="View Mismatches" pTooltipPosition="top"
                         *ngIf="biller.noOfMismatcheTransaction > 0;else noLinkBtn"
                         (onClick)="navigateToMismatch(biller.reconciliationDate, billerSummaryItem.key)">
                         <i class="pi pi-info-circle mr-1"></i>
@@ -113,7 +115,8 @@
                       <ng-container *ngIf="biller.status == 'Pending'">
                         <i class="pi pi-exclamation-circle text-warning"></i>
                       </ng-container>
-                      <ng-container *ngIf="biller.status == 'InCompleted' || biller.status == 'Unreconciled'">
+                      <ng-container
+                        *ngIf="biller.status == 'InCompleted' || biller.status == 'Unreconciled' || biller.status == 'Failed' || biller.status == 'Reconciliation_Failed'">
                         <i class="pi pi-times-circle text-danger"></i>
                       </ng-container>
                     </span>
@@ -215,6 +218,12 @@
                         </tr>
                       </tbody>
                     </table>
+                    <div class="flex justify-end my-3" *ngIf="biller.status !== 'Reconciled'">
+                      <p-button icon="pi pi-refresh" label="Trigger" styleClass="p-button-primary p-button-outlined"
+                        pTooltip="{{'Trigger for ' + billerSummaryItem.value[0]?.['billerName'] + ' on ' + biller.reconciliationDate}}"
+                        tooltipPosition="left"
+                        (onClick)="onTrigger($event, biller.reconciliationDate, billerSummaryItem.key)"></p-button>
+                    </div>
                   </div>
                 </ng-template>
               </p-accordionTab>
@@ -230,6 +239,10 @@
       </h3>
     </div>
   </ng-template>
+  <div class="flex justify-end mt-1" *ngIf="dateForm.valid">
+    <p-button icon="pi pi-refresh" label="Trigger" styleClass="p-button-secondary"
+      (onClick)="onTrigger($event)"></p-button>
+  </div>
 </div>
 
 
@@ -243,6 +256,10 @@
       class="p-ripple p-element p-button-text p-button p-component">
       Last 7 days
     </button>
+    <button type="button" (click)="setDays(30)"
+      class="p-ripple p-element p-button-text p-button p-component">
+      Last 30 days
+    </button>
     <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">
       Reset
     </button>
@@ -252,3 +269,13 @@
               <i class="pi pi-calculator mr-2"></i>
               <span class="vertical-align-middle">Total Unreconciled Count {{biller.totalUnreconciledCount}}</span>
             </span> -->
+<p-confirmDialog #cd [style]="{width: '400px'}">
+  <ng-template pTemplate="header">
+    <h3 class="text-2xl font-semibold">Confirmation</h3>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <p-button icon="pi pi-times" styleClass="p-button-outlined p-button-danger" label="No"
+      (onClick)="cd.reject()"></p-button>
+    <p-button icon="pi pi-check" label="Yes" (onClick)="cd.accept()"></p-button>
+  </ng-template>
+</p-confirmDialog>
