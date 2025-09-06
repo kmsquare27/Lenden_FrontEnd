@@ -1,0 +1,51 @@
+    <div class="p-3">
+      <div class="grid">
+        <div class="col-12">
+          <h5 class="mb-2">Debit From Liability Account</h5>
+          <p-table [value]="[rateCard?.debitFromLiabilityAccount]" [tableStyle]="{ 'min-width': '500px' }">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Account Type</th>
+                <th>Account Number</th>
+                <th>Account Name</th>
+                <th>Transaction Type</th>
+                <th>Equation</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-account>
+              <tr>
+                <td>{{account?.accountType}}</td>
+                <td>{{account?.account}}</td>
+                <td>{{account?.accountName}}</td>
+                <td>{{account?.transactionType}}</td>
+                <td>{{account?.equation}}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+
+        <div class="col-12 mt-3">
+          <h5 class="mb-2">Credit To TCS Account</h5>
+          <p-table [value]="[rateCard?.creditToTCSAccount]" [tableStyle]="{ 'min-width': '500px' }">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Account Type</th>
+                <th>Account Number</th>
+                <th>Account Name</th>
+                <th>Transaction Type</th>
+                <th>Equation</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-account>
+              <tr>
+                <td>{{account?.accountType}}</td>
+                <td>{{account?.account}}</td>
+                <td>{{account?.accountName}}</td>
+                <td>{{account?.transactionType}}</td>
+                <td>{{account?.equation}}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+    </div>

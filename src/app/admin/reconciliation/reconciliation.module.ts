@@ -16,6 +16,7 @@ import { SettlementComponent } from './settlement/settlement.component';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
 import { SettelementCreateComponent } from './settlement/settelement-create/settelement-create.component';
+import { SettlementRateCardDetailsComponent } from './settlement/settlement-rate-card-details/settlement-rate-card-details.component';
 @NgModule({
   declarations: [
     ReconciliationMerchantListComponent,
@@ -26,7 +27,8 @@ import { SettelementCreateComponent } from './settlement/settelement-create/sett
     AggregatorTransactionReportComponent,
     AggregatorTransactionReportDetailsComponent,
     SettlementComponent,
-    SettelementCreateComponent
+    SettelementCreateComponent,
+    SettlementRateCardDetailsComponent
   ],
   imports: [
     CheckboxModule,
