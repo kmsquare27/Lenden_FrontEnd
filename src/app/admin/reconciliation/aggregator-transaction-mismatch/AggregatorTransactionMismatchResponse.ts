@@ -1,7 +1,12 @@
+export enum TransactionStatus {
+  Success = "SUCCESS",
+  Failed = "FAILED",
+}
+
 export interface AggregatorTransactionMismatchDataResponse {
-  data: AggregatorTransactionMismatchResponse;
-  responseCode: string;
+  responseCode:    string;
   responseMessage: string;
+  data:            AggregatorTransactionMismatchResponse;
 }
 
 export interface AggregatorTransactionMismatchResponse {
@@ -13,9 +18,9 @@ export interface AggregatorTransactionMismatchResponse {
 }
 
 export interface AggregatorTransactionMismatch {
-  id:                               number | null;
-  featureName:                      string | null;
-  featureCode:                      string | null;
+  id:                               number;
+  featureCode:                      string;
+  featureName:                      string;
   aggregatorRefId:                  string | null;
   middlewareAggregatorRefId:        string | null;
   billerTransactionRefNo:           string | null;
@@ -26,22 +31,18 @@ export interface AggregatorTransactionMismatch {
   middlewareWalletAccount:          string | null;
   transactionAmount:                number | null;
   middlewareTransactionAmount:      number | null;
-  transactionStatus:                TransactionStatus;
-  middlewareTransactionStatus:      TransactionStatus;
-  middlewareTransactionDateStr:     Date | null;
+  transactionStatus:                string | null;
+  middlewareTransactionStatus:      string | null;
+  middlewareTransactionDate:        Date | null;
   transactionDate:                  Date | null;
-  mismatchReason:                   null | null;
-  reconciliationDate:               null | null;
+  reconciliationDate:               Date | null;
   createdAt:                        Date | null;
-  resolved:                         boolean | null;
-  resolutionNotes:                  null | null;
-  resolvedAt:                       null | null;
-  resolvedBy:                       null | null;
+  acknowledged:                     boolean;
+  remarks:                          string | null;
+  acknowledgedAt:                   Date | null;
+  acknowledgedBy:                   Date | null;
   version:                          number | null;
 }
 
-export enum TransactionStatus {
-  Success = "SUCCESS",
-  Failed = "FAILED",
-}
+
 

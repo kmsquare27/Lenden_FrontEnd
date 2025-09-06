@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -15,8 +15,10 @@ import {
 } from './AggregatorTransactionMismatchResponse';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
-import { addDays, format } from 'date-fns';
+import { addDays, format, isAfter } from 'date-fns';
 import * as saveAs from 'file-saver';
+
+const MAX_DAYS_RANGE = 30;
 
 @Component({
   selector: 'app-aggregator-transaction-mismatch',
@@ -37,6 +39,7 @@ export class AggregatorTransactionMismatchComponent
   dateForm!: FormGroup;
   today: Date = new Date();
   maxTodate: Date = new Date();
+  minTodate: Date = new Date();
   transactionStatus: any[] | any = [
     { value: false, label: 'Not Resolved' },
     { value: true, label: 'Resolved' },
@@ -49,7 +52,8 @@ export class AggregatorTransactionMismatchComponent
     private alertService: AlertService,
     private dialogService: DialogService,
     private fb: FormBuilder,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -64,6 +68,7 @@ export class AggregatorTransactionMismatchComponent
 
         if (date) {
           this.dateForm.get('fromDate')?.setValue(new Date(date));
+          this.dateForm.get('toDate')?.setValue(new Date(date));
 
           const fromDate = new Date(date);
           this.queryModel.fromDate = this.commonService.formatDate(fromDate);
@@ -86,24 +91,25 @@ export class AggregatorTransactionMismatchComponent
   initializeForm() {
     this.dateForm = this.fb.group({
       fromDate: [null, Validators.required],
-      // toDate: [null, Validators.required] // TODO for single date selection temporary
+      toDate: [null, Validators.required]
     });
   }
 
-  // setMaxToDate() {
-  //   const value = this.dateForm.get('fromDate')?.value;
-  //   this.dateForm.get('toDate')?.setValue(null);
+  setMaxToDate() {
+    const value = this.dateForm.get('fromDate')?.value;
+    this.dateForm.get('toDate')?.setValue(null);
 
-  //   if (!value) {
-  //     return;
-  //   }
+    if (!value) {
+      return;
+    }
 
-  //   let nextSevenDays = addDays(value, 6);
-  //   if (isAfter(nextSevenDays, new Date())) {
-  //     nextSevenDays = new Date();
-  //   }
-  //   this.maxTodate = new Date(nextSevenDays);
-  // }
+    let nextNumberDays = addDays(value, MAX_DAYS_RANGE);
+    if (isAfter(nextNumberDays, new Date())) {
+      nextNumberDays = new Date();
+    }
+    this.maxTodate = new Date(nextNumberDays);
+    this.minTodate = new Date(value);
+  }
 
   onSearch(event: any) {
     event.preventDefault();
@@ -111,8 +117,8 @@ export class AggregatorTransactionMismatchComponent
 
     if (this.dateForm.valid) {
       const fromDate = this.dateForm.get('fromDate')?.value;
-      // const toDate = this.dateForm.get('toDate')?.value; TODO for single date selection temporary
-      const toDate = fromDate;
+      const toDate = this.dateForm.get('toDate')?.value;
+      // const toDate = fromDate;
 
       this.queryModel.fromDate = fromDate
         ? this.commonService.formatDate(fromDate)
@@ -199,8 +205,8 @@ export class AggregatorTransactionMismatchComponent
   }
 
   applyFilter(hideOverlay: boolean = true) {
+    // this.queryModel.walletAccount ||
     if (
-      this.queryModel.walletAccount ||
       this.queryModel.featureCode ||
       this.queryModel.isResolved ||
       this.queryModel.transactionAmount ||
@@ -217,8 +223,8 @@ export class AggregatorTransactionMismatchComponent
 
       if (this.dateForm.valid) {
         const fromDate = this.dateForm.get('fromDate')?.value;
-        const toDate = fromDate;
-        // const toDate = this.dateForm.get('toDate')?.value;
+        // const toDate = fromDate;
+        const toDate = this.dateForm.get('toDate')?.value;
 
         this.queryModel.fromDate = fromDate
           ? this.commonService.formatDate(fromDate)
@@ -245,8 +251,8 @@ export class AggregatorTransactionMismatchComponent
 
     if (this.dateForm.valid) {
       const fromDate = this.dateForm.get('fromDate')?.value;
-      const toDate = fromDate;
-      // const toDate = this.dateForm.get('toDate')?.value;
+      // const toDate = fromDate;
+      const toDate = this.dateForm.get('toDate')?.value;
 
       this.queryModel.fromDate = fromDate
         ? this.commonService.formatDate(fromDate)
@@ -258,6 +264,12 @@ export class AggregatorTransactionMismatchComponent
     }
 
     if (this.dataTable) {
+      // Clear query parameters without navigating away from the current page
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: {},
+        replaceUrl: true
+      });
       this.dataTable.reset();
     }
     this.isResetting = false;
@@ -293,8 +305,8 @@ export class AggregatorTransactionMismatchComponent
       return;
     }
     const fromDate = this.dateForm.get('fromDate')?.value;
-    // const toDate = this.dateForm.get('toDate')?.value; TODO for single date selection temporary
-    const toDate = fromDate;
+    const toDate = this.dateForm.get('toDate')?.value;
+    // const toDate = fromDate;
 
     this.queryModel.fromDate = fromDate ? format(fromDate, 'yyyy-MM-dd') : null;
     this.queryModel.toDate = toDate ? format(toDate, 'yyyy-MM-dd') : null;

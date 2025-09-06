@@ -1,39 +1,38 @@
 <div class="card">
   <section class="limit-list-header flex justify-between items-center mb-2">
-    <div class="col-6 text-left text-xl">
+    <div class="text-left text-xl">
       <h3>Aggregator Transaction Mismatch</h3>
     </div>
-    <div class="user-list-header__action col-6 text-right flex items-center justify-end gap-2">
+    <div class="user-list-header__action text-right flex items-center justify-end gap-2">
       <form [formGroup]="dateForm" (ngSubmit)="onSearch($event)">
         <div class="flex gap-2 items-center justify-end">
           <div class="flex flex-col">
             <span class="p-float-label">
               <p-calendar formControlName="fromDate" [showIcon]="true" appendTo="body"
-                dateFormat="yy-mm-dd" [maxDate]="today" >
-                <!-- (onSelect)="setMaxToDate()" -->
+                dateFormat="yy-mm-dd" [maxDate]="today" (onSelect)="setMaxToDate()">
                   <ng-template pTemplate="footer">
                     <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
                   </ng-template>
               </p-calendar>
-              <label htmlFor="fromDate">Date</label>
+              <label htmlFor="fromDate">From Date</label>
             </span>
           </div>
-          <!-- <div class="flex flex-col">
+          <div class="flex flex-col">
             <span class="p-float-label">
               <p-calendar formControlName="toDate" [showIcon]="true" appendTo="body"
-                dateFormat="yy-mm-dd" [maxDate]="maxTodate">
+                dateFormat="yy-mm-dd" [maxDate]="maxTodate" [minDate]="minTodate">
                   <ng-template pTemplate="footer">
                     <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
                   </ng-template>
               </p-calendar>
               <label htmlFor="toDate">To Date</label>
             </span>
-          </div> -->
+          </div>
           <p-button icon="pi pi-search" label="Search" type="submit"></p-button>
         </div>
       </form>
-      <p-button icon="pi pi-file-export" label="Export" (onClick)="onDownloadMismatch($event)"></p-button>
-      <p-button icon="pi pi-filter" pTooltip="Filter" tooltipPosition="top" [disabled]="dateForm.invalid" (onClick)="op.toggle($event)"></p-button>
+      <p-button icon="pi pi-filter" styleClass="p-button-outlined" label="Filter" [disabled]="dateForm.invalid" (onClick)="op.toggle($event)"></p-button>
+      <p-button icon="pi pi-file-export" styleClass="p-button-help" label="Export" (onClick)="onDownloadMismatch($event)"></p-button>
     </div>
   </section>
 
@@ -48,18 +47,18 @@
         <tr>
           <th pFrozenColumn>Feature Name</th>
           <th>Feature Code</th>
-          <th>Wallet Account</th>
-          <th>Middleware Wallet Account</th>
-          <th>Aggregator Ref ID</th>
-          <th>Middleware Aggregator Ref ID</th>
-          <!-- <th>Biller Transaction Ref No</th>
-          <th>Middleware Biller Transaction Ref No</th> -->
+          <!-- <th>Wallet Account</th> -->
+          <th>Euphoria Wallet Account</th>
+          <!-- <th>Aggregator Ref ID</th> -->
+          <!-- <th>Middleware Aggregator Ref ID</th> -->
+          <th>Biller Transaction Ref No</th>
+          <!-- <th>Middleware Biller Transaction Ref No</th> -->
           <th>Transaction Amount</th>
-          <th>Middleware Transaction Amount</th>
+          <th>Euphoria Transaction Amount</th>
           <th>Transaction Date</th>
-          <th>Middleware Transaction Date</th>
-          <!-- <th>Transaction Status</th>
-          <th>Middleware Transaction Status</th> -->
+          <th>Euphoria Transaction Date</th>
+          <th>Transaction Status</th>
+          <th>Euphoria Transaction Status</th>
           <th>Status</th>
           <th>Action</th>
         </tr>
@@ -67,13 +66,14 @@
       <ng-template pTemplate="body" let-i="rowIndex" let-transaction>
         <tr>
           <td class="min-w-[150px]" pFrozenColumn>{{transaction?.featureName}}</td>
-          <td class="min-w-[150px]">{{transaction?.featureCode}}</td>
-          <td class="min-w-[150px]">{{transaction?.walletAccount}}</td>
-          <td class="min-w-[150px]">{{transaction?.middlewareWalletAccount}}</td>
-          <td class="min-w-[150px]">{{transaction?.aggregatorRefId}}</td>
-          <td class="min-w-[150px]">{{transaction?.middlewareAggregatorRefId}}</td>
-          <!-- <td class="min-w-[150px]">{{transaction?.billerTransactionRefNo}}</td>
-          <td class="min-w-[150px]">{{transaction?.middlewareBillerTransactionRefNo}}</td> -->
+          <td class="min-w-[150px]" [appTruncateCopy]="transaction?.featureCode" [truncateLength]="30"
+          [pTooltip]="transaction?.featureCode?.length > 30 ? transaction?.featureCode : null"></td>
+          <!-- <td class="min-w-[150px]">{{transaction?.walletAccount}}</td> -->
+          <td class="min-w-[150px]">{{transaction?.middlewareWalletAccount || '-'}}</td>
+          <!-- <td class="min-w-[150px]">{{transaction?.aggregatorRefId || '-'}}</td> -->
+          <!-- <td class="min-w-[150px]">{{transaction?.middlewareAggregatorRefId || '-'}}</td> -->
+          <td class="min-w-[150px]">{{transaction?.billerTransactionRefNo || '-'}}</td>
+          <!-- <td class="min-w-[150px]">{{transaction?.middlewareBillerTransactionRefNo}}</td> -->
           <td class="min-w-[200px] text-right">
             {{formatNumberWithFourDecimals(transaction?.transactionAmount)}}</td>
           <td class="min-w-[200px] text-right">
@@ -84,14 +84,24 @@
           </td>
           <td class="min-w-[150px]">
             <ng-container
-              *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.middlewareTransactionDateStr}"></ng-container>
+              *ngTemplateOutlet="dateTemplate; context: {$implicit: transaction?.middlewareTransactionDate}"></ng-container>
           </td>
-          <!-- <td class="min-w-[150px]">{{transaction?.transactionStatus}}</td>
-          <td class="min-w-[150px]">{{transaction?.middlewareTransactionStatus}}</td> -->
           <td class="min-w-[150px]">
-            <p-tag [severity]="transaction?.resolved ? 'success' : 'danger'">
-              {{transaction?.resolved ? 'Resolved' : 'Not Resolved'}}
-            </p-tag>
+            <span *ngIf="transaction?.transactionStatus;else noStatusFound" [ngClass]="transaction?.transactionStatus == 'SUCCESS' ? 'px-2 py-1 rounded-full bg-success text-white text-sm text-nowrap font-semibold' : 'px-2 py-1 rounded-full bg-danger text-white text-sm text-nowrap font-semibold'">
+              {{transaction?.transactionStatus}}
+            </span>
+            <ng-template #noStatusFound>-</ng-template>
+          </td>
+          <td class="min-w-[150px]">
+            <span *ngIf="transaction?.middlewareTransactionStatus;else noMidStatusFound"  [ngClass]="transaction?.middlewareTransactionStatus == 'SUCCESS' ? 'px-2 py-1 rounded-full bg-success text-white text-sm text-nowrap font-semibold' : 'px-2 py-1 rounded-full bg-danger text-white text-sm text-nowrap font-semibold'">
+              {{transaction?.middlewareTransactionStatus}}
+            </span>
+            <ng-template #noMidStatusFound>-</ng-template>
+          </td>
+          <td class="min-w-[150px]">
+            <div [ngClass]="transaction?.acknowledged ? 'px-2 py-1 rounded-full text-white bg-success text-sm text-nowrap font-semibold' : 'px-2 py-1 text-white rounded-full bg-warning text-sm text-nowrap font-semibold'">
+              {{transaction?.acknowledged ? 'Acknowledged' : 'Not Acknowledged'}}
+            </div>
           </td>
           <td class="min-w-[80px]">
             <button pButton pRipple icon="pi pi-external-link" pTooltip="View Details"
@@ -117,7 +127,7 @@
     </small>
   </ng-container>
   <ng-template #notFound>
-    --
+    -
   </ng-template>
 </ng-template>
 
@@ -130,13 +140,20 @@
     >
       Today
     </button>
-    <!-- <button TODO Temporary only single date allowed
+    <button
       type="button"
       (click)="setDays(6)"
       class="p-ripple p-element p-button-text p-button p-component"
     >
       Last 7 days
-    </button> -->
+    </button>
+    <button
+      type="button"
+      (click)="setDays(30)"
+      class="p-ripple p-element p-button-text p-button p-component"
+    >
+      Last 30 days
+    </button>
     <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">
       Reset
     </button>
@@ -148,12 +165,12 @@
   <ng-template pTemplate>
     <div class="col-12 form-container">
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+        <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="walletAccount">Wallet Account</label>
           <input pInputText placeholder="Filter by account number" id="walletAccount"
             type="text" [(ngModel)]="queryModel.walletAccount"
             (ngModelChange)="queryModel.walletAccount = $event.trim()" />
-        </div>
+        </div> -->
         <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="middlewareWalletAccount">Middleware Wallet Account</label>
           <input pInputText placeholder="Filter by account number" id="middlewareWalletAccount"
@@ -167,7 +184,7 @@
             (ngModelChange)="queryModel.featureCode = $event.trim()" />
         </div>
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="isResolved">Resolved Status</label>
+          <label htmlFor="isResolved">Acknowledge Status</label>
           <p-dropdown [options]="transactionStatus" [filter]="false" placeholder="Select status"
             optionLabel="label" optionValue="value"
             [(ngModel)]="queryModel.isResolved"></p-dropdown>

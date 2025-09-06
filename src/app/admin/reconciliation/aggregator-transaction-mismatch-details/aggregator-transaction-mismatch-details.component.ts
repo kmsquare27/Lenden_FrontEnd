@@ -15,6 +15,9 @@ export class AggregatorTransactionMismatchDetailsComponent implements OnInit {
 
     remarksControl = new FormControl();
 
+    isCollapsed = false;
+    isCollapsedRec = false;
+
     constructor(
       public dialogConfig: DynamicDialogConfig,
       public ref: DynamicDialogRef,
