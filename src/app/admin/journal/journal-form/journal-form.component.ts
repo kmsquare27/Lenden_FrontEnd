@@ -62,12 +62,12 @@ export class JournalFormComponent {
     let inputValue = event.target.value;
     inputValue = inputValue.replace(/,/g, '');
 
-    const floatRegex = /^\d+(\.\d{0,2})?$/;
+    const floatRegex = /^\d+(\.\d{0,4})?$/;
 
     if (!floatRegex.test(inputValue)) {
       event.target.value = inputValue
         .replace(/[^\d.]/g, '')
-        .replace(/(\.\d{2})\d+$/, '$1');
+        .replace(/(\.\d{4})\d+$/, '$1');
     } else {
       event.target.value = inputValue;
     }
@@ -88,7 +88,7 @@ export class JournalFormComponent {
         ) {
           const numericValue = parseFloat(amountValue.toString());
           if (!isNaN(numericValue)) {
-            amountControl.setValue(numericValue.toString());
+            amountControl.setValue(numericValue.toFixed(4));
           }
         }
       }
