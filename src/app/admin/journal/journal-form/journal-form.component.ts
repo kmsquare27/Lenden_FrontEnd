@@ -59,13 +59,17 @@ export class JournalFormComponent {
   }
 
   validateFloatInput(event: any) {
-    const inputValue = event.target.value;
+    let inputValue = event.target.value;
+    inputValue = inputValue.replace(/,/g, '');
+
     const floatRegex = /^\d+(\.\d{0,2})?$/;
 
     if (!floatRegex.test(inputValue)) {
       event.target.value = inputValue
         .replace(/[^\d.]/g, '')
         .replace(/(\.\d{2})\d+$/, '$1');
+    } else {
+      event.target.value = inputValue;
     }
   }
 
@@ -73,14 +77,18 @@ export class JournalFormComponent {
     formArray.controls.forEach((controlGroup) => {
       const amountControl = controlGroup.get('amount');
       if (amountControl) {
-        const amountValue = amountControl.value;
+        let amountValue = amountControl.value;
+        if (typeof amountValue === 'string') {
+          amountValue = amountValue.replace(/,/g, '');
+        }
+
         if (
           typeof amountValue === 'string' ||
           typeof amountValue === 'number'
         ) {
           const numericValue = parseFloat(amountValue.toString());
           if (!isNaN(numericValue)) {
-            amountControl.setValue(amountValue.toString());
+            amountControl.setValue(numericValue.toString());
           }
         }
       }
@@ -125,6 +133,9 @@ export class JournalFormComponent {
   }
 
   loadData() {
+    this.convertAmountsToFloat(this.journalForm.get('debits') as FormArray);
+    this.convertAmountsToFloat(this.journalForm.get('credits') as FormArray);
+
     this.updatedData = {
       credits: this.journalForm?.value.credits,
       debits: this.journalForm?.value.debits,
@@ -132,15 +143,24 @@ export class JournalFormComponent {
       submittedDate: this.journalForm.value.submittedDate,
     };
 
-    this.journalForm.value.credits[0].glAccountName = this.getGlAccountName(
-      this.journalForm?.value.credits[0].glAccountId
+    const processedCredits = this.journalForm.value.credits.map(
+      (credit: any) => ({
+        ...credit,
+        glAccountName: this.getGlAccountName(credit.glAccountId),
+      })
     );
-    this.journalForm.value.debits[0].glAccountName = this.getGlAccountName(
-      this.journalForm?.value.debits[0].glAccountId
-    );
+
+    const processedDebits = this.journalForm.value.debits.map((debit: any) => ({
+      ...debit,
+      glAccountName: this.getGlAccountName(debit.glAccountId),
+    }));
+
+    this.updatedData.credits = processedCredits;
+    this.updatedData.debits = processedDebits;
+
     this.displayData = JSON.stringify({
-      credits: JSON.stringify(this.journalForm.value.credits[0]),
-      debits: JSON.stringify(this.journalForm.value.debits[0]),
+      credits: JSON.stringify(processedCredits),
+      debits: JSON.stringify(processedDebits),
       referenceNumber: this.journalForm.value.referenceNumber,
       submittedDate: this.journalForm.value.submittedDate,
     });
@@ -196,12 +216,21 @@ export class JournalFormComponent {
     const credits = this.journalForm.get('credits') as FormArray;
 
     const totalDebit = debits.controls.reduce((total, debitGroup) => {
-      const amount = debitGroup.get('amount')!.value || 0;
+      let amount = debitGroup.get('amount')!.value || 0;
+      if (typeof amount === 'string') {
+        amount = amount.replace(/,/g, '');
+      }
+
       return total + parseFloat(amount);
     }, 0);
 
     const totalCredit = credits.controls.reduce((total, creditGroup) => {
-      const amount = creditGroup.get('amount')!.value || 0;
+      let amount = creditGroup.get('amount')!.value || 0;
+
+      if (typeof amount === 'string') {
+        amount = amount.replace(/,/g, '');
+      }
+
       return total + parseFloat(amount);
     }, 0);
 
