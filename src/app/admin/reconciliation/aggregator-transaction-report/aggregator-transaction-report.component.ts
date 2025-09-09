@@ -6,6 +6,7 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
+import { differenceInDays, isAfter, parseISO, startOfToday } from 'date-fns';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -71,6 +72,37 @@ export class AggregatorTransactionReportComponent {
   }
 
   exportAggregatorTransactionReport() {
+    if (!this.queryModel.fromDate || !this.queryModel.toDate) {
+      this.alertService.showCommonAlertMessage(
+        'Please select both From Date and To Date to export the report.',
+        'VALIDATION_ERROR'
+      );
+      return;
+    }
+
+    const fromDate = parseISO(this.queryModel.fromDate);
+    const toDate = parseISO(this.queryModel.toDate);
+    const today = startOfToday();
+
+    if (isAfter(fromDate, today) || isAfter(toDate, today)) {
+      this.alertService.showCommonAlertMessage(
+        'Future dates are not allowed. Please select dates up to today.',
+        'VALIDATION_ERROR'
+      );
+      return;
+    }
+
+    const daysDifference = differenceInDays(toDate, fromDate);
+    const totalDays = daysDifference + 1;
+
+    if (totalDays > 2) {
+      this.alertService.showCommonAlertMessage(
+        'Export is limited to a maximum of 2 days. Please select a smaller date range.',
+        'VALIDATION_ERROR'
+      );
+      return;
+    }
+
     this.isExporting = true;
     const originalPageSize = this.queryModel.pageSize;
     this.queryModel.pageSize = -1;
