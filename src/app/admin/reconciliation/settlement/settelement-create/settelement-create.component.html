@@ -265,8 +265,9 @@
         <dd class="font-semibold text-gray-800 text-right">{{ transactionCount }}</dd>
 
         <dt class="font-medium text-gray-500">Transaction Feature</dt>
-        <dd class="font-semibold text-gray-800 text-right">{{ selectedTransactionFeatureDescription
-          }}</dd>
+        <dd class="font-semibold text-gray-800 text-right">
+          {{ selectedTransactionFeatureDescription }}
+        </dd>
         <dt class="font-medium text-gray-500">Period</dt>
         <dd class="font-semibold text-gray-800 text-right">
           <ng-container *ngIf="formattedLastSettledDate; else uptoDate">

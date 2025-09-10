@@ -162,13 +162,8 @@ export class SettlementComponent implements OnInit {
   }
 
   getStatusClass(status: string): string {
-    // TODO: status will be Success or Failed in string
-    return status.toUpperCase() === 'ACTIVE' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
-  }
-
-  getStatusText(status: string): string {
-    // TODO: status will be Success or Failed in string
-    return status.toUpperCase() === 'ACTIVE' ? 'Success' : 'Failed';
+    if (!status) return '';
+    return status.toLowerCase().includes('success') ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
   }
 
   protected getTransactionFeatureDescription(featureCode: string | undefined): string {
@@ -183,7 +178,7 @@ export class SettlementComponent implements OnInit {
     try {
       if (rateCard) {
         const parsedRateCard = JSON.parse(rateCard);
-        console.log(parsedRateCard);
+        // console.log(parsedRateCard);
 
         if (parsedRateCard.debitFromLiabilityAccount) {
           const liabilityGLAccount = this.glAccounts.find(
