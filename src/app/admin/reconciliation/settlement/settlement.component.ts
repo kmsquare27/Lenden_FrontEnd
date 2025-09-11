@@ -4,7 +4,6 @@ import { ReconciliationService } from '../reconciliation.service';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { Router } from '@angular/router';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { SettlementConfigurationService } from '../../transaction/settlement-configuration/settlement-configuration.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { forkJoin, catchError, of, shareReplay } from 'rxjs';
@@ -12,6 +11,8 @@ import { SettlementList } from './settlement-response.interface';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { DialogService } from 'primeng/dynamicdialog';
 import { SettlementRateCardDetailsComponent } from './settlement-rate-card-details/settlement-rate-card-details.component';
+import { SettlementConfigurationService } from '../../transaction/settlement-configuration/settlement-configuration.service';
+import { isAfter, format } from 'date-fns';
 
 @Component({
   selector: 'app-settlement',
@@ -26,6 +27,8 @@ export class SettlementComponent implements OnInit {
     sortBy: 'id',
     sortOrder: 'desc',
     featureCode: '',
+    startDate: null as Date | string | null,
+    endDate: null as Date | string | null,
   };
   settlementList: SettlementList[] = [];
 
@@ -37,6 +40,10 @@ export class SettlementComponent implements OnInit {
 
   itemsPerPage = ITEMS_PER_PAGE;
   totalSize = 0;
+
+  today: Date = new Date();
+  maxTodate: Date = new Date();
+  minTodate: Date = new Date();
 
   formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   private isInitialized = false;
@@ -141,12 +148,23 @@ export class SettlementComponent implements OnInit {
   }
 
   protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.queryModel.featureCode) {
+    if (this.queryModel.featureCode || (this.queryModel.startDate && this.queryModel.endDate)) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
+      this.queryModel.sortBy = 'id';
+      this.queryModel.sortOrder = 'desc';
+      if (this.queryModel.startDate) {
+        this.queryModel.startDate = format(this.queryModel.startDate, 'yyyy-MM-dd');
+      }
+      if (this.queryModel.endDate) {
+        this.queryModel.endDate = format(this.queryModel.endDate, 'yyyy-MM-dd');
+      }
       this.getList();
       op.hide();
+      return;
     }
+
+    this.alertService.showCommonAlertMessage('Please select at least one filter criteria', 'ERROR');
   }
 
   protected onReset(op: OverlayPanel, event: Event): void {
@@ -156,6 +174,8 @@ export class SettlementComponent implements OnInit {
       sortBy: 'id',
       sortOrder: 'desc',
       featureCode: '',
+      startDate: null,
+      endDate: null,
     };
     this.getList();
     op.hide();
@@ -208,4 +228,23 @@ export class SettlementComponent implements OnInit {
     }
   }
 
+  setMaxToDate() {
+    const value = this.queryModel.startDate;
+    this.queryModel.endDate = null;
+
+    if (!value) {
+      return;
+    }
+
+    if (isAfter(value, new Date())) {
+      this.queryModel.endDate = new Date();
+    }
+    this.maxTodate = new Date();
+    this.minTodate = new Date(value);
+  }
+
+  resetCalenders() {
+    this.queryModel.startDate = null;
+    this.queryModel.endDate = null;
+  }
 }

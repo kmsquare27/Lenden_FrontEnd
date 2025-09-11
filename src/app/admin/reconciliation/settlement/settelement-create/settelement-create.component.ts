@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, FormControl, AbstractControl, ValidationErrors, Validators } from '@angular/forms';
-import moment from 'moment';
+import { format, isAfter, endOfDay, parseISO, parse } from 'date-fns';
 import { forkJoin, catchError, of, switchMap, takeUntil, Subject } from 'rxjs';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
@@ -85,7 +85,7 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribr$.next(true);
     this.unsubscribr$.complete();
-  };
+  }
 
   isRequiredValidation(controlName: string): boolean {
     const control = this.settlementForm.get(controlName);
@@ -199,23 +199,6 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   });
   }
 
-  // onLiabilityAccountChange(event: any) {
-  //   event.preventDefault();
-  //   const selectedAccountId =
-  //     this.settlementForm.get('liabilityAccountId')?.value;
-  //   this.liabilityAccount = this.glAccounts.find(
-  //     (account: { id: any }) => account.id === selectedAccountId
-  //   );
-  // }
-
-  // onTcsAccountChange(event: any) {
-  //   event.preventDefault();
-  //   const selectedAccountId = this.settlementForm.get('tcsAccountId')?.value;
-  //   this.tcsAccount = this.glAccounts.find(
-  //     (account: { id: any }) => account.id === selectedAccountId
-  //   );
-  // }
-
   private setupTransactionFeatureListener(): void {
     this.settlementForm
       .get('transactionFeatureCode')
@@ -237,7 +220,7 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
           this.lastSettledDate = response.data;
           this.formattedLastSettledDate =
             this.lastSettledDate !== null
-              ? moment(this.lastSettledDate).format('DD MMMM YYYY')
+              ? format(new Date(this.lastSettledDate), 'dd MMMM yyyy')
               : null;
         } else {
           this.lastSettledDate = null;
@@ -255,7 +238,7 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
             'transactionFeatureCode'
           )?.value;
           if (toDate && transactionFeatureCode) {
-            const formattedDate = moment(toDate).format('YYYY-MM-DD');
+            const formattedDate = format(new Date(toDate), 'yyyy-MM-dd');
             return this.reconciliationService
               .getTransactionCountWithAmount(
                 transactionFeatureCode,
@@ -313,11 +296,23 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   private processSettlement() {
     this.isProcessing = true;
     const remarksDetails = 'Settlement has been processed';
-    const formValue = this.settlementForm.value;
+    const formValue = this.settlementForm.getRawValue();
+    const userInfo = localStorage.getItem('userInfo');
+    const userIdentity = userInfo ? JSON.parse(userInfo).phoneNo : '';
+    if (!userIdentity) {
+      this.alertService.showCommonAlertMessage(
+        'User identity not found. Please log in again.',
+        'ERROR'
+      );
+      this.isProcessing = false;
+      return;
+    }
+
     const payload = {
       transactionFeatureCode: formValue.transactionFeatureCode,
       liabilityAccountId: formValue.liabilityAccountId,
       tcsAccountId: formValue.tcsAccountId,
+      configurationId: formValue.configurationId,
       totalAmount: this.totalAmount,
       maxTransactionID: this.maxTransactionID,
       transactionCount: this.transactionCount,
@@ -326,13 +321,13 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
         : 0,
       remarks: formValue.remarks,
       fromDate: this.formattedLastSettledDate
-        ? moment(this.formattedLastSettledDate, 'DD MMMM YYYY').format(
-            'YYYY-MM-DD'
-          )
+        ? format(parse(this.formattedLastSettledDate, 'dd MMMM yyyy', new Date()), 'yyyy-MM-dd')
         : '',
       toDate: formValue.toDate
-        ? moment(formValue.toDate).format('YYYY-MM-DD')
+        ? format(new Date(formValue.toDate), 'yyyy-MM-dd')
         : '',
+      createdBy: userIdentity,
+      createdDate: new Date().toISOString(),
     };
     const cleanedPayload = JSON.stringify(this.cleanObject(payload));
     this.reconciliationService
@@ -377,7 +372,7 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
     if (!toDateValue) {
       return null;
     }
-    return moment(toDateValue).format('DD MMMM YYYY');
+    return format(new Date(toDateValue), 'dd MMMM yyyy');
   }
 
   get selectedTransactionFeatureDescription(): string {
@@ -392,12 +387,9 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   // Validator to ensure date is not in the future
   noFutureDateValidator(control: AbstractControl): ValidationErrors | null {
     if (!control.value) return null;
-    const inputDate = moment(control.value);
-    const today = moment().endOf('day');
-    return inputDate.isAfter(today) ? { futureDate: true } : null;
+    const inputDate = new Date(control.value);
+    const today = endOfDay(new Date());
+    return isAfter(inputDate, today) ? { futureDate: true } : null;
   }
-}
-function ngOnDestroy() {
-  throw new Error('Function not implemented.');
 }
 

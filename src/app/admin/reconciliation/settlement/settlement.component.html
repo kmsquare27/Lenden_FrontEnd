@@ -69,16 +69,11 @@
         <td class="min-w-[155px] max-w-[200px] text-right">{{ settlement?.transactionCount }}</td>
         <td class="min-w-[155px] max-w-[200px] text-right">{{ formatNumberWithFourDecimals(settlement?.totalAmount) }}</td>
         <td class="min-w-[155px] max-w-[200px] text-right">{{ settlement?.transactionFee }}</td>
-        <td class="min-w-[120px]">
+        <td class="min-w-[200px]">
           <div class="text-center">
-            <p-button *ngIf="settlement?.rateCard;else noRateCard" icon="pi pi-eye" styleClass="p-button-text p-button-rounded"
-            [pTooltip]="'View Rate Card'" tooltipPosition="top" (onClick)="showRateCard($event, settlement?.rateCard)"></p-button>
+            <p-button *ngIf="settlement?.rateCard;else noRateCard" icon="pi pi-eye" styleClass="p-button-text p-button-outlined p-button-sm"
+            [label]="'View Details'" (onClick)="showRateCard($event, settlement?.rateCard)"></p-button>
             <ng-template #noRateCard>-</ng-template>
-
-            <!-- <button pButton type="button" icon="pi pi-eye" class="p-button-text p-button-rounded"
-                    (click)="showRateCard($event, settlement?.rateCard, rateCardOP)"
-                    [pTooltip]="'View Rate Card'" tooltipPosition="top">
-            </button> -->
           </div>
         </td>
         <td class="min-w-[120px]">
@@ -140,13 +135,35 @@
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-          <label for="featureCode">Transaction Feature <span class="text-red-500">*</span></label>
-          <p-dropdown [options]="transactionFeatures" [(ngModel)]="queryModel.featureCode"
+      <div class="flex flex-col gap-8 m-2">
+        <div class="flex flex-col w-full">
+          <label for="featureCode">Transaction Feature</label>
+          <p-dropdown styleClass="w-full" [options]="transactionFeatures" [(ngModel)]="queryModel.featureCode" [filter]="true"
             optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
             placeholder="Select feature">
           </p-dropdown>
+        </div>
+        <div class="flex gap-2 items-center w-full">
+          <div class="flex flex-col">
+            <label htmlFor="fromDate">From Date</label>
+            <p-calendar [showIcon]="true" appendTo="body"
+              dateFormat="yy-mm-dd" [(ngModel)]="queryModel.startDate" [maxDate]="today" (onSelect)="setMaxToDate()">
+                <ng-template pTemplate="footer">
+                  <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+                </ng-template>
+            </p-calendar>
+          </div>
+          <div class="flex flex-col">
+            <span class="p-float-label">
+              <p-calendar [showIcon]="true" appendTo="body"
+                dateFormat="yy-mm-dd"  [(ngModel)]="queryModel.endDate" [maxDate]="maxTodate" [minDate]="minTodate">
+                  <ng-template pTemplate="footer">
+                    <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+                  </ng-template>
+              </p-calendar>
+              <label htmlFor="toDate">To Date</label>
+            </span>
+          </div>
         </div>
         <div class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 text-right">
           <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
@@ -160,6 +177,15 @@
     </div>
   </ng-template>
 </p-overlayPanel>
+
+
+<ng-template #calendarFooter>
+  <div class="border-top p-2">
+    <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">
+      Reset
+    </button>
+  </div>
+</ng-template>
 
 <!-- Rate Card Preview Overlay Panel -->
 <!-- <p-overlayPanel #rateCardOP [showCloseIcon]="true" appendTo="body" [style]="{ width: '700px' }">
