@@ -15,6 +15,8 @@ import { AggregatorTransactionReportDetailsComponent } from './aggregator-transa
 import { SettlementComponent } from './settlement/settlement.component';
 import { CheckboxModule } from 'primeng/checkbox';
 import { DialogModule } from 'primeng/dialog';
+import { SettelementCreateComponent } from './settlement/settelement-create/settelement-create.component';
+import { SettlementRateCardDetailsComponent } from './settlement/settlement-rate-card-details/settlement-rate-card-details.component';
 import { AggregatorTransactionSummaryComponent } from './aggregator-transaction-summary/aggregator-transaction-summary.component';
 import { ChartModule } from 'primeng/chart';
 import { ClipboardModule } from 'ngx-clipboard';
@@ -37,6 +39,8 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
     AggregatorTransactionSummaryComponent,
     AggregatorTransactionMismatchComponent,
     SettlementComponent,
+    SettelementCreateComponent,
+    SettlementRateCardDetailsComponent,
     AggregatorTransactionMismatchDetailsComponent,
   ],
   imports: [

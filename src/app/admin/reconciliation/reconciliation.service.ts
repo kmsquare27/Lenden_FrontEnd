@@ -187,7 +187,7 @@ export class ReconciliationService {
   getLastSettledTransactionDate(transactionFeatureCode: string) {
     return this.http.get(
       this.applicationConfigService.getEndpointFor(
-        `payment/settlement/last-settled-transaction-date?transactionFeatureCode=${transactionFeatureCode}`
+        `payment/settlement/get-due-date?transactionFeatureCode=${transactionFeatureCode}`
       )
     );
   }

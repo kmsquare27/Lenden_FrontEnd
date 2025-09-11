@@ -164,12 +164,12 @@
                 formControlName="phone"
                 type="tel"
                 class="w-full"
-                [readonly]="isEditMode"
+                [readonly]="isEditMode && !isReverted"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.controls['phone'].touched &&
                     basicInfoForm.controls['phone'].invalid,
-                  'bg-gray-100 cursor-not-allowed': isEditMode
+                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted
                 }"
                 (input)="onPhoneChange()"
               />
@@ -236,8 +236,8 @@
             </div>
 
             <!-- NID -->
-            <!--TODO 'bg-gray-100 cursor-not-allowed': isEditMode? -->
-            <!--TODO [readonly]="isEditMode" -->
+            <!--TODO 'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted? -->
+            <!--TODO [readonly]="isEditMode && !isReverted" -->
             <div class="field mb-0">
               <label class="block text-gray-700 text-sm font-semibold mb-2">
                 NID <span class="text-red-500">*</span>
@@ -398,8 +398,8 @@
               </label>
 
               <!-- [readonlyInput]="true" -->
-              <!-- [disabled]="isEditMode" -->
-              <!-- 'opacity-50': isEditMode -->
+              <!-- [disabled]="isEditMode && !isReverted" -->
+              <!-- 'opacity-50': isEditMode && !isReverted -->
               <p-calendar
                 formControlName="dob"
                 [showIcon]="true"

@@ -131,9 +131,9 @@
               <label for="phone" class="block font-semibold">
                 Phone <span class="text-red-400">*</span>
               </label>
-              <!-- [readonly]="isEditMode"
+              <!-- [readonly]="isEditMode && !isReverted"
                 [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
+                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted
                 }" -->
               <input id="phone" formControlName="phone" type="tel"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
@@ -172,9 +172,9 @@
               <label for="nid" class="block font-semibold">
                 NID <span class="text-red-400">*</span>
               </label>
-              <!-- [readonly]="isEditMode"
+                <!-- [readonly]="isEditMode && !isReverted"
                 [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode
+                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted
                 }" -->
               <input id="nid" formControlName="nid" type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400" />

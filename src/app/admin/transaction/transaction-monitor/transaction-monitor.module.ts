@@ -17,7 +17,7 @@ import { DynamicDetailsPopupComponent } from './transaction-details-popup/transa
     TransactionListComponent,
     TransactionMonitorDashboardComponent,
     TransactionDetailsComponent,
-    DynamicDetailsPopupComponent
+    DynamicDetailsPopupComponent,
   ],
   providers: [ConfirmationService, TempRequestService],
   imports: [

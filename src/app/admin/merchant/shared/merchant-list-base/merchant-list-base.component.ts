@@ -92,7 +92,7 @@ export class MerchantListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onStatusUpdate(status: 'Approved' | 'Rejected') {
+  onStatusUpdate(status: 'Approved' | 'Rejected' | 'Reverted') {
     const statusMessages = {
       Approved: {
         success: 'Merchant approved successfully',
@@ -101,6 +101,10 @@ export class MerchantListBaseComponent implements OnInit {
       Rejected: {
         success: 'Merchant rejected successfully',
         error: 'Failed to reject merchant',
+      },
+      Reverted: {
+        success: 'Merchant reverted successfully',
+        error: 'Failed to revert merchant',
       },
     };
 
@@ -132,6 +136,10 @@ export class MerchantListBaseComponent implements OnInit {
 
   onReject() {
     this.onStatusUpdate('Rejected');
+  }
+
+  onRevert() {
+    this.onStatusUpdate('Reverted');
   }
 
   private resetPaginationAndRefresh() {

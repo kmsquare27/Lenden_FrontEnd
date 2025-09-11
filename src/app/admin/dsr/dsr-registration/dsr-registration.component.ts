@@ -18,7 +18,7 @@ import * as saveAs from 'file-saver';
 import moment from 'moment';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
-import { filter, take } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
@@ -134,6 +134,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
   showBulkUploadResult = false;
   bulkUploadResult: any = null;
   initialFormValues: any = null;
+  isReverted = false;
+  $unsubscribe = new Subject<boolean>();
 
   constructor(
     private fb: FormBuilder,
@@ -358,14 +360,37 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       // const readOnlyFields = ['phone', 'nid', 'dob'];
       readOnlyFields.forEach((field) => {
         const control = this.basicInfoForm.get(field);
-        if (control) {
+        if (!control) {
+          return;
+        }
+        if (!this.isReverted) {
           control.disable();
+        }
+        else {
+          control.enable({emitEvent: false});
+          this.basicInfoForm
+            .get('phone')
+            ?.valueChanges
+            .pipe(takeUntil(this.$unsubscribe))
+            .subscribe((phoneValue) => {
+              if (phoneValue) {
+                this.walletNo = phoneValue;
+                this.basicInfoForm.patchValue(
+                  {
+                    walletNo: phoneValue,
+                  },
+                  { emitEvent: false }
+                );
+              }
+            });
         }
       });
     }
   }
 
   private async populateFormWithDsrData(dsrData: any): Promise<void> {
+    this.isReverted = dsrData.ekycData?.userLevel === 5;
+
     this.basicInfoForm.patchValue({
       phone: dsrData.phoneNo,
       walletNo: dsrData.phoneNo,
@@ -1075,8 +1100,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     // Compare basicInfo
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       // Skip read-only fields in edit mode
-      //TODO if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
-      if (this.isEditMode && ['phone'].includes(key)) {
+      //TODO if (this.isEditMode && !this.isReverted && ['phone', 'nid', 'dob'].includes(key)) {
+      if (this.isEditMode && !this.isReverted && ['phone'].includes(key)) {
         continue;
       }
 
@@ -1542,6 +1567,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     });
   }
   ngOnDestroy(): void {
+    this.$unsubscribe.next(true);
+    this.$unsubscribe.complete();
     if (this.formChangesSubscription) {
       this.formChangesSubscription.unsubscribe();
     }

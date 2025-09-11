@@ -24,8 +24,9 @@ import {
   debounceTime,
   distinctUntilChanged,
   tap,
+  takeUntil,
 } from 'rxjs/operators';
-import { merge, Observable, Subscription } from 'rxjs'; // Added merge and Subscription
+import { merge, Observable, Subject, Subscription } from 'rxjs'; // Added merge and Subscription
 import { FileService } from 'src/app/core/services/file.service';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
@@ -131,11 +132,13 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   showBulkUploadResult = false;
   bulkUploadResult: any = null;
   isEditMode = false;
+  isReverted = false;
   agentId: string | null = null;
   originalData: any = null;
   formChangesSubscription: Subscription | null = null; // Use Subscription type
   hasChanges: boolean = false;
   initialFormValues: any = null;
+  $unsubscribe = new Subject<boolean>();
 
   constructor(
     private fb: FormBuilder,
@@ -339,8 +342,28 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       const readOnlyFields = ['phone'];
       readOnlyFields.forEach((field) => {
         const control = this.basicInfoForm.get(field);
-        if (control) {
+        if (!control) {
+          return;
+        }
+
+        if (!this.isReverted) {
           control.disable();
+        } else {
+          control.enable();
+
+          this.basicInfoForm.get('phone')?.valueChanges
+          .pipe(takeUntil(this.$unsubscribe))
+          .subscribe((phoneValue) => {
+            if (phoneValue) {
+              this.walletNo = phoneValue;
+              this.basicInfoForm.patchValue(
+                {
+                  walletNo: phoneValue,
+                },
+                { emitEvent: false }
+              );
+            }
+          });
         }
       });
     }
@@ -1251,6 +1274,9 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
   }
 
   async populateFormWithAgentData(agentData: any): Promise<void> {
+    // Set isReverted based on userLevel
+    this.isReverted = agentData.ekycData?.userLevel === 5;
+
     // Update validators for attachments in edit mode
     if (this.isEditMode) {
       ['nidFront', 'nidBack', 'picture', 'tradeLicense', 'signature'].forEach(
@@ -1585,7 +1611,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
     for (const key of Object.keys(currentFormValues.basicInfo)) {
       // Skip read-only fields in edit mode
       // if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
-      if (this.isEditMode && ['phone'].includes(key)) {
+      if (this.isEditMode && !this.isReverted && ['phone'].includes(key)) {
         continue;
       }
 
@@ -1680,7 +1706,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
 
       // Map basicInfo changes (exclude address fields to avoid duplication)
       // Note: phone, nid, and dob are read-only in edit mode, so we don't include them in changes
-      if (formChanges.basicInfo.phone && !this.isEditMode) {
+      if (formChanges.basicInfo.phone && (!this.isEditMode || this.isReverted)) {
         changes.phoneNo = currentData.phoneNo;
       }
       if (formChanges.basicInfo.fullName) {
@@ -1695,10 +1721,10 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           currentFormValues.basicInfo.gender
         );
       }
-      if (formChanges.basicInfo.nid && !this.isEditMode) {
+      if (formChanges.basicInfo.nid && (!this.isEditMode || this.isReverted)) {
         ekycDataChanges.nid = currentData.ekycData.nid;
       }
-      if (formChanges.basicInfo.dob && !this.isEditMode) {
+      if (formChanges.basicInfo.dob && (!this.isEditMode || this.isReverted)) {
         ekycDataChanges.dob = currentData.ekycData.dob;
       }
       if (formChanges.basicInfo.occupation) {
