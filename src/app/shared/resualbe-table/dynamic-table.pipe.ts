@@ -1,0 +1,53 @@
+import { Pipe, PipeTransform, Injector } from '@angular/core';
+import {
+  DatePipe,
+  CurrencyPipe,
+  PercentPipe,
+  DecimalPipe,
+} from '@angular/common';
+
+@Pipe({
+  name: 'DynamicTable',
+})
+export class DynamicTablePipe implements PipeTransform {
+  constructor(private injector: Injector) {}
+
+  transform(value: any, pipeName?: string, pipeArgs?: any[]): any {
+    if (!pipeName || value === null || value === undefined) {
+      return value;
+    }
+
+    try {
+      const pipe = this.getPipe(pipeName);
+      if (!pipe) {
+        console.warn(`Pipe '${pipeName}' not found, returning original value`);
+        return value;
+      }
+
+      if (pipeArgs && pipeArgs.length > 0) {
+        return pipe.transform(value, ...pipeArgs);
+      }
+
+      return pipe.transform(value);
+    } catch (error) {
+      console.error(`Error applying pipe '${pipeName}':`, error);
+      return value;
+    }
+  }
+
+  private getPipe(pipeName: string): PipeTransform | null {
+    switch (pipeName.toLowerCase()) {
+      case 'currency':
+        return this.injector.get(CurrencyPipe);
+      case 'date':
+        return this.injector.get(DatePipe);
+      case 'number':
+      case 'decimal':
+        return this.injector.get(DecimalPipe);
+      case 'percent':
+        return this.injector.get(PercentPipe);
+      default:
+        return null;
+    }
+  }
+}
