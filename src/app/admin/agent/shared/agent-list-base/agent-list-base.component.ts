@@ -89,7 +89,7 @@ export class AgentListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onStatusUpdate(status: 'Approved' | 'Rejected') {
+  onStatusUpdate(status: 'Approved' | 'Rejected' | 'Reverted') {
     const statusMessages = {
       Approved: {
         success: 'Agent approved successfully',
@@ -98,6 +98,10 @@ export class AgentListBaseComponent implements OnInit {
       Rejected: {
         success: 'Agent rejected successfully',
         error: 'Failed to reject agent',
+      },
+      Reverted: {
+        success: 'Agent reverted successfully',
+        error: 'Failed to revert agent',
       },
     };
 
@@ -133,6 +137,10 @@ export class AgentListBaseComponent implements OnInit {
 
   onReject() {
     this.onStatusUpdate('Rejected');
+  }
+
+  onRevert() {
+    this.onStatusUpdate('Reverted');
   }
 
   private resetPaginationAndRefresh() {

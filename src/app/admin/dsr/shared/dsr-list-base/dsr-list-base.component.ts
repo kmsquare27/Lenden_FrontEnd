@@ -85,7 +85,7 @@ export class DsrListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onStatusUpdate(status: 'Approved' | 'Rejected') {
+  onStatusUpdate(status: 'Approved' | 'Rejected' | 'Reverted') {
     const statusMessages = {
       Approved: {
         success: 'DSR approved successfully',
@@ -94,6 +94,10 @@ export class DsrListBaseComponent implements OnInit {
       Rejected: {
         success: 'DSR rejected successfully',
         error: 'Failed to reject DSR',
+      },
+      Reverted: {
+        success: 'DSR reverted successfully',
+        error: 'Failed to revert DSR',
       },
     };
 
@@ -125,6 +129,10 @@ export class DsrListBaseComponent implements OnInit {
 
   onReject() {
     this.onStatusUpdate('Rejected');
+  }
+
+  onRevert() {
+    this.onStatusUpdate('Reverted');
   }
 
   private resetPaginationAndRefresh() {
