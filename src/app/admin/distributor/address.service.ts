@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
@@ -49,15 +49,15 @@ export class AddressService {
   }
 
   getThanas(district: string): Observable<string[]> {
-    return this.http.get<string[]>(`${this.thanaUrl}/${district}`);
-    // return this.http.get<string[]>(
-    //   // `http://localhost:5009/api/v1/meta/all/thana/${district}`
-    //   `http://103.191.179.211:8001/api/v1/meta/all/thana/${district}`
-    // );
+    const params = new HttpParams().set('pageSize', '-1');
+    return this.http.get<string[]>(`${this.thanaUrl}/${district}`, { params });
   }
 
   getPostOffices(thana: string): Observable<string[]> {
-    return this.http.get<string[]>(`${this.postOfficeUrl}/${thana}`);
+    const params = new HttpParams().set('pageSize', '-1');
+    return this.http.get<string[]>(`${this.postOfficeUrl}/${thana}`, {
+      params,
+    });
 
     // return this.http.get<string[]>(
     //   // `http://localhost:5009/api/v1/meta/all/post-office/${thana}`
