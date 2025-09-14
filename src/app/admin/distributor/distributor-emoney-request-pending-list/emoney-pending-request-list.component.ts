@@ -1,9 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import {
@@ -17,14 +16,16 @@ import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-ta
 import { HttpClient } from '@angular/common/http';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 
+const ITEMS_PER_PAGE = 100;
+
 @Component({
   selector: 'app-emoney-request-pending-list',
   templateUrl: './emoney-pending-request-list.component.html',
   styleUrls: ['./emoney-pending-request-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
 })
-export class DistributorEmoneyRequestPendingListComponent {
-  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
+export class DistributorEmoneyRequestPendingListComponent implements OnInit {
+  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
   requestList: any[] = [];
   isLoading = false;
   predicate = 'id';
@@ -62,6 +63,7 @@ export class DistributorEmoneyRequestPendingListComponent {
 
   ngOnInit(): void {
     this.getBankList();
+    this.getList();
   }
 
   setMinMaxDate() {
@@ -111,7 +113,7 @@ export class DistributorEmoneyRequestPendingListComponent {
       (this.queryModel.fromDate && this.queryModel.toDate)
     ) {
       this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
+      this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
       op.hide();
     }
@@ -120,7 +122,7 @@ export class DistributorEmoneyRequestPendingListComponent {
   protected onReset(op: OverlayPanel, event: Event) {
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
-    this.queryModel = new IEmoneyRequestFilter(0, 10);
+    this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
   }
@@ -274,7 +276,7 @@ export class DistributorEmoneyRequestPendingListComponent {
             res.body.responseCode
           );
           this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = 10;
+          this.queryModel.pageSize = ITEMS_PER_PAGE;
           this.getList();
         },
         error: (err) => {
@@ -303,7 +305,7 @@ export class DistributorEmoneyRequestPendingListComponent {
             res.body.responseCode
           );
           this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = 10;
+          this.queryModel.pageSize = ITEMS_PER_PAGE;
           this.getList();
         },
         error: (err) => {
