@@ -64,11 +64,11 @@
             <!-- {{ settlement?.transactionFeatureCode }} -->
           </div>
         </td>
-        <td class="min-w-[120px] max-w-[200px] text-nowrap">{{ settlement?.liabilityAccountName || "-"}}</td>
-        <td class="min-w-[120px] max-w-[200px] text-nowrap">{{ settlement?.tcsAccountName || "-"}}</td>
-        <td class="min-w-[155px] max-w-[200px] text-right">{{ settlement?.transactionCount }}</td>
-        <td class="min-w-[155px] max-w-[200px] text-right">{{ formatNumberWithFourDecimals(settlement?.totalAmount) }}</td>
-        <td class="min-w-[155px] max-w-[200px] text-right">{{ settlement?.transactionFee }}</td>
+        <td class="min-w-[200px]">{{ settlement?.liabilityAccountName || "-"}}</td>
+        <td class="min-w-[200px]">{{ settlement?.tcsAccountName || "-"}}</td>
+        <td class="min-w-[155px] text-right">{{ settlement?.transactionCount }}</td>
+        <td class="min-w-[155px] text-right">{{ formatNumberWithFourDecimals(settlement?.totalAmount) }}</td>
+        <td class="min-w-[155px] text-right">{{ settlement?.transactionFee }}</td>
         <td class="min-w-[200px]">
           <div class="text-center">
             <p-button *ngIf="settlement?.rateCard;else noRateCard" icon="pi pi-eye" styleClass="p-button-text p-button-outlined p-button-sm"
