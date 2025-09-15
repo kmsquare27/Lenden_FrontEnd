@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { TableService } from './table.service';
+import { DyanmicTableService } from './dyanmic-table.service';
 
-describe('TableService', () => {
-  let service: TableService;
+describe('DyanmicTableService', () => {
+  let service: DyanmicTableService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(TableService);
+    service = TestBed.inject(DyanmicTableService);
   });
 
   it('should be created', () => {

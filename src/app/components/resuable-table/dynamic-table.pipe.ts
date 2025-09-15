@@ -4,10 +4,11 @@ import {
   CurrencyPipe,
   PercentPipe,
   DecimalPipe,
+  SlicePipe,
 } from '@angular/common';
 
 @Pipe({
-  name: 'DynamicTable',
+  name: 'dynamicTable',
 })
 export class DynamicTablePipe implements PipeTransform {
   constructor(private injector: Injector) {}
@@ -46,6 +47,8 @@ export class DynamicTablePipe implements PipeTransform {
         return this.injector.get(DecimalPipe);
       case 'percent':
         return this.injector.get(PercentPipe);
+      case 'slice':
+        return this.injector.get(SlicePipe);
       default:
         return null;
     }

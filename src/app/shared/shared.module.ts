@@ -10,7 +10,6 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { SafeHtmlPipePipe } from './pipes/safe-html-pipe.pipe';
 import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
 import { TruncateCopyDirective } from './directives/truncate-copy.directive';
-import { DynamicTableComponentComponent } from './resualbe-table/dynamic-table-component/dynamic-table-component.component';
 
 @NgModule({
   declarations: [
@@ -21,7 +20,6 @@ import { DynamicTableComponentComponent } from './resualbe-table/dynamic-table-c
     SafeHtmlPipePipe,
     CameltoTitleCasePipe,
     TruncateCopyDirective,
-    DynamicTableComponentComponent,
   ],
   imports: [UIComponentModule, CommonModule, BreadcrumbModule],
   exports: [

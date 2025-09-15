@@ -1,0 +1,222 @@
+.dynamic-table {
+    .text-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+  
+      .text-content {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+  
+      .copy-btn {
+        flex-shrink: 0;
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+        
+        &:hover {
+          background-color: var(--surface-hover);
+        }
+      }
+    }
+  
+    .document-column {
+      .document-downloads {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+  
+        .document-item {
+          display: flex;
+          align-items: center;
+  
+          .document-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.5rem;
+  
+            .document-name {
+              font-size: 0.875rem;
+            }
+          }
+        }
+      }
+    }
+  
+    .btn-wrapper {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+  
+      button {
+        min-width: 2.5rem;
+        height: 2.5rem;
+      }
+    }
+  
+    // Status badge styles
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-align: center;
+      white-space: nowrap;
+    }
+  
+    // Responsive adjustments
+    @media (max-width: 768px) {
+      .btn-wrapper {
+        flex-direction: column;
+        align-items: center;
+        
+        button {
+          width: 100%;
+          max-width: 120px;
+        }
+      }
+  
+      .text-cell {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+  
+        .copy-btn {
+          align-self: flex-end;
+        }
+      }
+  
+      .document-column {
+        .document-downloads {
+          .document-item {
+            .document-link {
+              font-size: 0.75rem;
+              padding: 0.125rem 0.25rem;
+            }
+          }
+        }
+      }
+    }
+  
+    // Table header styles
+    th {
+      background-color: var(--surface-section);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      
+      &:first-child {
+        border-top-left-radius: 6px;
+      }
+      
+      &:last-child {
+        border-top-right-radius: 6px;
+      }
+    }
+  
+    // Loading overlay
+    .p-datatable-loading-overlay {
+      background-color: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(2px);
+    }
+  
+    // Empty state styles
+    .p-datatable-emptymessage {
+      td {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-color-secondary);
+      }
+    }
+  
+    // Pagination styles
+    .p-paginator {
+      border-top: 1px solid var(--surface-border);
+      background-color: var(--surface-ground);
+      
+      .p-paginator-current {
+        color: var(--text-color-secondary);
+        font-size: 0.875rem;
+      }
+    }
+  }
+  
+  // Filter panel styles
+  .form-container {
+    padding: 1rem;
+    
+    .form-group {
+      margin-bottom: 1rem;
+      
+      label {
+        display: block;
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+        color: var(--text-color);
+      }
+    }
+    
+    // Button styles in filter
+    .btn {
+      &.btn-outline-secondary {
+        border: 1px solid var(--surface-border);
+        background: transparent;
+        color: var(--text-color-secondary);
+        
+        &:hover {
+          background: var(--surface-hover);
+          border-color: var(--surface-border);
+        }
+      }
+      
+      &.btn-primary {
+        background: var(--primary-color);
+        border: 1px solid var(--primary-color);
+        color: var(--primary-color-text);
+        
+        &:hover {
+          background: var(--primary-color-dark);
+          border-color: var(--primary-color-dark);
+        }
+      }
+    }
+  }
+  
+  // Utility classes for status
+  .bg-yellow-100 { background-color: #fef3c7; }
+  .text-yellow-800 { color: #92400e; }
+  .bg-green-100 { background-color: #d1fae5; }
+  .text-green-800 { color: #065f46; }
+  .bg-red-100 { background-color: #fee2e2; }
+  .text-red-800 { color: #991b1b; }
+  .bg-blue-100 { background-color: #dbeafe; }
+  .text-blue-800 { color: #1e40af; }
+  .bg-orange-100 { background-color: #fed7aa; }
+  .text-orange-800 { color: #9a3412; }
+  .bg-gray-100 { background-color: #f3f4f6; }
+  .text-gray-800 { color: #1f2937; }
+  .bg-red-200 { background-color: #fecaca; }
+  .text-red-900 { color: #7f1d1d; }
+  
+  // Dark theme support
+  @media (prefers-color-scheme: dark) {
+    .dynamic-table {
+      .text-cell .copy-btn {
+        color: var(--text-color);
+        
+        &:hover {
+          background-color: var(--surface-hover);
+        }
+      }
+    }
+    
+    .form-container {
+      background-color: var(--surface-overlay);
+    }
+  }
