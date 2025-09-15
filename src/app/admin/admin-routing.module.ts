@@ -3,10 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { AdminHomeComponent } from './admin-home.component';
-import { MerchantBulkRegistrationModule } from './merchant-bulk-registration/merchant-bulk-registration.module';
 import { ServerErrorComponent } from '../core/server-error/server-error.component';
-import { CustomerCareManagmentModule } from './_customer-care-managment_deprecated/customer-care-managment.module';
-import { Breadcrumb } from 'primeng/breadcrumb';
 import { NotFoundComponent } from '../core/not-found/not-found.component';
 
 const routes: Routes = [
@@ -426,12 +423,12 @@ const routes: Routes = [
         data: { breadcrumb: 'Users' },
       },
       {
-        path: 'customer-care',
+        path: 'customer-care-management',
         loadChildren: () =>
           import(
-            './_customer-care-managment_deprecated/customer-care-managment.module'
-          ).then((m) => CustomerCareManagmentModule),
-        data: { breadcrumb: 'Dispute' },
+            './customer-care-management/customer-care-management.module'
+          ).then((m) => m.CustomerCareManagementModule),
+        data: { breadcrumb: 'Customer Care Management' },
       },
       {
         path: 'debit-card-operations',
