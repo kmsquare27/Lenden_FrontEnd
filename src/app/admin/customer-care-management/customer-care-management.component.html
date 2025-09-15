@@ -1,0 +1,14 @@
+<div class="card flex flex-row gap-1">
+  <div class="p-inputgroup flex-1">
+    <p-button styleClass="p-button-text border border-right-0" (onClick)="menu.toggle($event)">
+        <span class="mr-2 text-black">User Type</span>
+        <i class="pi pi-chevron-down text-black"></i>
+    </p-button>
+      <!-- <button pButton type="button" class="p-button-sm"  icon="pi pi-bars" label="Show"></button> -->
+      <input type="text" pInputText class="p-inputtext-sm" placeholder="Keyword" />
+  </div>
+  <button type="button" pButton class="p-button-sm min-w-28" label="Search"></button>
+  <button type="button" pButton class="p-button-sm min-w-28" label="Advance Filter"></button>
+</div>
+
+<p-menu #menu [model]="items" [popup]="true"></p-menu>
