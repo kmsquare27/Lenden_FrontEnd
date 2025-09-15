@@ -212,3 +212,12 @@ export enum KYCStatus {
   KYC_APPROVED = 3,
   KYC_REJECTED = 4,
 }
+
+export const getUserTypesAsOptions = () => {
+  return Object.keys(UserType)
+    .filter((key) => isNaN(Number(key)) && key !== 'All')
+    .map((key) => ({
+      label: key.replace('_', ' '),
+      value: UserType[key as keyof typeof UserType],
+    }));
+};
