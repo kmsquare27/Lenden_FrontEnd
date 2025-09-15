@@ -5,7 +5,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { AdminHomeComponent } from './admin-home.component';
 import { MerchantBulkRegistrationModule } from './merchant-bulk-registration/merchant-bulk-registration.module';
 import { ServerErrorComponent } from '../core/server-error/server-error.component';
-import { CustomerCareManagmentModule } from './customer-care-managment/customer-care-managment.module';
+import { CustomerCareManagmentModule } from './_customer-care-managment_deprecated/customer-care-managment.module';
 import { Breadcrumb } from 'primeng/breadcrumb';
 import { NotFoundComponent } from '../core/not-found/not-found.component';
 
@@ -429,7 +429,7 @@ const routes: Routes = [
         path: 'customer-care',
         loadChildren: () =>
           import(
-            './customer-care-managment/customer-care-managment.module'
+            './_customer-care-managment_deprecated/customer-care-managment.module'
           ).then((m) => CustomerCareManagmentModule),
         data: { breadcrumb: 'Dispute' },
       },
@@ -460,14 +460,6 @@ const routes: Routes = [
       },
       { path: 'error/:code', component: ServerErrorComponent },
       {
-        path: 'customer-care',
-        loadChildren: () =>
-          import(
-            './customer-care-managment/customer-care-managment.module'
-          ).then((m) => CustomerCareManagmentModule),
-        data: { breadcrumb: 'Dispute' },
-      },
-      {
         path: 'debit-card-operations',
         loadChildren: () =>
           import('./debit-card-operations/debit-card-operations.module').then(
@@ -482,14 +474,6 @@ const routes: Routes = [
           import('./merchant-registration/merchant-registration.module').then(
             (m) => m.MerchantRegistrationModule
           ),
-      },
-      {
-        path: 'customer-care',
-        loadChildren: () =>
-          import(
-            './customer-care-managment/customer-care-managment.module'
-          ).then((m) => CustomerCareManagmentModule),
-        data: { breadcrumb: 'Dispute' },
       },
       {
         path: 'bangla-qr-merchant-transaction',
