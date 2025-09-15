@@ -1,22 +1,19 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { CalendarModule } from 'primeng/calendar';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerCareManagementRoutingModule } from './customer-care-management-routing.module';
-import { InputTextModule } from 'primeng/inputtext';
-import { DropdownModule } from 'primeng/dropdown';
 import { CustomerCareManagementComponent } from './customer-care-management.component';
-import { MenuModule } from 'primeng/menu';
-import { ButtonModule } from 'primeng/button';
 
 @NgModule({
    declarations: [CustomerCareManagementComponent],
-
   imports: [
     CommonModule,
+    FormsModule,
     CustomerCareManagementRoutingModule,
-    InputTextModule,
-    DropdownModule,
-    MenuModule,
-    ButtonModule
+    CalendarModule,
+    UIComponentModule,
   ]
 })
 export class CustomerCareManagementModule { }

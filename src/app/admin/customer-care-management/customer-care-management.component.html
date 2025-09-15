@@ -1,14 +1,100 @@
-<div class="card flex flex-row gap-1">
-  <div class="p-inputgroup flex-1">
-    <p-button styleClass="p-button-text border border-right-0" (onClick)="menu.toggle($event)">
-        <span class="mr-2 text-black">User Type</span>
-        <i class="pi pi-chevron-down text-black"></i>
-    </p-button>
-      <!-- <button pButton type="button" class="p-button-sm"  icon="pi pi-bars" label="Show"></button> -->
-      <input type="text" pInputText class="p-inputtext-sm" placeholder="Keyword" />
+<div class="card flex flex-row gap-1 p-6 rounded-lg">
+  <div class="flex flex-1 border border-gray-300 rounded">
+    <p-dropdown [options]="userTypes" optionLabel="label" optionValue="value"
+      placeholder="User type" styleClass="min-w-[180px] border-0 rounded-l"
+      class="border-r border-gray-300" appendTo="body" (onChange)="onChangeUserType($event)">
+    </p-dropdown>
+    <input type="text" pInputText
+      class="p-inputtext-sm search-input-customer-care flex-1 border-0 rounded-r focus:outline-none"
+      placeholder="Search name or mobile number" />
   </div>
-  <button type="button" pButton class="p-button-sm min-w-28" label="Search"></button>
-  <button type="button" pButton class="p-button-sm min-w-28" label="Advance Filter"></button>
+
+  <button type="button" pButton class="p-button-sm p-button-primary min-w-28" label="Search"
+    icon="pi pi-search"></button>
+  <button type="button" pButton class="p-button-sm p-button-outlined min-w-28"
+    label="Advance Filter" icon="pi pi-sliders-h" (click)="op.toggle($event)"></button>
 </div>
 
-<p-menu #menu [model]="items" [popup]="true"></p-menu>
+<p-menu #menu [model]="userTypes" [popup]="true"></p-menu>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }" appendTo="body">
+  <ng-template pTemplate>
+    <div class="flex flex-col gap-6">
+      <!-- <div class="form-group m-1 w-100">
+        <label htmlFor="featureCode">Feature Code</label>
+        <input pInputText placeholder="Filter by account number" id="featureCode" type="text"
+        [(ngModel)]="queryModel.featureCode"/>
+      </div> -->
+      <!-- <div class="form-group m-1 w-100">
+        <label htmlFor="isResolved">Acknowledge Status</label>
+        <p-dropdown [options]="transactionStatus" [filter]="false" placeholder="Select status"
+          optionLabel="label" optionValue="value"
+          [(ngModel)]="queryModel.isResolved"></p-dropdown>
+      </div> -->
+      <!-- <div class="form-group m-1 w-100">
+        <label htmlFor="transactionAmount">Transaction Amount</label>
+        <input pInputText placeholder="Filter by transaction amount" id="transactionAmount"
+          type="number" [(ngModel)]="queryModel.transactionAmount" />
+      </div> -->
+      <!-- <div class="form-group m-1 w-100">
+        <label htmlFor="transactionRefNo">Transaction Ref Id</label>
+        <input pInputText placeholder="Filter by transaction amount" id="transactionRefNo"
+          type="number" [(ngModel)]="queryModel.transactionRefNo" />
+      </div> -->
+      <!-- <div class="form-group m-1 w-100">
+        <label htmlFor="aggregatorRefId">Aggregator Ref Id</label>
+        <input pInputText placeholder="Filter by transaction amount" id="aggregatorRefId"
+          type="number" [(ngModel)]="queryModel.aggregatorRefId" />
+      </div> -->
+      <!-- <div class="flex gap-2 items-center">
+        <div class="flex flex-col">
+          <label htmlFor="fromDate">From Date</label>
+          <p-calendar formControlName="fromDate" [showIcon]="true" appendTo="body"
+          [maxDate]="today" (onSelect)="setMaxToDate()">
+            <ng-template pTemplate="footer">
+              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+            </ng-template>
+          </p-calendar>
+        </div>
+        <div class="flex flex-col">
+          <label htmlFor="toDate">To Date</label>
+          <p-calendar formControlName="toDate" [showIcon]="true" appendTo="body"
+          [maxDate]="maxTodate" [minDate]="minTodate">
+            <ng-template pTemplate="footer">
+              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+            </ng-template>
+          </p-calendar>
+        </div>
+      </div> -->
+      <div class="m-1 w-100 flex justify-end items-center">
+        <button class="btn btn-outline-secondary m-1" (click)="onResetFilter(op, $event)">
+          Reset
+        </button>
+        <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+          Apply
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+
+<ng-template #calendarFooter>
+  <div class="border-top p-2">
+    <button type="button" (click)="setDays(0)"
+      class="p-ripple p-element p-button-text p-button p-component">
+      Today
+    </button>
+    <button type="button" (click)="setDays(6)"
+      class="p-ripple p-element p-button-text p-button p-component">
+      Last 7 days
+    </button>
+    <button type="button" (click)="setDays(30)"
+      class="p-ripple p-element p-button-text p-button p-component">
+      Last 30 days
+    </button>
+    <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">
+      Reset
+    </button>
+  </div>
+</ng-template>
