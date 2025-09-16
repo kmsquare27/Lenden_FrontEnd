@@ -1,0 +1,73 @@
+<ng-container *ngIf="userList && userList.length;else noData">
+  <div class="card p-0">
+    <p-table #dataTable [value]="userList" [lazy]="true" [lazyLoadOnInit]="false"
+      (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="pageSize"
+      [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+      [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+      class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Name</th>
+          <th>Mobile</th>
+          <th>Business Name</th>
+          <th>NID</th>
+          <th>DOB</th>
+          <th>KYC Status</th>
+          <th>Account Type</th>
+          <th>Requested At</th>
+          <th class='text-center'>Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-i="rowIndex" let-user>
+        <tr>
+          <td class='min-w-[150px]'>{{ user.fullName }}</td>
+          <td class='min-w-[120px]'>{{ user.phoneNumber }}</td>
+          <td class='min-w-[150px]'>{{ user.businessName }}</td>
+          <td class='min-w-[150px]'>{{ user.nid }}</td>
+          <td class='min-w-[120px]'>{{ user.dob | date : "MMM d, y" : "Asia/Dhaka" }}</td>
+          <td class='min-w-[120px]'>
+            <span [class]="getKycStatusClasses(user.userLevel)" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+              {{ user.userLevel }}
+            </span>
+          </td>
+          <td class='min-w-[150px]'>
+            {{ user.userType }}
+          </td>
+          <td class="min-w-[120px]">
+            {{ user.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
+            <small class="text-muted d-block">{{
+              user.requstedAt | date : "h:mm a" : "Asia/Dhaka"
+              }}</small>
+          </td>
+          <td class='min-w-[150px]'>
+            <!-- <div class="flex gap-1 justify-center items-center">
+              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+                pTooltip="View Details" tooltipPosition="top" [routerLink]="[
+                  '/admin/user/details',
+                  user.phoneNumber
+                ]"></p-button>
+              <p-button icon="pi pi-file-edit"
+                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+                tooltipPosition="top" [routerLink]="['/admin/user/registration']"
+                [queryParams]="{ mobile: user.phoneNumber, mode: 'edit' }">
+              </p-button>
+              <p-button *ngIf="user.userLevel !== 'KYC_APPROVED'" icon="pi pi-check-square"
+                styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
+                pTooltip="Action" tooltipPosition="top" (click)="updateDistributorStatus(distributor)">
+              </p-button>
+            </div> -->
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</ng-container>
+<ng-template #noData>
+  <div class="h-[400px] flex flex-col items-center justify-center">
+    <i class="fi fi-tr-audit text-[2.5rem] mb-2"></i>
+    <h3 class="text-base font-medium">Search for a Distributor, DSR, Agent, Customer, Merchant &
+      PRA</h3>
+      <span class="text-muted text-sm">Enter a phone number, NID, or name to view KYC information</span>
+  </div>
+</ng-template>
