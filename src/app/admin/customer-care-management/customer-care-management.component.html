@@ -1,56 +1,57 @@
 <div class="card flex flex-row gap-1 p-6 rounded-lg">
-  <div class="flex flex-1 border border-gray-300 rounded">
+  <div class="flex flex-1 border border-gray-300 rounded mr-6">
     <p-dropdown [options]="userTypes" optionLabel="label" optionValue="value"
       placeholder="User type" styleClass="min-w-[180px] border-0 rounded-l"
-      class="border-r border-gray-300" appendTo="body" (onChange)="onChangeUserType($event)">
+      class="border-r border-gray-300" appendTo="body" [(ngModel)]="queryModel.userType">
     </p-dropdown>
     <input type="text" pInputText
-      class="p-inputtext-sm search-input-customer-care flex-1 border-0 rounded-r focus:outline-none"
+      class="p-inputtext-sm outline-none search-input-customer-care flex-1 border-0 rounded-r focus:outline-none"
       placeholder="Search name or mobile number" />
   </div>
 
   <button type="button" pButton class="p-button-sm p-button-primary min-w-28" label="Search"
-    icon="pi pi-search"></button>
+    icon="pi pi-search" (click)="onSearch($event)"></button>
   <button type="button" pButton class="p-button-sm p-button-outlined min-w-28"
     label="Advance Filter" icon="pi pi-sliders-h" (click)="op.toggle($event)"></button>
 </div>
 
+<app-user-list [pageSize]="queryModel.pageSize" [userList]="userList" [totalSize]="totalSize"
+  (onLoadData)="loadData($event)"></app-user-list>
+
 <p-menu #menu [model]="userTypes" [popup]="true"></p-menu>
 
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }" appendTo="body">
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
-    <div class="flex flex-col gap-6">
-      <!-- <div class="form-group m-1 w-100">
-        <label htmlFor="featureCode">Feature Code</label>
-        <input pInputText placeholder="Filter by account number" id="featureCode" type="text"
-        [(ngModel)]="queryModel.featureCode"/>
-      </div> -->
-      <!-- <div class="form-group m-1 w-100">
-        <label htmlFor="isResolved">Acknowledge Status</label>
-        <p-dropdown [options]="transactionStatus" [filter]="false" placeholder="Select status"
-          optionLabel="label" optionValue="value"
-          [(ngModel)]="queryModel.isResolved"></p-dropdown>
-      </div> -->
-      <!-- <div class="form-group m-1 w-100">
-        <label htmlFor="transactionAmount">Transaction Amount</label>
-        <input pInputText placeholder="Filter by transaction amount" id="transactionAmount"
-          type="number" [(ngModel)]="queryModel.transactionAmount" />
-      </div> -->
-      <!-- <div class="form-group m-1 w-100">
-        <label htmlFor="transactionRefNo">Transaction Ref Id</label>
-        <input pInputText placeholder="Filter by transaction amount" id="transactionRefNo"
-          type="number" [(ngModel)]="queryModel.transactionRefNo" />
-      </div> -->
-      <!-- <div class="form-group m-1 w-100">
-        <label htmlFor="aggregatorRefId">Aggregator Ref Id</label>
-        <input pInputText placeholder="Filter by transaction amount" id="aggregatorRefId"
-          type="number" [(ngModel)]="queryModel.aggregatorRefId" />
-      </div> -->
-      <!-- <div class="flex gap-2 items-center">
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-col">
+        <label htmlFor="userLevel">KYC Status</label>
+        <p-dropdown id="userLevel" styleClass="w-full" [options]="statusOptions" [(ngModel)]="queryModel.userLevel"
+          optionLabel="label" optionValue="value" placeholder="Select Status" [filter]="true">
+        </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
+        <label>Mobile Number</label>
+        <input type="tel" pInputText class="w-100" name="userIdentity" [(ngModel)]="queryModel.userIdentity" placeholder="Mobile number" />
+      </div>
+
+      <div class="flex flex-col">
+        <label>NID</label>
+        <input type="text" pInputText class="w-100" name="nid" [(ngModel)]="queryModel.nid" placeholder="NID" />
+      </div>
+
+      <div class="flex flex-col">
+        <label>Date of Birth</label>
+        <p-calendar [(ngModel)]="queryModel.dob" [showIcon]="true" appendTo="body"
+          dateFormat="dd-mm-yy" [showButtonBar]="true" styleClass="w-full"
+          [maxDate]="maxDobDate" placeholder="Date of birth"></p-calendar>
+      </div>
+
+      <div class="flex gap-2 items-center">
         <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar formControlName="fromDate" [showIcon]="true" appendTo="body"
-          [maxDate]="today" (onSelect)="setMaxToDate()">
+          <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" appendTo="body"
+            [maxDate]="today" (onSelect)="setMaxToDate()" dateFormat="dd-mm-yy" placeholder="From date">
             <ng-template pTemplate="footer">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>
@@ -58,14 +59,14 @@
         </div>
         <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <p-calendar formControlName="toDate" [showIcon]="true" appendTo="body"
-          [maxDate]="maxTodate" [minDate]="minTodate">
+          <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" appendTo="body"
+            [maxDate]="maxTodate" [minDate]="minTodate" dateFormat="dd-mm-yy" placeholder="To date">
             <ng-template pTemplate="footer">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>
           </p-calendar>
         </div>
-      </div> -->
+      </div>
       <div class="m-1 w-100 flex justify-end items-center">
         <button class="btn btn-outline-secondary m-1" (click)="onResetFilter(op, $event)">
           Reset
@@ -78,23 +79,19 @@
   </ng-template>
 </p-overlayPanel>
 
-
 <ng-template #calendarFooter>
-  <div class="border-top p-2">
-    <button type="button" (click)="setDays(0)"
-      class="p-ripple p-element p-button-text p-button p-component">
+  <div class="flex items-center gap-1 border-top p-2">
+    <button type="button" (click)="setDays(0)" pButton pRipple class="p-button-text p-button-sm">
       Today
     </button>
-    <button type="button" (click)="setDays(6)"
-      class="p-ripple p-element p-button-text p-button p-component">
+    <button type="button" (click)="setDays(6)" pButton pRipple class="p-button-text p-button-sm">
       Last 7 days
     </button>
-    <button type="button" (click)="setDays(30)"
-      class="p-ripple p-element p-button-text p-button p-component">
+    <button type="button" (click)="setDays(30)" pButton pRipple class="p-button-text p-button-sm">
       Last 30 days
     </button>
-    <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">
-      Reset
+    <button type="button" (click)="resetCalenders()" pButton pRipple label="Reset"
+      class="p-button-primary p-button-sm">
     </button>
   </div>
 </ng-template>

@@ -1,12 +1,16 @@
-import { Component, ViewEncapsulation } from '@angular/core';
-import { addDays, isAfter } from 'date-fns';
+import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { addDays } from 'date-fns';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import {
   getUserTypesAsOptions,
+  KYCStatus,
   UserType,
 } from 'src/app/shared/common/common.constant';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { QueryModel } from 'src/app/shared/common/query.model';
+import { Subject, takeUntil } from 'rxjs';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { ICustomerCareQueryModel } from './customer-care-management-query.interface';
+import { CustomerCareQueryModel } from './customer-care-management-query.model';
 
 @Component({
   selector: 'app-customer-care-management',
@@ -14,26 +18,52 @@ import { QueryModel } from 'src/app/shared/common/query.model';
   styleUrls: ['./customer-care-management.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class CustomerCareManagementComponent {
+export class CustomerCareManagementComponent implements OnInit, OnDestroy {
   userTypes: { label: string; value: UserType | null }[] = [
     { label: 'ALL TYPES', value: null },
     ...getUserTypesAsOptions(),
   ];
+  userList: any[] = [];
+  totalSize: number = 0;
 
-  queryModel: any = {};
+  queryModel: ICustomerCareQueryModel = new CustomerCareQueryModel();
 
   today: Date = new Date();
   maxTodate: Date = new Date();
   minTodate: Date = new Date();
-  transactionStatus: any[] | any = [
-    { value: false, label: 'Not Resolved' },
-    { value: true, label: 'Resolved' },
+  maxDobDate: Date = new Date(); // Maximum date for Date of Birth (18 years ago)
+
+  statusOptions = [
+    { label: 'Submitted', value: KYCStatus.KYC_SUBMITTED },
+    { label: 'Approved', value: KYCStatus.KYC_APPROVED },
+    { label: 'Rejected', value: KYCStatus.KYC_REJECTED },
+    { label: 'Reverted', value: KYCStatus.KYC_REVERTED },
   ];
 
-  constructor(private commonService: CommonService) {}
+  unsubscribe$ = new Subject<boolean>();
+
+  constructor(
+    private commonService: CommonService,
+    private alertService: AlertService
+  ) {}
+
+  ngOnInit(): void {
+    this.queryModel = new CustomerCareQueryModel();
+    const today = new Date();
+    this.maxDobDate = today;
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next(true);
+    this.unsubscribe$.complete();
+  }
 
   onChangeUserType(event: any) {
     console.log('Selected User Type:', event);
+  }
+
+  onSearch(event: any) {
+    this.getUserList();
   }
 
   setDays(dayCount: number) {
@@ -41,6 +71,8 @@ export class CustomerCareManagementComponent {
     const startDate = addDays(today, -dayCount);
     this.queryModel.fromDate = startDate;
     this.queryModel.toDate = today;
+    this.maxTodate = today;
+    this.minTodate = new Date(startDate);
   }
 
   resetCalenders() {
@@ -48,38 +80,30 @@ export class CustomerCareManagementComponent {
     this.queryModel.toDate = null;
   }
 
-  applyFilter(hideOverlay: boolean = true) {
-    // this.queryModel.walletAccount ||
-    if (
-      this.queryModel.featureCode ||
-      this.queryModel.isResolved ||
-      this.queryModel.transactionAmount ||
-      this.queryModel.transactionRefNo ||
-      this.queryModel.aggregatorRefId
-    ) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.queryModel.sortBy = 'id';
-      this.queryModel.sortOrder = 'desc';
-      // if (this.dataTable) {
-      //   this.dataTable.first = 0;
-      // }
+  applyFilter() {
+    const hasFilterCriteria =
+      this.queryModel.userType ||
+      this.queryModel.userIdentity ||
+      this.queryModel.dob ||
+      this.queryModel.nid ||
+      this.queryModel.userLevel ||
+      this.queryModel.fromDate ||
+      this.queryModel.toDate;
 
-      if (this.queryModel.fromDate && this.queryModel.toDate) {
-        const fromDate = this.queryModel.fromDate;
-        // const toDate = fromDate;
-        const toDate = this.queryModel.toDate;
-
-        this.queryModel.fromDate = fromDate
-          ? this.commonService.formatDate(fromDate)
-          : null;
-        this.queryModel.toDate = toDate
-          ? this.commonService.formatDate(toDate)
-          : null;
-        // this.getAggregatorTransactionMismatch();
-      }
-      // this.getAggregatorTransactionMismatch();
+    if (!hasFilterCriteria) {
+      return;
     }
+
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      if (this.queryModel.fromDate instanceof Date) {
+        this.queryModel.fromDate = this.commonService.formatDate(this.queryModel.fromDate);
+      }
+      if (this.queryModel.toDate instanceof Date) {
+        this.queryModel.toDate = this.commonService.formatDate(this.queryModel.toDate);
+      }
+    }
+
+    this.getUserList();
   }
 
   onFilter(op: OverlayPanel, event: any) {
@@ -88,33 +112,19 @@ export class CustomerCareManagementComponent {
     op.hide();
   }
 
+  protected loadData(event: any) {
+    if (this.userList.length > 0) {
+      this.queryModel = {
+        ...this.commonService.getPaginationQuery(event, this.queryModel),
+      };
+      this.getUserList();
+    }
+  }
+
   onResetFilter(op: OverlayPanel, event: any) {
     event.preventDefault();
-    this.queryModel = new QueryModel(0, 10, 'id', 'desc');
-
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      const fromDate = this.queryModel.fromDate;
-      // const toDate = fromDate;
-      const toDate = this.queryModel.toDate;
-
-      this.queryModel.fromDate = fromDate
-        ? this.commonService.formatDate(fromDate)
-        : null;
-      this.queryModel.toDate = toDate
-        ? this.commonService.formatDate(toDate)
-        : null;
-    }
-
-    // if (this.dataTable) {
-    // Clear query parameters without navigating away from the current page
-    // this.router.navigate([], {
-    //   relativeTo: this.route,
-    //   queryParams: {},
-    //   replaceUrl: true
-    // });
-    // this.dataTable.reset();
-    // }
-    // this.isResetting = false;
+    this.queryModel = new CustomerCareQueryModel();
+    this.getUserList();
     op.hide();
   }
 
@@ -126,11 +136,46 @@ export class CustomerCareManagementComponent {
       return;
     }
 
-    let nextNumberDays = new Date(value);
-    if (isAfter(nextNumberDays, new Date())) {
-      nextNumberDays = new Date();
-    }
+    let nextNumberDays = this.today;
+    // if (isAfter(nextNumberDays, new Date())) {
+    //   nextNumberDays = new Date();
+    // }
     this.maxTodate = new Date(nextNumberDays);
     this.minTodate = new Date(value);
+  }
+
+  private getUserList() {
+    this.commonService
+      .getUserList(this.queryModel)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res) => {
+          this.userList = [];
+          this.totalSize = 0;
+
+          if (!res.data) {
+            this.alertService.showErrorMessage(res.responseMessage);
+            return;
+          }
+
+          if (res.responseCode !== 'S100000') {
+            this.alertService.showErrorMessage(res.responseMessage);
+            return;
+          }
+
+          if (res.data.data && res.data.data.length == 0) {
+            this.alertService.showErrorMessage(res.responseMessage);
+            return;
+          }
+
+          this.userList = res.data.data;
+          this.totalSize = res.data.totalItems || 0;
+        },
+        error: (err) => {
+          console.error('Error fetching user list:', err);
+          this.userList = [];
+          this.totalSize = 0;
+        },
+      });
   }
 }

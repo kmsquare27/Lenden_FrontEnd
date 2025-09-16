@@ -5,15 +5,18 @@ import { CalendarModule } from 'primeng/calendar';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerCareManagementRoutingModule } from './customer-care-management-routing.module';
 import { CustomerCareManagementComponent } from './customer-care-management.component';
+import { UserListComponent } from './user-list/user-list.component';
+import { KeyFilterModule } from 'primeng/keyfilter';
 
 @NgModule({
-   declarations: [CustomerCareManagementComponent],
+   declarations: [CustomerCareManagementComponent, UserListComponent],
   imports: [
     CommonModule,
     FormsModule,
     CustomerCareManagementRoutingModule,
     CalendarModule,
     UIComponentModule,
+    KeyFilterModule
   ]
 })
 export class CustomerCareManagementModule { }
