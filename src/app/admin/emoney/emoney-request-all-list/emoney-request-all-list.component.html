@@ -1,9 +1,9 @@
 <div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
+  <section class="user-list-header flex justify-between mb-2">
+    <div class="user-list-header__title text-left text-2xl">
       <h3>All E-Money Requests</h3>
     </div>
-    <div class="user-list-header__action col-6 text-right">
+    <div class="user-list-header__action text-right">
       <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
@@ -13,7 +13,7 @@
     </div>
   </section>
 
-  <p-table [value]="requestList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+  <p-table [value]="requestList" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" [paginator]="true"
     [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
     [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
     class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"

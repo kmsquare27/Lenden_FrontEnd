@@ -1,9 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IEmoneyRequestFilter } from '../emoney.model';
@@ -12,10 +11,13 @@ import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  UserType,
 } from 'src/app/shared/common/common.constant';
 import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { HttpClient } from '@angular/common/http';
+
+const ITEMS_PER_PAGE = 100;
 
 @Component({
   selector: 'app-emoney-request-list',
@@ -23,8 +25,8 @@ import { HttpClient } from '@angular/common/http';
   styleUrls: ['./emoney-request-list.component.scss'],
   providers: [DialogService],
 })
-export class EmoneyRequestListComponent {
-  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
+export class EmoneyRequestListComponent implements OnInit {
+  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
   requestList: any[] = [];
   isLoading = false;
   bankList: { label: string; value: string }[] = [];
@@ -51,6 +53,7 @@ export class EmoneyRequestListComponent {
   selectedRequest: any = null;
   remarks: string = '';
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  private copyingFields = new Set<string>();
 
   constructor(
     public router: Router,
@@ -63,6 +66,7 @@ export class EmoneyRequestListComponent {
 
   ngOnInit(): void {
     this.getBankList();
+    this.getList();
   }
 
   setMinMaxDate() {
@@ -72,7 +76,7 @@ export class EmoneyRequestListComponent {
   }
 
   protected getList() {
-    this.queryModel.userType = 2;
+    this.queryModel.userType = UserType.MERCHANT;
     this.emoneyService.firstLevelEmoneyList(this.queryModel).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
@@ -112,7 +116,7 @@ export class EmoneyRequestListComponent {
       (this.queryModel.fromDate && this.queryModel.toDate)
     ) {
       this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
+      this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
       op.hide();
     }
@@ -121,7 +125,7 @@ export class EmoneyRequestListComponent {
   protected onReset(op: OverlayPanel, event: Event) {
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
-    this.queryModel = new IEmoneyRequestFilter(0, 10);
+    this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
   }
@@ -221,7 +225,6 @@ export class EmoneyRequestListComponent {
   private showCopyError(): void {
     this.alertService.showErrorMessage('Failed to copy to clipboard');
   }
-  private copyingFields = new Set<string>();
 
   protected getCopyButtonIcon(fieldValue: string): string {
     if (this.copyingFields.has(fieldValue)) {
@@ -260,7 +263,7 @@ export class EmoneyRequestListComponent {
             res.body.responseCode
           );
           this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = 10;
+          this.queryModel.pageSize = ITEMS_PER_PAGE;
           this.getList();
         },
         error: (err) => {
@@ -289,7 +292,7 @@ export class EmoneyRequestListComponent {
             res.body.responseCode
           );
           this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = 10;
+          this.queryModel.pageSize = ITEMS_PER_PAGE;
           this.getList();
         },
         error: (err) => {
@@ -303,6 +306,7 @@ export class EmoneyRequestListComponent {
       this.remarks = '';
     }
   }
+
   show(content: string, header: string) {
     this.ref = this.dialogService.open(DistributorEmoneyTableDetailsComponent, {
       data: {
@@ -315,6 +319,7 @@ export class EmoneyRequestListComponent {
       maximizable: true,
     });
   }
+
   getBankList() {
     this.emoneyService.bankList().subscribe({
       next: (res) => {
