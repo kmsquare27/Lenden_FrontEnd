@@ -46,3 +46,6 @@ Thumbs.db
 # Cursor
 .cursor/
 
+.angular
+.github
+
