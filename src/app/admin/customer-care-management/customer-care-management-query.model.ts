@@ -5,8 +5,8 @@ import { ITEMS_PER_PAGE } from "src/app/config/pagination.constants";
 
 export class CustomerCareQueryModel extends QueryModel {
   userType?: UserType | null = null;
-  userIdentity?: string | null = null;
-  nid?: string | null = null;
+  userIdentity?: number | null = null;
+  nid?: number | null = null;
   userLevel?: KYCStatus | null = null;
   dob?: Date | null = null;
   fromDate?: Date | string | null = null;
