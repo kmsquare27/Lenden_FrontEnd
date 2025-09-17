@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { Router } from '@angular/router';
 import { addDays } from 'date-fns';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import {
@@ -44,7 +45,8 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
   constructor(
     private commonService: CommonService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private router: Router
   ) {}
 
   get hasQueryModelValues(): boolean {
@@ -117,6 +119,9 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
   goToViewDetails(event: any) {
     console.log('View details for user:', event);
+    if (event && event.user) {
+      this.router.navigate(['/admin/customer-care-management/user', event.user.phoneNumber || event.user.id]);
+    }
   }
 
   protected loadData(event: any) {

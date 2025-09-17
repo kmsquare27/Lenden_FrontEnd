@@ -6,10 +6,11 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerCareManagementRoutingModule } from './customer-care-management-routing.module';
 import { CustomerCareManagementComponent } from './customer-care-management.component';
 import { UserListComponent } from './user-list/user-list.component';
+import { UserDetailsComponent } from './user-details/user-details.component';
 import { KeyFilterModule } from 'primeng/keyfilter';
 
 @NgModule({
-   declarations: [CustomerCareManagementComponent, UserListComponent],
+   declarations: [CustomerCareManagementComponent, UserListComponent, UserDetailsComponent],
   imports: [
     CommonModule,
     FormsModule,
