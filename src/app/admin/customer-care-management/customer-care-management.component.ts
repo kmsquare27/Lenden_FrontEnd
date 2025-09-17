@@ -47,6 +47,14 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     private alertService: AlertService
   ) {}
 
+  get hasQueryModelValues(): boolean {
+    const nonFilterKeys = ['pageNumber', 'pageSize', 'sortBy', 'sortOrder'];
+
+    return Object.entries(this.queryModel)
+      .filter(([key, value]) => !nonFilterKeys.includes(key))
+      .some(([key, value]) => value !== null && value !== undefined && value !== '');
+  }
+
   ngOnInit(): void {
     this.queryModel = new CustomerCareQueryModel();
     const today = new Date();
@@ -58,9 +66,9 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  onChangeUserType(event: any) {
-    console.log('Selected User Type:', event);
-  }
+  // onChangeUserType(event: any) {
+  //   console.log('Selected User Type:', event);
+  // }
 
   onSearch(event: any) {
     this.getUserList();
@@ -81,25 +89,20 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
   }
 
   applyFilter() {
-    const hasFilterCriteria =
-      this.queryModel.userType ||
-      this.queryModel.userIdentity ||
-      this.queryModel.dob ||
-      this.queryModel.nid ||
-      this.queryModel.userLevel ||
-      this.queryModel.fromDate ||
-      this.queryModel.toDate;
-
-    if (!hasFilterCriteria) {
+    if (!this.hasQueryModelValues) {
       return;
     }
 
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       if (this.queryModel.fromDate instanceof Date) {
-        this.queryModel.fromDate = this.commonService.formatDate(this.queryModel.fromDate);
+        this.queryModel.fromDate = this.commonService.formatDate(
+          this.queryModel.fromDate
+        );
       }
       if (this.queryModel.toDate instanceof Date) {
-        this.queryModel.toDate = this.commonService.formatDate(this.queryModel.toDate);
+        this.queryModel.toDate = this.commonService.formatDate(
+          this.queryModel.toDate
+        );
       }
     }
 
@@ -110,6 +113,10 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     event.preventDefault();
     this.applyFilter();
     op.hide();
+  }
+
+  goToViewDetails(event: any) {
+    console.log('View details for user:', event);
   }
 
   protected loadData(event: any) {
@@ -123,8 +130,10 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
   onResetFilter(op: OverlayPanel, event: any) {
     event.preventDefault();
-    this.queryModel = new CustomerCareQueryModel();
-    this.getUserList();
+    if (this.hasQueryModelValues) {
+      this.queryModel = new CustomerCareQueryModel();
+      this.getUserList();
+    }
     op.hide();
   }
 

@@ -6,7 +6,8 @@
     </p-dropdown>
     <input type="text" pInputText
       class="p-inputtext-sm outline-none search-input-customer-care flex-1 border-0 rounded-r focus:outline-none"
-      placeholder="Search name or mobile number" />
+      placeholder="Search mobile number" pKeyFilter="int" [ngModel]="queryModel.userIdentity"
+          (ngModelChange)="queryModel.userIdentity = $event" />
   </div>
 
   <button type="button" pButton class="p-button-sm p-button-primary min-w-28" label="Search"
@@ -16,7 +17,7 @@
 </div>
 
 <app-user-list [pageSize]="queryModel.pageSize" [userList]="userList" [totalSize]="totalSize"
-  (onLoadData)="loadData($event)"></app-user-list>
+  (onLoadData)="loadData($event)" (viewDetails)="goToViewDetails($event)"></app-user-list>
 
 <p-menu #menu [model]="userTypes" [popup]="true"></p-menu>
 
@@ -30,14 +31,15 @@
         </p-dropdown>
       </div>
 
-      <div class="flex flex-col">
+      <!-- <div class="flex flex-col">
         <label>Mobile Number</label>
         <input type="tel" pInputText class="w-100" name="userIdentity" [(ngModel)]="queryModel.userIdentity" placeholder="Mobile number" />
-      </div>
+      </div> -->
 
       <div class="flex flex-col">
         <label>NID</label>
-        <input type="text" pInputText class="w-100" name="nid" [(ngModel)]="queryModel.nid" placeholder="NID" />
+        <input pInputText class="w-100" name="nid" pKeyFilter="int" [ngModel]="queryModel.nid"
+          (ngModelChange)="queryModel.nid = $event" placeholder="NID" />
       </div>
 
       <div class="flex flex-col">
