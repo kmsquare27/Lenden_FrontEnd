@@ -16,7 +16,7 @@
           <th>KYC Status</th>
           <th>Account Type</th>
           <th>Requested At</th>
-          <th class='text-center'>Actions</th>
+          <th>Actions</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-i="rowIndex" let-user>
@@ -41,22 +41,8 @@
               }}</small>
           </td>
           <td class='min-w-[150px]'>
-            <!-- <div class="flex gap-1 justify-center items-center">
-              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-                pTooltip="View Details" tooltipPosition="top" [routerLink]="[
-                  '/admin/user/details',
-                  user.phoneNumber
-                ]"></p-button>
-              <p-button icon="pi pi-file-edit"
-                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
-                tooltipPosition="top" [routerLink]="['/admin/user/registration']"
-                [queryParams]="{ mobile: user.phoneNumber, mode: 'edit' }">
-              </p-button>
-              <p-button *ngIf="user.userLevel !== 'KYC_APPROVED'" icon="pi pi-check-square"
-                styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
-                pTooltip="Action" tooltipPosition="top" (click)="updateDistributorStatus(distributor)">
-              </p-button>
-            </div> -->
+            <button type="button" pButton class="p-button-sm p-button-outlined p-button-plain rounded" label="Details"
+              icon="pi pi-eye" (click)="onViewDetails($event, user)"></button>
           </td>
         </tr>
       </ng-template>

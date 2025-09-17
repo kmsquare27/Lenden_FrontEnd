@@ -11,11 +11,17 @@ export class UserListComponent implements OnInit {
   @Input() pageSize: number = 0;
   @Output() onLoadData = new EventEmitter<any>();
 
+  @Output() viewDetails = new EventEmitter<any>();
+
   ngOnInit() {
   }
 
   loadData(event: any) {
     this.onLoadData.emit(event);
+  }
+
+  onViewDetails(event: any, user: any) {
+    this.viewDetails.emit({ event, user });
   }
 
   getKycStatusClasses(userLevel: string): string {
