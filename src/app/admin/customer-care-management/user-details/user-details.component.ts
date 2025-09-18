@@ -21,8 +21,7 @@ export class UserDetailsComponent implements OnInit {
     { id: 'operator-activity', label: 'Operator Activity', active: false },
     { id: 'tokenization-info', label: 'Tokenization Info', active: false },
     { id: 'block-status', label: 'Block Status', active: false },
-    { id: 'reset-pin-history', label: 'Reset PIN History', active: false },
-    { id: 'dps', label: 'DPS', active: false }
+    { id: 'reset-pin-history', label: 'Reset PIN History', active: false }
   ];
 
   profileLimits = [
@@ -131,10 +130,5 @@ export class UserDetailsComponent implements OnInit {
   changeAccountType(): void {
     // Implementation for changing account type
     console.log('Change Account Type clicked');
-  }
-
-  getActiveTabLabel(): string {
-    const activeTab = this.tabs.find(tab => tab.id === this.activeTab);
-    return activeTab ? activeTab.label : '';
   }
 }
