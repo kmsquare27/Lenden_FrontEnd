@@ -1,4 +1,3 @@
-// dynamic-table.component.ts
 import {
   Component,
   Input,
@@ -20,6 +19,7 @@ import {
   TableFilter,
   TableEvents,
   FilterConfig,
+  HeaderButton,
 } from '../table-config.interface';
 
 import { DyanmicTableService } from '../dyanmic-table.service';
@@ -50,18 +50,43 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     action: string;
     rowData: any;
   }>();
+  @Output() onHeaderButtonClick = new EventEmitter<{
+    buttonType: string;
+    button: HeaderButton;
+  }>(); // New event for header button clicks
 
   @ViewChild('filterPanel') filterPanel!: OverlayPanel;
 
-  // Content children for custom templates
   @ContentChildren(TemplateRef) templates!: QueryList<TemplateRef<any>>;
 
-  // Component properties
   first: number = 0;
   rows: number = 10;
+  maxDate: Date = new Date();
+
+  // Default button configurations
+  private defaultButtonStyles = {
+    create: {
+      backgroundColor: '#28a745',
+      borderColor: '#28a745',
+      textColor: '#ffffff',
+      styleClass: 'btn btn-success',
+    },
+    export: {
+      backgroundColor: 'transparent',
+      borderColor: '#28a745',
+      textColor: '#28a745',
+      styleClass: 'btn btn-outline-success',
+    },
+    filter: {
+      backgroundColor: 'transparent',
+      borderColor: '#007bff',
+      textColor: '#007bff',
+      styleClass: 'btn btn-outline-primary',
+    },
+  };
 
   constructor(
-    private tableService: DynamicTableService,
+    private tableService: DyanmicTableService,
     private router: Router
   ) {}
 
@@ -69,16 +94,69 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     this.initializeTable();
   }
 
-  gAfterContentInit(): void {
-    // Process custom templates if provided
+  ngAfterContentInit(): void {
     this.processCustomTemplates();
   }
 
+  // Add the missing hasDateRangeFilter method
+  hasDateRangeFilter(): boolean {
+    return this.config.filters?.some((f) => f.type === 'dateRange') || false;
+  }
+
+  trackByColumn(index: number, column: TableColumn): any {
+    return column.field;
+  }
+
+  // New method to get visible header buttons
+  getVisibleHeaderButtons(): HeaderButton[] {
+    if (!this.config.headerButtons) {
+      return [];
+    }
+    return this.config.headerButtons.filter(
+      (button) => button.visible !== false
+    );
+  }
+
+  // New method to get default button class
+  getDefaultButtonClass(buttonType: 'create' | 'export' | 'filter'): string {
+    return this.defaultButtonStyles[buttonType].styleClass;
+  }
+
+  // New method to handle header button clicks
+  handleHeaderButtonClick(button: HeaderButton): void {
+    // Handle built-in button logic
+    switch (button.type) {
+      case 'export':
+        this.exportData();
+        break;
+      case 'filter':
+        // Filter button logic is handled in template
+        break;
+      case 'create':
+        // Handle create button
+        if (button.callback) {
+          button.callback();
+        }
+        if (button.routerLink) {
+          const link =
+            typeof button.routerLink === 'function'
+              ? button.routerLink()
+              : button.routerLink;
+          this.router.navigate(link);
+        }
+        break;
+    }
+
+    // Emit event for parent component
+    this.onHeaderButtonClick.emit({
+      buttonType: button.type,
+      button: button,
+    });
+  }
+
   private initializeTable(): void {
-    // Set default pagination
     this.rows = this.config.pagination?.rows || 10;
 
-    // Initialize filter model
     if (!this.filterModel.pageSize) {
       this.filterModel.pageSize = this.rows;
     }
@@ -88,16 +166,12 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
   }
 
   private processCustomTemplates(): void {
-    // Process any custom templates passed via content projection
     this.templates.forEach((template, index) => {
       const templateName = `custom_${index}`;
       this.customTemplates[templateName] = template;
     });
   }
 
-  /**
-   * Handle lazy loading events from p-table
-   */
   handleLazyLoad(event: LazyLoadEvent): void {
     const queryParams = this.tableService.getPaginationQuery(
       event,
@@ -112,9 +186,8 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
   applyFilter(): void {
     const hasValidFilters = this.hasValidFilters();
     if (hasValidFilters) {
-      // Prepare filter data
       const preparedFilter = this.prepareFilterData();
-      this.first = 0; // Reset to first page
+      this.first = 0;
       this.onFilter.emit(preparedFilter);
 
       if (this.filterPanel) {
@@ -124,7 +197,6 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
   }
 
   resetFilter(): void {
-    // Reset all filter values
     if (this.config.filters) {
       this.config.filters.forEach((filter) => {
         this.filterModel[filter.field] = this.getDefaultFilterValue(
@@ -133,11 +205,8 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
       });
     }
 
-    // Reset date range fields
-    this.filterModel.fromDate = null;
-    this.filterModel.toDate = null;
-
-    // Reset pagination
+    this.filterModel.fromDate = '';
+    this.filterModel.toDate = '';
     this.filterModel.pageNumber = 0;
     this.filterModel.pageSize = this.rows;
 
@@ -149,43 +218,39 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     }
   }
 
-  /**
-   * Check if there are valid filter values
-   */
   private hasValidFilters(): boolean {
     if (!this.config.filters) return false;
 
-    return (
-      this.config.filters.some((filter) => {
-        const value = this.filterModel[filter.field];
+    const hasFilterValues = this.config.filters.some((filter) => {
+      const value = this.filterModel[filter.field];
 
-        switch (filter.type) {
-          case 'text':
-            return value && value.trim() !== '';
-          case 'dropdown':
-          case 'number':
-            return value !== null && value !== undefined && value !== '';
-          case 'boolean':
-            return value === true || value === false;
-          case 'date':
-            return value !== null;
-          case 'dateRange':
-            return this.filterModel.fromDate && this.filterModel.toDate;
-          default:
-            return false;
-        }
-      }) ||
-      (this.filterModel.fromDate && this.filterModel.toDate)
+      switch (filter.type) {
+        case 'text':
+          return value && value.trim() !== '';
+        case 'dropdown':
+        case 'number':
+          return value !== null && value !== undefined && value !== '';
+        case 'boolean':
+          return value === true || value === false;
+        case 'date':
+          return value !== null;
+        case 'dateRange':
+          return this.filterModel.fromDate && this.filterModel.toDate;
+        default:
+          return false;
+      }
+    });
+
+    const hasDateRange = !!(
+      this.filterModel.fromDate && this.filterModel.toDate
     );
+
+    return hasFilterValues || hasDateRange;
   }
 
-  /**
-   * Prepare filter data for API call
-   */
   private prepareFilterData(): TableFilter {
     const preparedFilter = { ...this.filterModel };
 
-    // Format dates for API
     if (preparedFilter.fromDate) {
       preparedFilter.fromDate = this.tableService.formatDateForApi(
         preparedFilter.fromDate
@@ -197,7 +262,6 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
       );
     }
 
-    // Remove empty values
     Object.keys(preparedFilter).forEach((key) => {
       const value = preparedFilter[key];
       if (value === '' || value === null || value === undefined) {
@@ -205,7 +269,6 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
       }
     });
 
-    // Reset pagination
     preparedFilter.pageNumber = 0;
     preparedFilter.pageSize = preparedFilter.pageSize || this.rows;
 
@@ -238,7 +301,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     }
   }
 
-  xportData(): void {
+  exportData(): void {
     if (this.config.exportable && this.data.length > 0) {
       const filename = `${this.tableTitle || 'table-data'}_${
         new Date().toISOString().split('T')[0]
@@ -248,16 +311,10 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     this.onExport.emit();
   }
 
-  /**
-   * Get field value from row data
-   */
   getFieldValue(rowData: any, field: string): any {
     return this.tableService.getFieldValue(rowData, field);
   }
 
-  /**
-   * Get formatted value for display
-   */
   getFormattedValue(value: any, column: TableColumn): any {
     if (value === null || value === undefined) {
       return '';
@@ -275,16 +332,12 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
         return this.formatDate(value);
       default:
         if (column.pipe) {
-          // Use dynamic pipe if specified
-          return value; // Will be handled by pipe in template
+          return value;
         }
         return value;
     }
   }
 
-  /**
-   * Get status CSS class
-   */
   getStatusClass(value: any, column: TableColumn): string {
     if (column.type === 'status') {
       return StatusUtils.getStatusClass(column.statusType || 'general', value);
@@ -292,9 +345,6 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     return '';
   }
 
-  /**
-   * Check if text should be truncated
-   */
   shouldTruncate(text: string, column: TableColumn): boolean {
     return !!(
       column.truncateLength &&
@@ -303,9 +353,6 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     );
   }
 
-  /**
-   * Get truncated text
-   */
   getTruncatedText(text: string, column: TableColumn): string {
     if (column.truncateLength) {
       return this.tableService.truncateText(text, column.truncateLength);
@@ -313,43 +360,27 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     return text;
   }
 
-  /**
-   * Handle copy to clipboard
-   */
   async copyToClipboard(text: string, event: Event): Promise<void> {
     event.stopPropagation();
 
     const success = await this.tableService.copyToClipboard(text);
     if (!success) {
-      // Handle copy failure - could emit event or show message
       console.error('Failed to copy to clipboard');
     }
   }
 
-  /**
-   * Get copy button icon
-   */
   getCopyButtonIcon(fieldValue: string): string {
     return this.tableService.getCopyButtonIcon(fieldValue);
   }
 
-  /**
-   * Get copy button tooltip
-   */
   getCopyButtonTooltip(fieldValue: string): string {
     return this.tableService.getCopyButtonTooltip(fieldValue);
   }
 
-  /**
-   * Check if copying
-   */
   isCopying(fieldValue: string): boolean {
     return this.tableService.isCopying(fieldValue);
   }
 
-  /**
-   * Handle action button click
-   */
   handleActionClick(action: any, rowData: any): void {
     if (action.callback) {
       action.callback(rowData);
@@ -372,37 +403,22 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     this.onActionClick.emit({ action: action, rowData });
   }
 
-  /**
-   * Check if action is visible
-   */
   isActionVisible(action: any, rowData: any): boolean {
     return action.visible ? action.visible(rowData) : true;
   }
 
-  /**
-   * Check if action is disabled
-   */
   isActionDisabled(action: any, rowData: any): boolean {
     return action.disabled ? action.disabled(rowData) : false;
   }
 
-  /**
-   * Handle row selection
-   */
   handleRowSelect(event: any): void {
     this.onRowSelect.emit(event.data);
   }
 
-  /**
-   * Download document
-   */
   downloadDocument(doc: any, rowData?: any): void {
     this.tableService.downloadDocument(doc, rowData);
   }
 
-  /**
-   * Get column width style
-   */
   getColumnStyle(column: TableColumn): any {
     const style: any = {};
     if (column.width) {
@@ -414,15 +430,14 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     return style;
   }
 
-  // Private helper methods
   private formatCurrency(value: any): string {
     if (typeof value === 'number') {
-      return value.toFixed(4); // or use currency pipe
+      return value.toFixed(4);
     }
     return value;
   }
 
-  private formatDate(value: any): Date | null {
+  formatDate(value: any): Date | null {
     if (!value) return null;
     return typeof value === 'string' ? new Date(value) : value;
   }

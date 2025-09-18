@@ -183,6 +183,25 @@ export class DyanmicTableService {
       });
   }
 
+  /**
+   * Reset copy state after a delay
+   */
+  private resetCopyState(text: string): void {
+    setTimeout(() => {
+      this.copyingFields.delete(text);
+    }, 2000);
+  }
+
+  /**
+   * Get simple filename for download
+   */
+  private getSimpleFileName(doc: any, req?: any): string {
+    const extension = this.getFileExtension(doc.path);
+    const baseName = doc.name || doc.type || 'document';
+    const timestamp = new Date().getTime();
+    return `${baseName}_${timestamp}${extension ? '.' + extension : ''}`;
+  }
+
   private convertToCSV(data: any[], columns: TableColumn[]): string {
     const exportableColumns = columns.filter(
       (col) => col.type !== 'actions' && col.type !== 'custom'
@@ -217,6 +236,7 @@ export class DyanmicTableService {
 
     return stringField;
   }
+
   private downloadCSV(csvContent: string, filename: string): void {
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');

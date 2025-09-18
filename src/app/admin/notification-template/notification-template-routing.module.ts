@@ -8,6 +8,7 @@ import { PushNotificationDetailsComponent } from './push-notification/push-notif
 import { PushNotificationConfigListComponent } from './push-notification/push-notification-config-list/push-notification-config-list.component';
 import { PushNotificationConfigFormComponent } from './push-notification/push-notification-config-form/push-notification-config-form.component';
 import { SMSHistoryComponent } from './sms-history/sms-history.component';
+import { NotificationConfigListComponent } from './notification-config-list/notification-config-list.component';
 
 const routes: Routes = [
   {
@@ -47,6 +48,10 @@ const routes: Routes = [
     component: PushNotificationConfigFormComponent,
   },
   { path: 'SMS-history', component: SMSHistoryComponent },
+  {
+    path: 'push-notification/config/list',
+    component: NotificationConfigListComponent,
+  },
 ];
 
 @NgModule({

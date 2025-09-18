@@ -1,38 +1,92 @@
-<!-- dynamic-table.component.html -->
-<div class="card">
-  <!-- Table Header -->
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+<div>
+  <section class="user-list-header col-12 d-flex justify-content-between mb-2">
     <div class="user-list-header__title col-6 text-left">
       <h3>{{ tableTitle }}</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <!-- Export Button -->
-      <button
-        *ngIf="config.exportable"
-        class="btn btn-outline-success mx-2"
-        type="button"
-        (click)="exportData()"
-        [disabled]="data.length === 0"
-      >
-        <i class="pi pi-download"></i> Export
-      </button>
+      <!-- Dynamic Header Buttons -->
+      <ng-container *ngFor="let button of getVisibleHeaderButtons()">
+        <!-- Create Button -->
+        <button
+          *ngIf="button.type === 'create'"
+          class="btn mx-2"
+          type="button"
+          [style.background-color]="button.backgroundColor"
+          [style.border-color]="button.borderColor"
+          [style.color]="button.textColor"
+          [class]="button.styleClass || getDefaultButtonClass('create')"
+          (click)="handleHeaderButtonClick(button)"
+        >
+          <i [class]="button.icon || 'pi pi-plus'"></i>
+          {{ button.label || "Create" }}
+        </button>
 
-      <!-- Filter Button -->
-      <button
-        *ngIf="showFilter && config.filters && config.filters.length > 0"
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="filterPanel.toggle($event)"
+        <!-- Export Button -->
+        <button
+          *ngIf="button.type === 'export'"
+          class="btn mx-2"
+          type="button"
+          [style.background-color]="button.backgroundColor"
+          [style.border-color]="button.borderColor"
+          [style.color]="button.textColor"
+          [class]="button.styleClass || getDefaultButtonClass('export')"
+          (click)="handleHeaderButtonClick(button)"
+          [disabled]="data.length === 0"
+        >
+          <i [class]="button.icon || 'pi pi-download'"></i>
+          {{ button.label || "Export" }}
+        </button>
+
+        <!-- Filter Button -->
+        <button
+          *ngIf="
+            button.type === 'filter' &&
+            config.filters &&
+            config.filters.length > 0
+          "
+          class="btn mx-2"
+          type="button"
+          [style.background-color]="button.backgroundColor"
+          [style.border-color]="button.borderColor"
+          [style.color]="button.textColor"
+          [class]="button.styleClass || getDefaultButtonClass('filter')"
+          (click)="filterPanel.toggle($event)"
+        >
+          <i [class]="button.icon || 'pi pi-filter'"></i>
+          {{ button.label || "Filter" }}
+        </button>
+      </ng-container>
+
+      <!-- Fallback buttons (for backward compatibility) -->
+      <ng-container
+        *ngIf="!config.headerButtons || config.headerButtons.length === 0"
       >
-        <i class="pi pi-filter"></i> Filter
-      </button>
+        <button
+          *ngIf="config.exportable"
+          class="btn btn-outline-success mx-2"
+          type="button"
+          (click)="exportData()"
+          [disabled]="data.length === 0"
+        >
+          <i class="pi pi-download"></i> Export
+        </button>
+
+        <button
+          *ngIf="showFilter && config.filters && config.filters.length > 0"
+          class="btn btn-outline-primary mx-2"
+          type="button"
+          (click)="filterPanel.toggle($event)"
+        >
+          <i class="pi pi-filter"></i> Filter
+        </button>
+      </ng-container>
     </div>
   </section>
 
   <!-- Data Table -->
   <p-table
     [value]="data"
-    [lazy]="config.lazy"
+    [lazy]="config.lazy ?? false"
     (onLazyLoad)="handleLazyLoad($event)"
     [paginator]="true"
     [rows]="rows"
@@ -47,13 +101,9 @@
     [scrollHeight]="config.scrollHeight || 'flex'"
     [loading]="loading"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    [selectionMode]="config.selectable ? 'single' : undefined"
+    [selectionMode]="config.selectable ? 'single' : ''"
     (onRowSelect)="handleRowSelect($event)"
-    class="dynamic-table"
-    [class]="
-      config.scrollHeight ||
-      'xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]'
-    "
+    class="dynamic- w-full"
   >
     <!-- Table Header -->
     <ng-template pTemplate="header">
@@ -63,7 +113,7 @@
         <th
           *ngFor="let column of config.columns; trackBy: trackByColumn"
           [style]="getColumnStyle(column)"
-          [pSortableColumn]="column.sortable ? column.field : null"
+          [pSortableColumn]="column.sortable ? column.field : ''"
         >
           {{ column.header }}
           <p-sortIcon
@@ -300,117 +350,119 @@
   #filterPanel
   [showCloseIcon]="false"
   [style]="{ width: '450px' }"
+  [appendTo]="'body'"
   *ngIf="config.filters && config.filters.length > 0"
 >
   <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid">
-        <!-- Dynamic filter fields -->
-        <div
-          *ngFor="let filter of config.filters"
-          class="form-group m-1"
-          [ngClass]="filter.gridClass || 'col-lg-6 col-md-12 col-sm-12 w-100'"
-        >
-          <!-- Text Input -->
-          <div *ngIf="filter.type === 'text'">
-            <label [htmlFor]="filter.field">{{ filter.label }}</label>
-            <input
-              pInputText
-              [id]="filter.field"
-              [placeholder]="filter.placeholder || filter.label"
-              type="text"
-              [(ngModel)]="filterModel[filter.field]"
-            />
-          </div>
+    <div class="p-fluid p-formgrid grid">
+      <!-- Dynamic filter fields -->
+      <div
+        *ngFor="let filter of config.filters"
+        class="w-full m-1"
+        [ngClass]="filter.gridClass || 'col-12'"
+      >
+        <!-- Text Input -->
+        <div *ngIf="filter.type === 'text'">
+          <label [htmlFor]="filter.field">{{ filter.label }}</label>
+          <input
+            pInputText
+            [id]="filter.field"
+            [placeholder]="filter.placeholder || filter.label"
+            type="text"
+            [(ngModel)]="filterModel[filter.field]"
+            class="w-100"
+          />
+        </div>
 
-          <!-- Number Input -->
-          <div *ngIf="filter.type === 'number'">
-            <label [htmlFor]="filter.field">{{ filter.label }}</label>
-            <p-inputNumber
-              [id]="filter.field"
-              [(ngModel)]="filterModel[filter.field]"
-              [placeholder]="filter.placeholder || filter.label"
-            ></p-inputNumber>
-          </div>
+        <!-- Number Input -->
+        <div *ngIf="filter.type === 'number'">
+          <label [htmlFor]="filter.field">{{ filter.label }}</label>
+          <p-inputNumber
+            [id]="filter.field"
+            [(ngModel)]="filterModel[filter.field]"
+            [placeholder]="filter.placeholder || filter.label"
+            class="w-100"
+          ></p-inputNumber>
+        </div>
 
-          <!-- Dropdown -->
-          <div *ngIf="filter.type === 'dropdown'">
-            <label [htmlFor]="filter.field">{{ filter.label }}</label>
-            <p-dropdown
-              [id]="filter.field"
-              [options]="filter.options || []"
-              [(ngModel)]="filterModel[filter.field]"
-              [placeholder]="filter.placeholder || 'Select ' + filter.label"
-              [filter]="true"
-              optionLabel="label"
-              optionValue="value"
-              [showClear]="true"
-            ></p-dropdown>
-          </div>
+        <!-- Dropdown -->
+        <div *ngIf="filter.type === 'dropdown'">
+          <label [htmlFor]="filter.field">{{ filter.label }}</label>
+          <p-dropdown
+            [id]="filter.field"
+            [options]="filter.options || []"
+            [(ngModel)]="filterModel[filter.field]"
+            [placeholder]="filter.placeholder || 'Select ' + filter.label"
+            [filter]="true"
+            optionLabel="label"
+            optionValue="value"
+            [showClear]="true"
+            class="w-100"
+          ></p-dropdown>
+        </div>
 
-          <!-- Date Input -->
-          <div *ngIf="filter.type === 'date'">
-            <label [htmlFor]="filter.field">{{ filter.label }}</label>
+        <!-- Date Input -->
+        <div *ngIf="filter.type === 'date'">
+          <label [htmlFor]="filter.field">{{ filter.label }}</label>
+          <p-calendar
+            [id]="filter.field"
+            [(ngModel)]="filterModel[filter.field]"
+            [placeholder]="filter.placeholder || filter.label"
+            [showIcon]="true"
+            [maxDate]="maxDate"
+            class="w-100"
+          ></p-calendar>
+        </div>
+
+        <!-- Boolean/Checkbox -->
+        <div *ngIf="filter.type === 'boolean'">
+          <p-checkbox
+            [id]="filter.field"
+            [(ngModel)]="filterModel[filter.field]"
+            [binary]="true"
+            [label]="filter.label"
+          ></p-checkbox>
+        </div>
+      </div>
+
+      <!-- Date Range Fields (if any filter type is dateRange) -->
+      <div *ngIf="hasDateRangeFilter()" class="form-group m-1 col-12">
+        <div class="flex flex-col md:flex-row md:space-x-2">
+          <div>
+            <label htmlFor="fromDate">From Date</label>
             <p-calendar
-              [id]="filter.field"
-              [(ngModel)]="filterModel[filter.field]"
-              [placeholder]="filter.placeholder || filter.label"
+              id="fromDate"
+              [(ngModel)]="filterModel.fromDate"
+              placeholder="From Date"
               [showIcon]="true"
               [maxDate]="maxDate"
+              (onSelect)="onFromDateChange()"
+              class="w-100"
             ></p-calendar>
           </div>
-
-          <!-- Boolean/Checkbox -->
-          <div *ngIf="filter.type === 'boolean'">
-            <p-checkbox
-              [id]="filter.field"
-              [(ngModel)]="filterModel[filter.field]"
-              [binary]="true"
-              [label]="filter.label"
-            ></p-checkbox>
+          <div>
+            <label htmlFor="toDate">To Date</label>
+            <p-calendar
+              id="toDate"
+              [(ngModel)]="filterModel.toDate"
+              placeholder="To Date"
+              [showIcon]="true"
+              [maxDate]="maxDate"
+              (onSelect)="onToDateChange()"
+              class="w-100"
+            ></p-calendar>
           </div>
         </div>
+      </div>
 
-        <!-- Date Range Fields (if any filter type is dateRange) -->
-        <div
-          *ngIf="config.filters.some(f => f.type === 'dateRange')"
-          class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100"
-        >
-          <div class="grid">
-            <div class="col-6">
-              <label htmlFor="fromDate">From Date</label>
-              <p-calendar
-                id="fromDate"
-                [(ngModel)]="filterModel.fromDate"
-                placeholder="From Date"
-                [showIcon]="true"
-                [maxDate]="maxDate"
-                (onSelect)="onFromDateChange()"
-              ></p-calendar>
-            </div>
-            <div class="col-6">
-              <label htmlFor="toDate">To Date</label>
-              <p-calendar
-                id="toDate"
-                [(ngModel)]="filterModel.toDate"
-                placeholder="To Date"
-                [showIcon]="true"
-                [maxDate]="maxDate"
-                (onSelect)="onToDateChange()"
-              ></p-calendar>
-            </div>
-          </div>
-        </div>
-
-        <!-- Action buttons -->
-        <div class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="resetFilter()">
-            Reset
-          </button>
-          <button class="btn btn-primary m-1" (click)="applyFilter()">
-            Apply
-          </button>
-        </div>
+      <!-- Action buttons -->
+      <div class="m-1 flex justify-center">
+        <button class="btn btn-outline-secondary m-1" (click)="resetFilter()">
+          Reset
+        </button>
+        <button class="btn btn-primary m-1" (click)="applyFilter()">
+          Apply
+        </button>
       </div>
     </div>
   </ng-template>

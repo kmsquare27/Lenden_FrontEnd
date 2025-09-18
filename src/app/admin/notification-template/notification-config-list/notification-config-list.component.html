@@ -1,0 +1,15 @@
+<!-- notification-config-list.component.html (Updated) -->
+<app-dynamic-table
+  [config]="tableConfig"
+  [data]="tableData"
+  [totalRecords]="totalRecords"
+  [loading]="loading"
+  [filterModel]="filterModel"
+  tableTitle="Notification Configurations"
+  (onLazyLoad)="loadData($event)"
+  (onFilter)="handleFilter($event)"
+  (onExport)="handleExport()"
+  (onRowSelect)="handleRowSelect($event)"
+  (onActionClick)="handleActionClick($event)"
+  (onHeaderButtonClick)="handleHeaderButtonClick($event)"
+></app-dynamic-table>

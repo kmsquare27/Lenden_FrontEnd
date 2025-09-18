@@ -1,3 +1,15 @@
+export interface HeaderButton {
+  type: 'create' | 'export' | 'filter';
+  label?: string;
+  icon?: string;
+  visible?: boolean;
+  backgroundColor?: string;
+  borderColor?: string;
+  textColor?: string;
+  styleClass?: string;
+  callback?: () => void;
+  routerLink?: string[] | (() => string[]);
+}
 export interface TableColumn {
   field: string;
   header: string;
@@ -20,7 +32,7 @@ export interface TableColumn {
     | 'boolean'
     | 'dateRange';
   filterOptions?: { label: string; value: any }[];
-  customTemplate?: string; // Template reference name
+  customTemplate?: string;
   width?: string;
   minWidth?: string;
   pipe?: string; // For formatting (date, currency, etc.)
@@ -45,6 +57,7 @@ export interface TableConfig {
   showCurrentPageReport?: boolean;
   filters?: FilterConfig[];
   tableStyle?: { [key: string]: string };
+  headerButtons?: HeaderButton[];
 }
 
 export interface TableAction {
@@ -131,4 +144,5 @@ export interface TableEvents {
   onExport?: () => void;
   onRowSelect?: (rowData: any) => void;
   onSort?: (event: any) => void;
+  onHeaderButtonClick?: (buttonType: string) => void;
 }

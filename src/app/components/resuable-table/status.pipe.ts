@@ -1,3 +1,4 @@
+// pipes/status.pipe.ts
 import { Pipe, PipeTransform } from '@angular/core';
 import { StatusUtils } from './status.constants';
 
