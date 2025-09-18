@@ -14,33 +14,33 @@
           </div>
         </div>
         <!-- Show Balance Button -->
-        <button pButton type="button" class="p-button-outlined p-button-primary"
+        <button pButton type="button" class="p-button-outlined p-button-primary button-custom"
           [label]="showBalance ? 'Hide Balance' : 'Show Balance'" icon="pi pi-eye"
           (click)="toggleBalance()">
         </button>
 
         <!-- Next Button -->
-        <button pButton type="button" icon="pi pi-chevron-right"
+        <button pButton type="button" icon="pi pi-chevron-right button-custom"
           class="p-button-outlined p-button-secondary"></button>
       </div>
 
       <!-- Right Side Action Buttons -->
       <div class="flex items-center space-x-3">
         <!-- Action Buttons -->
-        <button pButton type="button" class="p-button-outlined p-button-primary"
+        <button pButton type="button" class="p-button-outlined p-button-primary button-custom"
           label="Send Auth Code" (click)="sendAuthCode()"></button>
-        <button pButton type="button" class="p-button-outlined p-button-danger"
+        <button pButton type="button" class="p-button-outlined p-button-danger button-custom"
           label="Suspend Account" (click)="suspendAccount()"></button>
-        <button pButton type="button" class="p-button-outlined p-button-warning"
+        <button pButton type="button" class="p-button-outlined p-button-warning button-custom"
           label="Change Status" (click)="changeStatus()"></button>
-        <button pButton type="button" class="p-button-outlined p-button-secondary"
+        <button pButton type="button" class="p-button-outlined p-button-secondary button-custom"
           label="Change Account Type" (click)="changeAccountType()"></button>
       </div>
     </div>
   </div>
 
   <!-- Tab Navigation -->
-  <div class="bg-white border-b border-gray-200">
+  <div class="bg-white border-b border-gray-200 mx-6">
     <div class="px-6">
       <nav class="flex space-x-8">
         <button *ngFor="let tab of tabs" (click)="setActiveTab(tab.id)"
@@ -55,55 +55,55 @@
   <!-- Tab Content -->
   <div class="px-6 py-6">
     <!-- Details Tab -->
-    <app-details-tab 
+    <app-details-tab
       *ngIf="activeTab === 'details'"
       [userDetails]="userDetails">
     </app-details-tab>
 
     <!-- Profile Limit Tab -->
-    <app-profile-limit-tab 
+    <app-profile-limit-tab
       *ngIf="activeTab === 'profile-limit'"
       [profileLimits]="profileLimits">
     </app-profile-limit-tab>
 
     <!-- KYC Info Tab -->
-    <app-kyc-info-tab 
+    <app-kyc-info-tab
       *ngIf="activeTab === 'kyc-info'"
       [userDetails]="userDetails">
     </app-kyc-info-tab>
 
     <!-- Device Info Tab -->
-    <app-device-info-tab 
+    <app-device-info-tab
       *ngIf="activeTab === 'device-info'"
       [userDetails]="userDetails">
     </app-device-info-tab>
 
     <!-- Transaction History Tab -->
-    <app-transaction-history-tab 
+    <app-transaction-history-tab
       *ngIf="activeTab === 'transaction-history'"
       [userDetails]="userDetails">
     </app-transaction-history-tab>
 
     <!-- Operator Activity Tab -->
-    <app-operator-activity-tab 
+    <app-operator-activity-tab
       *ngIf="activeTab === 'operator-activity'"
       [userDetails]="userDetails">
     </app-operator-activity-tab>
 
     <!-- Tokenization Info Tab -->
-    <app-tokenization-info-tab 
+    <app-tokenization-info-tab
       *ngIf="activeTab === 'tokenization-info'"
       [userDetails]="userDetails">
     </app-tokenization-info-tab>
 
     <!-- Block Status Tab -->
-    <app-block-status-tab 
+    <app-block-status-tab
       *ngIf="activeTab === 'block-status'"
       [userDetails]="userDetails">
     </app-block-status-tab>
 
     <!-- Reset PIN History Tab -->
-    <app-reset-pin-history-tab 
+    <app-reset-pin-history-tab
       *ngIf="activeTab === 'reset-pin-history'"
       [userDetails]="userDetails">
     </app-reset-pin-history-tab>

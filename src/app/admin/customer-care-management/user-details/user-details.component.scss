@@ -10,3 +10,7 @@
 .tab-content {
   min-height: 400px;
 }
+
+.button-custom {
+  @apply border rounded-lg #{'!important'};
+}
