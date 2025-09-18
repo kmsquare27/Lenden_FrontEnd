@@ -7,10 +7,32 @@ import { CustomerCareManagementRoutingModule } from './customer-care-management-
 import { CustomerCareManagementComponent } from './customer-care-management.component';
 import { UserListComponent } from './user-list/user-list.component';
 import { UserDetailsComponent } from './user-details/user-details.component';
+import { DetailsTabComponent } from './user-details/details-tab/details-tab.component';
+import { ProfileLimitTabComponent } from './user-details/profile-limit-tab/profile-limit-tab.component';
+import { KycInfoTabComponent } from './user-details/kyc-info-tab/kyc-info-tab.component';
+import { DeviceInfoTabComponent } from './user-details/device-info-tab/device-info-tab.component';
+import { TransactionHistoryTabComponent } from './user-details/transaction-history-tab/transaction-history-tab.component';
+import { OperatorActivityTabComponent } from './user-details/operator-activity-tab/operator-activity-tab.component';
+import { TokenizationInfoTabComponent } from './user-details/tokenization-info-tab/tokenization-info-tab.component';
+import { BlockStatusTabComponent } from './user-details/block-status-tab/block-status-tab.component';
+import { ResetPinHistoryTabComponent } from './user-details/reset-pin-history-tab/reset-pin-history-tab.component';
 import { KeyFilterModule } from 'primeng/keyfilter';
 
 @NgModule({
-   declarations: [CustomerCareManagementComponent, UserListComponent, UserDetailsComponent],
+   declarations: [
+    CustomerCareManagementComponent,
+    UserListComponent,
+    UserDetailsComponent,
+    DetailsTabComponent,
+    ProfileLimitTabComponent,
+    KycInfoTabComponent,
+    DeviceInfoTabComponent,
+    TransactionHistoryTabComponent,
+    OperatorActivityTabComponent,
+    TokenizationInfoTabComponent,
+    BlockStatusTabComponent,
+    ResetPinHistoryTabComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
