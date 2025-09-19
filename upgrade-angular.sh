@@ -45,6 +45,54 @@ backup_files() {
     log "Backup files created successfully"
 }
 
+# Function to create incremental backup after successful phase
+create_phase_backup() {
+    local phase=$1
+    log "Creating backup after successful Phase $phase..."
+    
+    # Backup configuration files
+    cp package.json package.json.phase${phase}.backup
+    cp package-lock.json package-lock.json.phase${phase}.backup 2>/dev/null || true
+    cp angular.json angular.json.phase${phase}.backup
+    cp tsconfig.json tsconfig.json.phase${phase}.backup
+    
+    # Create backup directory for this phase
+    mkdir -p backups/phase${phase}
+    
+    # Copy configuration files to backup directory
+    cp package.json backups/phase${phase}/
+    cp package-lock.json backups/phase${phase}/ 2>/dev/null || true
+    cp angular.json backups/phase${phase}/
+    cp tsconfig.json backups/phase${phase}/
+    
+    log "Phase $phase backup created successfully"
+    log "Backup location: backups/phase${phase}/"
+    info "Dependencies can be restored using: npm install --legacy-peer-deps"
+}
+
+# Function to restore from phase backup
+restore_phase_backup() {
+    local phase=$1
+    if [ -d "backups/phase${phase}" ]; then
+        log "Restoring from Phase $phase backup..."
+        
+        # Restore configuration files
+        cp backups/phase${phase}/package.json .
+        cp backups/phase${phase}/package-lock.json . 2>/dev/null || true
+        cp backups/phase${phase}/angular.json .
+        cp backups/phase${phase}/tsconfig.json .
+        
+        # Reinstall dependencies from package-lock.json
+        log "Reinstalling dependencies from Phase $phase backup..."
+        rm -rf node_modules
+        npm install --legacy-peer-deps
+        log "Phase $phase backup restored successfully"
+    else
+        error "Phase $phase backup not found at backups/phase${phase}"
+        return 1
+    fi
+}
+
 # Function to restore from backup
 restore_backup() {
     warn "Restoring from backup files..."
@@ -70,7 +118,7 @@ test_build() {
 
 # Function to install dependencies
 install_dependencies() {
-    log "Installing dependencies with legacy peer deps..."
+    log "Installing dependencies..."
     npm install --legacy-peer-deps
 }
 
@@ -78,28 +126,21 @@ install_dependencies() {
 upgrade_angular() {
     local target_version=$1
     local version_name=$2
+    local phase_num=$3
     
     log "Starting upgrade to Angular $target_version ($version_name)..."
     
-    # Update Angular CLI globally
-    log "Updating Angular CLI to version $target_version..."
-    npm install -g @angular/cli@$target_version
+    # Update Angular CLI globally to latest within major version
+    log "Updating Angular CLI to latest version $target_version..."
+    npm install -g @angular/cli@latest
     
-    # First update to latest version within the current major version
-    log "Updating to latest version within current major version..."
-    ng update @angular/core @angular/cli --allow-dirty --force
-    
-    # Then update to target version if different
-    if [ "$target_version" != "16" ] || ! grep -q '"@angular/core": ".*16\.' package.json; then
-        log "Running ng update for Angular $target_version..."
-        if ng update @angular/core@$target_version @angular/cli@$target_version --allow-dirty --force; then
-            log "Angular core updated successfully to $target_version"
-        else
-            error "Failed to update Angular core to $target_version"
-            return 1
-        fi
+    # Run Angular update to latest within major version
+    log "Running ng update for Angular $target_version..."
+    if ng update @angular/core@$target_version @angular/cli@$target_version --allow-dirty --force; then
+        log "Angular core updated successfully to $target_version"
     else
-        log "Already on Angular 16, proceeding with dependency updates"
+        error "Failed to update Angular core to $target_version"
+        return 1
     fi
     
     # Install dependencies
@@ -211,9 +252,17 @@ main() {
     
     # Phase 1: Angular 15 → 16
     info "=== PHASE 1: Angular 15 → 16 ==="
-    if upgrade_angular "16" "Sixteen"; then
+    if upgrade_angular "16" "Sixteen" "1"; then
         update_dependencies "16"
-        log "Phase 1 completed successfully!"
+        # Final test after all dependencies are resolved
+        if test_build; then
+            create_phase_backup "1"
+            log "Phase 1 completed successfully with full backup!"
+        else
+            error "Build failed after dependency updates in Phase 1"
+            restore_backup
+            exit 1
+        fi
     else
         error "Phase 1 failed. Restoring backup..."
         restore_backup
@@ -222,23 +271,39 @@ main() {
     
     # Phase 2: Angular 16 → 17  
     info "=== PHASE 2: Angular 16 → 17 ==="
-    if upgrade_angular "17" "Seventeen"; then
+    if upgrade_angular "17" "Seventeen" "2"; then
         update_dependencies "17"
-        log "Phase 2 completed successfully!"
+        # Final test after all dependencies are resolved
+        if test_build; then
+            create_phase_backup "2"
+            log "Phase 2 completed successfully with full backup!"
+        else
+            error "Build failed after dependency updates in Phase 2"
+            restore_phase_backup "1"
+            exit 1
+        fi
     else
-        error "Phase 2 failed. Restoring backup..."
-        restore_backup
+        error "Phase 2 failed. Restoring from Phase 1 backup..."
+        restore_phase_backup "1"
         exit 1
     fi
     
     # Phase 3: Angular 17 → 18
     info "=== PHASE 3: Angular 17 → 18 ==="
-    if upgrade_angular "18" "Eighteen"; then
+    if upgrade_angular "18" "Eighteen" "3"; then
         update_dependencies "18"
-        log "Phase 3 completed successfully!"
+        # Final test after all dependencies are resolved
+        if test_build; then
+            create_phase_backup "3"
+            log "Phase 3 completed successfully with full backup!"
+        else
+            error "Build failed after dependency updates in Phase 3"
+            restore_phase_backup "2"
+            exit 1
+        fi
     else
-        error "Phase 3 failed. Restoring backup..."
-        restore_backup
+        error "Phase 3 failed. Restoring from Phase 2 backup..."
+        restore_phase_backup "2"
         exit 1
     fi
     
