@@ -174,10 +174,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "browserTarget": "bs-wallet-admin:build:production"
+              "buildTarget": "bs-wallet-admin:build:production"
             },
             "development": {
-              "browserTarget": "bs-wallet-admin:build:development",
+              "buildTarget": "bs-wallet-admin:build:development",
               "headers": {
                 "Cache-Control": "no-cache, no-store, must-revalidate",
                 "Pragma": "no-cache",
@@ -190,7 +190,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "bs-wallet-admin:build"
+            "buildTarget": "bs-wallet-admin:build"
           }
         },
         "test": {
