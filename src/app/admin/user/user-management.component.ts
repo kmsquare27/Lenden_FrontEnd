@@ -7,6 +7,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { AdminUser, UserFilter } from './user.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-user-management',
@@ -62,7 +63,7 @@ export class UserManagementComponent implements OnInit {
     pane.toggle(event);
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getUserList();
   }

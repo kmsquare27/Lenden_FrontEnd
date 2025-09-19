@@ -7,6 +7,7 @@ import { QueryModel } from '../common/query.model';
 import { ResponseCodeEnum } from '../Entity/response.enum';
 import { AlertService } from './alert.service';
 import { IMAGE_BASE_URL } from '../common/common.constant';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Injectable({
   providedIn: 'root',
@@ -118,7 +119,7 @@ export class CommonService {
     );
   }
 
-  getPaginationQuery(event: LazyLoadEvent, query: any = null): any {
+  getPaginationQuery(event: TableLazyLoadEvent, query: any = null): any {
     if (!query) {
       query = new QueryModel(0, 10);
     }
