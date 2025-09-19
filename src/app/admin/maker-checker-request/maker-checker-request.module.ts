@@ -23,9 +23,6 @@ import { RemarksDetailsComponent } from './remarks-details/remarks-details.compo
         RemarksDetailsComponent
     ],
     providers: [ConfirmationService, TempRequestService, DatePipe],
-    entryComponents: [
-    // MakerCheckerRequestDetailsComponent
-    ],
     imports: [
         CommonModule,
         ReactiveFormsModule,
