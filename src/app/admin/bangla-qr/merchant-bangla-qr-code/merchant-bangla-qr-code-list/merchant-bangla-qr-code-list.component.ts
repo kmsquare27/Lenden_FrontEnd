@@ -5,8 +5,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from '../../../../shared/services/alert.service';
 import { CommonService } from '../../../../shared/services/common.service';
 import { CustomerGroupService } from '../../../customer-group/customer-group.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { BanglaQrMerchantService } from '../../bangla-qr-merchant/bangla-qr-merchant.service';
 import { IBanglaQrMerchantTransaction } from '../../bangla-qr-merchant/bangla-qr-merchant.model';
@@ -47,7 +47,7 @@ export class MerchantBanglaQrCodeListComponent implements OnInit {
 
   ngOnInit() {}
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

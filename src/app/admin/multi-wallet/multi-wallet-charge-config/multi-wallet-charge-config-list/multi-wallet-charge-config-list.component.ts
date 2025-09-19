@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -74,7 +74,7 @@ export class MultiWalletChargeConfigListComponent {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     if (this.multiWalletChargeConfigList.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),

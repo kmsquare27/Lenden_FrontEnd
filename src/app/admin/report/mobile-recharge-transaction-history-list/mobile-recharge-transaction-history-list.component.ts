@@ -2,7 +2,6 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { saveAs } from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -12,6 +11,7 @@ import {
 } from '../mobile-recharge-report.service';
 import { TransactionFilter } from './mobile-recharge-transaction-history-list.model';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 enum Status {
   INITIATED = 0,
@@ -156,7 +156,7 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
     return params;
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

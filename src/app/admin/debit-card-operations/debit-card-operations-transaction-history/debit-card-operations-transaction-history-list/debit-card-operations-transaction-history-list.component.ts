@@ -5,9 +5,9 @@ import {
 } from '../debit-card-operations-transaction-history.model';
 import { DebitCardOpeartionsService } from '../../debit-card-opeartions.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { LazyLoadEvent } from 'primeng/api';
 import * as saveAs from 'file-saver';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-debit-card-operations-transaction-history-list',
@@ -51,7 +51,7 @@ export class DebitCardOperationsTransactionHistoryListComponent
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

@@ -6,7 +6,7 @@ import {AlertService} from "../../../shared/services/alert.service";
 import {
   DynamicDetailsPopupComponent
 } from "../../transaction/transaction-monitor/transaction-details-popup/transaction-details-popup.component";
-import {LazyLoadEvent} from "primeng/api";
+import { TableLazyLoadEvent } from 'primeng/table';
 import * as saveAs from "file-saver";
 import {TelcoReport, TelcoReportFilter} from "../ussd-telco.moodel";
 import {UssdTelcoService} from "../ussd-telco.service";
@@ -96,7 +96,7 @@ export class TelcoReportComponent{
 
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.getTransactionHistory();
   }
 

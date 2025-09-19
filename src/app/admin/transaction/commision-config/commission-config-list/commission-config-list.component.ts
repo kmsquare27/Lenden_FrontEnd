@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TableLazyLoadEvent } from 'primeng/table';
 
-import { LazyLoadEvent } from 'primeng/api';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -110,7 +110,7 @@ export class CommissionConfigListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

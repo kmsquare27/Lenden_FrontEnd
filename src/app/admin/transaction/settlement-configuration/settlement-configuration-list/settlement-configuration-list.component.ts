@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -54,7 +54,7 @@ export class SettlementConfigurationListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {}
-  protected loadData(event: LazyLoadEvent): void {
+  protected loadData(event: TableLazyLoadEvent): void {
     if (!this.isInitialized) {
       this.isInitialized = true;
       this.loadInitialData();

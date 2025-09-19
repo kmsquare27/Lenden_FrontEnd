@@ -1,8 +1,8 @@
 import { Component, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import * as saveAs from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
@@ -206,7 +206,7 @@ export class AggregatorTransactionReportComponent {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     // Skip if we're in the middle of a reset operation
     if (this.isResetting) {
       return;

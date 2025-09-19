@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import * as saveAs from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
 import {
   formatNumberWithFourDecimals,
   TRANSACTION_STATUS,
@@ -20,6 +19,7 @@ import {
   DynamicDialogRef,
 } from 'primeng/dynamicdialog';
 import { DynamicDetailsPopupComponent } from '../transaction-details-popup/transaction-details-popup.component';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-transaction-list',
@@ -172,7 +172,7 @@ export class TransactionListComponent implements OnInit {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

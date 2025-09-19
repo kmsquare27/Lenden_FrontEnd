@@ -3,10 +3,10 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   ConfirmationService,
-  LazyLoadEvent,
   MessageService,
   PrimeNGConfig,
 } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -86,7 +86,7 @@ export class DepositAddMoneyComponent implements OnInit {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

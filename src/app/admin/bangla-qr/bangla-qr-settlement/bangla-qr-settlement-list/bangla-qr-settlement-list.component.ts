@@ -5,9 +5,9 @@ import { AlertService } from '../../../../shared/services/alert.service';
 import { CommonService } from '../../../../shared/services/common.service';
 import {
   ConfirmationService,
-  LazyLoadEvent,
   MessageService,
 } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { PayoutService } from '../../../payout/payout.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { saveAs } from 'file-saver';
@@ -153,7 +153,7 @@ export class BanglaQrSettlementListComponent {
     this.exportId = id;
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

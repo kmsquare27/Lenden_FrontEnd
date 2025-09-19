@@ -1404,7 +1404,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     };
   }
 
-  copyPresentToPermanent(event: { checked: boolean }): void {
+  copyPresentToPermanent(event: { checked?: boolean }): void {
     if (event.checked) {
       // First copy the address and district
       this.basicInfoForm.patchValue({

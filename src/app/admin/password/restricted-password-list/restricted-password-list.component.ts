@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { RestrictedPassword } from '../password-policy.model';
 import { PasswordPolicyService } from '../password-policy.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-restricted-password-list',
@@ -49,7 +49,7 @@ export class RestrictedPasswordListComponent implements OnInit {
       },
     });
   }
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel.page = event.first! / event.rows! + 1;
     this.queryModel.pageSize = event.rows!;
     this.fetchRestrictedPasswords();

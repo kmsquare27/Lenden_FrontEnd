@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CustomerPendingListService } from './customer-pending-list.service';
@@ -140,7 +139,7 @@ export class CustomerPendingListComponent {
         return 'All Customers';
     }
   }
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
       pageNumber: 0,

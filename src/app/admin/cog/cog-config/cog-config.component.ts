@@ -1,7 +1,7 @@
 import { QueryModel } from './../../../shared/common/query.model';
 import { Component, OnInit } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICogFilter } from '../cog.model';
@@ -107,7 +107,7 @@ export class CogConfigComponent implements OnInit {
     return `${date}`.replace('T', ' ').split('.')[0];
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.fetchCogConfig();
   }

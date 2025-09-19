@@ -6,7 +6,7 @@ import {
 import { CommonService } from 'src/app/shared/services/common.service';
 import { UnSanctionService } from '../un-sanction.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
@@ -70,7 +70,7 @@ export class UnSanctionListComponent implements OnInit {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

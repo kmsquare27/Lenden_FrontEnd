@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { IAggregatorReportFilter } from '../reconciliation.model';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ReconciliationService } from '../reconciliation.service';
@@ -176,7 +176,7 @@ export class AggregatorTransactionMismatchComponent
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     if (this.isResetting) {
       return;
     }

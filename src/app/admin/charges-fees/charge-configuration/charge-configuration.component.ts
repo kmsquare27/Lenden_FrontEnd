@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ChargeFilter, ICharge } from 'src/app/admin/charges-fees/charge.model';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -36,7 +36,7 @@ export class ChargeConfigurationComponent implements OnInit {
     })
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getChargeList();
   }

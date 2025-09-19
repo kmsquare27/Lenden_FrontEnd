@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AgentFilter, AgentListConfig, KycStatus } from '../../agent.model';
@@ -183,7 +183,7 @@ export class AgentListBaseComponent implements OnInit {
     op.hide();
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     // Only update pagination when not filtering/resetting
     if (this.agents.length > 0) {
       this.queryModel = {

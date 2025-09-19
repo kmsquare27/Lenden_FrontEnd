@@ -4,8 +4,8 @@ import { ReconciliationService } from '../reconciliation.service';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { Router } from '@angular/router';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { forkJoin, catchError, of, shareReplay } from 'rxjs';
 import { SettlementList } from './settlement-response.interface';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
@@ -66,7 +66,7 @@ export class SettlementComponent implements OnInit {
 
   ngOnInit() {}
 
-  protected loadData(event: LazyLoadEvent): void {
+  protected loadData(event: TableLazyLoadEvent): void {
     if (!this.isInitialized) {
       this.isInitialized = true;
       this.loadInitialData();

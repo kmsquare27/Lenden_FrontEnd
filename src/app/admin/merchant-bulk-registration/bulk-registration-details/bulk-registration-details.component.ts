@@ -1,9 +1,9 @@
 import { MerchantBulkRegistrationService } from './../merchant-bulk-registration.service';
 import { Component, ViewChild } from '@angular/core';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { LazyLoadEvent } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { BulkRegistrationEkycDetailsComponent } from '../bulk-registration-ekyc-details/bulk-registration-ekyc-details.component';
@@ -83,7 +83,7 @@ export class BulkRegistrationDetailsComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.getDetails();
   }
 

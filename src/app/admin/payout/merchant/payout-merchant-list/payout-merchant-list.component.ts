@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { PayoutService } from '../../payout.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import * as saveAs from 'file-saver';
-import { ConfirmationService, LazyLoadEvent, MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService ,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ALL_ITEMS, ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -111,7 +111,7 @@ export class PayoutMerchantListComponent {
     return this.payoutStatus.find((el) => el.value === value)?.name;
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.isMesssageShow = false;
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();

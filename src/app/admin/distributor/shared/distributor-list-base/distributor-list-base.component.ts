@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import * as saveAs from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -179,7 +179,7 @@ onStatusUpdate(status: 'Approved' | 'Rejected' | 'Reverted') {
     op.hide();
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     // Only update pagination when not filtering/resetting
     if (this.distributors.length > 0) {
       this.queryModel = {

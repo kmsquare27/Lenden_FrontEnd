@@ -5,13 +5,13 @@ import {
   ISMSHistory,
   ISMSHistoryResponse,
 } from './sms-history.model';
-import { LazyLoadEvent } from 'primeng/api';
 import * as saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
 import { TransactionFeatureService } from 'src/app/admin/transaction/transaction-feature/transaction-feature.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { forkJoin, catchError, of } from 'rxjs';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-sms-history',
@@ -89,7 +89,7 @@ export class SMSHistoryComponent implements OnInit {
     }
   }
 
-  loadSMSHistory(event?: LazyLoadEvent) {
+  loadSMSHistory(event?: TableLazyLoadEvent) {
     // Create a new filter object for the API call
     const filterParams = new SMSHistoryFilter();
 
@@ -98,7 +98,7 @@ export class SMSHistoryComponent implements OnInit {
       filterParams.pageNumber = event.first! / event.rows!;
       filterParams.pageSize = event.rows!;
       if (event.sortField) {
-        filterParams.sortBy = event.sortField;
+        filterParams.sortBy = Array.isArray(event.sortField) ? event.sortField[0] : event.sortField;
         filterParams.sortOrder = event.sortOrder === 1 ? 'asc' : 'desc';
       }
     } else {

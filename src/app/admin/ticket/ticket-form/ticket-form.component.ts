@@ -3,7 +3,6 @@ import { FormControl, FormGroup, Validators, FormBuilder, AbstractControl, Valid
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, forkJoin, min, of } from 'rxjs';
 import { WhiteSpaceValidator } from 'src/app/shared/common/common.validations';
-import { LazyLoadEvent } from 'primeng/api';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ITicketForm } from '../ticket.model';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
@@ -13,6 +12,7 @@ import { TicketService } from '../ticket.service';
 import { TransactionFeatureService } from '../../transaction/transaction-feature/transaction-feature.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { MessageService } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { DatePipe } from '@angular/common';
 
 interface UploadEvent {
@@ -320,7 +320,7 @@ export class TicketFormComponent {
   }
 
 
-  loadDataEvents(event: LazyLoadEvent) {
+  loadDataEvents(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.allRunningEventDetails();
   }

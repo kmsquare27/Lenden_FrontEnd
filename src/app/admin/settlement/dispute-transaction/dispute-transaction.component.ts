@@ -1,8 +1,8 @@
 import { Component, ViewChild } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import * as saveAs from 'file-saver';
 import { finalize } from 'rxjs/operators';
 import { ConfirmationService } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { IDisputeTransactionFilter } from '../settlement.model';
 import { SettlementService } from '../settlement.service';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
@@ -86,7 +86,7 @@ export class DisputeTransactionComponent {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     if (
       this.isManualFilter ||
       (this.isInitialLoad && this.disputeList.length > 0)

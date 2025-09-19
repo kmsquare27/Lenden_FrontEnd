@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { flatMap, map, mergeMap, switchMap } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { BranchFilter, IBankInfo, IBranchInfo } from '../bank-management.models';
 import { BankManagementService } from '../bank-management.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-bank-details',
@@ -46,7 +46,7 @@ export class BankDetailsComponent {
      })
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {...this.commonService.getPaginationQuery(event)}
     this.fetchBranchList();
   }

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import {
   MultiWalletFeatureConfigFilter,
   MultiWalletFeatureConfigList,
@@ -8,7 +9,6 @@ import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { MultiWalletService } from '../../multi-wallet.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
 
 @Component({
   selector: 'app-multi-wallet-feature-config-list',
@@ -55,7 +55,7 @@ export class MultiWalletFeatureConfigListComponent {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

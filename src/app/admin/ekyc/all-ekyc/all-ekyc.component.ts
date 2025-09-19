@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -57,7 +57,7 @@ export class AllEkycComponent implements OnInit {
     this.loadData({ first: 0, rows: this.itemsPerPage });
   }
 
-  loadData(event: LazyLoadEvent): void {
+  loadData(event: TableLazyLoadEvent): void {
     this.isLoading = true;
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),

@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Data, ParamMap, Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 
 import {
   ITEMS_PER_PAGE,
@@ -10,6 +9,7 @@ import {
 import { combineLatest, Observable, switchMap, tap } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { LanguageService } from '../language.service';
 import { ILanguageFilter } from '../language.model';
@@ -67,7 +67,7 @@ export class LanguageListComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     // this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }

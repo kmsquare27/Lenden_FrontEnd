@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { DisputeService } from '../dispute.service';
 import { TableModule } from 'primeng/table';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { CommonModule } from '@angular/common';
 import {
   FormsModule,
@@ -45,7 +45,7 @@ export class DisputeListComponent implements OnInit {
   first = 1;
   isLoading = false;
   searchQuery = '';
-  sortField = 'createdDate';
+  sortField: string | string[] = 'createdDate';
   sortOrder = 'desc';
   queryModel: ComplainFilter = new ComplainFilter(0, 10);
   allDisputes: any[] = [];
@@ -305,14 +305,14 @@ export class DisputeListComponent implements OnInit {
     return params;
   }
 
-  loadDisputesLazy(event: LazyLoadEvent): void {
-    if (event.first !== undefined && event.rows !== undefined) {
+  loadDisputesLazy(event: TableLazyLoadEvent): void {
+    if (event.first !== undefined && event.rows !== undefined && event.rows !== null) {
       this.queryModel.pageNumber = Math.floor(event.first / event.rows);
       this.queryModel.pageSize = event.rows;
     }
 
     if (event.sortField) {
-      this.sortField = event.sortField;
+      this.sortField = Array.isArray(event.sortField) ? event.sortField[0] : event.sortField;
       this.sortOrder = event.sortOrder === 1 ? 'asc' : 'desc';
     }
 

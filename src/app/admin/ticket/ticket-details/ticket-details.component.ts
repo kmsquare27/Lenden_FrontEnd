@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { QueryModel } from '../../../shared/common/query.model';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
+import { ConfirmationService ,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -132,7 +132,7 @@ export class TicketDetailsComponent {
 
 
   
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.fetchDetails(this.eventDetailsCode);
   }

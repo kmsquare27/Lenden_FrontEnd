@@ -4,7 +4,6 @@ import {
   MerchantTransactionFilter,
 } from '../merchant-transaction-monitor.model';
 import * as saveAs from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { TRANSACTION_STATUS } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -19,6 +18,7 @@ import {
   DynamicDialogRef,
 } from 'primeng/dynamicdialog';
 import { DynamicDetailsPopupComponent } from '../transaction-details-popup/transaction-details-popup.component';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-merchant-transaction-monitor-list',
@@ -160,7 +160,7 @@ export class MerchantTransactionMonitorListComponent {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

@@ -1,13 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { UserManagementService } from './user-management.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AdminUser, UserFilter } from './user.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-user-management',

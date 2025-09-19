@@ -5,13 +5,13 @@ import {
   IConfiguredBankList,
   RequestHistoryFilter,
 } from '../debit-card-operations-settings.model';
-import { LazyLoadEvent } from 'primeng/api';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import * as saveAs from 'file-saver';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-debit-card-operations-settings-active-bank-list',
@@ -84,7 +84,7 @@ export class DebitCardOperationsSettingsActiveBankListComponent
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

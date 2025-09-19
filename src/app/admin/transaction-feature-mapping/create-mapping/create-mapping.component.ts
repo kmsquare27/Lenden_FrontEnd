@@ -9,7 +9,6 @@ import { catchError } from 'rxjs/operators';
 import { MerchantGroupService } from '../../merchant-group/merchant-group.service';
 import { IMerchantGroupFilter } from '../../merchant-group/merchant-group.model';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { TrasactionFeatureMappingService } from '../trasaction-feature-mapping.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DisputeService } from '../../dispute-management/dispute.service';

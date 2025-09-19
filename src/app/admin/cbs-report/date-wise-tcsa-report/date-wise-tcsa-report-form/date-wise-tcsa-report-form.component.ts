@@ -6,7 +6,6 @@ import {AlertService} from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import {CbsReportService} from "../../cbs-report.service";
 import {DatePipe} from "@angular/common";
-import { LazyLoadEvent } from 'primeng/api';
 import { ALL_ITEMS, ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { ResponseCodeEnum } from "../../../../shared/Entity/response.enum";
 import { IBalanceSheet } from '../../cbs-report-response.model';

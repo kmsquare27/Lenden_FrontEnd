@@ -3,12 +3,12 @@ import {
   IRequestHistory,
   RequestHistoryFilter,
 } from '../debit-card-operations-request-history.model';
-import { LazyLoadEvent } from 'primeng/api';
 import { DebitCardOpeartionsService } from '../../debit-card-opeartions.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import * as saveAs from 'file-saver';
 import { catchError, forkJoin, of } from 'rxjs';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-debit-card-operations-request-history-list',
@@ -72,7 +72,7 @@ export class DebitCardOperationsRequestHistoryListComponent implements OnInit {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

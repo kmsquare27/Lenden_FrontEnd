@@ -1,11 +1,11 @@
 import { Component, ViewChild, Output, EventEmitter} from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { MerchantBulkRegistrationService } from '../merchant-bulk-registration.service';
 import { IMerchantBatchInfo } from '../merchant-bulk-registration.models';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { Calendar } from 'primeng/calendar';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 
 @Component({
@@ -102,7 +102,7 @@ export class BulkRejectedActionsComponent {
     })
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {...this.commonService.getPaginationQuery(event, this.queryModel)};
     this.fetchMerchantList();
   }

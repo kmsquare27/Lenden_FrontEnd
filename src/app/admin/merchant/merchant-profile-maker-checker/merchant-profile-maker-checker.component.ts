@@ -3,7 +3,7 @@ import { QueryModel } from 'src/app/shared/common/query.model';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ProfileMakerCheckerService } from './profile-maker-checker.service';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -75,7 +75,7 @@ export class MerchantProfileMakerCheckerComponent {
     }));
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

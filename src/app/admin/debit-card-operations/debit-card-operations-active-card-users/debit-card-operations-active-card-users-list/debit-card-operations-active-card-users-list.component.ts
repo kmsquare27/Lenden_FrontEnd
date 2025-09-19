@@ -4,7 +4,6 @@ import {
   RequestHistoryFilter,
 } from '../debit-card-operations-active-users.model';
 import { DebitCardOpeartionsService } from '../../debit-card-opeartions.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { catchError, forkJoin, of } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import * as saveAs from 'file-saver';
@@ -12,6 +11,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CardActivityStatusEnum } from 'src/app/shared/Entity/card-activity-status-enum';
 import { Router } from '@angular/router';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-debit-card-operations-active-card-users-list',
@@ -76,7 +76,7 @@ export class DebitCardOperationsActiveCardUsersListComponent implements OnInit {
     this.router.navigate(['/admin/debit-card-operations/request-history-list', requestId]);
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

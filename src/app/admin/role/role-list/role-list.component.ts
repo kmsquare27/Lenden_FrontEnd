@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
 import { ActivatedRoute, Data, ParamMap, Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 
 import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'src/app/config/pagination.constants';
 import { ASC, DESC, SORT, DEFAULT_SORT_DATA } from 'src/app/config/navigation.constants';
@@ -63,7 +63,7 @@ export class RoleListComponent {
             });
     }
 
-    protected loadData(event: LazyLoadEvent) {
+    protected loadData(event: TableLazyLoadEvent) {
         this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel)}
         this.getList();
     }

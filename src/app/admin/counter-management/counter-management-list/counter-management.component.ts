@@ -1,8 +1,8 @@
 import { QueryModel } from '../../../shared/common/query.model';
 import { Component } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { FormBuilder, FormControlName, FormGroup, Validators, FormControl } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -119,7 +119,7 @@ export class CounterManagementComponent {
 
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.fetchCounterList();
   }

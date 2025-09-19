@@ -4,13 +4,13 @@ import {
   RequestHistoryFilter,
 } from '../debit-card-operations-pending-request.model';
 import { DebitCardOpeartionsService } from '../../debit-card-opeartions.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { catchError, forkJoin, of } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
 import * as saveAs from 'file-saver';
 import { CardRequisitionStatusEnum } from 'src/app/shared/Entity/card-requisition-status-enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-debit-card-opeartions-request-history-list',
@@ -75,7 +75,7 @@ export class DebitCardOpeartionsPendingRequestListComponent implements OnInit {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

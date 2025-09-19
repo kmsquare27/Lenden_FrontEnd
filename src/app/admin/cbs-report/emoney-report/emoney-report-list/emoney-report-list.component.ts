@@ -1,12 +1,12 @@
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
 import {CbsReportService} from "../../cbs-report.service";
 import { IEmoneyReportFilter } from '../../cbs-report-response.model';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
+import { TableLazyLoadEvent } from 'primeng/table';
 import * as saveAs from 'file-saver';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component'
 import { OverlayPanel } from 'primeng/overlaypanel';

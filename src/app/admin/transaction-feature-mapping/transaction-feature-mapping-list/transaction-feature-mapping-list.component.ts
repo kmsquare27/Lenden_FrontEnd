@@ -2,8 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { TrasactionFeatureMappingService } from '../trasaction-feature-mapping.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { QueryModel } from 'src/app/shared/common/query.model';
-import { LazyLoadEvent } from 'primeng/api';
 import { Router } from '@angular/router';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-transaction-feature-mapping-list',
@@ -73,7 +73,7 @@ export class TransactionFeatureMappingListComponent implements OnInit {
     });
   }
 
-  onLazyLoad(event: LazyLoadEvent): void {
+  onLazyLoad(event: TableLazyLoadEvent): void {
     const page = event.first! / event.rows!;
     this.rows = event.rows!;
     this.loadMappings(page);
