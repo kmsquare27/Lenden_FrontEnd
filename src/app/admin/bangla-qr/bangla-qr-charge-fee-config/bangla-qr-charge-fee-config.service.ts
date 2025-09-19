@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import {HttpClient, HttpResponse} from "@angular/common/http";
+import { HttpClient, HttpResponse } from "@angular/common/http";
 import {CommonService} from "../../../shared/services/common.service";
 import {TempRequestService} from "../../../core/services/temp-request.service";
 import {ApplicationConfigService} from "../../../core/config/application-config.service";

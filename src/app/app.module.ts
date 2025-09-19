@@ -1,7 +1,7 @@
 import { ErrorHandler, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CookieModule } from 'ngx-cookie';
 import { NgxSpinnerModule } from 'ngx-spinner';
@@ -18,33 +18,26 @@ import { NoCacheInterceptor } from './core/interceptors/no-cache.interceptor';
 import { RefreshTokenInterceptor } from './core/interceptors/refresh-token.interceptor';
 import { GlobalErrorHandler } from './core/util/global-error-handler';
 
-@NgModule({
-  declarations: [AppComponent],
-  imports: [
-    HttpClientModule,
-    CoreModule,
-    SharedModule,
-    BrowserAnimationsModule,
-    BrowserModule,
-    AppRoutingModule,
-    NgxSpinnerModule,
-    ToastModule,
-
-    CookieModule.withOptions(),
-    NgxWebstorageModule.forRoot({
-      prefix: '',
-      separator: '',
-      caseSensitive: true,
-    }),
-  ],
-  providers: [
-    { provide: HTTP_INTERCEPTORS, useClass: NoCacheInterceptor, multi: true },
-    { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
-    { provide: HTTP_INTERCEPTORS, useClass: RefreshTokenInterceptor, multi: true },
-    { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
-    { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
-    { provide: ErrorHandler, useClass: GlobalErrorHandler },
-  ],
-  bootstrap: [AppComponent],
-})
+@NgModule({ declarations: [AppComponent],
+    bootstrap: [AppComponent], imports: [CoreModule,
+        SharedModule,
+        BrowserAnimationsModule,
+        BrowserModule,
+        AppRoutingModule,
+        NgxSpinnerModule,
+        ToastModule,
+        CookieModule.withOptions(),
+        NgxWebstorageModule.forRoot({
+            prefix: '',
+            separator: '',
+            caseSensitive: true,
+        })], providers: [
+        { provide: HTTP_INTERCEPTORS, useClass: NoCacheInterceptor, multi: true },
+        { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
+        { provide: HTTP_INTERCEPTORS, useClass: RefreshTokenInterceptor, multi: true },
+        { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
+        { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
+        { provide: ErrorHandler, useClass: GlobalErrorHandler },
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class AppModule {}

@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import {OptionInfo} from "./option.model";
 import {Observable} from "rxjs";
 import {TempRequestService} from "../../core/services/temp-request.service";
