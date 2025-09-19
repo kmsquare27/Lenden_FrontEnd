@@ -30,8 +30,8 @@ import { CustomerRoutingModule } from './customer-routing.module';
 import { CustomerStatusFormComponent } from './customer-status-form/customer-status-form.component';
 // import { CustomerPendingListComponent } from './customer-pending-list/customer-pending-list.component';
 import { ConfirmationService } from 'primeng/api';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { DialogService } from 'primeng/dynamicdialog';
+import { TextareaModule } from 'primeng/textarea';
 import { CustomerListBaseComponent } from './shared/customer-list-base/customer-list-base.component';
 import { AllCustomerComponent } from './all-customer/all-customer.component';
 // import { ApprovedCustomerComponent } from './approved-customer/approved-customer.component';
@@ -78,8 +78,7 @@ import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './cu
     CustomerRegistrationComponent,
     ConfirmDialogModule,
     TableModule,
-    InputTextareaModule,
-    DynamicDialogModule,
+    TextareaModule,
   ],
   providers: [ConfirmationService, DialogService],
 })

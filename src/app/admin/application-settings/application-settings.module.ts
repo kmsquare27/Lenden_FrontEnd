@@ -7,7 +7,6 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SettingsDetailsComponent } from './settings-details/settings-details.component';
 import { AppsettingsHomeComponent } from './appsettings-home/appsettings-home.component';
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { ConfirmationService } from 'primeng/api';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { AppSettingsValuePopupComponent } from './app-settings-value-popup/app-settings-value-popup.component';
@@ -28,7 +27,6 @@ import { AppSettingsValuePopupComponent } from './app-settings-value-popup/app-s
     UIComponentModule,
     ReactiveFormsModule,
     FormsModule,
-    DynamicDialogModule,
   ]
 })
 export class ApplicationSettingsModule { }

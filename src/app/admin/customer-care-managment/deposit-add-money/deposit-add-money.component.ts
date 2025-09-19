@@ -4,7 +4,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   ConfirmationService,
   MessageService,
-  PrimeNGConfig,
 } from 'primeng/api';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
@@ -47,12 +46,11 @@ export class DepositAddMoneyComponent implements OnInit {
     protected disputeService: CustomerCareManagmentService,
     protected customerService: CustomerService,
     protected confirmationService: ConfirmationService,
-    private primengConfig: PrimeNGConfig,
     private route: Router
   ) {}
 
   ngOnInit() {
-    this.primengConfig.ripple = true;
+    // Ripple is now configured globally in providePrimeNG()
     this.getTransactionHistory();
   }
 

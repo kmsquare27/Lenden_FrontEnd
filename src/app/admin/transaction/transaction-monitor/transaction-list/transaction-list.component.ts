@@ -14,7 +14,6 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
 import { TransactionFeatureService } from '../../transaction-feature/transaction-feature.service';
 import {
-  DynamicDialogModule,
   DialogService,
   DynamicDialogRef,
 } from 'primeng/dynamicdialog';

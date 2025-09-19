@@ -4,8 +4,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { DialogService } from 'primeng/dynamicdialog';
+import { TextareaModule } from 'primeng/textarea';
 import { TableModule } from 'primeng/table';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { SharedModule } from '../../shared/shared.module';
@@ -58,8 +58,7 @@ import { FirstLevelEmoneyListComponent } from './first-level-emoney-list/first-l
     ConfirmDialogModule,
     TableModule,
     UIComponentModule,
-    DynamicDialogModule,
-    InputTextareaModule,
+    TextareaModule,
     DialogModule,
     FormsModule,
     ReactiveFormsModule,

@@ -7,7 +7,6 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { MakerCheckerRequestDetailsComponent } from './maker-checker-request-details/maker-checker-request-details.component';
 import { SharedModule } from "../../shared/shared.module";
 import { MakerCheckerRejectListComponent } from './maker-checker-reject-list/maker-checker-reject-list.component';
@@ -28,7 +27,6 @@ import { RemarksDetailsComponent } from './remarks-details/remarks-details.compo
         ReactiveFormsModule,
         FormsModule,
         UIComponentModule,
-        DynamicDialogModule,
         MakerCheckerRequestRoutingModule,
         SharedModule
     ]

@@ -12,7 +12,6 @@ import { TableModule } from 'primeng/table';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { TagModule } from 'primeng/tag';
 import { MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
@@ -35,7 +34,6 @@ import { SharedModule } from '../../shared/shared.module';
     DropdownModule,
     ButtonModule,
     InputTextModule,
-    DynamicDialogModule,
     TagModule,
     DialogModule,
     UIComponentModule,

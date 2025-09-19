@@ -15,7 +15,6 @@ import { DialogModule } from 'primeng/dialog';
 import { SharedModule } from '../../shared/shared.module';
 import { CreatePayoutRequestComponent } from './create-payout-request/create-payout-request.component';
 import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-all-request-list.component';
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { DialogService } from 'primeng/dynamicdialog';
 
 @NgModule({
@@ -38,7 +37,6 @@ import { DialogService } from 'primeng/dynamicdialog';
     DialogModule,
     PayoutRoutingModule,
     SharedModule,
-    DynamicDialogModule,
   ],
 })
 export class PayoutModule {}

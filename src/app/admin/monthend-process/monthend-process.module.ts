@@ -7,7 +7,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MonthendProcessListComponent } from './monthend-process-list/monthend-process-list.component';
 import { MonthendProcessRoutingModule } from './monthend-process-routing.module';
 import { MonthendProcessDetailsComponent } from './monthend-process-details/monthend-process-details.component';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
+import { DialogService } from 'primeng/dynamicdialog';
 import { MonthendProcessExecuteComponent } from './monthend-process-execute/monthend-process-execute.component';
 
 
@@ -23,7 +23,6 @@ import { MonthendProcessExecuteComponent } from './monthend-process-execute/mont
     UIComponentModule,
     SharedModule,
     ImageModule,
-    DynamicDialogModule,
     MonthendProcessRoutingModule
   ],
   providers: [DialogService]

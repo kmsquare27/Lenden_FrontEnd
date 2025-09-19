@@ -9,9 +9,9 @@ import { FeatureManagementRoutingModule } from './feature-management-routing.mod
 import { ConfirmationService } from 'primeng/api';
 import { FeatureManagementListComponent } from './feature-management-list/feature-management-list.component';
 import { FeatureManagementDetailsComponent } from './feature-management-details/feature-management-details.component';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
+import { DialogService } from 'primeng/dynamicdialog';
 import { RadioButtonModule } from 'primeng/radiobutton';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 
 
 @NgModule({
@@ -23,12 +23,11 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
     CommonModule,
     FormsModule,
     UIComponentModule,
-    DynamicDialogModule,
     FeatureManagementRoutingModule,
     SharedModule,
     ReactiveFormsModule,
     RadioButtonModule,
-    InputTextareaModule
+    TextareaModule
     
   ],
   providers: [ConfirmationService, TempRequestService, DialogService]

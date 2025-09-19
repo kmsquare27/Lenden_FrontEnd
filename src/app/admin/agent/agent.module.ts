@@ -7,8 +7,8 @@ import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { DialogService } from 'primeng/dynamicdialog';
+import { TextareaModule } from 'primeng/textarea';
 import { TableModule } from 'primeng/table';
 
 // App imports
@@ -43,8 +43,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
     // PrimeNG modules
     ConfirmDialogModule,
     DialogModule,
-    DynamicDialogModule,
-    InputTextareaModule,
+    TextareaModule,
     TableModule,
     UIComponentModule,
     CalendarModule,

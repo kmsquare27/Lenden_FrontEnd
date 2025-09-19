@@ -7,7 +7,6 @@ import { TransactionListComponent } from './transaction-list/transaction-list.co
 import { TransactionMonitorDashboardComponent } from './transaction-monitor-dashboard/transaction-monitor-dashboard.component';
 import { TransactionDetailsComponent } from './transaction-details/transaction-details.component';
 import { SharedModule } from 'src/app/shared/shared.module';
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { ConfirmationService } from 'primeng/api';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { DynamicDetailsPopupComponent } from './transaction-details-popup/transaction-details-popup.component';
@@ -24,7 +23,6 @@ import { DynamicDetailsPopupComponent } from './transaction-details-popup/transa
     CommonModule,
     TransactionMonitorRoutingModule,
     UIComponentModule,
-    DynamicDialogModule,
     ReactiveFormsModule,
     FormsModule,
     SharedModule,

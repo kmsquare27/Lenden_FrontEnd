@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { DialogService } from 'primeng/dynamicdialog';
+import { TextareaModule } from 'primeng/textarea';
 import { TableModule } from 'primeng/table';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AllDsrListComponent } from './all-dsr-list/all-dsr-list.component';
@@ -31,8 +31,7 @@ import { DsrListBaseComponent } from './shared/dsr-list-base/dsr-list-base.compo
     TableModule,
     UIComponentModule,
     ConfirmDialogModule,
-    DynamicDialogModule,
-    InputTextareaModule,
+    TextareaModule,
     DialogModule,
     FormsModule,
   ],

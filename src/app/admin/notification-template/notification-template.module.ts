@@ -9,7 +9,7 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { PushNotificationListComponent } from './push-notification/push-notification-list/push-notification-list.component';
 import { PushNotificationFormComponent } from './push-notification/push-notification-form/push-notification-form.component';
 import { SharedModule } from 'src/app/shared/shared.module';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 import { NgxEditorModule } from 'ngx-editor';
 import { DatePipe } from '@angular/common';
 import { PushNotificationDetailsComponent } from './push-notification/push-notification-details/push-notification-details.component';
@@ -35,7 +35,7 @@ import { SMSHistoryComponent } from './sms-history/sms-history.component';
     UIComponentModule,
     NotificationTemplateRoutingModule,
     SharedModule,
-    InputTextareaModule,
+    TextareaModule,
     NgxEditorModule,
     DialogModule,
     TagModule,

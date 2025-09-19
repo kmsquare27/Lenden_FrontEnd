@@ -7,7 +7,6 @@ import { AppSettingsFilter } from '../app-settings.models';
 import { AppsettingsService } from '../appsettings.service';
 import { ActivatedRoute } from '@angular/router';
 import {
-  DynamicDialogModule,
   DialogService,
   DynamicDialogRef,
 } from 'primeng/dynamicdialog';

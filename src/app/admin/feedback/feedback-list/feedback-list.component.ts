@@ -11,7 +11,6 @@ import { MerchantService } from '../../merchant/merchant.service';
 import { FeedbackService } from '../feedback.service';
 
 import {
-  DynamicDialogModule,
   DialogService,
   DynamicDialogRef,
 } from 'primeng/dynamicdialog';

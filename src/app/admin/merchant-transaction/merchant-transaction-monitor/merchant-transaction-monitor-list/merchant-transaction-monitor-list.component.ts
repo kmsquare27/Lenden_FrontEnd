@@ -13,7 +13,6 @@ import { MerchantTransactionFeatureService } from '../../merchant-transaction-fe
 import { MerchantTransactionCategoryService } from '../../merchant-transaction-category/merchant-transaction-category.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import {
-  DynamicDialogModule,
   DialogService,
   DynamicDialogRef,
 } from 'primeng/dynamicdialog';

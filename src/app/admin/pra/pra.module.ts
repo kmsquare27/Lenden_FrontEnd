@@ -8,13 +8,13 @@ import { NgClass, NgFor, NgIf } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';;
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { AllPraComponent } from './all-pra/all-pra.component';
 // import { ApprovedListComponent } from './approved-list/approved-list.component';
 import { PendingListComponent } from './pending-list/pending-list.component';
 import { PraListBaseComponent } from './shared/pra-list-base/pra-list-base.component';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
+import { DialogService } from 'primeng/dynamicdialog';
 import { SharedModule } from '../../shared/shared.module';
 import { TableModule } from 'primeng/table'
 import { ImageModule } from 'primeng/image';
@@ -38,8 +38,7 @@ import { ImageModule } from 'primeng/image';
     FileUploadModule,
     ImageModule,
     DialogModule,
-    InputTextareaModule,
-    DynamicDialogModule,
+    TextareaModule,
     OnboardingComponent,
     TableModule,
     FormsModule,

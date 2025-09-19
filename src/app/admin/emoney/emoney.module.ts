@@ -13,8 +13,8 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { EmoneyUploadedDocumentDetailsComponent } from './emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmationService } from 'primeng/api';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { DialogService } from 'primeng/dynamicdialog';
+import { TextareaModule } from 'primeng/textarea';
 
 @NgModule({
   declarations: [
@@ -33,8 +33,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
     EmoneyRoutingModule,
     FileUploadModule,
     DialogModule,
-    DynamicDialogModule,
-    InputTextareaModule,
+    TextareaModule,
   ],
   providers: [ConfirmationService, DialogService],
 })

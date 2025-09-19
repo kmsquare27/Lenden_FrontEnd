@@ -4,7 +4,6 @@ import { BanglaQrMerchantRoutingModule } from './bangla-qr-merchant-routing.modu
 import {ConfirmationService} from "primeng/api";
 import {TempRequestService} from "../../../core/services/temp-request.service";
 import {UIComponentModule} from "../../../uicomponent/uicomponent.module";
-import {DynamicDialogModule} from "primeng/dynamicdialog";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {SharedModule} from "../../../shared/shared.module";
 import {
@@ -26,7 +25,6 @@ import {
     CommonModule,
     BanglaQrMerchantRoutingModule,
     UIComponentModule,
-    DynamicDialogModule,
     ReactiveFormsModule,
     FormsModule,
     SharedModule,
