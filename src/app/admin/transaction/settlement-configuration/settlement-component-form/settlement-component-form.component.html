@@ -21,7 +21,7 @@
                     <!-- Description -->
                     <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
                         <label for="description">Description <span class="required">*</span></label>
-                        <textarea pInputTextarea id="description" rows="3" formControlName="description"
+                        <textarea pTextarea id="description" rows="3" formControlName="description"
                             placeholder="Enter description" class="form-control"></textarea>
                         <div *ngIf="isFieldInvalid('description')" class="text-danger mt-1">
                             {{ getFieldError('description') }}

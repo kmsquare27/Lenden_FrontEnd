@@ -42,13 +42,13 @@
                 <div class="row">
                     <div class="col-7 mt-2" *ngIf="menu.remarks != null && initialMenuRemarks === true" >
                         <textarea 
-                            style="height: 35px; width: 100%;" class="filled-textarea" type="text" pInputTextarea [(ngModel)]="menu.remarks" readonly [disabled]="true" [autoResize]="true">
+                            style="height: 35px; width: 100%;" class="filled-textarea" type="text" pTextarea [(ngModel)]="menu.remarks" readonly [disabled]="true" [autoResize]="true">
                         </textarea>
                     </div>
                     <div class="col-4 mt-2" *ngIf="initialMenuRemarks === false">
                         <textarea 
                             rows="5"
-                            cols="30" style="height: 35px; width: 100%;" type="text" pInputTextarea [(ngModel)]="menu.remarks" (ngModelChange)="menu.remarks = $event.trim()" maxlength="300"  [autoResize]="true">
+                            cols="30" style="height: 35px; width: 100%;" type="text" pTextarea [(ngModel)]="menu.remarks" (ngModelChange)="menu.remarks = $event.trim()" maxlength="300"  [autoResize]="true">
                         </textarea>
                     </div>
                     <!-- <div class="col-4 mt-2" *ngIf="menu.remarks != null && initialMenuRemarks === false" >
@@ -103,18 +103,18 @@
                         <div class="row">
                             <div class="col-7 mt-2" *ngIf="feature.remarks === null && initialSubRemarks[i] === true">
                                 <textarea
-                                     style="height: 35px; width: 100%; margin-top: 4px;" class="filled-textarea" type="text" pInputTextarea [(ngModel)]="feature.remarks" maxlength="300" readonly [disabled]="true" size="300" [autoResize]="true">
+                                     style="height: 35px; width: 100%; margin-top: 4px;" class="filled-textarea" type="text" pTextarea [(ngModel)]="feature.remarks" maxlength="300" readonly [disabled]="true" size="300" [autoResize]="true">
                                 </textarea>
                             </div>
                             <div class="col-7 mt-2" *ngIf="feature.remarks != null && initialSubRemarks[i] === true">
                                 <textarea
-                                     style="height: 35px; width: 100%; margin-top: 4px;" class="filled-textarea" type="text" pInputTextarea [(ngModel)]="feature.remarks" maxlength="300" readonly [disabled]="true" size="300" [autoResize]="true">
+                                     style="height: 35px; width: 100%; margin-top: 4px;" class="filled-textarea" type="text" pTextarea [(ngModel)]="feature.remarks" maxlength="300" readonly [disabled]="true" size="300" [autoResize]="true">
                                 </textarea>
                             </div>
                             <div class="col-4 mt-2" *ngIf="initialSubRemarks[i] === false">
                                 <textarea
                                     rows="5"
-                                    cols="30" style="height: 35px; width: 100%; margin-top: 4px;" type="text" pInputTextarea [(ngModel)]="feature.remarks" (ngModelChange)="feature.remarks = $event.trim()" maxlength="300" size="300" [autoResize]="true">
+                                    cols="30" style="height: 35px; width: 100%; margin-top: 4px;" type="text" pTextarea [(ngModel)]="feature.remarks" (ngModelChange)="feature.remarks = $event.trim()" maxlength="300" size="300" [autoResize]="true">
                                 </textarea>
                             </div>
                             <!-- <div class="col-4 mt-2" *ngIf="feature.remarks != null && initialSubRemarks === false">

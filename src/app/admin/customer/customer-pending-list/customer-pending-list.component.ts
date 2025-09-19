@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CustomerPendingListService } from './customer-pending-list.service';
-import { KycStatus } from '../../distributor/distributor-list/distributor-list.component';
+import { KycStatus } from '../../distributor/distributor.model';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-customer-pending-list',

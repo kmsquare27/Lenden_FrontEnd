@@ -4,7 +4,7 @@ import { MerchantRegistrationFormComponent } from './merchant-registration-form/
 import { MerchantRegistrationListComponent } from './merchant-registration-list/merchant-registration-list.component';
 import { MerchantRegistrationRoutingModule } from './merchant-registration-routing.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 
 
@@ -17,6 +17,7 @@ import { ReactiveFormsModule } from '@angular/forms';
     MerchantRegistrationRoutingModule,
     UIComponentModule,
     CommonModule,
+    FormsModule,
     ReactiveFormsModule
   ]
 })

@@ -10,10 +10,11 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { SafeHtmlPipePipe } from './pipes/safe-html-pipe.pipe';
 import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
 import { TruncateCopyDirective } from './directives/truncate-copy.directive';
+import { FormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective],
-  imports: [UIComponentModule, CommonModule, BreadcrumbModule],
+  imports: [UIComponentModule, FormsModule, CommonModule, BreadcrumbModule],
   exports: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective],
   providers: [MessageService],
 })

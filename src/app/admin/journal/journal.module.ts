@@ -4,7 +4,7 @@ import {JournalListComponent} from './journal-list/journal-list.component';
 import {JournalRoutingModule} from './journal-routing.module';
 import {UIComponentModule} from 'src/app/uicomponent/uicomponent.module';
 import {JournalFormComponent} from "./journal-form/journal-form.component";
-import {ReactiveFormsModule} from "@angular/forms";
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import { JournalDetailsComponent } from './journal-details/journal-details.component';
 
 
@@ -18,6 +18,7 @@ import { JournalDetailsComponent } from './journal-details/journal-details.compo
     JournalRoutingModule,
     UIComponentModule,
     CommonModule,
+    FormsModule,
     ReactiveFormsModule
   ]
 })

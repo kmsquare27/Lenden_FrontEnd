@@ -6,7 +6,7 @@ import {TableModule} from "primeng/table";
 import {CheckboxModule} from "primeng/checkbox";
 import {DropdownModule} from "primeng/dropdown";
 import {InputTextModule} from "primeng/inputtext";
-import {ReactiveFormsModule} from "@angular/forms";
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {UIComponentModule} from "../../uicomponent/uicomponent.module";
 import {SharedModule} from "../../shared/shared.module";
 
@@ -16,6 +16,7 @@ import {SharedModule} from "../../shared/shared.module";
   declarations: [TelcoReportComponent],
   imports: [
     CommonModule,
+    FormsModule,
     UssdTelcoRoutingModule,
     TableModule,
     CheckboxModule,

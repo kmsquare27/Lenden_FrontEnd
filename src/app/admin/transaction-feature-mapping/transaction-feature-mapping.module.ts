@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { TransactionFeatureMappingRoutingModule } from './transaction-feature-mapping-routing.module';
 import { TransactionFeatureMappingListComponent } from './transaction-feature-mapping-list/transaction-feature-mapping-list.component';
@@ -15,6 +15,7 @@ import { RouterModule } from '@angular/router';
   ],
   imports: [
     CommonModule,
+    FormsModule,
     TransactionFeatureMappingRoutingModule,
     UIComponentModule,
     ReactiveFormsModule,

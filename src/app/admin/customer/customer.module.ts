@@ -28,7 +28,7 @@ import { CustomerPinResetComponent } from './customer-pin-reset/customer-pin-res
 import { CustomerRegistrationComponent } from './customer-registration/customer-registration.component';
 import { CustomerRoutingModule } from './customer-routing.module';
 import { CustomerStatusFormComponent } from './customer-status-form/customer-status-form.component';
-// import { CustomerPendingListComponent } from './customer-pending-list/customer-pending-list.component';
+import { CustomerPendingListComponent } from './customer-pending-list/customer-pending-list.component';
 import { ConfirmationService } from 'primeng/api';
 import { DialogService } from 'primeng/dynamicdialog';
 import { TextareaModule } from 'primeng/textarea';
@@ -59,6 +59,7 @@ import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './cu
     CustomerOnboardStepFourComponent,
     CustomerListBaseComponent,
     AllCustomerComponent,
+    CustomerPendingListComponent,
       // ApprovedCustomerComponent,
       PendingCustomerComponent,
   ],

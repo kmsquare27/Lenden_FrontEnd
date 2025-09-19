@@ -6,7 +6,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import {
   KYC_STATUS_MAP,
   KycStatus,
-} from '../../distributor/distributor-list/distributor-list.component';
+} from '../../distributor/distributor.model';
 
 @Injectable({
   providedIn: 'root',
