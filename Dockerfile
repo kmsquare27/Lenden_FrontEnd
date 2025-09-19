@@ -19,6 +19,7 @@ FROM nginx:alpine
 ENV TZ=Asia/Dhaka
 
 COPY --from=build /app/dist/bs-wallet-admin /usr/share/nginx/html
+RUN chmod 777 -R /usr/share/nginx/html/assets
 COPY --from=build /app/docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
