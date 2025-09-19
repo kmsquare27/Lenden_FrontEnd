@@ -14,4 +14,8 @@ module.exports = {
     },
   },
   plugins: [],
+  corePlugins: {
+    // Disable conflicting base styles that might interfere with PrimeNG
+    preflight: true,
+  },
 };

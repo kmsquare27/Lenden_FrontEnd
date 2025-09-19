@@ -6,7 +6,6 @@ import {
   ViewChild,
 } from '@angular/core';
 import lottie from 'lottie-web';
-import { PrimeNGConfig } from 'primeng/api';
 
 @Component({
   selector: 'app-root',
@@ -19,10 +18,10 @@ export class AppComponent implements OnInit, AfterViewInit {
   @ViewChild('lottieContainer', { static: false }) lottieContainer!: ElementRef;
   private lottieAnimation: any = null;
 
-  constructor(private primengConfig: PrimeNGConfig) {}
+  constructor() {}
 
   ngOnInit(): void {
-    this.primengConfig.ripple = true;
+    // PrimeNG ripple is now handled by the providePrimeNG configuration
   }
 
   ngAfterViewInit(): void {

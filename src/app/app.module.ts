@@ -6,7 +6,9 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CookieModule } from 'ngx-cookie';
 import { NgxSpinnerModule } from 'ngx-spinner';
 import { NgxWebstorageModule } from 'ngx-webstorage';
+import { providePrimeNG } from 'primeng/config';
 import { ToastModule } from 'primeng/toast';
+import Aura from '@primeng/themes/aura';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -39,5 +41,15 @@ import { GlobalErrorHandler } from './core/util/global-error-handler';
         { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
         { provide: ErrorHandler, useClass: GlobalErrorHandler },
         provideHttpClient(withInterceptorsFromDi()),
+        providePrimeNG({
+            theme: {
+                preset: Aura,
+                options: {
+                    prefix: 'p',
+                    darkModeSelector: '.app-dark',
+                    cssLayer: false
+                }
+            }
+        }),
     ] })
 export class AppModule {}

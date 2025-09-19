@@ -2,91 +2,101 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 //primeng component
-import { InputTextModule } from 'primeng/inputtext';
-import { SidebarModule } from 'primeng/sidebar';
-import { BadgeModule } from 'primeng/badge';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { InputSwitchModule } from 'primeng/inputswitch';
-import { RippleModule } from 'primeng/ripple';
+import { InputText } from 'primeng/inputtext';
+import { Sidebar } from 'primeng/sidebar';
+import { Badge } from 'primeng/badge';
+import { RadioButton } from 'primeng/radiobutton';
+import { InputSwitch } from 'primeng/inputswitch';
+import { Ripple } from 'primeng/ripple';
 import { DropdownModule } from 'primeng/dropdown';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { ButtonModule } from 'primeng/button';
-import { CheckboxModule } from 'primeng/checkbox';
+import { SelectButton } from 'primeng/selectbutton';
+import { Button } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
 import { TableModule } from 'primeng/table';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToastModule } from 'primeng/toast';
-import { MultiSelectModule } from 'primeng/multiselect';
+import { ConfirmDialog } from 'primeng/confirmdialog';
+import { Toast } from 'primeng/toast';
+import { MultiSelect } from 'primeng/multiselect';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
-import { CalendarModule } from 'primeng/calendar';
-import { ToggleButtonModule } from 'primeng/togglebutton';
-import { PasswordModule } from 'primeng/password';
-import { ChipModule } from 'primeng/chip';
-import { FieldsetModule, } from 'primeng/fieldset';
-import { CardModule } from 'primeng/card';
-import { TooltipModule } from 'primeng/tooltip';
-import { ImageModule } from 'primeng/image';
-import { MenuModule } from 'primeng/menu';
+import { DatePicker } from 'primeng/datepicker';
+import { ToggleButton } from 'primeng/togglebutton';
+import { Password } from 'primeng/password';
+import { Chip } from 'primeng/chip';
+import { Fieldset } from 'primeng/fieldset';
+import { Card } from 'primeng/card';
+import { Tooltip } from 'primeng/tooltip';
+import { Image } from 'primeng/image';
+import { Menu } from 'primeng/menu';
 import { ClipboardModule } from 'ngx-clipboard';
-import { PaginatorModule } from 'primeng/paginator';
+import { Paginator } from 'primeng/paginator';
+import { FileUpload } from 'primeng/fileupload';
+import { Textarea } from 'primeng/textarea';
+import { DynamicDialog } from 'primeng/dynamicdialog';
 
 @NgModule({
   declarations: [],
   imports: [
     CommonModule,
-    InputTextModule,
-    SidebarModule,
-    BadgeModule,
-    RadioButtonModule,
-    InputSwitchModule,
-    RippleModule,
+    InputText,
+    Sidebar,
+    Badge,
+    RadioButton,
+    InputSwitch,
+    Ripple,
     DropdownModule,
-    SelectButtonModule,
-    ButtonModule,
-    CheckboxModule,
+    SelectButton,
+    Button,
+    Checkbox,
     TableModule,
-    ConfirmDialogModule,
-    MultiSelectModule,
+    ConfirmDialog,
+    Toast,
+    MultiSelect,
     OverlayPanelModule,
-    CalendarModule,
-    ToggleButtonModule,
-    PasswordModule,
-    ChipModule,
-    FieldsetModule,
-    CardModule,
-    TooltipModule,
-    ImageModule,
-    MenuModule,
+    DatePicker,
+    ToggleButton,
+    Password,
+    Chip,
+    Fieldset,
+    Card,
+    Tooltip,
+    Image,
+    Menu,
     ClipboardModule,
-    PaginatorModule
+    Paginator,
+    FileUpload,
+    Textarea,
+    DynamicDialog
   ],
   exports: [
-    InputTextModule,
-    SidebarModule,
-    BadgeModule,
-    RadioButtonModule,
-    InputSwitchModule,
-    RippleModule,
+    InputText,
+    Sidebar,
+    Badge,
+    RadioButton,
+    InputSwitch,
+    Ripple,
     DropdownModule,
-    SelectButtonModule,
-    ButtonModule,
-    CheckboxModule,
+    SelectButton,
+    Button,
+    Checkbox,
     TableModule,
-    ConfirmDialogModule,
-    MultiSelectModule,
+    ConfirmDialog,
+    MultiSelect,
     OverlayPanelModule,
-    CalendarModule,
-    ToastModule,
-    MultiSelectModule,
-    ToggleButtonModule,
-    PasswordModule,
-    ChipModule,
-    FieldsetModule,
-    CardModule,
-    TooltipModule,
-    ImageModule,
-    MenuModule,
+    DatePicker,
+    Toast,
+    MultiSelect,
+    ToggleButton,
+    Password,
+    Chip,
+    Fieldset,
+    Card,
+    Tooltip,
+    Image,
+    Menu,
     ClipboardModule,
-    PaginatorModule
+    Paginator,
+    FileUpload,
+    Textarea,
+    DynamicDialog
   ]
 })
 export class UIComponentModule { }
