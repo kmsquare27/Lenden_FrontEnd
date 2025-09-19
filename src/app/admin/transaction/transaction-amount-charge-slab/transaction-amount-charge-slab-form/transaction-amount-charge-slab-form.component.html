@@ -80,7 +80,7 @@
           [(ngModel)]="isSlabMode"
           (ngModelChange)="toggleMode($event)"
           inputId="noSlab"
-          style="margin-right: 12px"
+          [style]="{'margin-right': '12px'}"
         ></p-radioButton>
         <label for="noSlab" style="margin-left: 8px; font-weight: 500"
           >No Slab</label
@@ -107,7 +107,7 @@
           [(ngModel)]="isSlabMode"
           (ngModelChange)="toggleMode($event)"
           inputId="slab"
-          style="margin-right: 12px"
+          [style]="{'margin-right': '12px'}"
         ></p-radioButton>
         <label for="slab" style="margin-left: 8px; font-weight: 500"
           >Slab</label

@@ -16,14 +16,14 @@
           <div class="form-group m-1 col-lg-4 col-md-4 col-sm-4">
             <label htmlFor="startDate">Start Date<span class="required">*</span></label>
             <p-calendar [showIcon]="true" inputId="startDate" [maxDate]="maxFromDate" formControlName="startDate"
-              dateFormat="yy-mm-dd" (onSelect)="onDateSelect($event, 'start')" style="width: 100%">
+              dateFormat="yy-mm-dd" (onSelect)="onDateSelect($event, 'start')" [style]="{'width': '100%'}">
             </p-calendar>
           </div>
           <div class="form-group m-1 col-lg-4 col-md-4 col-sm-4">
             <label htmlFor="endDate">End Date<span class="required">*</span></label>
             <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxToDate" [minDate]="minToDate"
               dateFormat="yy-mm-dd" formControlName="endDate" (onSelect)="onDateSelect($event, 'end')"
-              style="width: 100%">
+              [style]="{'width': '100%'}">
             </p-calendar>
           </div>
           <div class="form-group m-1 mt-3 col-lg-1 col-md-1 col-sm-1 d-flex align-items-end">
