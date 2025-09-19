@@ -1,5 +1,5 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import { Component, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -12,12 +12,13 @@ import moment from 'moment';
 import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
-import { lastValueFrom, merge } from 'rxjs';
+import { lastValueFrom, merge, Subject } from 'rxjs';
 import {
   debounceTime,
   distinctUntilChanged,
   filter,
   take,
+  takeUntil,
   tap,
 } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
@@ -64,7 +65,7 @@ interface FileUploadConfig {
   templateUrl: './customer-registration.component.html',
   styleUrls: ['./customer-registration.component.scss'],
 })
-export class CustomerRegistrationComponent implements OnInit {
+export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups
   basicInfoForm!: FormGroup;
   attachmentInfoForm!: FormGroup;
@@ -117,6 +118,8 @@ export class CustomerRegistrationComponent implements OnInit {
   formChangesSubscription: any;
   initialFormValues: any = null;
 
+  $unsubscribe = new Subject<boolean>();
+
   markFormGroupTouched(formGroup: FormGroup): void {
     Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
@@ -147,6 +150,15 @@ export class CustomerRegistrationComponent implements OnInit {
     if (mobile) {
       this.isEditMode = true;
       this.loadCustomerData(mobile);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.$unsubscribe.next(true);
+    this.$unsubscribe.complete();
+
+    if (this.formChangesSubscription) {
+      this.formChangesSubscription.unsubscribe();
     }
   }
 
@@ -223,12 +235,14 @@ export class CustomerRegistrationComponent implements OnInit {
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
       if (this.originalData.ekycData.userLevel === 5) {
-        this.basicInfoForm.get('phone')?.enable();
-        this.basicInfoForm.get('nid')?.enable();
-        this.basicInfoForm.get('dob')?.enable();
+        this.basicInfoForm.get('phone')?.enable({emitEvent: false});
+        this.basicInfoForm.get('nid')?.enable({emitEvent: false});
+        this.basicInfoForm.get('dob')?.enable({emitEvent: false});
         this.basicInfoForm
           .get('phone')
-          ?.valueChanges.subscribe((phoneValue) => {
+          ?.valueChanges
+          .pipe(takeUntil(this.$unsubscribe))
+          .subscribe((phoneValue) => {
             if (phoneValue) {
               this.walletNo = phoneValue;
               this.basicInfoForm.patchValue(
@@ -1328,11 +1342,5 @@ export class CustomerRegistrationComponent implements OnInit {
     }
 
     return changes;
-  }
-
-  ngOnDestroy(): void {
-    if (this.formChangesSubscription) {
-      this.formChangesSubscription.unsubscribe();
-    }
   }
 }

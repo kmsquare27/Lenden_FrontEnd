@@ -28,7 +28,7 @@ export class AppTopBarComponent {
   ) {}
 
   ngOnInit() {
-    console.log('topbar menu is working');
+    // console.log('topbar menu is working');
     this.getProfile();
     this.homeRoute = this.menuService.homeRoute;
   }
@@ -38,13 +38,21 @@ export class AppTopBarComponent {
   }
 
   getProfile() {
-    this.accountService.fetch().subscribe({
-      next: (res: any) => {
-        if (res.data !== null) {
-          this.user = res.data;
-        }
-      },
-    });
+    this.user = localStorage.getItem('userInfo');
+
+    if (!this.user) {
+      this.accountService.fetch().subscribe({
+        next: (res: any) => {
+          if (res.data !== null) {
+            this.user = res.data;
+            localStorage.setItem('userInfo', JSON.stringify(this.user));
+          }
+        },
+      });
+      return;
+    }
+
+    this.user = JSON.parse(this.user);
   }
 
   logout() {

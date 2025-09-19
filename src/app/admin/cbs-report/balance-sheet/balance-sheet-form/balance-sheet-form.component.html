@@ -1,10 +1,10 @@
 <div class="col-12">
   <div class="card">
-    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
-      <div class="limit-list-header__title col-6 text-left">
+    <section class="limit-list-header flex justify-between mb-2">
+      <div class="limit-list-header__title text-left text-2xl">
         <h3>Balance Sheet</h3>
       </div>
-      <div class="user-list-header__action col-6 text-right">
+      <div class="user-list-header__action text-right">
         <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!isExportable" (click)="downloadXlsx()">
           Export
         </button>
@@ -56,7 +56,7 @@
                   </tr>
                 </ng-template>
               </p-table>
-              <p-table [value]="expense" styleClass="p-datatable-striped mt-8">
+              <!-- <p-table [value]="expense" styleClass="p-datatable-striped mt-8">
                 <ng-template pTemplate="caption">
                   <div class="text-center font-weight-bold">Expense</div>
                 </ng-template>
@@ -85,7 +85,7 @@
                     <td class='text-right'>{{ formatNumberWithFourDecimals(totalAssetExpense) }}</td>
                   </tr>
                 </ng-template>
-              </p-table>
+              </p-table> -->
             </div>
           </div>
         </div>
@@ -123,7 +123,7 @@
                   <!--                </tr>-->
                 </ng-template>
               </p-table>
-              <p-table [value]="income" styleClass="p-datatable-striped mt-8">
+              <!-- <p-table [value]="income" styleClass="p-datatable-striped mt-8">
                 <ng-template pTemplate="caption">
                   <div class="text-center font-weight-bold">Income</div>
                 </ng-template>
@@ -151,7 +151,7 @@
                     <td class='text-right'>{{ formatNumberWithFourDecimals(totalLiabilityIncome) }}</td>
                   </tr>
                 </ng-template>
-              </p-table>
+              </p-table> -->
             </div>
           </div>
         </div>

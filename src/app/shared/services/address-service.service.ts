@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
@@ -39,14 +39,22 @@ export class AddressServiceService {
   }
 
   getThanas(district: string): Observable<AddressResponse> {
-    return this.http.get<AddressResponse>(`${this.thanaUrl}/${district}`);
+    const params = new HttpParams().set('pageSize', '-1');
+    return this.http.get<AddressResponse>(`${this.thanaUrl}/${district}`, {
+      params,
+    });
   }
 
   getPostOffices(thana: string): Observable<AddressResponse> {
-    return this.http.get<AddressResponse>(`${this.postOfficeUrl}/${thana}`);
+    const params = new HttpParams().set('pageSize', '-1');
+    return this.http.get<AddressResponse>(`${this.postOfficeUrl}/${thana}`, {
+      params,
+    });
   }
   getDistrictListunderDivision(Division: string) {
-    console.log('from sevice function', Division);
-    return this.http.get<string[]>(`${this.districtUrl}/${Division}`);
+    const params = new HttpParams().set('pageSize', '-1');
+    return this.http.get<string[]>(`${this.districtUrl}/${Division}`, {
+      params,
+    });
   }
 }

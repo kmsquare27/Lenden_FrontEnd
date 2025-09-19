@@ -1,9 +1,168 @@
-<ngx-spinner bdColor="rgba(0, 0, 0, 0.5)" size="medium" color="#fff" type="square-spin" [fullScreen]="true">
+<ngx-spinner
+  bdColor="rgba(0, 0, 0, 0.5)"
+  size="medium"
+  color="#fff"
+  type="square-spin"
+  [fullScreen]="true"
+>
   <div class="lottie-loader-container">
-    <div #lottieContainer class="lottie-animation" style="width: 300px; height: 300px;"></div>
-    <div class="loader-text">TeleCash</div>
+    <div class="spinner-bg"></div>
+    <svg
+      class="lenden-logo"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 200 200"
+      style="background-color: transparent; width: 120px; height: 120px"
+    >
+      <style>
+        .logo-segment {
+          transform-origin: center;
+          animation: segmentFloat 3s infinite ease-in-out;
+        }
+
+        .segment-1 {
+          fill: #d50000;
+          animation-delay: 0s;
+        }
+
+        .segment-2 {
+          fill: #ff1744;
+          animation-delay: 0.3s;
+        }
+
+        .segment-3 {
+          fill: #d50000;
+          animation-delay: 0.6s;
+        }
+
+        .segment-4 {
+          fill: #ff1744;
+          animation-delay: 0.9s;
+        }
+
+        .letter-l {
+          fill: #1976d2;
+          animation: letterSlide 2s infinite ease-in-out;
+          animation-delay: 1.2s;
+        }
+
+        @keyframes segmentFloat {
+          0%,
+          100% {
+            transform: scale(1) translate(0, 0) rotate(0deg);
+            opacity: 1;
+            filter: drop-shadow(0 0 5px rgba(213, 0, 0, 0.5));
+          }
+          25% {
+            transform: scale(0.9) translate(15px, -15px) rotate(90deg);
+            opacity: 0.7;
+            filter: drop-shadow(0 0 15px rgba(213, 0, 0, 0.8));
+          }
+          50% {
+            transform: scale(1.1) translate(0, 0) rotate(180deg);
+            opacity: 1;
+            filter: drop-shadow(0 0 10px rgba(213, 0, 0, 0.6));
+          }
+          75% {
+            transform: scale(0.9) translate(-15px, 15px) rotate(270deg);
+            opacity: 0.7;
+            filter: drop-shadow(0 0 15px rgba(213, 0, 0, 0.8));
+          }
+        }
+
+        @keyframes letterSlide {
+          0%,
+          100% {
+            transform: translateX(0);
+            opacity: 1;
+          }
+          50% {
+            transform: translateX(10px);
+            opacity: 0.8;
+          }
+        }
+
+        .spinner-bg {
+          position: absolute;
+          width: 150px;
+          height: 150px;
+          border: 2px solid transparent;
+          border-top: 2px solid rgba(213, 0, 0, 0.3);
+          border-radius: 50%;
+          animation: spin 4s linear infinite;
+          z-index: -1;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+        }
+
+        @keyframes spin {
+          0% {
+            transform: translate(-50%, -50%) rotate(0deg);
+          }
+          100% {
+            transform: translate(-50%, -50%) rotate(360deg);
+          }
+        }
+      </style>
+
+      <!-- Main logo segments based on LENDEN design -->
+      <g transform="translate(100, 100)">
+        <!-- Red geometric segments -->
+        <path
+          class="logo-segment segment-1"
+          d="M-60,-40 L-20,-20 L-20,0 L-60,-20 Z"
+        />
+        <path
+          class="logo-segment segment-2"
+          d="M-40,-20 L-10,-5 L-10,15 L-40,0 Z"
+        />
+        <path class="logo-segment segment-3" d="M20,20 L60,0 L60,-20 L20,0 Z" />
+        <path
+          class="logo-segment segment-4"
+          d="M10,10 L40,-5 L40,-25 L10,-10 Z"
+        />
+
+        <!-- Blue "L" element -->
+        <path class="letter-l" d="M-70,20 L-50,30 L-50,50 L-70,40 Z" />
+      </g>
+    </svg>
+    <div
+      class="loader-text text-italic"
+      style="
+        font-size: 24px;
+        font-weight: bold;
+        color: #fff;
+        letter-spacing: 2px;
+        margin-top: 15px;
+        animation: textPulse 2s infinite ease-in-out;
+      "
+    >
+      LENDEN
+    </div>
   </div>
 </ngx-spinner>
+
+<style>
+  .lottie-loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  @keyframes textPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.7;
+      transform: scale(1.05);
+    }
+  }
+</style>
 
 <p-toast></p-toast>
 <router-outlet></router-outlet>

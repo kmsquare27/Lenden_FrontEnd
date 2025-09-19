@@ -6,6 +6,7 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
+import { differenceInDays, isAfter, parseISO, startOfToday } from 'date-fns';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -15,6 +16,7 @@ import { TransactionFeatureService } from '../../transaction/transaction-feature
 import { AggregatorTransactionReportDetailsComponent } from '../aggregator-transaction-report-details/aggregator-transaction-report-details.component';
 import {
   IAggregatorReportFilter,
+  RECONCILIATION_STATUS,
   TRANSACTION_STATUS,
 } from '../reconciliation.model';
 import { ReconciliationService } from '../reconciliation.service';
@@ -36,6 +38,8 @@ export class AggregatorTransactionReportComponent {
   ];
   transactionFeatures: any[] | any;
   transactionStatus: any[] | any = [...TRANSACTION_STATUS];
+  reconciliationStatus: any[] | any = RECONCILIATION_STATUS;
+
   ref: DynamicDialogRef | undefined;
   isExporting: boolean = false;
   private isResetting = false;
@@ -61,7 +65,44 @@ export class AggregatorTransactionReportComponent {
     this.queryModel.transactionCategoryCode = null;
   }
 
+  copy($event: any, str: string) {
+    let msg = str ? `Successfully Copied ${str}: ` : 'Successfully Copied: ';
+    msg += $event.content;
+    this.alertService.showSuccessMessage(msg, 'Success');
+  }
+
   exportAggregatorTransactionReport() {
+    if (!this.queryModel.fromDate || !this.queryModel.toDate) {
+      this.alertService.showCommonAlertMessage(
+        'Please select both From Date and To Date to export the report.',
+        'VALIDATION_ERROR'
+      );
+      return;
+    }
+
+    const fromDate = parseISO(this.queryModel.fromDate);
+    const toDate = parseISO(this.queryModel.toDate);
+    const today = startOfToday();
+
+    if (isAfter(fromDate, today) || isAfter(toDate, today)) {
+      this.alertService.showCommonAlertMessage(
+        'Future dates are not allowed. Please select dates up to today.',
+        'VALIDATION_ERROR'
+      );
+      return;
+    }
+
+    const daysDifference = differenceInDays(toDate, fromDate);
+    const totalDays = daysDifference + 1;
+
+    if (totalDays > 2) {
+      this.alertService.showCommonAlertMessage(
+        'Export is limited to a maximum of 2 days. Please select a smaller date range.',
+        'VALIDATION_ERROR'
+      );
+      return;
+    }
+
     this.isExporting = true;
     const originalPageSize = this.queryModel.pageSize;
     this.queryModel.pageSize = -1;
@@ -129,15 +170,16 @@ export class AggregatorTransactionReportComponent {
       this.transactionFeatures = [];
     }
   }
-  show(content: string) {
+  show(content: string, isRemarks = false) {
     this.ref = this.dialogService.open(
       AggregatorTransactionReportDetailsComponent,
       {
         data: {
           content: content,
+          isRemarks: isRemarks,
         },
-        header: 'Aggregator Transaction Report Details',
-        width: '60%',
+        header: isRemarks ? 'Remarks' : 'Biller Additional Information',
+        width: '600px',
         contentStyle: { overflow: 'auto' },
         baseZIndex: 10000,
         maximizable: true,
@@ -179,6 +221,8 @@ export class AggregatorTransactionReportComponent {
   onFilter(op: OverlayPanel, event: any) {
     event.preventDefault();
     if (
+      this.queryModel.transactionRefNo ||
+      this.queryModel.isReconcile !== null ||
       this.queryModel.fromDate ||
       this.queryModel.toDate ||
       this.queryModel.fromWalletAccount ||
@@ -220,20 +264,34 @@ export class AggregatorTransactionReportComponent {
     saveAs(file);
   }
 
-  getSettlementStatusDisplay(settlementStatus: boolean | null): string {
-    if (settlementStatus === null || settlementStatus === undefined) {
-      return '⏳ Pending';
-    }
-    return settlementStatus ? 'Settled' : 'Not Settled';
-  }
-
-  getSettlementStatusClass(settlementStatus: boolean | null): string {
-    if (settlementStatus === null || settlementStatus === undefined) {
+  getBooleanStatusClass(status: boolean | null): string {
+    if (status === null || status === undefined) {
       return '';
     }
-    return settlementStatus
-      ? 'text-green-600 font-semibold'
-      : 'text-yellow-600 font-semibold';
+    return status
+      ? 'px-2 py-1 text-sm rounded-full text-white bg-success'
+      : 'px-2 py-1 text-sm rounded-full text-white bg-danger';
+  }
+
+  getTransactionStatusClass(status: string | null): string {
+    let sts = '';
+    switch (status) {
+      case 'PENDING':
+        sts = "px-2 py-1 text-sm rounded-full text-white bg-primary";
+        break;
+      case 'SUCCESS':
+        sts = "px-2 py-1 text-sm rounded-full text-white bg-success";
+        break;
+      case 'FAILED':
+        sts = "px-2 py-1 text-sm rounded-full text-white bg-danger";
+        break;
+
+      default:
+        sts = "px-2 py-1 text-sm rounded-full text-white bg-gray-500";
+        break;
+    }
+
+    return sts;
   }
 
   retryTransaction(transactionRefNo: string) {

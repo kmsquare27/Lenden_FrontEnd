@@ -64,6 +64,12 @@ export class CustomCalendarComponent {
   reset() {
     this.queryModel.fromDate = null;
     this.queryModel.toDate = null;
+    this.minFromDate = null;
+    this.minToDate = null;
+    this.maxFromDate = new Date();
+    this.maxToDate = new Date();
+    this.maxFromDate.setFullYear(this.maxFromDate.getFullYear() + 1);
+    this.maxToDate.setFullYear(this.maxToDate.getFullYear() + 1);
     this.calendar.overlayVisible = false;
   }
   formatDate(date: Date): string {

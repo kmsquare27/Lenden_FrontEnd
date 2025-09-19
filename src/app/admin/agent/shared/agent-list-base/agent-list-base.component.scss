@@ -73,3 +73,7 @@
     background: rgba(0, 0, 0, 0.4);
   }
 }
+
+.custom-card{
+  @apply p-4 mb-2 #{!important}
+}

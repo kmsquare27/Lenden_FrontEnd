@@ -1,273 +1,193 @@
-<div class="card min-h-screen p-6">
-    <div class="flex flex-col md:flex-row gap-8">
-        <!-- Left Section: Form -->
-        <div class="flex-1 border border-gray-300 rounded-md shadow">
-            <div
-                class="flex items-center justify-between mb-6 bg-[#F9FAFB] rounded-t-lg px-4 py-3 border border-gray-200">
-                <span class="font-semibold text-xl text-gray-800">Settlement</span>
-                <span *ngIf="formattedLastSettledDate" class="text-xs font-semibold px-4 py-1 rounded-full"
-                    style="background: linear-gradient(90deg, #cbeafe 0%, #e0c3fc 100%); color: #4b5563;">
-                    Due From: {{ formattedLastSettledDate }}
-                </span>
-            </div>
-            <form [formGroup]="settlementForm" class="form-container mx-4 space-y-2">
-                <div
-                    class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-12 col-md-12 col-sm-12">
-                    <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-full">
-                        <label for="service">Transaction Feature <span class="text-red-500">*</span></label>
-                        <p-dropdown [options]="transactionFeatures" placeholder="Select feature"
-                            optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
-                            formControlName="transactionFeatureCode" [filter]="true" class="w-full"
-                            [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
-                        </p-dropdown>
-                        <small
-                            *ngIf="settlementForm.get('transactionFeatureCode')?.invalid && settlementForm.get('transactionFeatureCode')?.touched"
-                            class="p-error">
-                            Transaction feature is required
-                        </small>
-                    </div>
-
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="liabilityAccount">Liability Account(Debit) <span class="text-red-500">*</span></label>
-                        <p-dropdown [options]="glAccounts" placeholder="Select liability account" optionLabel="name"
-                            optionValue="id" formControlName="liabilityAccountId" [filter]="true" class="w-full"
-                            [disabled]="isLoadingGlAccounts" (onChange)="onLiabilityAccountChange($event)"
-                            [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
-                            <ng-template let-account pTemplate="item">
-                                {{ account.name + '(' + account.glCode + ')' }}
-                            </ng-template>
-                        </p-dropdown>
-                        <small
-                            *ngIf="settlementForm.get('liabilityAccountId')?.invalid && settlementForm.get('liabilityAccountId')?.touched"
-                            class="p-error">
-                            Liability account is required
-                        </small>
-                    </div>
-
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="tcsAccount">TCS Account(Credit) <span class="text-red-500">*</span></label>
-                        <p-dropdown [options]="glAccounts" placeholder="Select TCS account" optionLabel="name"
-                            optionValue="id" formControlName="tcsAccountId" [filter]="true" class="w-full"
-                            [disabled]="isLoadingGlAccounts" (onChange)="onTcsAccountChange($event)"
-                            [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
-                            <ng-template let-account pTemplate="item">
-                                {{ account.name + '(' + account.glCode + ')' }}
-                            </ng-template>
-                        </p-dropdown>
-                        <small
-                            *ngIf="settlementForm.get('tcsAccountId')?.invalid && settlementForm.get('tcsAccountId')?.touched"
-                            class="p-error">
-                            TCS account is required
-                        </small>
-                    </div>
-
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="toDate">Date <span class="text-red-500">*</span></label>
-                        <p-calendar formControlName="toDate" [showIcon]="true" dateFormat="dd/mm/yy" class="w-full"
-                            placeholder="Select Date"
-                            [disabled]="!settlementForm.get('transactionFeatureCode')?.value || isLoadingGlAccounts"
-                            [maxDate]="today">
-                        </p-calendar>
-                        <small *ngIf="settlementForm.get('toDate')?.invalid && settlementForm.get('toDate')?.touched"
-                            class="p-error">
-                            Date is required
-                        </small>
-                        <small *ngIf="settlementForm.get('toDate')?.hasError('futureDate') && settlementForm.get('toDate')?.touched" class="p-error">
-                            Date cannot be in the future
-                        </small>
-                    </div>
-
-                    <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-full d-flex align-items-center">
-                        <p-checkbox formControlName="hasTransactionFee" inputId="hasTransactionFee"
-                            [binary]="true"></p-checkbox>
-                        <label for="hasTransactionFee" class="mx-2 font-medium mb-0">Transaction Fee % (If
-                            applicable)</label>
-                    </div>
-                    <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-full"
-                        *ngIf="settlementForm.get('hasTransactionFee')?.value">
-                        <input type="number" min="0" max="100" pInputText class="w-full"
-                            placeholder="Enter transaction fee" formControlName="transactionFee" />
-                        <small
-                            *ngIf="settlementForm.get('transactionFee')?.hasError('required') && settlementForm.get('transactionFee')?.touched"
-                            class="p-error">
-                            Transaction fee is required
-                        </small>
-                        <small
-                            *ngIf="settlementForm.get('transactionFee')?.hasError('pattern') && settlementForm.get('transactionFee')?.touched"
-                            class="p-error">
-                            Transaction fee must be a number
-                        </small>
-                        <small
-                            *ngIf="settlementForm.get('transactionFee')?.hasError('max') && settlementForm.get('transactionFee')?.touched"
-                            class="p-error">
-                            Transaction fee must be less than or equal to 100
-                        </small>
-                    </div>
-
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="remarks">Remarks <span class="text-red-500">*</span></label>
-                        <textarea pInputText class="w-full" rows="3" placeholder="write your message"
-                            formControlName="remarks"></textarea>
-                        <small *ngIf="settlementForm.get('remarks')?.invalid && settlementForm.get('remarks')?.touched" class="p-error">
-                            Remarks are required
-                        </small>
-                    </div>
-                </div>
-                <!-- <div class="m-3 col-lg-12 col-md-12 col-sm-12 text-center">
-                    <button [disabled]="settlementForm.invalid" class="btn btn-primary m-1" type="button"
-                        (click)="onSubmit()">
-                        Submit
-                    </button>
-                </div> -->
-            </form>
-        </div>
-        <!-- Right Section: Payment Details -->
-        <div class="w-full md:w-1/3">
-            <div class="border rounded-lg p-6 bg-[#F9FAFB] shadow">
-                <h4 class="font-semibold mb-2">Payment Details</h4>
-                <ng-container
-                    *ngIf="formattedLastSettledDate !== null && formattedLastSettledDate !== undefined && toDate !== null && toDate !== undefined; else upToDate">
-                    <div class="mb-2 text-sm">
-                        Period: <span class="font-semibold">{{ formattedLastSettledDate }}</span> to <span
-                            class="font-semibold">{{ toDate }}</span>
-                    </div>
-                </ng-container>
-                <ng-template #upToDate>
-                    <div class="mb-2 text-sm" *ngIf="toDate !== null && toDate !== undefined">
-                        Period: Upto <span class="font-semibold">{{ toDate }}</span>
-                    </div>
-                </ng-template>
-                <div class="mb-2 text-sm">
-                    Total Transaction: <span class="font-semibold">{{transactionCount === null ? 'N/A' :
-                        transactionCount}}</span>
-                </div>
-                <!-- <div class="mb-2 text-sm"
-                    *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
-                    After Transaction Fees Total:
-                    <span class="font-semibold">
-                        {{
-                        (totalAmount !== null && totalAmount !== undefined)
-                        ? formatNumberWithFourDecimals(totalAmount - (totalAmount *
-                        settlementForm.get('transactionFee')?.value / 100))
-                        : 'N/A'
-                        }}
-                    </span>
-                </div> -->
-                <div class="bg-blue-50 border border-blue-200 rounded p-3 mb-4">
-                    <div class="text-xl text-blue-500 mb-2">Settlement Summary</div>
-                    <table class="w-full text-sm">
-                        <tr>
-                            <td class="py-1 text-gray-700">Total Due</td>
-                            <td class="py-1 text-right font-semibold">{{ totalAmount === null ? 'N/A' : formatNumberWithFourDecimals(totalAmount) }}</td>
-                        </tr>
-                        <tr *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
-                            <td class="py-1 text-gray-700">Total Charge
-                                <span class="text-xs text-gray-400">({{ settlementForm.get('transactionFee')?.value }}%)</span>
-                            </td>
-                            <td class="py-1 text-right font-semibold">
-                                {{
-                                    (totalAmount !== null && totalAmount !== undefined)
-                                    ? formatNumberWithFourDecimals(totalAmount * settlementForm.get('transactionFee')?.value / 100)
-                                    : 'N/A'
-                                }}
-                            </td>
-                        </tr>
-                        <tr *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
-                            <td colspan="2">
-                                <hr class="my-1 border-gray-300">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="py-2 text-blue-500 font-bold">Payment Amount</td>
-                            <td class="py-2 text-right text-2xl font-extrabold text-blue-700">
-                                <span *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined">
-                                    {{
-                                        (totalAmount !== null && totalAmount !== undefined)
-                                        ? formatNumberWithFourDecimals(totalAmount - (totalAmount * settlementForm.get('transactionFee')?.value / 100))
-                                        : 'N/A'
-                                    }}
-                                </span>
-                                <span *ngIf="settlementForm.get('transactionFee')?.value === null || settlementForm.get('transactionFee')?.value === undefined">
-                                    {{ totalAmount === null ? 'N/A' : formatNumberWithFourDecimals(totalAmount) }}
-                                </span>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <button pButton type="button"
-                    [disabled]="settlementForm.invalid || totalAmount === null || totalAmount === 0 || isProcessing"
-                    (click)="showConfirmationDialog()"
-                    class="w-full bg-blue-600 border-blue-600 hover:bg-blue-700 flex items-center justify-center gap-2">
-                    <i class="fi fi-rr-credit-card text-white text-lg"></i>
-                    <span class="text-white font-semibold">Process Payment</span>
-                </button>
-            </div>
-        </div>
+<div class="card">
+  <section class="user-list-header flex justify-between items-center mb-2">
+    <div class="user-list-header__title text-left text-2xl">
+      <h3>Settlement History</h3>
     </div>
+    <div class="flex gap-2 items-center justify-end">
+      <p-button label="Filter" icon="pi pi-filter" styleClass="p-button-outlined"
+        (onClick)="op.toggle($event)"></p-button>
+      <p-button label="Create" [routerLink]="['create']"></p-button>
+    </div>
+  </section>
+
+  <p-table [value]="settlementList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <!-- <th>Settlement Config. Name</th> -->
+        <th>Feature Name</th>
+        <th>Feature Code</th>
+        <th>Liability Account</th>
+        <th>TCS Account</th>
+        <th class="text-center">Transaction Count</th>
+        <th class="text-center">Total Amount</th>
+        <th class="text-center">Transaction Fee (%)</th>
+        <th class="text-center">Rate Card</th>
+        <th>Status</th>
+        <th>Created By</th>
+        <th>Created Date</th>
+        <th>Approved By</th>
+        <th>Approved Date</th>
+        <th>Remarks</th>
+        <!-- <th class="text-center">Action</th> -->
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-settlement>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <!-- <td class="min-w-[200px] max-w-[200px]">
+          <div class="text-cell"
+            [pTooltip]="settlement?.configName?.length > 30 ? settlement?.configName : null"
+            tooltipPosition="top" [showDelay]="300">
+            {{ settlement?.configName | slice:0:30 }}
+            <span *ngIf="settlement?.configName?.length > 30">...</span>
+          </div>
+        </td> -->
+        <td class="min-w-[200px] max-w-[200px]">
+          <div class="text-cell"
+            [pTooltip]="settlement?.transactionFeatureName?.length > 30 ? settlement?.transactionFeatureName : null"
+            tooltipPosition="top" [showDelay]="300">
+            {{ settlement?.transactionFeatureName | slice:0:30 }}
+            <span *ngIf="settlement?.transactionFeatureName?.length > 30">...</span>
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="text-cell"
+            [pTooltip]="settlement?.transactionFeatureCode?.length > 20 ? settlement?.transactionFeatureCode : null"
+            tooltipPosition="top" [showDelay]="300" [autoHide]="false"
+            [appTruncateCopy]="settlement?.transactionFeatureCode" [truncateLength]="20">
+            <!-- {{ settlement?.transactionFeatureCode }} -->
+          </div>
+        </td>
+        <td class="min-w-[200px]">{{ settlement?.liabilityAccountName || "-"}}</td>
+        <td class="min-w-[200px]">{{ settlement?.tcsAccountName || "-"}}</td>
+        <td class="min-w-[155px] text-right">{{ settlement?.transactionCount }}</td>
+        <td class="min-w-[155px] text-right">{{ formatNumberWithFourDecimals(settlement?.totalAmount) }}</td>
+        <td class="min-w-[155px] text-right">{{ settlement?.transactionFee }}</td>
+        <td class="min-w-[200px]">
+          <div class="text-center">
+            <p-button *ngIf="settlement?.rateCard;else noRateCard" icon="pi pi-eye" styleClass="p-button-text p-button-outlined p-button-sm"
+            [label]="'View Details'" (onClick)="showRateCard($event, settlement?.rateCard)"></p-button>
+            <ng-template #noRateCard>-</ng-template>
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <span [ngClass]="getStatusClass(settlement?.status)"
+            class="px-3 py-1 text-sm font-medium rounded-full inline-block">
+            {{ settlement?.status }}
+          </span>
+        </td>
+        <td class="min-w-[150px] max-w-[150px]">
+          <div class="text-cell text-truncate"
+            [pTooltip]="settlement?.createdBy?.length > 20 ? settlement?.createdBy : null"
+            tooltipPosition="top" [showDelay]="300">
+            {{ settlement?.createdBy || '-' }}
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="flex flex-col items-start">
+            {{ settlement?.createdDate | date : "MMM d, y" : "Asia/Dhaka" || "-" }}
+            <small class="text-muted d-block">
+              {{ settlement?.createdDate | date : "h:mm a" : "Asia/Dhaka" || "-"}}
+            </small>
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="text-cell text-truncate"
+            [pTooltip]="settlement?.approvedBy?.length > 20 ? settlement?.approvedBy : null"
+            tooltipPosition="top" [showDelay]="300">
+            {{ settlement?.approvedBy || '-' }}
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="flex flex-col items-start">
+            {{ settlement?.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
+            <small class="text-muted d-block">
+              {{ settlement?.approvedDate | date : "h:mm a" : "Asia/Dhaka"}}
+            </small>
+          </div>
+        </td>
+        <td class="min-w-[120px]">
+          <div class="text-cell cursor-pointer flex justify-center"
+            *ngIf="settlement?.remarks;else noRemarks" (click)="remarksOP.toggle($event)">
+            <i class="pi pi-comments text-indigo-300"></i>
+            <p-overlayPanel [showCloseIcon]="true" #remarksOP>
+              <ng-template pTemplate>
+                <div class="p-3 max-w-[300px] text-md text-gray-700 whitespace-normal break-words leading-relaxed">
+                  {{ settlement?.remarks }}
+                </div>
+              </ng-template>
+            </p-overlayPanel>
+          </div>
+          <ng-template #noRemarks>-</ng-template>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
 </div>
 
-<p-dialog [(visible)]="displayConfirmationDialog" [style]="{ width: '90vw', maxWidth: '600px' }"
-    header="Confirm Settlement Process" [modal]="true" [draggable]="false" [resizable]="false"
-    styleClass="settlement-confirmation-dialog" [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
-    [closeOnEscape]="true" [dismissableMask]="true">
-
-    <div class="p-fluid">
-        <!-- Settlement Summary -->
-        <div class="p-4 max-w-md mx-auto mb-3">
-            <h5 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" stroke-width="2"
-                    viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Settlement Summary
-            </h5>
-            <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                <dt class="font-medium text-gray-500">Total Transactions</dt>
-                <dd class="font-semibold text-gray-800 text-right">{{ transactionCount }}</dd>
-
-                <dt class="font-medium text-gray-500">Transaction Feature</dt>
-                <dd class="font-semibold text-gray-800 text-right">{{ selectedTransactionFeatureDescription }}</dd>
-                <dt class="font-medium text-gray-500">Period</dt>
-                <dd class="font-semibold text-gray-800 text-right">
-                    <ng-container *ngIf="formattedLastSettledDate; else uptoDate">
-                        {{ formattedLastSettledDate }} to {{ toDate }}
-                    </ng-container>
-                    <ng-template #uptoDate>
-                        Up to {{ toDate }}
-                    </ng-template>
-                </dd>
-
-                <dt class="font-medium text-gray-500">Total Amount</dt>
-                <dd class="font-extrabold text-blue-600 text-right">৳ {{ formatNumberWithFourDecimals(totalAmount) }}
-                </dd>
-                <ng-container *ngIf="settlementForm.get('hasTransactionFee')?.value">
-                    <dt class="font-medium text-gray-500">Transaction Fee</dt>
-                    <dd class="font-extrabold text-blue-600 text-right">{{ settlementForm.get('transactionFee')?.value
-                        }}%</dd>
-                    <dt *ngIf="settlementForm.get('transactionFee')?.value !== null && settlementForm.get('transactionFee')?.value !== undefined"
-                        class="font-medium text-gray-500">Payment Amount</dt>
-                    <dd class="text-blue-600 text-right font-extrabold">
-                        <span class="font-extrabold text-blue-600">৳</span>
-                        {{
-                        (totalAmount !== null && totalAmount !== undefined)
-                        ? formatNumberWithFourDecimals(totalAmount - (totalAmount *
-                        settlementForm.get('transactionFee')?.value / 100))
-                        : 'N/A'
-                        }}
-                    </dd>
-
-                </ng-container>
-            </dl>
+<!-- Filter Overlay Panel -->
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="flex flex-col gap-8 m-2">
+        <div class="flex flex-col w-full">
+          <label for="featureCode">Transaction Feature</label>
+          <p-dropdown styleClass="w-full" [options]="transactionFeatures" [(ngModel)]="queryModel.featureCode" [filter]="true"
+            optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
+            placeholder="Select feature">
+          </p-dropdown>
         </div>
+        <div class="flex gap-2 items-center w-full">
+          <div class="flex flex-col">
+            <label htmlFor="fromDate">From Date</label>
+            <p-calendar [showIcon]="true" appendTo="body"
+              dateFormat="yy-mm-dd" [(ngModel)]="queryModel.startDate" [maxDate]="today" (onSelect)="setMaxToDate()">
+                <ng-template pTemplate="footer">
+                  <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+                </ng-template>
+            </p-calendar>
+          </div>
+          <div class="flex flex-col">
+            <label htmlFor="toDate">To Date</label>
+            <p-calendar [showIcon]="true" appendTo="body"
+              dateFormat="yy-mm-dd"  [(ngModel)]="queryModel.endDate" [maxDate]="maxTodate" [minDate]="minTodate">
+                <ng-template pTemplate="footer">
+                  <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+                </ng-template>
+            </p-calendar>
+          </div>
+        </div>
+        <div class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 text-right">
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+            Reset
+          </button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
+            Apply
+          </button>
+        </div>
+      </div>
     </div>
+  </ng-template>
+</p-overlayPanel>
 
-    <ng-template pTemplate="footer">
-        <div class="flex justify-content-end gap-2">
-            <button pButton label="Cancel" class="p-button-danger" (click)="onCancelSettlement()">
-            </button>
-            <button pButton label="Confirm Settlement" class="p-button-success" (click)="onConfirmSettlement()">
-            </button>
-        </div>
-    </ng-template>
-</p-dialog>
+
+<ng-template #calendarFooter>
+  <div class="border-top p-2">
+    <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">
+      Reset
+    </button>
+  </div>
+</ng-template>
+
+<!-- Rate Card Preview Overlay Panel -->
+<!-- <p-overlayPanel #rateCardOP [showCloseIcon]="true" appendTo="body" [style]="{ width: '700px' }">
+  <ng-template pTemplate>
+
+  </ng-template>
+</p-overlayPanel> -->

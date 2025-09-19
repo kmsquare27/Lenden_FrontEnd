@@ -1,9 +1,9 @@
 <div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-between mb-2">
-    <div class="user-list-header__title col-6 text-left">
+  <section class="user-list-header flex justify-between mb-2">
+    <div class="user-list-header__title text-left text-xl">
       <h3>{{ config.title }}</h3>
     </div>
-    <div class="user-list-header__action col-6 text-right">
+    <div class="user-list-header__action text-right">
       <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
@@ -12,7 +12,7 @@
       </button>
     </div>
   </section>
-  <div class="card-body">
+  <!-- <div class="card-body"> -->
     <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
       <ng-template pTemplate>
         <div class="col-12 form-container">
@@ -26,7 +26,8 @@
                       },
                       { label: 'Submitted', value: kycStatus.KYC_SUBMITTED },
                       { label: 'Approved', value: kycStatus.KYC_APPROVED },
-                      { label: 'Rejected', value: kycStatus.KYC_REJECTED }
+                      { label: 'Rejected', value: kycStatus.KYC_REJECTED },
+                      { label: 'Reverted', value: kycStatus.KYC_REVERTED }
                     ]" [(ngModel)]="selectedStatus" optionLabel="label" optionValue="value" placeholder="Select Status"
                 [filter]="true">
               </p-dropdown>
@@ -82,6 +83,8 @@
     <p-table #dataTable [value]="dsrList" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
       [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
       [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+      [lazyLoadOnInit]="false" scrollHeight="flex"[scrollable]="true"
+      class="xl:h-[calc(100vh-150px)] lg:h-[calc(100vh-130px)] md:h-[calc(100vh-250px)] h-[calc(100vh-300px)]"
       currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
       <ng-template pTemplate="header">
         <tr>
@@ -102,25 +105,29 @@
       <ng-template pTemplate="body" let-dsr let-i="rowIndex">
         <tr>
           <td>{{ i + 1 }}</td>
-          <td>{{ dsr?.phoneNumber }}</td>
+          <td class='min-w-[120px]'>{{ dsr?.phoneNumber }}</td>
           <td class="min-w-[120px]">{{ dsr?.fullName }}</td>
           <td class="min-w-[120px]">{{ dsr?.businessName }}</td>
-          <td>{{ dsr?.nid }}</td>
+          <td class='min-w-[120px]'>{{ dsr?.nid }}</td>
           <td class="min-w-[120px]">{{ dsr?.dob | date }}</td>
-          <td>
+          <td class='min-w-[120px]'>
             <span [ngClass]="{
                 'bg-green-100 text-green-800':
-                  dsr?.userLevel === 'KYC_APPROVED',
+                  dsr.userLevel === 'KYC_APPROVED',
                 'bg-yellow-100 text-yellow-800':
-                  dsr?.userLevel === 'KYC_NOT_SUBMITTED',
-                'bg-blue-100 text-blue-800': dsr?.userLevel === 'KYC_SUBMITTED',
-                'bg-red-100 text-red-800': dsr?.userLevel === 'KYC_REJECTED'
+                  dsr.userLevel === 'KYC_NOT_SUBMITTED',
+                'bg-blue-100 text-blue-800':
+                  dsr.userLevel === 'KYC_SUBMITTED',
+                'bg-red-100 text-red-800':
+                dsr.userLevel === 'KYC_REJECTED',
+                'bg-orange-100 text-orange-800':
+                dsr.userLevel === 'KYC_REVERTED'
               }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
               {{ dsr?.userLevel }}
             </span>
           </td>
           <!-- <td>{{ dsr?.gender }}</td> -->
-          <td>
+          <td class='min-w-[120px]'>
             {{ dsr?.onboarderIdentity }}
             <small class="text-muted d-block">{{
               dsr?.onboarderUserType
@@ -135,20 +142,18 @@
               dsr.requstedAt | date : "h:mm a" : "Asia/Dhaka"
               }}</small>
           </td>
-          <td>
-            <div class="btn-wrapper">
-              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-success p-button-text p-button-raised"
+          <td class='min-w-[150px]'>
+            <div class="flex gap-1 justify-center items-center">
+              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
                 pTooltip="View Details" tooltipPosition="top"
                 [routerLink]="['/admin/dsr/details', dsr?.phoneNumber]"></p-button>
-              <p-button icon="fa-regular fa-pen-to-square"
+              <p-button icon="pi pi-file-edit"
                 styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
                 tooltipPosition="top" [routerLink]="['/admin/dsr/edit', dsr?.phoneNumber]">
               </p-button>
-              <p-button *ngIf="
-                  dsr.userLevel !== 'KYC_APPROVED'
-                " icon="fi fi-rs-memo-circle-check"
+              <p-button *ngIf="dsr.userLevel !== 'KYC_APPROVED'" icon="pi pi-check-square"
                 styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
-                pTooltip="Approve or Reject" tooltipPosition="top" (click)="updateDsrStatus(dsr)"></p-button>
+                pTooltip="Action" tooltipPosition="top" (click)="updateDsrStatus(dsr)"></p-button>
             </div>
           </td>
         </tr>
@@ -166,7 +171,7 @@
         </tr>
       </ng-template>
     </p-table>
-  </div>
+  <!-- </div> -->
 </div>
 
 <!-- Updated Status Dialog -->
@@ -196,7 +201,8 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Reject" class="p-button-danger" (click)="onReject()" [disabled]="!remarks"></button>
+      <button pButton label="Revert" class="p-button-warning" *ngIf="selectedDsr?.userLevel !== 'KYC_REVERTED'" (click)="onRevert()" [disabled]="!remarks"></button>
+      <button pButton label="Reject" class="p-button-danger" *ngIf="selectedDsr?.userLevel !== 'KYC_REJECTED'" (click)="onReject()" [disabled]="!remarks"></button>
       <button pButton label="Approve" class="p-button-success" (click)="onApprove()" [disabled]="!remarks"></button>
     </div>
   </ng-template>

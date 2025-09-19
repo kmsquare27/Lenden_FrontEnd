@@ -253,31 +253,91 @@ export class TransactionListComponent implements OnInit {
 
   formatTransactionDate(dateStr: string): string {
     if (!dateStr) return '';
-    const [datePart, timePart] = dateStr.split(' ');
-    const [day, month, year] = datePart.split('-').map(Number);
-    const [hour, minute, second] = timePart.split(':').map(Number);
-    const dateObj = new Date(year, month - 1, day, hour, minute, second);
-    // Format: "MMM d, y" (e.g., "Jul 9, 2025")
-    return dateObj.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      timeZone: 'Asia/Dhaka',
-    });
+
+    try {
+      // Handle both ISO format and DD-MM-YYYY HH:mm:ss format
+      let dateObj: Date;
+
+      if (dateStr.includes('T')) {
+        // ISO format: "2025-09-10T12:08:46.397+06:00"
+        dateObj = new Date(dateStr);
+      } else {
+        // DD-MM-YYYY HH:mm:ss format: "10-09-2025 12:08:46"
+        const [datePart, timePart] = dateStr.split(' ');
+        const [day, month, year] = datePart.split('-').map(Number);
+        const [hour, minute, second] = (timePart || '00:00:00')
+          .split(':')
+          .map(Number);
+        dateObj = new Date(
+          year,
+          month - 1,
+          day,
+          hour || 0,
+          minute || 0,
+          second || 0
+        );
+      }
+
+      // Check if date is valid
+      if (isNaN(dateObj.getTime())) {
+        return '';
+      }
+
+      // Format: "MMM d, y" (e.g., "Sep 10, 2025")
+      return dateObj.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'Asia/Dhaka',
+      });
+    } catch (error) {
+      console.error('Error formatting date:', dateStr, error);
+      return '';
+    }
   }
 
   formatTransactionTime(dateStr: string): string {
     if (!dateStr) return '';
-    const [datePart, timePart] = dateStr.split(' ');
-    const [day, month, year] = datePart.split('-').map(Number);
-    const [hour, minute, second] = timePart.split(':').map(Number);
-    const dateObj = new Date(year, month - 1, day, hour, minute, second);
-    // Format: "h:mm a" (e.g., "5:14 PM")
-    return dateObj.toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-      timeZone: 'Asia/Dhaka',
-    });
+
+    try {
+      // Handle both ISO format and DD-MM-YYYY HH:mm:ss format
+      let dateObj: Date;
+
+      if (dateStr.includes('T')) {
+        // ISO format: "2025-09-10T12:08:46.397+06:00"
+        dateObj = new Date(dateStr);
+      } else {
+        // DD-MM-YYYY HH:mm:ss format: "10-09-2025 12:08:46"
+        const [datePart, timePart] = dateStr.split(' ');
+        const [day, month, year] = datePart.split('-').map(Number);
+        const [hour, minute, second] = (timePart || '00:00:00')
+          .split(':')
+          .map(Number);
+        dateObj = new Date(
+          year,
+          month - 1,
+          day,
+          hour || 0,
+          minute || 0,
+          second || 0
+        );
+      }
+
+      // Check if date is valid
+      if (isNaN(dateObj.getTime())) {
+        return '';
+      }
+
+      // Format: "h:mm a" (e.g., "12:08 PM")
+      return dateObj.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'Asia/Dhaka',
+      });
+    } catch (error) {
+      console.error('Error formatting time:', dateStr, error);
+      return '';
+    }
   }
 }

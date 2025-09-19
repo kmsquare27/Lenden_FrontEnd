@@ -88,15 +88,19 @@ export class PraListBaseComponent implements OnInit {
     this.displayDialog = true;
   }
 
-  onStatusUpdate(status: 'Approved' | 'Rejected') {
+  onStatusUpdate(status: 'Approved' | 'Rejected' | 'Reverted') {
     const statusMessages = {
       Approved: {
-        success: 'Merchant approved successfully',
-        error: 'Failed to approve merchant',
+        success: 'PRA approved successfully',
+        error: 'Failed to approve PRA',
       },
       Rejected: {
-        success: 'Merchant rejected successfully',
-        error: 'Failed to reject merchant',
+        success: 'PRA rejected successfully',
+        error: 'Failed to reject PRA',
+      },
+      Reverted: {
+        success: 'PRA reverted successfully',
+        error: 'Failed to revert PRA',
       },
     };
 
@@ -128,6 +132,10 @@ export class PraListBaseComponent implements OnInit {
 
   onReject() {
     this.onStatusUpdate('Rejected');
+  }
+
+  onRevert() {
+    this.onStatusUpdate('Reverted');
   }
 
   private resetPaginationAndRefresh() {
