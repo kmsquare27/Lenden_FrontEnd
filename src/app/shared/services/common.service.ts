@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { Observable, Subject } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { QueryModel } from '../common/query.model';
