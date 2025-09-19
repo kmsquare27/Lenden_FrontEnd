@@ -34,7 +34,7 @@ export class ScoreListComponent implements OnInit {
     this.subscribeToLoadResponse(this.ekycService.getKycScores());
   }
 
-  getStatusSeverity(value: boolean): string {
+  getStatusSeverity(value: boolean): "success" | "secondary" | "info" | "warning" | "danger" | "contrast" | undefined {
     return value ? 'success' : 'danger';
   }
 
