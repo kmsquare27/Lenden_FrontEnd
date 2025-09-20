@@ -5,7 +5,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
 import { DebitCardDashboardFilter } from '../dashboard.model';
 import { catchError, forkJoin, of } from 'rxjs';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 @Component({
   selector: 'app-debit-card-dashboard',

@@ -6,7 +6,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { PaymentFilter } from '../payment.model';
 import { PaymentService } from '../payment-service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({

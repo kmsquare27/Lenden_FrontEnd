@@ -3,7 +3,7 @@ import {FormBuilder} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AlertService} from 'src/app/shared/services/alert.service';
 import {DatePipe} from "@angular/common";
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import {CbsReportService} from "../../cbs-report.service";
 import {CbsReportResponse, IIncomeStatement} from "../../cbs-report-response.model";
 import { data } from "../income-statement-form/income-statement-form.component";

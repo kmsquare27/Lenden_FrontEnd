@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import {CbsReportResponse, IGeneralLedger} from "../../cbs-report-response.model";
 // import { data } from '../general-ledger-form/general-ledger-form.component';
 import { CbsReportService } from '../../cbs-report.service';

@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators, FormControl} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import {AlertService} from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import {CbsReportService} from "../../cbs-report.service";

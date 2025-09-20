@@ -7,7 +7,7 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CounterService } from '../counter-management.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 import { ICounterFilter } from '../counter-management.model'
 

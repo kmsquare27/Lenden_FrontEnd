@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import {
   formatNumberWithFourDecimals,

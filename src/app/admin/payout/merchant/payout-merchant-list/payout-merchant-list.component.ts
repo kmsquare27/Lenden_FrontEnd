@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { PayoutService } from '../../payout.service';
 import { Router, ActivatedRoute } from '@angular/router';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ConfirmationService, MessageService ,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ALL_ITEMS, ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';

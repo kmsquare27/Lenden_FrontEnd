@@ -7,7 +7,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { SettlementService } from '../../settlement.service';
 import { ISettlementMerchantFilter } from '../../settlement.model';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 @Component({
   selector: 'app-settlement-merchant-list',

@@ -13,7 +13,7 @@ import {
   IMerchantRegistered,
 } from './merchant-registered/merchant-registered.model';
 import { IMerchantRequest } from './merchant-request/merchant-request.model';
-import * as moment from 'moment';
+import moment from 'moment';
 // export type PartialUpdateRole = Partial<IRole> & Pick<IRole, 'id'>;
 
 export type EntityResponseTypeRequest = HttpResponse<IMerchantRequest>;

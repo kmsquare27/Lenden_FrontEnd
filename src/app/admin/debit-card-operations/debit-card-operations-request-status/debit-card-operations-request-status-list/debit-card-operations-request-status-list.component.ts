@@ -8,7 +8,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 

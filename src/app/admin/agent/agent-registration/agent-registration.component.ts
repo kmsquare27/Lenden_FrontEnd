@@ -14,7 +14,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import moment from 'moment';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';

@@ -16,7 +16,7 @@ import {
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { addDays, format, isAfter } from 'date-fns';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 const MAX_DAYS_RANGE = 30;
 

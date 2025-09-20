@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';

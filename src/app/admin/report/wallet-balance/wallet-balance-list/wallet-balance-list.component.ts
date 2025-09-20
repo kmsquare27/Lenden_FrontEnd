@@ -7,7 +7,7 @@ import { QueryModel } from 'src/app/shared/common/query.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ReportService } from '../../report.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 export class IWalletBalanceFilter extends QueryModel {
   userIdentity?: any | null;

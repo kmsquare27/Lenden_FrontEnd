@@ -3,7 +3,7 @@ import {
   IMerchantTransaction,
   MerchantTransactionFilter,
 } from '../merchant-transaction-monitor.model';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { TRANSACTION_STATUS } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';

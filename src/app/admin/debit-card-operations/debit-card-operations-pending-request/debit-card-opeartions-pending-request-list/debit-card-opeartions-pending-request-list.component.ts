@@ -6,7 +6,7 @@ import {
 import { DebitCardOpeartionsService } from '../../debit-card-opeartions.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { CardRequisitionStatusEnum } from 'src/app/shared/Entity/card-requisition-status-enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { OverlayPanel } from 'primeng/overlaypanel';

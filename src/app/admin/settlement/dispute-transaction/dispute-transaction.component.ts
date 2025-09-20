@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { finalize } from 'rxjs/operators';
 import { ConfirmationService } from 'primeng/api';
 import { TableLazyLoadEvent } from 'primeng/table';

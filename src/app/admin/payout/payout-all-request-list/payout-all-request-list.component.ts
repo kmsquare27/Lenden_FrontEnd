@@ -11,7 +11,7 @@ import { IEmoneyRequest } from '../../emoney/emoney.model';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 @Component({
   selector: 'app-payout-all-request-list',

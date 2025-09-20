@@ -7,7 +7,7 @@ import {
   DynamicDetailsPopupComponent
 } from "../../transaction/transaction-monitor/transaction-details-popup/transaction-details-popup.component";
 import { TableLazyLoadEvent } from 'primeng/table';
-import * as saveAs from "file-saver";
+import saveAs from "file-saver";
 import {TelcoReport, TelcoReportFilter} from "../ussd-telco.moodel";
 import {UssdTelcoService} from "../ussd-telco.service";
 

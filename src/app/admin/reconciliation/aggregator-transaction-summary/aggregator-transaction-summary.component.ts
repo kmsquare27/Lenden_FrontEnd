@@ -6,7 +6,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { isAfter, addDays, format } from 'date-fns';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ConfirmationService } from 'primeng/api';
 
 const MAX_DATE_RANGE = 30;

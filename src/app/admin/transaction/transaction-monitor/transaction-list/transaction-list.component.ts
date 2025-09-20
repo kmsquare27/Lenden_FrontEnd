@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import {
   formatNumberWithFourDecimals,
   TRANSACTION_STATUS,

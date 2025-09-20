@@ -7,7 +7,7 @@ import { CampaignService } from '../campaign.service';
 import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { catchError, of } from 'rxjs';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { DatePipe } from '@angular/common';
 
 

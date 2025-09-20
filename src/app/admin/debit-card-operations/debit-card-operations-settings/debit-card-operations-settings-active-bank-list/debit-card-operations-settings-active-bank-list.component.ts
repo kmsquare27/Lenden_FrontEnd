@@ -6,7 +6,7 @@ import {
   RequestHistoryFilter,
 } from '../debit-card-operations-settings.model';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';

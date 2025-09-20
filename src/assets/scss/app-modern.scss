@@ -8,15 +8,15 @@ File: Main Css File
 
 //Core files
 
-@import "./node_modules/bootstrap/scss/functions";
-@import "./node_modules/bootstrap/scss/variables";
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
 
 @import "config/modern/variables";
 @import "config/modern/light-mode";
 @import "config/modern/dark-mode";
 @import "config/modern/custom-variables";
 
-@import "./node_modules/bootstrap/scss/bootstrap";
+@import "bootstrap/scss/bootstrap";
 
 
 // Structure

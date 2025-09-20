@@ -12,7 +12,7 @@ import { BanglaQrMerchantService } from '../../bangla-qr-merchant/bangla-qr-merc
 import { IBanglaQrMerchantTransaction } from '../../bangla-qr-merchant/bangla-qr-merchant.model';
 import { IBanglaQrCodeList } from '../merchant-bangla-qr-code.model';
 import { MerchantBanglaQrCodeService } from '../merchant-bangla-qr-code.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 /*import {jsPDF} from 'jspdf';*/
 
 @Component({

@@ -7,7 +7,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { TableLazyLoadEvent } from 'primeng/table';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component'
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';

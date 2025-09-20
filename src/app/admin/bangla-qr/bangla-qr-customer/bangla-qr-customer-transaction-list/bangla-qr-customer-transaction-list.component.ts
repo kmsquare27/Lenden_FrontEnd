@@ -9,7 +9,7 @@ import { AlertService } from '../../../../shared/services/alert.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { DynamicDetailsPopupComponent } from '../../../transaction/transaction-monitor/transaction-details-popup/transaction-details-popup.component';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import {
   BanglaQrCustomerTransactionFilter,
   IBanglaQrCustomerTransaction,

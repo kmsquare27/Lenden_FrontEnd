@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IEodReportFilter } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';

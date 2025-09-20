@@ -7,7 +7,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TicketService } from '../ticket.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ITicketFilter} from '../ticket.model';
 
 @Component({

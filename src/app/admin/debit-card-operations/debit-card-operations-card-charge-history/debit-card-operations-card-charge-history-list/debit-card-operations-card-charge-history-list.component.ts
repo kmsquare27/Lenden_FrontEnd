@@ -5,7 +5,7 @@ import {
 } from '../debit-card-operations-card-charge-fee-history.model';
 import { DebitCardOpeartionsService } from '../../debit-card-opeartions.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 

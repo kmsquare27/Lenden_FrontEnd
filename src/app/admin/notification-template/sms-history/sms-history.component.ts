@@ -5,7 +5,7 @@ import {
   ISMSHistory,
   ISMSHistoryResponse,
 } from './sms-history.model';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
 import { TransactionFeatureService } from 'src/app/admin/transaction/transaction-feature/transaction-feature.service';

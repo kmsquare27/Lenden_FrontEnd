@@ -7,7 +7,7 @@ import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 @Component({
   selector: 'app-reconciliation-merchant-list',

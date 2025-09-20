@@ -5,7 +5,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import JSZip from 'jszip';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { BulkUploadResponse, QrData } from '../../../merchant/merchant.model';

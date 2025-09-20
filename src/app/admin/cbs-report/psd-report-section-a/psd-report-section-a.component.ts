@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CbsReportService } from '../cbs-report.service';
 import { MONTHS, Month } from '../rit-report/rit-report.modal';

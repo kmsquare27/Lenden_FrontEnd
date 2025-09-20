@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import * as saveAs from 'file-saver';
-import * as moment from 'moment';
+import saveAs from 'file-saver';
+import moment from 'moment';
 import { formatNumberWithFourDecimalsWithoutPadding } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IRitReportFilter } from '../cbs-report-response.model';
