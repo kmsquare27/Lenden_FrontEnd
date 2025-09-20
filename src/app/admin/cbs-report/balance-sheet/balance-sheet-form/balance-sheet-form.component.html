@@ -5,7 +5,7 @@
         <h3>Balance Sheet</h3>
       </div>
       <div class="user-list-header__action text-right">
-        <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!isExportable" (click)="downloadXlsx()">
+        <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!isExportable" (click)="exportToExcel()">
           Export
         </button>
       </div>

@@ -4,7 +4,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import * as XLSX from 'xlsx';
+import { Workbook } from 'exceljs';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { IBalanceSheet } from '../../cbs-report-response.model';
 import { CbsReportService } from '../../cbs-report.service';
@@ -77,68 +77,57 @@ export class BalanceSheetFormComponent implements OnInit {
     this.searchBalanceSheet();
   }
 
-  downloadXlsx() {
-    if (!this.data || !this.data.data) {
-      this.alertService.showCommonAlertMessage('No data to export.');
-      return;
-    }
+  async exportToExcel() {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet('Balance Sheet');
 
-    const assetData = this.data.data.asset.data;
-    const liabilityData = this.data.data.liability.data;
-    // const expenseData = this.data.data.expense.data;
-    // const incomeData = this.data.data.income.data;
-
-    const excelData = [];
+    const excelData: any[] = [];
 
     excelData.push([
-      'Balance Type',
-      'GL Code',
-      'Name',
+      'Asset',
+      'Code',
+      'Account Name',
       'Balance',
       '',
-      'Balance Type',
-      'GL Code',
-      'Name',
+      'Liability',
+      'Code',
+      'Account Name',
       'Balance',
     ]);
 
-    const maxRows = Math.max(assetData.length, liabilityData.length); // expenseData.length, incomeData.length);
+    const assetData = this.assets.map((asset: any) => ({
+      row: [
+        'Asset',
+        asset.glcode,
+        asset.name,
+        this.formatNumberWithFourDecimals(asset.balance),
+      ],
+    }));
+
+    const liabilityData = this.liabilities.map((liability: any) => ({
+      row: [
+        'Liability',
+        liability.glcode,
+        liability.name,
+        this.formatNumberWithFourDecimals(liability.balance),
+      ],
+    }));
+
+    const maxRows = Math.max(assetData.length, liabilityData.length);
 
     for (let i = 0; i < maxRows; i++) {
-      const assetRow =
-        i < assetData.length ? assetData[i].row : ['', '', '', ''];
-      // const expenseRow =
-      //   i < expenseData.length ? expenseData[i].row : ['', '', '', ''];
-      const liabilityRow =
-        i < liabilityData.length ? liabilityData[i].row : ['', '', '', ''];
-      // const incomeRow =
-      //   i < incomeData.length ? incomeData[i].row : ['', '', '', ''];
-
-      const assetBalance = assetRow[3] ? Number(assetRow[3]) : null;
-      // const expenseBalance = expenseRow[3] ? Number(expenseRow[3]) : null;
-      const liabilityBalance = liabilityRow[3] ? Number(liabilityRow[3]) : null;
-      // const incomeBalance = incomeRow[3] ? Number(incomeRow[3]) : null;
-
+      const leftRow = assetData[i]?.row || ['', '', '', ''];
+      const rightRow = liabilityData[i]?.row || ['', '', '', ''];
       excelData.push([
-        assetRow[2] || '',
-        assetRow[0] || '',
-        assetRow[1] || '',
-        assetBalance,
-        '||', // Separator
-        liabilityRow[2] || '',
-        liabilityRow[0] || '',
-        liabilityRow[1] || '',
-        liabilityBalance
-        // '||', // Separator
-        // expenseRow[2] || '',
-        // expenseRow[0] || '',
-        // expenseRow[1] || '',
-        // expenseBalance,
-        // '||', // Separator
-        // incomeRow[2] || '',
-        // incomeRow[0] || '',
-        // incomeRow[1] || '',
-        // incomeBalance
+        leftRow[0],
+        leftRow[1],
+        leftRow[2],
+        leftRow[3],
+        '',
+        rightRow[0],
+        rightRow[1],
+        rightRow[2],
+        rightRow[3],
       ]);
     }
 
@@ -146,21 +135,10 @@ export class BalanceSheetFormComponent implements OnInit {
       (sum: number, row: any) => sum + Number(row.row[3]),
       0
     );
-    // const totalExpense = expenseData.reduce(
-    //   (sum: number, row: any) => sum + Number(row.row[3]),
-    //   0
-    // );
     const totalLiability = liabilityData.reduce(
       (sum: number, row: any) => sum + Number(row.row[3]),
       0
     );
-    // const totalIncome = incomeData.reduce(
-    //   (sum: number, row: any) => sum + Number(row.row[3]),
-    //   0
-    // );
-
-    // const totalLiabilityIncome = totalLiability + totalIncome;
-    // const totalAssetsExpense = totalAsset + totalExpense;
 
     excelData.push([
       'Asset Total',
@@ -172,75 +150,49 @@ export class BalanceSheetFormComponent implements OnInit {
       '',
       '',
       totalLiability
-      // '',
-      // 'Expense Total',
-      // '',
-      // '',
-      // totalExpense,
-      // '',
-      // 'Income Total',
-      // '',
-      // '',
-      // totalIncome,
     ]);
 
-    // excelData.push([
-    //   '',
-    //   '',
-    //   '',
-    //   '',
-    //   '',
-    //   "Assets & Expense",
-    //   '',
-    //   '',
-    //   totalAssetsExpense,
-    // ]);
+    // Add data to worksheet
+    excelData.forEach((row, index) => {
+      const excelRow = worksheet.addRow(row);
+      
+      // Format number columns (4th and 9th columns)
+      if (index > 0) { // Skip header row
+        const leftBalanceCell = excelRow.getCell(4);
+        const rightBalanceCell = excelRow.getCell(9);
+        
+        if (leftBalanceCell.value && typeof leftBalanceCell.value === 'number') {
+          leftBalanceCell.numFmt = '#,##0.00';
+        }
+        
+        if (rightBalanceCell.value && typeof rightBalanceCell.value === 'number') {
+          rightBalanceCell.numFmt = '#,##0.00';
+        }
+      }
+    });
 
-    // excelData.push([
-    //   '',
-    //   '',
-    //   '',
-    //   '',
-    //   '',
-    //   "Liability & Income",
-    //   '',
-    //   '',
-    //   totalLiabilityIncome,
-    // ]);
-
-    const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
-
-    const colWidths = [
-      { wch: 20 },
-      { wch: 15 },
-      { wch: 30 },
-      { wch: 15 },
-      { wch: 5 },
-      { wch: 20 },
-      { wch: 15 },
-      { wch: 30 },
-      { wch: 15 },
+    // Set column widths
+    worksheet.columns = [
+      { width: 20 },
+      { width: 15 },
+      { width: 30 },
+      { width: 15 },
+      { width: 5 },
+      { width: 20 },
+      { width: 15 },
+      { width: 30 },
+      { width: 15 },
     ];
-    ws['!cols'] = colWidths;
 
-    const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
-    for (let rowIdx = 1; rowIdx <= range.e.r; rowIdx++) {
-      const leftBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 3 });
-      if (ws[leftBalanceCell]) {
-        ws[leftBalanceCell].z = '#,##0.00';
-        ws[leftBalanceCell].t = 'n';
-      }
-
-      const rightBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 8 });
-      if (ws[rightBalanceCell]) {
-        ws[rightBalanceCell].z = '#,##0.00';
-        ws[rightBalanceCell].t = 'n';
-      }
-    }
-
-    const wb: XLSX.WorkBook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Balance Sheet');
-    XLSX.writeFile(wb, 'balance-sheet.xlsx');
+    // Save the file
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'balance-sheet.xlsx';
+    link.click();
+    window.URL.revokeObjectURL(url);
   }
 
   initiateForm() {
