@@ -5,7 +5,7 @@ import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@a
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CookieModule } from 'ngx-cookie';
 import { NgxSpinnerModule } from 'ngx-spinner';
-import { NgxWebstorageModule } from 'ngx-webstorage';
+import { provideNgxWebstorage, withNgxWebstorageConfig, withLocalStorage, withSessionStorage } from 'ngx-webstorage';
 import { providePrimeNG } from 'primeng/config';
 import { ToastModule } from 'primeng/toast';
 import Aura from '@primeng/themes/aura';
@@ -28,12 +28,7 @@ import { GlobalErrorHandler } from './core/util/global-error-handler';
         AppRoutingModule,
         NgxSpinnerModule,
         ToastModule,
-        CookieModule.withOptions(),
-        NgxWebstorageModule.forRoot({
-            prefix: '',
-            separator: '',
-            caseSensitive: true,
-        })], providers: [
+        CookieModule.withOptions()], providers: [
         { provide: HTTP_INTERCEPTORS, useClass: NoCacheInterceptor, multi: true },
         { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
         { provide: HTTP_INTERCEPTORS, useClass: RefreshTokenInterceptor, multi: true },
@@ -41,6 +36,15 @@ import { GlobalErrorHandler } from './core/util/global-error-handler';
         { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
         { provide: ErrorHandler, useClass: GlobalErrorHandler },
         provideHttpClient(withInterceptorsFromDi()),
+        provideNgxWebstorage(
+            withNgxWebstorageConfig({
+                prefix: '',
+                separator: '',
+                caseSensitive: true,
+            }),
+            withLocalStorage(),
+            withSessionStorage()
+        ),
         providePrimeNG({
             theme: {
                 preset: Aura,
