@@ -1,9 +1,162 @@
 <div class="bg-white rounded-lg shadow-sm">
   <div class="p-6">
-    <div class="text-center py-12">
-      <i class="fi fi-tr-audit text-[2.5rem] mb-4 text-gray-400"></i>
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Transaction History Content</h3>
-      <p class="text-gray-500">This section is under development.</p>
+    <!-- Loading State -->
+    <div *ngIf="isDataLoading" class="flex justify-center items-center py-8">
+      <div class="text-center">
+        <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mb-2"></i>
+        <p class="text-gray-600">Loading transaction history...</p>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="hasError && !isDataLoading" class="flex justify-center items-center py-8">
+      <div class="text-center">
+        <i class="pi pi-times-circle text-2xl text-red-500 mb-2"></i>
+        <p class="text-red-600 mb-3">{{ errorMessage }}</p>
+        <button pButton type="button"
+                class="p-button-sm p-button-outlined"
+                label="Retry"
+                icon="pi pi-refresh"
+                (click)="retryLoad()">
+        </button>
+      </div>
+    </div>
+
+    <!-- Transaction History Content -->
+    <div *ngIf="!isDataLoading && !hasError">
+      <!-- Filters -->
+      <div class="mb-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Transaction History</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Transaction Type</label>
+            <p-dropdown [options]="transactionTypes"
+                       [(ngModel)]="filterOptions.transactionType"
+                       optionLabel="label"
+                       optionValue="value"
+                       placeholder="Select Type"
+                       styleClass="w-full">
+            </p-dropdown>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <p-dropdown [options]="statusOptions"
+                       [(ngModel)]="filterOptions.status"
+                       optionLabel="label"
+                       optionValue="value"
+                       placeholder="Select Status"
+                       styleClass="w-full">
+            </p-dropdown>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
+            <p-calendar [(ngModel)]="filterOptions.fromDate"
+                       dateFormat="dd-mm-yy"
+                       [showIcon]="true"
+                       placeholder="From Date"
+                       styleClass="w-full">
+            </p-calendar>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
+            <p-calendar [(ngModel)]="filterOptions.toDate"
+                       dateFormat="dd-mm-yy"
+                       [showIcon]="true"
+                       placeholder="To Date"
+                       styleClass="w-full">
+            </p-calendar>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button pButton type="button"
+                  class="p-button-sm p-button-primary"
+                  label="Apply Filters"
+                  icon="pi pi-search"
+                  (click)="applyFilters()">
+          </button>
+          <button pButton type="button"
+                  class="p-button-sm p-button-outlined"
+                  label="Clear"
+                  icon="pi pi-times"
+                  (click)="clearFilters()">
+          </button>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div *ngIf="transactions && transactions.length > 0; else noTransactionData">
+        <p-table [value]="transactions"
+                 [lazy]="true"
+                 [paginator]="true"
+                 [rows]="pageSize"
+                 [totalRecords]="totalRecords"
+                 [rowsPerPageOptions]="[10, 20, 30, 50]"
+                 (onLazyLoad)="loadTransactionHistory($event)"
+                 styleClass="p-datatable-sm">
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Transaction ID</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Reference</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-transaction>
+            <tr>
+              <td>
+                <span class="font-mono text-sm">{{ transaction.transactionId }}</span>
+              </td>
+              <td>
+                <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getTransactionTypeClasses(transaction.type)">
+                  {{ transaction.type | titlecase }}
+                </span>
+              </td>
+              <td>
+                <span class="font-semibold">৳ {{ transaction.amount | number:'1.2-2' }}</span>
+              </td>
+              <td>
+                <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getStatusClasses(transaction.status)">
+                  {{ transaction.status | titlecase }}
+                </span>
+              </td>
+              <td>
+                <span>{{ transaction.createdAt | date : "MMM d, y HH:mm" : "Asia/Dhaka" }}</span>
+              </td>
+              <td>
+                <span class="text-sm text-gray-600">{{ transaction.reference || '-' }}</span>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="6" class="text-center py-8">
+                <div>
+                  <i class="pi pi-search text-2xl text-gray-400 mb-2"></i>
+                  <p class="text-gray-500">No transactions found with current filters.</p>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <ng-template #noTransactionData>
+        <div class="text-center py-12">
+          <i class="fi fi-tr-audit text-[2.5rem] mb-4 text-gray-400"></i>
+          <h3 class="text-lg font-medium text-gray-900 mb-2">No Transaction History</h3>
+          <p class="text-gray-500">No transaction history available for this user.</p>
+        </div>
+      </ng-template>
     </div>
   </div>
 </div>

@@ -7,6 +7,7 @@ import { Component, Input } from '@angular/core';
 })
 export class ResetPinHistoryTabComponent {
   @Input() userDetails: any = {};
+  @Input() isLoading: boolean = false;
 
   constructor() { }
 }
