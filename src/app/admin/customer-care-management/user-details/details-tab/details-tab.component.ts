@@ -8,6 +8,7 @@ import { UserDetails } from '../user-details-response.interface';
 })
 export class DetailsTabComponent {
   @Input() userDetails!: UserDetails;
+  @Input() isLoading: boolean = false;
 
   constructor() { }
 }
