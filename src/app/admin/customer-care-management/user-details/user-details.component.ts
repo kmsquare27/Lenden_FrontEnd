@@ -12,6 +12,7 @@ import { UserDetails, UserDetailsResponse } from './user-details-response.interf
 })
 export class UserDetailsComponent implements OnInit, OnDestroy {
   userId: string = '';
+  userType: string = '';
   userDetails!: UserDetails;
   activeTab: string = 'details';
   showBalance: boolean = false;
@@ -79,7 +80,8 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.route.params.subscribe(params => {
-      this.userId = params['id'];
+      this.userId = params['userIdentity'];
+      this.userType = params['type'];
       this.loadUserDetails();
     });
   }
@@ -88,7 +90,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
     if (this.balanceTimeout) {
       clearTimeout(this.balanceTimeout);
     }
-    
+
     this.unsubscribe$.next(true);
     this.unsubscribe$.complete();
   }
@@ -127,7 +129,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
 
     if (!this.showBalance) {
       this.isAnimating = true;
-      
+
       this.customerCareService
         .getUserBalance(this.userId)
         .pipe(takeUntil(this.unsubscribe$))
@@ -141,7 +143,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
               this.balanceTimeout = null;
             }, 5000);
           }
-          
+
           this.isAnimating = false;
         });
     } else {
