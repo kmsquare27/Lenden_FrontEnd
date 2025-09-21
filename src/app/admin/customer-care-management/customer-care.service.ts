@@ -16,7 +16,7 @@ export class CustomerCareService {
       protected commonService: CommonService,
       private configService: ApplicationConfigService
     ) { }
-    
+
   getUserList(queryParams?: any): Observable<any> {
     const mockUsers = [
       {
@@ -73,5 +73,27 @@ export class CustomerCareService {
   getUserBalance(userIdentity: string | number): Observable<any> {
     const url = this.configService.getEndpointFor(`${this.resourceUrl}/wallet/balance/${userIdentity}`);
     return this.http.get(url);
+  }
+
+  getKycInfo(userIdentity: string | number): Observable<any> {
+    const url = this.configService.getEndpointFor(`${this.resourceUrl}/kyc-info/${userIdentity}`);
+    return this.http.get(url, { observe: 'response' });
+  }
+
+  getDeviceDetails(userIdentity: string | number): Observable<any> {
+    const url = this.configService.getEndpointFor(`${this.resourceUrl}/device/details/${userIdentity}`);
+    return this.http.get(url, { observe: 'response' });
+  }
+
+  getTransactionHistory(userIdentity: string | number, queryParams?: any): Observable<any> {
+    const url = this.configService.getEndpointFor(`${this.resourceUrl}/transaction/history/${userIdentity}`);
+    const params = queryParams ? this.commonService.toQueryString(queryParams) : '';
+    const fullUrl = params ? `${url}?${params}` : url;
+    return this.http.get(fullUrl, { observe: 'response' });
+  }
+
+  getProfileLimits(userIdentity: string | number): Observable<any> {
+    const url = this.configService.getEndpointFor(`${this.resourceUrl}/profile/limits/${userIdentity}`);
+    return this.http.get(url, { observe: 'response' });
   }
 }
