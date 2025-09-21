@@ -12,5 +12,6 @@
 }
 
 .button-custom {
-  @apply border rounded-lg #{'!important'};
+  border: 1px solid !important;
+  border-radius: 0.5rem !important;
 }

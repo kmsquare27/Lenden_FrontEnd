@@ -1,5 +1,8 @@
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { CustomerCareService } from '../customer-care.service';
+import { Subject, takeUntil } from 'rxjs';
+import { UserDetails, UserDetailsResponse } from './user-details-response.interface';
 
 @Component({
   selector: 'app-user-details',
@@ -7,11 +10,15 @@ import { ActivatedRoute } from '@angular/router';
   styleUrls: ['./user-details.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class UserDetailsComponent implements OnInit {
+export class UserDetailsComponent implements OnInit, OnDestroy {
   userId: string = '';
-  userDetails: any = {};
+  userDetails!: UserDetails;
   activeTab: string = 'details';
   showBalance: boolean = false;
+  balanceTimeout: any;
+  balanceAmount: string = '0.00';
+  isAnimating: boolean = false;
+  shouldAnimate: boolean = false;
 
   tabs = [
     { id: 'details', label: 'Details', active: true },
@@ -63,9 +70,11 @@ export class UserDetailsComponent implements OnInit {
       count: '06/10'
     }
   ];
+  unsubscribe$ = new Subject<boolean>();
 
   constructor(
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private customerCareService: CustomerCareService
   ) {}
 
   ngOnInit(): void {
@@ -75,31 +84,28 @@ export class UserDetailsComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    if (this.balanceTimeout) {
+      clearTimeout(this.balanceTimeout);
+    }
+    
+    this.unsubscribe$.next(true);
+    this.unsubscribe$.complete();
+  }
+
   loadUserDetails(): void {
-    // Mock data - replace with actual service call
-    this.userDetails = {
-      customerId: 'CU-01896723511',
-      fullName: 'Mr. Amin Hossain S. Ali',
-      phoneNumber: '01896723511',
-      status: 'Active',
-      balance: '৳ 3000.00',
-      userType: 'Customer',
-      avatar: 'MR',
-      fatherNameBangla: 'মোঃ আমির হোসেন',
-      motherNameBangla: 'মেহেরুন্নেসা খাতুন',
-      fullNameBangla: 'জনাব আমিন হোসেন এস. আলী',
-      dob: 'July 2, 1992',
-      pinSetDateTime: 'March 12, 2026 12:23:56',
-      mobileNumber: '01896723511',
-      nidNumber: '23218967235l1',
-      incomeSource: 'Family Business',
-      email: 'sazzad223533@gmail.com',
-      address: 'House 02, Road no 02, Mirpur 10, Dhaka',
-      registrationDate: 'March 12, 2026 12:23:56',
-      lastLogin: 'March 12, 2026 12:23:56',
-      linkedAccounts: 'Wallet Savings',
-      linkedApps: 'Hoichoi Chorki Toffee'
-    };
+    this.customerCareService.getUserDetails(this.userId)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response: UserDetailsResponse) => {
+          if (response && response.responseCode === 'S100000') {
+            this.userDetails = response.data || {};
+          }
+        },
+        error: (err) => {
+          console.error('Error fetching user details:', err);
+        }
+      });
   }
 
   setActiveTab(tabId: string): void {
@@ -110,7 +116,37 @@ export class UserDetailsComponent implements OnInit {
   }
 
   toggleBalance(): void {
-    this.showBalance = !this.showBalance;
+    if (this.isAnimating) {
+      return;
+    }
+
+    if (this.balanceTimeout) {
+      clearTimeout(this.balanceTimeout);
+      this.balanceTimeout = null;
+    }
+
+    if (!this.showBalance) {
+      this.isAnimating = true;
+      
+      this.customerCareService
+        .getUserBalance(this.userId)
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(response => {
+          if (response && response.responseCode == 'S100000') {
+            this.balanceAmount = response.data?.balance || '0.00';
+            this.showBalance = true;
+
+            this.balanceTimeout = setTimeout(() => {
+              this.showBalance = false;
+              this.balanceTimeout = null;
+            }, 5000);
+          }
+          
+          this.isAnimating = false;
+        });
+    } else {
+      this.showBalance = false;
+    }
   }
 
   sendAuthCode(): void {
