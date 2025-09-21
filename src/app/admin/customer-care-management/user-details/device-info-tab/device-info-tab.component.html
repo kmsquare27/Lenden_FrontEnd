@@ -1,9 +1,91 @@
 <div class="bg-white rounded-lg shadow-sm">
   <div class="p-6">
-    <div class="text-center py-12">
-      <i class="fi fi-tr-audit text-[2.5rem] mb-4 text-gray-400"></i>
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Device Info Content</h3>
-      <p class="text-gray-500">This section is under development.</p>
+    <!-- Loading State -->
+    <!-- <div *ngIf="isDataLoading" class="flex justify-center items-center py-8">
+      <div class="text-center">
+        <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mb-2"></i>
+        <p class="text-gray-600">Loading device information...</p>
+      </div>
+    </div> -->
+
+    <!-- Error State -->
+    <!-- <div *ngIf="hasError && !isDataLoading" class="flex justify-center items-center py-8">
+      <div class="text-center">
+        <i class="pi pi-times-circle text-2xl text-red-500 mb-2"></i>
+        <p class="text-red-600 mb-3">{{ errorMessage }}</p>
+        <button pButton type="button"
+                class="p-button-sm p-button-outlined"
+                label="Retry"
+                icon="pi pi-refresh"
+                (click)="retryLoad()">
+        </button>
+      </div>
+    </div> -->
+
+    <!-- Device Information Content -->
+    <div *ngIf="!isDataLoading && !hasError">
+      <div *ngIf="hasDeviceInfo(); else noDeviceData">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Device Information</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div *ngIf="deviceInfo.deviceId" class="flex flex-col">
+            <span class="font-medium text-gray-500">Device ID</span>
+            <span class="text-gray-900 mt-1">{{ deviceInfo.deviceId }}</span>
+          </div>
+
+          <div *ngIf="deviceInfo.deviceModel" class="flex flex-col">
+            <span class="font-medium text-gray-500">Device Model</span>
+            <span class="text-gray-900 mt-1">{{ deviceInfo.deviceModel }}</span>
+          </div>
+
+          <div *ngIf="deviceInfo.osVersion" class="flex flex-col">
+            <span class="font-medium text-gray-500">OS Version</span>
+            <span class="text-gray-900 mt-1">{{ deviceInfo.osVersion }}</span>
+          </div>
+
+          <div *ngIf="deviceInfo.appVersion" class="flex flex-col">
+            <span class="font-medium text-gray-500">App Version</span>
+            <span class="text-gray-900 mt-1">{{ deviceInfo.appVersion }}</span>
+          </div>
+
+          <div *ngIf="deviceInfo.registrationDate" class="flex flex-col">
+            <span class="font-medium text-gray-500">Registration Date</span>
+            <span class="text-gray-900 mt-1">{{ deviceInfo.registrationDate | date : "MMM d, y" : "Asia/Dhaka" }}</span>
+          </div>
+
+          <div *ngIf="deviceInfo.lastLogin" class="flex flex-col">
+            <span class="font-medium text-gray-500">Last Login</span>
+            <span class="text-gray-900 mt-1">{{ deviceInfo.lastLogin | date : "MMM d, y" : "Asia/Dhaka" }}</span>
+          </div>
+
+          <div *ngIf="deviceInfo.status" class="flex flex-col">
+            <span class="font-medium text-gray-500">Device Status</span>
+            <span class="text-gray-900 mt-1">
+              <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getStatusClasses(deviceInfo.status)">
+                {{ deviceInfo.status }}
+              </span>
+            </span>
+          </div>
+
+          <div *ngIf="deviceInfo.ipAddress" class="flex flex-col">
+            <span class="font-medium text-gray-500">IP Address</span>
+            <span class="text-gray-900 mt-1">{{ deviceInfo.ipAddress }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="deviceInfo.deviceFingerprint" class="mt-6">
+          <span class="font-medium text-gray-500 block mb-2">Device Fingerprint</span>
+          <p class="text-gray-900 bg-gray-50 p-3 rounded font-monobreak-all">{{ deviceInfo.deviceFingerprint }}</p>
+        </div>
+      </div>
+
+      <ng-template #noDeviceData>
+        <div class="text-center py-12">
+          <i class="fi fi-tr-audit text-[2.5rem] mb-4 text-gray-400"></i>
+          <h3 class="text-lg font-medium text-gray-900 mb-2">No Device Information</h3>
+          <p class="text-gray-500">No device information available for this user.</p>
+        </div>
+      </ng-template>
     </div>
   </div>
 </div>
