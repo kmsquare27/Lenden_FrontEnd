@@ -17,6 +17,7 @@ import { TokenizationInfoTabComponent } from './user-details/tokenization-info-t
 import { BlockStatusTabComponent } from './user-details/block-status-tab/block-status-tab.component';
 import { ResetPinHistoryTabComponent } from './user-details/reset-pin-history-tab/reset-pin-history-tab.component';
 import { KeyFilterModule } from 'primeng/keyfilter';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
    declarations: [
@@ -39,6 +40,7 @@ import { KeyFilterModule } from 'primeng/keyfilter';
     CustomerCareManagementRoutingModule,
     CalendarModule,
     UIComponentModule,
+    SharedModule,
     KeyFilterModule
   ]
 })

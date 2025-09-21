@@ -118,9 +118,8 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
   }
 
   goToViewDetails(event: any) {
-    console.log('View details for user:', event);
     if (event && event.user) {
-      this.router.navigate(['/admin/customer-care-management/user', event.user.phoneNumber || event.user.id]);
+      this.router.navigate(['/admin/customer-care-management/user', event.user.phoneNumber, event.user.userType]);
     }
   }
 
