@@ -64,55 +64,64 @@
     <!-- Details Tab -->
     <app-details-tab
       *ngIf="activeTab === 'details'"
-      [userDetails]="userDetails">
+      [userDetails]="userDetails"
+      [isLoading]="isLoading">
     </app-details-tab>
 
     <!-- Profile Limit Tab -->
     <app-profile-limit-tab
       *ngIf="activeTab === 'profile-limit'"
-      [profileLimits]="profileLimits">
+      [userIdentity]="userId"
+      [isLoading]="isLoading">
     </app-profile-limit-tab>
 
     <!-- KYC Info Tab -->
     <app-kyc-info-tab
       *ngIf="activeTab === 'kyc-info'"
-      [userDetails]="userDetails">
+      [userIdentity]="userId"
+      [isLoading]="isLoading">
     </app-kyc-info-tab>
 
     <!-- Device Info Tab -->
     <app-device-info-tab
       *ngIf="activeTab === 'device-info'"
-      [userDetails]="userDetails">
+      [userIdentity]="userId"
+      [isLoading]="isLoading">
     </app-device-info-tab>
 
     <!-- Transaction History Tab -->
     <app-transaction-history-tab
       *ngIf="activeTab === 'transaction-history'"
-      [userDetails]="userDetails">
+      [userIdentity]="userId"
+      [isLoading]="isLoading">
     </app-transaction-history-tab>
 
     <!-- Operator Activity Tab -->
     <app-operator-activity-tab
       *ngIf="activeTab === 'operator-activity'"
-      [userDetails]="userDetails">
+      [userDetails]="userDetails"
+      [isLoading]="isLoading">
     </app-operator-activity-tab>
 
     <!-- Tokenization Info Tab -->
     <app-tokenization-info-tab
       *ngIf="activeTab === 'tokenization-info'"
-      [userDetails]="userDetails">
+      [userDetails]="userDetails"
+      [isLoading]="isLoading">
     </app-tokenization-info-tab>
 
     <!-- Block Status Tab -->
     <app-block-status-tab
       *ngIf="activeTab === 'block-status'"
-      [userDetails]="userDetails">
+      [userDetails]="userDetails"
+      [isLoading]="isLoading">
     </app-block-status-tab>
 
     <!-- Reset PIN History Tab -->
     <app-reset-pin-history-tab
       *ngIf="activeTab === 'reset-pin-history'"
-      [userDetails]="userDetails">
+      [userDetails]="userDetails"
+      [isLoading]="isLoading">
     </app-reset-pin-history-tab>
   </div>
 </div>

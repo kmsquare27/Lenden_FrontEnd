@@ -20,6 +20,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   balanceAmount: string = '0.00';
   isAnimating: boolean = false;
   shouldAnimate: boolean = false;
+  isLoading: boolean = false;
 
   tabs = [
     { id: 'details', label: 'Details', active: true },
@@ -33,44 +34,6 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
     { id: 'reset-pin-history', label: 'Reset PIN History', active: false }
   ];
 
-  profileLimits = [
-    {
-      featureName: 'Cash In',
-      appUsage: '৳ 20,500.00',
-      ussdUsage: '৳ 15,000.00',
-      total: '৳ 35,000.00',
-      limit: '৳ 50,000.00',
-      remaining: '৳ 15,000.00',
-      count: '03/10'
-    },
-    {
-      featureName: 'Add Money',
-      appUsage: '৳ 20,500.00',
-      ussdUsage: '৳ 15,000.00',
-      total: '৳ 35,000.00',
-      limit: '৳ 50,000.00',
-      remaining: '৳ 15,000.00',
-      count: '07/10'
-    },
-    {
-      featureName: 'Send Money',
-      appUsage: '৳ 20,500.00',
-      ussdUsage: '৳ 15,000.00',
-      total: '৳ 35,000.00',
-      limit: '৳ 50,000.00',
-      remaining: '৳ 15,000.00',
-      count: '04/10'
-    },
-    {
-      featureName: 'Cash Out',
-      appUsage: '৳ 20,500.00',
-      ussdUsage: '৳ 15,000.00',
-      total: '৳ 35,000.00',
-      limit: '৳ 50,000.00',
-      remaining: '৳ 15,000.00',
-      count: '06/10'
-    }
-  ];
   unsubscribe$ = new Subject<boolean>();
 
   constructor(
