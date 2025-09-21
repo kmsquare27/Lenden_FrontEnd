@@ -2,17 +2,20 @@
   <div class="p-6">
     <h3 class="text-lg font-medium text-gray-900 mb-6">Personal Information</h3>
 
-    <div class="space-y-4">
-      <div class="flex">
-        <div class="w-64 flex-shrink-0">
-          <label class="text-sm font-medium text-gray-700">Customer ID</label>
-        </div>
-        <div class="flex-1">
-          <span class="text-sm text-gray-900">{{ userDetails.customerId }}</span>
-        </div>
-      </div>
 
-      <div class="flex">
+    <div class="space-y-4" *ngIf="userDetails; else noData">
+      <ng-container *ngFor="let item of userDetails | keyvalue">
+        <div class="flex">
+          <div class="w-64 flex-shrink-0">
+            <label class="font-medium text-gray-700">{{ item.key | cameltoTitleCase }}</label>
+          </div>
+          <div class="flex-1">
+            <span class="text-gray-900">{{ item.value || '--' }}</span>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- <div class="flex">
         <div class="w-64 flex-shrink-0">
           <label class="text-sm font-medium text-gray-700">Full Name</label>
         </div>
@@ -71,7 +74,7 @@
           <label class="text-sm font-medium text-gray-700">Mobile Number</label>
         </div>
         <div class="flex-1">
-          <span class="text-sm text-gray-900">{{ userDetails.mobileNumber }}</span>
+          <span class="text-sm text-gray-900">{{ userDetails?.phoneNumber }}</span>
         </div>
       </div>
 
@@ -80,7 +83,7 @@
           <label class="text-sm font-medium text-gray-700">NID Number</label>
         </div>
         <div class="flex-1">
-          <span class="text-sm text-gray-900">{{ userDetails.nidNumber }}</span>
+          <span class="text-sm text-gray-900">{{ userDetails?.nid }}</span>
         </div>
       </div>
 
@@ -127,7 +130,10 @@
         <div class="flex-1">
           <span class="text-sm text-gray-900">{{ userDetails.lastLogin }}</span>
         </div>
-      </div>
+      </div> -->
     </div>
+    <ng-template #noData>
+      <p class="text-sm text-gray-500">No user details available.</p>
+    </ng-template>
   </div>
 </div>

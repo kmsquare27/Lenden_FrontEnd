@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { UserDetails } from '../user-details-response.interface';
 
 @Component({
   selector: 'app-details-tab',
@@ -6,7 +7,7 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./details-tab.component.scss']
 })
 export class DetailsTabComponent {
-  @Input() userDetails: any = {};
+  @Input() userDetails!: UserDetails;
 
   constructor() { }
 }
