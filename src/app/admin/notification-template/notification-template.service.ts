@@ -176,4 +176,55 @@ export class NotificationTemplateService {
       responseType: 'blob',
     });
   }
+
+  getActiveNotificationTypes(): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'notification/configuration/notification-types/active'
+    );
+    return this.http.get<any>(resourceUrl);
+  }
+  getNotificationConfigList(): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'notification/configuration/search'
+    );
+    return this.http.get<any>(resourceUrl);
+  }
+  getUserTypes(): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'meta/public/user-types'
+    );
+    return this.http.get<any>(resourceUrl);
+  }
+
+  saveNotificationConfig(data: any, displayData: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      url: `/api/v1/notification/configuration`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_NOTIFICATION_CONFIG,
+      remarks: FeatureCodeEnum.ADD_NOTIFICATION_CONFIG,
+    };
+
+    console.log('Notification config payload', payload);
+    return this.tempRequestService.makeRequest(payload);
+  }
+  updateNotificationConfig(
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/notification/config`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.EDIT_NOTIFICATION_CONFIG,
+      remarks: FeatureCodeEnum.EDIT_NOTIFICATION_CONFIG,
+    };
+
+    console.log('Update notification config payload', payload);
+    return this.tempRequestService.makeRequest(payload);
+  }
 }
