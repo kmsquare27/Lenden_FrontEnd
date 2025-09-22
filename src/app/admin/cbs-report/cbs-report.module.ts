@@ -1,3 +1,4 @@
+import { KeyFilterModule } from 'primeng/keyfilter';
 import { TreeTableModule } from 'primeng/treetable';
 import { CommonModule, DatePipe } from '@angular/common';
 import { NgModule } from '@angular/core';
@@ -64,6 +65,7 @@ import { StatisticalDashboardComponent } from './statistical-dashboard/statistic
     TableModule,
     AccordionModule,
     TreeTableModule,
+    KeyFilterModule
   ],
   providers: [DatePipe, KeyToLabelPipe],
 })

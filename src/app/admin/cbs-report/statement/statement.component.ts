@@ -1,20 +1,23 @@
-import { DatePipe } from '@angular/common';
-import { Component, NgZone } from '@angular/core';
+import { Component, NgZone, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { DatePipe } from '@angular/common';
+import { forkJoin, Subject, takeUntil } from 'rxjs';
+import { DynamicDialogRef } from 'primeng/dynamicdialog';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { QueryModel } from './../../../shared/common/query.model';
 import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
-import { CbsReportService } from '../cbs-report.service';
 import { formatNumberWithFourDecimals } from '../../../shared/common/common.constant';
-import { DynamicDialogRef } from 'primeng/dynamicdialog';
+import { CbsReportService } from '../cbs-report.service';
 
 @Component({
   selector: 'app-statement',
   templateUrl: './statement.component.html',
   styleUrls: ['./statement.component.scss'],
 })
-export class StatementComponent {
+export class StatementComponent implements OnDestroy {
+  private destroy$ = new Subject<void>();
+
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();
@@ -31,6 +34,7 @@ export class StatementComponent {
   formattedStartDate: string = '';
 
   formattedEndDate: string = '';
+  query = new QueryModel(0, 10);
 
   userTypeList = [
     { id: 'customer', name: 'Customer' },
@@ -41,9 +45,9 @@ export class StatementComponent {
 
   statementData: any = null;
 
+  transactionHistory: any = null;
+
   constructor(
-    private activatedRoute: ActivatedRoute,
-    private router: Router,
     private cbsReportService: CbsReportService,
     private alertService: AlertService,
     private formBuilder: FormBuilder,
@@ -55,11 +59,16 @@ export class StatementComponent {
     this.initiateForm();
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   initiateForm() {
     this.statementForm = this.formBuilder.group({
       userType: [''],
       userIdentity: ['', Validators.required],
-      // endDate: ['', Validators.required],
+      endDate: ['', Validators.required],
       startDate: ['', Validators.required],
     });
   }
@@ -77,30 +86,24 @@ export class StatementComponent {
     }
   }
 
-  private formatDate(date: Date): string {
-    return this.datePipe.transform(date, 'yyyy-MM-dd') || '';
-  }
-
   checkDateValidity() {
     const startDate = this.statementForm.get('startDate').value;
-    // TODO: When end date when enabled, uncomment below line
-    // const endDate = this.statementForm.get('endDate').value;
+    const endDate = this.statementForm.get('endDate').value;
 
-    // TODO: When end date when enabled, uncomment below lines
-    // if (startDate && endDate && startDate > endDate) {
-    //   this.statementForm
-    //     .get('startDate')
-    //     .setErrors({ greaterThanEndDate: true });
-    //   this.statementForm.get('endDate').setErrors({ lessThanStartDate: true });
+    if (startDate && endDate && startDate > endDate) {
+      this.statementForm
+        .get('startDate')
+        .setErrors({ greaterThanEndDate: true });
+      this.statementForm.get('endDate').setErrors({ lessThanStartDate: true });
 
-    //   this.alertService.showCommonAlertMessage(
-    //     ErrorMessage.GREATER_THAN_END_DATE,
-    //     ResponseCodeEnum.DATE_ERROR
-    //   );
-    // } else {
-    //   this.statementForm.get('startDate').setErrors(null);
-    //   this.statementForm.get('endDate').setErrors(null);
-    // }
+      this.alertService.showCommonAlertMessage(
+        ErrorMessage.GREATER_THAN_END_DATE,
+        ResponseCodeEnum.DATE_ERROR
+      );
+    } else {
+      this.statementForm.get('startDate').setErrors(null);
+      this.statementForm.get('endDate').setErrors(null);
+    }
 
     if (startDate && startDate > this.today) {
       this.statementForm.get('startDate').setErrors({ greaterThanToday: true });
@@ -112,16 +115,15 @@ export class StatementComponent {
       this.statementForm.get('startDate').setErrors(null);
     }
 
-    // TODO: When end date when enabled, uncomment below lines
-    // if (endDate && endDate > this.today) {
-    //   this.statementForm.get('endDate').setErrors({ greaterThanToday: true });
-    //   this.alertService.showCommonAlertMessage(
-    //     ErrorMessage.END_DATE_GREATER_THAN_TODAY,
-    //     ResponseCodeEnum.DATE_ERROR
-    //   );
-    // } else {
-    //   this.statementForm.get('endDate').setErrors(null);
-    // }
+    if (endDate && endDate > this.today) {
+      this.statementForm.get('endDate').setErrors({ greaterThanToday: true });
+      this.alertService.showCommonAlertMessage(
+        ErrorMessage.END_DATE_GREATER_THAN_TODAY,
+        ResponseCodeEnum.DATE_ERROR
+      );
+    } else {
+      this.statementForm.get('endDate').setErrors(null);
+    }
   }
 
   export() {
@@ -130,12 +132,18 @@ export class StatementComponent {
     if (this.statementForm?.invalid) {
       return;
     }
+    const userIdentity = this.statementForm.value.userIdentity;
 
     this.cbsReportService
-      .getSatementReport(
-        this.statementForm?.value,
-        this.formattedStartDate,
-        this.formattedStartDate // TODO: this will end date when enabled
+      .exportStatementReport(
+        userIdentity,
+        {
+          startDate: this.formattedStartDate,
+          endDate: this.formattedEndDate
+        }
+      )
+      .pipe(
+        takeUntil(this.destroy$)
       )
       .subscribe({
         next: (res: any) => {
@@ -193,28 +201,42 @@ export class StatementComponent {
     if (this.statementForm?.invalid) {
       return;
     }
+
     const userIdentity = this.statementForm.value.userIdentity;
-    const fromDate = this.formatDate(this.statementForm.value.startDate);
-    // TODO when end time enabled uncomment below lines
-    // const toDate = this.formatDate(this.statementForm.value.endDate);
-    this.cbsReportService
-      .getUserStatement(userIdentity, fromDate, fromDate)
-      .subscribe({
-        next: (res) => {
-          this.statementData = res?.data || null;
-          this.alertService.showSuccessMessage(
-            'Statement data loaded',
-            'Success'
-          );
-        },
-        error: (err) => {
+    const startDate = this.formatDateWithTime(this.statementForm.value.startDate, '00:00:00');
+    const endDate = this.formatDateWithCurrentTime(this.statementForm.value.endDate);
+
+    forkJoin({
+      accountStatement: this.cbsReportService.getAccountStatementSummary(userIdentity, {
+        startDate,
+        endDate
+      }),
+      transactionHistory: this.cbsReportService.getUserTransactionHistory(userIdentity, startDate, endDate, this.query)
+    }).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (results) => {
+        if (results.accountStatement && results.accountStatement.data) {
+          this.statementData = results.accountStatement.data;
+        } else {
           this.statementData = null;
-          this.alertService.showCommonAlertMessage(
-            err.error?.responseMessage || 'Error loading statement',
-            err.error?.responseCode || 'ERROR'
-          );
-        },
-      });
+        }
+
+        if (results.transactionHistory && results.transactionHistory.data) {
+          this.transactionHistory = results.transactionHistory.data;
+        } else {
+          this.transactionHistory = null;
+        }
+      },
+      error: (err) => {
+        this.statementData = null;
+        this.transactionHistory = null;
+        // this.alertService.showCommonAlertMessage(
+        //   err.error?.responseMessage || 'Error loading statement',
+        //   err.error?.responseCode || 'ERROR'
+        // );
+      }
+    });
   }
 
   combineDateTime(date: string, time: string): Date | null {
@@ -223,5 +245,20 @@ export class StatementComponent {
     const [day, month, year] = date.split('-');
     const isoString = `${year}-${month}-${day}T${time}`;
     return new Date(isoString);
+  }
+
+  private formatDate(date: Date): string {
+    return this.datePipe.transform(date, 'yyyy-MM-dd') || '';
+  }
+
+  private formatDateWithTime(date: Date, time: string): string {
+    const dateStr = this.datePipe.transform(date, 'yyyy-MM-dd') || '';
+    return `${dateStr}T${time}`;
+  }
+
+  private formatDateWithCurrentTime(date: Date): string {
+    const dateStr = this.datePipe.transform(date, 'yyyy-MM-dd') || '';
+    const currentTime = this.datePipe.transform(new Date(), 'HH:mm:ss') || '';
+    return `${dateStr}T${currentTime}`;
   }
 }

@@ -35,6 +35,7 @@ export class CbsReportService {
       responseType: 'arraybuffer',
     });
   }
+
   exportGeneralLedger(data: any) {
     const params = new HttpParams()
       .set('endDate', data.endDate)
@@ -45,6 +46,7 @@ export class CbsReportService {
       { responseType: 'arraybuffer' }
     );
   }
+
   exportIncomeStatement(data: any) {
     const params = new HttpParams()
       .set('endDate', data.endDate)
@@ -54,6 +56,7 @@ export class CbsReportService {
       { responseType: 'arraybuffer' }
     );
   }
+
   exportTrailBalance(data: any) {
     const params = new HttpParams()
       .set('endDate', data.endDate)
@@ -294,5 +297,39 @@ export class CbsReportService {
         'user/statistical-dashboard'
       )}?${options}`
     );
+  }
+
+  getUserTransactionHistory(
+    userIdentity: string,
+    fromDate: string,
+    toDate: string,
+    query: any
+  ): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const url = this.applicationConfigService.getEndpointFor(
+      `report/account-statement/generate-transaction-history/${userIdentity}`
+    );
+    return this.http.get<any>(`${url}?startDate=${fromDate}&endDate=${toDate}&${options}`);
+  }
+
+  getAccountStatementSummary(userIdentity: string, query: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get(
+      `${this.applicationConfigService.getEndpointFor(
+        `report/account-statement/generate-summary/${userIdentity}`
+      )}?${options}`
+    );
+  }
+
+  exportStatementReport(walletNo: string, query: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+
+    this.resourceUrl = this.applicationConfigService.getEndpointFor(
+      `report/account-statement/export/${walletNo}`
+    );
+
+    const api = `${this.resourceUrl}?${options}`;
+
+    return this.http.get(api, { responseType: 'arraybuffer' });
   }
 }
