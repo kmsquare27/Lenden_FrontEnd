@@ -1,27 +1,5 @@
 <div class="bg-white rounded-lg shadow-sm">
   <div class="p-6">
-    <!-- Loading State -->
-    <div *ngIf="isDataLoading" class="flex justify-center items-center py-8">
-      <div class="text-center">
-        <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mb-2"></i>
-        <p class="text-gray-600">Loading profile limits...</p>
-      </div>
-    </div>
-
-    <!-- Error State -->
-    <div *ngIf="hasError && !isDataLoading" class="flex justify-center items-center py-8">
-      <div class="text-center">
-        <i class="pi pi-times-circle text-2xl text-red-500 mb-2"></i>
-        <p class="text-red-600 mb-3">{{ errorMessage }}</p>
-        <button pButton type="button"
-                class="p-button-sm p-button-outlined"
-                label="Retry"
-                icon="pi pi-refresh"
-                (click)="retryLoad()">
-        </button>
-      </div>
-    </div>
-
     <!-- Period Selection -->
     <div *ngIf="!isDataLoading && !hasError" class="flex items-center space-x-4 mb-6">
       <button type="button"
@@ -40,7 +18,7 @@
 
     <!-- Data Table -->
     <div *ngIf="!isDataLoading && !hasError" class="overflow-hidden">
-      <table class="min-w-full divide-y divide-gray-200">
+      <!-- <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
           <tr>
             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -97,7 +75,65 @@
             </td>
           </tr>
         </tbody>
-      </table>
+      </table> -->
+      <p-table [value]="currentLimits" [loading]="isDataLoading" [lazy]="true"
+        [lazyLoadOnInit]="false" [paginator]="false" dataKey="id" responsiveLayout="scroll"
+        [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm">
+        <!--  [rows]="rows" [totalRecords]="totalRecords"
+        [first]="first" [rowsPerPageOptions]="[10, 20, 30, 50]"
+        (onLazyLoad)="onPageChange($event)"  -->
+
+        <ng-template pTemplate="header">
+          <tr class="!bg-[#E7EBF8]">
+            <th>Feature Name</th>
+            <th class="text-center">Transaction Limit</th>
+            <th class="text-center">Amount Limit</th>
+            <th class="text-center">Used Count</th>
+            <th class="text-center">Used Amount</th>
+            <th class="text-center">Remaining Count</th>
+            <th class="text-center">Remaining Amount</th>
+            <th class="text-center">Per Transaction Limit</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-limit>
+          <tr>
+            <td class="min-w-[120px]">{{ limit.transactionFeatureName || 'N/A' }}</td>
+            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getTransactionLimit(limit)) }}</td>
+            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getAmountLimit(limit)) }}</td>
+            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getUsageCount(limit)) }}</td>
+            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getUsageAmount(limit)) }}</td>
+            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getRemainingAmount(getTransactionLimit(limit), getUsageCount(limit))) }}</td>
+            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getRemainingAmount(getAmountLimit(limit), getUsageAmount(limit))) }}</td>
+            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getPerTransactionLimit(limit)) }}</td>
+          </tr>
+        </ng-template>
+
+        <!-- <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="text-center py-8">
+              <div class="flex flex-col items-center justify-center">
+                <i class="pi pi-info-circle text-3xl text-gray-400 mb-3"></i>
+                <p class="text-gray-500 text-lg">No eKYC requests found</p>
+                <p class="text-gray-400 text-sm">No eKYC requests are available for this user.
+                </p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="loadingbody">
+          <tr>
+            <td colspan="7" class="text-center py-8">
+              <div class="flex items-center justify-center">
+                <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mr-3"></i>
+                <span class="text-gray-600">Loading eKYC requests...</span>
+              </div>
+            </td>
+          </tr>
+        </ng-template> -->
+
+      </p-table>
 
       <!-- Empty State -->
       <div *ngIf="currentLimits.length === 0" class="text-center py-8">

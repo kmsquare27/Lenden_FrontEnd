@@ -18,6 +18,7 @@ import { BlockStatusTabComponent } from './user-details/block-status-tab/block-s
 import { ResetPinHistoryTabComponent } from './user-details/reset-pin-history-tab/reset-pin-history-tab.component';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { SkeletonModule } from 'primeng/skeleton';
 
 @NgModule({
    declarations: [
@@ -41,7 +42,8 @@ import { SharedModule } from 'src/app/shared/shared.module';
     CalendarModule,
     UIComponentModule,
     SharedModule,
-    KeyFilterModule
+    KeyFilterModule,
+    SkeletonModule
   ]
 })
 export class CustomerCareManagementModule { }

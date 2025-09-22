@@ -1,3 +1,4 @@
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
@@ -47,6 +48,8 @@ export class ProfileLimitTabComponent implements OnInit, OnDestroy {
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
+
+  formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   private unsubscribe$ = new Subject<boolean>();
 
@@ -120,18 +123,18 @@ export class ProfileLimitTabComponent implements OnInit, OnDestroy {
     this.loadProfileLimits();
   }
 
-  formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-BD', {
-      style: 'currency',
-      currency: 'BDT',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(amount);
-  }
+  // formatCurrency(amount: number): string {
+  //   return new Intl.NumberFormat('en-BD', {
+  //     style: 'currency',
+  //     currency: 'BDT',
+  //     minimumFractionDigits: 0,
+  //     maximumFractionDigits: 0
+  //   }).format(amount);
+  // }
 
-  formatNumber(num: number): string {
-    return new Intl.NumberFormat('en-BD').format(num);
-  }
+  // formatNumber(num: number): string {
+  //   return new Intl.NumberFormat('en-BD').format(num);
+  // }
 
   getUsagePercentage(used: number, total: number): number {
     if (total === 0) return 0;

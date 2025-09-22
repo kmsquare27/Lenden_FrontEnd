@@ -2,7 +2,7 @@
   <div class="p-6">
     <!-- KYC Information Content -->
     <div *ngIf="!isDataLoading && !hasError">
-      <div *ngIf="hasKycInfo(); else noKycData">
+      <div class="mb-2" *ngIf="hasKycInfo(); else noKycData">
 
         <div class="bg-white border border-gray-200 rounded-lg rounded-t-none overflow-hidden">
           <p-table [value]="kycRequests" [loading]="isDataLoading" [lazy]="true"
@@ -93,7 +93,7 @@
       </div>
 
       <!-- NID Information Section -->
-      <div class="mb-6">
+      <div class="mb-2">
         <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
           <h4 class="text-lg font-semibold text-gray-800">NID Information</h4>
         </div>
@@ -103,9 +103,9 @@
             <!-- KYC Status -->
             <div class="flex justify-between items-center px-3 py-3">
               <span class="text-gray-700">KYC Status</span>
-              <span [class]="getKycStatusClass(kycData.ekycData?.userLevel || 0)">
-                {{ getKycStatusText(kycData.ekycData?.userLevel || 0) }}
-              </span>
+              <!-- <span [class]="getKycStatusClass(kycData.ekycData?.userLevel)">
+                {{ getKycStatusText(kycData.ekycData?.userLevel) }}
+              </span> -->
             </div>
 
             <!-- User Level -->
@@ -168,7 +168,7 @@
       </div>
 
       <!-- Address Information Section -->
-      <div class="mb-6">
+      <div class="mb-2">
         <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
           <h4 class="text-lg font-semibold text-gray-800">Address Information</h4>
         </div>
@@ -178,24 +178,24 @@
             <!-- Permanent Address -->
             <div class="px-3 py-3">
               <div class="mb-2">
-                <span class="text-sm font-medium text-gray-700">Permanent Address</span>
+                <span class="font-medium text-gray-700">Permanent Address</span>
               </div>
-              <div class="space-y-1">
-                <div class="flex justify-between items-center">
+              <div class="space-y-1 divide-y divide-gray-100">
+                <div class="flex justify-between items-center px-3 py-3">
                   <span class="text-gray-600">Address:</span>
                   <span class="text-gray-900">{{ kycData.ekycData?.parmanentAddress || 'N/A'
                     }}</span>
                 </div>
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between items-center px-3 py-3">
                   <span class="text-gray-600">District:</span>
                   <span class="text-gray-900">{{ kycData.ekycData?.permanentDistrict || 'N/A'
                     }}</span>
                 </div>
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between items-center px-3 py-3">
                   <span class="text-gray-600">Thana:</span>
                   <span class="text-gray-900">{{ kycData.ekycData?.permanentThana || 'N/A' }}</span>
                 </div>
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between items-center px-3 py-3">
                   <span class="text-gray-600">Postal Code:</span>
                   <span class="text-gray-900">{{ kycData.ekycData?.permanentPostalCode || 'N/A'
                     }}</span>
@@ -206,23 +206,23 @@
             <!-- Present Address -->
             <div class="px-3 py-3">
               <div class="mb-2">
-                <span class="text-sm font-medium text-gray-700">Present Address</span>
+                <span class="font-medium text-gray-700">Present Address</span>
               </div>
-              <div class="space-y-1">
-                <div class="flex justify-between items-center">
+              <div class="space-y-1 divide-y divide-gray-100">
+                <div class="flex justify-between items-center px-3 py-3">
                   <span class="text-gray-600">Address:</span>
                   <span class="text-gray-900">{{ kycData.ekycData?.presentAddress || 'N/A' }}</span>
                 </div>
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between items-center px-3 py-3">
                   <span class="text-gray-600">District:</span>
                   <span class="text-gray-900">{{ kycData.ekycData?.presentDistrict || 'N/A'
                     }}</span>
                 </div>
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between items-center px-3 py-3">
                   <span class="text-gray-600">Thana:</span>
                   <span class="text-gray-900">{{ kycData.ekycData?.presentThana || 'N/A' }}</span>
                 </div>
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between items-center px-3 py-3">
                   <span class="text-gray-600">Postal Code:</span>
                   <span class="text-gray-900">{{ kycData.ekycData?.presentPostalCode || 'N/A'
                     }}</span>
@@ -233,7 +233,7 @@
         </div>
       </div>
 
-      <div class="mb-6">
+      <div class="mb-2">
         <!-- Uploaded Documents Section -->
         <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
           <h4 class="text-lg font-semibold text-gray-800">Uploaded Documents</h4>
@@ -293,7 +293,7 @@
       </div>
 
       <!-- Liveness Check & Verifications Section -->
-      <div class="mb-6">
+      <div class="mb-2">
         <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
           <h4 class="text-lg font-semibold text-gray-800">Liveness Check & Verifications</h4>
         </div>
