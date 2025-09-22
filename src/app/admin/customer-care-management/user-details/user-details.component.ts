@@ -20,7 +20,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   balanceAmount: string = '0.00';
   isAnimating: boolean = false;
   shouldAnimate: boolean = false;
-  isLoading: boolean = false;
+  isLoading: boolean = true;
 
   tabs = [
     { id: 'details', label: 'Details', active: true },
@@ -59,6 +59,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   }
 
   loadUserDetails(): void {
+    this.isLoading = true;
     this.customerCareService.getUserDetails(this.userId)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
@@ -66,9 +67,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
           if (response && response.responseCode === 'S100000') {
             this.userDetails = response.data || {};
           }
+          this.isLoading = false;
         },
         error: (err) => {
           console.error('Error fetching user details:', err);
+          this.isLoading = false;
         }
       });
   }
@@ -81,7 +84,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   }
 
   toggleBalance(): void {
-    if (this.isAnimating) {
+    if (this.isAnimating || this.isLoading) {
       return;
     }
 

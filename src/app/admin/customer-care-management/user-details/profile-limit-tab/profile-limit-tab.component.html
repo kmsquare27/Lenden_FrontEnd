@@ -2,80 +2,22 @@
   <div class="p-6">
     <!-- Period Selection -->
     <div *ngIf="!isDataLoading && !hasError" class="flex items-center space-x-4 mb-6">
-      <button type="button"
-        [class]="'px-4 py-2 text-sm font-medium rounded-lg ' +
-                      (selectedPeriod === 'daily' ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700')"
-        (click)="setPeriod('daily')">
+      <button type="button" [ngClass]="{ 'bg-blue-100 text-blue-700': selectedPeriod === 'daily',
+        'text-gray-500 hover:text-gray-700': selectedPeriod !== 'daily',
+        'px-4 py-2 font-medium rounded-lg': true }" (click)="setPeriod('daily')">
         Daily
       </button>
       <button type="button"
-        [class]="'px-4 py-2 text-sm font-medium rounded-lg ' +
-                      (selectedPeriod === 'monthly' ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700')"
-        (click)="setPeriod('monthly')">
+        [ngClass]="{ 'bg-blue-100 text-blue-700': selectedPeriod === 'monthly',
+        'text-gray-500 hover:text-gray-700': selectedPeriod !== 'monthly',
+        'px-4 py-2 font-medium rounded-lg': true }" (click)="setPeriod('monthly')">
         Monthly
       </button>
     </div>
 
     <!-- Data Table -->
     <div *ngIf="!isDataLoading && !hasError" class="overflow-hidden">
-      <!-- <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
-          <tr>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Feature Name</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Transaction Limit</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Amount Limit</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Used Count</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Used Amount</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Remaining Count</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Remaining Amount</th>
-            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Per Transaction Limit</th>
-          </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-          <tr *ngFor="let limit of currentLimits">
-            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-              {{ limit.transactionFeatureName }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              <span *ngIf="!isNoLimit(limit)">{{ formatNumber(getTransactionLimit(limit)) }}</span>
-              <span *ngIf="isNoLimit(limit)" class="text-green-600 font-medium">No Limit</span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              <span *ngIf="!isNoLimit(limit)">{{ formatCurrency(getAmountLimit(limit)) }}</span>
-              <span *ngIf="isNoLimit(limit)" class="text-green-600 font-medium">No Limit</span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              {{ formatNumber(getUsageCount(limit)) }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              {{ formatCurrency(getUsageAmount(limit)) }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              <span *ngIf="!isNoLimit(limit)">
-                {{ formatNumber(getRemainingAmount(getTransactionLimit(limit), getUsageCount(limit))) }}
-              </span>
-              <span *ngIf="isNoLimit(limit)" class="text-green-600 font-medium">Unlimited</span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              <span *ngIf="!isNoLimit(limit)">
-                {{ formatCurrency(getRemainingAmount(getAmountLimit(limit), getUsageAmount(limit))) }}
-              </span>
-              <span *ngIf="isNoLimit(limit)" class="text-green-600 font-medium">Unlimited</span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-              {{ formatCurrency(getPerTransactionLimit(limit)) }}
-            </td>
-          </tr>
-        </tbody>
-      </table> -->
+
       <p-table [value]="currentLimits" [loading]="isDataLoading" [lazy]="true"
         [lazyLoadOnInit]="false" [paginator]="false" dataKey="id" responsiveLayout="scroll"
         [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm">
@@ -99,13 +41,22 @@
         <ng-template pTemplate="body" let-limit>
           <tr>
             <td class="min-w-[120px]">{{ limit.transactionFeatureName || 'N/A' }}</td>
-            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getTransactionLimit(limit)) }}</td>
-            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getAmountLimit(limit)) }}</td>
-            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getUsageCount(limit)) }}</td>
-            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getUsageAmount(limit)) }}</td>
-            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getRemainingAmount(getTransactionLimit(limit), getUsageCount(limit))) }}</td>
-            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getRemainingAmount(getAmountLimit(limit), getUsageAmount(limit))) }}</td>
-            <td class="text-right min-w-[120px]">{{ formatNumberWithFourDecimals(getPerTransactionLimit(limit)) }}</td>
+            <td class="text-right min-w-[120px]">{{
+              formatNumberWithFourDecimals(getTransactionLimit(limit)) }}</td>
+            <td class="text-right min-w-[120px]">{{
+              formatNumberWithFourDecimals(getAmountLimit(limit)) }}</td>
+            <td class="text-right min-w-[120px]">{{
+              formatNumberWithFourDecimals(getUsageCount(limit)) }}</td>
+            <td class="text-right min-w-[120px]">{{
+              formatNumberWithFourDecimals(getUsageAmount(limit)) }}</td>
+            <td class="text-right min-w-[120px]">{{
+              formatNumberWithFourDecimals(getRemainingAmount(getTransactionLimit(limit),
+              getUsageCount(limit))) }}</td>
+            <td class="text-right min-w-[120px]">{{
+              formatNumberWithFourDecimals(getRemainingAmount(getAmountLimit(limit),
+              getUsageAmount(limit))) }}</td>
+            <td class="text-right min-w-[120px]">{{
+              formatNumberWithFourDecimals(getPerTransactionLimit(limit)) }}</td>
           </tr>
         </ng-template>
 

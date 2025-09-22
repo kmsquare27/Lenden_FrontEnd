@@ -5,21 +5,28 @@
       <div class="flex justify-center items-center space-x-4">
         <div class="flex flex-col">
           <!-- User Info -->
-          <span class="text-lg font-medium text-gray-900">{{ userType }}</span>
+          <span class="text-lg font-medium text-gray-900" *ngIf="!isLoading">{{ userType }}</span>
+          <p-skeleton *ngIf="isLoading" width="8rem" height="1.5rem" class="mb-2"></p-skeleton>
+
           <div class="flex items-center space-x-3">
-            <span class="text-xl font-bold text-primary">{{ userId || 'N/A' }}</span>
-            <span class="px-3 py-1 text-sm font-medium bg-green-100 text-green-800 rounded-full">
+            <span class="text-xl font-bold text-primary" *ngIf="!isLoading">{{ userId || 'N/A' }}</span>
+            <p-skeleton *ngIf="isLoading" width="10rem" height="1.75rem"></p-skeleton>
+
+            <span class="px-3 py-1 text-sm font-medium bg-green-100 text-green-800 rounded-full" *ngIf="!isLoading">
               {{ userDetails.isActive ? 'Active' : 'Inactive' }}
             </span>
+            <p-skeleton *ngIf="isLoading" width="5rem" height="1.5rem" borderRadius="1rem"></p-skeleton>
           </div>
         </div>
         <!-- Show Balance Button -->
         <button pButton type="button"
           class="p-button-outlined p-button-primary button-custom"
           [icon]="showBalance ? 'pi pi-eye-slash' : 'pi pi-eye'"
+          [disabled]="isLoading"
           (click)="toggleBalance()">
-          <span *ngIf="!showBalance">Show Balance</span>
-          <span *ngIf="showBalance"
+          <span *ngIf="!showBalance && !isAnimating">Show Balance</span>
+          <p-skeleton *ngIf="isAnimating" width="6rem" height="1rem"></p-skeleton>
+          <span *ngIf="showBalance && !isAnimating"
                 pAnimate enterClass="fadein" leaveClass="fadeout"
                 class="animation-duration-300">
             {{ balanceAmount }}
@@ -28,20 +35,29 @@
 
         <!-- Next Button -->
         <button pButton type="button" icon="pi pi-chevron-right button-custom"
-          class="p-button-outlined p-button-secondary"></button>
+          class="p-button-outlined p-button-secondary"
+          [disabled]="isLoading"></button>
       </div>
 
       <!-- Right Side Action Buttons -->
       <div class="flex items-center space-x-3">
         <!-- Action Buttons -->
         <button pButton type="button" class="p-button-outlined p-button-primary button-custom"
-          label="Send Auth Code" (click)="sendAuthCode()"></button>
+          label="Send Auth Code"
+          [disabled]="isLoading"
+          (click)="sendAuthCode()"></button>
         <button pButton type="button" class="p-button-outlined p-button-danger button-custom"
-          label="Suspend Account" (click)="suspendAccount()"></button>
+          label="Suspend Account"
+          [disabled]="isLoading"
+          (click)="suspendAccount()"></button>
         <button pButton type="button" class="p-button-outlined p-button-warning button-custom"
-          label="Change Status" (click)="changeStatus()"></button>
+          label="Change Status"
+          [disabled]="isLoading"
+          (click)="changeStatus()"></button>
         <button pButton type="button" class="p-button-outlined p-button-secondary button-custom"
-          label="Change Account Type" (click)="changeAccountType()"></button>
+          label="Change Account Type"
+          [disabled]="isLoading"
+          (click)="changeAccountType()"></button>
       </div>
     </div>
   </div>
@@ -49,79 +65,127 @@
   <!-- Tab Navigation -->
   <div class="bg-white border-b border-gray-200 mx-6">
     <div class="px-6">
-      <nav class="flex space-x-8">
+      <nav class="flex space-x-8" *ngIf="!isLoading">
         <button *ngFor="let tab of tabs" (click)="setActiveTab(tab.id)"
           [class]="tab.active ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
           class="p-1 border-b-2 font-medium text-sm whitespace-nowrap">
           {{ tab.label }}
         </button>
       </nav>
+      <!-- Skeleton for tab navigation -->
+      <div class="flex space-x-8 py-3" *ngIf="isLoading">
+        <p-skeleton width="4rem" height="1.2rem" *ngFor="let i of [1,2,3,4,5,6,7,8,9]"></p-skeleton>
+      </div>
     </div>
   </div>
 
   <!-- Tab Content -->
   <div class="px-6 py-6">
-    <!-- Details Tab -->
-    <app-details-tab
-      *ngIf="activeTab === 'details'"
-      [userDetails]="userDetails"
-      [isLoading]="isLoading">
-    </app-details-tab>
+    <!-- Loading Skeleton for Tab Content -->
+    <div *ngIf="isLoading" class="bg-white rounded-lg p-6 shadow-sm">
+      <!-- Details Tab Skeleton -->
+      <div *ngIf="activeTab === 'details'" class="grid grid-cols-2 gap-8">
+        <!-- Left Column Skeleton -->
+        <div class="space-y-6">
+          <div *ngFor="let i of [1,2,3,4,5,6]" class="space-y-2">
+            <p-skeleton width="8rem" height="1rem" styleClass="mb-2"></p-skeleton>
+            <p-skeleton width="12rem" height="1.5rem"></p-skeleton>
+          </div>
+        </div>
+        <!-- Right Column Skeleton -->
+        <div class="space-y-6">
+          <div *ngFor="let i of [1,2,3,4,5,6]" class="space-y-2">
+            <p-skeleton width="8rem" height="1rem" styleClass="mb-2"></p-skeleton>
+            <p-skeleton width="12rem" height="1.5rem"></p-skeleton>
+          </div>
+        </div>
+      </div>
 
-    <!-- Profile Limit Tab -->
-    <app-profile-limit-tab
-      *ngIf="activeTab === 'profile-limit'"
-      [userIdentity]="userId"
-      [isLoading]="isLoading">
-    </app-profile-limit-tab>
+      <!-- Table Tab Skeleton (for transaction history, profile limits, etc.) -->
+      <div *ngIf="activeTab !== 'details'" class="space-y-4">
+        <!-- Table Header Skeleton -->
+        <div class="grid grid-cols-5 gap-4 p-4 border-b">
+          <p-skeleton width="6rem" height="1.2rem" *ngFor="let col of [1,2,3,4,5]"></p-skeleton>
+        </div>
+        <!-- Table Rows Skeleton -->
+        <div *ngFor="let row of [1,2,3,4,5,6]" class="grid grid-cols-5 gap-4 p-4 border-b border-gray-100">
+          <p-skeleton width="5rem" height="1rem" *ngFor="let col of [1,2,3,4,5]"></p-skeleton>
+        </div>
+        <!-- Pagination Skeleton -->
+        <div class="flex justify-between items-center mt-6">
+          <p-skeleton width="8rem" height="1rem"></p-skeleton>
+          <div class="flex space-x-2">
+            <p-skeleton width="2rem" height="2rem" shape="circle" *ngFor="let page of [1,2,3,4,5]"></p-skeleton>
+          </div>
+          <p-skeleton width="6rem" height="1rem"></p-skeleton>
+        </div>
+      </div>
+    </div>
 
-    <!-- KYC Info Tab -->
-    <app-kyc-info-tab
-      *ngIf="activeTab === 'kyc-info'"
-      [userIdentity]="userId"
-      [isLoading]="isLoading">
-    </app-kyc-info-tab>
+    <!-- Actual Tab Content -->
+    <div *ngIf="!isLoading">
+      <!-- Details Tab -->
+      <app-details-tab
+        *ngIf="activeTab === 'details'"
+        [userDetails]="userDetails"
+        [isLoading]="isLoading">
+      </app-details-tab>
 
-    <!-- Device Info Tab -->
-    <app-device-info-tab
-      *ngIf="activeTab === 'device-info'"
-      [userIdentity]="userId"
-      [isLoading]="isLoading">
-    </app-device-info-tab>
+      <!-- Profile Limit Tab -->
+      <app-profile-limit-tab
+        *ngIf="activeTab === 'profile-limit'"
+        [userIdentity]="userId"
+        [isLoading]="isLoading">
+      </app-profile-limit-tab>
 
-    <!-- Transaction History Tab -->
-    <app-transaction-history-tab
-      *ngIf="activeTab === 'transaction-history'"
-      [userIdentity]="userId"
-      [isLoading]="isLoading">
-    </app-transaction-history-tab>
+      <!-- KYC Info Tab -->
+      <app-kyc-info-tab
+        *ngIf="activeTab === 'kyc-info'"
+        [userIdentity]="userId"
+        [isLoading]="isLoading">
+      </app-kyc-info-tab>
 
-    <!-- Operator Activity Tab -->
-    <app-operator-activity-tab
-      *ngIf="activeTab === 'operator-activity'"
-      [userDetails]="userDetails"
-      [isLoading]="isLoading">
-    </app-operator-activity-tab>
+      <!-- Device Info Tab -->
+      <app-device-info-tab
+        *ngIf="activeTab === 'device-info'"
+        [userIdentity]="userId"
+        [isLoading]="isLoading">
+      </app-device-info-tab>
 
-    <!-- Tokenization Info Tab -->
-    <app-tokenization-info-tab
-      *ngIf="activeTab === 'tokenization-info'"
-      [userDetails]="userDetails"
-      [isLoading]="isLoading">
-    </app-tokenization-info-tab>
+      <!-- Transaction History Tab -->
+      <app-transaction-history-tab
+        *ngIf="activeTab === 'transaction-history'"
+        [userIdentity]="userId"
+        [isLoading]="isLoading">
+      </app-transaction-history-tab>
 
-    <!-- Block Status Tab -->
-    <app-block-status-tab
-      *ngIf="activeTab === 'block-status'"
-      [userDetails]="userDetails"
-      [isLoading]="isLoading">
-    </app-block-status-tab>
+      <!-- Operator Activity Tab -->
+      <app-operator-activity-tab
+        *ngIf="activeTab === 'operator-activity'"
+        [userDetails]="userDetails"
+        [isLoading]="isLoading">
+      </app-operator-activity-tab>
 
-    <!-- Reset PIN History Tab -->
-    <app-reset-pin-history-tab
-      *ngIf="activeTab === 'reset-pin-history'"
-      [userDetails]="userDetails"
-      [isLoading]="isLoading">
-    </app-reset-pin-history-tab>
+      <!-- Tokenization Info Tab -->
+      <app-tokenization-info-tab
+        *ngIf="activeTab === 'tokenization-info'"
+        [userDetails]="userDetails"
+        [isLoading]="isLoading">
+      </app-tokenization-info-tab>
+
+      <!-- Block Status Tab -->
+      <app-block-status-tab
+        *ngIf="activeTab === 'block-status'"
+        [userDetails]="userDetails"
+        [isLoading]="isLoading">
+      </app-block-status-tab>
+
+      <!-- Reset PIN History Tab -->
+      <app-reset-pin-history-tab
+        *ngIf="activeTab === 'reset-pin-history'"
+        [userDetails]="userDetails"
+        [isLoading]="isLoading">
+      </app-reset-pin-history-tab>
+    </div>
   </div>
 </div>

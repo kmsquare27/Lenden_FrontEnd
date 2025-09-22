@@ -6,7 +6,7 @@ export interface UserDetailsResponse {
 }
 
 export interface UserDetails {
-    userIdentity: string | null;
+  userIdentity: string | null;
   userName: string | null;
   fullName: string | null;
   email: string | null;

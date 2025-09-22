@@ -123,19 +123,6 @@ export class ProfileLimitTabComponent implements OnInit, OnDestroy {
     this.loadProfileLimits();
   }
 
-  // formatCurrency(amount: number): string {
-  //   return new Intl.NumberFormat('en-BD', {
-  //     style: 'currency',
-  //     currency: 'BDT',
-  //     minimumFractionDigits: 0,
-  //     maximumFractionDigits: 0
-  //   }).format(amount);
-  // }
-
-  // formatNumber(num: number): string {
-  //   return new Intl.NumberFormat('en-BD').format(num);
-  // }
-
   getUsagePercentage(used: number, total: number): number {
     if (total === 0) return 0;
     return Math.round((used / total) * 100);
