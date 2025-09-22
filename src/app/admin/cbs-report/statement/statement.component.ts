@@ -50,6 +50,7 @@ export class StatementComponent implements OnDestroy {
 
   isLoadingStatement: boolean = false;
   isLoadingHistory: boolean = false;
+  hasHistoryError: boolean = false;
 
   // Pagination properties
   totalRecords: number = 0;
@@ -179,10 +180,10 @@ export class StatementComponent implements OnDestroy {
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          // this.alertService.showCommonAlertMessage(
+          //   err.error.responseMessage,
+          //   err.error.responseCode
+          // );
         },
       });
   }
@@ -215,8 +216,10 @@ export class StatementComponent implements OnDestroy {
     }
 
     this.isLoadingStatement = true;
+    this.isLoadingHistory = true;
     this.statementData = null;
     this.transactionHistory = null;
+    this.hasHistoryError = false;
     this.totalRecords = 0;
     this.currentPage = 0;
 
@@ -231,28 +234,53 @@ export class StatementComponent implements OnDestroy {
       endDate
     };
 
-    // Load account statement summary
-    this.cbsReportService.getAccountStatementSummary(userIdentity, {
-      startDate,
-      endDate
+    // Load both account statement and first page of transaction history in parallel
+    const initialPaginationQuery = new QueryModel(0, this.pageSize);
+
+    forkJoin({
+      accountStatement: this.cbsReportService.getAccountStatementSummary(userIdentity, {
+        startDate,
+        endDate
+      }),
+      transactionHistory: this.cbsReportService.getUserTransactionHistory(
+        userIdentity,
+        startDate,
+        endDate,
+        initialPaginationQuery
+      )
     }).pipe(
       takeUntil(this.destroy$)
     ).subscribe({
-      next: (result) => {
+      next: (results) => {
         this.isLoadingStatement = false;
+        this.isLoadingHistory = false;
 
-        if (result && result.data) {
-          this.statementData = result.data;
+        // Handle account statement
+        if (results.accountStatement && results.accountStatement.data) {
+          this.statementData = results.accountStatement.data;
         } else {
           this.statementData = null;
         }
 
-        // Load first page of transaction history
-        this.loadTransactionHistory();
+        // Handle transaction history
+        if (results.transactionHistory && results.transactionHistory.data && results.transactionHistory.data.data) {
+          const data = results.transactionHistory.data;
+          this.transactionHistory = data.data;
+          this.totalRecords = data.totalItems || 0;
+          this.hasHistoryError = false;
+        } else {
+          this.transactionHistory = [];
+          this.totalRecords = 0;
+          this.hasHistoryError = false;
+        }
       },
       error: (err) => {
         this.isLoadingStatement = false;
+        this.isLoadingHistory = false;
         this.statementData = null;
+        this.transactionHistory = [];
+        this.totalRecords = 0;
+        this.hasHistoryError = true;
         // this.alertService.showCommonAlertMessage(
         //   err.error?.responseMessage || 'Error loading statement',
         //   err.error?.responseCode || 'ERROR'
@@ -262,7 +290,7 @@ export class StatementComponent implements OnDestroy {
   }
 
   loadTransactionHistory(event?: LazyLoadEvent) {
-    if (!this.searchParams) {
+    if (!this.searchParams || this.hasHistoryError) {
       return;
     }
 
@@ -290,17 +318,21 @@ export class StatementComponent implements OnDestroy {
 
         if (result && result.data) {
           this.transactionHistory = result.data;
-          // Assuming the API returns total count in the response
-          this.totalRecords = result.totalCount || result.total || 0;
+          this.totalRecords = result.totalItems || 0;
+          this.hasHistoryError = false;
+          console.log(this.transactionHistory, result);
+
         } else {
-          this.transactionHistory = null;
+          this.transactionHistory = [];
           this.totalRecords = 0;
+          this.hasHistoryError = false;
         }
       },
       error: (err) => {
         this.isLoadingHistory = false;
-        this.transactionHistory = null;
+        this.transactionHistory = [];
         this.totalRecords = 0;
+        this.hasHistoryError = true;
         // this.alertService.showCommonAlertMessage(
         //   err.error?.responseMessage || 'Error loading transaction history',
         //   err.error?.responseCode || 'ERROR'
@@ -309,7 +341,10 @@ export class StatementComponent implements OnDestroy {
     });
   }
 
-
+  retryLoadHistory() {
+    this.hasHistoryError = false;
+    this.loadTransactionHistory();
+  }
 
   combineDateTime(date: string, time: string): Date | null {
     if (!date || !time) return null;

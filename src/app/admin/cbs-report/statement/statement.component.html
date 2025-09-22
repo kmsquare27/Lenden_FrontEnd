@@ -217,7 +217,14 @@
               <label class="font-medium text-gray-700">Date Range:</label>
             </div>
             <div class="flex-1 text-right">
-              <span class="text-gray-900">{{ statementData.statementDateRange || '--' }}</span>
+              <ng-container *ngIf="statementData.dateRangeStart && statementData.dateRangeEnd; else noDateRange">
+                <span class="text-gray-900">
+                  {{ statementData.dateRangeStart | date: 'dd/MM/yy, h:mm a' }} <small class="text-muted">to</small> {{ statementData.dateRangeEnd | date: 'dd/MM/yy, h:mm a' }}
+                </span>
+              </ng-container>
+              <ng-template #noDateRange>
+                <span class="text-gray-900">--</span>
+              </ng-template>
             </div>
           </div>
           <div class="flex">
@@ -235,7 +242,7 @@
             </div>
             <div class="flex-1 text-right">
               <span class="text-gray-900">{{
-                formatNumberWithFourDecimals(statementData.sumCreditAmount) }}</span>
+                formatNumberWithFourDecimals(statementData.totalCredit) }}</span>
             </div>
           </div>
           <div class="flex">
@@ -244,7 +251,7 @@
             </div>
             <div class="flex-1 text-right">
               <span class="text-gray-900">{{
-                formatNumberWithFourDecimals(statementData.sumDebitAmount) }}</span>
+                formatNumberWithFourDecimals(statementData.totalDebit) }}</span>
             </div>
           </div>
           <div class="flex">
@@ -262,64 +269,118 @@
   </div>
 </ng-container>
 
-<ng-container *ngIf="searchParams">
+<ng-container *ngIf="(isLoadingHistory || (transactionHistory && transactionHistory?.length > 0))">
   <div class="bg-[#E7EBF8] p-2 px-3 rounded-lg rounded-b-none mt-3">
     <h4 class="text-lg font-semibold text-gray-800">Transaction History</h4>
   </div>
   <div class="card p-3">
-    <p-table
-      [value]="transactionHistory"
-      [responsiveLayout]="'scroll'"
-      [lazy]="true"
-      [paginator]="true"
-      [rows]="pageSize"
-      [totalRecords]="totalRecords"
-      [loading]="isLoadingHistory"
-      [rowsPerPageOptions]="[10, 20, 30, 50]"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-      (onLazyLoad)="loadTransactionHistory($event)">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>SL</th>
-          <th>Date & Time</th>
-          <th>Transaction Type</th>
-          <th>From Account</th>
-          <th>To Account</th>
-          <th>Transaction ID</th>
-          <th>Description</th>
-          <th class='text-center'>Debit Amount</th>
-          <th class='text-center'>Credit Amount</th>
-          <th class='text-center'>Balance</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-row>
-        <tr>
-          <td>{{ row.sl }}</td>
-          <td class="min-w-[120px]">
-          {{ row?.dateTime | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">
-            {{ row?.dateTime | date : "h:mm a" : "Asia/Dhaka" }}
-          </small>
-          </td>
-          <td class="min-w-[120px]">{{ row.transactionType || '--' }}</td>
-          <td class="min-w-[120px]">{{ row.fromAccount || '--' }}</td>
-          <td class="min-w-[120px]">{{ row.toAccount || '--' }}</td>
-          <td class="min-w-[120px]">{{ row.transactionId || '--' }}</td>
-          <td class="min-w-[120px]">{{ row.description || '--' }}</td>
-          <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.debitAmount) || '--' }}</td>
-          <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.creditAmount) }}</td>
-          <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.balance) }}</td>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td colspan="10" class="text-center py-8">
-            <i class="fi fi-tr-audit text-[2.5rem] text-gray-400 mb-2"></i>
-            <p class="text-gray-600">No transaction history found for the selected period.</p>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+    <!-- Transaction History Loading Skeleton -->
+    <ng-container *ngIf="isLoadingHistory">
+      <p-table [value]="[1,2,3,4,5]" [responsiveLayout]="'scroll'">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>SL</th>
+            <th>Date & Time</th>
+            <th>Transaction Type</th>
+            <th>From Account</th>
+            <th>To Account</th>
+            <th>Transaction ID</th>
+            <th>Description</th>
+            <th class='text-center'>Debit Amount</th>
+            <th class='text-center'>Credit Amount</th>
+            <th class='text-center'>Balance</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td><p-skeleton width="2rem" height="1rem"></p-skeleton></td>
+            <td class="min-w-[120px]">
+              <p-skeleton width="6rem" height="1rem" class="mb-1"></p-skeleton>
+              <p-skeleton width="4rem" height="0.8rem"></p-skeleton>
+            </td>
+            <td class="min-w-[120px]"><p-skeleton width="8rem" height="1rem"></p-skeleton></td>
+            <td class="min-w-[120px]"><p-skeleton width="10rem" height="1rem"></p-skeleton></td>
+            <td class="min-w-[120px]"><p-skeleton width="10rem" height="1rem"></p-skeleton></td>
+            <td class="min-w-[120px]"><p-skeleton width="12rem" height="1rem"></p-skeleton></td>
+            <td class="min-w-[120px]"><p-skeleton width="15rem" height="1rem"></p-skeleton></td>
+            <td class='min-w-[140px] text-right'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+            <td class='min-w-[140px] text-right'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+            <td class='min-w-[140px] text-right'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      <!-- Pagination Skeleton -->
+      <div class="flex justify-between items-center mt-3 px-2">
+        <p-skeleton width="15rem" height="1.5rem"></p-skeleton>
+        <div class="flex gap-2">
+          <p-skeleton width="2rem" height="2rem"></p-skeleton>
+          <p-skeleton width="2rem" height="2rem"></p-skeleton>
+          <p-skeleton width="2rem" height="2rem"></p-skeleton>
+          <p-skeleton width="2rem" height="2rem"></p-skeleton>
+        </div>
+        <p-skeleton width="8rem" height="1.5rem"></p-skeleton>
+      </div>
+    </ng-container>
+
+    <!-- Transaction History Data -->
+    <ng-container *ngIf="!isLoadingHistory && transactionHistory && transactionHistory.length > 0">
+      <p-table
+        [value]="transactionHistory"
+        [responsiveLayout]="'scroll'"
+        [lazy]="true"
+        [lazyLoadOnInit]="false"
+        [paginator]="true"
+        [rows]="pageSize"
+        [totalRecords]="totalRecords"
+        [loading]="false"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        (onLazyLoad)="loadTransactionHistory($event)">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>SL</th>
+            <th>Date & Time</th>
+            <th>Transaction Type</th>
+            <th>From Account</th>
+            <th>To Account</th>
+            <th>Transaction ID</th>
+            <th>Description</th>
+            <th class='text-center'>Debit Amount</th>
+            <th class='text-center'>Credit Amount</th>
+            <th class='text-center'>Balance</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td>{{ row.serialNumber }}</td>
+            <td class="min-w-[120px]">
+            {{ row?.dateTime | date : "MMM d, y" : "Asia/Dhaka" }}
+            <small class="text-muted d-block">
+              {{ row?.dateTime | date : "h:mm a" : "Asia/Dhaka" }}
+            </small>
+            </td>
+            <td class="min-w-[120px]">{{ row.transactionType || '--' }}</td>
+            <td class="min-w-[120px]">{{ row.fromAccount || '--' }}</td>
+            <td class="min-w-[120px]">{{ row.toAccount || '--' }}</td>
+            <td class="min-w-[120px]">{{ row.transactionId || '--' }}</td>
+            <td class="min-w-[120px]">{{ row.description || '--' }}</td>
+            <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.debitAmount) || '--' }}</td>
+            <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.creditAmount) }}</td>
+            <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.balance) }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="10" class="text-center py-8">
+              <i class="fi fi-tr-audit text-[2.5rem] text-gray-400 mb-2"></i>
+              <p class="text-gray-600">No transaction history found for the selected period.</p>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </ng-container>
+
   </div>
 </ng-container>
