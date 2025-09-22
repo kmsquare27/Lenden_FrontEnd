@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
+import { LazyLoadEvent } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { QueryModel } from './../../../shared/common/query.model';
 import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
@@ -46,6 +47,17 @@ export class StatementComponent implements OnDestroy {
   statementData: any = null;
 
   transactionHistory: any = null;
+
+  isLoadingStatement: boolean = false;
+  isLoadingHistory: boolean = false;
+
+  // Pagination properties
+  totalRecords: number = 0;
+  currentPage: number = 0;
+  pageSize: number = 10;
+
+  // Store search parameters for pagination
+  searchParams: any = null;
 
   constructor(
     private cbsReportService: CbsReportService,
@@ -202,35 +214,45 @@ export class StatementComponent implements OnDestroy {
       return;
     }
 
+    this.isLoadingStatement = true;
+    this.statementData = null;
+    this.transactionHistory = null;
+    this.totalRecords = 0;
+    this.currentPage = 0;
+
     const userIdentity = this.statementForm.value.userIdentity;
     const startDate = this.formatDateWithTime(this.statementForm.value.startDate, '00:00:00');
     const endDate = this.formatDateWithCurrentTime(this.statementForm.value.endDate);
 
-    forkJoin({
-      accountStatement: this.cbsReportService.getAccountStatementSummary(userIdentity, {
-        startDate,
-        endDate
-      }),
-      transactionHistory: this.cbsReportService.getUserTransactionHistory(userIdentity, startDate, endDate, this.query)
+    // Store search parameters for pagination
+    this.searchParams = {
+      userIdentity,
+      startDate,
+      endDate
+    };
+
+    // Load account statement summary
+    this.cbsReportService.getAccountStatementSummary(userIdentity, {
+      startDate,
+      endDate
     }).pipe(
       takeUntil(this.destroy$)
     ).subscribe({
-      next: (results) => {
-        if (results.accountStatement && results.accountStatement.data) {
-          this.statementData = results.accountStatement.data;
+      next: (result) => {
+        this.isLoadingStatement = false;
+
+        if (result && result.data) {
+          this.statementData = result.data;
         } else {
           this.statementData = null;
         }
 
-        if (results.transactionHistory && results.transactionHistory.data) {
-          this.transactionHistory = results.transactionHistory.data;
-        } else {
-          this.transactionHistory = null;
-        }
+        // Load first page of transaction history
+        this.loadTransactionHistory();
       },
       error: (err) => {
+        this.isLoadingStatement = false;
         this.statementData = null;
-        this.transactionHistory = null;
         // this.alertService.showCommonAlertMessage(
         //   err.error?.responseMessage || 'Error loading statement',
         //   err.error?.responseCode || 'ERROR'
@@ -238,6 +260,56 @@ export class StatementComponent implements OnDestroy {
       }
     });
   }
+
+  loadTransactionHistory(event?: LazyLoadEvent) {
+    if (!this.searchParams) {
+      return;
+    }
+
+    this.isLoadingHistory = true;
+
+    // Handle lazy load event or default values
+    const page = event ? Math.floor((event.first || 0) / (event.rows || 10)) : 0;
+    const pageSize = event?.rows || this.pageSize;
+
+    this.currentPage = page;
+    this.pageSize = pageSize;
+
+    const paginationQuery = new QueryModel(page, pageSize);
+
+    this.cbsReportService.getUserTransactionHistory(
+      this.searchParams.userIdentity,
+      this.searchParams.startDate,
+      this.searchParams.endDate,
+      paginationQuery
+    ).pipe(
+      takeUntil(this.destroy$)
+    ).subscribe({
+      next: (result) => {
+        this.isLoadingHistory = false;
+
+        if (result && result.data) {
+          this.transactionHistory = result.data;
+          // Assuming the API returns total count in the response
+          this.totalRecords = result.totalCount || result.total || 0;
+        } else {
+          this.transactionHistory = null;
+          this.totalRecords = 0;
+        }
+      },
+      error: (err) => {
+        this.isLoadingHistory = false;
+        this.transactionHistory = null;
+        this.totalRecords = 0;
+        // this.alertService.showCommonAlertMessage(
+        //   err.error?.responseMessage || 'Error loading transaction history',
+        //   err.error?.responseCode || 'ERROR'
+        // );
+      }
+    });
+  }
+
+
 
   combineDateTime(date: string, time: string): Date | null {
     if (!date || !time) return null;
