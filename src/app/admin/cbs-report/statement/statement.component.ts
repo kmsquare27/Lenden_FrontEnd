@@ -4,7 +4,7 @@ import { DatePipe } from '@angular/common';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
 import { LazyLoadEvent } from 'primeng/api';
-import { differenceInDays, isAfter, startOfDay } from 'date-fns';
+import { differenceInDays, isAfter, startOfDay, isSameDay, endOfDay } from 'date-fns';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { QueryModel } from './../../../shared/common/query.model';
 import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
@@ -159,7 +159,7 @@ export class StatementComponent implements OnDestroy {
     const daysDifference = differenceInDays(endDay, startDay);
 
     // Check if the range is more than 2 days (allowing 0, 1, or 2 days)
-    if (daysDifference > 2) {
+    if (daysDifference > 1) {
       this.alertService.showWarningMessage(
         'Export is allowed for maximum 2 full days only. Please select a date range within 2 days.'
       );
@@ -185,7 +185,7 @@ export class StatementComponent implements OnDestroy {
       this.statementForm.value.startDate,
       '00:00:00'
     );
-    const endDate = this.formatDateWithCurrentTime(
+    const endDate = this.formatEndDateWithConditionalTime(
       this.statementForm.value.endDate
     );
 
@@ -268,7 +268,7 @@ export class StatementComponent implements OnDestroy {
       this.statementForm.value.startDate,
       '00:00:00'
     );
-    const endDate = this.formatDateWithCurrentTime(
+    const endDate = this.formatEndDateWithConditionalTime(
       this.statementForm.value.endDate
     );
 
@@ -426,5 +426,20 @@ export class StatementComponent implements OnDestroy {
     const dateStr = this.datePipe.transform(date, 'yyyy-MM-dd') || '';
     const currentTime = this.datePipe.transform(new Date(), 'HH:mm:ss') || '';
     return `${dateStr}T${currentTime}`;
+  }
+
+  private formatEndDateWithConditionalTime(date: Date): string {
+    const dateStr = this.datePipe.transform(date, 'yyyy-MM-dd') || '';
+    // Compare only the date part (ignore time)
+    const today = startOfDay(new Date());
+    const selected = startOfDay(new Date(date));
+    if (isSameDay(selected, today)) {
+      // If today, use current/instant time
+      const currentTime = this.datePipe.transform(new Date(), 'HH:mm:ss') || '';
+      return `${dateStr}T${currentTime}`;
+    } else {
+      // If not today, use end of day (23:59:59)
+      return `${dateStr}T23:59:59`;
+    }
   }
 }

@@ -269,7 +269,7 @@
   </div>
 </ng-container>
 
-<ng-container *ngIf="(isLoadingHistory || (transactionHistory && transactionHistory?.length > 0)); else noData">
+<ng-container *ngIf="(isLoadingHistory || (transactionHistory && transactionHistory?.length > 0));">
   <div class="bg-[#E7EBF8] p-2 px-3 rounded-lg rounded-b-none mt-3">
     <h4 class="text-lg font-semibold text-gray-800">Transaction History</h4>
   </div>
@@ -386,10 +386,10 @@
     </ng-container>
   </div>
 </ng-container>
-<ng-template #noData>
+<ng-container *ngIf="!statementData && !(transactionHistory || transactionHistory?.length === 0)">
   <div class="h-[400px] flex flex-col items-center justify-center">
       <i class="fi fi-tr-audit text-[2.5rem] mb-2"></i>
       <h3 class="text-base font-medium">Search for Account Statement</h3>
         <span class="text-muted text-sm">Enter a phone number, Start Date and End Date to view Account Statement</span>
     </div>
-</ng-template>
+</ng-container>
