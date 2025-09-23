@@ -24,6 +24,7 @@ import {
 
 import { DyanmicTableService } from '../dyanmic-table.service';
 import { StatusUtils } from '../status.constants';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 
 @Component({
   selector: 'app-dynamic-table',
@@ -60,7 +61,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
   @ContentChildren(TemplateRef) templates!: QueryList<TemplateRef<any>>;
 
   first: number = 0;
-  rows: number = 10;
+  rows: number = ITEMS_PER_PAGE;
   maxDate: Date = new Date();
 
   // Default button configurations
@@ -155,7 +156,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
   }
 
   private initializeTable(): void {
-    this.rows = this.config.pagination?.rows || 10;
+    this.rows = this.config.pagination?.rows || ITEMS_PER_PAGE;
 
     if (!this.filterModel.pageSize) {
       this.filterModel.pageSize = this.rows;

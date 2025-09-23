@@ -1,6 +1,6 @@
 // notification-config.component.ts
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NotificationTemplateService } from '../notification-template.service';
 import { TransactionFeatureService } from '../../transaction/transaction-feature/transaction-feature.service';
@@ -42,6 +42,8 @@ interface UserTypeOption {
 export class NotificationConfigComponent implements OnInit {
   notificationForm!: FormGroup;
   featuresDisabled: boolean = false;
+  isEditMode: boolean = false;
+  configId: number | null = null;
 
   // Enums
   UserType = UserType;
@@ -71,13 +73,71 @@ export class NotificationConfigComponent implements OnInit {
     private notificationService: NotificationTemplateService,
     private transactionFeature: TransactionFeatureService,
     private alertService: AlertService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     this.initializeForm();
   }
 
+  private loadConfigForEdit(id: number): void {
+    this.notificationService.getNotificationConfigById(id).subscribe({
+      next: (response) => {
+        const ok =
+          (response && response.responseCode === 'S100000' && response.data) ||
+          (response && response.status === 'success' && response.data);
+        const data = ok ? response.data : null;
+        if (!data) {
+          this.alertService.showErrorMessage(
+            response?.responseMessage || response?.message || 'Failed to load configuration'
+          );
+          return;
+        }
+
+        // Patch fields
+        this.notificationForm.patchValue({
+          type: data.type,
+          selectUser: data.typeId,
+          configurationType: data.configurationType,
+          notificationType: Array.isArray(data.notificationType)
+            ? data.notificationType
+            : [],
+          isActive: !!data.isActive,
+        });
+
+        // Map features codes to selectedFeatures
+        const codes: string[] = Array.isArray(data.transactionFeature)
+          ? data.transactionFeature.map((x: any) => String(x))
+          : [];
+        if (codes.includes('-1')) {
+          this.featuresDisabled = true;
+          this.selectedFeatures = [{ name: 'All', code: '-1' }];
+        } else {
+          this.selectedFeatures = this.featuresList.filter((f) =>
+            codes.includes(f.code)
+          );
+        }
+        this.notificationForm.patchValue({ features: this.selectedFeatures });
+
+        // Disable features if notification type contains -1
+        const nt: number[] = this.notificationForm.get('notificationType')?.value || [];
+        this.featuresDisabled = (nt || []).includes(-1);
+      },
+      error: (err) => {
+        console.error('Load config failed', err);
+        this.alertService.showErrorMessage('Failed to load configuration');
+      },
+    });
+  }
+
   ngOnInit(): void {
-    this.loadInitialData();
+    this.route.params.subscribe(async (params) => {
+      this.isEditMode = !!params['id'];
+      this.configId = params['id'] ? +params['id'] : null;
+      await this.loadInitialData();
+      if (this.isEditMode && this.configId) {
+        this.loadConfigForEdit(this.configId);
+      }
+    });
   }
 
   initializeForm(): void {
@@ -241,10 +301,19 @@ export class NotificationConfigComponent implements OnInit {
     if (this.notificationForm.valid) {
       try {
         const payload = this.preparePayload();
-
-        const response = await this.notificationService
-          .saveNotificationConfig(payload.data, payload.displayData)
-          .toPromise();
+        let response: any;
+        if (this.isEditMode && this.configId) {
+          // Update path
+          const dataWithId = { id: this.configId, ...payload.data };
+          response = await this.notificationService
+            .updateNotificationConfig(dataWithId, payload.displayData, null)
+            .toPromise();
+        } else {
+          // Create path
+          response = await this.notificationService
+            .saveNotificationConfig(payload.data, payload.displayData)
+            .toPromise();
+        }
 
         // Show backend message
         if (response && (response as any).responseMessage) {

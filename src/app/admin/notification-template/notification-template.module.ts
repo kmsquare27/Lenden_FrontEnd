@@ -20,6 +20,7 @@ import { SMSHistoryComponent } from './sms-history/sms-history.component';
 import { NotificationConfigListComponent } from './notification-config-list/notification-config-list.component';
 import { ResuableTableModule } from 'src/app/components/resuable-table/resuable-table.module';
 import { NotificationConfigComponent } from './notification-config/notification-config.component';
+import { ConfigDetailsComponent } from './config-details/config-details.component';
 @NgModule({
   declarations: [
     NotificationTemplateListComponent,
@@ -32,6 +33,7 @@ import { NotificationConfigComponent } from './notification-config/notification-
     SMSHistoryComponent,
     NotificationConfigListComponent,
     NotificationConfigComponent,
+    ConfigDetailsComponent,
   ],
   imports: [
     CommonModule,

@@ -10,6 +10,7 @@ import { DyanmicTableService } from 'src/app/components/resuable-table/dyanmic-t
 import { LazyLoadEvent } from 'primeng/api';
 import { Router } from '@angular/router';
 import { NotificationTemplateService } from '../notification-template.service';
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 @Component({
   selector: 'app-notification-config-list',
@@ -66,17 +67,6 @@ export class NotificationConfigListComponent implements OnInit {
         filterable: true,
         filterType: 'text',
         width: '15%',
-      },
-      {
-        field: 'transactionFeature',
-        header: 'Group Name',
-        type: 'text',
-        sortable: true,
-        filterable: true,
-        filterType: 'text',
-        width: '15%',
-        pipe: 'join',
-        pipeArgs: [', '],
       },
       {
         field: 'configurationType',
@@ -138,7 +128,7 @@ export class NotificationConfigListComponent implements OnInit {
         tooltip: 'View Details',
         styleClass: 'p-button-rounded p-button-info p-button-text',
         routerLink: (rowData: any) => [
-          '/notification-config',
+          '/admin/notification-template/push-notification/notification-config',
           rowData.id,
           'view',
         ],
@@ -150,9 +140,8 @@ export class NotificationConfigListComponent implements OnInit {
         tooltip: 'Edit Configuration',
         styleClass: 'p-button-rounded p-button-warning p-button-text',
         routerLink: (rowData: any) => [
-          '/notification-config',
+          '/admin/notification-template/push-notification/config/edit',
           rowData.id,
-          'edit',
         ],
         visible: (rowData: any) => true,
         disabled: (rowData: any) => false,
@@ -165,13 +154,6 @@ export class NotificationConfigListComponent implements OnInit {
         type: 'text',
         label: 'Type',
         placeholder: 'Enter Type',
-        gridClass: 'col-6',
-      },
-      {
-        field: 'transactionFeature',
-        type: 'text',
-        label: 'Group Name',
-        placeholder: 'Enter Group Name',
         gridClass: 'col-6',
       },
       {
@@ -267,7 +249,7 @@ export class NotificationConfigListComponent implements OnInit {
     );
     const apiParams = this.applyFiltersToApiCall(queryParams);
 
-    this.notificationService.getNotificationConfigList().subscribe({
+    this.notificationService.getNotificationConfigList(apiParams).subscribe({
       next: (response) => {
         // Handle both legacy and new response shapes
         if (response && response.responseCode === 'S100000' && response.data) {
@@ -351,9 +333,24 @@ export class NotificationConfigListComponent implements OnInit {
 
   // Method to apply filters to API call (you can enhance this based on your API requirements)
   private applyFiltersToApiCall(queryParams: any): any {
+    // Base defaults using QueryModel
+    const base = new QueryModel(
+      queryParams.pageNumber ?? 0,
+      queryParams.pageSize ?? 10,
+      'id',
+      'desc'
+    );
+
     const apiParams: any = {
-      pageNumber: queryParams.pageNumber || 0,
-      pageSize: queryParams.pageSize || 10,
+      pageNumber: base.pageNumber,
+      pageSize: base.pageSize,
+      sortBy: queryParams.sortField || base.sortBy,
+      sortOrder:
+        queryParams.sortOrder === 1
+          ? 'asc'
+          : queryParams.sortOrder === -1
+          ? 'desc'
+          : base.sortOrder,
     };
 
     // Add filters to API parameters
@@ -372,12 +369,6 @@ export class NotificationConfigListComponent implements OnInit {
     if (queryParams.fromDate && queryParams.toDate) {
       apiParams.fromDate = queryParams.fromDate;
       apiParams.toDate = queryParams.toDate;
-    }
-
-    // Add sorting
-    if (queryParams.sortField && queryParams.sortOrder) {
-      apiParams.sortBy = queryParams.sortField;
-      apiParams.sortOrder = queryParams.sortOrder === 1 ? 'ASC' : 'DESC';
     }
 
     return apiParams;

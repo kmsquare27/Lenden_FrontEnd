@@ -1,20 +1,16 @@
 <!-- notification-config.component.html -->
 <div class="card min-h-screen">
-  <button
-    class="flex items-center mb-4 w-32 px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
-    [routerLink]="[
-      '/admin/notification-template/push-notification/config/list'
-    ]"
-  >
-    <i class="pi pi-arrow-left mr-2"></i>
-    Back
-  </button>
-
   <div class="flex justify-center items-center">
     <div class="notification-card">
       <!-- Card Header -->
       <div class="card-header">
-        <h2 class="card-title">Notification Configuration</h2>
+        <h2 class="card-title">
+          {{
+            isEditMode
+              ? "Edit Notification Configuration"
+              : "Create Notification Configuration"
+          }}
+        </h2>
       </div>
 
       <!-- Card Body -->
@@ -152,7 +148,7 @@
               Cancel
             </button>
             <button type="button" class="btn btn-primary" (click)="onSave()">
-              Save
+              {{ isEditMode ? "Update" : "Save" }}
             </button>
           </div>
         </form>

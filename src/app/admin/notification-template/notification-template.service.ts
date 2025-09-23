@@ -183,9 +183,17 @@ export class NotificationTemplateService {
     );
     return this.http.get<any>(resourceUrl);
   }
-  getNotificationConfigList(): Observable<any> {
+  getNotificationConfigList(query?: any): Observable<any> {
     const resourceUrl = this.applicationConfigService.getEndpointFor(
       'notification/configuration/search'
+    );
+    const queryStr: string = this.commonService.toQueryString(query) ?? '';
+    const url = queryStr ? `${resourceUrl}?${queryStr}` : resourceUrl;
+    return this.http.get<any>(url);
+  }
+  getNotificationConfigById(id: number): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      `notification/configuration/${id}`
     );
     return this.http.get<any>(resourceUrl);
   }
@@ -203,10 +211,9 @@ export class NotificationTemplateService {
       url: `/api/v1/notification/configuration`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.ADD_NOTIFICATION_CONFIG,
-      remarks: FeatureCodeEnum.ADD_NOTIFICATION_CONFIG,
+      remarks: 'Create New Notification Configurion',
     };
 
-    console.log('Notification config payload', payload);
     return this.tempRequestService.makeRequest(payload);
   }
   updateNotificationConfig(
@@ -221,10 +228,9 @@ export class NotificationTemplateService {
       url: `/api/v1/notification/config`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.EDIT_NOTIFICATION_CONFIG,
-      remarks: FeatureCodeEnum.EDIT_NOTIFICATION_CONFIG,
+      remarks: 'Update Notification Configurion',
     };
 
-    console.log('Update notification config payload', payload);
     return this.tempRequestService.makeRequest(payload);
   }
 }

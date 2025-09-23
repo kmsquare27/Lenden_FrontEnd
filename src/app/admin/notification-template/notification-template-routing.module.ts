@@ -10,6 +10,7 @@ import { PushNotificationConfigFormComponent } from './push-notification/push-no
 import { SMSHistoryComponent } from './sms-history/sms-history.component';
 import { NotificationConfigListComponent } from './notification-config-list/notification-config-list.component';
 import { NotificationConfigComponent } from './notification-config/notification-config.component';
+import { ConfigDetailsComponent } from './config-details/config-details.component';
 
 const routes: Routes = [
   {
@@ -56,6 +57,14 @@ const routes: Routes = [
   {
     path: 'push-notification/config/create',
     component: NotificationConfigComponent,
+  },
+  {
+    path: 'push-notification/config/edit/:id',
+    component: NotificationConfigComponent,
+  },
+  {
+    path: 'push-notification/notification-config/:id/view',
+    component: ConfigDetailsComponent,
   },
 ];
 
