@@ -47,11 +47,16 @@
         <ng-template pTemplate="body" let-rowData>
           <tr>
             <ng-container *ngFor="let cell of rowData.row; let j = index">
-              <td class='text-right' *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'" [ngClass]="{'fw-bold': j == 0}">
-                {{ formatNumberWithFourDecimals(cell) }}
-              </td>
-              <td *ngIf="dataList.data.columnHeaders[j].columnType !== 'numeric'" [ngClass]="{ 'fw-bold': j == 0 }">
-                {{ cell }}
+              <td [ngClass]="{'text-right': dataList.data.columnHeaders[j].columnType === 'numeric', 'fw-bold': j == 0, 'bg-slate-300': dataList.data.columnHeaders[j].columnType === 'numeric' && (cell == null || cell == '' || +cell != +cell)}">
+                <ng-container *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric' && cell != null && cell != '' && +cell === +cell">
+                  {{ formatNumberWithFourDecimals(cell) }}
+                </ng-container>
+                <ng-container *ngIf="dataList.data.columnHeaders[j].columnType != 'numeric'">
+                  {{ cell }}
+                </ng-container>
+                <ng-container *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric' && (cell == null || cell == '' || +cell != +cell)">
+                  <span class="font-bold">{{ cell }}</span>
+                </ng-container>
               </td>
             </ng-container>
           </tr>

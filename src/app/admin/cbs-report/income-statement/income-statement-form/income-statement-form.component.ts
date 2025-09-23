@@ -316,11 +316,13 @@ export class IncomeStatementFormComponent implements OnInit {
       incomeExistance = true;
     }
 
-    // if (incomeExistance) {
-    //   this.dataList.data.data.push({
-    //     row: ['Income Total', null, null, this.totalIncome],
-    //   });
-    // }
+    const income = value.find((item: any) => item.row[1].toLowerCase().includes('total income'));
+
+    if (incomeExistance && income) {
+      this.dataList.data.data.push({
+        row: [null, null, null, null, 'Income Total', income.row[5]],
+      });
+    }
 
     let temp = true,
       expenseExistance = false;
@@ -343,7 +345,6 @@ export class IncomeStatementFormComponent implements OnInit {
           let data = [];
           for (let index = 0; index < value[i].row.length; index++) {
             const element = value[i].row[index];
-            // console.log(element);
             data.push(element);
           }
           this.dataList.data.data.push({
@@ -355,18 +356,20 @@ export class IncomeStatementFormComponent implements OnInit {
       }
     }
 
-    // if (expenseExistance) {
-    //   this.dataList.data.data.push({
-    //     row: ['Expense Total', null, null, this.totalExpense],
-    //   });
-    // }
+    const expense = value.find((item: any) => item.row[1].toLowerCase().includes('total expense'));
 
-    // if (this.listLength) {
-    //   this.dataList.data.data.push({
-    //     row: ['Net Profit', null, null, this.totalIncome - this.totalExpense],
-    //   });
-    // }
+    if (expenseExistance && expense) {
+      this.dataList.data.data.push({
+        row: [null, null, null, null, 'Expense Total', expense.row[5]],
+      });
+    }
 
-    // console.log(this.dataList, value, column);
+    const profit = value.find((item: any) => item.row[1].toLowerCase().includes('net profit / (loss)'));
+    if (this.listLength && profit) {
+      this.dataList.data.data.push({
+        row: [null, null, null, null, 'Net Profit', profit.row[5]],
+      });
+    }
+    console.log(this.dataList);
   }
 }
