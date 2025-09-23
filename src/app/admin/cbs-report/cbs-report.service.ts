@@ -330,6 +330,6 @@ export class CbsReportService {
 
     const api = `${this.resourceUrl}?${options}`;
 
-    return this.http.post(api, null, { responseType: 'arraybuffer' });
+    return this.http.get(api, { responseType: 'arraybuffer' });
   }
 }
