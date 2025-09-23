@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
 import { LazyLoadEvent } from 'primeng/api';
+import { differenceInDays, isAfter, startOfDay } from 'date-fns';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { QueryModel } from './../../../shared/common/query.model';
 import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
@@ -142,10 +143,41 @@ export class StatementComponent implements OnDestroy {
     }
   }
 
+  validateDateRange(): boolean {
+    const startDate = this.statementForm.value.startDate;
+    const endDate = this.statementForm.value.endDate;
+
+    if (!startDate || !endDate) {
+      return true; // Let other validation handle missing dates
+    }
+
+    // Convert to start of day to ensure we're comparing full days
+    const startDay = startOfDay(new Date(startDate));
+    const endDay = startOfDay(new Date(endDate));
+
+    // Calculate the difference in days
+    const daysDifference = differenceInDays(endDay, startDay);
+
+    // Check if the range is more than 2 days (allowing 0, 1, or 2 days)
+    if (daysDifference > 2) {
+      this.alertService.showWarningMessage(
+        'Export is allowed for maximum 2 full days only. Please select a date range within 2 days.'
+      );
+      return false;
+    }
+
+    return true;
+  }
+
   export() {
     this.checkDateValidity();
 
     if (this.statementForm?.invalid) {
+      return;
+    }
+
+    // Validate date range before proceeding with export
+    if (!this.validateDateRange()) {
       return;
     }
     const userIdentity = this.statementForm.value.userIdentity;
