@@ -82,7 +82,7 @@ export class CustomerCareService {
 
   getDeviceDetails(userIdentity: string | number): Observable<any> {
     const url = this.configService.getEndpointFor(`${this.resourceUrl}/device/details/${userIdentity}`);
-    return this.http.get(url, { observe: 'response' });
+    return this.http.get(url);
   }
 
   getTransactionHistory(userIdentity: string | number, queryParams?: any): Observable<any> {

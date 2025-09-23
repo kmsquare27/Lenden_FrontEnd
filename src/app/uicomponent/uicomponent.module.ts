@@ -30,6 +30,7 @@ import { ClipboardModule } from 'ngx-clipboard';
 import { PaginatorModule } from 'primeng/paginator';
 import { AnimateModule } from 'primeng/animate';
 import { SkeletonModule } from 'primeng/skeleton';
+import { DialogModule } from 'primeng/dialog';
 
 @NgModule({
   declarations: [],
@@ -61,7 +62,8 @@ import { SkeletonModule } from 'primeng/skeleton';
     ClipboardModule,
     PaginatorModule,
     AnimateModule,
-    SkeletonModule
+    SkeletonModule,
+    DialogModule
   ],
   exports: [
     InputTextModule,
@@ -92,7 +94,8 @@ import { SkeletonModule } from 'primeng/skeleton';
     ClipboardModule,
     PaginatorModule,
     AnimateModule,
-    SkeletonModule
+    SkeletonModule,
+    DialogModule
   ]
 })
 export class UIComponentModule { }

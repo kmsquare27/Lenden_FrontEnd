@@ -2,6 +2,7 @@ import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { LazyLoadEvent } from 'primeng/api';
 
 @Component({
   selector: 'app-device-info-tab',
@@ -12,10 +13,16 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
   @Input() isLoading: boolean = false;
 
-  deviceInfo: any = {};
+  deviceList: any[] = [];
+  totalRecords: number = 0;
+  pageSize: number = 10;
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
+
+  // Modal properties
+  isModalVisible: boolean = false;
+  selectedDevice: any = null;
 
   private unsubscribe$ = new Subject<boolean>();
 
@@ -25,9 +32,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    if (this.userIdentity) {
       this.loadDeviceInfo();
-    }
   }
 
   ngOnDestroy(): void {
@@ -35,7 +40,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadDeviceInfo(): void {
+  loadDeviceInfo(event?: LazyLoadEvent): void {
     if (!this.userIdentity) {
       return;
     }
@@ -50,12 +55,16 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           this.isDataLoading = false;
+          console.log(response);
 
-          if (response.body && response.body.responseCode === 'S100000') {
-            this.deviceInfo = response.body.data || {};
+          if (response && response.responseCode === 'S100000') {
+            this.deviceList = response.data?.data || [];
+            this.totalRecords = response.data?.totalItems || 0;
           } else {
             this.hasError = true;
-            this.errorMessage = response.body?.responseMessage || 'Failed to load device information';
+            this.errorMessage = response.responseMessage || 'Failed to load device information';
+            this.deviceList = [];
+            this.totalRecords = 0;
             this.alertService.showErrorMessage(this.errorMessage);
           }
         },
@@ -63,15 +72,12 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
           this.isDataLoading = false;
           this.hasError = true;
           this.errorMessage = 'An error occurred while loading device information';
-          this.deviceInfo = {};
+          this.deviceList = [];
+          this.totalRecords = 0;
           console.error('Device info error:', error);
-          this.alertService.showErrorMessage(this.errorMessage);
+          // this.alertService.showErrorMessage(this.errorMessage);
         }
       });
-  }
-
-  retryLoad(): void {
-    this.loadDeviceInfo();
   }
 
   getStatusClasses(status: string): string {
@@ -89,7 +95,58 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  hasDeviceInfo(): boolean {
-    return this.deviceInfo && Object.keys(this.deviceInfo).length > 0;
+  hasDeviceData(): boolean {
+    return this.deviceList && this.deviceList.length > 0;
+  }
+
+  formatDate(dateString: string): string {
+    if (!dateString) return '-';
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'Asia/Dhaka'
+    });
+  }
+
+  formatTime(dateString: string): string {
+    if (!dateString) return '-';
+    return new Date(dateString).toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Asia/Dhaka'
+    });
+  }
+
+  // Modal methods
+  viewDeviceDetails(device: any): void {
+    this.selectedDevice = device;
+    this.isModalVisible = true;
+  }
+
+  closeModal(): void {
+    this.isModalVisible = false;
+    this.selectedDevice = null;
+  }
+
+  getOsVersion(deviceOS: string, deviceOsVersion: string){
+    if (!deviceOS || !deviceOsVersion) {
+      return '-';
+    }
+    return `${deviceOS} ${deviceOsVersion}`;
+  }
+
+  formatDateTime(dateString: string): string {
+    if (!dateString) return '-';
+    return new Date(dateString).toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Asia/Dhaka'
+    });
   }
 }

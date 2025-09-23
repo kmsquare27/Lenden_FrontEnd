@@ -1,91 +1,165 @@
-<div class="bg-white rounded-lg shadow-sm">
-  <div class="p-6">
-    <!-- Loading State -->
-    <!-- <div *ngIf="isDataLoading" class="flex justify-center items-center py-8">
-      <div class="text-center">
-        <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mb-2"></i>
-        <p class="text-gray-600">Loading device information...</p>
-      </div>
-    </div> -->
-
-    <!-- Error State -->
-    <!-- <div *ngIf="hasError && !isDataLoading" class="flex justify-center items-center py-8">
-      <div class="text-center">
-        <i class="pi pi-times-circle text-2xl text-red-500 mb-2"></i>
-        <p class="text-red-600 mb-3">{{ errorMessage }}</p>
-        <button pButton type="button"
-                class="p-button-sm p-button-outlined"
-                label="Retry"
-                icon="pi pi-refresh"
-                (click)="retryLoad()">
-        </button>
-      </div>
-    </div> -->
-
-    <!-- Device Information Content -->
-    <div *ngIf="!isDataLoading && !hasError">
-      <div *ngIf="hasDeviceInfo(); else noDeviceData">
-        <h3 class="text-lg font-medium text-gray-900 mb-4">Device Information</h3>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div *ngIf="deviceInfo.deviceId" class="flex flex-col">
-            <span class="font-medium text-gray-500">Device ID</span>
-            <span class="text-gray-900 mt-1">{{ deviceInfo.deviceId }}</span>
-          </div>
-
-          <div *ngIf="deviceInfo.deviceModel" class="flex flex-col">
-            <span class="font-medium text-gray-500">Device Model</span>
-            <span class="text-gray-900 mt-1">{{ deviceInfo.deviceModel }}</span>
-          </div>
-
-          <div *ngIf="deviceInfo.osVersion" class="flex flex-col">
-            <span class="font-medium text-gray-500">OS Version</span>
-            <span class="text-gray-900 mt-1">{{ deviceInfo.osVersion }}</span>
-          </div>
-
-          <div *ngIf="deviceInfo.appVersion" class="flex flex-col">
-            <span class="font-medium text-gray-500">App Version</span>
-            <span class="text-gray-900 mt-1">{{ deviceInfo.appVersion }}</span>
-          </div>
-
-          <div *ngIf="deviceInfo.registrationDate" class="flex flex-col">
-            <span class="font-medium text-gray-500">Registration Date</span>
-            <span class="text-gray-900 mt-1">{{ deviceInfo.registrationDate | date : "MMM d, y" : "Asia/Dhaka" }}</span>
-          </div>
-
-          <div *ngIf="deviceInfo.lastLogin" class="flex flex-col">
-            <span class="font-medium text-gray-500">Last Login</span>
-            <span class="text-gray-900 mt-1">{{ deviceInfo.lastLogin | date : "MMM d, y" : "Asia/Dhaka" }}</span>
-          </div>
-
-          <div *ngIf="deviceInfo.status" class="flex flex-col">
-            <span class="font-medium text-gray-500">Device Status</span>
-            <span class="text-gray-900 mt-1">
-              <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getStatusClasses(deviceInfo.status)">
-                {{ deviceInfo.status }}
-              </span>
-            </span>
-          </div>
-
-          <div *ngIf="deviceInfo.ipAddress" class="flex flex-col">
-            <span class="font-medium text-gray-500">IP Address</span>
-            <span class="text-gray-900 mt-1">{{ deviceInfo.ipAddress }}</span>
-          </div>
-        </div>
-
-        <div *ngIf="deviceInfo.deviceFingerprint" class="mt-6">
-          <span class="font-medium text-gray-500 block mb-2">Device Fingerprint</span>
-          <p class="text-gray-900 bg-gray-50 p-3 rounded font-monobreak-all">{{ deviceInfo.deviceFingerprint }}</p>
-        </div>
-      </div>
-
-      <ng-template #noDeviceData>
-        <div class="text-center py-12">
-          <i class="fi fi-tr-audit text-[2.5rem] mb-4 text-gray-400"></i>
-          <h3 class="text-lg font-medium text-gray-900 mb-2">No Device Information</h3>
-          <p class="text-gray-500">No device information available for this user.</p>
-        </div>
-      </ng-template>
+<div class="device-info-tab">
+  <!-- Loading Skeleton -->
+  <div *ngIf="isDataLoading" class="card p-0">
+    <p-skeleton height="40px" class="mb-3"></p-skeleton>
+    <div class="space-y-3">
+      <p-skeleton height="60px" *ngFor="let item of [1,2,3,4,5]"></p-skeleton>
     </div>
   </div>
+
+  <!-- Device Data Table -->
+  <ng-container *ngIf="!isDataLoading && hasDeviceData() && !hasError">
+    <div class="card p-0">
+      <p-table #dataTable [value]="deviceList" [lazy]="true" [lazyLoadOnInit]="false"
+        (onLazyLoad)="loadDeviceInfo($event)" [paginator]="true" [rows]="pageSize"
+        [rowsPerPageOptions]="[10, 20, 30, 50]" [totalRecords]="totalRecords"
+        [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+        class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} devices">
+
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Device ID</th>
+            <th>Device Type</th>
+            <th>Device Name</th>
+            <th>Device Model</th>
+            <th>OS Version</th>
+            <th>App Version</th>
+            <th>Status</th>
+            <th>Last Online</th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-device let-i="rowIndex">
+          <tr>
+            <td class='min-w-[150px]'>
+              <div class="font-medium">{{ device.deviceUniqueId || '-' }}</div>
+            </td>
+            <td class='min-w-[120px]'>{{ device.deviceType || '-' }}</td>
+            <td class='min-w-[150px]'>{{ device.deviceName || '-' }}</td>
+            <td class='min-w-[120px]'>{{ device.deviceModel || '-' }}</td>
+            <td class='min-w-[120px]'>
+              {{getOsVersion(device.deviceOS, device.deviceOsVersion) || '-'}}
+            </td>
+            <td class='min-w-[120px]'>{{ device.appVersion || '-' }}</td>
+            <td class='min-w-[120px]'>
+              <span [ngClass]="{'bg-red-100 text-red-800': device.isDeviceBlacklist, 'bg-green-100 text-green-800': !device.isDeviceBlacklist}"
+                  class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+                  {{ device.isDeviceBlacklist ? 'Blacklisted' : 'Active' }}
+              </span>
+            </td>
+            <td class="min-w-[140px]">
+              {{device.lastOnline || '-'}}
+              <!-- <div *ngIf="device.lastOnline">
+                {{ formatDate(device.lastOnline) }}
+                <small class="text-muted d-block">{{ formatTime(device.lastOnline) }}</small>
+              </div>
+              <span *ngIf="!device.lastOnline" class="text-muted">-</span> -->
+            </td>
+            <td class='min-w-[100px]'>
+              <button type="button" pButton
+                class="p-button-sm p-button-outlined p-button-plain rounded" label="View"
+                icon="pi pi-eye" (click)="viewDeviceDetails(device)"></button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </ng-container>
+
+  <!-- No Data State -->
+  <ng-container *ngIf="!isDataLoading && !hasError && !hasDeviceData()">
+    <div class="h-[400px] flex flex-col items-center justify-center">
+      <i class="fi fi-tr-mobile text-[2.5rem] mb-2"></i>
+      <h3 class="text-base font-medium">No Device Information Found</h3>
+      <span class="text-muted text-sm">No devices are registered for this user</span>
+    </div>
+  </ng-container>
+
+  <!-- Device Details Modal -->
+  <p-dialog [(visible)]="isModalVisible" [header]="'Device Details'" [modal]="true"
+    [closable]="true" [draggable]="false" [resizable]="true" [style]="{width: '700px'}"
+    [baseZIndex]="10000" (onHide)="closeModal()">
+
+    <div *ngIf="selectedDevice" class="device-details-modal">
+      <!-- Device Header -->
+      <div class="flex items-center mb-6 pb-4 border-b">
+        <div class="flex-1">
+          <h4 class="text-lg font-semibold text-gray-900">{{ selectedDevice.deviceName || 'Unknown Device' }}</h4>
+          <p class="text-sm text-gray-500">{{ selectedDevice.deviceUniqueId || '-' }}</p>
+        </div>
+        <div>
+          <span
+            [ngClass]="{'bg-red-100 text-red-800': selectedDevice.isDeviceBlacklist, 'bg-green-100 text-green-800': !selectedDevice.isDeviceBlacklist}"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+            {{ selectedDevice.isDeviceBlacklist ? 'Blacklisted' : 'Active' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Device Information Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-4">
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">Device Unique ID</label>
+            <p class="text-gray-900 break-all">{{ selectedDevice.deviceUniqueId || '-' }}</p>
+          </div>
+
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">Device Type</label>
+            <p class="text-gray-900">{{ selectedDevice.deviceType || '-' }}</p>
+          </div>
+
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">Device Name</label>
+            <p class="text-gray-900">{{ selectedDevice.deviceName || '-' }}</p>
+          </div>
+
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">Device Model</label>
+            <p class="text-gray-900">{{ selectedDevice.deviceModel || '-' }}</p>
+          </div>
+
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">Operating System</label>
+            <p class="text-gray-900">{{ selectedDevice.deviceOS || '-' }}</p>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">App Version</label>
+            <p class="text-gray-900">{{ selectedDevice.appVersion || '-' }}</p>
+          </div>
+
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">App Language</label>
+            <p class="text-gray-900">{{ selectedDevice.appLanguage || '-' }}</p>
+          </div>
+
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">IP Address</label>
+            <p class="text-gray-900">{{ selectedDevice.deviceIp || '-' }}</p>
+          </div>
+
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">Created Date</label>
+            <p class="text-gray-900">{{ formatDateTime(selectedDevice.createdDate) }}</p>
+          </div>
+
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">Last Active User</label>
+            <p class="text-gray-900">{{ selectedDevice.lastActiveUser || '-' }}</p>
+          </div>
+
+          <div class="device-info-item">
+            <label class="block text-sm font-medium text-gray-500 mb-1">Last Online</label>
+            <p class="text-gray-900">{{ selectedDevice.lastOnline || '-' }}</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </p-dialog>
 </div>
