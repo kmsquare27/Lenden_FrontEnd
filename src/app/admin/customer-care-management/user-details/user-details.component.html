@@ -24,12 +24,13 @@
           [icon]="showBalance ? 'pi pi-eye-slash' : 'pi pi-eye'"
           [disabled]="isLoading"
           (click)="toggleBalance()">
-          <span *ngIf="!showBalance && !isAnimating">Show Balance</span>
-          <p-skeleton *ngIf="isAnimating" width="6rem" height="1rem"></p-skeleton>
-          <span *ngIf="showBalance && !isAnimating"
+          <span *ngIf="!showBalance && !isAnimating"
+                pAnimate enterClass="fadein" leaveClass="fadeout">Show Balance</span>
+          <!-- <p-skeleton *ngIf="isAnimating" width="6rem" height="1rem"></p-skeleton> -->
+          <span *ngIf="showBalance"
                 pAnimate enterClass="fadein" leaveClass="fadeout"
                 class="animation-duration-300">
-            {{ balanceAmount }}
+            {{ balanceAmount | number:'1.2-2' }}
           </span>
         </button>
 

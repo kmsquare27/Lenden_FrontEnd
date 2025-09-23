@@ -101,7 +101,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(response => {
           if (response && response.responseCode == 'S100000') {
-            this.balanceAmount = response.data?.balance || '0.00';
+            this.balanceAmount = response.data?.cbsAccountBalance || '0.00';
             this.showBalance = true;
 
             this.balanceTimeout = setTimeout(() => {
