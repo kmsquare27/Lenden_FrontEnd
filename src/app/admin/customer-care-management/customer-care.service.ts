@@ -89,7 +89,7 @@ export class CustomerCareService {
     const url = this.configService.getEndpointFor(`${this.resourceUrl}/transaction/history/${userIdentity}`);
     const params = queryParams ? this.commonService.toQueryString(queryParams) : '';
     const fullUrl = params ? `${url}?${params}` : url;
-    return this.http.get(fullUrl, { observe: 'response' });
+    return this.http.get(fullUrl);
   }
 
   getProfileLimits(userIdentity: string | number): Observable<any> {
