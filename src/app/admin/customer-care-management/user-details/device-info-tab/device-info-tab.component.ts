@@ -55,8 +55,6 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           this.isDataLoading = false;
-          console.log(response);
-
           if (response && response.responseCode === 'S100000') {
             this.deviceList = response.data?.data || [];
             this.totalRecords = response.data?.totalItems || 0;
@@ -78,21 +76,6 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
           // this.alertService.showErrorMessage(this.errorMessage);
         }
       });
-  }
-
-  getStatusClasses(status: string): string {
-    switch (status?.toLowerCase()) {
-      case 'active':
-        return 'bg-green-100 text-green-800';
-      case 'inactive':
-        return 'bg-red-100 text-red-800';
-      case 'blocked':
-        return 'bg-red-100 text-red-800';
-      case 'suspended':
-        return 'bg-yellow-100 text-yellow-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
   }
 
   hasDeviceData(): boolean {
