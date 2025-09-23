@@ -54,7 +54,7 @@
         <ng-template pTemplate="header">
           <tr class="bg-[#EEF2FB]">
             <th class="border-y border-[#D9DDE3] p-3">SL</th>
-            <th *ngFor="let columnName of columnNames" class="border-y border-[#D9DDE3] p-3">
+            <th *ngFor="let columnName of columnNames" class="border-y border-[#D9DDE3] p-3 text-center">
               {{ columnName | keyToLabel }}
             </th>
           </tr>
@@ -62,7 +62,7 @@
         <ng-template pTemplate="body" let-rowData let-i="rowIndex">
           <tr class="{{ i % 2 === 0 ? 'bg-white' : 'bg-slate-500' }}">
             <td class="border-b border-[#D9DDE3] p-3">{{ i + 1 }}</td>
-            <td *ngFor="let rowValue of rowData; let j = index" class="border-b border-[#D9DDE3]p-3">
+            <td *ngFor="let rowValue of rowData; let j = index" class="border-b border-[#D9DDE3] p-3 text-right">
               {{ formatCellValue(rowValue, j) }}
             </td>
           </tr>
