@@ -10,6 +10,8 @@ import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { formatNumberWithFourDecimals } from '../../../shared/common/common.constant';
 import { CbsReportService } from '../cbs-report.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { sortBy } from 'lodash';
 
 @Component({
   selector: 'app-statement',
@@ -65,6 +67,7 @@ export class StatementComponent implements OnDestroy {
     private alertService: AlertService,
     private formBuilder: FormBuilder,
     private datePipe: DatePipe,
+    private commonService: CommonService,
     private ngZone: NgZone
   ) {}
 
@@ -146,18 +149,20 @@ export class StatementComponent implements OnDestroy {
       return;
     }
     const userIdentity = this.statementForm.value.userIdentity;
+    const startDate = this.formatDateWithTime(
+      this.statementForm.value.startDate,
+      '00:00:00'
+    );
+    const endDate = this.formatDateWithCurrentTime(
+      this.statementForm.value.endDate
+    );
 
     this.cbsReportService
-      .exportStatementReport(
-        userIdentity,
-        {
-          startDate: this.formattedStartDate,
-          endDate: this.formattedEndDate
-        }
-      )
-      .pipe(
-        takeUntil(this.destroy$)
-      )
+      .exportStatementReport(userIdentity, {
+        startDate: startDate,
+        endDate: endDate,
+      })
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
           if (res.byteLength == 79) {
@@ -223,70 +228,90 @@ export class StatementComponent implements OnDestroy {
     this.totalRecords = 0;
     this.currentPage = 0;
 
-    const userIdentity = this.statementForm.value.userIdentity;
-    const startDate = this.formatDateWithTime(this.statementForm.value.startDate, '00:00:00');
-    const endDate = this.formatDateWithCurrentTime(this.statementForm.value.endDate);
+    // Reset query pagination to first page
+    this.query = new QueryModel(0, this.pageSize);
 
-    // Store search parameters for pagination
+    const userIdentity = this.statementForm.value.userIdentity;
+    const startDate = this.formatDateWithTime(
+      this.statementForm.value.startDate,
+      '00:00:00'
+    );
+    const endDate = this.formatDateWithCurrentTime(
+      this.statementForm.value.endDate
+    );
+
     this.searchParams = {
       userIdentity,
       startDate,
-      endDate
+      endDate,
     };
 
-    // Load both account statement and first page of transaction history in parallel
     const initialPaginationQuery = new QueryModel(0, this.pageSize);
 
     forkJoin({
-      accountStatement: this.cbsReportService.getAccountStatementSummary(userIdentity, {
-        startDate,
-        endDate
-      }),
+      accountStatement: this.cbsReportService.getAccountStatementSummary(
+        userIdentity,
+        {
+          startDate,
+          endDate,
+        }
+      ),
       transactionHistory: this.cbsReportService.getUserTransactionHistory(
         userIdentity,
         startDate,
         endDate,
-        initialPaginationQuery
-      )
-    }).pipe(
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (results) => {
-        this.isLoadingStatement = false;
-        this.isLoadingHistory = false;
-
-        // Handle account statement
-        if (results.accountStatement && results.accountStatement.data) {
-          this.statementData = results.accountStatement.data;
-        } else {
-          this.statementData = null;
+        {
+          page: initialPaginationQuery.pageNumber,
+          size: initialPaginationQuery.pageSize,
+          sortBy: initialPaginationQuery.sortBy,
+          sortOrder: initialPaginationQuery.sortOrder,
         }
+      ),
+    })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (results) => {
+          this.isLoadingStatement = false;
+          this.isLoadingHistory = false;
 
-        // Handle transaction history
-        if (results.transactionHistory && results.transactionHistory.data && results.transactionHistory.data.data) {
-          const data = results.transactionHistory.data;
-          this.transactionHistory = data.data;
-          this.totalRecords = data.totalItems || 0;
-          this.hasHistoryError = false;
-        } else {
+          // Handle account statement
+          if (results.accountStatement && results.accountStatement.data) {
+            this.statementData = results.accountStatement.data;
+          } else {
+            this.statementData = null;
+          }
+
+          // Handle transaction history
+          if (
+            results.transactionHistory &&
+            results.transactionHistory.data &&
+            results.transactionHistory.data.data
+          ) {
+            const data = results.transactionHistory.data;
+            this.transactionHistory = data.data;
+            this.totalRecords = data.totalItems || 0;
+            this.currentPage = data.currentPage || 0;
+            this.pageSize = data.pageSize || 10;
+            this.hasHistoryError = false;
+          } else {
+            this.transactionHistory = [];
+            this.totalRecords = 0;
+            this.hasHistoryError = false;
+          }
+        },
+        error: (err) => {
+          this.isLoadingStatement = false;
+          this.isLoadingHistory = false;
+          this.statementData = null;
           this.transactionHistory = [];
           this.totalRecords = 0;
-          this.hasHistoryError = false;
-        }
-      },
-      error: (err) => {
-        this.isLoadingStatement = false;
-        this.isLoadingHistory = false;
-        this.statementData = null;
-        this.transactionHistory = [];
-        this.totalRecords = 0;
-        this.hasHistoryError = true;
-        // this.alertService.showCommonAlertMessage(
-        //   err.error?.responseMessage || 'Error loading statement',
-        //   err.error?.responseCode || 'ERROR'
-        // );
-      }
-    });
+          this.hasHistoryError = true;
+          // this.alertService.showCommonAlertMessage(
+          //   err.error?.responseMessage || 'Error loading statement',
+          //   err.error?.responseCode || 'ERROR'
+          // );
+        },
+      });
   }
 
   loadTransactionHistory(event?: LazyLoadEvent) {
@@ -296,54 +321,56 @@ export class StatementComponent implements OnDestroy {
 
     this.isLoadingHistory = true;
 
-    // Handle lazy load event or default values
-    const page = event ? Math.floor((event.first || 0) / (event.rows || 10)) : 0;
-    const pageSize = event?.rows || this.pageSize;
+    if (event) {
+      this.query = {
+        ...this.commonService.getPaginationQuery(event, this.query),
+      };
+      // Update current page and page size from the query object that getPaginationQuery calculated
+      this.currentPage = this.query.pageNumber;
+      this.pageSize = this.query.pageSize;
+    }
 
-    this.currentPage = page;
-    this.pageSize = pageSize;
+    this.cbsReportService
+      .getUserTransactionHistory(
+        this.searchParams.userIdentity,
+        this.searchParams.startDate,
+        this.searchParams.endDate,
+        {
+          page: this.query.pageNumber,
+          size: this.query.pageSize,
+          sortBy: this.query.sortBy,
+          sortOrder: this.query.sortOrder,
+        }
+      )
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (result) => {
+          this.isLoadingHistory = false;
 
-    const paginationQuery = new QueryModel(page, pageSize);
-
-    this.cbsReportService.getUserTransactionHistory(
-      this.searchParams.userIdentity,
-      this.searchParams.startDate,
-      this.searchParams.endDate,
-      paginationQuery
-    ).pipe(
-      takeUntil(this.destroy$)
-    ).subscribe({
-      next: (result) => {
-        this.isLoadingHistory = false;
-
-        if (result && result.data) {
-          this.transactionHistory = result.data;
-          this.totalRecords = result.totalItems || 0;
-          this.hasHistoryError = false;
-          console.log(this.transactionHistory, result);
-
-        } else {
+          if (result && result.data) {
+            this.transactionHistory = result.data?.data || [];
+            this.totalRecords = result.data.totalItems || 0;
+            this.currentPage = result.data.currentPage || 0;
+            this.pageSize = result.data.pageSize || 10;
+            this.hasHistoryError = false;
+            // console.log(this.transactionHistory, result);
+          } else {
+            this.transactionHistory = [];
+            this.totalRecords = 0;
+            this.hasHistoryError = false;
+          }
+        },
+        error: (err) => {
+          this.isLoadingHistory = false;
           this.transactionHistory = [];
           this.totalRecords = 0;
-          this.hasHistoryError = false;
-        }
-      },
-      error: (err) => {
-        this.isLoadingHistory = false;
-        this.transactionHistory = [];
-        this.totalRecords = 0;
-        this.hasHistoryError = true;
-        // this.alertService.showCommonAlertMessage(
-        //   err.error?.responseMessage || 'Error loading transaction history',
-        //   err.error?.responseCode || 'ERROR'
-        // );
-      }
-    });
-  }
-
-  retryLoadHistory() {
-    this.hasHistoryError = false;
-    this.loadTransactionHistory();
+          this.hasHistoryError = true;
+          // this.alertService.showCommonAlertMessage(
+          //   err.error?.responseMessage || 'Error loading transaction history',
+          //   err.error?.responseCode || 'ERROR'
+          // );
+        },
+      });
   }
 
   combineDateTime(date: string, time: string): Date | null {

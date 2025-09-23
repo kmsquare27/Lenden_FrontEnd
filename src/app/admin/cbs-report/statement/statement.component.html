@@ -327,21 +327,24 @@
     <ng-container *ngIf="!isLoadingHistory && transactionHistory && transactionHistory.length > 0">
       <p-table
         [value]="transactionHistory"
-        [responsiveLayout]="'scroll'"
+        [scrollable]="true"
+        scrollHeight="550px"
         [lazy]="true"
         [lazyLoadOnInit]="false"
         [paginator]="true"
         [rows]="pageSize"
+        [first]="currentPage * pageSize"
         [totalRecords]="totalRecords"
         [loading]="false"
         [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
         [showCurrentPageReport]="true"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-        (onLazyLoad)="loadTransactionHistory($event)">
+        (onLazyLoad)="loadTransactionHistory($event)"
+        >
         <ng-template pTemplate="header">
           <tr>
-            <th>SL</th>
-            <th>Date & Time</th>
+            <th pFrozenColumn>SL</th>
+            <th pFrozenColumn>Date & Time</th>
             <th>Transaction Type</th>
             <th>From Account</th>
             <th>To Account</th>
@@ -354,18 +357,18 @@
         </ng-template>
         <ng-template pTemplate="body" let-row>
           <tr>
-            <td>{{ row.serialNumber }}</td>
-            <td class="min-w-[120px]">
-            {{ row?.dateTime | date : "MMM d, y" : "Asia/Dhaka" }}
-            <small class="text-muted d-block">
-              {{ row?.dateTime | date : "h:mm a" : "Asia/Dhaka" }}
-            </small>
+            <td pFrozenColumn>{{ row.serialNumber }}</td>
+            <td class="min-w-[120px]" pFrozenColumn>
+              {{ row?.dateTime | date : "MMM d, y" : "Asia/Dhaka" }}
+              <small class="text-muted d-block">
+                {{ row?.dateTime | date : "h:mm a" : "Asia/Dhaka" }}
+              </small>
             </td>
-            <td class="min-w-[120px]">{{ row.transactionType || '--' }}</td>
-            <td class="min-w-[120px]">{{ row.fromAccount || '--' }}</td>
-            <td class="min-w-[120px]">{{ row.toAccount || '--' }}</td>
-            <td class="min-w-[120px]">{{ row.transactionId || '--' }}</td>
-            <td class="min-w-[120px]">{{ row.description || '--' }}</td>
+            <td class="min-w-[150px]">{{ row.transactionType || '--' }}</td>
+            <td class="min-w-[150px]">{{ row.fromAccount || '--' }}</td>
+            <td class="min-w-[150px]">{{ row.toAccount || '--' }}</td>
+            <td class="min-w-[150px]">{{ row.transactionId || '--' }}</td>
+            <td class="min-w-[150px]">{{ row.description || '--' }}</td>
             <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.debitAmount) || '--' }}</td>
             <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.creditAmount) }}</td>
             <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.balance) }}</td>
