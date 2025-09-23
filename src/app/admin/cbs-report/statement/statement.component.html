@@ -188,18 +188,10 @@
           </div>
           <div class="flex">
             <div class="w-64 flex-shrink-0">
-              <label class="font-medium text-gray-700">Currency: </label>
-            </div>
-            <div class="flex-1">
-              <span class="text-gray-900">{{ statementData.currency || '--' }}</span>
-            </div>
-          </div>
-          <div class="flex">
-            <div class="w-64 flex-shrink-0">
               <label class="font-medium text-gray-700">Account Opening Date: </label>
             </div>
             <div class="flex-1">
-              <span class="text-gray-900">{{ statementData.accountOpeningDate || '--' }}</span>
+              <span class="text-gray-900">{{ statementData.accountOpeningDate | date: 'mediumDate' }}</span>
             </div>
           </div>
           <div class="flex">
@@ -225,6 +217,14 @@
               <ng-template #noDateRange>
                 <span class="text-gray-900">--</span>
               </ng-template>
+            </div>
+          </div>
+          <div class="flex">
+            <div class="w-64 flex-shrink-0">
+              <label class="font-medium text-gray-700">Currency: </label>
+            </div>
+            <div class="flex-1 text-right">
+              <span class="text-gray-900">{{ statementData.currency || '--' }}</span>
             </div>
           </div>
           <div class="flex">
@@ -269,7 +269,7 @@
   </div>
 </ng-container>
 
-<ng-container *ngIf="(isLoadingHistory || (transactionHistory && transactionHistory?.length > 0))">
+<ng-container *ngIf="(isLoadingHistory || (transactionHistory && transactionHistory?.length > 0)); else noData">
   <div class="bg-[#E7EBF8] p-2 px-3 rounded-lg rounded-b-none mt-3">
     <h4 class="text-lg font-semibold text-gray-800">Transaction History</h4>
   </div>
@@ -384,6 +384,12 @@
         </ng-template>
       </p-table>
     </ng-container>
-
   </div>
 </ng-container>
+<ng-template #noData>
+  <div class="h-[400px] flex flex-col items-center justify-center">
+      <i class="fi fi-tr-audit text-[2.5rem] mb-2"></i>
+      <h3 class="text-base font-medium">Search for Account Statement</h3>
+        <span class="text-muted text-sm">Enter a phone number, Start Date and End Date to view Account Statement</span>
+    </div>
+</ng-template>
