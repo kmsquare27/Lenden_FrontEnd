@@ -29,6 +29,7 @@ import { StatementComponent } from './statement/statement.component';
 import { TrailBalanceFormComponent } from './trail-balance/trail-balance-form/trail-balance-form.component';
 import { TrailBalanceListComponent } from './trail-balance/trail-balance-list/trail-balance-list.component';
 import { StatisticalDashboardComponent } from './statistical-dashboard/statistical-dashboard.component';
+import { ReportDownloadComponent } from './report-download/report-download.component';
 
 @NgModule({
   declarations: [
@@ -52,6 +53,7 @@ import { StatisticalDashboardComponent } from './statistical-dashboard/statistic
     PsdReportGovernmentPaymentComponent,
     EODComponent,
     StatisticalDashboardComponent,
+    ReportDownloadComponent,
   ],
   imports: [
     CommonModule,
