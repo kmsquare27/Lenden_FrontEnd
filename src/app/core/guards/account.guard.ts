@@ -1,5 +1,5 @@
-import { Injectable, isDevMode } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { Injectable } from '@angular/core';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, CanActivate } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { map, Observable } from 'rxjs';
 import { AccountService } from 'src/app/auth/account.service';
@@ -8,7 +8,7 @@ import { StateStorageService } from '../services/state-storage.service';
 @Injectable({
   providedIn: 'root'
 })
-export class AccountGuard  {
+export class AccountGuard implements CanActivate {
   constructor(
     private router: Router,
     private messageService: MessageService,
@@ -21,7 +21,7 @@ export class AccountGuard  {
       map((res: any) => {
         const account = res?.data;
         if (account) {
-          const authorities = route.data['authorities'];          
+          const authorities = route.data['authorities'];
           if (!authorities || authorities.length === 0 || this.accountService.hasAnyAuthority(account, authorities)) {
             return true;
           }
@@ -37,5 +37,5 @@ export class AccountGuard  {
       })
     );
   }
-  
+
 }
