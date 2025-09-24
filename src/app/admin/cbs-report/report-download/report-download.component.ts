@@ -43,7 +43,7 @@ export class ReportDownloadComponent implements OnInit {
       fileCount: 57,
       icon: 'pi pi-folder',
       items: [
-        { id: 'doc1', name: 'Document1', type: 'file', icon: 'pi pi-file-pdf', downloadUrl: 'api/reports/documents/doc1' },
+        { id: 'doc1', name: 'Lorem ipsum dolor, sit amet consectetur adipisicing elit. Provident reiciendis facilis, dolorum ut itaque ipsum deserunt sapiente dolorem hic dolores numquam, mollitia corrupti, aut minima. Magnam laboriosam consectetur possimus unde.', type: 'file', icon: 'pi pi-file-pdf', downloadUrl: 'api/reports/documents/doc1' },
         { id: 'photo1', name: 'Photo1', type: 'file', icon: 'pi pi-image', downloadUrl: 'api/reports/photos/photo1' },
         { id: 'sheet1', name: 'Spreadsheet1', type: 'file', icon: 'pi pi-file-excel', downloadUrl: 'api/reports/spreadsheets/sheet1' }
       ]
@@ -54,7 +54,7 @@ export class ReportDownloadComponent implements OnInit {
       fileCount: 907,
       icon: 'pi pi-folder',
       items: [
-        { id: 'vacation1', name: 'Vacation2023', type: 'file', icon: 'pi pi-image', downloadUrl: 'api/reports/photos/vacation1' },
+        { id: 'vacation1', name: 'Lorem ipsum dolor, sit amet consectetur adipisicing elit. Provident reiciendis facilis, dolorum ut itaque ipsum deserunt sapiente dolorem hic dolores numquam, mollitia corrupti, aut minima. Magnam laboriosam consectetur possimus unde.', type: 'file', icon: 'pi pi-image', downloadUrl: 'api/reports/photos/vacation1' },
         { id: 'family1', name: 'Family', type: 'file', icon: 'pi pi-image', downloadUrl: 'api/reports/photos/family1' }
       ]
     },
@@ -214,5 +214,9 @@ export class ReportDownloadComponent implements OnInit {
 
   get files(): FileItem[] {
     return this.currentItems.filter(item => item.type === 'file');
+  }
+
+  isTextTruncated(text: string, maxLength: number = 24): boolean {
+    return text.length > maxLength;
   }
 }

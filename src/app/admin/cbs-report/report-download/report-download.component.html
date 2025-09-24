@@ -22,27 +22,34 @@
     <!-- Folders Section -->
     <div *ngIf="folders.length > 0" class="mb-6">
       <h3 class="text-lg font-medium text-gray-700 mb-4">Folders</h3>
-      <div class="flex gap-4">
+      <div class="flex flex-wrap gap-4">
         <div
           *ngFor="let folder of folders"
-          class="file-item folder-item p-4 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer"
+          class="file-item folder-item w-36 h-40 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer flex flex-col items-center justify-between"
           (click)="onItemClick(folder)">
 
           <!-- Folder Icon with Badge -->
-          <div class="relative mb-3">
-            <div class="folder-icon-container">
-              <i class="pi pi-folder !text-5xl text-blue-400"></i>
+          <div class="relative mb-2 flex-shrink-0">
+            <div class="folder-icon-container text-center">
+              <i class="pi pi-folder !text-4xl text-blue-400"></i>
               <!-- File Count Badge -->
-              <div class="absolute -top-2 -right-2 bg-blue-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center font-medium">
+              <div class="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium text-[10px]">
                 {{ folder.fileCount }}
               </div>
             </div>
           </div>
 
           <!-- Folder Name -->
-          <div class="folder-info">
-            <h4 class="font-medium text-gray-800 text-sm mb-1 truncate">{{ folder.name }}</h4>
-            <p class="text-xs text-gray-500">{{ folder.fileCount }} files</p>
+          <div class="folder-info w-full text-center flex-grow flex flex-col justify-end">
+            <h4
+              class="font-medium text-gray-800 text-xs leading-tight mb-1 overflow-hidden line-clamp-2"
+              [attr.title]="isTextTruncated(folder.name) ? folder.name : null"
+              [pTooltip]="isTextTruncated(folder.name) ? folder.name : ''"
+              [tooltipDisabled]="!isTextTruncated(folder.name)"
+              tooltipPosition="top">
+              {{ folder.name }}
+            </h4>
+            <p class="text-[10px] text-gray-500">{{ folder.fileCount }} files</p>
           </div>
         </div>
       </div>
@@ -51,15 +58,15 @@
     <!-- Files Section -->
     <div *ngIf="files.length > 0">
       <h3 class="text-lg font-medium text-gray-700 mb-4">Files</h3>
-      <div class="flex gap-4">
+      <div class="flex flex-wrap gap-4">
         <div
           *ngFor="let file of files"
-          class="file-item file-card p-4 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer"
+          class="file-item file-card w-36 h-40 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer flex flex-col items-center justify-between"
           (click)="onItemClick(file)">
 
           <!-- File Icon -->
-          <div class="file-icon-container mb-3">
-            <i [class]="file.icon" class="!text-5xl text-gray-400"></i>
+          <div class="file-icon-container mb-2 flex-shrink-0 text-center">
+            <i [class]="file.icon" class="!text-4xl text-gray-400"></i>
             <!-- File Type Badge -->
             <!-- <div class="mt-2">
               <p-tag
@@ -71,8 +78,13 @@
           </div>
 
           <!-- File Name -->
-          <div class="file-info">
-            <h4 class="font-medium text-gray-800 text-sm truncate" [title]="getDisplayFileName(file)">
+          <div class="file-info w-full text-center flex-grow flex flex-col justify-end">
+            <h4
+              class="font-medium text-gray-800 text-xs leading-tight overflow-hidden line-clamp-2"
+              [attr.title]="isTextTruncated(getDisplayFileName(file)) ? getDisplayFileName(file) : null"
+              [pTooltip]="isTextTruncated(getDisplayFileName(file)) ? getDisplayFileName(file) : ''"
+              [tooltipDisabled]="!isTextTruncated(getDisplayFileName(file))"
+              tooltipPosition="top">
               {{ getDisplayFileName(file) }}
             </h4>
           </div>
