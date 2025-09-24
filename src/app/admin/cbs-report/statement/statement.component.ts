@@ -12,7 +12,6 @@ import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { formatNumberWithFourDecimals } from '../../../shared/common/common.constant';
 import { CbsReportService } from '../cbs-report.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { sortBy } from 'lodash';
 
 @Component({
   selector: 'app-statement',
@@ -40,11 +39,6 @@ export class StatementComponent implements OnDestroy {
   formattedEndDate: string = '';
   query = new QueryModel(0, 10);
 
-  userTypeList = [
-    { id: 'customer', name: 'Customer' },
-    { id: 'merchant', name: 'Merchant' },
-  ];
-
   today: Date = new Date();
 
   statementData: any = null;
@@ -60,7 +54,6 @@ export class StatementComponent implements OnDestroy {
   currentPage: number = 0;
   pageSize: number = 10;
 
-  // Store search parameters for pagination
   searchParams: any = null;
 
   constructor(
@@ -177,9 +170,10 @@ export class StatementComponent implements OnDestroy {
     }
 
     // Validate date range before proceeding with export
-    if (!this.validateDateRange()) {
-      return;
-    }
+    // if (!this.validateDateRange()) {
+    //   return;
+    // }
+
     const userIdentity = this.statementForm.value.userIdentity;
     const startDate = this.formatDateWithTime(
       this.statementForm.value.startDate,

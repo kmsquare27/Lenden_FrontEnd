@@ -386,7 +386,7 @@
     </ng-container>
   </div>
 </ng-container>
-<ng-container *ngIf="!statementData && !(transactionHistory || transactionHistory?.length === 0)">
+<ng-container *ngIf="!isLoadingHistory && !isLoadingStatement && !statementData && !(transactionHistory || transactionHistory?.length === 0)">
   <div class="h-[400px] flex flex-col items-center justify-center">
       <i class="fi fi-tr-audit text-[2.5rem] mb-2"></i>
       <h3 class="text-base font-medium">Search for Account Statement</h3>
