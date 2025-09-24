@@ -220,12 +220,7 @@ export class StatementComponent implements OnDestroy {
   }
 
   downloadFile(res: any) {
-    const userType =
-      this.statementForm?.value.userType === 'merchant'
-        ? 'Merchant'
-        : 'Customer';
-    const fileName =
-      userType + `-${this.statementForm?.value.userIdentity}-Statement Report`;
+    const fileName = `${this.statementForm?.value.userIdentity}-Account-Statement Report`;
     const blob = new Blob([res], { type: 'application/pdf' });
     const file = new File([blob], fileName + '.pdf', {
       type: 'application/pdf',
