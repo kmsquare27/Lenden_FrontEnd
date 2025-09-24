@@ -1,11 +1,11 @@
 <div class="col-12">
   <div class="card">
-    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
-      <div class="limit-list-header__title col-6 text-left">
+    <section class="limit-list-header flex justify-between items-center mb-2">
+      <div class="limit-list-header__title text-left text-2xl">
         <h3>Income Statement</h3>
       </div>
-      <div class="user-list-header__action col-6 text-right">
-        <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!listLength" (click)="downloadXlsx()">
+      <div class="user-list-header__action text-right">
+        <button pBut class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!listLength" (click)="downloadXlsx()">
           Export
         </button>
       </div>
