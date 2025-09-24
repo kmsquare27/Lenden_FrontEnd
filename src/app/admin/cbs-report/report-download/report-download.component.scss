@@ -1,0 +1,144 @@
+.file-manager-container {
+  background-color: #f8fafc;
+  min-height: 100vh;
+
+  .file-manager-header {
+    border-bottom: 1px solid #e2e8f0;
+
+    h2 {
+      color: #1e293b;
+      margin: 0;
+    }
+  }
+
+  .file-manager-content {
+    padding: 1.5rem;
+  }
+
+  .file-item {
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
+    &:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      transform: translateY(-1px);
+    }
+
+    &.folder-item {
+      .folder-icon-container {
+        position: relative;
+        text-align: center;
+
+        .pi-folder {
+          color: #60a5fa;
+        }
+      }
+
+      .folder-info {
+        text-align: center;
+
+        h4 {
+          font-weight: 500;
+          color: #374151;
+          margin-bottom: 4px;
+        }
+
+        p {
+          color: #6b7280;
+          font-size: 0.75rem;
+        }
+      }
+    }
+
+    &.file-card {
+      .file-icon-container {
+        text-align: center;
+
+        i {
+          color: #9ca3af;
+
+          &.pi-file-pdf {
+            color: #dc2626;
+          }
+
+          &.pi-file-word {
+            color: #2563eb;
+          }
+
+          &.pi-file-excel {
+            color: #059669;
+          }
+
+          &.pi-image {
+            color: #d97706;
+          }
+
+          &.pi-file {
+            color: #6b7280;
+          }
+        }
+      }
+
+      .file-info {
+        text-align: center;
+
+        h4 {
+          font-weight: 500;
+          color: #374151;
+          font-size: 0.875rem;
+        }
+      }
+    }
+  }
+
+  // Custom styles for PrimeNG tags
+  ::ng-deep .p-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  // Responsive adjustments
+  @media (max-width: 768px) {
+    .file-manager-content {
+      padding: 1rem;
+    }
+
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// Custom styles for breadcrumb
+.file-manager-header {
+  .flex.items-center {
+    .p-button {
+      &.p-button-text {
+        color: #6b7280;
+
+        &:hover {
+          background-color: #f3f4f6;
+          color: #374151;
+        }
+      }
+    }
+  }
+}
+
+// Empty state styles
+.text-center {
+  .pi-folder-open {
+    color: #d1d5db;
+  }
+}

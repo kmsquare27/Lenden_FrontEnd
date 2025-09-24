@@ -1,1 +1,90 @@
-<p>report-download works!</p>
+<div class="file-manager-container">
+  <!-- Header -->
+  <div class="file-manager-header p-4 bg-white border-b">
+    <!-- Breadcrumb Navigation -->
+    <div class="flex items-center mb-4" *ngIf="currentPath.length > 0">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-arrow-left"
+        class="p-button-text p-button-sm"
+        (click)="navigateUp()"
+        pTooltip="Go Back" [label]="getCurrentPathString()">
+      </button>
+    </div>
+
+    <h2 class="text-xl font-semibold text-gray-800 mb-2">
+      {{ currentPath.length > 0 ? currentPath[currentPath.length - 1] : 'Files' }}
+    </h2>
+  </div>
+
+  <div class="file-manager-content p-4">
+    <!-- Folders Section -->
+    <div *ngIf="folders.length > 0" class="mb-6">
+      <h3 class="text-lg font-medium text-gray-700 mb-4">Folders</h3>
+      <div class="flex gap-4">
+        <div
+          *ngFor="let folder of folders"
+          class="file-item folder-item p-4 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer"
+          (click)="onItemClick(folder)">
+
+          <!-- Folder Icon with Badge -->
+          <div class="relative mb-3">
+            <div class="folder-icon-container">
+              <i class="pi pi-folder !text-5xl text-blue-400"></i>
+              <!-- File Count Badge -->
+              <div class="absolute -top-2 -right-2 bg-blue-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center font-medium">
+                {{ folder.fileCount }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Folder Name -->
+          <div class="folder-info">
+            <h4 class="font-medium text-gray-800 text-sm mb-1 truncate">{{ folder.name }}</h4>
+            <p class="text-xs text-gray-500">{{ folder.fileCount }} files</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Files Section -->
+    <div *ngIf="files.length > 0">
+      <h3 class="text-lg font-medium text-gray-700 mb-4">Files</h3>
+      <div class="flex gap-4">
+        <div
+          *ngFor="let file of files"
+          class="file-item file-card p-4 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer"
+          (click)="onItemClick(file)">
+
+          <!-- File Icon -->
+          <div class="file-icon-container mb-3">
+            <i [class]="file.icon" class="!text-5xl text-gray-400"></i>
+            <!-- File Type Badge -->
+            <!-- <div class="mt-2">
+              <p-tag
+                [value]="getDisplayExtension(file)"
+                [severity]="getFileTypeSeverity(getDisplayExtension(file))"
+                styleClass="text-xs font-medium">
+              </p-tag>
+            </div> -->
+          </div>
+
+          <!-- File Name -->
+          <div class="file-info">
+            <h4 class="font-medium text-gray-800 text-sm truncate" [title]="getDisplayFileName(file)">
+              {{ getDisplayFileName(file) }}
+            </h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="currentItems.length === 0" class="text-center py-12">
+      <i class="pi pi-folder-open text-6xl text-gray-300 mb-4"></i>
+      <h3 class="text-lg font-medium text-gray-500 mb-2">This folder is empty</h3>
+      <p class="text-gray-400">No files or folders to display</p>
+    </div>
+  </div>
+</div>
