@@ -178,7 +178,7 @@ export class AggregatorTransactionReportComponent {
           content: content,
           isRemarks: isRemarks,
         },
-        header: isRemarks ? 'Remarks' : 'Aggregator Transaction Report Details',
+        header: isRemarks ? 'Remarks' : 'Biller Additional Information',
         width: '600px',
         contentStyle: { overflow: 'auto' },
         baseZIndex: 10000,

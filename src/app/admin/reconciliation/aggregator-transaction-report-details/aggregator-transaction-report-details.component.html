@@ -9,12 +9,14 @@
       <thead>
         <tr>
           <th>Title</th>
+          <th>Key</th>
           <th>Value</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let item of aggregatorDetails | keyvalue">
           <td>{{ item.key | cameltoTitleCase}}</td>
+          <td>{{ item.key }}</td>
           <td>{{ item.value }}</td>
         </tr>
       </tbody>

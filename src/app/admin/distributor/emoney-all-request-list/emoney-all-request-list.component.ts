@@ -1,15 +1,15 @@
 import { HttpClient } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  UserType,
 } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -18,14 +18,16 @@ import { EmoneyService } from '../../emoney/emoney.service';
 import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 
+const ITEMS_PER_PAGE = 100;
+
 @Component({
   selector: 'app-emoney-all-request-list',
   templateUrl: './emoney-all-request-list.component.html',
   styleUrls: ['./emoney-all-request-list.component.scss'],
   providers: [DialogService],
 })
-export class EmoneyAllRequestListComponent {
-  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
+export class EmoneyAllRequestListComponent implements OnInit {
+  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
   requestList: any[] = [];
   isLoading = false;
   predicate = 'id';
@@ -60,6 +62,7 @@ export class EmoneyAllRequestListComponent {
 
   ngOnInit(): void {
     this.getBankList();
+    this.getList();
   }
 
   setMinMaxDate() {
@@ -69,7 +72,7 @@ export class EmoneyAllRequestListComponent {
   }
 
   protected getList() {
-    this.queryModel.userType = 4;
+    this.queryModel.userType = UserType.DISTRIBUTOR;
     this.emoneyService.queryAll(this.queryModel).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
@@ -109,7 +112,7 @@ export class EmoneyAllRequestListComponent {
       (this.queryModel.fromDate && this.queryModel.toDate)
     ) {
       this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
+      this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
       op.hide();
     }
@@ -118,7 +121,7 @@ export class EmoneyAllRequestListComponent {
   protected onReset(op: OverlayPanel, event: Event) {
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
-    this.queryModel = new IEmoneyRequestFilter(0, 10);
+    this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
   }
@@ -254,7 +257,7 @@ export class EmoneyAllRequestListComponent {
     this.emoneyService.exportRequestHistory(this.queryModel).subscribe({
       next: (res: any) => {
         this.downloadFile(res);
-        this.queryModel.pageSize = 10;
+        this.queryModel.pageSize = ITEMS_PER_PAGE;
         if (res.body.responseCode !== 'S100000') {
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
@@ -263,7 +266,7 @@ export class EmoneyAllRequestListComponent {
         }
       },
       error: (err: any) => {
-        console.log(err);
+        // console.log(err);
         this.alertService.showCommonAlertMessage(
           err.error.responseMessage,
           err.error.responseCode
