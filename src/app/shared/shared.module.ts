@@ -11,11 +11,12 @@ import { SafeHtmlPipePipe } from './pipes/safe-html-pipe.pipe';
 import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
 import { TruncateCopyDirective } from './directives/truncate-copy.directive';
 import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.component';
+import { DateTimeDisplayComponent } from './components/date-time-display/date-time-display.component';
 
 @NgModule({
-  declarations: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective, TooltipTextComponent],
+  declarations: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective, TooltipTextComponent, DateTimeDisplayComponent],
   imports: [UIComponentModule, CommonModule, BreadcrumbModule],
-  exports: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective, TooltipTextComponent],
+  exports: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective, TooltipTextComponent, DateTimeDisplayComponent],
   providers: [MessageService],
 })
 export class SharedModule {}
