@@ -32,8 +32,8 @@
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
-        <th>SL</th>
-        <th>Trx Ref.</th>
+        <th pFrozenColumn>SL</th>
+        <th pFrozenColumn>Trx Ref.</th>
         <th>From A/C</th>
         <th>To A/C</th>
         <th>Requester Name</th>
@@ -49,8 +49,8 @@
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
       <tr>
-        <td>{{ i + 1 }}</td>
-        <td class="min-w-[150px]">
+        <td pFrozenColumn>{{ i + 1 }}</td>
+        <td pFrozenColumn class="min-w-[150px]">
           <span [appTruncateCopy]="request?.tnxRefNo" [truncateLength]="30"></span>
         </td>
         <td class="min-w-[150px]">
