@@ -10,11 +10,12 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { SafeHtmlPipePipe } from './pipes/safe-html-pipe.pipe';
 import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
 import { TruncateCopyDirective } from './directives/truncate-copy.directive';
+import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.component';
 
 @NgModule({
-  declarations: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective],
+  declarations: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective, TooltipTextComponent],
   imports: [UIComponentModule, CommonModule, BreadcrumbModule],
-  exports: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective],
+  exports: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective, TooltipTextComponent],
   providers: [MessageService],
 })
 export class SharedModule {}
