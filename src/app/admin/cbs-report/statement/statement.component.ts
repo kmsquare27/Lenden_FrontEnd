@@ -403,11 +403,11 @@ export class StatementComponent implements OnDestroy {
     this.hasHistoryError = false;
     this.totalRecords = 0;
     this.currentPage = 0;
-    this.pageSize = 10;
+    this.pageSize = this.pageSize;
     this.isLoadingStatement = false;
     this.isLoadingHistory = false;
     this.searchParams = null;
-    this.query = new QueryModel(0, 10);
+    this.query = new QueryModel(0, this.pageSize);
     this.maxFromDate = new Date();
     this.minFromDate = null;
     this.maxToDate = new Date();
