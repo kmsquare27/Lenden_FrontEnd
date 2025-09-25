@@ -1,85 +1,28 @@
 <div class="card p-3 pb-0 mb-0">
-  <section class="user-list-header flex justify-between mb-2">
+  <section class="user-list-header flex justify-between items-center mb-2">
     <div class="user-list-header__title text-left text-xl">
       <h3>Distributor E-Money Requests</h3>
     </div>
-    <div class="user-list-header__action text-right">
+    <div class="user-list-header__action flex gap-2 text-right">
       <button pButton icon="pi pi-filter" label="Filter"
         class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
       </button>
       <button pButton icon="pi pi-file-export" label="Export"
-        class="p-button-sm ml-2" type="button" (click)="exportReport()">
+        class="p-button-sm" type="button" (click)="exportReport()">
       </button>
     </div>
   </section>
 
-  <!-- Loading Skeleton -->
-  <ng-container *ngIf="isLoading">
-    <p-table [value]="[1,2,3,4,5,6,7,8,9,10]" [responsiveLayout]="'scroll'">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>SL</th>
-          <th>Trx Ref</th>
-          <th>From A/C</th>
-          <th>To A/C</th>
-          <th>Distributor</th>
-          <th>A/C Name</th>
-          <th>Bank</th>
-          <th>Deposit Date</th>
-          <th>Approver</th>
-          <th>Approved Date</th>
-          <th class="text-center">Document</th>
-          <th class="text-center">Amount</th>
-          <th>Status</th>
-          <th>Remarks</th>
-          <th class="text-center">Action</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-row>
-        <tr>
-          <td><p-skeleton width="2rem" height="1rem"></p-skeleton></td>
-          <td class="min-w-[150px]"><p-skeleton width="8rem" height="1rem"></p-skeleton></td>
-          <td class="min-w-[150px]"><p-skeleton width="10rem" height="1rem"></p-skeleton></td>
-          <td class="min-w-[150px]"><p-skeleton width="10rem" height="1rem"></p-skeleton></td>
-          <td class="min-w-[150px]"><p-skeleton width="12rem" height="1rem"></p-skeleton></td>
-          <td class="min-w-[150px]"><p-skeleton width="15rem" height="1rem"></p-skeleton></td>
-          <td class='min-w-[150px]'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
-          <td class="min-w-[120px]">
-            <p-skeleton width="6rem" height="1rem" class="mb-1"></p-skeleton>
-            <p-skeleton width="4rem" height="0.8rem"></p-skeleton>
-          </td>
-          <td class="min-w-[150px]"><p-skeleton width="8rem" height="1rem"></p-skeleton></td>
-          <td class="min-w-[120px]">
-            <p-skeleton width="6rem" height="1rem" class="mb-1"></p-skeleton>
-            <p-skeleton width="4rem" height="0.8rem"></p-skeleton>
-          </td>
-          <td class='min-w-[150px]'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
-          <td class="min-w-[150px]"><p-skeleton width="12rem" height="1rem"></p-skeleton></td>
-          <td class="min-w-[150px]"><p-skeleton width="15rem" height="1rem"></p-skeleton></td>
-          <td class='min-w-[150px]'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
-          <td class='min-w-[150px]'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
-        </tr>
-      </ng-template>
-    </p-table>
-  </ng-container>
-
-  <!-- Empty State Message -->
-  <div *ngIf="!isLoading && (!requestList || requestList.length === 0)"
-       class="empty-state-container text-center p-6">
-    <div class="flex flex-column align-items-center justify-content-center"
-         style="min-height: 400px;">
-      <i class="pi pi-inbox" style="font-size: 4rem; color: #6c757d; margin-bottom: 1rem;"></i>
-      <h4 class="text-muted mb-2">No E-Money Requests Found</h4>
-      <p class="text-muted mb-3" style="max-width: 400px;">
-        There are currently no distributor e-money requests to display.
-        Requests will appear here once they are submitted and processed.
-      </p>
-      <button pButton label="Refresh" icon="pi pi-refresh"
-              class="p-button-outlined p-button-sm"
-              (click)="refreshData()">
-      </button>
-    </div>
-  </div>
+  <!-- Loading Skeleton and Empty State -->
+  <app-table-skeleton
+    [isLoading]="isLoading"
+    [isEmpty]="!isLoading && (!requestList || requestList.length === 0)"
+    [rows]="10"
+    [columns]="15"
+    emptyIcon="pi pi-inbox"
+    emptyTitle="No E-Money Requests Found"
+    emptyMessage="There are currently no distributor e-money requests to display. Requests will appear here once they are submitted and processed.">
+  </app-table-skeleton>
 
   <!-- Data Table -->
   <p-table *ngIf="!isLoading && requestList && requestList.length > 0"
@@ -129,24 +72,25 @@
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
         </td>
-        <td class="min-w-[120px]">
+        <td class="min-w-[135px]">
           <app-date-time-display [date]="request?.createdDate || request?.depositeDate"></app-date-time-display>
         </td>
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.approvedBy" [maxLength]="28"></app-tooltip-text>
         </td>
-        <td class="min-w-[120px]">
+        <td class="min-w-[135px]">
           <app-date-time-display [date]="request?.approvedDate"></app-date-time-display>
         </td>
         <td class="min-w-[200px] text-center">
           <ng-container *ngIf="request?.uploadedDocumentList?.length > 0;else noDocs">
             <button pButton pRipple type="button"
-              [icon]="isDownloadingDocs.has(request?.tnxRefNo) ? 'pi pi-spin pi-spinner' : 'pi pi-file-export'"
+              [icon]="isDocumentsDownloading(request) ? 'pi pi-spin pi-spinner' : 'pi pi-file-export'"
               [label]="getDocumentCountText(request)"
+              [pTooltip]="getDownloadTooltip(request)"
+              tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text"
               (click)="downloadAllDocuments(request)"
-              [disabled]="isDownloadingDocs.has(request?.tnxRefNo)"
-              [pTooltip]="getDownloadTooltip(request)" tooltipPosition="top">
+              [disabled]="isDocumentsDownloading(request)">
             </button>
           </ng-container>
           <ng-template #noDocs>

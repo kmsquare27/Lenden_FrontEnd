@@ -16,7 +16,7 @@ import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
-import * as JSZip from 'jszip';
+import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
 import { saveAs } from 'file-saver';
 
 const ITEMS_PER_PAGE = 100;
@@ -25,7 +25,7 @@ const ITEMS_PER_PAGE = 100;
   selector: 'app-emoney-all-request-list',
   templateUrl: './emoney-all-request-list.component.html',
   styleUrls: ['./emoney-all-request-list.component.scss'],
-  providers: [DialogService],
+  providers: [DialogService, DynamicDialogRef],
 })
 export class EmoneyAllRequestListComponent implements OnInit {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
@@ -50,7 +50,6 @@ export class EmoneyAllRequestListComponent implements OnInit {
   minToDate: any;
   emoneyStatus = EMONEY_STATUS;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-  isDownloadingDocs = new Set<string>();
 
   constructor(
     public router: Router,
@@ -58,7 +57,8 @@ export class EmoneyAllRequestListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
-    private http: HttpClient
+    private http: HttpClient,
+    public documentDownloadService: DocumentDownloadService
   ) {}
 
   ngOnInit(): void {
@@ -140,161 +140,60 @@ export class EmoneyAllRequestListComponent implements OnInit {
     return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
   }
 
-  protected downloadDocument(doc: any, req?: any): void {
-    if (!doc?.path) return;
-    const filename = this.getSimpleFileName(doc, req);
-    this.http.get(doc.path, { responseType: 'blob' }).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.click();
-        window.URL.revokeObjectURL(url);
-      },
-      error: () => {
-        const link = document.createElement('a');
-        link.href = doc.path;
-        link.download = filename;
-        link.target = '_blank';
-        link.click();
-      },
-    });
-  }
-
-  private getSimpleFileName(doc: any, req?: any): string {
-    let name = doc?.type || doc?.fileName || 'document';
-    if (req?.tnxRefNo) {
-      name = `${req.tnxRefNo}_${name}`;
-    }
-    if (!name.includes('.')) {
-      const ext = this.getFileExtension(doc?.path) || 'jpg';
-      name = `${name}.${ext}`;
-    }
-    return name.replace(/[<>:"/\\|?*]/g, '_');
-  }
-
-  private getFileExtension(path?: string): string | null {
-    if (!path) return null;
-    const match = path.match(/\.([a-zA-Z0-9]+)(\?|$)/);
-    return match ? match[1].toLowerCase() : null;
-  }
-
-  protected async downloadAllDocuments(request: any): Promise<void> {
+  /**
+   * Download documents using the reusable service
+   */
+  protected downloadAllDocuments(request: any): void {
     if (!request?.uploadedDocumentList?.length || !request?.tnxRefNo) {
       this.alertService.showErrorMessage('No documents available for download');
       return;
     }
 
-    const requestId = request.tnxRefNo;
-    this.isDownloadingDocs.add(requestId);
+    const downloadRequest: DownloadRequest = {
+      documents: request.uploadedDocumentList.map((doc: any) => ({
+        path: doc.path,
+        type: doc.type,
+        fileName: doc.fileName
+      })),
+      referenceId: request.tnxRefNo,
+      entityName: 'documents'
+    };
 
-    try {
-      const zip = new JSZip();
-      const downloadPromises: Promise<void>[] = [];
-
-      for (let i = 0; i < request.uploadedDocumentList.length; i++) {
-        const doc = request.uploadedDocumentList[i];
-        if (!doc?.path) continue;
-
-        const promise = this.addDocumentToZip(zip, doc, request, i);
-        downloadPromises.push(promise);
+    this.documentDownloadService.downloadDocuments(downloadRequest).subscribe({
+      next: () => {
+        // Download completed successfully - service handles success messages
+      },
+      error: (error) => {
+        // Download failed - service handles error messages, but we can add additional logging
+        console.error('Document download failed:', error);
       }
-
-      // Wait for all documents to be added to zip
-      await Promise.all(downloadPromises);
-
-      if (downloadPromises.length === 0) {
-        throw new Error('No valid documents found');
-      }
-
-      // Generate and download the zip file
-      const zipBlob = await zip.generateAsync({ type: 'blob' });
-      const zipFileName = `${request.tnxRefNo}_documents.zip`;
-      saveAs(zipBlob, zipFileName);
-
-      this.alertService.showSuccessMessage(
-        `Successfully downloaded ${downloadPromises.length} documents as ZIP`,
-        'Download Complete'
-      );
-    } catch (error) {
-      console.error('Error creating ZIP file:', error);
-      this.alertService.showErrorMessage(
-        'Failed to create ZIP file. Some documents may not be accessible.',
-        'Download Error'
-      );
-    } finally {
-      this.isDownloadingDocs.delete(requestId);
-    }
+    });
   }
 
-  private async addDocumentToZip(
-    zip: JSZip,
-    doc: any,
-    request: any,
-    index: number
-  ): Promise<void> {
-    try {
-      // Add timeout for large files (30 seconds)
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('Download timeout')), 30000);
-      });
-
-      const downloadPromise = this.http
-        .get(doc.path, { responseType: 'blob' })
-        .toPromise();
-      const response = await Promise.race([downloadPromise, timeoutPromise]);
-
-      if (response) {
-        const filename = this.getZipFileName(doc, request, index);
-        zip.file(filename, response);
-      }
-    } catch (error) {
-      console.warn(`Failed to download document: ${doc.path}`, error);
-      // Add a text file indicating the failed download
-      const filename = this.getZipFileName(doc, request, index).replace(
-        /\.[^/.]+$/,
-        '.txt'
-      );
-      const errorMessage = `Failed to download: ${doc.path}\nError: ${
-        error instanceof Error ? error.message : 'Unknown error'
-      }`;
-      zip.file(filename, errorMessage);
-    }
-  }
-
-  private getZipFileName(doc: any, request: any, index: number): string {
-    let name = doc?.type || doc?.fileName || `document_${index + 1}`;
-
-    // Add file extension if not present
-    if (!name.includes('.')) {
-      const ext = this.getFileExtension(doc?.path) || 'jpg';
-      name = `${name}.${ext}`;
-    }
-
-    // Clean filename for ZIP compatibility and ensure uniqueness
-    name = name.replace(/[<>:"/\\|?*]/g, '_');
-
-    // Add index prefix to ensure uniqueness in ZIP
-    return `${String(index + 1).padStart(2, '0')}_${name}`;
-  }
-
-  protected getDownloadTooltip(request: any): string {
-    const count = request?.uploadedDocumentList?.length || 0;
-    if (this.isDownloadingDocs.has(request?.tnxRefNo)) {
-      return 'Downloading documents...';
-    }
-    return count === 1
-      ? 'Download 1 document as ZIP'
-      : `Download all ${count} documents as ZIP`;
-  }
-
+  /**
+   * Get download button text using the service
+   */
   protected getDocumentCountText(request: any): string {
     const count = request?.uploadedDocumentList?.length || 0;
-    if (this.isDownloadingDocs.has(request?.tnxRefNo)) {
-      return 'Downloading...';
-    }
-    return count === 1 ? '1 Document' : `${count} Documents`;
+    const downloadId = request?.tnxRefNo || '';
+    return this.documentDownloadService.getDownloadButtonText(count, downloadId);
+  }
+
+  /**
+   * Get download tooltip using the service
+   */
+  protected getDownloadTooltip(request: any): string {
+    const count = request?.uploadedDocumentList?.length || 0;
+    const downloadId = request?.tnxRefNo || '';
+    return this.documentDownloadService.getDownloadTooltip(count, downloadId);
+  }
+
+  /**
+   * Check if documents are currently downloading
+   */
+  protected isDocumentsDownloading(request: any): boolean {
+    const downloadId = request?.tnxRefNo || '';
+    return this.documentDownloadService.isDownloadingSync(downloadId);
   }
 
   // Public method to refresh data (can be called from template)
