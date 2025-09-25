@@ -9,7 +9,7 @@ import { Component, Input } from '@angular/core';
          [tooltipPosition]="tooltipPosition"
          [showDelay]="showDelay"
          [autoHide]="autoHide">
-      <span class="text-content" [ngClass]="customClass">
+      <span class="text-content" [ngClass]="getClasses()">
         {{ displayText }}
       </span>
     </div>
@@ -23,7 +23,7 @@ export class TooltipTextComponent {
   @Input() showDelay: number = 500;
   @Input() autoHide: boolean = false;
   @Input() ellipsis: string = '...';
-  @Input() customClass: string = '';
+  @Input() customClass: string | string[] = '';
   @Input() emptyReturnReplacer: string = '--';
   @Input() displayTooltip: boolean = true;
 
@@ -36,5 +36,27 @@ export class TooltipTextComponent {
     return this.text.length > this.maxLength
       ? this.text.slice(0, this.maxLength) + this.ellipsis
       : this.text;
+  }
+
+  getClasses(): { [key: string]: boolean } {
+    const classes: { [key: string]: boolean } = {
+      'text-muted': !this.text || this.text.trim() === '' // Add muted class for empty text
+    };
+
+    // Add custom classes if provided
+    if (this.customClass) {
+      // Support both space-separated string and array of classes
+      const customClasses = Array.isArray(this.customClass)
+        ? this.customClass
+        : this.customClass.split(' ').filter(cls => cls.trim());
+
+      customClasses.forEach(cls => {
+        if (cls.trim()) {
+          classes[cls.trim()] = true;
+        }
+      });
+    }
+
+    return classes;
   }
 }
