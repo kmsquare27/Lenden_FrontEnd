@@ -36,6 +36,10 @@
             (onSelect)="onDateSelect($event, 'end')" class="w-full"
             placeholder="Select End Date"></p-calendar>
         </div>
+
+        <ng-container *ngIf="!statementForm.invalid && statementData || transactionHistory && transactionHistory.length > 0">
+          <p-button icon="pi pi-refresh" pTooltip="Clear" styleClass="p-button-outlined" class="self-end" (onClick)="onResetSearch($event)"></p-button>
+        </ng-container>
       </div>
 
       <!-- Right Section: Buttons -->
@@ -196,6 +200,14 @@
           </div>
           <div class="flex">
             <div class="w-64 flex-shrink-0">
+              <label class="font-medium text-gray-700">Currency: </label>
+            </div>
+            <div class="flex-1">
+              <span class="text-gray-900">{{ statementData.currency || '--' }}</span>
+            </div>
+          </div>
+          <div class="flex">
+            <div class="w-64 flex-shrink-0">
               <label class="font-medium text-gray-700">Address: </label>
             </div>
             <div class="flex-1">
@@ -221,10 +233,10 @@
           </div>
           <div class="flex">
             <div class="w-64 flex-shrink-0">
-              <label class="font-medium text-gray-700">Currency: </label>
+              <label class="font-medium text-gray-700">Current Balance: </label>
             </div>
             <div class="flex-1 text-right">
-              <span class="text-gray-900">{{ statementData.currency || '--' }}</span>
+              <span class="text-gray-900">{{ formatNumberWithFourDecimals(statementData.currentBalance) || '--' }}</span>
             </div>
           </div>
           <div class="flex">
@@ -238,11 +250,11 @@
           </div>
           <div class="flex">
             <div class="w-64 flex-shrink-0">
-              <label class="font-medium text-gray-700">Total Credit:</label>
+              <label class="font-medium text-gray-700">Closing Balance:</label>
             </div>
             <div class="flex-1 text-right">
               <span class="text-gray-900">{{
-                formatNumberWithFourDecimals(statementData.totalCredit) }}</span>
+                formatNumberWithFourDecimals(statementData.closingBalance) }}</span>
             </div>
           </div>
           <div class="flex">
@@ -256,11 +268,11 @@
           </div>
           <div class="flex">
             <div class="w-64 flex-shrink-0">
-              <label class="font-medium text-gray-700">Closing Balance:</label>
+              <label class="font-medium text-gray-700">Total Credit:</label>
             </div>
             <div class="flex-1 text-right">
               <span class="text-gray-900">{{
-                formatNumberWithFourDecimals(statementData.closingBalance) }}</span>
+                formatNumberWithFourDecimals(statementData.totalCredit) }}</span>
             </div>
           </div>
         </div>

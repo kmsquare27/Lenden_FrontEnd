@@ -394,6 +394,28 @@ export class StatementComponent implements OnDestroy {
       });
   }
 
+  onResetSearch(event: any) {
+    event.preventDefault();
+
+    this.statementForm.reset();
+    this.statementData = null;
+    this.transactionHistory = null;
+    this.hasHistoryError = false;
+    this.totalRecords = 0;
+    this.currentPage = 0;
+    this.pageSize = 10;
+    this.isLoadingStatement = false;
+    this.isLoadingHistory = false;
+    this.searchParams = null;
+    this.query = new QueryModel(0, 10);
+    this.maxFromDate = new Date();
+    this.minFromDate = null;
+    this.maxToDate = new Date();
+    this.minToDate = null;
+    this.formattedStartDate = '';
+    this.formattedEndDate = '';
+  }
+
   combineDateTime(date: string, time: string): Date | null {
     if (!date || !time) return null;
     // Convert '22-06-2025' to '2025-06-22'
