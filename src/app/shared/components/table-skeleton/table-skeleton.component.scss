@@ -1,2 +1,36 @@
 // Table skeleton component styles
 // Custom styles can be added here as needed
+/* Loading Skeleton Styles */
+.skeleton-container {
+  padding: 1rem;
+
+  .table-skeleton {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 1rem;
+    background: #fff;
+  }
+}
+
+/* Empty State Styles */
+.empty-state-container {
+  background: #fafafa;
+  border: 2px dashed #e2e8f0;
+  border-radius: 8px;
+  margin: 1rem 0;
+
+  .pi-inbox {
+    opacity: 0.6;
+  }
+
+  h4 {
+    color: #6c757d;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #6c757d;
+    line-height: 1.5;
+  }
+}
