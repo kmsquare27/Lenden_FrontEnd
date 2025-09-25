@@ -13,6 +13,8 @@ import {
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
+import * as JSZip from 'jszip';
+import { saveAs } from 'file-saver';
 import { HttpClient } from '@angular/common/http';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 
@@ -51,6 +53,7 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
   selectedRequest: any = null;
   remarks: string = '';
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  isDownloadingDocs = new Set<string>();
 
   constructor(
     public router: Router,
@@ -182,66 +185,110 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
     return match ? match[1].toLowerCase() : null;
   }
 
-  protected copyToClipboard(text: string, event: Event): void {
-    event.stopPropagation();
+  protected async downloadAllDocuments(request: any): Promise<void> {
+    if (!request?.uploadedDocumentList?.length || !request?.tnxRefNo) {
+      this.alertService.showErrorMessage('No documents available for download');
+      return;
+    }
 
-    this.copyingFields.add(text);
+    const requestId = request.tnxRefNo;
+    this.isDownloadingDocs.add(requestId);
 
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard
-        .writeText(text)
-        .then(() => {
-          this.showCopySuccess();
-          this.resetCopyState(text);
-        })
-        .catch(() => {
-          this.showCopyError();
-          this.copyingFields.delete(text);
-        });
-    } else {
-      this.alertService.showAlertMessage(
-        'INFO',
-        'Copy not supported in this context. Please copy manually.'
+    try {
+      const zip = new JSZip();
+      const downloadPromises: Promise<void>[] = [];
+
+      for (let i = 0; i < request.uploadedDocumentList.length; i++) {
+        const doc = request.uploadedDocumentList[i];
+        if (!doc?.path) continue;
+
+        const promise = this.addDocumentToZip(zip, doc, request, i);
+        downloadPromises.push(promise);
+      }
+
+      // Wait for all documents to be added to zip
+      await Promise.all(downloadPromises);
+
+      if (downloadPromises.length === 0) {
+        throw new Error('No valid documents found');
+      }
+
+      // Generate and download the zip file
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const zipFileName = `${request.tnxRefNo}_documents.zip`;
+      saveAs(zipBlob, zipFileName);
+
+      this.alertService.showSuccessMessage(
+        `Successfully downloaded ${downloadPromises.length} documents as ZIP`,
+        'Download Complete'
       );
-      this.copyingFields.delete(text);
+
+    } catch (error) {
+      console.error('Error creating ZIP file:', error);
+      this.alertService.showErrorMessage(
+        'Failed to create ZIP file. Some documents may not be accessible.',
+        'Download Error'
+      );
+    } finally {
+      this.isDownloadingDocs.delete(requestId);
     }
   }
 
-  private showCopySuccess(): void {
-    this.alertService.showSuccessMessage(
-      'Text copied to clipboard!',
-      'Copied!'
-    );
-  }
+  private async addDocumentToZip(zip: JSZip, doc: any, request: any, index: number): Promise<void> {
+    try {
+      // Add timeout for large files (30 seconds)
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Download timeout')), 30000);
+      });
 
-  private showCopyError(): void {
-    this.alertService.showErrorMessage('Failed to copy to clipboard');
-  }
+      const downloadPromise = this.http.get(doc.path, { responseType: 'blob' }).toPromise();
+      const response = await Promise.race([downloadPromise, timeoutPromise]);
 
-  private copyingFields = new Set<string>();
-
-  protected getCopyButtonIcon(fieldValue: string): string {
-    if (this.copyingFields.has(fieldValue)) {
-      return 'pi pi-check';
+      if (response) {
+        const filename = this.getZipFileName(doc, request, index);
+        zip.file(filename, response);
+      }
+    } catch (error) {
+      console.warn(`Failed to download document: ${doc.path}`, error);
+      // Add a text file indicating the failed download
+      const filename = this.getZipFileName(doc, request, index).replace(/\.[^/.]+$/, '.txt');
+      const errorMessage = `Failed to download: ${doc.path}\nError: ${error instanceof Error ? error.message : 'Unknown error'}`;
+      zip.file(filename, errorMessage);
     }
-    return 'pi pi-copy';
   }
 
-  protected getCopyButtonTooltip(fieldValue: string): string {
-    if (this.copyingFields.has(fieldValue)) {
-      return 'Copied!';
+  private getZipFileName(doc: any, request: any, index: number): string {
+    let name = doc?.type || doc?.fileName || `document_${index + 1}`;
+
+    // Add file extension if not present
+    if (!name.includes('.')) {
+      const ext = this.getFileExtension(doc?.path) || 'jpg';
+      name = `${name}.${ext}`;
     }
-    return 'Copy to clipboard';
+
+    // Clean filename for ZIP compatibility and ensure uniqueness
+    name = name.replace(/[<>:"/\\|?*]/g, '_');
+
+    // Add index prefix to ensure uniqueness in ZIP
+    return `${String(index + 1).padStart(2, '0')}_${name}`;
   }
 
-  protected isCopying(fieldValue: string): boolean {
-    return this.copyingFields.has(fieldValue);
+  protected getDownloadTooltip(request: any): string {
+    const count = request?.uploadedDocumentList?.length || 0;
+    if (this.isDownloadingDocs.has(request?.tnxRefNo)) {
+      return 'Downloading documents...';
+    }
+    return count === 1
+      ? 'Download 1 document as ZIP'
+      : `Download all ${count} documents as ZIP`;
   }
 
-  private resetCopyState(text: string): void {
-    setTimeout(() => {
-      this.copyingFields.delete(text);
-    }, 2000);
+  protected getDocumentCountText(request: any): string {
+    const count = request?.uploadedDocumentList?.length || 0;
+    if (this.isDownloadingDocs.has(request?.tnxRefNo)) {
+      return 'Downloading...';
+    }
+    return count === 1 ? '1 Document' : `${count} Documents`;
   }
 
   show(content: string, header: string) {
