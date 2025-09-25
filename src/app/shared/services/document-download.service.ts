@@ -95,10 +95,10 @@ export class DocumentDownloadService {
       return throwError(() => new Error('Invalid document path'));
     }
 
-    const filename = this.generateFileName(document, request);
-
     return this.fetchDocumentBlob(document.path).pipe(
       map(blob => {
+        // Generate filename with MIME type detection
+        const filename = this.generateFileNameFromBlob(document, request, blob);
         this.saveFile(blob, filename);
         this.alertService.showSuccessMessage(
           'Document downloaded successfully',
@@ -107,6 +107,7 @@ export class DocumentDownloadService {
       }),
       catchError(error => {
         // Fallback to direct link if blob download fails
+        const filename = this.generateFileName(document, request);
         this.downloadViaLink(document.path, filename);
         this.alertService.showSuccessMessage(
           'Document download initiated',
@@ -115,6 +116,61 @@ export class DocumentDownloadService {
         return of(void 0);
       })
     );
+  }
+
+  /**
+   * Generate filename with MIME type detection from blob
+   */
+  private generateFileNameFromBlob(document: DocumentItem, request: DownloadRequest, blob: Blob): string {
+    let name = document?.type || document?.fileName || 'document';
+
+    // Add reference ID as prefix if provided
+    if (request.referenceId) {
+      name = `${request.referenceId}_${name}`;
+    }
+
+    // Only add extension if the name doesn't already have one
+    if (!name.includes('.')) {
+      const ext = this.getFileExtension(document?.path) || this.getExtensionFromMimeType(blob.type);
+      if (ext) {
+        name = `${name}.${ext}`;
+      } else {
+        // Use fallback extension logic
+        name = this.addFallbackExtension(name, document);
+      }
+    }
+
+    return this.sanitizeFileName(name);
+  }
+
+  /**
+   * Get file extension from MIME type
+   */
+  private getExtensionFromMimeType(mimeType: string): string | null {
+    if (!mimeType) return null;
+
+    const mimeToExt: { [key: string]: string } = {
+      'image/jpeg': 'jpg',
+      'image/jpg': 'jpg',
+      'image/png': 'png',
+      'image/gif': 'gif',
+      'image/webp': 'webp',
+      'image/svg+xml': 'svg',
+      'application/pdf': 'pdf',
+      'text/plain': 'txt',
+      'text/csv': 'csv',
+      'application/msword': 'doc',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+      'application/vnd.ms-excel': 'xls',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+      'application/zip': 'zip',
+      'application/json': 'json',
+      'text/html': 'html',
+      'application/xml': 'xml',
+      'text/xml': 'xml'
+    };
+
+    return mimeToExt[mimeType.toLowerCase()] || null;
   }
 
   /**
@@ -257,16 +313,48 @@ export class DocumentDownloadService {
   private generateFileName(document: DocumentItem, request: DownloadRequest): string {
     let name = document?.type || document?.fileName || 'document';
 
+    // Add reference ID as prefix if provided
     if (request.referenceId) {
       name = `${request.referenceId}_${name}`;
     }
 
+    // Only add extension if the name doesn't already have one
     if (!name.includes('.')) {
-      const ext = this.getFileExtension(document?.path) || 'jpg';
-      name = `${name}.${ext}`;
+      const ext = this.getFileExtension(document?.path);
+      if (ext) {
+        name = `${name}.${ext}`;
+      } else {
+        // Try to determine extension from MIME type or keep as-is
+        name = this.addFallbackExtension(name, document);
+      }
     }
 
     return this.sanitizeFileName(name);
+  }
+
+  /**
+   * Add fallback extension based on document type or common image formats
+   */
+  private addFallbackExtension(name: string, document: DocumentItem): string {
+    // If document type suggests a format, use it
+    const type = document?.type?.toLowerCase();
+    if (type) {
+      if (type.includes('image') || type.includes('photo') || type.includes('picture')) {
+        return `${name}.jpg`;
+      }
+      if (type.includes('pdf') || type.includes('document')) {
+        return `${name}.pdf`;
+      }
+      if (type.includes('excel') || type.includes('spreadsheet')) {
+        return `${name}.xlsx`;
+      }
+      if (type.includes('word')) {
+        return `${name}.docx`;
+      }
+    }
+
+    // Default to no extension - let the browser handle it
+    return name;
   }
 
   /**
@@ -291,8 +379,13 @@ export class DocumentDownloadService {
 
     // Add file extension if not present
     if (!name.includes('.')) {
-      const ext = this.getFileExtension(document?.path) || 'jpg';
-      name = `${name}.${ext}`;
+      const ext = this.getFileExtension(document?.path);
+      if (ext) {
+        name = `${name}.${ext}`;
+      } else {
+        // Use fallback extension logic
+        name = this.addFallbackExtension(name, document);
+      }
     }
 
     // Add index prefix to ensure uniqueness in ZIP
@@ -314,12 +407,19 @@ export class DocumentDownloadService {
       const match = cleanPath.match(/\.([a-zA-Z0-9]+)$/);
       const extension = match ? match[1].toLowerCase() : null;
 
-      // Validate extension (prevent security issues)
-      const validExtensions = ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc', 'docx', 'txt', 'csv', 'xls', 'xlsx'];
-      return extension && validExtensions.includes(extension) ? extension : 'bin';
+      // Return the extension if found, even if not in common list
+      // Only block potentially dangerous extensions
+      const dangerousExtensions = ['exe', 'bat', 'cmd', 'scr', 'vbs', 'js', 'jar'];
+
+      if (extension && dangerousExtensions.includes(extension)) {
+        console.warn(`Blocked potentially dangerous extension: ${extension}`);
+        return 'txt'; // Convert dangerous files to text
+      }
+
+      return extension || null;
     } catch (error) {
       console.warn('Failed to extract file extension:', error);
-      return 'bin';
+      return null;
     }
   }
 
