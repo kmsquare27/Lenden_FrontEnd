@@ -12,11 +12,34 @@ import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
 import { TruncateCopyDirective } from './directives/truncate-copy.directive';
 import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.component';
 import { DateTimeDisplayComponent } from './components/date-time-display/date-time-display.component';
+import { RemarksDisplayComponent } from './components/remarks-display/remarks-display.component';
 
 @NgModule({
-  declarations: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective, TooltipTextComponent, DateTimeDisplayComponent],
+  declarations: [
+    EnumToValuePipe,
+    KeyToLabelPipe,
+    CustomCalendarComponent,
+    BreadcrumbComponent,
+    SafeHtmlPipePipe,
+    CameltoTitleCasePipe,
+    TruncateCopyDirective,
+    TooltipTextComponent,
+    DateTimeDisplayComponent,
+    RemarksDisplayComponent,
+  ],
   imports: [UIComponentModule, CommonModule, BreadcrumbModule],
-  exports: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective, TooltipTextComponent, DateTimeDisplayComponent],
+  exports: [
+    EnumToValuePipe,
+    KeyToLabelPipe,
+    CustomCalendarComponent,
+    BreadcrumbComponent,
+    SafeHtmlPipePipe,
+    CameltoTitleCasePipe,
+    TruncateCopyDirective,
+    TooltipTextComponent,
+    DateTimeDisplayComponent,
+    RemarksDisplayComponent,
+  ],
   providers: [MessageService],
 })
 export class SharedModule {}
