@@ -27,7 +27,10 @@ const ITEMS_PER_PAGE = 100;
   providers: [DialogService, DynamicDialogRef],
 })
 export class DistributorEmoneyRequestPendingListComponent implements OnInit {
-  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
+  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(
+    0,
+    ITEMS_PER_PAGE
+  );
   requestList: any[] = [];
   isLoading = false;
   predicate = 'id';
@@ -76,6 +79,7 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
   }
 
   protected getList() {
+    this.isLoading = true;
     this.queryModel.userType = 4;
     this.emoneyService.queryChecker(this.queryModel).subscribe({
       next: (res: any) => {
@@ -83,8 +87,11 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.requestList = [...res.body.data.data];
+        this.isLoading = false;
       },
-      error: (err: any) => {},
+      error: (err: any) => {
+        this.isLoading = false;
+      },
     });
   }
 
@@ -128,6 +135,11 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
+  }
+
+  // Public method to refresh data (can be called from template)
+  refreshData() {
+    this.getList();
   }
 
   closeCommentForm(op: OverlayPanel, event: any) {
@@ -222,7 +234,6 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
         `Successfully downloaded ${downloadPromises.length} documents as ZIP`,
         'Download Complete'
       );
-
     } catch (error) {
       console.error('Error creating ZIP file:', error);
       this.alertService.showErrorMessage(
@@ -234,14 +245,21 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
     }
   }
 
-  private async addDocumentToZip(zip: JSZip, doc: any, request: any, index: number): Promise<void> {
+  private async addDocumentToZip(
+    zip: JSZip,
+    doc: any,
+    request: any,
+    index: number
+  ): Promise<void> {
     try {
       // Add timeout for large files (30 seconds)
       const timeoutPromise = new Promise<never>((_, reject) => {
         setTimeout(() => reject(new Error('Download timeout')), 30000);
       });
 
-      const downloadPromise = this.http.get(doc.path, { responseType: 'blob' }).toPromise();
+      const downloadPromise = this.http
+        .get(doc.path, { responseType: 'blob' })
+        .toPromise();
       const response = await Promise.race([downloadPromise, timeoutPromise]);
 
       if (response) {
@@ -251,8 +269,13 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
     } catch (error) {
       console.warn(`Failed to download document: ${doc.path}`, error);
       // Add a text file indicating the failed download
-      const filename = this.getZipFileName(doc, request, index).replace(/\.[^/.]+$/, '.txt');
-      const errorMessage = `Failed to download: ${doc.path}\nError: ${error instanceof Error ? error.message : 'Unknown error'}`;
+      const filename = this.getZipFileName(doc, request, index).replace(
+        /\.[^/.]+$/,
+        '.txt'
+      );
+      const errorMessage = `Failed to download: ${doc.path}\nError: ${
+        error instanceof Error ? error.message : 'Unknown error'
+      }`;
       zip.file(filename, errorMessage);
     }
   }
@@ -381,6 +404,9 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
             'ERROR'
           );
         }
+      },
+      error: (err) => {
+        console.error('Error loading banks:', err);
       },
     });
   }

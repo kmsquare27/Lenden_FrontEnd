@@ -10,7 +10,83 @@
     </div>
   </section>
 
-  <p-table [value]="requestList" [lazy]="true" [lazyLoadOnInit]="false"
+  <!-- Loading Skeleton -->
+  <!-- <div *ngIf="isLoading" class="skeleton-container">
+    <p-skeleton height="2rem" class="mb-2"></p-skeleton>
+    <div class="table-skeleton">
+      <p-skeleton height="3rem" class="mb-2"></p-skeleton>
+      <p-skeleton height="2.5rem" class="mb-2" *ngFor="let item of [1,2,3,4,5,6,7,8,9,10]"></p-skeleton>
+    </div>
+    <div class="flex justify-between align-items-center mt-3">
+      <p-skeleton width="10rem" height="2rem"></p-skeleton>
+      <p-skeleton width="15rem" height="2rem"></p-skeleton>
+    </div>
+  </div> -->
+
+  <ng-container *ngIf="isLoading">
+    <p-table [value]="[1,2,3,4,5,6,7,8,9,10]" [responsiveLayout]="'scroll'">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>SL</th>
+          <th>Trx Ref.</th>
+          <th>From A/C</th>
+          <th>To A/C</th>
+          <th>Requester Name</th>
+          <th>A/C Name</th>
+          <th>Bank</th>
+          <th>Deposit Date</th>
+          <th class="text-center">Document</th>
+          <th class="text-center">Amount</th>
+          <th>Status</th>
+          <th>Remarks</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td><p-skeleton width="2rem" height="1rem"></p-skeleton></td>
+          <td class="min-w-[150px]"><p-skeleton width="8rem" height="1rem"></p-skeleton></td>
+          <td class="min-w-[150px]"><p-skeleton width="10rem" height="1rem"></p-skeleton></td>
+          <td class="min-w-[150px]"><p-skeleton width="10rem" height="1rem"></p-skeleton></td>
+          <td class="min-w-[150px]"><p-skeleton width="12rem" height="1rem"></p-skeleton></td>
+          <td class="min-w-[150px]"><p-skeleton width="15rem" height="1rem"></p-skeleton></td>
+          <td class='min-w-[150px]'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+          <td class="min-w-[120px]">
+            <p-skeleton width="6rem" height="1rem" class="mb-1"></p-skeleton>
+            <p-skeleton width="4rem" height="0.8rem"></p-skeleton>
+          </td>
+          <td class='min-w-[150px]'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+          <td class="min-w-[150px]"><p-skeleton width="12rem" height="1rem"></p-skeleton></td>
+          <td class="min-w-[150px]"><p-skeleton width="15rem" height="1rem"></p-skeleton></td>
+          <td class='min-w-[150px]'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+          <td class='min-w-[150px]'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </ng-container>
+
+
+  <!-- Empty State Message -->
+  <div *ngIf="!isLoading && (!requestList || requestList.length === 0)"
+       class="empty-state-container text-center p-6">
+    <div class="flex flex-column align-items-center justify-content-center"
+         style="min-height: 400px;">
+      <i class="pi pi-inbox" style="font-size: 4rem; color: #6c757d; margin-bottom: 1rem;"></i>
+      <h4 class="text-muted mb-2">No Pending Requests Found</h4>
+      <p class="text-muted mb-3" style="max-width: 400px;">
+        There are currently no distributor e-money requests pending approval.
+        Requests will appear here once they are submitted and require your review.
+      </p>
+      <!-- <button pButton label="Refresh" icon="pi pi-refresh"
+              class="p-button-outlined p-button-sm"
+              (click)="refreshData()">
+      </button> -->
+    </div>
+  </div>
+
+  <!-- Data Table -->
+  <p-table *ngIf="!isLoading && requestList && requestList.length > 0"
+    [value]="requestList" [lazy]="true" [lazyLoadOnInit]="false"
     (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="queryModel.pageSize"
     [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
     [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"

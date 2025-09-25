@@ -1,0 +1,53 @@
+/* Loading Skeleton Styles */
+.skeleton-container {
+  padding: 1rem;
+
+  .table-skeleton {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 1rem;
+    background: #fff;
+  }
+}
+
+/* Empty State Styles */
+.empty-state-container {
+  background: #fafafa;
+  border: 2px dashed #e2e8f0;
+  border-radius: 8px;
+  margin: 1rem 0;
+
+  .pi-inbox {
+    opacity: 0.6;
+  }
+
+  h4 {
+    color: #6c757d;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #6c757d;
+    line-height: 1.5;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .empty-state-container {
+    padding: 2rem 1rem !important;
+
+    .pi-inbox {
+      font-size: 3rem !important;
+    }
+
+    h4 {
+      font-size: 1.2rem;
+    }
+
+    p {
+      font-size: 0.9rem;
+    }
+  }
+}
