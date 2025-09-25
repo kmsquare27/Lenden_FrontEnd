@@ -82,7 +82,17 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    if (!this.text) return;
+    if (!this.text) {
+      const container = this.renderer.createElement('span');
+      this.renderer.setStyle(container, 'display', 'inline-flex');
+      this.renderer.setStyle(container, 'align-items', 'center');
+      this.renderer.appendChild(this.el.nativeElement, container);
+
+      const textNode = this.renderer.createText('--');
+      this.renderer.appendChild(this.textSpan, textNode);
+      this.renderer.appendChild(container, this.textSpan);
+      return;
+    }
 
     this.el.nativeElement.innerHTML = '';
 
