@@ -9,7 +9,7 @@ import { takeUntil } from 'rxjs/operators';
 export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
   @Input('appTruncateCopy') text!: string;
   @Input() truncateLength: number = 20;
-  @Input() copyIconColor: string = 'text-secondary';
+  @Input() copyIconColor: string = 'text-muted';
   @Input() successIconColor: string = 'text-success';
 
   private destroy$ = new Subject<void>();
