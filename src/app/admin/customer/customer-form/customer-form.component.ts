@@ -6,9 +6,10 @@ import { WhiteSpaceValidator } from 'src/app/shared/common/common.validations';
 import { MOBILE_NUM_REGEX } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-customer-form',
-  templateUrl: './customer-form.component.html',
-  styleUrls: ['./customer-form.component.scss']
+    selector: 'app-customer-form',
+    templateUrl: './customer-form.component.html',
+    styleUrls: ['./customer-form.component.scss'],
+    standalone: false
 })
 export class CustomerFormComponent {
   customerForm: FormGroup | any;

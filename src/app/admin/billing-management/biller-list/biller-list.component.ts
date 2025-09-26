@@ -6,10 +6,11 @@ import { BillerFilter, IBiller } from '../biller-management.model';
 import { BillingManagementService } from '../billing-management.service';
 
 @Component({
-  selector: 'app-biller-list',
-  templateUrl: './biller-list.component.html',
-  styleUrls: ['./biller-list.component.scss'],
-  providers: [ConfirmationService]
+    selector: 'app-biller-list',
+    templateUrl: './biller-list.component.html',
+    styleUrls: ['./biller-list.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class BillerListComponent {
   queryModel: BillerFilter = new BillerFilter(0, 10);

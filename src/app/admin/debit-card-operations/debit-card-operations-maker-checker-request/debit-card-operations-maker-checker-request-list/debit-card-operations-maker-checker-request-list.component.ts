@@ -14,13 +14,13 @@ import {
 import { DebitCardOperationsMakerCheckerRequestDetailsComponent } from '../debit-card-operations-maker-checker-request-details/debit-card-operations-maker-checker-request-details.component';
 
 @Component({
-  selector: 'app-maker-checker-request-list',
-  templateUrl:
-    './debit-card-operations-maker-checker-request-list.component.html',
-  styleUrls: [
-    './debit-card-operations-maker-checker-request-list.component.scss',
-  ],
-  providers: [DialogService],
+    selector: 'app-maker-checker-request-list',
+    templateUrl: './debit-card-operations-maker-checker-request-list.component.html',
+    styleUrls: [
+        './debit-card-operations-maker-checker-request-list.component.scss',
+    ],
+    providers: [DialogService],
+    standalone: false
 })
 export class DebitCardOperationsMakerCheckerRequestListComponent {
   queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(

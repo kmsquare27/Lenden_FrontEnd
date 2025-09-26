@@ -6,9 +6,10 @@ import { DynamicMenuService } from '../dynamic-menu.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-dynamic-menu-form',
-  templateUrl: './dynamic-menu-form.component.html',
-  styleUrls: ['./dynamic-menu-form.component.scss'],
+    selector: 'app-dynamic-menu-form',
+    templateUrl: './dynamic-menu-form.component.html',
+    styleUrls: ['./dynamic-menu-form.component.scss'],
+    standalone: false
 })
 export class DynamicMenuFormComponent {
   menuForm: FormGroup | any;

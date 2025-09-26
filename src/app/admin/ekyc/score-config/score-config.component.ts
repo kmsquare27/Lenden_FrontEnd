@@ -9,9 +9,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { Location } from '@angular/common';
 
 @Component({
-  selector: 'app-score-config',
-  templateUrl: './score-config.component.html',
-  styleUrls: ['./score-config.component.scss'],
+    selector: 'app-score-config',
+    templateUrl: './score-config.component.html',
+    styleUrls: ['./score-config.component.scss'],
+    standalone: false
 })
 export class ScoreConfigComponent implements OnInit {
   configForm: FormGroup = new FormGroup({});

@@ -8,9 +8,10 @@ import {
 } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-e-money-details',
-  templateUrl: './e-money-details.component.html',
-  styleUrls: ['./e-money-details.component.scss'],
+    selector: 'app-e-money-details',
+    templateUrl: './e-money-details.component.html',
+    styleUrls: ['./e-money-details.component.scss'],
+    standalone: false
 })
 export class EMoneyDetailsComponent implements OnInit {
   selectedRequest: any;

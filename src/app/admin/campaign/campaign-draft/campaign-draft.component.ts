@@ -9,9 +9,10 @@ import { Campaign, CampaignFilter } from '../campaign.model';
 import { catchError, of } from 'rxjs';
 
 @Component({
-  selector: 'app-campaign-draft',
-  templateUrl: './campaign-draft.component.html',
-  styleUrls: ['./campaign-draft.component.scss']
+    selector: 'app-campaign-draft',
+    templateUrl: './campaign-draft.component.html',
+    styleUrls: ['./campaign-draft.component.scss'],
+    standalone: false
 })
 
 export class CampaignDraftComponent {

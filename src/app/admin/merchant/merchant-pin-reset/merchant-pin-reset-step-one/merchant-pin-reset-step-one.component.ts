@@ -5,9 +5,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { MerchantService } from '../../merchant.service';
 
 @Component({
-  selector: 'app-merchant-pin-reset-step-one',
-  templateUrl: './merchant-pin-reset-step-one.component.html',
-  styleUrls: ['./merchant-pin-reset-step-one.component.scss']
+    selector: 'app-merchant-pin-reset-step-one',
+    templateUrl: './merchant-pin-reset-step-one.component.html',
+    styleUrls: ['./merchant-pin-reset-step-one.component.scss'],
+    standalone: false
 })
 export class MerchantPinResetStepOneComponent {
   userIdentity: any;

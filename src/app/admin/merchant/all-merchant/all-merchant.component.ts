@@ -6,9 +6,10 @@ import { MerchantListBaseComponent } from '../shared/merchant-list-base/merchant
 import { MerchantListBaseService } from '../shared/merchant-list-base/merchant-list-base.service';
 
 @Component({
-  selector: 'app-all-merchant',
-  templateUrl: '../shared/merchant-list-base/merchant-list-base.component.html',
-  styleUrls: ['../shared/merchant-list-base/merchant-list-base.component.scss'],
+    selector: 'app-all-merchant',
+    templateUrl: '../shared/merchant-list-base/merchant-list-base.component.html',
+    styleUrls: ['../shared/merchant-list-base/merchant-list-base.component.scss'],
+    standalone: false
 })
 export class AllMerchantComponent extends MerchantListBaseComponent {
   constructor(

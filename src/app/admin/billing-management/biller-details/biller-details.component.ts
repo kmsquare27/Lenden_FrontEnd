@@ -5,9 +5,10 @@ import { IBiller } from '../biller-management.model';
 import { BillingManagementService } from '../billing-management.service';
 
 @Component({
-  selector: 'app-biller-details',
-  templateUrl: './biller-details.component.html',
-  styleUrls: ['./biller-details.component.scss']
+    selector: 'app-biller-details',
+    templateUrl: './biller-details.component.html',
+    styleUrls: ['./biller-details.component.scss'],
+    standalone: false
 })
 export class BillerDetailsComponent implements OnInit {
   billerDetails: IBiller | null = null;

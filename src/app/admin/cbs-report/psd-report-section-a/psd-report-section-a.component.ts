@@ -5,9 +5,10 @@ import { CbsReportService } from '../cbs-report.service';
 import { MONTHS, Month } from '../rit-report/rit-report.modal';
 
 @Component({
-  selector: 'app-psd-report-section-a',
-  templateUrl: './psd-report-section-a.component.html',
-  styleUrls: ['./psd-report-section-a.component.scss'],
+    selector: 'app-psd-report-section-a',
+    templateUrl: './psd-report-section-a.component.html',
+    styleUrls: ['./psd-report-section-a.component.scss'],
+    standalone: false
 })
 export class PsdReportSectionAComponent {
   constructor(

@@ -15,10 +15,11 @@ import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-de
 import { RemarksDetailsComponent } from '../remarks-details/remarks-details.component';
 
 @Component({
-  selector: 'app-maker-checker-reject-list',
-  templateUrl: './maker-checker-reject-list.component.html',
-  styleUrls: ['./maker-checker-reject-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-maker-checker-reject-list',
+    templateUrl: './maker-checker-reject-list.component.html',
+    styleUrls: ['./maker-checker-reject-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class MakerCheckerRejectListComponent {
   queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(

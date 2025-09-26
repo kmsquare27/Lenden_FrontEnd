@@ -12,10 +12,11 @@ import { BulkUploadResponse, QrData } from '../../../merchant/merchant.model';
 import { BulkBanglaQrCodeService } from '../bulk-bangla-qr-code.service';
 
 @Component({
-  selector: 'app-bulk-qr-list',
-  templateUrl: './bulk-qr-list.component.html',
-  styleUrls: ['./bulk-qr-list.component.scss'],
-  providers: [ReactiveFormsModule],
+    selector: 'app-bulk-qr-list',
+    templateUrl: './bulk-qr-list.component.html',
+    styleUrls: ['./bulk-qr-list.component.scss'],
+    providers: [ReactiveFormsModule],
+    standalone: false
 })
 export class BulkQrListComponent implements OnInit {
   qrDataList: QrData[] = [];

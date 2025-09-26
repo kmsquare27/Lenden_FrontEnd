@@ -8,10 +8,11 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { BulkRegistrationEkycDetailsComponent } from '../bulk-registration-ekyc-details/bulk-registration-ekyc-details.component';
 
 @Component({
-  selector: 'app-bulk-rejected-actions-details',
-  templateUrl: './bulk-rejected-actions-details.component.html',
-  styleUrls: ['./bulk-rejected-actions-details.component.scss'],
-  providers: [DialogService],
+    selector: 'app-bulk-rejected-actions-details',
+    templateUrl: './bulk-rejected-actions-details.component.html',
+    styleUrls: ['./bulk-rejected-actions-details.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class BulkRejectedActionsDetailsComponent {
   details: any[] = [];

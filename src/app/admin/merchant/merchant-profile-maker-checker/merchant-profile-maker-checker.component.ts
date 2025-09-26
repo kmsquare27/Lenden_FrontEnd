@@ -14,10 +14,11 @@ export class BankPendingRequestFilter extends QueryModel {
 }
 
 @Component({
-  selector: 'app-merchant-profile-maker-checker',
-  templateUrl: './merchant-profile-maker-checker.component.html',
-  styleUrls: ['./merchant-profile-maker-checker.component.scss'],
-  providers: [DialogService],
+    selector: 'app-merchant-profile-maker-checker',
+    templateUrl: './merchant-profile-maker-checker.component.html',
+    styleUrls: ['./merchant-profile-maker-checker.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class MerchantProfileMakerCheckerComponent {
   totalSize = 0;

@@ -6,9 +6,10 @@ import { CustomerListBaseComponent } from '../shared/customer-list-base/customer
 import { CustomerListBaseService } from '../shared/customer-list-base/customer-list-base.service';
 
 @Component({
-  selector: 'app-all-customer',
-  templateUrl: '../shared/customer-list-base/customer-list-base.component.html',
-  styleUrls: ['../shared/customer-list-base/customer-list-base.component.scss'],
+    selector: 'app-all-customer',
+    templateUrl: '../shared/customer-list-base/customer-list-base.component.html',
+    styleUrls: ['../shared/customer-list-base/customer-list-base.component.scss'],
+    standalone: false
 })
 export class AllCustomerComponent extends CustomerListBaseComponent {
   constructor(

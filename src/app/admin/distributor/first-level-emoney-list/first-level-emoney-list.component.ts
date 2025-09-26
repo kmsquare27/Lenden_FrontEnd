@@ -19,9 +19,10 @@ import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 
 const ITEMS_PER_PAGE = 100;
 @Component({
-  selector: 'app-first-level-emoney-list',
-  templateUrl: './first-level-emoney-list.component.html',
-  styleUrls: ['./first-level-emoney-list.component.scss'],
+    selector: 'app-first-level-emoney-list',
+    templateUrl: './first-level-emoney-list.component.html',
+    styleUrls: ['./first-level-emoney-list.component.scss'],
+    standalone: false
 })
 export class FirstLevelEmoneyListComponent implements OnInit{
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);

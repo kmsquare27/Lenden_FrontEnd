@@ -9,10 +9,11 @@ import { DialogService } from 'primeng/dynamicdialog';
 import { ScoreConfigEditDialogComponent } from '../score-config-edit-dialog/score-config-edit-dialog.component';
 
 @Component({
-  selector: 'app-score-list',
-  templateUrl: './score-list.component.html',
-  styleUrls: ['./score-list.component.scss'],
-  providers: [DialogService],
+    selector: 'app-score-list',
+    templateUrl: './score-list.component.html',
+    styleUrls: ['./score-list.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class ScoreListComponent implements OnInit {
   scoreConfigs: ConfiguredScore[] = [];

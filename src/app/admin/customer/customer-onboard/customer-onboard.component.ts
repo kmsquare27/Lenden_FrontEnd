@@ -3,9 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 
 @Component({
-  selector: 'app-customer-onboard',
-  templateUrl: './customer-onboard.component.html',
-  styleUrls: ['./customer-onboard.component.scss']
+    selector: 'app-customer-onboard',
+    templateUrl: './customer-onboard.component.html',
+    styleUrls: ['./customer-onboard.component.scss'],
+    standalone: false
 })
 export class CustomerOnboardComponent {
   activeIndex: number = 0;

@@ -10,9 +10,10 @@ import { catchError, of } from 'rxjs';
 import { CbsReportService } from '../../cbs-report/cbs-report.service';
 
 @Component({
-  selector: 'app-campaign-management-checker-list',
-  templateUrl: './campaign-management-checker-list.component.html',
-  styleUrls: ['./campaign-management-checker-list.component.scss']
+    selector: 'app-campaign-management-checker-list',
+    templateUrl: './campaign-management-checker-list.component.html',
+    styleUrls: ['./campaign-management-checker-list.component.scss'],
+    standalone: false
 })
 export class CampaignManagementCheckerListComponent {
   queryModel: CampaignFilter = new CampaignFilter(0, 10);

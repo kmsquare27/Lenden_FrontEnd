@@ -10,9 +10,10 @@ import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-cog-config-details',
-  templateUrl: './cog-config-details.component.html',
-  styleUrls: ['./cog-config-details.component.scss']
+    selector: 'app-cog-config-details',
+    templateUrl: './cog-config-details.component.html',
+    styleUrls: ['./cog-config-details.component.scss'],
+    standalone: false
 })
 export class CogConfigDetailsComponent {
 

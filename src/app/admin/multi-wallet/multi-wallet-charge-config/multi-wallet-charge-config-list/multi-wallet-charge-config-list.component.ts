@@ -10,9 +10,10 @@ import { MultiWalletChargeConfigFilter } from '../multi-wallet-charge-config.mod
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-multi-wallet-charge-config-list',
-  templateUrl: './multi-wallet-charge-config-list.component.html',
-  styleUrls: ['./multi-wallet-charge-config-list.component.scss'],
+    selector: 'app-multi-wallet-charge-config-list',
+    templateUrl: './multi-wallet-charge-config-list.component.html',
+    styleUrls: ['./multi-wallet-charge-config-list.component.scss'],
+    standalone: false
 })
 export class MultiWalletChargeConfigListComponent {
   featureList: string[] = [];

@@ -19,10 +19,11 @@ enum MerchantStatus {
 }
 
 @Component({
-  selector: 'app-pgw-list',
-  templateUrl: './pgw-list.component.html',
-  styleUrls: ['./pgw-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-pgw-list',
+    templateUrl: './pgw-list.component.html',
+    styleUrls: ['./pgw-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class PgwListComponent {
   @ViewChild('dataTable') dataTable: any;

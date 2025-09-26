@@ -10,9 +10,10 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-customer-care-reset-pin-change-history',
-  templateUrl: './customer-care-reset-pin-change-history.component.html',
-  styleUrls: ['./customer-care-reset-pin-change-history.component.scss'],
+    selector: 'app-customer-care-reset-pin-change-history',
+    templateUrl: './customer-care-reset-pin-change-history.component.html',
+    styleUrls: ['./customer-care-reset-pin-change-history.component.scss'],
+    standalone: false
 })
 export class CustomerCareResetPinChangeHistoryComponent implements OnInit {
   customerPinResetHistories: ICustomerPinResetHistory[] | any[] = [];

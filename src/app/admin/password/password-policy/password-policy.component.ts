@@ -4,9 +4,10 @@ import { PasswordPolicyService } from '../password-policy.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-password-policy',
-  templateUrl: './password-policy.component.html',
-  styleUrls: ['./password-policy.component.scss'],
+    selector: 'app-password-policy',
+    templateUrl: './password-policy.component.html',
+    styleUrls: ['./password-policy.component.scss'],
+    standalone: false
 })
 export class PasswordPolicyComponent implements OnInit {
   passwordPolicyForm!: FormGroup;

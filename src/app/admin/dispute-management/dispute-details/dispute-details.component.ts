@@ -8,9 +8,10 @@ import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 import { Router } from '@angular/router';
 
 @Component({
-  selector: 'app-dispute-details',
-  templateUrl: './dispute-details.component.html',
-  styleUrls: ['./dispute-details.component.scss'],
+    selector: 'app-dispute-details',
+    templateUrl: './dispute-details.component.html',
+    styleUrls: ['./dispute-details.component.scss'],
+    standalone: false
 })
 export class DisputeDetailsComponent implements OnInit {
   dispute: any;

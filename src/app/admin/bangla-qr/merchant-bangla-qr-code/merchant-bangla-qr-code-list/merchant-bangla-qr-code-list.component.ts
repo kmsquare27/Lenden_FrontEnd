@@ -16,9 +16,10 @@ import saveAs from 'file-saver';
 /*import {jsPDF} from 'jspdf';*/
 
 @Component({
-  selector: 'app-merchant-bangla-qr-code-list',
-  templateUrl: './merchant-bangla-qr-code-list.component.html',
-  styleUrls: ['./merchant-bangla-qr-code-list.component.scss'],
+    selector: 'app-merchant-bangla-qr-code-list',
+    templateUrl: './merchant-bangla-qr-code-list.component.html',
+    styleUrls: ['./merchant-bangla-qr-code-list.component.scss'],
+    standalone: false
 })
 export class MerchantBanglaQrCodeListComponent implements OnInit {
   queryModel: IBanglaQrCodeList = new IBanglaQrCodeList(0, 10);

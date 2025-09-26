@@ -15,9 +15,10 @@ import { IStatisticalDashboard } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
 
 @Component({
-  selector: 'app-statistical-dashboard',
-  templateUrl: './statistical-dashboard.component.html',
-  styleUrls: ['./statistical-dashboard.component.scss'],
+    selector: 'app-statistical-dashboard',
+    templateUrl: './statistical-dashboard.component.html',
+    styleUrls: ['./statistical-dashboard.component.scss'],
+    standalone: false
 })
 export class StatisticalDashboardComponent implements OnInit {
   queryModel: IStatisticalDashboard = new IStatisticalDashboard();

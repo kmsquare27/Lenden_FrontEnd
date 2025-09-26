@@ -12,10 +12,11 @@ import { ConfirmationService } from 'primeng/api';
 const MAX_DATE_RANGE = 30;
 
 @Component({
-  selector: 'app-aggregator-transaction-summary',
-  templateUrl: './aggregator-transaction-summary.component.html',
-  styleUrls: ['./aggregator-transaction-summary.component.scss'],
-  providers: [ConfirmationService],
+    selector: 'app-aggregator-transaction-summary',
+    templateUrl: './aggregator-transaction-summary.component.html',
+    styleUrls: ['./aggregator-transaction-summary.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class AggregatorTransactionSummaryComponent implements OnInit {
   summaryData: AggregatorTransactionSummaryDTOList[] = [];

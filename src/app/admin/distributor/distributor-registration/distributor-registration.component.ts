@@ -54,20 +54,19 @@ interface DropdownOption {
 }
 
 @Component({
-  selector: 'app-distributor-registration',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    NgIf,
-    NgClass,
-    NgFor,
-    UIComponentModule,
-    FileUploadModule,
-    ImageModule,
-    DialogModule,
-  ],
-  templateUrl: './distributor-registration.component.html',
-  styleUrls: ['./distributor-registration.component.scss'],
+    selector: 'app-distributor-registration',
+    imports: [
+        ReactiveFormsModule,
+        NgIf,
+        NgClass,
+        NgFor,
+        UIComponentModule,
+        FileUploadModule,
+        ImageModule,
+        DialogModule,
+    ],
+    templateUrl: './distributor-registration.component.html',
+    styleUrls: ['./distributor-registration.component.scss']
 })
 export class DistributorRegistrationComponent implements OnInit, OnDestroy {
   basicInfoForm!: FormGroup;

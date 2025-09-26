@@ -10,9 +10,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import saveAs from 'file-saver';
 
 @Component({
-  selector: 'app-reconciliation-merchant-list',
-  templateUrl: './reconciliation-merchant-list.component.html',
-  styleUrls: ['./reconciliation-merchant-list.component.scss']
+    selector: 'app-reconciliation-merchant-list',
+    templateUrl: './reconciliation-merchant-list.component.html',
+    styleUrls: ['./reconciliation-merchant-list.component.scss'],
+    standalone: false
 })
 export class ReconciliationMerchantListComponent {
   queryModel: IReconciliationMerchantFilter = new IReconciliationMerchantFilter(0, 10);

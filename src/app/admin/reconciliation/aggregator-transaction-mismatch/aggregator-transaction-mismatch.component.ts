@@ -21,10 +21,11 @@ import saveAs from 'file-saver';
 const MAX_DAYS_RANGE = 30;
 
 @Component({
-  selector: 'app-aggregator-transaction-mismatch',
-  templateUrl: './aggregator-transaction-mismatch.component.html',
-  styleUrls: ['./aggregator-transaction-mismatch.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-aggregator-transaction-mismatch',
+    templateUrl: './aggregator-transaction-mismatch.component.html',
+    styleUrls: ['./aggregator-transaction-mismatch.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class AggregatorTransactionMismatchComponent
   implements OnInit, OnDestroy

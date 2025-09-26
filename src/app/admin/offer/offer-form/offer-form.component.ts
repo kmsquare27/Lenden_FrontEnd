@@ -10,9 +10,10 @@ import {IOffer} from '../offer.model';
 import {OfferService} from '../offer.service';
 
 @Component({
-  selector: 'app-offer-form',
-  templateUrl: './offer-form.component.html',
-  styleUrls: ['./offer-form.component.scss']
+    selector: 'app-offer-form',
+    templateUrl: './offer-form.component.html',
+    styleUrls: ['./offer-form.component.scss'],
+    standalone: false
 })
 export class OfferFormComponent {
   editForm: FormGroup | any;

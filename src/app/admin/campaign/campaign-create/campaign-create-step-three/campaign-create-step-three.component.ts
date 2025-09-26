@@ -7,9 +7,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CampaignService } from '../../campaign.service';
 
 @Component({
-  selector: 'app-campaign-create-step-three',
-  templateUrl: './campaign-create-step-three.component.html',
-  styleUrls: ['./campaign-create-step-three.component.scss']
+    selector: 'app-campaign-create-step-three',
+    templateUrl: './campaign-create-step-three.component.html',
+    styleUrls: ['./campaign-create-step-three.component.scss'],
+    standalone: false
 })
 export class CampaignCreateStepThreeComponent {
   targetAudienceForm: any;

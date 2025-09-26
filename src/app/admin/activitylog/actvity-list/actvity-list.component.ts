@@ -9,9 +9,10 @@ import { ActivityService } from '../activity.service';
 import { ButtonModule } from 'primeng/button';
 import { Calendar } from 'primeng/calendar';
 @Component({
-  selector: 'app-actvity-list',
-  templateUrl: './actvity-list.component.html',
-  styleUrls: ['./actvity-list.component.scss'],
+    selector: 'app-actvity-list',
+    templateUrl: './actvity-list.component.html',
+    styleUrls: ['./actvity-list.component.scss'],
+    standalone: false
 })
 export class ActvityListComponent implements OnInit {
   queryModel: ActivityFilter = new ActivityFilter(0, 10);

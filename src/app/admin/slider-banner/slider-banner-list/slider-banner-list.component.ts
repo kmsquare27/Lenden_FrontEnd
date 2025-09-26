@@ -9,9 +9,10 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { log } from 'console';
 
 @Component({
-  selector: 'app-slider-banner-list',
-  templateUrl: './slider-banner-list.component.html',
-  styleUrls: ['./slider-banner-list.component.scss']
+    selector: 'app-slider-banner-list',
+    templateUrl: './slider-banner-list.component.html',
+    styleUrls: ['./slider-banner-list.component.scss'],
+    standalone: false
 })
 export class SliderBannerListComponent {
   queryModel: ISliderBanner = new ISliderBanner(0, 10);

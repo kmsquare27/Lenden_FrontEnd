@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { EMONEY_STATUS, EMONEY_STATUS_STYLE } from '../../../shared/common/common.constant';
 
 @Component({
-  selector: 'app-emoney-form',
-  templateUrl: './emoney-form.component.html',
-  styleUrls: ['./emoney-form.component.scss'],
+    selector: 'app-emoney-form',
+    templateUrl: './emoney-form.component.html',
+    styleUrls: ['./emoney-form.component.scss'],
+    standalone: false
 })
 export class EmoneyFormComponent implements OnInit {
   emoneyDetails: any;

@@ -6,9 +6,10 @@ import { PaymentFilter, IPayment } from '../payment.model';
 import { PaymentService } from '../payment-service';
 
 @Component({
-  selector: 'app-payment-list',
-  templateUrl: './payment-list.component.html',
-  styleUrls: ['./payment-list.component.scss']
+    selector: 'app-payment-list',
+    templateUrl: './payment-list.component.html',
+    styleUrls: ['./payment-list.component.scss'],
+    standalone: false
 })
 export class PaymentListComponent {
   queryModel: PaymentFilter = new PaymentFilter(0, 10);

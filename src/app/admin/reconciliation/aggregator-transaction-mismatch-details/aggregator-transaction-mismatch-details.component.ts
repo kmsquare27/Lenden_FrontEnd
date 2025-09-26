@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { FormControl } from '@angular/forms';
 
 @Component({
-  selector: 'app-aggregator-transaction-mismatch-details',
-  templateUrl: './aggregator-transaction-mismatch-details.component.html',
-  styleUrls: ['./aggregator-transaction-mismatch-details.component.scss']
+    selector: 'app-aggregator-transaction-mismatch-details',
+    templateUrl: './aggregator-transaction-mismatch-details.component.html',
+    styleUrls: ['./aggregator-transaction-mismatch-details.component.scss'],
+    standalone: false
 })
 export class AggregatorTransactionMismatchDetailsComponent implements OnInit {
     transaction: any;

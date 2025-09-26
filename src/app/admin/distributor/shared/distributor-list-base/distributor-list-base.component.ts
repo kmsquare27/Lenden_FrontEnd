@@ -13,9 +13,10 @@ import {
 import { DistributorListBaseService } from './distributor-list-base.service';
 
 @Component({
-  selector: 'app-distributor-list-base',
-  templateUrl: './distributor-list-base.component.html',
-  styleUrls: ['./distributor-list-base.component.scss'],
+    selector: 'app-distributor-list-base',
+    templateUrl: './distributor-list-base.component.html',
+    styleUrls: ['./distributor-list-base.component.scss'],
+    standalone: false
 })
 export class DistributorListBaseComponent implements OnInit {
   @ViewChild('dataTable') dataTable: any;

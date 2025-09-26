@@ -12,9 +12,10 @@ import {
 import { CustomerListBaseService } from './customer-list-base.service';
 
 @Component({
-  selector: 'app-customer-list-base',
-  templateUrl: './customer-list-base.component.html',
-  styleUrls: ['./customer-list-base.component.scss'],
+    selector: 'app-customer-list-base',
+    templateUrl: './customer-list-base.component.html',
+    styleUrls: ['./customer-list-base.component.scss'],
+    standalone: false
 })
 export class CustomerListBaseComponent implements OnInit {
   @Input() config!: CustomerListConfig;

@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { BankManagementService } from '../bank-management.service';
 
 @Component({
-  selector: 'app-add-bank',
-  templateUrl: './add-bank.component.html',
-  styleUrls: ['./add-bank.component.scss'],
+    selector: 'app-add-bank',
+    templateUrl: './add-bank.component.html',
+    styleUrls: ['./add-bank.component.scss'],
+    standalone: false
 })
 export class AddBankComponent implements OnInit {
   addBankForm: FormGroup | null = null;

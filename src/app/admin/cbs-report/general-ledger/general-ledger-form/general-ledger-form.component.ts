@@ -16,9 +16,10 @@ import { IGeneralLedger } from '../../cbs-report-response.model';
 import { CbsReportService } from '../../cbs-report.service';
 export let data: any;
 @Component({
-  selector: 'app-general-ledger-form',
-  templateUrl: './general-ledger-form.component.html',
-  styleUrls: ['./general-ledger-form.component.scss'],
+    selector: 'app-general-ledger-form',
+    templateUrl: './general-ledger-form.component.html',
+    styleUrls: ['./general-ledger-form.component.scss'],
+    standalone: false
 })
 export class GeneralLedgerFormComponent implements OnInit {
   queryModel: IGeneralLedger = new IGeneralLedger(0, 10);

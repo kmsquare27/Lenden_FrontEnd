@@ -8,9 +8,10 @@ import { CampaignService } from '../campaign.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
 
 @Component({
-  selector: 'app-campaign-management-maker-list',
-  templateUrl: './campaign-management-maker-list.component.html',
-  styleUrls: ['./campaign-management-maker-list.component.scss']
+    selector: 'app-campaign-management-maker-list',
+    templateUrl: './campaign-management-maker-list.component.html',
+    styleUrls: ['./campaign-management-maker-list.component.scss'],
+    standalone: false
 })
 export class CampaignManagementMakerListComponent {
   queryModel: CampaignFilter = new CampaignFilter(0, 10);

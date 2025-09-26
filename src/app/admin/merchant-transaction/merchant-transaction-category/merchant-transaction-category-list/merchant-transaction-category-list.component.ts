@@ -12,9 +12,10 @@ import {
 import { MerchantTransactionCategoryService } from '../merchant-transaction-category.service';
 
 @Component({
-  selector: 'app-merchant-transaction-category-list',
-  templateUrl: './merchant-transaction-category-list.component.html',
-  styleUrls: ['./merchant-transaction-category-list.component.scss'],
+    selector: 'app-merchant-transaction-category-list',
+    templateUrl: './merchant-transaction-category-list.component.html',
+    styleUrls: ['./merchant-transaction-category-list.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionCategoryListComponent {
   queryModel: IMerchantTransactionCategoryFilter =

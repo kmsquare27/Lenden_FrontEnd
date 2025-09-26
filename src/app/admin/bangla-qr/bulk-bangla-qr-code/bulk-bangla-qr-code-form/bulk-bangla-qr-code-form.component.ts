@@ -7,9 +7,10 @@ import { BulkBanglaQrCodeService } from '../bulk-bangla-qr-code.service';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 
 @Component({
-  selector: 'app-bulk-bangla-qr-code-form',
-  templateUrl: './bulk-bangla-qr-code-form.component.html',
-  styleUrls: ['./bulk-bangla-qr-code-form.component.scss'],
+    selector: 'app-bulk-bangla-qr-code-form',
+    templateUrl: './bulk-bangla-qr-code-form.component.html',
+    styleUrls: ['./bulk-bangla-qr-code-form.component.scss'],
+    standalone: false
 })
 export class BulkBanglaQrCodeFormComponent {
   addBulkQRForm: FormGroup | null = null;

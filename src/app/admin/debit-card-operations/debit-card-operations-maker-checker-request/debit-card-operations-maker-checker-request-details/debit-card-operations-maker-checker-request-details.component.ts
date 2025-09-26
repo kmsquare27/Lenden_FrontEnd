@@ -6,9 +6,10 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-maker-checker-request-details',
-  templateUrl: './debit-card-operations-maker-checker-request-details.component.html',
-  styleUrls: ['./debit-card-operations-maker-checker-request-details.component.scss']
+    selector: 'app-maker-checker-request-details',
+    templateUrl: './debit-card-operations-maker-checker-request-details.component.html',
+    styleUrls: ['./debit-card-operations-maker-checker-request-details.component.scss'],
+    standalone: false
 })
 export class DebitCardOperationsMakerCheckerRequestDetailsComponent {
 

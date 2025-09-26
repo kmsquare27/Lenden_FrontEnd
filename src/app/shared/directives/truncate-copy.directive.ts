@@ -4,7 +4,8 @@ import { Subject, timer } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Directive({
-  selector: '[appTruncateCopy]'
+    selector: '[appTruncateCopy]',
+    standalone: false
 })
 export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
   @Input('appTruncateCopy') text!: string;

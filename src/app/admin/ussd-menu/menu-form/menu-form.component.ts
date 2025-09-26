@@ -16,9 +16,10 @@ interface Option {
 }
 
 @Component({
-  selector: 'app-menu-form',
-  templateUrl: './menu-form.component.html',
-  styleUrls: ['./menu-form.component.scss'],
+    selector: 'app-menu-form',
+    templateUrl: './menu-form.component.html',
+    styleUrls: ['./menu-form.component.scss'],
+    standalone: false
 })
 export class MenuFormComponent implements OnInit {
   isEditMode = false;

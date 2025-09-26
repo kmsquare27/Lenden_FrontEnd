@@ -9,9 +9,10 @@ import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 
 @Component({
-  selector: 'app-bulk-rejected-actions',
-  templateUrl: './bulk-rejected-actions.component.html',
-  styleUrls: ['./bulk-rejected-actions.component.scss']
+    selector: 'app-bulk-rejected-actions',
+    templateUrl: './bulk-rejected-actions.component.html',
+    styleUrls: ['./bulk-rejected-actions.component.scss'],
+    standalone: false
 })
 export class BulkRejectedActionsComponent {
   queryModel: IMerchantBatchInfo = new IMerchantBatchInfo(0, 10);

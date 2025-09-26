@@ -5,9 +5,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ReportService } from '../../report.service';
 
 @Component({
-  selector: 'app-wallet-balance-details',
-  templateUrl: './wallet-balance-details.component.html',
-  styleUrls: ['./wallet-balance-details.component.scss']
+    selector: 'app-wallet-balance-details',
+    templateUrl: './wallet-balance-details.component.html',
+    styleUrls: ['./wallet-balance-details.component.scss'],
+    standalone: false
 })
 export class WalletBalanceDetailsComponent {
   userIdentity: any;

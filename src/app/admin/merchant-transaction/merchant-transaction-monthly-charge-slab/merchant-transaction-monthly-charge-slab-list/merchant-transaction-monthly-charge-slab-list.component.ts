@@ -13,9 +13,10 @@ import {
 import { MerchantTransactionMonthlyChargeSlabService } from '../merchant-transaction-monthly-charge-slab.service';
 
 @Component({
-  selector: 'app-merchant-transaction-monthly-charge-slab-list',
-  templateUrl: './merchant-transaction-monthly-charge-slab-list.component.html',
-  styleUrls: ['./merchant-transaction-monthly-charge-slab-list.component.scss'],
+    selector: 'app-merchant-transaction-monthly-charge-slab-list',
+    templateUrl: './merchant-transaction-monthly-charge-slab-list.component.html',
+    styleUrls: ['./merchant-transaction-monthly-charge-slab-list.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionMonthlyChargeSlabListComponent {
   queryModel: IMerchantTransactionMonthlyChargeSlabFilter =

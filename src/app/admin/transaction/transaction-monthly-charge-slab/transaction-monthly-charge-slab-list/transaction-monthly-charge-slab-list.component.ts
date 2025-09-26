@@ -14,9 +14,10 @@ import { TransactionMonthlyChargeSlabService } from '../transaction-monthly-char
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-transaction-monthly-charge-slab-list',
-  templateUrl: './transaction-monthly-charge-slab-list.component.html',
-  styleUrls: ['./transaction-monthly-charge-slab-list.component.scss'],
+    selector: 'app-transaction-monthly-charge-slab-list',
+    templateUrl: './transaction-monthly-charge-slab-list.component.html',
+    styleUrls: ['./transaction-monthly-charge-slab-list.component.scss'],
+    standalone: false
 })
 export class TransactionMonthlyChargeSlabListComponent {
   queryModel: ITransactionMonthlyChargeSlabFilter =

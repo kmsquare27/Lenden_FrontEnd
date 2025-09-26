@@ -8,9 +8,10 @@ import { MerchantUserService } from '../../merchant-user/merchant-user.service';
 import { AuthService } from 'src/app/auth/auth.service';
 
 @Component({
-  selector: 'app-merchant-group-form',
-  templateUrl: './merchant-group-form.component.html',
-  styleUrls: ['./merchant-group-form.component.scss'],
+    selector: 'app-merchant-group-form',
+    templateUrl: './merchant-group-form.component.html',
+    styleUrls: ['./merchant-group-form.component.scss'],
+    standalone: false
 })
 export class MerchantGroupFormComponent {
   groupForm: FormGroup | any;

@@ -10,9 +10,10 @@ import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
-  selector: 'app-transaction-refund-form',
-  templateUrl: './journal-form.component.html',
-  styleUrls: ['./journal-form.component.scss'],
+    selector: 'app-transaction-refund-form',
+    templateUrl: './journal-form.component.html',
+    styleUrls: ['./journal-form.component.scss'],
+    standalone: false
 })
 export class JournalFormComponent {
   journalForm: FormGroup | any;

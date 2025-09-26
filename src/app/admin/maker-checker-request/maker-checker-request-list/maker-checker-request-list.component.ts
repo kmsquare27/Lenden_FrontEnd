@@ -18,10 +18,11 @@ import { FormControl } from '@angular/forms';
 import { debounceTime, filter, takeUntil, map } from 'rxjs';
 
 @Component({
-  selector: 'app-maker-checker-request-list',
-  templateUrl: './maker-checker-request-list.component.html',
-  styleUrls: ['./maker-checker-request-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-maker-checker-request-list',
+    templateUrl: './maker-checker-request-list.component.html',
+    styleUrls: ['./maker-checker-request-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
   queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(

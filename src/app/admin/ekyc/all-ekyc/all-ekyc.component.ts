@@ -21,9 +21,10 @@ interface EkycDetails {
 }
 
 @Component({
-  selector: 'app-all-ekyc',
-  templateUrl: './all-ekyc.component.html',
-  styleUrls: ['./all-ekyc.component.scss'],
+    selector: 'app-all-ekyc',
+    templateUrl: './all-ekyc.component.html',
+    styleUrls: ['./all-ekyc.component.scss'],
+    standalone: false
 })
 export class AllEkycComponent implements OnInit {
   @ViewChild('dataTable') dataTable: any;

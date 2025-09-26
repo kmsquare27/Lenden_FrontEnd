@@ -7,9 +7,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CustomerCareManagmentService } from '../../customer-care-managment.service';
 
 @Component({
-  selector: 'app-customer-pin-reset-step-three',
-  templateUrl: './customer-pin-reset-step-three.component.html',
-  styleUrls: ['./customer-pin-reset-step-three.component.scss']
+    selector: 'app-customer-pin-reset-step-three',
+    templateUrl: './customer-pin-reset-step-three.component.html',
+    styleUrls: ['./customer-pin-reset-step-three.component.scss'],
+    standalone: false
 })
 export class CustomerPinResetStepThreeComponent {
   userIdentity: any;

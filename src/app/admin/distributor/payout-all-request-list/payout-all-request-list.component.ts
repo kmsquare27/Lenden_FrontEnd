@@ -13,10 +13,11 @@ import { EmoneyService } from '../../emoney/emoney.service';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import saveAs from 'file-saver';
 @Component({
-  selector: 'app-emoney-all-request-list',
-  templateUrl: './payout-all-request-list.component.html',
-  styleUrls: ['./payout-all-request-list.component.scss'],
-  providers: [DialogService],
+    selector: 'app-emoney-all-request-list',
+    templateUrl: './payout-all-request-list.component.html',
+    styleUrls: ['./payout-all-request-list.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class PayoutAllRequestListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);

@@ -14,9 +14,10 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { ILinkedBankFilter } from '../../bank-management/bank-management.models';
 
 @Component({
-  selector: 'app-merchant-reset-pin',
-  templateUrl: './merchant-reset-pin.component.html',
-  styleUrls: ['./merchant-reset-pin.component.scss']
+    selector: 'app-merchant-reset-pin',
+    templateUrl: './merchant-reset-pin.component.html',
+    styleUrls: ['./merchant-reset-pin.component.scss'],
+    standalone: false
 })
 export class MerchantResetPinComponent implements OnInit {
   merchantDetails: IMerchantRegistered | any = null;

@@ -9,12 +9,12 @@ import { DistributorListBaseComponent } from '../shared/distributor-list-base/di
 import { DistributorListBaseService } from '../shared/distributor-list-base/distributor-list-base.service';
 
 @Component({
-  selector: 'app-all-distributor',
-  templateUrl:
-    '../shared/distributor-list-base/distributor-list-base.component.html',
-  styleUrls: [
-    '../shared/distributor-list-base/distributor-list-base.component.scss',
-  ],
+    selector: 'app-all-distributor',
+    templateUrl: '../shared/distributor-list-base/distributor-list-base.component.html',
+    styleUrls: [
+        '../shared/distributor-list-base/distributor-list-base.component.scss',
+    ],
+    standalone: false
 })
 export class AllDistributorComponent extends DistributorListBaseComponent {
   constructor(

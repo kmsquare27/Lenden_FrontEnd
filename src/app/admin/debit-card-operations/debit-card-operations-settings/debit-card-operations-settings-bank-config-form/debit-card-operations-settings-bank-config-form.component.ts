@@ -8,12 +8,12 @@ import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { AccountService } from 'src/app/auth/account.service';
 
 @Component({
-  selector: 'app-debit-card-operations-settings-bank-config-form',
-  templateUrl:
-    './debit-card-operations-settings-bank-config-form.component.html',
-  styleUrls: [
-    './debit-card-operations-settings-bank-config-form.component.scss',
-  ],
+    selector: 'app-debit-card-operations-settings-bank-config-form',
+    templateUrl: './debit-card-operations-settings-bank-config-form.component.html',
+    styleUrls: [
+        './debit-card-operations-settings-bank-config-form.component.scss',
+    ],
+    standalone: false
 })
 export class DebitCardOperationsSettingsBankConfigFormComponent
   implements OnInit

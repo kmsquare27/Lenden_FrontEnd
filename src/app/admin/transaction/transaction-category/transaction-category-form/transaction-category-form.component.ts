@@ -60,9 +60,10 @@ export type TransactionCategoryFormGroup =
   FormGroup<TransactionCategoryFormGroupContent>;
 
 @Component({
-  selector: 'app-transaction-category-form',
-  templateUrl: './transaction-category-form.component.html',
-  styleUrls: ['./transaction-category-form.component.scss'],
+    selector: 'app-transaction-category-form',
+    templateUrl: './transaction-category-form.component.html',
+    styleUrls: ['./transaction-category-form.component.scss'],
+    standalone: false
 })
 export class TransactionCategoryFormComponent {
   transactionCategoryForm: FormGroup | null = null;

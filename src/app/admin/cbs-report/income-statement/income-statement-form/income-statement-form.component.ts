@@ -13,9 +13,10 @@ import { CbsReportService } from '../../cbs-report.service';
 
 export let data: any;
 @Component({
-  selector: 'app-general-ledger-form',
-  templateUrl: './income-statement-form.component.html',
-  styleUrls: ['./income-statement-form.component.scss'],
+    selector: 'app-general-ledger-form',
+    templateUrl: './income-statement-form.component.html',
+    styleUrls: ['./income-statement-form.component.scss'],
+    standalone: false
 })
 export class IncomeStatementFormComponent implements OnInit {
   queryModel: IIncomeStatement = new IIncomeStatement(0, 10);

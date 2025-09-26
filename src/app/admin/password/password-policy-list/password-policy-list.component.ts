@@ -6,9 +6,10 @@ import { PasswordPolicy } from '../password-policy.model';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-password-policy-list',
-  templateUrl: './password-policy-list.component.html',
-  styleUrls: ['./password-policy-list.component.scss'],
+    selector: 'app-password-policy-list',
+    templateUrl: './password-policy-list.component.html',
+    styleUrls: ['./password-policy-list.component.scss'],
+    standalone: false
 })
 export class PasswordPolicyListComponent implements OnInit {
   passwordPolicies: PasswordPolicy[] = [];

@@ -30,9 +30,10 @@ import {
 import { MerchantTransactionFeatureService } from '../merchant-transaction-feature.service';
 
 @Component({
-  selector: 'app-merchant-transaction-feature-list',
-  templateUrl: './merchant-transaction-feature-list.component.html',
-  styleUrls: ['./merchant-transaction-feature-list.component.scss'],
+    selector: 'app-merchant-transaction-feature-list',
+    templateUrl: './merchant-transaction-feature-list.component.html',
+    styleUrls: ['./merchant-transaction-feature-list.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionFeatureListComponent {
   categoryQueryModel: IMerchantTransactionCategoryFilter =

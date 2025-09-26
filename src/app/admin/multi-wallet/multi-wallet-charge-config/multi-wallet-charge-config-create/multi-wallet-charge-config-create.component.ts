@@ -8,9 +8,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { MultiWalletService } from '../../multi-wallet.service';
 
 @Component({
-  selector: 'app-multi-wallet-charge-config-create',
-  templateUrl: './multi-wallet-charge-config-create.component.html',
-  styleUrls: ['./multi-wallet-charge-config-create.component.scss'],
+    selector: 'app-multi-wallet-charge-config-create',
+    templateUrl: './multi-wallet-charge-config-create.component.html',
+    styleUrls: ['./multi-wallet-charge-config-create.component.scss'],
+    standalone: false
 })
 export class MultiWalletChargeConfigCreateComponent {
   multiWalletChargeConfigCreationForm: FormGroup | any;

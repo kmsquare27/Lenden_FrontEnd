@@ -14,12 +14,12 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-debit-card-operations-settings-active-bank-list',
-  templateUrl:
-    './debit-card-operations-settings-active-bank-list.component.html',
-  styleUrls: [
-    './debit-card-operations-settings-active-bank-list.component.scss',
-  ],
+    selector: 'app-debit-card-operations-settings-active-bank-list',
+    templateUrl: './debit-card-operations-settings-active-bank-list.component.html',
+    styleUrls: [
+        './debit-card-operations-settings-active-bank-list.component.scss',
+    ],
+    standalone: false
 })
 export class DebitCardOperationsSettingsActiveBankListComponent
   implements OnInit

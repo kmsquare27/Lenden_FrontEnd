@@ -28,10 +28,11 @@ interface DocumentItem {
 }
 
 @Component({
-  selector: 'app-merchant-file',
-  templateUrl: './merchant-file.component.html',
-  styleUrls: ['./merchant-file.component.scss'],
-  providers: [MessageService],
+    selector: 'app-merchant-file',
+    templateUrl: './merchant-file.component.html',
+    styleUrls: ['./merchant-file.component.scss'],
+    providers: [MessageService],
+    standalone: false
 })
 export class MerchantFileComponent {
   @ViewChild('fileUpload') fileUpload!: FileUpload;

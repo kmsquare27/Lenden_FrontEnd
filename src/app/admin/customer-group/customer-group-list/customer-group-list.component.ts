@@ -9,9 +9,10 @@ import { ICustomerGroupFilter } from '../customer-group.model';
 import { CustomerGroupService } from '../customer-group.service';
 
 @Component({
-  selector: 'app-customer-group-list',
-  templateUrl: './customer-group-list.component.html',
-  styleUrls: ['./customer-group-list.component.scss']
+    selector: 'app-customer-group-list',
+    templateUrl: './customer-group-list.component.html',
+    styleUrls: ['./customer-group-list.component.scss'],
+    standalone: false
 })
 export class CustomerGroupListComponent {
 

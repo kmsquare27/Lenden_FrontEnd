@@ -7,9 +7,10 @@ import { IRitReportFilter } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
 
 @Component({
-  selector: 'app-rit-report',
-  templateUrl: './rit-report.component.html',
-  styleUrls: ['./rit-report.component.scss'],
+    selector: 'app-rit-report',
+    templateUrl: './rit-report.component.html',
+    styleUrls: ['./rit-report.component.scss'],
+    standalone: false
 })
 export class RitReportComponent implements OnInit {
   constructor(

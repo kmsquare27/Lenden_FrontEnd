@@ -16,9 +16,10 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-merchant-settlement',
-  templateUrl: './merchant-settlement.component.html',
-  styleUrls: ['./merchant-settlement.component.scss'],
+    selector: 'app-merchant-settlement',
+    templateUrl: './merchant-settlement.component.html',
+    styleUrls: ['./merchant-settlement.component.scss'],
+    standalone: false
 })
 export class MerchantSettlementComponent {
   queryModel: MerchantTransactionFilter = new MerchantTransactionFilter(0, 10);

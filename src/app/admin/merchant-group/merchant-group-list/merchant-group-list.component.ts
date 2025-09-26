@@ -9,9 +9,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { MerchantGroupService } from '../merchant-group.service';
 
 @Component({
-  selector: 'app-merchant-group-list',
-  templateUrl: './merchant-group-list.component.html',
-  styleUrls: ['./merchant-group-list.component.scss'],
+    selector: 'app-merchant-group-list',
+    templateUrl: './merchant-group-list.component.html',
+    styleUrls: ['./merchant-group-list.component.scss'],
+    standalone: false
 })
 export class MerchantGroupListComponent {
   queryModel: IMerchantGroupFilter = new IMerchantGroupFilter(0, 10);

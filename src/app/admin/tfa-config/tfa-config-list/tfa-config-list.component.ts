@@ -9,9 +9,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { TfaConfigService } from '../tfa-config.service';
 
 @Component({
-  selector: 'app-tfa-config-list',
-  templateUrl: './tfa-config-list.component.html',
-  styleUrls: ['./tfa-config-list.component.scss']
+    selector: 'app-tfa-config-list',
+    templateUrl: './tfa-config-list.component.html',
+    styleUrls: ['./tfa-config-list.component.scss'],
+    standalone: false
 })
 export class TfaConfigListComponent {
   queryModel: ITfaConfigFilter = new ITfaConfigFilter(0, 10);

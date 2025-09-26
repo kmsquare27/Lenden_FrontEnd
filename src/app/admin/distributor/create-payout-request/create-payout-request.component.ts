@@ -27,9 +27,10 @@ interface Branch {
 }
 
 @Component({
-  selector: 'app-create-e-money-request',
-  templateUrl: './create-payout-request.component.html',
-  styleUrls: ['./create-payout-request.component.scss'],
+    selector: 'app-create-e-money-request',
+    templateUrl: './create-payout-request.component.html',
+    styleUrls: ['./create-payout-request.component.scss'],
+    standalone: false
 })
 export class CreatePayoutRequestComponent {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;

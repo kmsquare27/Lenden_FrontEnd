@@ -15,9 +15,10 @@ import { ITransactionHistoryResponse } from '../models/ITransactionHistoryRespon
 import { DepositAddMoneyFilter } from '../models/disputeFilter';
 
 @Component({
-  selector: 'app-deposit-add-money',
-  templateUrl: './deposit-add-money.component.html',
-  styleUrls: ['./deposit-add-money.component.scss'],
+    selector: 'app-deposit-add-money',
+    templateUrl: './deposit-add-money.component.html',
+    styleUrls: ['./deposit-add-money.component.scss'],
+    standalone: false
 })
 export class DepositAddMoneyComponent implements OnInit {
   transactionHistories: ITransactionHistoryResponse | any = null;

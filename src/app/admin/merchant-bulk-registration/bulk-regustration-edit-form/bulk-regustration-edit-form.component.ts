@@ -6,9 +6,10 @@ import { MerchantBulkRegistrationService } from '../merchant-bulk-registration.s
 import { DatePipe } from '@angular/common';
 
 @Component({
-  selector: 'app-bulk-regustration-edit-form',
-  templateUrl: './bulk-regustration-edit-form.component.html',
-  styleUrls: ['./bulk-regustration-edit-form.component.scss'],
+    selector: 'app-bulk-regustration-edit-form',
+    templateUrl: './bulk-regustration-edit-form.component.html',
+    styleUrls: ['./bulk-regustration-edit-form.component.scss'],
+    standalone: false
 })
 export class BulkRegustrationEditFormComponent {
   bulkEditForm: FormGroup | any;

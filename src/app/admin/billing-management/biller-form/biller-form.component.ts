@@ -13,9 +13,10 @@ import { BillingManagementService } from '../billing-management.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
-  selector: 'app-biller-form',
-  templateUrl: './biller-form.component.html',
-  styleUrls: ['./biller-form.component.scss']
+    selector: 'app-biller-form',
+    templateUrl: './biller-form.component.html',
+    styleUrls: ['./biller-form.component.scss'],
+    standalone: false
 })
 export class BillerFormComponent implements OnInit {
   formArray: FormArray | any = new FormArray([]);

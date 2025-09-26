@@ -17,9 +17,10 @@ export class IWalletBalanceFilter extends QueryModel {
 }
 
 @Component({
-  selector: 'app-wallet-balance-list',
-  templateUrl: './wallet-balance-list.component.html',
-  styleUrls: ['./wallet-balance-list.component.scss']
+    selector: 'app-wallet-balance-list',
+    templateUrl: './wallet-balance-list.component.html',
+    styleUrls: ['./wallet-balance-list.component.scss'],
+    standalone: false
 })
 export class WalletBalanceListComponent {
   queryModel: IWalletBalanceFilter = new IWalletBalanceFilter(0, 10);

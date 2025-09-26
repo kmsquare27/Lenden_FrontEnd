@@ -13,9 +13,10 @@ import { TransactionCategoryService } from '../transaction-category.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-transaction-category-list',
-  templateUrl: './transaction-category-list.component.html',
-  styleUrls: ['./transaction-category-list.component.scss'],
+    selector: 'app-transaction-category-list',
+    templateUrl: './transaction-category-list.component.html',
+    styleUrls: ['./transaction-category-list.component.scss'],
+    standalone: false
 })
 export class TransactionCategoryListComponent {
   queryModel: ITransactionCategoryFilter = new ITransactionCategoryFilter(

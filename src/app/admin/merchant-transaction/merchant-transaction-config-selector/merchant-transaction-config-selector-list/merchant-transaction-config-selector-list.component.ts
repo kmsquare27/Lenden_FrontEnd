@@ -12,9 +12,10 @@ import {
 import { MerchantTransactionConfigSelectorService } from '../merchant-transaction-config-selector.service';
 
 @Component({
-  selector: 'app-merchant-transaction-config-selector-list',
-  templateUrl: './merchant-transaction-config-selector-list.component.html',
-  styleUrls: ['./merchant-transaction-config-selector-list.component.scss'],
+    selector: 'app-merchant-transaction-config-selector-list',
+    templateUrl: './merchant-transaction-config-selector-list.component.html',
+    styleUrls: ['./merchant-transaction-config-selector-list.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionConfigSelectorListComponent {
   queryModel: IMerchantTransactionConfigSelectorFilter =

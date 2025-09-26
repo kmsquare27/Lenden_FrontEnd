@@ -12,9 +12,10 @@ import { CounterService } from '../counter-management.service';
 
 
 @Component({
-  selector: 'app-pending-counter-list',
-  templateUrl: './pending-counter-list.component.html',
-  styleUrls: ['./pending-counter-list.component.scss']
+    selector: 'app-pending-counter-list',
+    templateUrl: './pending-counter-list.component.html',
+    styleUrls: ['./pending-counter-list.component.scss'],
+    standalone: false
 })
 export class PendingCounterListComponent {
   queryModel: ICounterFilter = new ICounterFilter(0, 10);

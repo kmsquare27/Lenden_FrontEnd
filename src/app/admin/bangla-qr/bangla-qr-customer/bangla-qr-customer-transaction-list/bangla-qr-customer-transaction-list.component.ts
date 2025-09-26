@@ -17,10 +17,11 @@ import {
 import { BanglaQrCustomerService } from '../bangla-qr-customer.service';
 
 @Component({
-  selector: 'app-bangla-qr-customer-transaction-list',
-  templateUrl: './bangla-qr-customer-transaction-list.component.html',
-  styleUrls: ['./bangla-qr-customer-transaction-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-bangla-qr-customer-transaction-list',
+    templateUrl: './bangla-qr-customer-transaction-list.component.html',
+    styleUrls: ['./bangla-qr-customer-transaction-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class BanglaQrCustomerTransactionListComponent implements OnInit {
   ref: DynamicDialogRef | undefined;

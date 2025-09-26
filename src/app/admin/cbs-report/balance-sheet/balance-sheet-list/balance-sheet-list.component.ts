@@ -6,9 +6,10 @@ import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.const
 
 
 @Component({
-  selector: 'app-limit-config-form',
-  templateUrl: './balance-sheet-list.component.html',
-  styleUrls: ['./balance-sheet-list.component.scss']
+    selector: 'app-limit-config-form',
+    templateUrl: './balance-sheet-list.component.html',
+    styleUrls: ['./balance-sheet-list.component.scss'],
+    standalone: false
 })
 export class BalanceSheetListComponent implements OnInit {
   responseData: CbsReportResponse | any;

@@ -9,9 +9,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { AggregatorService } from '../aggregator.service';
 
 @Component({
-  selector: 'app-aggregator-list',
-  templateUrl: './aggregator-list.component.html',
-  styleUrls: ['./aggregator-list.component.scss'],
+    selector: 'app-aggregator-list',
+    templateUrl: './aggregator-list.component.html',
+    styleUrls: ['./aggregator-list.component.scss'],
+    standalone: false
 })
 export class AggregatorListComponent {
   queryModel: IAggregatorFilter = new IAggregatorFilter(0, 10);

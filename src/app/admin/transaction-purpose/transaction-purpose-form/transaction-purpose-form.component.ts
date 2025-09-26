@@ -11,9 +11,10 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { ChargeService } from '../../charges-fees/charge.service';
 
 @Component({
-  selector: 'app-transaction-purpose-form',
-  templateUrl: './transaction-purpose-form.component.html',
-  styleUrls: ['./transaction-purpose-form.component.scss']
+    selector: 'app-transaction-purpose-form',
+    templateUrl: './transaction-purpose-form.component.html',
+    styleUrls: ['./transaction-purpose-form.component.scss'],
+    standalone: false
 })
 export class TransactionPurposeFormComponent implements OnInit {
 

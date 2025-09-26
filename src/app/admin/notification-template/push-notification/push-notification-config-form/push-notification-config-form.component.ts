@@ -7,9 +7,10 @@ import { NotificationTemplateService } from '../../notification-template.service
 import { Location } from '@angular/common';
 
 @Component({
-  selector: 'app-push-notification-config-form',
-  templateUrl: './push-notification-config-form.component.html',
-  styleUrls: ['./push-notification-config-form.component.scss'],
+    selector: 'app-push-notification-config-form',
+    templateUrl: './push-notification-config-form.component.html',
+    styleUrls: ['./push-notification-config-form.component.scss'],
+    standalone: false
 })
 export class PushNotificationConfigFormComponent implements OnInit {
   configForm: FormGroup | any;

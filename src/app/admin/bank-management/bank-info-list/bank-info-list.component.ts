@@ -7,9 +7,10 @@ import { BankFilter } from '../bank-management.models';
 import { BankManagementService } from '../bank-management.service';
 
 @Component({
-  selector: 'app-bank-info-list',
-  templateUrl: './bank-info-list.component.html',
-  styleUrls: ['./bank-info-list.component.scss'],
+    selector: 'app-bank-info-list',
+    templateUrl: './bank-info-list.component.html',
+    styleUrls: ['./bank-info-list.component.scss'],
+    standalone: false
 })
 export class BankInfoListComponent implements OnInit {
   queryModel: BankFilter = new BankFilter(0, 10);

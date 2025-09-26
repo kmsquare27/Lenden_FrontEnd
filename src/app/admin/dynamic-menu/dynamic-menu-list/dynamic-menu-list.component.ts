@@ -8,9 +8,10 @@ import { RoleService } from '../../role/role.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-dynamic-menu-list',
-  templateUrl: './dynamic-menu-list.component.html',
-  styleUrls: ['./dynamic-menu-list.component.scss'],
+    selector: 'app-dynamic-menu-list',
+    templateUrl: './dynamic-menu-list.component.html',
+    styleUrls: ['./dynamic-menu-list.component.scss'],
+    standalone: false
 })
 export class DynamicMenuListComponent {
   categories = [];

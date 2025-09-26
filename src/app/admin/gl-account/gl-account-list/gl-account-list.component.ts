@@ -9,10 +9,11 @@ import { GlAccountService } from '../gl-account.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-gl-account-list',
-  templateUrl: './gl-account-list.component.html',
-  styleUrls: ['./gl-account-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-gl-account-list',
+    templateUrl: './gl-account-list.component.html',
+    styleUrls: ['./gl-account-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class GlAccountListComponent {
   @ViewChild('dataTable') dataTable: any;

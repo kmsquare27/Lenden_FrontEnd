@@ -11,9 +11,10 @@ import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 
 @Component({
-  selector: 'app-cog-config',
-  templateUrl: './cog-config.component.html',
-  styleUrls: ['./cog-config.component.scss']
+    selector: 'app-cog-config',
+    templateUrl: './cog-config.component.html',
+    styleUrls: ['./cog-config.component.scss'],
+    standalone: false
 })
 export class CogConfigComponent implements OnInit {
   queryModel: ICogFilter = new ICogFilter(0, 10);

@@ -9,9 +9,10 @@ import { GlAccountEditPayload, IGlAccount } from '../gl-account.model';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
 @Component({
-  selector: 'app-gl-account-form',
-  templateUrl: './gl-account-form.component.html',
-  styleUrls: ['./gl-account-form.component.scss'],
+    selector: 'app-gl-account-form',
+    templateUrl: './gl-account-form.component.html',
+    styleUrls: ['./gl-account-form.component.scss'],
+    standalone: false
 })
 export class GlAccountFormComponent implements OnInit {
   glAccountForm: FormGroup | any;

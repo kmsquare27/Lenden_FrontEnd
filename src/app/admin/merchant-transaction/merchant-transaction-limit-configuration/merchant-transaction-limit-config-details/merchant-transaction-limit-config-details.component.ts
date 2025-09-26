@@ -4,9 +4,10 @@ import { MerchantTransactionLimitConfigModel } from '../merchant-transaction-lim
 import { MerchantTransactionLimitConfigService } from '../merchant-transaction-limit-config.service';
 
 @Component({
-  selector: 'app-limit-config-details',
-  templateUrl: './merchant-transaction-limit-config-details.component.html',
-  styleUrls: ['./merchant-transaction-limit-config-details.component.scss']
+    selector: 'app-limit-config-details',
+    templateUrl: './merchant-transaction-limit-config-details.component.html',
+    styleUrls: ['./merchant-transaction-limit-config-details.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionLimitConfigDetailsComponent implements OnInit{
   limitDetails : MerchantTransactionLimitConfigModel | null = null;

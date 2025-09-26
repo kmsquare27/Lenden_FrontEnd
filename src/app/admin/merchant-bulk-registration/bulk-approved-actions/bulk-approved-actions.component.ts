@@ -8,9 +8,10 @@ import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';import { Ca
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-bulk-approved-actions',
-  templateUrl: './bulk-approved-actions.component.html',
-  styleUrls: ['./bulk-approved-actions.component.scss']
+    selector: 'app-bulk-approved-actions',
+    templateUrl: './bulk-approved-actions.component.html',
+    styleUrls: ['./bulk-approved-actions.component.scss'],
+    standalone: false
 })
 export class BulkApprovedActionsComponent {
   queryModel: IMerchantBatchInfo = new IMerchantBatchInfo(0, 10);

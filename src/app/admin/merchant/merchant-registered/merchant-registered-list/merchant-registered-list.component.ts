@@ -12,9 +12,10 @@ import {
 } from '../merchant-registered.model';
 
 @Component({
-  selector: 'app-merchant-registered-list',
-  templateUrl: './merchant-registered-list.component.html',
-  styleUrls: ['./merchant-registered-list.component.scss'],
+    selector: 'app-merchant-registered-list',
+    templateUrl: './merchant-registered-list.component.html',
+    styleUrls: ['./merchant-registered-list.component.scss'],
+    standalone: false
 })
 export class MerchantRegisteredListComponent {
   @ViewChild('dataTable') dataTable: any;

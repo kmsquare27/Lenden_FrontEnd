@@ -22,9 +22,10 @@ interface UploadEvent {
 }
 
 @Component({
-  selector: 'app-create-e-money-request',
-  templateUrl: './create-e-money-request.component.html',
-  styleUrls: ['./create-e-money-request.component.scss'],
+    selector: 'app-create-e-money-request',
+    templateUrl: './create-e-money-request.component.html',
+    styleUrls: ['./create-e-money-request.component.scss'],
+    standalone: false
 })
 export class CreateEMoneyRequestComponent {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;

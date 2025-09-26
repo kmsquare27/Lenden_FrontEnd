@@ -9,9 +9,10 @@ import { ITermsCondition, ITermsConditionFilter } from '../terms-condition.model
 import { TermsConditionService } from '../terms-condition.service';
 
 @Component({
-  selector: 'app-terms-condition-list',
-  templateUrl: './terms-condition-list.component.html',
-  styleUrls: ['./terms-condition-list.component.scss']
+    selector: 'app-terms-condition-list',
+    templateUrl: './terms-condition-list.component.html',
+    styleUrls: ['./terms-condition-list.component.scss'],
+    standalone: false
 })
 export class TermsConditionListComponent {
   queryModel: ITermsConditionFilter = new ITermsConditionFilter(0, 10);

@@ -11,9 +11,10 @@ import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 
 @Component({
-  selector: 'app-cog-schedule-service',
-  templateUrl: './cog-schedule-service.component.html',
-  styleUrls: ['./cog-schedule-service.component.scss']
+    selector: 'app-cog-schedule-service',
+    templateUrl: './cog-schedule-service.component.html',
+    styleUrls: ['./cog-schedule-service.component.scss'],
+    standalone: false
 })
 export class CogScheduleServiceComponent {
 

@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-restricted-password-list',
-  templateUrl: './restricted-password-list.component.html',
-  styleUrls: ['./restricted-password-list.component.scss'],
+    selector: 'app-restricted-password-list',
+    templateUrl: './restricted-password-list.component.html',
+    styleUrls: ['./restricted-password-list.component.scss'],
+    standalone: false
 })
 export class RestrictedPasswordListComponent implements OnInit {
   restrictedPasswords: RestrictedPassword[] = [];

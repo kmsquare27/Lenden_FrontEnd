@@ -10,9 +10,10 @@ import { catchError, of } from 'rxjs';
 import { CbsReportService } from '../../cbs-report/cbs-report.service';
 
 @Component({
-  selector: 'app-campaign-list',
-  templateUrl: './campaign-list.component.html',
-  styleUrls: ['./campaign-list.component.scss']
+    selector: 'app-campaign-list',
+    templateUrl: './campaign-list.component.html',
+    styleUrls: ['./campaign-list.component.scss'],
+    standalone: false
 })
 
 export class CampaignListComponent {

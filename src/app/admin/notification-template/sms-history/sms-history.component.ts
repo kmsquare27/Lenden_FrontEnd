@@ -14,9 +14,10 @@ import { forkJoin, catchError, of } from 'rxjs';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-sms-history',
-  templateUrl: './sms-history.component.html',
-  styleUrls: ['./sms-history.component.scss'],
+    selector: 'app-sms-history',
+    templateUrl: './sms-history.component.html',
+    styleUrls: ['./sms-history.component.scss'],
+    standalone: false
 })
 export class SMSHistoryComponent implements OnInit {
   smsHistoryList: ISMSHistory[] = [];

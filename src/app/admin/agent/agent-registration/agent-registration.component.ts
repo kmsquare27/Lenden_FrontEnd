@@ -55,20 +55,19 @@ interface Branch {
 }
 
 @Component({
-  selector: 'app-agent-registration',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    NgIf,
-    NgClass,
-    NgFor,
-    UIComponentModule,
-    FileUploadModule,
-    ImageModule,
-    DialogModule,
-  ],
-  templateUrl: './agent-registration.component.html',
-  styleUrls: ['./agent-registration.component.scss'],
+    selector: 'app-agent-registration',
+    imports: [
+        ReactiveFormsModule,
+        NgIf,
+        NgClass,
+        NgFor,
+        UIComponentModule,
+        FileUploadModule,
+        ImageModule,
+        DialogModule,
+    ],
+    templateUrl: './agent-registration.component.html',
+    styleUrls: ['./agent-registration.component.scss']
 })
 export class AgentRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups

@@ -8,10 +8,11 @@ import { limitFilter } from './merchant-transaction-limit-config.model';
 import { MerchantTransactionLimitConfigService } from './merchant-transaction-limit-config.service';
 
 @Component({
-  selector: 'app-limit-config',
-  templateUrl: './merchant-transaction-limit-config.component.html',
-  styleUrls: ['./merchant-transaction-limit-config.component.scss'],
-  providers: [ConfirmationService],
+    selector: 'app-limit-config',
+    templateUrl: './merchant-transaction-limit-config.component.html',
+    styleUrls: ['./merchant-transaction-limit-config.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class MerchantTransactionLimitConfigComponent implements OnInit {
   queryModel: limitFilter = new limitFilter(0, 10);

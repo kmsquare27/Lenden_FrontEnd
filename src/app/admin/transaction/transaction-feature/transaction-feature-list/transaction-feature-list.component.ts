@@ -15,9 +15,10 @@ import { TransactionFeatureService, EntityArrayResponseType } from '../transacti
 import { UserType } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-transaction-feature-list',
-  templateUrl: './transaction-feature-list.component.html',
-  styleUrls: ['./transaction-feature-list.component.scss']
+    selector: 'app-transaction-feature-list',
+    templateUrl: './transaction-feature-list.component.html',
+    styleUrls: ['./transaction-feature-list.component.scss'],
+    standalone: false
 })
 export class TransactionFeatureListComponent {
 

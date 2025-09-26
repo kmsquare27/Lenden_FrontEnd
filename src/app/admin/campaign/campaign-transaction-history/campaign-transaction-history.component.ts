@@ -12,9 +12,10 @@ import { DatePipe } from '@angular/common';
 
 
 @Component({
-  selector: 'app-campaign-transaction-history',
-  templateUrl: './campaign-transaction-history.component.html',
-  styleUrls: ['./campaign-transaction-history.component.scss']
+    selector: 'app-campaign-transaction-history',
+    templateUrl: './campaign-transaction-history.component.html',
+    styleUrls: ['./campaign-transaction-history.component.scss'],
+    standalone: false
 })
 export class CampaignTransactionHistoryComponent {
   transactionList!: CampaignTransactionHistory[];

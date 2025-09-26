@@ -12,9 +12,10 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-bangla-qr-charge-fee-config-list',
-  templateUrl: './bangla-qr-charge-fee-config-list.component.html',
-  styleUrls: ['./bangla-qr-charge-fee-config-list.component.scss'],
+    selector: 'app-bangla-qr-charge-fee-config-list',
+    templateUrl: './bangla-qr-charge-fee-config-list.component.html',
+    styleUrls: ['./bangla-qr-charge-fee-config-list.component.scss'],
+    standalone: false
 })
 export class BanglaQrChargeFeeConfigListComponent {
   queryModel: ITransactionConfigSelectorFilter =

@@ -10,10 +10,10 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-debit-card-operations-card-charge-history-list',
-  templateUrl:
-    './debit-card-operations-card-charge-history-list.component.html',
-  styleUrls: ['./debit-card-operations-card-charge-history-list.component.css'],
+    selector: 'app-debit-card-operations-card-charge-history-list',
+    templateUrl: './debit-card-operations-card-charge-history-list.component.html',
+    styleUrls: ['./debit-card-operations-card-charge-history-list.component.css'],
+    standalone: false
 })
 export class DebitCardOperationsCardChargeHistoryListComponent
   implements OnInit

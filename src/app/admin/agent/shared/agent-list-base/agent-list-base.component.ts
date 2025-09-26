@@ -7,9 +7,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { AgentFilter, AgentListConfig, KycStatus } from '../../agent.model';
 import { AgentListBaseService } from './agent-list-base.service';
 @Component({
-  selector: 'app-agent-list-base',
-  templateUrl: './agent-list-base.component.html',
-  styleUrls: ['./agent-list-base.component.scss'],
+    selector: 'app-agent-list-base',
+    templateUrl: './agent-list-base.component.html',
+    styleUrls: ['./agent-list-base.component.scss'],
+    standalone: false
 })
 export class AgentListBaseComponent implements OnInit {
   @ViewChild('dataTable') dataTable: any;

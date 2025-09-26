@@ -6,9 +6,10 @@ import { KycStatus } from '../../distributor/distributor.model';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-customer-pending-list',
-  templateUrl: './customer-pending-list.component.html',
-  styleUrls: ['./customer-pending-list.component.scss'],
+    selector: 'app-customer-pending-list',
+    templateUrl: './customer-pending-list.component.html',
+    styleUrls: ['./customer-pending-list.component.scss'],
+    standalone: false
 })
 export class CustomerPendingListComponent {
   customerList: any[] = [];

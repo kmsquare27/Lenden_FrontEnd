@@ -11,9 +11,10 @@ import { ActivityStatusEnum, ActivityTypeEnum } from 'src/app/shared/Entity/cust
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 
 @Component({
-  selector: 'app-customer-activity-log',
-  templateUrl: './customer-activity-log.component.html',
-  styleUrls: ['./customer-activity-log.component.scss']
+    selector: 'app-customer-activity-log',
+    templateUrl: './customer-activity-log.component.html',
+    styleUrls: ['./customer-activity-log.component.scss'],
+    standalone: false
 })
 export class CustomerActivityLogComponent {
   queryModel: ICustomerActivityLogFilter = new ICustomerActivityLogFilter(0, 10);

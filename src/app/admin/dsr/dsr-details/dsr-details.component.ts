@@ -8,9 +8,10 @@ import { DsrDetailsService } from './dsr-details.service';
 import { IMAGE_BASE_URL } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-dsr-details',
-  templateUrl: './dsr-details.component.html',
-  styleUrls: ['./dsr-details.component.scss'],
+    selector: 'app-dsr-details',
+    templateUrl: './dsr-details.component.html',
+    styleUrls: ['./dsr-details.component.scss'],
+    standalone: false
 })
 export class DsrDetailsComponent {
   dsr: any;

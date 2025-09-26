@@ -6,9 +6,10 @@ import { AgentListBaseComponent } from '../shared/agent-list-base/agent-list-bas
 import { AgentListBaseService } from '../shared/agent-list-base/agent-list-base.service';
 
 @Component({
-  selector: 'app-all-agent',
-  templateUrl: '../shared/agent-list-base/agent-list-base.component.html',
-  styleUrls: ['../shared/agent-list-base/agent-list-base.component.scss'],
+    selector: 'app-all-agent',
+    templateUrl: '../shared/agent-list-base/agent-list-base.component.html',
+    styleUrls: ['../shared/agent-list-base/agent-list-base.component.scss'],
+    standalone: false
 })
 export class AllAgentComponent extends AgentListBaseComponent {
   constructor(

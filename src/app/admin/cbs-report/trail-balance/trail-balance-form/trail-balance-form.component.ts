@@ -15,9 +15,10 @@ import { CbsReportService } from '../../cbs-report.service';
 
 export let data: any;
 @Component({
-  selector: 'app-general-ledger-form',
-  templateUrl: './trail-balance-form.component.html',
-  styleUrls: ['./trail-balance-form.component.scss'],
+    selector: 'app-general-ledger-form',
+    templateUrl: './trail-balance-form.component.html',
+    styleUrls: ['./trail-balance-form.component.scss'],
+    standalone: false
 })
 export class TrailBalanceFormComponent implements OnInit {
   queryModel: ITrailBalance = new ITrailBalance(0, 10);

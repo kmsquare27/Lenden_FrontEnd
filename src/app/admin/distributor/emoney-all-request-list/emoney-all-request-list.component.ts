@@ -21,10 +21,11 @@ import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 const ITEMS_PER_PAGE = 100;
 
 @Component({
-  selector: 'app-emoney-all-request-list',
-  templateUrl: './emoney-all-request-list.component.html',
-  styleUrls: ['./emoney-all-request-list.component.scss'],
-  providers: [DialogService],
+    selector: 'app-emoney-all-request-list',
+    templateUrl: './emoney-all-request-list.component.html',
+    styleUrls: ['./emoney-all-request-list.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class EmoneyAllRequestListComponent implements OnInit {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);

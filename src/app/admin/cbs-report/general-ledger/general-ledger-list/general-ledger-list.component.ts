@@ -8,9 +8,10 @@ import {AlertService} from 'src/app/shared/services/alert.service';
 
 
 @Component({
-  selector: 'app-limit-config-form',
-  templateUrl: './general-ledger-list.component.html',
-  styleUrls: ['./general-ledger-list.component.scss']
+    selector: 'app-limit-config-form',
+    templateUrl: './general-ledger-list.component.html',
+    styleUrls: ['./general-ledger-list.component.scss'],
+    standalone: false
 })
 export class GeneralLedgerListComponent implements OnInit {
   responseData: CbsReportResponse | any;

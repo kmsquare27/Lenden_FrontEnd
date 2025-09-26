@@ -8,9 +8,10 @@ import { MultiWalletService } from '../../multi-wallet.service';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 
 @Component({
-  selector: 'app-multi-wallet-charge-config-details',
-  templateUrl: './multi-wallet-charge-config-details.component.html',
-  styleUrls: ['./multi-wallet-charge-config-details.component.scss'],
+    selector: 'app-multi-wallet-charge-config-details',
+    templateUrl: './multi-wallet-charge-config-details.component.html',
+    styleUrls: ['./multi-wallet-charge-config-details.component.scss'],
+    standalone: false
 })
 export class MultiWalletChargeConfigDetailsComponent {
   multiWalletChargeConfigUpdateForm: FormGroup | any;

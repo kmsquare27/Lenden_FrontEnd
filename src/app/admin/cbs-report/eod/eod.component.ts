@@ -7,9 +7,10 @@ import {DatePipe} from "@angular/common";
 import {FormGroup} from "@angular/forms";
 
 @Component({
-  selector: 'app-eod',
-  templateUrl: './eod.component.html',
-  styleUrls: ['./eod.component.scss'],
+    selector: 'app-eod',
+    templateUrl: './eod.component.html',
+    styleUrls: ['./eod.component.scss'],
+    standalone: false
 })
 export class EODComponent implements OnInit {
   selectedFormat: string = 'xlsx';

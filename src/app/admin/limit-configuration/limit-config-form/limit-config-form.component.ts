@@ -11,9 +11,10 @@ import { LimitConfigModel } from '../limit-config.model';
 import { LimitConfigService } from '../limit-config.service';
 
 @Component({
-  selector: 'app-limit-config-form',
-  templateUrl: './limit-config-form.component.html',
-  styleUrls: ['./limit-config-form.component.scss'],
+    selector: 'app-limit-config-form',
+    templateUrl: './limit-config-form.component.html',
+    styleUrls: ['./limit-config-form.component.scss'],
+    standalone: false
 })
 export class LimitConfigFormComponent implements OnInit {
   limitConfigDetails: LimitConfigModel | null = null;

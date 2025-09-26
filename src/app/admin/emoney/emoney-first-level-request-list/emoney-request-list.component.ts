@@ -20,10 +20,11 @@ import { HttpClient } from '@angular/common/http';
 const ITEMS_PER_PAGE = 100;
 
 @Component({
-  selector: 'app-emoney-request-list',
-  templateUrl: './emoney-request-list.component.html',
-  styleUrls: ['./emoney-request-list.component.scss'],
-  providers: [DialogService],
+    selector: 'app-emoney-request-list',
+    templateUrl: './emoney-request-list.component.html',
+    styleUrls: ['./emoney-request-list.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class EmoneyRequestListComponent implements OnInit {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);

@@ -6,9 +6,10 @@ import { PRA_LIST_CONFIGS, PRAFilter } from '../pra.model';
 import { PraListBaseComponent } from '../shared/pra-list-base/pra-list-base.component';
 
 @Component({
-  selector: 'app-all-pra',
-  templateUrl: '../shared/pra-list-base/pra-list-base.component.html',
-  styleUrls: ['../shared/pra-list-base/pra-list-base.component.scss'],
+    selector: 'app-all-pra',
+    templateUrl: '../shared/pra-list-base/pra-list-base.component.html',
+    styleUrls: ['../shared/pra-list-base/pra-list-base.component.scss'],
+    standalone: false
 })
 export class AllPraComponent extends PraListBaseComponent {
   constructor(

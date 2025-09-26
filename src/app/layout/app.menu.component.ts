@@ -7,10 +7,10 @@ import { DynamicMenuService } from '../admin/dynamic-menu/dynamic-menu.service';
 import { environment } from 'src/environments/environment';
 
 @Component({
-  selector: 'app-menu',
-  templateUrl: './app.menu.component.html',
-  styles: [
-    `
+    selector: 'app-menu',
+    templateUrl: './app.menu.component.html',
+    styles: [
+        `
       .search-container {
         padding: 0 1rem;
         margin-bottom: 0.5rem;
@@ -75,7 +75,8 @@ import { environment } from 'src/environments/environment';
         border-left: 3px solid var(--primary-color);
       }
     `,
-  ],
+    ],
+    standalone: false
 })
 export class AppMenuComponent implements OnInit {
   model: any[] = [];

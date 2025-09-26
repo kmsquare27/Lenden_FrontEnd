@@ -7,9 +7,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { MessageConfigService } from '../message-config.service';
 
 @Component({
-  selector: 'app-message-config-form',
-  templateUrl: './message-config-form.component.html',
-  styleUrls: ['./message-config-form.component.scss'],
+    selector: 'app-message-config-form',
+    templateUrl: './message-config-form.component.html',
+    styleUrls: ['./message-config-form.component.scss'],
+    standalone: false
 })
 export class MessageConfigFormComponent implements OnInit {
   messageForm!: FormGroup;

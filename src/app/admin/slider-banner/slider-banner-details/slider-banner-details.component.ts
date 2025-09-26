@@ -5,9 +5,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { SliderBannerService } from '../slider-banner.service';
 
 @Component({
-  selector: 'app-slider-banner-details',
-  templateUrl: './slider-banner-details.component.html',
-  styleUrls: ['./slider-banner-details.component.scss']
+    selector: 'app-slider-banner-details',
+    templateUrl: './slider-banner-details.component.html',
+    styleUrls: ['./slider-banner-details.component.scss'],
+    standalone: false
 })
 export class SliderBannerDetailsComponent {
   details:any;

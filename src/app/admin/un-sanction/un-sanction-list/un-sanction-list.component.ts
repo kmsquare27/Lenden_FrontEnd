@@ -10,9 +10,10 @@ import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-un-sanction-list',
-  templateUrl: './un-sanction-list.component.html',
-  styleUrls: ['./un-sanction-list.component.scss'],
+    selector: 'app-un-sanction-list',
+    templateUrl: './un-sanction-list.component.html',
+    styleUrls: ['./un-sanction-list.component.scss'],
+    standalone: false
 })
 export class UnSanctionListComponent implements OnInit {
   unSanctions: IUNSanctionedUser[] | any[] = [];

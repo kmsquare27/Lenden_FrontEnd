@@ -50,9 +50,10 @@ export function passwordValidator(): ValidatorFn {
 }
 
 @Component({
-  selector: 'app-counter-form',
-  templateUrl: './counter-form.component.html',
-  styleUrls: ['./counter-form.component.scss'],
+    selector: 'app-counter-form',
+    templateUrl: './counter-form.component.html',
+    styleUrls: ['./counter-form.component.scss'],
+    standalone: false
 })
 export class CounterFormComponent {
   counterForm: FormGroup | any;

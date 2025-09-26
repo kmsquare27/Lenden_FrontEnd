@@ -5,9 +5,10 @@ import { BillingManagementService } from '../billing-management.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-biller-category-details',
-  templateUrl: './biller-category-details.component.html',
-  styleUrls: ['./biller-category-details.component.scss'],
+    selector: 'app-biller-category-details',
+    templateUrl: './biller-category-details.component.html',
+    styleUrls: ['./biller-category-details.component.scss'],
+    standalone: false
 })
 export class BillerCategoryDetailsComponent implements OnInit {
   billerCategoryDetails: IBillerCategory | null = null;

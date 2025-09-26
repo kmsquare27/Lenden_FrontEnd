@@ -13,9 +13,10 @@ import { SelectItem } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-multi-wallet-wallets-list',
-  templateUrl: './multi-wallet-wallets-list.component.html',
-  styleUrls: ['./multi-wallet-wallets-list.component.scss'],
+    selector: 'app-multi-wallet-wallets-list',
+    templateUrl: './multi-wallet-wallets-list.component.html',
+    styleUrls: ['./multi-wallet-wallets-list.component.scss'],
+    standalone: false
 })
 export class MultiWalletWalletsListComponent {
   multiWalletList: IMappedResponseList[] = [];

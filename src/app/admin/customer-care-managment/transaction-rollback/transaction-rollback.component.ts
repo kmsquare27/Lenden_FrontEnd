@@ -13,9 +13,10 @@ import { CustomerCareManagmentService } from '../customer-care-managment.service
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 
 @Component({
-  selector: 'app-transaction-rollback',
-  templateUrl: './transaction-rollback.component.html',
-  styleUrls: ['./transaction-rollback.component.scss'],
+    selector: 'app-transaction-rollback',
+    templateUrl: './transaction-rollback.component.html',
+    styleUrls: ['./transaction-rollback.component.scss'],
+    standalone: false
 })
 export class TransactionRollbackComponent implements OnInit {
 

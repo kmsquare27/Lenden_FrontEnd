@@ -10,9 +10,10 @@ import { formatNumberWithFourDecimals } from '../../../shared/common/common.cons
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
 
 @Component({
-  selector: 'app-statement',
-  templateUrl: './statement.component.html',
-  styleUrls: ['./statement.component.scss'],
+    selector: 'app-statement',
+    templateUrl: './statement.component.html',
+    styleUrls: ['./statement.component.scss'],
+    standalone: false
 })
 export class StatementComponent {
   maxFromDate: any = new Date();

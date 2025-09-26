@@ -15,9 +15,10 @@ import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.const
 import { UserType } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-transaction-amount-charge-slab-list',
-  templateUrl: './transaction-amount-charge-slab-list.component.html',
-  styleUrls: ['./transaction-amount-charge-slab-list.component.scss'],
+    selector: 'app-transaction-amount-charge-slab-list',
+    templateUrl: './transaction-amount-charge-slab-list.component.html',
+    styleUrls: ['./transaction-amount-charge-slab-list.component.scss'],
+    standalone: false
 })
 export class TransactionAmountChargeSlabListComponent {
   queryModel: ITransactionAmountChargeSlabFilter =

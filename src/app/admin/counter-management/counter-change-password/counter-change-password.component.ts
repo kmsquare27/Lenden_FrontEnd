@@ -33,9 +33,10 @@ export function passwordValidator(): ValidatorFn {
   }
 
 @Component({
-  selector: 'app-counter-change-password',
-  templateUrl: './counter-change-password.component.html',
-  styleUrls: ['./counter-change-password.component.scss']
+    selector: 'app-counter-change-password',
+    templateUrl: './counter-change-password.component.html',
+    styleUrls: ['./counter-change-password.component.scss'],
+    standalone: false
 })
 export class CounterChangePasswordComponent {
   userName:any;

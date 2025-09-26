@@ -27,9 +27,10 @@ import {
 } from '../dynamic-billing.service';
 
 @Component({
-  selector: 'app-dynamic-billing-list',
-  templateUrl: './dynamic-billing-list.component.html',
-  styleUrls: ['./dynamic-billing-list.component.scss'],
+    selector: 'app-dynamic-billing-list',
+    templateUrl: './dynamic-billing-list.component.html',
+    styleUrls: ['./dynamic-billing-list.component.scss'],
+    standalone: false
 })
 export class DynamicBillingListComponent {
   dynamicBillings: IDynamicBilling[] | any[] = [];

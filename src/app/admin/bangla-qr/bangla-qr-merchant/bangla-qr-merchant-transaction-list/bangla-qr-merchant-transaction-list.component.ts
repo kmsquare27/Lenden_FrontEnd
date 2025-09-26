@@ -18,10 +18,11 @@ import {
 import { BanglaQrMerchantService } from '../bangla-qr-merchant.service';
 
 @Component({
-  selector: 'app-bangla-qr-merchant-transaction-list',
-  templateUrl: './bangla-qr-merchant-transaction-list.component.html',
-  styleUrls: ['./bangla-qr-merchant-transaction-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-bangla-qr-merchant-transaction-list',
+    templateUrl: './bangla-qr-merchant-transaction-list.component.html',
+    styleUrls: ['./bangla-qr-merchant-transaction-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class BanglaQrMerchantTransactionListComponent implements OnInit {
   @ViewChild('dataTable') dataTable: any;

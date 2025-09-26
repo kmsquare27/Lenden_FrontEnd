@@ -11,11 +11,11 @@ import saveAs from 'file-saver';
 import { ITicketFilter} from '../ticket.model';
 
 @Component({
-  selector: 'app-ticket-details',
-  templateUrl: './ticket-details.component.html',
-  styleUrls: ['./ticket-details.component.scss'],
-  providers: [ConfirmationService]
-
+    selector: 'app-ticket-details',
+    templateUrl: './ticket-details.component.html',
+    styleUrls: ['./ticket-details.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class TicketDetailsComponent {
   queryModel: ITicketFilter = new ITicketFilter(0, 10);

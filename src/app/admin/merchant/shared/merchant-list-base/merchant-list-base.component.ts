@@ -12,9 +12,10 @@ import {
 import { MerchantListBaseService } from './merchant-list-base.service';
 
 @Component({
-  selector: 'app-merchant-list-base',
-  templateUrl: './merchant-list-base.component.html',
-  styleUrls: ['./merchant-list-base.component.scss'],
+    selector: 'app-merchant-list-base',
+    templateUrl: './merchant-list-base.component.html',
+    styleUrls: ['./merchant-list-base.component.scss'],
+    standalone: false
 })
 export class MerchantListBaseComponent implements OnInit {
   @Input() config!: MerchantListConfig;

@@ -14,9 +14,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { LanguageService } from '../language.service';
 
 @Component({
-  selector: 'app-language-form',
-  templateUrl: './language-form.component.html',
-  styleUrls: ['./language-form.component.scss'],
+    selector: 'app-language-form',
+    templateUrl: './language-form.component.html',
+    styleUrls: ['./language-form.component.scss'],
+    standalone: false
 })
 export class LanguageFormComponent {
   languageForm: FormGroup | any;

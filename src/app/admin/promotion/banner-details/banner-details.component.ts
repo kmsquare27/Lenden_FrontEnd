@@ -9,9 +9,10 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { DatePipe } from '@angular/common';
 
 @Component({
-  selector: 'app-banner-details',
-  templateUrl: './banner-details.component.html',
-  styleUrls: ['./banner-details.component.scss']
+    selector: 'app-banner-details',
+    templateUrl: './banner-details.component.html',
+    styleUrls: ['./banner-details.component.scss'],
+    standalone: false
 })
 export class BannerDetailsComponent implements OnInit {
   bannerDetails: IPromotionBanner | null = null;

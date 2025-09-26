@@ -6,8 +6,9 @@ import { MenuService } from './app.menu.service';
 import { LayoutService } from './service/app.layout.service';
 
 @Component({
-  selector: 'app-topbar',
-  templateUrl: './app.topbar.component.html',
+    selector: 'app-topbar',
+    templateUrl: './app.topbar.component.html',
+    standalone: false
 })
 export class AppTopBarComponent {
   items!: MenuItem[];

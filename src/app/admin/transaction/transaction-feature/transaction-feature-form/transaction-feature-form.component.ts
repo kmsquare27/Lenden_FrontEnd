@@ -95,9 +95,10 @@ export type TransactionFeatureFormGroup =
   FormGroup<TransactionFeatureFormGroupContent>;
 
 @Component({
-  selector: 'app-transaction-feature-form',
-  templateUrl: './transaction-feature-form.component.html',
-  styleUrls: ['./transaction-feature-form.component.scss'],
+    selector: 'app-transaction-feature-form',
+    templateUrl: './transaction-feature-form.component.html',
+    styleUrls: ['./transaction-feature-form.component.scss'],
+    standalone: false
 })
 export class TransactionFeatureFormComponent implements OnInit {
   categoryQueryModel: ITransactionCategoryFilter =

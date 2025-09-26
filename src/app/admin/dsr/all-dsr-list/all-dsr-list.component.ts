@@ -6,9 +6,10 @@ import { DsrListBaseComponent } from '../shared/dsr-list-base/dsr-list-base.comp
 import { DsrListBaseService } from '../shared/dsr-list-base/dsr-list-base.service';
 
 @Component({
-  selector: 'app-all-dsr-list',
-  templateUrl: '../shared/dsr-list-base/dsr-list-base.component.html',
-  styleUrls: ['../shared/dsr-list-base/dsr-list-base.component.scss'],
+    selector: 'app-all-dsr-list',
+    templateUrl: '../shared/dsr-list-base/dsr-list-base.component.html',
+    styleUrls: ['../shared/dsr-list-base/dsr-list-base.component.scss'],
+    standalone: false
 })
 export class AllDsrListComponent extends DsrListBaseComponent {
   constructor(

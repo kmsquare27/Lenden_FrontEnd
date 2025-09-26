@@ -12,10 +12,11 @@ import { EmoneyService } from '../../emoney/emoney.service';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 
 @Component({
-  selector: 'app-emoney-request-pending-list',
-  templateUrl: './payout-pending-request-list.component.html',
-  styleUrls: ['./payout-pending-request-list.component.scss'],
-  providers: [DialogService]
+    selector: 'app-emoney-request-pending-list',
+    templateUrl: './payout-pending-request-list.component.html',
+    styleUrls: ['./payout-pending-request-list.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class DistributorPayoutRequestPendingListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);

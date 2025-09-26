@@ -71,20 +71,19 @@ interface BulkUploadResponse {
 }
 
 @Component({
-  selector: 'app-dsr-registration',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    NgIf,
-    NgClass,
-    NgFor,
-    UIComponentModule,
-    FileUploadModule,
-    ImageModule,
-    DialogModule,
-  ],
-  templateUrl: './dsr-registration.component.html',
-  styleUrls: ['./dsr-registration.component.scss'],
+    selector: 'app-dsr-registration',
+    imports: [
+        ReactiveFormsModule,
+        NgIf,
+        NgClass,
+        NgFor,
+        UIComponentModule,
+        FileUploadModule,
+        ImageModule,
+        DialogModule,
+    ],
+    templateUrl: './dsr-registration.component.html',
+    styleUrls: ['./dsr-registration.component.scss']
 })
 export class DSRRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups

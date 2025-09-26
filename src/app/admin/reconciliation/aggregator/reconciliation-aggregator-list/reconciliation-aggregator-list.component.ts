@@ -10,9 +10,10 @@ import { IReconciliationAggregatorFilter } from '../../reconciliation.model';
 import { ReconciliationService } from '../../reconciliation.service';
 
 @Component({
-  selector: 'app-reconciliation-aggregator-list',
-  templateUrl: './reconciliation-aggregator-list.component.html',
-  styleUrls: ['./reconciliation-aggregator-list.component.scss']
+    selector: 'app-reconciliation-aggregator-list',
+    templateUrl: './reconciliation-aggregator-list.component.html',
+    styleUrls: ['./reconciliation-aggregator-list.component.scss'],
+    standalone: false
 })
 export class ReconciliationAggregatorListComponent {
   queryModel: IReconciliationAggregatorFilter = new IReconciliationAggregatorFilter(0, 10);

@@ -22,10 +22,11 @@ enum Status {
 }
 
 @Component({
-  selector: 'app-mobile-recharge-transaction-history-list',
-  templateUrl: './mobile-recharge-transaction-history-list.component.html',
-  styleUrls: ['./mobile-recharge-transaction-history-list.component.scss'],
-  providers: [DatePipe],
+    selector: 'app-mobile-recharge-transaction-history-list',
+    templateUrl: './mobile-recharge-transaction-history-list.component.html',
+    styleUrls: ['./mobile-recharge-transaction-history-list.component.scss'],
+    providers: [DatePipe],
+    standalone: false
 })
 export class MobileRechargeTransactionHistoryListComponent implements OnInit {
   searchForm: FormGroup;

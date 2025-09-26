@@ -4,9 +4,10 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-refundable',
-  templateUrl: './refundable.component.html',
-  styleUrls: ['./refundable.component.scss'],
+    selector: 'app-refundable',
+    templateUrl: './refundable.component.html',
+    styleUrls: ['./refundable.component.scss'],
+    standalone: false
 })
 export class RefundableComponent {
   refundableTransactions: any;

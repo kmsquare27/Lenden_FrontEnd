@@ -10,9 +10,10 @@ import { ITcsReconciliationFilter } from '../reconciliation.model';
 import { ReconciliationService } from '../reconciliation.service';
 
 @Component({
-  selector: 'app-tcs-reconciliation',
-  templateUrl: './tcs-reconciliation.component.html',
-  styleUrls: ['./tcs-reconciliation.component.scss']
+    selector: 'app-tcs-reconciliation',
+    templateUrl: './tcs-reconciliation.component.html',
+    styleUrls: ['./tcs-reconciliation.component.scss'],
+    standalone: false
 })
 export class TcsReconciliationComponent {
   queryModel: ITcsReconciliationFilter = new ITcsReconciliationFilter(0, 10);

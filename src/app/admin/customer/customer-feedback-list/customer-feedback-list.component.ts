@@ -9,9 +9,10 @@ import { ICustomerFeedbackFilter } from '../customer.model';
 import { CustomerService } from '../customer.service';
 
 @Component({
-  selector: 'app-customer-feedback-list',
-  templateUrl: './customer-feedback-list.component.html',
-  styleUrls: ['./customer-feedback-list.component.scss'],
+    selector: 'app-customer-feedback-list',
+    templateUrl: './customer-feedback-list.component.html',
+    styleUrls: ['./customer-feedback-list.component.scss'],
+    standalone: false
 })
 export class CustomerFeedbackListComponent {
   queryModel: ICustomerFeedbackFilter = new ICustomerFeedbackFilter(0, 10);

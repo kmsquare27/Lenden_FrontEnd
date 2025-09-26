@@ -32,9 +32,10 @@ interface WalletType {
 }
 
 @Component({
-  selector: 'app-commission-config-form',
-  templateUrl: './commission-config-form.component.html',
-  styleUrls: ['./commission-config-form.component.scss'],
+    selector: 'app-commission-config-form',
+    templateUrl: './commission-config-form.component.html',
+    styleUrls: ['./commission-config-form.component.scss'],
+    standalone: false
 })
 export class CommissionConfigFormComponent implements OnInit {
   commissionConfigForm!: FormGroup;

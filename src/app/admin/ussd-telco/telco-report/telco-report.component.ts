@@ -13,10 +13,11 @@ import {UssdTelcoService} from "../ussd-telco.service";
 
 
 @Component({
-  selector: 'app-telco-report',
-  templateUrl: './telco-report.component.html',
-  styleUrls: ['./telco-report.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-telco-report',
+    templateUrl: './telco-report.component.html',
+    styleUrls: ['./telco-report.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class TelcoReportComponent{
   ref: DynamicDialogRef | undefined;

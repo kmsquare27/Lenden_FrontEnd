@@ -10,9 +10,10 @@ import { AuthService } from '../auth.service';
 import { EncryptionService } from '../encryption.service';
 
 @Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
+    selector: 'app-login',
+    templateUrl: './login.component.html',
+    styleUrls: ['./login.component.scss'],
+    standalone: false
 })
 export class LoginComponent implements OnInit {
   @ViewChild('username', { static: false })

@@ -9,9 +9,10 @@ import { IMerchantRateCardFilter } from '../merchant-rate-card.model';
 import { MerchantRateCardService } from '../merchant-rate-card.service';
 
 @Component({
-  selector: 'app-merchant-rate-card-list',
-  templateUrl: './merchant-rate-card-list.component.html',
-  styleUrls: ['./merchant-rate-card-list.component.scss'],
+    selector: 'app-merchant-rate-card-list',
+    templateUrl: './merchant-rate-card-list.component.html',
+    styleUrls: ['./merchant-rate-card-list.component.scss'],
+    standalone: false
 })
 export class MerchantRateCardListComponent {
   queryModel: IMerchantRateCardFilter = new IMerchantRateCardFilter(0, 10);

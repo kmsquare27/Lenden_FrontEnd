@@ -16,9 +16,10 @@ import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { AccountService } from 'src/app/auth/account.service';
 
 @Component({
-  selector: 'app-settlement-component-form',
-  templateUrl: './settlement-component-form.component.html',
-  styleUrls: ['./settlement-component-form.component.scss'],
+    selector: 'app-settlement-component-form',
+    templateUrl: './settlement-component-form.component.html',
+    styleUrls: ['./settlement-component-form.component.scss'],
+    standalone: false
 })
 export class SettlementComponentFormComponent implements OnInit {
   settlementForm: FormGroup;

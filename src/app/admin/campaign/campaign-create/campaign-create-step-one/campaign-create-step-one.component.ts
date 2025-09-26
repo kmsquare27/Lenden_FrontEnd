@@ -10,9 +10,10 @@ import { CampaignCategory, greaterThanZeroValidator } from '../../campaign.model
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
-  selector: 'app-campaign-create-step-one',
-  templateUrl: './campaign-create-step-one.component.html',
-  styleUrls: ['./campaign-create-step-one.component.scss']
+    selector: 'app-campaign-create-step-one',
+    templateUrl: './campaign-create-step-one.component.html',
+    styleUrls: ['./campaign-create-step-one.component.scss'],
+    standalone: false
 })
 
 export class CampaignCreateStepOneComponent {

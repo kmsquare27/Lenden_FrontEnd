@@ -10,9 +10,10 @@ import { IOffer, IOfferFilter } from '../offer.model';
 import { OfferService } from '../offer.service';
 
 @Component({
-  selector: 'app-offer-list',
-  templateUrl: './offer-list.component.html',
-  styleUrls: ['./offer-list.component.scss']
+    selector: 'app-offer-list',
+    templateUrl: './offer-list.component.html',
+    styleUrls: ['./offer-list.component.scss'],
+    standalone: false
 })
 export class OfferListComponent {
 

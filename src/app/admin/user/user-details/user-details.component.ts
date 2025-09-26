@@ -7,9 +7,10 @@ import { UserManagementService } from '../user-management.service';
 import { AdminUser } from '../user.model';
 
 @Component({
-  selector: 'app-user-details',
-  templateUrl: './user-details.component.html',
-  styleUrls: ['./user-details.component.scss'],
+    selector: 'app-user-details',
+    templateUrl: './user-details.component.html',
+    styleUrls: ['./user-details.component.scss'],
+    standalone: false
 })
 export class UserDetailsComponent implements OnInit {
   userInfo: AdminUser | any = null;

@@ -10,9 +10,10 @@ import { TableLazyLoadEvent } from 'primeng/table';
 import { OperatorTypeEnum } from 'src/app/shared/Entity/operator-type.enum';
 
 @Component({
-  selector: 'app-topup-headtitle-list',
-  templateUrl: './topup-headtitle-list.component.html',
-  styleUrls: ['./topup-headtitle-list.component.css']
+    selector: 'app-topup-headtitle-list',
+    templateUrl: './topup-headtitle-list.component.html',
+    styleUrls: ['./topup-headtitle-list.component.css'],
+    standalone: false
 })
 export class TopupHeadtitleListComponent  {
   queryModel: ITopupHeadTitleFilterByOperator = new ITopupHeadTitleFilterByOperator(0, 10);

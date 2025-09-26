@@ -11,9 +11,10 @@ import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 
 @Component({
-  selector: 'app-ticket-inventory-list',
-  templateUrl: './ticket-inventory-list.component.html',
-  styleUrls: ['./ticket-inventory-list.component.scss']
+    selector: 'app-ticket-inventory-list',
+    templateUrl: './ticket-inventory-list.component.html',
+    styleUrls: ['./ticket-inventory-list.component.scss'],
+    standalone: false
 })
 export class TicketInventoryListComponent implements OnInit {
   queryModel: ITicketFilter = new ITicketFilter(0, 10);

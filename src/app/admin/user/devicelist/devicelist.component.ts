@@ -8,9 +8,10 @@ import { UserManagementService } from '../user-management.service';
 import { IDevice, IDeviceFilter } from './devicelist.model';
 
 @Component({
-  selector: 'app-devicelist',
-  templateUrl: './devicelist.component.html',
-  styleUrls: ['./devicelist.component.scss'],
+    selector: 'app-devicelist',
+    templateUrl: './devicelist.component.html',
+    styleUrls: ['./devicelist.component.scss'],
+    standalone: false
 })
 export class DevicelistComponent implements OnInit {
   devices: IDevice[] = [];

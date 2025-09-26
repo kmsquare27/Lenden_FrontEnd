@@ -23,20 +23,19 @@ import { saveAs } from 'file-saver';
 import { Table } from 'primeng/table';
 
 @Component({
-  selector: 'app-dispute-list',
-  templateUrl: './disputelist.component.html',
-  styleUrls: ['./disputelist.component.scss'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    TableModule,
-    FormsModule,
-    InputTextModule,
-    OverlayPanelModule,
-    DropdownModule,
-    ReactiveFormsModule,
-    SharedModule,
-  ],
+    selector: 'app-dispute-list',
+    templateUrl: './disputelist.component.html',
+    styleUrls: ['./disputelist.component.scss'],
+    imports: [
+        CommonModule,
+        TableModule,
+        FormsModule,
+        InputTextModule,
+        OverlayPanelModule,
+        DropdownModule,
+        ReactiveFormsModule,
+        SharedModule,
+    ]
 })
 export class DisputeListComponent implements OnInit {
   disputes: any[] = [];

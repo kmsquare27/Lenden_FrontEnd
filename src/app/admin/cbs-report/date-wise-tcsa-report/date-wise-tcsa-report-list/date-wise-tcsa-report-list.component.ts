@@ -5,9 +5,10 @@ import {CbsReportResponse} from "../../cbs-report-response.model";
 
 
 @Component({
-  selector: 'app-limit-config-form',
-  templateUrl: './date-wise-tcsa-report-list.component.html',
-  styleUrls: ['./date-wise-tcsa-report-list.component.scss']
+    selector: 'app-limit-config-form',
+    templateUrl: './date-wise-tcsa-report-list.component.html',
+    styleUrls: ['./date-wise-tcsa-report-list.component.scss'],
+    standalone: false
 })
 export class DateWiseTcsaReportListComponent implements OnInit {
   responseData: CbsReportResponse | any;

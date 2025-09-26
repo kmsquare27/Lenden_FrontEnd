@@ -6,9 +6,10 @@ import { MerchantService } from '../../merchant.service';
 import { IMerchantRequest } from '../merchant-request.model';
 
 @Component({
-  selector: 'app-merchant-request-status-form',
-  templateUrl: './merchant-request-status-form.component.html',
-  styleUrls: ['./merchant-request-status-form.component.scss'],
+    selector: 'app-merchant-request-status-form',
+    templateUrl: './merchant-request-status-form.component.html',
+    styleUrls: ['./merchant-request-status-form.component.scss'],
+    standalone: false
 })
 export class MerchantRequestStatusFormComponent {
   statusForm: FormGroup | any;

@@ -8,9 +8,10 @@ import {DatePipe} from "@angular/common";
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-tcs-report',
-  templateUrl: './tcs-report.component.html',
-  styleUrls: ['./tcs-report.component.scss'],
+    selector: 'app-tcs-report',
+    templateUrl: './tcs-report.component.html',
+    styleUrls: ['./tcs-report.component.scss'],
+    standalone: false
 })
 export class TcsReportComponent implements OnInit {
   constructor(

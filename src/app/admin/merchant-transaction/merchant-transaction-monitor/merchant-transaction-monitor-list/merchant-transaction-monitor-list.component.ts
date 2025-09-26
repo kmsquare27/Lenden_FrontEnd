@@ -20,10 +20,11 @@ import { DynamicDetailsPopupComponent } from '../transaction-details-popup/trans
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-merchant-transaction-monitor-list',
-  templateUrl: './merchant-transaction-monitor-list.component.html',
-  styleUrls: ['./merchant-transaction-monitor-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-merchant-transaction-monitor-list',
+    templateUrl: './merchant-transaction-monitor-list.component.html',
+    styleUrls: ['./merchant-transaction-monitor-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class MerchantTransactionMonitorListComponent {
   @ViewChild('dataTable') dataTable: any;

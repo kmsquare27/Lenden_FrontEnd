@@ -10,9 +10,10 @@ import { IPayoutReportFilter } from '../../payout.model';
 import { PayoutService } from '../../payout.service';
 
 @Component({
-  selector: 'app-payout-merchant-report',
-  templateUrl: './payout-merchant-report.component.html',
-  styleUrls: ['./payout-merchant-report.component.scss']
+    selector: 'app-payout-merchant-report',
+    templateUrl: './payout-merchant-report.component.html',
+    styleUrls: ['./payout-merchant-report.component.scss'],
+    standalone: false
 })
 export class PayoutMerchantReportComponent {
   queryModel: IPayoutReportFilter = new IPayoutReportFilter(0, 10);

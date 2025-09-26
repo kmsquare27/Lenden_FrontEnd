@@ -7,9 +7,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { DsrFilter, DsrListConfig, KycStatus } from '../../dsr.model';
 import { DsrListBaseService } from './dsr-list-base.service';
 @Component({
-  selector: 'app-dsr-list-base',
-  templateUrl: './dsr-list-base.component.html',
-  styleUrls: ['./dsr-list-base.component.scss'],
+    selector: 'app-dsr-list-base',
+    templateUrl: './dsr-list-base.component.html',
+    styleUrls: ['./dsr-list-base.component.scss'],
+    standalone: false
 })
 export class DsrListBaseComponent implements OnInit {
   @ViewChild('dataTable') dataTable: any;

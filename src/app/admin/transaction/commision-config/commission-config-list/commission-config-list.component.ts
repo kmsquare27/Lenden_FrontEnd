@@ -16,9 +16,10 @@ import { CommissionConfigService } from '../commission-config.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-commission-config-list',
-  templateUrl: './commission-config-list.component.html',
-  styleUrls: ['./commission-config-list.component.scss'],
+    selector: 'app-commission-config-list',
+    templateUrl: './commission-config-list.component.html',
+    styleUrls: ['./commission-config-list.component.scss'],
+    standalone: false
 })
 export class CommissionConfigListComponent {
   queryModel: ICommissionConfigFilter = new ICommissionConfigFilter(0, 10);

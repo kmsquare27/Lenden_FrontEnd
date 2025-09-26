@@ -15,9 +15,10 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { CbsReportService } from '../../cbs-report/cbs-report.service';
 
 @Component({
-  selector: 'app-merchant-rate-card-form',
-  templateUrl: './merchant-rate-card-form.component.html',
-  styleUrls: ['./merchant-rate-card-form.component.scss'],
+    selector: 'app-merchant-rate-card-form',
+    templateUrl: './merchant-rate-card-form.component.html',
+    styleUrls: ['./merchant-rate-card-form.component.scss'],
+    standalone: false
 })
 export class MerchantRateCardFormComponent {
   formArray: FormArray | any = new FormArray([]);

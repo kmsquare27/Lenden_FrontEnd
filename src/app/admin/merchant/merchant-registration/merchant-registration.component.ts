@@ -49,20 +49,19 @@ interface DropdownOption {
 }
 
 @Component({
-  selector: 'app-merchant-registration',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    NgIf,
-    NgClass,
-    NgFor,
-    UIComponentModule,
-    FileUploadModule,
-    ImageModule,
-    DialogModule,
-  ],
-  templateUrl: './merchant-registration.component.html',
-  styleUrls: ['./merchant-registration.component.scss'],
+    selector: 'app-merchant-registration',
+    imports: [
+        ReactiveFormsModule,
+        NgIf,
+        NgClass,
+        NgFor,
+        UIComponentModule,
+        FileUploadModule,
+        ImageModule,
+        DialogModule,
+    ],
+    templateUrl: './merchant-registration.component.html',
+    styleUrls: ['./merchant-registration.component.scss']
 })
 export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   basicInfoForm!: FormGroup;

@@ -9,9 +9,10 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { CbsReportService } from '../../cbs-report/cbs-report.service';
 
 @Component({
-  selector: 'app-journal-details',
-  templateUrl: './journal-details.component.html',
-  styleUrls: ['./journal-details.component.scss'],
+    selector: 'app-journal-details',
+    templateUrl: './journal-details.component.html',
+    styleUrls: ['./journal-details.component.scss'],
+    standalone: false
 })
 export class JournalDetailsComponent {
   constructor(

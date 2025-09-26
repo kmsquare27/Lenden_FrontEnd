@@ -10,9 +10,10 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { Router } from '@angular/router';
 
 @Component({
-  selector: 'app-promotion-list',
-  templateUrl: './promotion-list.component.html',
-  styleUrls: ['./promotion-list.component.scss'],
+    selector: 'app-promotion-list',
+    templateUrl: './promotion-list.component.html',
+    styleUrls: ['./promotion-list.component.scss'],
+    standalone: false
 })
 export class PromotionListComponent implements OnInit {
   queryModel: PromotionBannerFilter = new PromotionBannerFilter(0, 10);

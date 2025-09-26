@@ -7,9 +7,10 @@ import { CbsReportService } from '../cbs-report.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-bank-wise-tcsreport',
-  templateUrl: './bank-wise-tcsreport.component.html',
-  styleUrls: ['./bank-wise-tcsreport.component.scss'],
+    selector: 'app-bank-wise-tcsreport',
+    templateUrl: './bank-wise-tcsreport.component.html',
+    styleUrls: ['./bank-wise-tcsreport.component.scss'],
+    standalone: false
 })
 export class BankWiseTcsreportComponent implements OnInit {
   constructor(

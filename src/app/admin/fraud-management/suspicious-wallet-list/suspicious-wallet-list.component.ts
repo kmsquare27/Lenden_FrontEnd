@@ -13,9 +13,10 @@ import { FraudService } from '../fraud.service';
 import { ISuspiciousInfo, SuspiciousFilter } from '../fraud.model';
 
 @Component({
-  selector: 'app-suspicious-wallet-list',
-  templateUrl: './suspicious-wallet-list.component.html',
-  styleUrls: ['./suspicious-wallet-list.component.scss'],
+    selector: 'app-suspicious-wallet-list',
+    templateUrl: './suspicious-wallet-list.component.html',
+    styleUrls: ['./suspicious-wallet-list.component.scss'],
+    standalone: false
 })
 export class SuspiciousWalletListComponent implements OnInit {
   queryModel: SuspiciousFilter = new SuspiciousFilter();

@@ -14,9 +14,10 @@ import { CustomerService } from '../../customer/customer.service';
 import { CustomerCareManagmentService } from '../customer-care-managment.service';
 
 @Component({
-  selector: 'app-customer-reset-pin',
-  templateUrl: './customer-reset-pin.component.html',
-  styleUrls: ['./customer-reset-pin.component.scss']
+    selector: 'app-customer-reset-pin',
+    templateUrl: './customer-reset-pin.component.html',
+    styleUrls: ['./customer-reset-pin.component.scss'],
+    standalone: false
 })
 export class CustomerResetPinComponent implements OnInit {
   eKYCForm: FormGroup | any;

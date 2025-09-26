@@ -19,10 +19,11 @@ import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 const ITEMS_PER_PAGE = 100;
 
 @Component({
-  selector: 'app-emoney-request-pending-list',
-  templateUrl: './emoney-pending-request-list.component.html',
-  styleUrls: ['./emoney-pending-request-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-emoney-request-pending-list',
+    templateUrl: './emoney-pending-request-list.component.html',
+    styleUrls: ['./emoney-pending-request-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class DistributorEmoneyRequestPendingListComponent implements OnInit {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);

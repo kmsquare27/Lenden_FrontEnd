@@ -9,10 +9,11 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
-  selector: 'app-user-management',
-  templateUrl: './user-management.component.html',
-  styleUrls: ['./user-management.component.scss'],
-  providers: [ConfirmationService]
+    selector: 'app-user-management',
+    templateUrl: './user-management.component.html',
+    styleUrls: ['./user-management.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class UserManagementComponent implements OnInit {
   userList: AdminUser[] = [];

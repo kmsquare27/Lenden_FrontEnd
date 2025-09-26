@@ -10,9 +10,10 @@ import {
 import { Calendar } from 'primeng/calendar';
 
 @Component({
-  selector: 'app-custom-calendar',
-  templateUrl: './custom-calendar.component.html',
-  styleUrls: ['./custom-calendar.component.scss'],
+    selector: 'app-custom-calendar',
+    templateUrl: './custom-calendar.component.html',
+    styleUrls: ['./custom-calendar.component.scss'],
+    standalone: false
 })
 export class CustomCalendarComponent {
   @Input() queryModel: any;

@@ -10,9 +10,10 @@ import { ISettlementMerchantFilter } from '../../settlement.model';
 import saveAs from 'file-saver';
 
 @Component({
-  selector: 'app-settlement-merchant-list',
-  templateUrl: './settlement-merchant-list.component.html',
-  styleUrls: ['./settlement-merchant-list.component.scss']
+    selector: 'app-settlement-merchant-list',
+    templateUrl: './settlement-merchant-list.component.html',
+    styleUrls: ['./settlement-merchant-list.component.scss'],
+    standalone: false
 })
 export class SettlementMerchantListComponent {
   queryModel: ISettlementMerchantFilter = new ISettlementMerchantFilter(0, 10);

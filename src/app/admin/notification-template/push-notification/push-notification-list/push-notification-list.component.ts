@@ -12,9 +12,10 @@ import { IPushNotificationFilter } from '../../notification-template.model';
 import { NotificationTemplateService } from '../../notification-template.service';
 
 @Component({
-  selector: 'app-push-notification-list',
-  templateUrl: './push-notification-list.component.html',
-  styleUrls: ['./push-notification-list.component.scss'],
+    selector: 'app-push-notification-list',
+    templateUrl: './push-notification-list.component.html',
+    styleUrls: ['./push-notification-list.component.scss'],
+    standalone: false
 })
 export class PushNotificationListComponent {
   queryModel: IPushNotificationFilter = new IPushNotificationFilter(0, 10);

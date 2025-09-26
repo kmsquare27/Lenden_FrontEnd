@@ -9,9 +9,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { MerchantService } from '../../merchant.service';
 
 @Component({
-  selector: 'app-pgw-form',
-  templateUrl: './pgw-form.component.html',
-  styleUrls: ['./pgw-form.component.scss'],
+    selector: 'app-pgw-form',
+    templateUrl: './pgw-form.component.html',
+    styleUrls: ['./pgw-form.component.scss'],
+    standalone: false
 })
 export class PgwFormComponent implements OnInit {
   pgwForm!: FormGroup;

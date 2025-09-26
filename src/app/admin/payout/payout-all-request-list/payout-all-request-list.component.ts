@@ -14,10 +14,11 @@ import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uplo
 import saveAs from 'file-saver';
 
 @Component({
-  selector: 'app-payout-all-request-list',
-  templateUrl: './payout-all-request-list.component.html',
-  styleUrls: ['./payout-all-request-list.component.scss'],
-  providers: [DialogService],
+    selector: 'app-payout-all-request-list',
+    templateUrl: './payout-all-request-list.component.html',
+    styleUrls: ['./payout-all-request-list.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class PayoutAllRequestListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);

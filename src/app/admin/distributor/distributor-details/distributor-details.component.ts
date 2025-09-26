@@ -8,9 +8,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { DistributorDetailsService } from './distributor-details.service';
 
 @Component({
-  selector: 'app-distributor-details',
-  templateUrl: './distributor-details.component.html',
-  styleUrls: ['./distributor-details.component.scss'],
+    selector: 'app-distributor-details',
+    templateUrl: './distributor-details.component.html',
+    styleUrls: ['./distributor-details.component.scss'],
+    standalone: false
 })
 export class DistributorDetailsComponent implements OnInit {
   distributor: any;

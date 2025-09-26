@@ -15,9 +15,10 @@ interface Group {
   groupName: string;
 }
 @Component({
-  selector: 'app-bangla-qr-charge-fee-config-form',
-  templateUrl: './bangla-qr-charge-fee-config-form.component.html',
-  styleUrls: ['./bangla-qr-charge-fee-config-form.component.scss'],
+    selector: 'app-bangla-qr-charge-fee-config-form',
+    templateUrl: './bangla-qr-charge-fee-config-form.component.html',
+    styleUrls: ['./bangla-qr-charge-fee-config-form.component.scss'],
+    standalone: false
 })
 export class BanglaQrChargeFeeConfigFormComponent {
   configSelectorForm: FormGroup | any;

@@ -7,9 +7,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { TableLazyLoadEvent } from 'primeng/table';
 @Component({
-  selector: 'app-bulk-registration-pending-action',
-  templateUrl: './bulk-registration-pending-action.component.html',
-  styleUrls: ['./bulk-registration-pending-action.component.scss']
+    selector: 'app-bulk-registration-pending-action',
+    templateUrl: './bulk-registration-pending-action.component.html',
+    styleUrls: ['./bulk-registration-pending-action.component.scss'],
+    standalone: false
 })
 export class BulkRegistrationPendingActionComponent {
   queryModel: IMerchantBatchInfo = new IMerchantBatchInfo(0, 10);

@@ -21,10 +21,11 @@ import {
 } from '../reconciliation.model';
 import { ReconciliationService } from '../reconciliation.service';
 @Component({
-  selector: 'app-aggregator-transaction-report',
-  templateUrl: './aggregator-transaction-report.component.html',
-  styleUrls: ['./aggregator-transaction-report.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-aggregator-transaction-report',
+    templateUrl: './aggregator-transaction-report.component.html',
+    styleUrls: ['./aggregator-transaction-report.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class AggregatorTransactionReportComponent {
   @ViewChild('dataTable') dataTable: any;

@@ -21,10 +21,11 @@ import { DynamicDetailsPopupComponent } from '../transaction-details-popup/trans
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-transaction-list',
-  templateUrl: './transaction-list.component.html',
-  styleUrls: ['./transaction-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-transaction-list',
+    templateUrl: './transaction-list.component.html',
+    styleUrls: ['./transaction-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class TransactionListComponent implements OnInit {
   ref: DynamicDialogRef | undefined;

@@ -8,9 +8,10 @@ import { DynamicMenuService } from 'src/app/admin/dynamic-menu/dynamic-menu.serv
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-duo',
-  templateUrl: './duo.component.html',
-  styleUrls: ['./duo.component.css'],
+    selector: 'app-duo',
+    templateUrl: './duo.component.html',
+    styleUrls: ['./duo.component.css'],
+    standalone: false
 })
 export class DuoComponent implements OnInit {
   state: string | any;

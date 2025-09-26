@@ -17,9 +17,10 @@ import { MerchantService } from '../../merchant/merchant.service';
 import { IMerchantRegisteredFilter } from '../../merchant/merchant-registered/merchant-registered.model';
 
 @Component({
-  selector: 'app-partner-form',
-  templateUrl: './partner-form.component.html',
-  styleUrls: ['./partner-form.component.scss']
+    selector: 'app-partner-form',
+    templateUrl: './partner-form.component.html',
+    styleUrls: ['./partner-form.component.scss'],
+    standalone: false
 })
 export class PartnerFormComponent {
   queryModel: IPartnerForm = new IPartnerForm(0, 10);

@@ -5,9 +5,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
-  selector: 'app-complainform',
-  templateUrl: './complainform.component.html',
-  styleUrls: ['./complainform.component.scss'],
+    selector: 'app-complainform',
+    templateUrl: './complainform.component.html',
+    styleUrls: ['./complainform.component.scss'],
+    standalone: false
 })
 export class ComplainformComponent implements OnInit {
   complainForm: FormGroup;

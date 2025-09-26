@@ -16,9 +16,10 @@ import { ReconciliationService } from '../../../reconciliation/reconciliation.se
 import { forkJoin } from 'rxjs';
 
 @Component({
-  selector: 'app-settlement-configuration-list',
-  templateUrl: './settlement-configuration-list.component.html',
-  styleUrls: ['./settlement-configuration-list.component.scss'],
+    selector: 'app-settlement-configuration-list',
+    templateUrl: './settlement-configuration-list.component.html',
+    styleUrls: ['./settlement-configuration-list.component.scss'],
+    standalone: false
 })
 export class SettlementConfigurationListComponent implements OnInit {
   // Data models

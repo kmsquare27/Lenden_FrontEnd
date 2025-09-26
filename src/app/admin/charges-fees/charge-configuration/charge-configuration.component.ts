@@ -6,10 +6,11 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { ChargeService } from '../charge.service';
 
 @Component({
-  selector: 'app-charge-configuration',
-  templateUrl: './charge-configuration.component.html',
-  styleUrls: ['./charge-configuration.component.scss'],
-  providers: [ConfirmationService]
+    selector: 'app-charge-configuration',
+    templateUrl: './charge-configuration.component.html',
+    styleUrls: ['./charge-configuration.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class ChargeConfigurationComponent implements OnInit {
 

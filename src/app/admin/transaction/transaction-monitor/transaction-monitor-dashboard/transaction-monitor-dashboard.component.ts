@@ -5,9 +5,10 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-transaction-monitor-dashboard',
-  templateUrl: './transaction-monitor-dashboard.component.html',
-  styleUrls: ['./transaction-monitor-dashboard.component.scss']
+    selector: 'app-transaction-monitor-dashboard',
+    templateUrl: './transaction-monitor-dashboard.component.html',
+    styleUrls: ['./transaction-monitor-dashboard.component.scss'],
+    standalone: false
 })
 export class TransactionMonitorDashboardComponent implements OnInit{
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;

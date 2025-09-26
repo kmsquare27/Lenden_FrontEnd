@@ -13,10 +13,11 @@ import {
 import { AppSettingsValuePopupComponent } from '../app-settings-value-popup/app-settings-value-popup.component';
 
 @Component({
-  selector: 'app-appsettings-list',
-  templateUrl: './appsettings-list.component.html',
-  styleUrls: ['./appsettings-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-appsettings-list',
+    templateUrl: './appsettings-list.component.html',
+    styleUrls: ['./appsettings-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class AppsettingsListComponent implements OnInit {
   ref: DynamicDialogRef | undefined;

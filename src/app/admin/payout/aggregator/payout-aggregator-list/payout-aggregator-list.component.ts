@@ -10,9 +10,10 @@ import { IPayoutAggregatorFilter } from '../../payout.model';
 import { PayoutService } from '../../payout.service';
 
 @Component({
-  selector: 'app-payout-aggregator-list',
-  templateUrl: './payout-aggregator-list.component.html',
-  styleUrls: ['./payout-aggregator-list.component.scss']
+    selector: 'app-payout-aggregator-list',
+    templateUrl: './payout-aggregator-list.component.html',
+    styleUrls: ['./payout-aggregator-list.component.scss'],
+    standalone: false
 })
 export class PayoutAggregatorListComponent {
   queryModel: IPayoutAggregatorFilter = new IPayoutAggregatorFilter(0, 10);

@@ -13,9 +13,10 @@ import { JournalExport, JournalFilter } from '../journal.model';
 import { JournalService } from '../journal.service';
 
 @Component({
-  selector: 'app-journal-list',
-  templateUrl: './journal-list.component.html',
-  styleUrls: ['./journal-list.component.scss'],
+    selector: 'app-journal-list',
+    templateUrl: './journal-list.component.html',
+    styleUrls: ['./journal-list.component.scss'],
+    standalone: false
 })
 export class JournalListComponent {
   @ViewChild('dataTable') dataTable: any;

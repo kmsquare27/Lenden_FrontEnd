@@ -11,9 +11,10 @@ import { ActivatedRoute } from '@angular/router';
 
 
 @Component({
-  selector: 'app-counter-details',
-  templateUrl: './counter-details.component.html',
-  styleUrls: ['./counter-details.component.scss']
+    selector: 'app-counter-details',
+    templateUrl: './counter-details.component.html',
+    styleUrls: ['./counter-details.component.scss'],
+    standalone: false
 })
 export class CounterDetailsComponent {
   details:any;

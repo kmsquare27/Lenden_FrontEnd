@@ -5,9 +5,10 @@ import { SettlementService } from '../settlement.service';
 import moment from 'moment';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 @Component({
-  selector: 'app-pending-settlement',
-  templateUrl: './pending-settlement.component.html',
-  styleUrls: ['./pending-settlement.component.scss'],
+    selector: 'app-pending-settlement',
+    templateUrl: './pending-settlement.component.html',
+    styleUrls: ['./pending-settlement.component.scss'],
+    standalone: false
 })
 export class PendingSettlementComponent {
   searchForm: FormGroup;

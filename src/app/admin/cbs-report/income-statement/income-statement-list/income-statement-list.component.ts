@@ -11,9 +11,10 @@ import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.const
 
 
 @Component({
-  selector: 'app-limit-config-form',
-  templateUrl: './income-statement-list.component.html',
-  styleUrls: ['./income-statement-list.component.scss']
+    selector: 'app-limit-config-form',
+    templateUrl: './income-statement-list.component.html',
+    styleUrls: ['./income-statement-list.component.scss'],
+    standalone: false
 })
 export class IncomeStatementListComponent implements OnInit {
   responseData: CbsReportResponse | any;

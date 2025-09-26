@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CustomerService } from '../../customer.service';
 
 @Component({
-  selector: 'app-customer-onboard-step-two',
-  templateUrl: './customer-onboard-step-two.component.html',
-  styleUrls: ['./customer-onboard-step-two.component.scss']
+    selector: 'app-customer-onboard-step-two',
+    templateUrl: './customer-onboard-step-two.component.html',
+    styleUrls: ['./customer-onboard-step-two.component.scss'],
+    standalone: false
 })
 export class CustomerOnboardStepTwoComponent {
   verifyOtpForm: FormGroup | any;

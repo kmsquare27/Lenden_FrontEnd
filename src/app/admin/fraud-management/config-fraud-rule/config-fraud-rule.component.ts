@@ -40,9 +40,10 @@ type FraudRuleFormGroupContent = {
 export type FraudRuleFormGroup = FormGroup<FraudRuleFormGroupContent>;
 
 @Component({
-  selector: 'app-config-fraud-rule',
-  templateUrl: './config-fraud-rule.component.html',
-  styleUrls: ['./config-fraud-rule.component.scss'],
+    selector: 'app-config-fraud-rule',
+    templateUrl: './config-fraud-rule.component.html',
+    styleUrls: ['./config-fraud-rule.component.scss'],
+    standalone: false
 })
 export class ConfigFraudRuleComponent implements OnInit {
   isSaving = false;

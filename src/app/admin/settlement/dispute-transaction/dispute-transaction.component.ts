@@ -17,10 +17,11 @@ import { TransactionFeatureService } from '../../transaction/transaction-feature
 import { OverlayPanel } from 'primeng/overlaypanel';
 
 @Component({
-  selector: 'app-dispute-transaction',
-  templateUrl: './dispute-transaction.component.html',
-  styleUrls: ['./dispute-transaction.component.scss'],
-  providers: [ConfirmationService, DialogService, DynamicDialogRef],
+    selector: 'app-dispute-transaction',
+    templateUrl: './dispute-transaction.component.html',
+    styleUrls: ['./dispute-transaction.component.scss'],
+    providers: [ConfirmationService, DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class DisputeTransactionComponent {
   @ViewChild('dataTable') dataTable: any;

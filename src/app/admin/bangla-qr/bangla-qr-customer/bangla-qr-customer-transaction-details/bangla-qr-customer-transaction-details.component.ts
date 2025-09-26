@@ -5,9 +5,10 @@ import { TransactionService } from '../../../transaction/transaction-monitor/tra
 import { BanglaQrCustomerService } from '../bangla-qr-customer.service';
 
 @Component({
-  selector: 'app-bangla-qr-customer-transaction-details',
-  templateUrl: './bangla-qr-customer-transaction-details.component.html',
-  styleUrls: ['./bangla-qr-customer-transaction-details.component.scss'],
+    selector: 'app-bangla-qr-customer-transaction-details',
+    templateUrl: './bangla-qr-customer-transaction-details.component.html',
+    styleUrls: ['./bangla-qr-customer-transaction-details.component.scss'],
+    standalone: false
 })
 export class BanglaQrCustomerTransactionDetailsComponent implements OnInit {
   transactionDetails: ITransaction | any;

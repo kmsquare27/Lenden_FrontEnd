@@ -9,9 +9,10 @@ import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-linked-bank-list',
-  templateUrl: './linked-bank-list.component.html',
-  styleUrls: ['./linked-bank-list.component.scss'],
+    selector: 'app-linked-bank-list',
+    templateUrl: './linked-bank-list.component.html',
+    styleUrls: ['./linked-bank-list.component.scss'],
+    standalone: false
 })
 export class LinkedBankListComponent {
   queryModel: ILinkedBankFilter = new ILinkedBankFilter(0, 10);

@@ -21,9 +21,10 @@ interface UploadEvent {
 }
 
 @Component({
-  selector: 'app-signatory-hierarchy-set',
-  templateUrl: './signatory-hierarchy-set.component.html',
-  styleUrls: ['./signatory-hierarchy-set.component.scss'],
+    selector: 'app-signatory-hierarchy-set',
+    templateUrl: './signatory-hierarchy-set.component.html',
+    styleUrls: ['./signatory-hierarchy-set.component.scss'],
+    standalone: false
 })
 export class SignatoryHierarchySetComponent {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;

@@ -9,9 +9,10 @@ import { SettlementService } from '../../settlement.service';
 import { ISettlementAggregatorFilter } from '../../settlement.model';
 
 @Component({
-  selector: 'app-settlement-aggregator-list',
-  templateUrl: './settlement-aggregator-list.component.html',
-  styleUrls: ['./settlement-aggregator-list.component.scss']
+    selector: 'app-settlement-aggregator-list',
+    templateUrl: './settlement-aggregator-list.component.html',
+    styleUrls: ['./settlement-aggregator-list.component.scss'],
+    standalone: false
 })
 export class SettlementAggregatorListComponent {
   queryModel: ISettlementAggregatorFilter = new ISettlementAggregatorFilter(0, 10);

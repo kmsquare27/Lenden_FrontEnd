@@ -13,9 +13,10 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-debit-card-opeartions-request-history-list',
-  templateUrl: './debit-card-opeartions-pending-request-list.component.html',
-  styleUrls: ['./debit-card-opeartions-pending-request-list.component.scss'],
+    selector: 'app-debit-card-opeartions-request-history-list',
+    templateUrl: './debit-card-opeartions-pending-request-list.component.html',
+    styleUrls: ['./debit-card-opeartions-pending-request-list.component.scss'],
+    standalone: false
 })
 export class DebitCardOpeartionsPendingRequestListComponent implements OnInit {
   requestHistoryList: IRequestHistory[] = [];

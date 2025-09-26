@@ -14,9 +14,10 @@ import {
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 
 @Component({
-  selector: 'app-merchant-activity-log',
-  templateUrl: './merchant-activity-log.component.html',
-  styleUrls: ['./merchant-activity-log.component.scss'],
+    selector: 'app-merchant-activity-log',
+    templateUrl: './merchant-activity-log.component.html',
+    styleUrls: ['./merchant-activity-log.component.scss'],
+    standalone: false
 })
 export class MerchantActivityLogComponent {
   queryModel: IMerchantActivityLogFilter = new IMerchantActivityLogFilter(

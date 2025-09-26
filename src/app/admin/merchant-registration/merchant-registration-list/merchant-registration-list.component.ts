@@ -13,9 +13,10 @@ import { TableLazyLoadEvent } from 'primeng/table';
 // import {CbsReportService} from "../../cbs-report/cbs-report.serice";
 
 @Component({
-  selector: 'app-merchant-registration-list',
-  templateUrl: './merchant-registration-list.component.html',
-  styleUrls: ['./merchant-registration-list.component.scss'],
+    selector: 'app-merchant-registration-list',
+    templateUrl: './merchant-registration-list.component.html',
+    styleUrls: ['./merchant-registration-list.component.scss'],
+    standalone: false
 })
 export class MerchantRegistrationListComponent {
   queryModel: MerchantRegistrationFilter = new MerchantRegistrationFilter(

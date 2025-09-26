@@ -6,9 +6,10 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-customer-pin-reset-step-two',
-  templateUrl: './customer-pin-reset-step-two.component.html',
-  styleUrls: ['./customer-pin-reset-step-two.component.scss']
+    selector: 'app-customer-pin-reset-step-two',
+    templateUrl: './customer-pin-reset-step-two.component.html',
+    styleUrls: ['./customer-pin-reset-step-two.component.scss'],
+    standalone: false
 })
 export class CustomerPinResetStepTwoComponent {
   verifyOtpForm: FormGroup | any;

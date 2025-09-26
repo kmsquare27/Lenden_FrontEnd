@@ -5,9 +5,10 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-aggregator-form',
-  templateUrl: './aggregator-form.component.html',
-  styleUrls: ['./aggregator-form.component.scss'],
+    selector: 'app-aggregator-form',
+    templateUrl: './aggregator-form.component.html',
+    styleUrls: ['./aggregator-form.component.scss'],
+    standalone: false
 })
 export class AggregatorFormComponent {
   aggregatorForm: FormGroup | any;

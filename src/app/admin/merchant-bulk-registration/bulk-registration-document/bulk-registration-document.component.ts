@@ -22,9 +22,10 @@ interface UploadEvent {
 }
 
 @Component({
-  selector: 'app-bulk-registration-document',
-  templateUrl: './bulk-registration-document.component.html',
-  styleUrls: ['./bulk-registration-document.component.scss'],
+    selector: 'app-bulk-registration-document',
+    templateUrl: './bulk-registration-document.component.html',
+    styleUrls: ['./bulk-registration-document.component.scss'],
+    standalone: false
 })
 export class BulkRegistrationDocumentComponent {
   @ViewChild('fileUpload') fileUpload!: FileUpload;

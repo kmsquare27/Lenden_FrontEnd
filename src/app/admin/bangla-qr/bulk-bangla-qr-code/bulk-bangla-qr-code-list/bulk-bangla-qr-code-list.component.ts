@@ -7,9 +7,10 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-bulk-bangla-qr-code-list',
-  templateUrl: './bulk-bangla-qr-code-list.component.html',
-  styleUrls: ['./bulk-bangla-qr-code-list.component.scss'],
+    selector: 'app-bulk-bangla-qr-code-list',
+    templateUrl: './bulk-bangla-qr-code-list.component.html',
+    styleUrls: ['./bulk-bangla-qr-code-list.component.scss'],
+    standalone: false
 })
 export class BulkBanglaQrCodeListComponent {
   queryModel: BankFilter = new BankFilter(0, 10);

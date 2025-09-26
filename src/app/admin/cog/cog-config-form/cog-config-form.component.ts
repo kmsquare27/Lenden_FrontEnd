@@ -23,9 +23,10 @@ export function LeadingWhitespaceValidator(): ValidatorFn {
   };
 }
 @Component({
-  selector: 'app-cog-config-form',
-  templateUrl: './cog-config-form.component.html',
-  styleUrls: ['./cog-config-form.component.scss']
+    selector: 'app-cog-config-form',
+    templateUrl: './cog-config-form.component.html',
+    styleUrls: ['./cog-config-form.component.scss'],
+    standalone: false
 })
 export class CogConfigFormComponent implements OnInit{
 

@@ -21,9 +21,10 @@ export class ICustomerReportFilter extends QueryModel {
 }
 
 @Component({
-  selector: 'app-report-list',
-  templateUrl: './customer-report-list.component.html',
-  styleUrls: ['./customer-report-list.component.scss']
+    selector: 'app-report-list',
+    templateUrl: './customer-report-list.component.html',
+    styleUrls: ['./customer-report-list.component.scss'],
+    standalone: false
 })
 export class CustomerReportListComponent {
   queryModel: ICustomerReportFilter = new ICustomerReportFilter(0, 10);

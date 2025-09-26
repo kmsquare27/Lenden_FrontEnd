@@ -10,9 +10,10 @@ import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-cog-process-history',
-  templateUrl: './cog-process-history.component.html',
-  styleUrls: ['./cog-process-history.component.scss']
+    selector: 'app-cog-process-history',
+    templateUrl: './cog-process-history.component.html',
+    styleUrls: ['./cog-process-history.component.scss'],
+    standalone: false
 })
 export class CogProcessHistoryComponent {
 

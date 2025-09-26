@@ -27,9 +27,10 @@ import {
 } from '../billing-integration.service';
 
 @Component({
-  selector: 'app-billing-integration-list',
-  templateUrl: './billing-integration-list.component.html',
-  styleUrls: ['./billing-integration-list.component.scss'],
+    selector: 'app-billing-integration-list',
+    templateUrl: './billing-integration-list.component.html',
+    styleUrls: ['./billing-integration-list.component.scss'],
+    standalone: false
 })
 export class BillingIntegrationListComponent {
   billingIntegrations: IBillingIntegration[] | any[] = [];

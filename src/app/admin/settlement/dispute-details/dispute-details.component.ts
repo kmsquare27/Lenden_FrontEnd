@@ -12,9 +12,10 @@ import { SettlementService } from '../settlement.service';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 
 @Component({
-  selector: 'app-dispute-details',
-  templateUrl: './dispute-details.component.html',
-  styleUrls: ['./dispute-details.component.scss'],
+    selector: 'app-dispute-details',
+    templateUrl: './dispute-details.component.html',
+    styleUrls: ['./dispute-details.component.scss'],
+    standalone: false
 })
 export class DisputeDetailsComponent implements OnInit {
   transactionDetails: ITransaction | any;

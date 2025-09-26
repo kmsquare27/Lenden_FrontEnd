@@ -24,9 +24,10 @@ import {
 import { SliderBannerService } from '../slider-banner.service';
 
 @Component({
-  selector: 'app-slider-banner-form',
-  templateUrl: './slider-banner-form.component.html',
-  styleUrls: ['./slider-banner-form.component.scss'],
+    selector: 'app-slider-banner-form',
+    templateUrl: './slider-banner-form.component.html',
+    styleUrls: ['./slider-banner-form.component.scss'],
+    standalone: false
 })
 export class SliderBannerFormComponent implements OnInit {
   roles: any[] = [];

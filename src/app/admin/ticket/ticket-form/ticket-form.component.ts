@@ -20,10 +20,11 @@ interface UploadEvent {
   files: File[];
 }
 @Component({
-  selector: 'app-ticket-form',
-  templateUrl: './ticket-form.component.html',
-  styleUrls: ['./ticket-form.component.scss'],
-  providers: [MessageService,DatePipe]
+    selector: 'app-ticket-form',
+    templateUrl: './ticket-form.component.html',
+    styleUrls: ['./ticket-form.component.scss'],
+    providers: [MessageService, DatePipe],
+    standalone: false
 })
 export class TicketFormComponent {
   queryModel: ITicketForm = new ITicketForm(0, 10);

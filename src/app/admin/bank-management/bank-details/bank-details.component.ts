@@ -9,9 +9,10 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-bank-details',
-  templateUrl: './bank-details.component.html',
-  styleUrls: ['./bank-details.component.scss']
+    selector: 'app-bank-details',
+    templateUrl: './bank-details.component.html',
+    styleUrls: ['./bank-details.component.scss'],
+    standalone: false
 })
 export class BankDetailsComponent {
   bankDetails : IBankInfo | null = null;

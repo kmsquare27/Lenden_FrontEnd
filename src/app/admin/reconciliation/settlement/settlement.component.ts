@@ -15,10 +15,11 @@ import { SettlementConfigurationService } from '../../transaction/settlement-con
 import { isAfter, format } from 'date-fns';
 
 @Component({
-  selector: 'app-settlement',
-  templateUrl: './settlement.component.html',
-  styleUrls: ['./settlement.component.scss'],
-  providers: [DialogService],
+    selector: 'app-settlement',
+    templateUrl: './settlement.component.html',
+    styleUrls: ['./settlement.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class SettlementComponent implements OnInit {
   queryModel = {

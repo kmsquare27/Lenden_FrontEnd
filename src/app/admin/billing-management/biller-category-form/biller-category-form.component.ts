@@ -13,9 +13,10 @@ import { BillingManagementService } from '../billing-management.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
-  selector: 'app-biller-category-form',
-  templateUrl: './biller-category-form.component.html',
-  styleUrls: ['./biller-category-form.component.scss'],
+    selector: 'app-biller-category-form',
+    templateUrl: './biller-category-form.component.html',
+    styleUrls: ['./biller-category-form.component.scss'],
+    standalone: false
 })
 export class BillerCategoryFormComponent implements OnInit {
   billerCategoryDetails: IBillerCategory | null = null;

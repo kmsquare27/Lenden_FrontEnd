@@ -14,9 +14,10 @@ import { Router } from '@angular/router';
 import { ChargeService } from '../../charges-fees/charge.service';
 
 @Component({
-  selector: 'app-transaction-purpose-list',
-  templateUrl: './transaction-purpose-list.component.html',
-  styleUrls: ['./transaction-purpose-list.component.scss'],
+    selector: 'app-transaction-purpose-list',
+    templateUrl: './transaction-purpose-list.component.html',
+    styleUrls: ['./transaction-purpose-list.component.scss'],
+    standalone: false
 })
 export class TransactionPurposeListComponent implements OnInit {
   queryModel: TransactionPurposeFilter = new TransactionPurposeFilter(0, 10);

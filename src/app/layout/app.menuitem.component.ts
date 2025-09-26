@@ -21,9 +21,9 @@ import { MenuService } from './app.menu.service';
 import { LayoutService } from './service/app.layout.service';
 
 @Component({
-  // eslint-disable-next-line @angular-eslint/component-selector
-  selector: '[app-menuitem]',
-  template: `
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: '[app-menuitem]',
+    template: `
     <ng-container>
       <!-- Root Menu Item with Toggle -->
       <div
@@ -111,29 +111,24 @@ import { LayoutService } from './service/app.layout.service';
       </ul>
     </ng-container>
   `,
-  animations: [
-    trigger('children', [
-      state(
-        'collapsed',
-        style({
-          height: '0px',
-          opacity: 0,
-          overflow: 'hidden',
-        })
-      ),
-      state(
-        'expanded',
-        style({
-          height: '*',
-          opacity: 1,
-          overflow: 'visible',
-        })
-      ),
-      transition('collapsed <=> expanded', [
-        animate('300ms cubic-bezier(0.4, 0.0, 0.2, 1)'),
-      ]),
-    ]),
-  ],
+    animations: [
+        trigger('children', [
+            state('collapsed', style({
+                height: '0px',
+                opacity: 0,
+                overflow: 'hidden',
+            })),
+            state('expanded', style({
+                height: '*',
+                opacity: 1,
+                overflow: 'visible',
+            })),
+            transition('collapsed <=> expanded', [
+                animate('300ms cubic-bezier(0.4, 0.0, 0.2, 1)'),
+            ]),
+        ]),
+    ],
+    standalone: false
 })
 export class AppMenuitemComponent implements OnInit, OnDestroy {
   @Input() item: any;

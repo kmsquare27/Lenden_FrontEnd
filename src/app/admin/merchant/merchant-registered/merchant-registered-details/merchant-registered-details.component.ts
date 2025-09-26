@@ -17,9 +17,10 @@ import { ILinkedBankFilter } from 'src/app/admin/bank-management/bank-management
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
-  selector: 'app-merchant-registered-details',
-  templateUrl: './merchant-registered-details.component.html',
-  styleUrls: ['./merchant-registered-details.component.scss'],
+    selector: 'app-merchant-registered-details',
+    templateUrl: './merchant-registered-details.component.html',
+    styleUrls: ['./merchant-registered-details.component.scss'],
+    standalone: false
 })
 export class MerchantRegisteredDetailsComponent {
   base64Image: string = '';

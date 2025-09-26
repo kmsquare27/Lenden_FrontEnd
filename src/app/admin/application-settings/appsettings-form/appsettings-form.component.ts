@@ -9,9 +9,10 @@ import { IAppSetting } from '../app-settings.models';
 import { AppsettingsService } from '../appsettings.service';
 
 @Component({
-  selector: 'app-appsettings-form',
-  templateUrl: './appsettings-form.component.html',
-  styleUrls: ['./appsettings-form.component.scss'],
+    selector: 'app-appsettings-form',
+    templateUrl: './appsettings-form.component.html',
+    styleUrls: ['./appsettings-form.component.scss'],
+    standalone: false
 })
 export class AppsettingsFormComponent implements OnInit {
   settingsForm: FormGroup | null = null;

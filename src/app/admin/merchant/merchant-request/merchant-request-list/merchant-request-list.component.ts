@@ -12,9 +12,10 @@ import {
 import { MerchantService } from '../../merchant.service';
 
 @Component({
-  selector: 'app-merchant-request-list',
-  templateUrl: './merchant-request-list.component.html',
-  styleUrls: ['./merchant-request-list.component.scss'],
+    selector: 'app-merchant-request-list',
+    templateUrl: './merchant-request-list.component.html',
+    styleUrls: ['./merchant-request-list.component.scss'],
+    standalone: false
 })
 export class MerchantRequestListComponent {
   merchantRequests: IMerchantRequest[] | any[] = [];

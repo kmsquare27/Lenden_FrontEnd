@@ -8,9 +8,10 @@ import { UserManagementService } from '../user-management.service';
 import { AdminUser } from '../user.model';
 
 @Component({
-  selector: 'app-user-role-form',
-  templateUrl: './user-role-form.component.html',
-  styleUrls: ['./user-role-form.component.scss'],
+    selector: 'app-user-role-form',
+    templateUrl: './user-role-form.component.html',
+    styleUrls: ['./user-role-form.component.scss'],
+    standalone: false
 })
 export class UserRoleFormComponent {
   roles: any[] = [];

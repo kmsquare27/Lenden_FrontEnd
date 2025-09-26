@@ -9,9 +9,10 @@ import { MerchantService } from '../merchant.service';
 import { BankPendingRequestFilter } from '../merchant.model';
 
 @Component({
-  selector: 'app-merchant-bank-pending-approval',
-  templateUrl: './merchant-bank-pending-approval.component.html',
-  styleUrls: ['./merchant-bank-pending-approval.component.scss'],
+    selector: 'app-merchant-bank-pending-approval',
+    templateUrl: './merchant-bank-pending-approval.component.html',
+    styleUrls: ['./merchant-bank-pending-approval.component.scss'],
+    standalone: false
 })
 export class MerchantBankPendingApprovalComponent {
   totalSize = 0;

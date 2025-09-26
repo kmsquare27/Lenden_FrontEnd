@@ -10,9 +10,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { IPayoutRejectedFilter } from '../../payout.model';
 
 @Component({
-  selector: 'app-payout-rejected-list',
-  templateUrl: './payout-rejected-list.component.html',
-  styleUrls: ['./payout-rejected-list.component.scss']
+    selector: 'app-payout-rejected-list',
+    templateUrl: './payout-rejected-list.component.html',
+    styleUrls: ['./payout-rejected-list.component.scss'],
+    standalone: false
 })
 export class PayoutRejectedListComponent {
   queryModel: IPayoutRejectedFilter = new IPayoutRejectedFilter(0, 10);

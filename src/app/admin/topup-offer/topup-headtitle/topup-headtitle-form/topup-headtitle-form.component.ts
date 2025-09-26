@@ -16,9 +16,10 @@ import { switchMap } from 'rxjs/operators';
 
 
 @Component({
-  selector: 'app-your-component',
-  templateUrl: './topup-headtitle-form.component.html',
-  styleUrls: ['./topup-headtitle-form.component.css'],
+    selector: 'app-your-component',
+    templateUrl: './topup-headtitle-form.component.html',
+    styleUrls: ['./topup-headtitle-form.component.css'],
+    standalone: false
 })
 export class TopupHeadtitleFormComponent implements OnInit {
   topupHeadTitleForm: FormGroup | any;

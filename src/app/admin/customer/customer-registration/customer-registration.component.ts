@@ -50,20 +50,19 @@ interface FileUploadConfig {
 }
 
 @Component({
-  selector: 'app-customer-registration',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    NgIf,
-    NgClass,
-    NgFor,
-    UIComponentModule,
-    FileUploadModule,
-    ImageModule,
-    DialogModule,
-  ],
-  templateUrl: './customer-registration.component.html',
-  styleUrls: ['./customer-registration.component.scss'],
+    selector: 'app-customer-registration',
+    imports: [
+        ReactiveFormsModule,
+        NgIf,
+        NgClass,
+        NgFor,
+        UIComponentModule,
+        FileUploadModule,
+        ImageModule,
+        DialogModule,
+    ],
+    templateUrl: './customer-registration.component.html',
+    styleUrls: ['./customer-registration.component.scss']
 })
 export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups

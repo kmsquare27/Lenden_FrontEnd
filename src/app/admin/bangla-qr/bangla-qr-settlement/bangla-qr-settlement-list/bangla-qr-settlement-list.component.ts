@@ -16,9 +16,10 @@ import { IBanglaQrSettlementFilter } from '../bangla-qr-settlement.model';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 
 @Component({
-  selector: 'app-bangla-qr-settlement-list',
-  templateUrl: './bangla-qr-settlement-list.component.html',
-  styleUrls: ['./bangla-qr-settlement-list.component.scss'],
+    selector: 'app-bangla-qr-settlement-list',
+    templateUrl: './bangla-qr-settlement-list.component.html',
+    styleUrls: ['./bangla-qr-settlement-list.component.scss'],
+    standalone: false
 })
 export class BanglaQrSettlementListComponent {
   queryModel: IBanglaQrSettlementFilter = new IBanglaQrSettlementFilter(0, 10);

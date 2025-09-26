@@ -7,9 +7,10 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { MenuResponse } from '../menu-add.model';
 
 @Component({
-  selector: 'app-add-menu',
-  templateUrl: './add-menu.component.html',
-  styleUrls: ['./add-menu.component.scss'],
+    selector: 'app-add-menu',
+    templateUrl: './add-menu.component.html',
+    styleUrls: ['./add-menu.component.scss'],
+    standalone: false
 })
 export class AddMenuComponent {
   menuForm: FormGroup;

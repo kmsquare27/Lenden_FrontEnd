@@ -9,10 +9,11 @@ import { BulkRegistrationEkycDetailsComponent } from '../bulk-registration-ekyc-
 import { BulkRegistrationDocumentDetailsComponent } from '../bulk-registration-document-details/bulk-registration-document-details.component';
 
 @Component({
-  selector: 'app-bulk-registration-pending-action-details',
-  templateUrl: './bulk-registration-pending-action-details.component.html',
-  styleUrls: ['./bulk-registration-pending-action-details.component.scss'],
-  providers: [DialogService],
+    selector: 'app-bulk-registration-pending-action-details',
+    templateUrl: './bulk-registration-pending-action-details.component.html',
+    styleUrls: ['./bulk-registration-pending-action-details.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class BulkRegistrationPendingActionDetailsComponent {
   details: any[] = [];

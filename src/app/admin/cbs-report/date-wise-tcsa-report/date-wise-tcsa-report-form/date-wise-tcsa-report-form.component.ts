@@ -12,9 +12,10 @@ import { IBalanceSheet } from '../../cbs-report-response.model';
 import { Workbook } from 'exceljs';
 
 @Component({
-  selector: 'app-general-ledger-form',
-  templateUrl: './date-wise-tcsa-report-form.component.html',
-  styleUrls: ['./date-wise-tcsa-report-form.component.scss']
+    selector: 'app-general-ledger-form',
+    templateUrl: './date-wise-tcsa-report-form.component.html',
+    styleUrls: ['./date-wise-tcsa-report-form.component.scss'],
+    standalone: false
 })
 export class DateWiseTcsaReportFormComponent implements OnInit {
 

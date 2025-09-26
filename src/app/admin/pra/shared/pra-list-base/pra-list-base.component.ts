@@ -8,9 +8,10 @@ import { PraListBaseService } from '../../pra-list-base.service';
 import { KycStatus, PRAFilter, PRAListConfig } from '../../pra.model';
 
 @Component({
-  selector: 'app-pra-list-base',
-  templateUrl: './pra-list-base.component.html',
-  styleUrls: ['./pra-list-base.component.scss'],
+    selector: 'app-pra-list-base',
+    templateUrl: './pra-list-base.component.html',
+    styleUrls: ['./pra-list-base.component.scss'],
+    standalone: false
 })
 export class PraListBaseComponent implements OnInit {
   @ViewChild('dataTable') dataTable: any;

@@ -67,9 +67,10 @@ export type MerchantTransactionFeatureFormGroup =
   FormGroup<MerchantTransactionFeatureFormGroupContent>;
 
 @Component({
-  selector: 'app-merchant-transaction-feature-form',
-  templateUrl: './merchant-transaction-feature-form.component.html',
-  styleUrls: ['./merchant-transaction-feature-form.component.scss'],
+    selector: 'app-merchant-transaction-feature-form',
+    templateUrl: './merchant-transaction-feature-form.component.html',
+    styleUrls: ['./merchant-transaction-feature-form.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionFeatureFormComponent {
   categoryQueryModel: IMerchantTransactionCategoryFilter =

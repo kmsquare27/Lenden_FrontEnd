@@ -17,9 +17,10 @@ interface BalanceEntry {
 }
 
 @Component({
-  selector: 'app-general-ledger-form',
-  templateUrl: './balance-sheet-form.component.html',
-  styleUrls: ['./balance-sheet-form.component.scss'],
+    selector: 'app-general-ledger-form',
+    templateUrl: './balance-sheet-form.component.html',
+    styleUrls: ['./balance-sheet-form.component.scss'],
+    standalone: false
 })
 export class BalanceSheetFormComponent implements OnInit {
   queryModel: IBalanceSheet = new IBalanceSheet(0, 10);

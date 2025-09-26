@@ -8,10 +8,11 @@ import { LimitConfigService } from './limit-config.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-limit-config',
-  templateUrl: './limit-config.component.html',
-  styleUrls: ['./limit-config.component.scss'],
-  providers: [ConfirmationService],
+    selector: 'app-limit-config',
+    templateUrl: './limit-config.component.html',
+    styleUrls: ['./limit-config.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class LimitConfigComponent implements OnInit {
   queryModel: limitFilter = new limitFilter(0, 10);

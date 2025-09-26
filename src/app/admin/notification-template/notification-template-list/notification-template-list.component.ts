@@ -10,9 +10,10 @@ import { NotificationTemplateService } from '../notification-template.service';
 import { NotificationTypeEnum } from 'src/app/shared/Entity/notification-type.enum';
 
 @Component({
-  selector: 'app-notification-template-list',
-  templateUrl: './notification-template-list.component.html',
-  styleUrls: ['./notification-template-list.component.scss'],
+    selector: 'app-notification-template-list',
+    templateUrl: './notification-template-list.component.html',
+    styleUrls: ['./notification-template-list.component.scss'],
+    standalone: false
 })
 export class NotificationTemplateListComponent {
   queryModel: INotificationTemplateFilter = new INotificationTemplateFilter(

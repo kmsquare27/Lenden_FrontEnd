@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { EncryptionService } from 'src/app/auth/encryption.service';
 
 @Component({
-  selector: 'app-user-change-passsword',
-  templateUrl: './user-change-passsword.component.html',
-  styleUrls: ['./user-change-passsword.component.scss'],
+    selector: 'app-user-change-passsword',
+    templateUrl: './user-change-passsword.component.html',
+    styleUrls: ['./user-change-passsword.component.scss'],
+    standalone: false
 })
 export class UserChangePassswordComponent {
   changePasswordForm: FormGroup = this.fb.group({

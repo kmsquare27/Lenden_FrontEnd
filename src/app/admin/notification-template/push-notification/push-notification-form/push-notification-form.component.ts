@@ -9,9 +9,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { NotificationTemplateService } from '../../notification-template.service';
 
 @Component({
-  selector: 'app-push-notification-form',
-  templateUrl: './push-notification-form.component.html',
-  styleUrls: ['./push-notification-form.component.scss'],
+    selector: 'app-push-notification-form',
+    templateUrl: './push-notification-form.component.html',
+    styleUrls: ['./push-notification-form.component.scss'],
+    standalone: false
 })
 export class PushNotificationFormComponent implements OnInit {
   topicDropdown: any[] = [];

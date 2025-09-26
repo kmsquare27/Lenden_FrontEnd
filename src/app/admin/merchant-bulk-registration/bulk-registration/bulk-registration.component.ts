@@ -9,9 +9,10 @@ import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-bulk-registration',
-  templateUrl: './bulk-registration.component.html',
-  styleUrls: ['./bulk-registration.component.scss'],
+    selector: 'app-bulk-registration',
+    templateUrl: './bulk-registration.component.html',
+    styleUrls: ['./bulk-registration.component.scss'],
+    standalone: false
 })
 export class BulkRegistrationComponent implements OnInit {
   queryModel: IMerchantBatchInfo = new IMerchantBatchInfo(0, 10);

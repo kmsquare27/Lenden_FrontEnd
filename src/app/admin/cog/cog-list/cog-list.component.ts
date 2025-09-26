@@ -10,9 +10,10 @@ import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-cog-list',
-  templateUrl: './cog-list.component.html',
-  styleUrls: ['./cog-list.component.scss']
+    selector: 'app-cog-list',
+    templateUrl: './cog-list.component.html',
+    styleUrls: ['./cog-list.component.scss'],
+    standalone: false
 })
 export class CogListComponent {
   queryModel: ICogFilter = new ICogFilter(0, 10);

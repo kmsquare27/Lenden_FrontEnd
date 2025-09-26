@@ -132,9 +132,10 @@ export function decimalPlacesValidator(
 }
 
 @Component({
-  selector: 'app-transaction-amount-charge-slab-form',
-  templateUrl: './transaction-amount-charge-slab-form.component.html',
-  styleUrls: ['./transaction-amount-charge-slab-form.component.scss'],
+    selector: 'app-transaction-amount-charge-slab-form',
+    templateUrl: './transaction-amount-charge-slab-form.component.html',
+    styleUrls: ['./transaction-amount-charge-slab-form.component.scss'],
+    standalone: false
 })
 export class TransactionAmountChargeSlabFormComponent {
   featureCodeOptions: any[] = [];

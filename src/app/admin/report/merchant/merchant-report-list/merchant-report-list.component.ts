@@ -16,9 +16,10 @@ export class IMerchantReportFilter extends QueryModel {
 }
 
 @Component({
-  selector: 'app-report-list',
-  templateUrl: './merchant-report-list.component.html',
-  styleUrls: ['./merchant-report-list.component.scss']
+    selector: 'app-report-list',
+    templateUrl: './merchant-report-list.component.html',
+    styleUrls: ['./merchant-report-list.component.scss'],
+    standalone: false
 })
 export class MerchantReportListComponent {
   queryModel: IMerchantReportFilter = new IMerchantReportFilter(0, 10);

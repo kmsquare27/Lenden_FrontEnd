@@ -13,9 +13,10 @@ import { ICounterFilter } from '../counter-management.model'
 
 
 @Component({
-  selector: 'app-counter-management',
-  templateUrl: './counter-management.component.html',
-  styleUrls: ['./counter-management.component.scss']
+    selector: 'app-counter-management',
+    templateUrl: './counter-management.component.html',
+    styleUrls: ['./counter-management.component.scss'],
+    standalone: false
 })
 export class CounterManagementComponent {
   maxFromDate: any = new Date();

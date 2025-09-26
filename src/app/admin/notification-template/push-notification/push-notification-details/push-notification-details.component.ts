@@ -7,9 +7,10 @@ import { Location } from '@angular/common';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { IMAGE_BASE_URL, USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 @Component({
-  selector: 'app-push-notification-details',
-  templateUrl: './push-notification-details.component.html',
-  styleUrls: ['./push-notification-details.component.scss'],
+    selector: 'app-push-notification-details',
+    templateUrl: './push-notification-details.component.html',
+    styleUrls: ['./push-notification-details.component.scss'],
+    standalone: false
 })
 export class PushNotificationDetailsComponent {
   pushNotification: any;

@@ -14,9 +14,10 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-debit-card-operations-active-card-users-list',
-  templateUrl: './debit-card-operations-active-card-users-list.component.html',
-  styleUrls: ['./debit-card-operations-active-card-users-list.component.css'],
+    selector: 'app-debit-card-operations-active-card-users-list',
+    templateUrl: './debit-card-operations-active-card-users-list.component.html',
+    styleUrls: ['./debit-card-operations-active-card-users-list.component.css'],
+    standalone: false
 })
 export class DebitCardOperationsActiveCardUsersListComponent implements OnInit {
   requestHistoryList: ICardActivityObj[] = [];

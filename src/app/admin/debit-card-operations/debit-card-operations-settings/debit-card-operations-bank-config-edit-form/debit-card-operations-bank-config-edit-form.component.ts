@@ -8,9 +8,10 @@ import { Validators } from 'ngx-editor';
 import { FeatureCodeDebitCardOperationsEnum } from 'src/app/shared/Entity/feature-code-debit-card-operations';
 
 @Component({
-  selector: 'app-debit-card-operations-bank-config-edit-form',
-  templateUrl: './debit-card-operations-bank-config-edit-form.component.html',
-  styleUrls: ['./debit-card-operations-bank-config-edit-form.component.css'],
+    selector: 'app-debit-card-operations-bank-config-edit-form',
+    templateUrl: './debit-card-operations-bank-config-edit-form.component.html',
+    styleUrls: ['./debit-card-operations-bank-config-edit-form.component.css'],
+    standalone: false
 })
 export class DebitCardOperationsBankConfigEditFormComponent implements OnInit {
   bankConfigUpdateForm: FormGroup | any;

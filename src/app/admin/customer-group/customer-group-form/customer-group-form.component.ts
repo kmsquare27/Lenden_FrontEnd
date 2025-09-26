@@ -6,9 +6,10 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-customer-group-form',
-  templateUrl: './customer-group-form.component.html',
-  styleUrls: ['./customer-group-form.component.scss']
+    selector: 'app-customer-group-form',
+    templateUrl: './customer-group-form.component.html',
+    styleUrls: ['./customer-group-form.component.scss'],
+    standalone: false
 })
 export class CustomerGroupFormComponent {
   groupForm: FormGroup | any;

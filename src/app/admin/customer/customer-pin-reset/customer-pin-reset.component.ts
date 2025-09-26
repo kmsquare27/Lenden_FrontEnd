@@ -5,9 +5,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CustomerService } from '../customer.service';
 
 @Component({
-  selector: 'app-customer-pin-reset',
-  templateUrl: './customer-pin-reset.component.html',
-  styleUrls: ['./customer-pin-reset.component.scss'],
+    selector: 'app-customer-pin-reset',
+    templateUrl: './customer-pin-reset.component.html',
+    styleUrls: ['./customer-pin-reset.component.scss'],
+    standalone: false
 })
 export class CustomerPinResetComponent {
   userIdentity: any;

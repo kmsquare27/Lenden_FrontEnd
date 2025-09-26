@@ -10,10 +10,11 @@ import { BillingManagementService } from '../billing-management.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-biller-category-list',
-  templateUrl: './biller-category-list.component.html',
-  styleUrls: ['./biller-category-list.component.scss'],
-  providers: [ConfirmationService],
+    selector: 'app-biller-category-list',
+    templateUrl: './biller-category-list.component.html',
+    styleUrls: ['./biller-category-list.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class BillerCategoryListComponent implements OnInit {
   queryModel: BillerCategoryFilter = new BillerCategoryFilter(0, 10);

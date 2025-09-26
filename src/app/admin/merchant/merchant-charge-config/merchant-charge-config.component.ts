@@ -26,9 +26,10 @@ interface Charge {
 }
 
 @Component({
-  selector: 'app-merchant-charge-config',
-  templateUrl: './merchant-charge-config.component.html',
-  styleUrls: ['./merchant-charge-config.component.scss'],
+    selector: 'app-merchant-charge-config',
+    templateUrl: './merchant-charge-config.component.html',
+    styleUrls: ['./merchant-charge-config.component.scss'],
+    standalone: false
 })
 export class MerchantChargeConfigComponent implements OnInit {
   merchantPhone: string = '';

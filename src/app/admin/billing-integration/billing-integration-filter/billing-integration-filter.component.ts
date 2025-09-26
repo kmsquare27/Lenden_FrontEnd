@@ -2,9 +2,10 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
-  selector: 'app-billing-integration-filter',
-  templateUrl: './billing-integration-filter.component.html',
-  styleUrls: ['./billing-integration-filter.component.scss'],
+    selector: 'app-billing-integration-filter',
+    templateUrl: './billing-integration-filter.component.html',
+    styleUrls: ['./billing-integration-filter.component.scss'],
+    standalone: false
 })
 export class BillingIntegrationFilterComponent {
   @Output() filterEvent = new EventEmitter<any>();

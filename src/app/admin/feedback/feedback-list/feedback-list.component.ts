@@ -23,10 +23,11 @@ export class IFeedbackFilter extends QueryModel {
 }
 
 @Component({
-  selector: 'app-feedback-list',
-  templateUrl: './feedback-list.component.html',
-  styleUrls: ['./feedback-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-feedback-list',
+    templateUrl: './feedback-list.component.html',
+    styleUrls: ['./feedback-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class FeedbackListComponent {
   ref: DynamicDialogRef | undefined;

@@ -9,9 +9,10 @@ import { ITransactionConfigSelector, ITransactionConfigSelectorFilter } from '..
 import { TransactionConfigSelectorService } from '../transaction-config-selector.service';
 
 @Component({
-  selector: 'app-transaction-config-selector-list',
-  templateUrl: './transaction-config-selector-list.component.html',
-  styleUrls: ['./transaction-config-selector-list.component.scss']
+    selector: 'app-transaction-config-selector-list',
+    templateUrl: './transaction-config-selector-list.component.html',
+    styleUrls: ['./transaction-config-selector-list.component.scss'],
+    standalone: false
 })
 export class TransactionConfigSelectorListComponent {
   queryModel: ITransactionConfigSelectorFilter = new ITransactionConfigSelectorFilter(0, 10);

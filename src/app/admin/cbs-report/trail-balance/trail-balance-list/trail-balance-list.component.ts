@@ -14,9 +14,10 @@ import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.const
 
 
 @Component({
-  selector: 'app-limit-config-form',
-  templateUrl: './trail-balance-list.component.html',
-  styleUrls: ['./trail-balance-list.component.scss'],
+    selector: 'app-limit-config-form',
+    templateUrl: './trail-balance-list.component.html',
+    styleUrls: ['./trail-balance-list.component.scss'],
+    standalone: false
 })
 export class TrailBalanceListComponent implements OnInit {
   responseData: CbsReportResponse | any;

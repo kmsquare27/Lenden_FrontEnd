@@ -8,9 +8,10 @@ import { Validators } from 'ngx-editor';
 import { WhiteSpaceValidator } from 'src/app/shared/common/common.validations';
 
 @Component({
-  selector: 'app-customer-onboard-step-one',
-  templateUrl: './customer-onboard-step-one.component.html',
-  styleUrls: ['./customer-onboard-step-one.component.scss']
+    selector: 'app-customer-onboard-step-one',
+    templateUrl: './customer-onboard-step-one.component.html',
+    styleUrls: ['./customer-onboard-step-one.component.scss'],
+    standalone: false
 })
 export class CustomerOnboardStepOneComponent {
 

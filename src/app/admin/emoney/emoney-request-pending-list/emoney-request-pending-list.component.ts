@@ -20,10 +20,11 @@ import { HttpClient } from '@angular/common/http';
 const ITEMS_PER_PAGE = 100;
 
 @Component({
-  selector: 'app-emoney-request-pending-list',
-  templateUrl: './emoney-request-pending-list.component.html',
-  styleUrls: ['./emoney-request-pending-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-emoney-request-pending-list',
+    templateUrl: './emoney-request-pending-list.component.html',
+    styleUrls: ['./emoney-request-pending-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class EmoneyRequestPendingListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 100);

@@ -8,9 +8,10 @@ import { catchError, forkJoin, of } from 'rxjs';
 import saveAs from 'file-saver';
 
 @Component({
-  selector: 'app-debit-card-dashboard',
-  templateUrl: './debit-card-dashboard.component.html',
-  styleUrls: ['./debit-card-dashboard.component.css'],
+    selector: 'app-debit-card-dashboard',
+    templateUrl: './debit-card-dashboard.component.html',
+    styleUrls: ['./debit-card-dashboard.component.css'],
+    standalone: false
 })
 export class DebitCardDashboardComponent implements OnInit {
   // requestHistoryList: ICardActivityObj[] = [];

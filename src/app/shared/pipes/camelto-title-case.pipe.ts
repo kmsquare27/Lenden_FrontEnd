@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'cameltoTitleCase'
+    name: 'cameltoTitleCase',
+    standalone: false
 })
 export class CameltoTitleCasePipe implements PipeTransform {
 

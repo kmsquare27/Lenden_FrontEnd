@@ -9,9 +9,10 @@ import { FraudService } from '../fraud.service';
 import { IFraudRuleFilter } from '../fraud.model';
 
 @Component({
-  selector: 'app-fraud-rule-list',
-  templateUrl: './fraud-rule-list.component.html',
-  styleUrls: ['./fraud-rule-list.component.scss'],
+    selector: 'app-fraud-rule-list',
+    templateUrl: './fraud-rule-list.component.html',
+    styleUrls: ['./fraud-rule-list.component.scss'],
+    standalone: false
 })
 export class FraudRuleListComponent implements OnInit {
   queryModel: IFraudRuleFilter = {

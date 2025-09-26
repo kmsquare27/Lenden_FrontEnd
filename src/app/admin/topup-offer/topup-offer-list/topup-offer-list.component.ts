@@ -10,9 +10,10 @@ import { ITopupOfferFilter } from '../topup-offer.model';
 import { OperatorTypeEnum } from 'src/app/shared/Entity/operator-type.enum';
 
 @Component({
-  selector: 'app-topup-offer-list',
-  templateUrl: './topup-offer-list.component.html',
-  styleUrls: ['./topup-offer-list.component.scss']
+    selector: 'app-topup-offer-list',
+    templateUrl: './topup-offer-list.component.html',
+    styleUrls: ['./topup-offer-list.component.scss'],
+    standalone: false
 })
 export class TopupOfferListComponent {
   queryModel: ITopupOfferFilter = new ITopupOfferFilter(0, 10);
