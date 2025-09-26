@@ -1,4 +1,6 @@
-// 
+@use "sass:color";
+
+//
 // dark-mode.scss
 //
 
@@ -76,7 +78,7 @@ html[data-theme="dark"], [data-theme="dark"] {
         --#{$prefix}table-hover-color:                              #{$table-color};
         --#{$prefix}table-hover-bg-custom:                          #{rgba($gray-100, $table-hover-bg-factor)};
         --#{$prefix}table-hover-bg:                                 #{$gray-100};
-        --#{$prefix}table-group-separator-color:                    #{lighten($gray-300, 5%)};
+        --#{$prefix}table-group-separator-color:                    #{color.adjust($gray-300, $lightness: 5%)};
         --#{$prefix}table-caption-color:                            #{$text-muted};
     }
 
@@ -121,7 +123,7 @@ html[data-theme="dark"], [data-theme="dark"] {
         --#{$prefix}nav-tabs-link-active-bg:                        #{tint-color($gray-100, 5%)};
         --#{$prefix}nav-tabs-link-active-border-color:              #{$gray-300 $gray-300 $nav-tabs-link-active-bg};
     }
-    
+
     // scss-docs-start navbar-theme-variables
     .navbar {
         --#{$prefix}navbar-light-color:                             #{shade-color($gray-700,5%)};
@@ -146,7 +148,7 @@ html[data-theme="dark"], [data-theme="dark"] {
         --#{$prefix}card-cap-bg:                                    #{$gray-200};
         --#{$prefix}card-bg:                                        #{$gray-200};
     }
-   
+
 
     // scss-docs-start accordion-variables
     .accordion {
@@ -170,8 +172,8 @@ html[data-theme="dark"], [data-theme="dark"] {
         --#{$prefix}pagination-hover-bg:                            #{tint-color($gray-200, 8%)};
         --#{$prefix}pagination-hover-border-color:                  #{$gray-300};
         --#{$prefix}pagination-disabled-color:                      #{$gray-400};
-        --#{$prefix}pagination-disabled-bg:                         #{lighten(tint-color($gray-200,4%),5%)};
-        --#{$prefix}pagination-disabled-border-color:               #{lighten(tint-color($gray-200,4%),5%)};
+        --#{$prefix}pagination-disabled-bg:                         #{color.adjust(tint-color($gray-200,4%), $lightness: 5%)};
+        --#{$prefix}pagination-disabled-border-color:               #{color.adjust(tint-color($gray-200,4%), $lightness: 5%)};
     }
 
 
@@ -182,7 +184,7 @@ html[data-theme="dark"], [data-theme="dark"] {
         --#{$prefix}progress-bar-color:                             #{$white};
         --#{$prefix}progress-bar-bg:                                #{$primary};
     }
-    
+
     // scss-docs-start list-group-variables
     .list-group {
         --#{$prefix}list-group-color:                               #{$gray-900};
@@ -211,8 +213,8 @@ html[data-theme="dark"], [data-theme="dark"] {
         --#{$prefix}modal-content-box-shadow-xs:                    #{$box-shadow-sm};
         --#{$prefix}modal-content-box-shadow-sm-up:                 #{$box-shadow};
         --#{$prefix}modal-backdrop-bg:                              #{$gray-500};
-        --#{$prefix}modal-header-border-color:                      #{lighten($gray-300,5%)};
-        --#{$prefix}modal-footer-border-color:                      #{lighten($gray-300,5%)};
+        --#{$prefix}modal-header-border-color:                      #{color.adjust($gray-300, $lightness: 5%)};
+        --#{$prefix}modal-footer-border-color:                      #{color.adjust($gray-300, $lightness: 5%)};
     }
 
     // scss-docs-start offcanvas-variables
@@ -232,7 +234,7 @@ html[data-theme="dark"], [data-theme="dark"] {
     .popover {
         --#{$prefix}popover-bg:                                     #{$gray-200};
         --#{$prefix}popover-border-color:                           #{$gray-300};
-        --#{$prefix}popover-header-bg:                              #{lighten($gray-200, 2.5%)};
+        --#{$prefix}popover-header-bg:                              #{color.adjust($gray-200, $lightness: 2.5%)};
         --#{$prefix}popover-header-color:                           #{$gray-700};
         --#{$prefix}popover-body-color:                             #{$gray-700};
         --#{$prefix}popover-arrow-color:                            #{$gray-200};
@@ -248,8 +250,8 @@ html[data-theme="dark"], [data-theme="dark"] {
     --#{$prefix}input-color:                                    #{$gray-800};
     --#{$prefix}input-border-color:                             #{tint-color($gray-100,5%)};
     --#{$prefix}input-box-shadow:                               #{$box-shadow-inset};
-    --#{$prefix}input-focus-bg:                                 #{lighten($gray-100, 2.5%)};
-    --#{$prefix}input-focus-border-color:                       #{lighten(tint-color($gray-100,5%),5%)};
+    --#{$prefix}input-focus-bg:                                 #{color.adjust($gray-100, $lightness: 2.5%)};
+    --#{$prefix}input-focus-border-color:                       #{color.adjust(tint-color($gray-100,5%), $lightness: 5%)};
     --#{$prefix}input-focus-color:                              #{$input-color};
     --#{$prefix}input-placeholder-color:                        #{$gray-400};
     --#{$prefix}input-plaintext-color:                          #{$body-color};

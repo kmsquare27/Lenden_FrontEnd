@@ -1,3 +1,5 @@
+@use "sass:string";
+
 // Variables
 //
 // Variables should follow the `$component-state-property-size` formula for
@@ -1513,7 +1515,7 @@ $breadcrumb-margin-bottom:          1rem;
 $breadcrumb-bg:                     null;
 $breadcrumb-divider-color:          $gray-400;
 $breadcrumb-active-color:           $gray-500;
-$breadcrumb-divider:                quote("\F0142");
+$breadcrumb-divider:                string.quote("\F0142");
 $breadcrumb-divider-flipped:        $breadcrumb-divider;
 $breadcrumb-border-radius:          null;
 // scss-docs-end breadcrumb-variables
