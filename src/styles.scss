@@ -1,19 +1,16 @@
-// @import 'assets/vendor/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css';
-// @import 'assets/vendor/datatables.net-bs5/css/dataTables.bootstrap5.min.css';
-
-// @import './assets//css/icons.min.css';
-// @import './assets/css/app-modern-rtl.min.css';
-// @import './assets/css/app-modern.min.css';
-@import "assets/layout/styles/layout/layout.scss";
+// CSS imports must come first
 @import "@fortawesome/fontawesome-free/css/all.min.css";
 @import "@flaticon/flaticon-uicons/css/all/all.css";
+
+// SCSS imports
+@import "assets/layout/styles/layout/layout.scss";
 @import "./assets/scss/app-modern.scss";
 @import "./assets/scss/icons.scss";
 
 /* Demos */
-@import "./assets/demo/styles/flags/flags.css";
 @import "./assets/demo/styles/badges.scss";
 @import "./assets/demo/styles/code.scss";
+@import "./assets/demo/styles/flags/flags.css";
 @import "@fontsource/inter/index.css";
 
 @tailwind base;
