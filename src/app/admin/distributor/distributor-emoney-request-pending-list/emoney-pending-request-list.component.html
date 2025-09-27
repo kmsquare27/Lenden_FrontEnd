@@ -15,7 +15,7 @@
     [isLoading]="isLoading"
     [isEmpty]="!isLoading && (!requestList || requestList.length === 0)"
     [rows]="10"
-    [columns]="13"
+    [columns]="10"
     emptyIcon="pi pi-inbox"
     emptyTitle="No Pending Requests Found"
     emptyMessage="There are currently no distributor e-money requests pending approval. Requests will appear here once they are submitted and require your review.">
@@ -28,12 +28,12 @@
     [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
     [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
     scrollHeight="flex"
-    class="xl:h-[calc(100vh-150px)] lg:h-[calc(100vh-200px)] md:h-[calc(100vh-250px)] h-[calc(100vh-300px)]"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
-        <th pFrozenColumn>SL</th>
-        <th pFrozenColumn>Trx Ref.</th>
+        <th>SL</th>
+        <th>Trx Ref.</th>
         <th>From A/C</th>
         <th>To A/C</th>
         <th>Requester Name</th>
@@ -49,8 +49,8 @@
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
       <tr>
-        <td pFrozenColumn>{{ i + 1 }}</td>
-        <td pFrozenColumn class="min-w-[150px]">
+        <td>{{ i + 1 }}</td>
+        <td class="min-w-[150px]">
           <span [appTruncateCopy]="request?.tnxRefNo" [truncateLength]="30"></span>
         </td>
         <td class="min-w-[150px]">
