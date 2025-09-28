@@ -13,6 +13,18 @@
           </label>
           <input pInputText pKeyFilter="int" id="phoneNo" placeholder="Enter User Identity"
             formControlName="userIdentity" class="w-full" />
+          <small class="text-red-500 mt-1 block" *ngIf="
+                  statementForm.controls['userIdentity'].touched &&
+                  statementForm.controls['userIdentity'].hasError('required')
+                ">
+            User Identity is required
+          </small>
+          <small class="text-red-500 mt-1 block" *ngIf="
+                  statementForm.controls['userIdentity'].touched &&
+                  statementForm.controls['userIdentity'].hasError('pattern')
+                ">
+            Invalid User Identity
+          </small>
         </div>
 
         <!-- Start Date -->
@@ -25,6 +37,12 @@
             (onSelect)="onDateSelect($event, 'start')" class="w-full"
             placeholder="Select Start Date">
           </p-calendar>
+          <small class="text-red-500 mt-1 block" *ngIf="
+                  statementForm.controls['startDate'].touched &&
+                  statementForm.controls['startDate'].hasError('required')
+                ">
+            Start Date is required
+          </small>
         </div>
 
         <div class="form-group w-full lg:w-[200px]">
@@ -35,19 +53,27 @@
             dateFormat="dd-mm-yy" [minDate]="minToDate" formControlName="endDate"
             (onSelect)="onDateSelect($event, 'end')" class="w-full"
             placeholder="Select End Date"></p-calendar>
+          <small class="text-red-500 mt-1 block" *ngIf="
+                  statementForm.controls['endDate'].touched &&
+                  statementForm.controls['endDate'].hasError('required')
+                ">
+            End Date is required
+          </small>
         </div>
 
-        <ng-container *ngIf="!statementForm.invalid && statementData || transactionHistory && transactionHistory.length > 0">
-          <p-button icon="pi pi-refresh" pTooltip="Clear" styleClass="p-button-outlined" class="self-end" (onClick)="onResetSearch($event)"></p-button>
+        <ng-container
+          *ngIf="!statementForm.invalid && statementData || transactionHistory && transactionHistory.length > 0">
+          <p-button icon="pi pi-refresh" pTooltip="Clear" styleClass="p-button-outlined"
+            class="self-end" (onClick)="onResetSearch($event)"></p-button>
         </ng-container>
       </div>
 
       <!-- Right Section: Buttons -->
-      <div class="flex gap-2 lg:justify-end">
-        <p-button icon="pi pi-search" label="Search" [disabled]="statementForm.invalid"
+      <div class="flex gap-2 lg:justify-end" *ngIf="!statementForm.invalid">
+        <p-button icon="pi pi-search" label="Search"
           (onClick)="searchStatement()"></p-button>
 
-        <p-button icon="pi pi-download" label="Export" [disabled]="statementForm.invalid"
+        <p-button icon="pi pi-download" label="Export"
           (onClick)="export()"></p-button>
       </div>
     </div>
@@ -195,7 +221,8 @@
               <label class="font-medium text-gray-700">Account Opening Date: </label>
             </div>
             <div class="flex-1">
-              <span class="text-gray-900">{{ statementData.accountOpeningDate | date: 'mediumDate' }}</span>
+              <span class="text-gray-900">{{ statementData.accountOpeningDate | date: 'mediumDate'
+                }}</span>
             </div>
           </div>
           <div class="flex">
@@ -221,9 +248,12 @@
               <label class="font-medium text-gray-700">Date Range:</label>
             </div>
             <div class="flex-1 text-right">
-              <ng-container *ngIf="statementData.dateRangeStart && statementData.dateRangeEnd; else noDateRange">
+              <ng-container
+                *ngIf="statementData.dateRangeStart && statementData.dateRangeEnd; else noDateRange">
                 <span class="text-gray-900">
-                  {{ statementData.dateRangeStart | date: 'dd/MM/yy, h:mm a' }} <small class="text-muted">to</small> {{ statementData.dateRangeEnd | date: 'dd/MM/yy, h:mm a' }}
+                  {{ statementData.dateRangeStart | date: 'dd/MM/yy, h:mm a' }} <small
+                    class="text-muted">to</small> {{ statementData.dateRangeEnd | date: 'dd/MM/yy,
+                  h:mm a' }}
                 </span>
               </ng-container>
               <ng-template #noDateRange>
@@ -236,7 +266,8 @@
               <label class="font-medium text-gray-700">Current Balance: </label>
             </div>
             <div class="flex-1 text-right">
-              <span class="text-gray-900">{{ formatNumberWithFourDecimals(statementData.currentBalance) || '--' }}</span>
+              <span class="text-gray-900">{{
+                formatNumberWithFourDecimals(statementData.currentBalance) || '--' }}</span>
             </div>
           </div>
           <div class="flex">
@@ -315,9 +346,12 @@
             <td class="min-w-[120px]"><p-skeleton width="10rem" height="1rem"></p-skeleton></td>
             <td class="min-w-[120px]"><p-skeleton width="12rem" height="1rem"></p-skeleton></td>
             <td class="min-w-[120px]"><p-skeleton width="15rem" height="1rem"></p-skeleton></td>
-            <td class='min-w-[140px] text-right'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
-            <td class='min-w-[140px] text-right'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
-            <td class='min-w-[140px] text-right'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+            <td class='min-w-[140px] text-right'><p-skeleton width="6rem"
+                height="1rem"></p-skeleton></td>
+            <td class='min-w-[140px] text-right'><p-skeleton width="6rem"
+                height="1rem"></p-skeleton></td>
+            <td class='min-w-[140px] text-right'><p-skeleton width="6rem"
+                height="1rem"></p-skeleton></td>
           </tr>
         </ng-template>
       </p-table>
@@ -337,22 +371,12 @@
 
     <!-- Transaction History Data -->
     <ng-container *ngIf="!isLoadingHistory && transactionHistory && transactionHistory.length > 0">
-      <p-table
-        [value]="transactionHistory"
-        [scrollable]="true"
-        scrollHeight="550px"
-        [lazy]="true"
-        [lazyLoadOnInit]="false"
-        [paginator]="true"
-        [rows]="pageSize"
-        [first]="currentPage * pageSize"
-        [totalRecords]="totalRecords"
-        [loading]="false"
-        [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-        [showCurrentPageReport]="true"
+      <p-table [value]="transactionHistory" [scrollable]="true" scrollHeight="550px" [lazy]="true"
+        [lazyLoadOnInit]="false" [paginator]="true" [rows]="pageSize"
+        [first]="currentPage * pageSize" [totalRecords]="totalRecords" [loading]="false"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [showCurrentPageReport]="true"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-        (onLazyLoad)="loadTransactionHistory($event)"
-        >
+        (onLazyLoad)="loadTransactionHistory($event)">
         <ng-template pTemplate="header">
           <tr>
             <th pFrozenColumn>SL</th>
@@ -381,9 +405,12 @@
             <td class="min-w-[150px]">{{ row.toAccount || '--' }}</td>
             <td class="min-w-[150px]">{{ row.transactionId || '--' }}</td>
             <td class="min-w-[150px]">{{ row.description || '--' }}</td>
-            <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.debitAmount) || '--' }}</td>
-            <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.creditAmount) }}</td>
-            <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.balance) }}</td>
+            <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.debitAmount) ||
+              '--' }}</td>
+            <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.creditAmount)
+              }}</td>
+            <td class='min-w-[140px] text-right'>{{ formatNumberWithFourDecimals(row.balance) }}
+            </td>
           </tr>
         </ng-template>
         <ng-template pTemplate="emptymessage">
@@ -398,10 +425,12 @@
     </ng-container>
   </div>
 </ng-container>
-<ng-container *ngIf="!isLoadingHistory && !isLoadingStatement && !statementData && !(transactionHistory || transactionHistory?.length === 0)">
+<ng-container
+  *ngIf="!isLoadingHistory && !isLoadingStatement && !statementData && !(transactionHistory || transactionHistory?.length === 0)">
   <div class="h-[400px] flex flex-col items-center justify-center">
-      <i class="fi fi-tr-audit text-[2.5rem] mb-2"></i>
-      <h3 class="text-base font-medium">Search for Account Statement</h3>
-        <span class="text-muted text-sm">Enter a phone number, Start Date and End Date to view Account Statement</span>
-    </div>
+    <i class="fi fi-tr-audit text-[2.5rem] mb-2"></i>
+    <h3 class="text-base font-medium">Search for Account Statement</h3>
+    <span class="text-muted text-sm">Enter a phone number, Start Date and End Date to view Account
+      Statement</span>
+  </div>
 </ng-container>

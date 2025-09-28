@@ -77,7 +77,7 @@ export class StatementComponent implements OnDestroy {
   initiateForm() {
     this.statementForm = this.formBuilder.group({
       userType: [''],
-      userIdentity: ['', Validators.required],
+      userIdentity: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       endDate: ['', Validators.required],
       startDate: ['', Validators.required],
     });
