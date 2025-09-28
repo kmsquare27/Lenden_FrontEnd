@@ -5,6 +5,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AccordionModule } from 'primeng/accordion';
 import { CalendarModule } from 'primeng/calendar';
 import { TableModule } from 'primeng/table';
+import { SkeletonModule } from 'primeng/skeleton';
+import { PaginatorModule } from 'primeng/paginator';
 import { KeyToLabelPipe } from 'src/app/shared/pipes/key-to-label.pipe';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
@@ -66,6 +68,8 @@ import { ReportDownloadComponent } from './report-download/report-download.compo
     TableModule,
     AccordionModule,
     TreeTableModule,
+    SkeletonModule,
+    PaginatorModule,
   ],
   providers: [DatePipe, KeyToLabelPipe],
 })

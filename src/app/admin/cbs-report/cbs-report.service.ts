@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
@@ -294,5 +294,32 @@ export class CbsReportService {
         'user/statistical-dashboard'
       )}?${options}`
     );
+  }
+
+
+  getReportList(query: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const url = this.applicationConfigService.getEndpointFor(
+      `report/dynamic-report/all`
+    );
+    return this.http.get<any>(`${url}?${options}`);
+  }
+
+  /**
+   * Downloads a report file from the given URL
+   * @param url - The download URL (can be relative or absolute)
+   * @param fileName - Optional custom filename
+   * @returns Observable containing the HTTP response with blob data
+   */
+  downloadReportFile(url: string, fileName?: string): Observable<HttpResponse<Blob>> {
+    // Handle relative and absolute URLs
+    const downloadUrl = url.startsWith('http')
+      ? url
+      : this.applicationConfigService.getEndpointFor(url);
+
+    return this.http.get(downloadUrl, {
+      observe: 'response',
+      responseType: 'blob'
+    });
   }
 }

@@ -1,28 +1,106 @@
 <div class="file-manager-container">
   <!-- Header -->
   <div class="file-manager-header p-3 bg-white border-b rounded-md">
-    <!-- Breadcrumb Navigation -->
-    <div class="flex items-center mb-2" *ngIf="currentPath.length > 0">
-      <button
-        pButton
-        type="button"
-        icon="pi pi-arrow-left"
-        class="p-button-text p-button-sm"
-        (click)="navigateUp()"
-        pTooltip="Go Back" [label]="getCurrentPathString()">
-      </button>
+    <!-- Navigation and Actions -->
+    <div class="flex items-center justify-between mb-2">
+      <!-- Breadcrumb Navigation -->
+      <div class="flex items-center" *ngIf="currentPath.length > 0">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-arrow-left"
+          class="p-button-text p-button-sm"
+          (click)="navigateUp()"
+          pTooltip="Go Back"
+          [label]="getCurrentPathString()">
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2" *ngIf="currentPath.length === 0">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-refresh"
+          class="p-button-text p-button-sm"
+          (click)="refreshReports()"
+          [loading]="loading"
+          pTooltip="Refresh Reports">
+        </button>
+      </div>
     </div>
 
-    <h2 class="text-xl font-semibold text-gray-800 mb-2 px-1">
-      {{ currentPath.length > 0 ? currentPath[currentPath.length - 1] : 'Files' }}
-    </h2>
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-semibold text-gray-800 px-1">
+        {{ currentPath.length > 0 ? currentPath[currentPath.length - 1] : 'Report Downloads' }}
+      </h2>
+
+      <!-- Pagination Info (only show on root level) -->
+      <div class="text-sm text-gray-600" *ngIf="currentPath.length === 0 && totalItems > 0">
+        Showing {{ (currentPage - 1) * pageSize + 1 }} - {{ Math.min(currentPage * pageSize, totalItems) }} of {{ totalItems }} reports
+      </div>
+    </div>
   </div>
 
   <div class="file-manager-content p-4">
-    <!-- Folders Section -->
-    <div *ngIf="folders.length > 0" class="mb-6">
-      <h3 class="text-lg font-medium text-gray-700 mb-4">Folders</h3>
-      <div class="flex flex-wrap gap-4">
+    <!-- Loading State with Skeleton -->
+    <div *ngIf="loading">
+      <!-- Skeleton for section title -->
+      <div class="mb-6">
+        <p-skeleton width="250px" height="1.5rem" class="mb-4"></p-skeleton>
+
+        <!-- Skeleton cards grid -->
+        <div class="flex flex-wrap gap-4">
+          <div *ngFor="let item of [1,2,3,4,5,6,7,8]" class="w-36 h-40 p-3 bg-white rounded-lg border border-gray-200 shadow-sm">
+            <div class="flex flex-col items-center justify-between h-full">
+              <!-- Folder/File icon skeleton -->
+              <div class="mb-2 flex-shrink-0 relative">
+                <p-skeleton width="48px" height="48px" borderRadius="8px"></p-skeleton>
+                <!-- Badge skeleton for folder count -->
+                <div *ngIf="item <= 3" class="absolute -top-1 -right-1">
+                  <p-skeleton width="20px" height="16px" borderRadius="50px"></p-skeleton>
+                </div>
+              </div>
+
+              <!-- Content skeleton -->
+              <div class="w-full text-center flex-grow flex flex-col justify-end">
+                <!-- Title skeleton - varying widths for realism -->
+                <p-skeleton
+                  [width]="item % 2 === 0 ? '100%' : '80%'"
+                  height="0.75rem"
+                  class="mb-1">
+                </p-skeleton>
+                <!-- Subtitle skeleton -->
+                <p-skeleton
+                  [width]="item % 3 === 0 ? '70%' : '50%'"
+                  height="0.625rem">
+                </p-skeleton>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skeleton for pagination -->
+      <div class="mt-6 flex items-center justify-center">
+        <div class="flex items-center gap-2">
+          <p-skeleton width="40px" height="32px" borderRadius="4px"></p-skeleton>
+          <p-skeleton width="40px" height="32px" borderRadius="4px"></p-skeleton>
+          <p-skeleton width="40px" height="32px" borderRadius="4px"></p-skeleton>
+          <p-skeleton width="40px" height="32px" borderRadius="4px"></p-skeleton>
+          <p-skeleton width="40px" height="32px" borderRadius="4px"></p-skeleton>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!loading">
+      <!-- Folders Section -->
+      <div *ngIf="folders.length > 0" class="mb-6">
+        <h3 class="text-lg font-medium text-gray-700 mb-4">
+          {{ currentPath.length === 0 ? 'Report Categories' : 'Folders' }}
+        </h3>
+        <div class="flex flex-wrap gap-4">
         <div
           *ngFor="let folder of folders"
           class="file-item folder-item w-36 h-40 p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer flex flex-col items-center justify-between"
@@ -77,26 +155,48 @@
             </div> -->
           </div>
 
-          <!-- File Name -->
+          <!-- File Name and Info -->
           <div class="file-info w-full text-center flex-grow flex flex-col justify-end">
             <h4
-              class="font-medium text-gray-800 text-xs leading-tight overflow-hidden line-clamp-2"
+              class="font-medium text-gray-800 text-xs leading-tight overflow-hidden line-clamp-2 mb-1"
               [attr.title]="isTextTruncated(getDisplayFileName(file)) ? getDisplayFileName(file) : null"
               [pTooltip]="isTextTruncated(getDisplayFileName(file)) ? getDisplayFileName(file) : ''"
               [tooltipDisabled]="!isTextTruncated(getDisplayFileName(file))"
               tooltipPosition="top">
               {{ getDisplayFileName(file) }}
             </h4>
+            <!-- File size and extension -->
+            <div class="flex items-center justify-center gap-1 text-[10px] text-gray-500">
+              <span *ngIf="file.size">{{ file.size }}</span>
+              <span *ngIf="file.extension && file.size">•</span>
+              <span *ngIf="file.extension">{{ file.extension }}</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Empty State -->
-    <div *ngIf="currentItems.length === 0" class="text-center py-12">
-      <i class="pi pi-folder-open text-6xl text-gray-300 mb-4"></i>
-      <h3 class="text-lg font-medium text-gray-500 mb-2">This folder is empty</h3>
-      <p class="text-gray-400">No files or folders to display</p>
+      <!-- Empty State -->
+      <div *ngIf="currentItems.length === 0" class="text-center py-12">
+        <i class="pi pi-folder-open text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-lg font-medium text-gray-500 mb-2">No reports available</h3>
+        <p class="text-gray-400">No reports found for the current page</p>
+      </div>
+    </div>
+
+    <!-- Pagination (only show on root level) -->
+    <div class="mt-6" *ngIf="!loading && currentPath.length === 0 && totalItems > 0">
+      <p-paginator
+        [rows]="pageSize"
+        [totalRecords]="totalItems"
+        [first]="(currentPage - 1) * pageSize"
+        [showCurrentPageReport]="true"
+        [showFirstLastIcon]="true"
+        [showPageLinks]="true"
+        [pageLinkSize]="5"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} reports"
+        (onPageChange)="onPaginatorPageChange($event)">
+      </p-paginator>
     </div>
   </div>
 </div>
