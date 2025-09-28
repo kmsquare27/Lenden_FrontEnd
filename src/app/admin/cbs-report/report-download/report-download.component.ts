@@ -3,6 +3,9 @@ import { ApplicationConfigService } from 'src/app/core/config/application-config
 import { CbsReportService } from '../cbs-report.service';
 import { FileItem, ReportData, ApiResponse, FileInfoDto } from './report-download.interface';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { QueryModel } from 'src/app/shared/common/query.model';
+
+type ViewMode = 'cards' | 'list' | 'table';
 
 @Component({
   selector: 'app-report-download',
@@ -14,11 +17,25 @@ export class ReportDownloadComponent implements OnInit {
   currentPath: string[] = [];
   currentItems: FileItem[] = [];
 
+  // View mode properties
+  currentViewMode: ViewMode = 'cards';
+
+  viewModeOptions = [
+    { label: 'Cards', value: 'cards', icon: 'pi pi-th-large' },
+    { label: 'List', value: 'list', icon: 'pi pi-list' },
+    { label: 'Table', value: 'table', icon: 'pi pi-table' }
+  ];
+
+  // Search and filter
+  searchTerm: string = '';
+
   // Pagination properties
   currentPage: number = 1;
-  pageSize: number = 5;
+  pageSize: number = 10;
   totalItems: number = 0;
   totalPages: number = 0;
+
+  query: QueryModel = new QueryModel(0, 10);
 
   // Loading state
   loading: boolean = false;
@@ -27,17 +44,16 @@ export class ReportDownloadComponent implements OnInit {
   Math = Math;
 
   get folders(): FileItem[] {
-    return this.currentItems.filter(item => item.type === 'folder');
+    return this.filteredItems.filter(item => item.type === 'folder');
   }
 
   get files(): FileItem[] {
-    return this.currentItems.filter(item => item.type === 'file');
+    return this.filteredItems.filter(item => item.type === 'file');
   }
 
 
   constructor(
     private cbsReportService: CbsReportService,
-    private configService: ApplicationConfigService,
     private commonService: CommonService
   ) {}
 
@@ -50,7 +66,7 @@ export class ReportDownloadComponent implements OnInit {
   loadReports() {
     this.loading = true;
 
-    this.cbsReportService.getReportList({ page: this.currentPage, size: this.pageSize })
+    this.cbsReportService.getReportList(this.query)
     .subscribe({
       next: (response: ApiResponse) => {
         if (response.responseCode === 'S100000') {
@@ -67,11 +83,19 @@ export class ReportDownloadComponent implements OnInit {
       error: (error) => {
         console.error('Error loading reports:', error);
         this.loading = false;
-        // Fallback to mock data for development
-        this.loadMockData();
       }
     });
   }
+
+  // Pagination methods
+  onPaginatorPageChange(event: any) {
+    this.currentPage = event.page + 1; // PrimeNG paginator is 0-based
+    this.pageSize = event.rows;
+    this.query.pageNumber = this.currentPage - 1;
+    this.query.pageSize = this.pageSize;
+    this.loadReports();
+  }
+
 
   onItemClick(item: FileItem) {
     if (item.type === 'folder') {
@@ -88,7 +112,6 @@ export class ReportDownloadComponent implements OnInit {
       if (this.currentPath.length === 0) {
         this.buildFileStructure();
       } else {
-        // Navigate to the correct folder based on current path
         this.buildFileStructure();
         let current = this.currentItems;
         for (const pathSegment of this.currentPath) {
@@ -103,23 +126,19 @@ export class ReportDownloadComponent implements OnInit {
   }
 
   downloadFile(item: FileItem) {
-    if (item.downloadUrl && item.downloadUrl !== 'mock') {
-      // Use the CBS report service for the HTTP call and common service for download utility
+    if (item.downloadUrl) {
       this.cbsReportService.downloadReportFile(item.downloadUrl, item.name).subscribe({
         next: (response) => {
-          // Use common service to handle the download
           this.commonService.downloadFromResponse(response, item.name);
-          // Update the item with actual file info
           item.actualFileName = item.name;
           item.actualExtension = item.extension;
         },
         error: (error) => {
           console.error('Download error:', error);
-          this.mockDownload(item);
         }
       });
     } else {
-      this.mockDownload(item);
+      console.warn('No download URL available for file:', item.name);
     }
   }
 
@@ -137,13 +156,6 @@ export class ReportDownloadComponent implements OnInit {
 
   isTextTruncated(text: string, maxLength: number = 24): boolean {
     return text.length > maxLength;
-  }
-
-  // Pagination methods
-  onPaginatorPageChange(event: any) {
-    this.currentPage = event.page + 1; // PrimeNG paginator is 0-based
-    this.pageSize = event.rows;
-    this.loadReports();
   }
 
   // Helper methods for display
@@ -167,15 +179,32 @@ export class ReportDownloadComponent implements OnInit {
     }
   }
 
-  refreshReports() {
-    this.currentPage = 1;
-    this.currentPath = [];
-    this.loadReports();
+  // refreshReports() {
+  //   this.currentPage = 1;
+  //   this.currentPath = [];
+  //   this.loadReports();
+  // }
+
+  // View mode methods
+  changeViewMode(mode: ViewMode) {
+    this.currentViewMode = mode;
   }
 
+  // Search and filter methods
+  get filteredItems(): FileItem[] {
+    let items = [...this.currentItems];
+
+    if (this.searchTerm.trim()) {
+      items = items.filter(item =>
+        item.name.toLowerCase().includes(this.searchTerm.toLowerCase())
+      );
+    }
+
+
+    return items;
+  }
 
   private buildFileStructure() {
-    // Group reports by report name to create folders
     const reportGroups = this.groupReportsByName();
 
     this.currentItems = Object.keys(reportGroups).map(reportName => ({
@@ -205,7 +234,6 @@ export class ReportDownloadComponent implements OnInit {
     const items: FileItem[] = [];
 
     reports.forEach(report => {
-      // Create a folder for each report request
       const requestFolder: FileItem = {
         id: report.requestId,
         name: `Request ${new Date(report.requestDate).toLocaleString()}`,
@@ -254,36 +282,6 @@ export class ReportDownloadComponent implements OnInit {
     return this.commonService.formatFileSize(bytes);
   }
 
-  private loadMockData() {
-    // Fallback mock data for development/testing
-    this.currentItems = [
-      {
-        name: 'User Transaction History Reports',
-        type: 'folder',
-        fileCount: 5,
-        icon: 'pi pi-folder',
-        items: [
-          {
-            id: 'mock1',
-            name: 'Sample Report 1.csv',
-            type: 'file',
-            extension: 'CSV',
-            size: '387.5 MB',
-            icon: 'pi pi-file-excel',
-            downloadUrl: 'mock'
-          }
-        ]
-      }
-    ];
-  }
 
-
-
-
-  private mockDownload(item: FileItem) {
-    const fileName = item.name + '.txt';
-    const content = 'Mock file content for ' + item.name;
-    this.commonService.downloadFromText(content, fileName);
-  }
 
 }

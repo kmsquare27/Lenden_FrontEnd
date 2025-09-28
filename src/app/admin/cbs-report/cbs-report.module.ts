@@ -7,6 +7,12 @@ import { CalendarModule } from 'primeng/calendar';
 import { TableModule } from 'primeng/table';
 import { SkeletonModule } from 'primeng/skeleton';
 import { PaginatorModule } from 'primeng/paginator';
+import { InputTextModule } from 'primeng/inputtext';
+import { DropdownModule } from 'primeng/dropdown';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { CheckboxModule } from 'primeng/checkbox';
+import { TooltipModule } from 'primeng/tooltip';
+import { ButtonModule } from 'primeng/button';
 import { KeyToLabelPipe } from 'src/app/shared/pipes/key-to-label.pipe';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
@@ -70,6 +76,12 @@ import { ReportDownloadComponent } from './report-download/report-download.compo
     TreeTableModule,
     SkeletonModule,
     PaginatorModule,
+    InputTextModule,
+    DropdownModule,
+    SelectButtonModule,
+    CheckboxModule,
+    TooltipModule,
+    ButtonModule,
   ],
   providers: [DatePipe, KeyToLabelPipe],
 })
