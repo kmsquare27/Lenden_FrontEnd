@@ -152,9 +152,9 @@ export class StatementComponent implements OnDestroy {
     const daysDifference = differenceInDays(endDay, startDay);
 
     // Check if the range is more than 2 days (allowing 0, 1, or 2 days)
-    if (daysDifference > 1) {
+    if (daysDifference > 6) {
       this.alertService.showWarningMessage(
-        'Export is allowed for maximum 2 full days only. Please select a date range within 2 days.'
+        'Export is allowed for maximum 7 full days only. Please select a date range within 7 days.'
       );
       return false;
     }
@@ -170,9 +170,9 @@ export class StatementComponent implements OnDestroy {
     }
 
     // Validate date range before proceeding with export
-    // if (!this.validateDateRange()) {
-    //   return;
-    // }
+    if (!this.validateDateRange()) {
+      return;
+    }
 
     const userIdentity = this.statementForm.value.userIdentity;
     const startDate = this.formatDateWithTime(
@@ -210,12 +210,7 @@ export class StatementComponent implements OnDestroy {
             this.downloadFile(res);
           }
         },
-        error: (err: any) => {
-          // this.alertService.showCommonAlertMessage(
-          //   err.error.responseMessage,
-          //   err.error.responseCode
-          // );
-        },
+        error: (err: any) => {},
       });
   }
 
@@ -225,6 +220,7 @@ export class StatementComponent implements OnDestroy {
     const file = new File([blob], fileName + '.pdf', {
       type: 'application/pdf',
     });
+
     this.ngZone.run(() => {
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
