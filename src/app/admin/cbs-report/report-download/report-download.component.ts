@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CbsReportService } from '../cbs-report.service';
 import { FileItem, ReportData, ApiResponse, FileInfoDto } from './report-download.interface';
 import { CommonService } from 'src/app/shared/services/common.service';
