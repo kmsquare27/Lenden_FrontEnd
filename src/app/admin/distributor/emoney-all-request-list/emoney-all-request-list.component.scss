@@ -1,150 +1,70 @@
-// Add responsive table column styling
-:host ::ng-deep .document-column {
-  max-width: 200px;
-  min-width: 150px;
-  width: 200px;
+/* Loading Skeleton Styles */
+.skeleton-container {
+  padding: 1rem;
+
+  .table-skeleton {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 1rem;
+    background: #fff;
+  }
 }
 
-.document-downloads {
-  .document-item {
+/* Empty State Styles */
+.empty-state-container {
+  background: #fafafa;
+  border: 2px dashed #e2e8f0;
+  border-radius: 8px;
+  margin: 1rem 0;
+
+  .pi-inbox {
+    opacity: 0.6;
+  }
+
+  h4 {
+    color: #6c757d;
+    font-weight: 600;
     margin-bottom: 0.5rem;
-    position: relative;
-    
-    &:last-child {
-      margin-bottom: 0;
-    }
   }
-  
-  .document-link {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-    overflow: hidden;
-    min-width: auto;
-    width: 100%;
-    justify-content: flex-start;
-    
-    &:hover {
-      background-color: var(--surface-100);
-      color: var(--primary-600);
-    }
-    
-    .document-name {
-      font-size: 0.875rem;
-      max-width: 100px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex-shrink: 1;
-    }
-    
-    i {
-      flex-shrink: 0;
-      min-width: 16px;
-    }
-  }
-  
-  .fallback-download {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    pointer-events: none;
+
+  p {
+    color: #6c757d;
+    line-height: 1.5;
   }
 }
 
-.text-cell {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 100%;
-  
-  .text-content {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+/* Document download button styles */
+.p-button-secondary.p-button-text {
+  color: var(--primary-600);
+
+  &:hover {
+    background-color: var(--primary-50);
+    color: var(--primary-700);
   }
-  
-  .copy-btn {
-    flex-shrink: 0;
-    width: 1.5rem;
-    height: 1.5rem;
-    font-size: 0.75rem;
-    opacity: 0.7;
-    transition: all 0.2s ease;
-    
-    &:hover {
-      opacity: 1;
-    }
-    
-    &.p-button-success {
-      background-color: #22c55e !important;
-      border-color: #22c55e !important;
-      color: white !important;
-    }
-    
-    &:disabled {
-      opacity: 1;
-      cursor: default;
-    }
-  }
-  
-  &:hover .copy-btn {
-    opacity: 1;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 }
 
-// Responsive design for smaller screens
-@media (max-width: 1200px) {
-  :host ::ng-deep .document-column {
-    max-width: 180px;
-    min-width: 140px;
-    width: 180px;
-  }
-  
-  .document-downloads .document-link .document-name {
-    max-width: 80px;
-  }
-}
-
-@media (max-width: 992px) {
-  :host ::ng-deep .document-column {
-    max-width: 160px;
-    min-width: 130px;
-    width: 160px;
-  }
-  
-  .document-downloads .document-link .document-name {
-    max-width: 70px;
-  }
-}
-
+/* Responsive adjustments */
 @media (max-width: 768px) {
-  :host ::ng-deep .document-column {
-    max-width: 140px;
-    min-width: 120px;
-    width: 140px;
-  }
-  
-  .document-downloads .document-link .document-name {
-    max-width: 60px;
-  }
+  .empty-state-container {
+    padding: 2rem 1rem !important;
 
-  .text-cell {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25rem;
-    
-    .copy-btn {
-      align-self: flex-end;
+    .pi-inbox {
+      font-size: 3rem !important;
+    }
+
+    h4 {
+      font-size: 1.2rem;
+    }
+
+    p {
+      font-size: 0.9rem;
     }
   }
 }
+
+
