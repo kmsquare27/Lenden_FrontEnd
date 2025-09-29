@@ -184,6 +184,7 @@ export class IncomeStatementFormComponent implements OnInit {
       this.incomeStatementForm.get('endDate').setErrors(null);
     }
   }
+
   searchIncomeStatement() {
     this.checkDateValidity();
 
@@ -280,6 +281,7 @@ export class IncomeStatementFormComponent implements OnInit {
 
     // Add all column headers to the data list
     this.dataList.data.columnHeaders = [...column];
+    // console.log(this.dataList, value, column);
 
     let flag = true,
       incomeExistance = false;
@@ -288,33 +290,37 @@ export class IncomeStatementFormComponent implements OnInit {
       if (value[i].row[2] == 'Income') {
         // incomeorexpense is at index 2
         if (flag) {
+          let data = [];
+          for (let index = 0; index < value[i].row.length; index++) {
+            const element = value[i].row[index];
+            // console.log(element);
+            data.push(element);
+          }
           this.dataList.data.data.push({
-            row: [
-              value[i].row[0], // glcode
-              value[i].row[1], // name
-              value[i].row[2], // incomeorexpense
-              value[i].row[3], // balance
-            ],
+            row: data,
           });
           flag = false;
         } else {
+          let data = [];
+          for (let index = 0; index < value[i].row.length; index++) {
+            const element = value[i].row[index];
+            // console.log(element);
+            data.push(element);
+          }
           this.dataList.data.data.push({
-            row: [
-              null,
-              value[i].row[1], // name
-              null,
-              value[i].row[3], // balance
-            ],
+            row: data,
           });
         }
-        this.totalIncome += Number(value[i].row[3]); // balance is at index 3
-        incomeExistance = true;
       }
+      this.totalIncome += Number(value[i].row[3]); // balance is at index 3
+      incomeExistance = true;
     }
 
-    if (incomeExistance) {
+    const income = value.find((item: any) => item.row[1].toLowerCase().includes('total income'));
+
+    if (incomeExistance && income) {
       this.dataList.data.data.push({
-        row: ['Income Total', null, null, this.totalIncome],
+        row: [null, null, null, null, 'Income Total', income.row[5]],
       });
     }
 
@@ -325,23 +331,24 @@ export class IncomeStatementFormComponent implements OnInit {
       if (value[i].row[2] == 'Expense') {
         // incomeorexpense is at index 2
         if (temp) {
+          let data = [];
+          for (let index = 0; index < value[i].row.length; index++) {
+            const element = value[i].row[index];
+            // console.log(element);
+            data.push(element);
+          }
           this.dataList.data.data.push({
-            row: [
-              value[i].row[0], // glcode
-              value[i].row[1], // name
-              value[i].row[2], // incomeorexpense
-              value[i].row[3], // balance
-            ],
+            row: data,
           });
           temp = false;
         } else {
+          let data = [];
+          for (let index = 0; index < value[i].row.length; index++) {
+            const element = value[i].row[index];
+            data.push(element);
+          }
           this.dataList.data.data.push({
-            row: [
-              null,
-              value[i].row[1], // name
-              null,
-              value[i].row[3], // balance
-            ],
+            row: data,
           });
         }
         this.totalExpense += Number(value[i].row[3]); // balance is at index 3
@@ -349,16 +356,20 @@ export class IncomeStatementFormComponent implements OnInit {
       }
     }
 
-    if (expenseExistance) {
+    const expense = value.find((item: any) => item.row[1].toLowerCase().includes('total expense'));
+
+    if (expenseExistance && expense) {
       this.dataList.data.data.push({
-        row: ['Expense Total', null, null, this.totalExpense],
+        row: [null, null, null, null, 'Expense Total', expense.row[5]],
       });
     }
 
-    if (this.listLength) {
+    const profit = value.find((item: any) => item.row[1].toLowerCase().includes('net profit / (loss)'));
+    if (this.listLength && profit) {
       this.dataList.data.data.push({
-        row: ['Net Profit', null, null, this.totalIncome - this.totalExpense],
+        row: [null, null, null, null, 'Net Profit', profit.row[5]],
       });
     }
+    console.log(this.dataList);
   }
 }

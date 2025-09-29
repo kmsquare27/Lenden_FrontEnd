@@ -228,8 +228,7 @@
                 *ngIf="statementData.dateRangeStart && statementData.dateRangeEnd; else noDateRange">
                 <span class="text-gray-900">
                   {{ statementData.dateRangeStart | date: 'dd/MM/yy, h:mm a' }} <small
-                    class="text-muted">to</small> {{ statementData.dateRangeEnd | date: 'dd/MM/yy,
-                  h:mm a' }}
+                    class="text-muted">to</small> {{ statementData.dateRangeEnd | date: 'dd/MM/yy, h:mm a' }}
                 </span>
               </ng-container>
               <ng-template #noDateRange>
@@ -237,7 +236,7 @@
               </ng-template>
             </div>
           </div>
-          <div class="flex">
+          <!-- <div class="flex">
             <div class="w-64 flex-shrink-0">
               <label class="font-medium text-gray-700">Current Balance: </label>
             </div>
@@ -245,7 +244,7 @@
               <span class="text-gray-900">{{
                 formatNumberWithFourDecimals(statementData.currentBalance) || '--' }}</span>
             </div>
-          </div>
+          </div> -->
           <div class="flex">
             <div class="w-64 flex-shrink-0">
               <label class="font-medium text-gray-700">Opening Balance:</label>
