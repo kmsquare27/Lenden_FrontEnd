@@ -324,12 +324,16 @@ export class CbsReportService {
   exportStatementReport(walletNo: string, query: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
 
+    // this.resourceUrl = this.applicationConfigService.getEndpointFor(
+    //   `report/account-statement/export/${walletNo}`
+    // );
+
     this.resourceUrl = this.applicationConfigService.getEndpointFor(
-      `report/account-statement/export/${walletNo}`
+      `report/account-statement/portal/generate/pdf/${walletNo}`
     );
 
     const api = `${this.resourceUrl}?${options}`;
 
-    return this.http.get(api, { responseType: 'arraybuffer' });
+    return this.http.get(api);
   }
 }

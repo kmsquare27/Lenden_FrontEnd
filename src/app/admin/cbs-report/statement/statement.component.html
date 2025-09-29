@@ -12,19 +12,7 @@
             User Identity <span class="required">*</span>
           </label>
           <input pInputText pKeyFilter="int" id="phoneNo" placeholder="Enter User Identity"
-            formControlName="userIdentity" class="w-full" />
-          <small class="text-red-500 mt-1 block" *ngIf="
-                  statementForm.controls['userIdentity'].touched &&
-                  statementForm.controls['userIdentity'].hasError('required')
-                ">
-            User Identity is required
-          </small>
-          <small class="text-red-500 mt-1 block" *ngIf="
-                  statementForm.controls['userIdentity'].touched &&
-                  statementForm.controls['userIdentity'].hasError('pattern')
-                ">
-            Invalid User Identity
-          </small>
+            formControlName="userIdentity" class="w-full" maxlength="11" />
         </div>
 
         <!-- Start Date -->
@@ -37,12 +25,6 @@
             (onSelect)="onDateSelect($event, 'start')" class="w-full"
             placeholder="Select Start Date">
           </p-calendar>
-          <small class="text-red-500 mt-1 block" *ngIf="
-                  statementForm.controls['startDate'].touched &&
-                  statementForm.controls['startDate'].hasError('required')
-                ">
-            Start Date is required
-          </small>
         </div>
 
         <div class="form-group w-full lg:w-[200px]">
@@ -53,12 +35,6 @@
             dateFormat="dd-mm-yy" [minDate]="minToDate" formControlName="endDate"
             (onSelect)="onDateSelect($event, 'end')" class="w-full"
             placeholder="Select End Date"></p-calendar>
-          <small class="text-red-500 mt-1 block" *ngIf="
-                  statementForm.controls['endDate'].touched &&
-                  statementForm.controls['endDate'].hasError('required')
-                ">
-            End Date is required
-          </small>
         </div>
 
         <ng-container

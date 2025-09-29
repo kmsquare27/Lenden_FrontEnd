@@ -151,10 +151,10 @@ export class StatementComponent implements OnDestroy {
     // Calculate the difference in days
     const daysDifference = differenceInDays(endDay, startDay);
 
-    // Check if the range is more than 2 days (allowing 0, 1, or 2 days)
-    if (daysDifference > 6) {
+    // Check if the range is more than 30 days (allowing 0, 1, or 2 days)
+    if (daysDifference > 29) {
       this.alertService.showWarningMessage(
-        'Export is allowed for maximum 7 full days only. Please select a date range within 7 days.'
+        'Export is allowed for maximum 30 full days only. Please select a date range within 30 days.'
       );
       return false;
     }
@@ -169,7 +169,6 @@ export class StatementComponent implements OnDestroy {
       return;
     }
 
-    // Validate date range before proceeding with export
     if (!this.validateDateRange()) {
       return;
     }
@@ -191,23 +190,8 @@ export class StatementComponent implements OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
-          if (res.byteLength == 79) {
-            this.alertService.showCommonAlertMessage('User not found', '404');
-          } else if (res.byteLength == 80) {
-            const parsedJson = JSON.parse(
-              new TextDecoder().decode(res as ArrayBuffer)
-            );
-            this.alertService.showCommonAlertMessage(
-              parsedJson.responseMessage,
-              parsedJson.responseCode
-            );
-          } else if (res.byteLength == 87) {
-            this.alertService.showCommonAlertMessage(
-              'No Transaction History Found',
-              '404'
-            );
-          } else {
-            this.downloadFile(res);
+          if (res) {
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
           }
         },
         error: (err: any) => {},
