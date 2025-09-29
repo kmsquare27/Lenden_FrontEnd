@@ -31,18 +31,19 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
   transactionTypes = [
     { label: 'All Types', value: '' },
-    { label: 'Send Money', value: 'SEND_MONEY' },
-    { label: 'Cash In', value: 'CASH_IN' },
-    { label: 'Cash Out', value: 'CASH_OUT' },
-    { label: 'Add Money', value: 'ADD_MONEY' },
-    { label: 'Payment', value: 'PAYMENT' }
+    { label: 'Merchant Payment', value: 'Merchant Payment' },
+    { label: 'Salary', value: 'Salary' },
+    { label: 'Send Money', value: 'Send Money' },
+    { label: 'Cash In', value: 'Cash In' },
+    { label: 'Cash Out', value: 'Cash Out' },
+    { label: 'Add Money', value: 'Add Money' }
   ];
 
   statusOptions = [
     { label: 'All Status', value: '' },
-    { label: 'Success', value: 'SUCCESS' },
-    { label: 'Failed', value: 'FAILED' },
-    { label: 'Pending', value: 'PENDING' }
+    { label: 'Transaction Successful', value: 'Transaction Successful' },
+    { label: 'Transaction Failed', value: 'Transaction Failed' },
+    { label: 'Transaction Pending', value: 'Transaction Pending' }
   ];
 
   private unsubscribe$ = new Subject<boolean>();
@@ -91,12 +92,14 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.isDataLoading = false;
 
-          if (response.body && response.body.responseCode === 'S100000') {
-            this.transactions = response.body.data?.content || [];
-            this.totalRecords = response.body.data?.totalElements || 0;
+          if (response && response.responseCode === 'S100000') {
+            this.hasError = false;
+            this.errorMessage = '';
+            this.transactions = response.data?.data || [];
+            this.totalRecords = response.data?.totalItems || 0;
           } else {
             this.hasError = true;
-            this.errorMessage = response.body?.responseMessage || 'Failed to load transaction history';
+            this.errorMessage = response?.responseMessage || 'Failed to load transaction history';
             this.alertService.showErrorMessage(this.errorMessage);
           }
         },
@@ -128,16 +131,16 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     this.loadTransactionHistory();
   }
 
-  retryLoad(): void {
-    this.loadTransactionHistory();
-  }
-
   getStatusClasses(status: string): string {
     switch (status?.toLowerCase()) {
+      case 'transaction successful':
       case 'success':
+      case 'successful':
         return 'bg-green-100 text-green-800';
+      case 'transaction failed':
       case 'failed':
         return 'bg-red-100 text-red-800';
+      case 'transaction pending':
       case 'pending':
         return 'bg-yellow-100 text-yellow-800';
       default:
@@ -147,16 +150,23 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
   getTransactionTypeClasses(type: string): string {
     switch (type?.toLowerCase()) {
+      case 'send money':
       case 'send_money':
         return 'bg-blue-100 text-blue-800';
+      case 'cash in':
       case 'cash_in':
         return 'bg-green-100 text-green-800';
+      case 'cash out':
       case 'cash_out':
         return 'bg-orange-100 text-orange-800';
+      case 'add money':
       case 'add_money':
         return 'bg-purple-100 text-purple-800';
+      case 'merchant payment':
       case 'payment':
         return 'bg-indigo-100 text-indigo-800';
+      case 'salary':
+        return 'bg-teal-100 text-teal-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }

@@ -7,8 +7,7 @@
         'px-4 py-2 font-medium rounded-lg': true }" (click)="setPeriod('daily')">
         Daily
       </button>
-      <button type="button"
-        [ngClass]="{ 'bg-blue-100 text-blue-700': selectedPeriod === 'monthly',
+      <button type="button" [ngClass]="{ 'bg-blue-100 text-blue-700': selectedPeriod === 'monthly',
         'text-gray-500 hover:text-gray-700': selectedPeriod !== 'monthly',
         'px-4 py-2 font-medium rounded-lg': true }" (click)="setPeriod('monthly')">
         Monthly
@@ -19,8 +18,7 @@
     <div *ngIf="!isDataLoading && !hasError" class="overflow-hidden">
 
       <p-table [value]="currentLimits" [loading]="isDataLoading" [lazy]="true"
-        [lazyLoadOnInit]="false" [paginator]="false" dataKey="id" responsiveLayout="scroll"
-        [scrollable]="true" scrollHeight="400px" styleClass="p-datatable-sm">
+        [lazyLoadOnInit]="false" [paginator]="false" [scrollable]="true" scrollHeight="400px">
         <!--  [rows]="rows" [totalRecords]="totalRecords"
         [first]="first" [rowsPerPageOptions]="[10, 20, 30, 50]"
         (onLazyLoad)="onPageChange($event)"  -->

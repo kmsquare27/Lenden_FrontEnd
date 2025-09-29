@@ -3,14 +3,6 @@
     <h4 class="text-lg font-semibold text-gray-800">Transaction History</h4>
   </div>
   <div class="p-3">
-    <!-- Loading State -->
-    <div *ngIf="isDataLoading" class="flex justify-center items-center py-8">
-      <div class="text-center">
-        <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mb-2"></i>
-        <p class="text-gray-600">Loading transaction history...</p>
-      </div>
-    </div>
-
     <!-- Transaction History Content -->
     <div *ngIf="!isDataLoading && !hasError">
       <!-- Filters -->
@@ -84,49 +76,59 @@
                  [totalRecords]="totalRecords"
                  [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
                  (onLazyLoad)="loadTransactionHistory($event)"
-                 styleClass="p-datatable-sm">
+                [lazyLoadOnInit]="false" [scrollable]="true">
 
           <ng-template pTemplate="header">
             <tr>
-              <th>Transaction ID</th>
-              <th>Type</th>
+              <th>Transaction Ref</th>
+              <th>Feature</th>
               <th>Amount</th>
               <th>Status</th>
               <th>Date</th>
-              <th>Reference</th>
+              <th>From/To</th>
+              <th>Charge</th>
             </tr>
           </ng-template>
 
           <ng-template pTemplate="body" let-transaction>
             <tr>
               <td>
-                <span class="font-mono text-sm">{{ transaction.transactionId }}</span>
+                <span class="font-mono text-sm">{{ transaction.transactionRef }}</span>
               </td>
               <td>
-                <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getTransactionTypeClasses(transaction.type)">
-                  {{ transaction.type | titlecase }}
+                <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getTransactionTypeClasses(transaction.transactionFeatureName)">
+                  {{ transaction.transactionFeatureName }}
+                </span>
+              </td>
+              <td class="text-right">
+                <span class="font-semibold">৳ {{ transaction.transactionAmount | number:'1.2-4' }}</span>
+                <div *ngIf="transaction.grandTotal !== transaction.transactionAmount" class="text-xs text-gray-500">
+                  Total: ৳ {{ transaction.grandTotal | number:'1.2-4' }}
+                </div>
+              </td>
+              <td>
+                <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getStatusClasses(transaction.transactionStatus)">
+                  {{ transaction.transactionStatus }}
                 </span>
               </td>
               <td>
-                <span class="font-semibold">৳ {{ transaction.amount | number:'1.2-2' }}</span>
+                <span>{{ transaction.transactionDateStr }}</span>
               </td>
               <td>
-                <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getStatusClasses(transaction.status)">
-                  {{ transaction.status | titlecase }}
-                </span>
+                <div class="text-sm">
+                  <div><strong>From:</strong> {{ transaction.senderName }} ({{ transaction.fromWalletAccount }})</div>
+                  <div><strong>To:</strong> {{ transaction.receiverName }} ({{ transaction.toWalletAccount }})</div>
+                </div>
               </td>
               <td>
-                <span>{{ transaction.createdAt | date : "MMM d, y HH:mm" : "Asia/Dhaka" }}</span>
-              </td>
-              <td>
-                <span class="text-sm text-gray-600">{{ transaction.reference || '-' }}</span>
+                <span class="font-medium text-right">৳ {{ transaction.charge | number:'1.2-4' }}</span>
               </td>
             </tr>
           </ng-template>
 
           <ng-template pTemplate="emptymessage">
             <tr>
-              <td colspan="6" class="text-center py-8">
+              <td colspan="7" class="text-center py-8">
                 <div>
                   <i class="pi pi-search text-2xl text-gray-400 mb-2"></i>
                   <p class="text-gray-500">No transactions found with current filters.</p>
