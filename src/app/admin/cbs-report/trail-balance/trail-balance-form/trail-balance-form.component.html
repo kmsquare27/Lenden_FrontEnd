@@ -2,11 +2,8 @@
   <div class="card">
     <div class="card-title flex justify-between items-center">
       <p class="text-2xl text-black">Trial Balance</p>
-      <button
-        class="flex flex-row items-center gap-2 border border-[#D9DDE3] text-gray-600 bg-[#D9DDE3] px-3 py-2 rounded-lg"
-        *ngIf="isResponse" [disabled]="trailBalanceList.length === 0" (click)="exportReport()">
-        <img src="assets/images/svg/cloud.svg" alt="Export Icon" class="w-4 h-4" />
-        <span>Export</span>
+      <button pButton label="Export" *ngIf="isResponse" icon="pi pi-file-excel"
+        [disabled]="trailBalanceList.length === 0" (click)="exportReport()">
       </button>
     </div>
 
@@ -19,8 +16,9 @@
               <label htmlFor="startDate" class="mb-1 font-medium">
                 Start Date<span class="text-red-500">*</span>
               </label>
-              <p-calendar [showIcon]="true" inputId="startDate" [maxDate]="maxFromDate" formControlName="startDate"
-                (onSelect)="onDateSelect($event, 'start')" styleClass="w-full"></p-calendar>
+              <p-calendar [showIcon]="true" inputId="startDate" [maxDate]="maxFromDate" dateFormat="dd-mm-yy"
+                formControlName="startDate" (onSelect)="onDateSelect($event, 'start')"
+                styleClass="w-full"></p-calendar>
             </div>
 
             <!-- End Date -->
@@ -28,19 +26,21 @@
               <label htmlFor="endDate" class="mb-1 font-medium">
                 End Date<span class="text-red-500">*</span>
               </label>
-              <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxToDate" [minDate]="minToDate"
-                formControlName="endDate" (onSelect)="onDateSelect($event, 'end')" styleClass="w-full"></p-calendar>
+              <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxToDate" dateFormat="dd-mm-yy"
+                [minDate]="minToDate" formControlName="endDate"
+                (onSelect)="onDateSelect($event, 'end')" styleClass="w-full"></p-calendar>
             </div>
           </div>
 
           <div class="flex flex-col md:flex-row gap-2 mt-3 md:mt-0">
-            <button class="border border-[#0083CB] text-white bg-[#0083CB] px-3 py-[6px] rounded-md" type="button"
-              [disabled]="trialBalanceForm.invalid" (click)="searchTrailBalance()">
+            <button class="border border-[#0083CB] text-white bg-[#0083CB] px-3 py-[6px] rounded-md"
+              type="button" [disabled]="trialBalanceForm.invalid" (click)="searchTrailBalance()">
               Search
             </button>
 
             <img src="assets/images/svg/refreshButton.svg" alt="Refresh" role="button" tabindex="0"
-              class="w-[80px] h-[32px]" (click)="window.location.reload()" (keydown.enter)="window.location.reload()" />
+              class="w-[80px] h-[32px]" (click)="window.location.reload()"
+              (keydown.enter)="window.location.reload()" />
           </div>
         </div>
       </form>
@@ -49,12 +49,16 @@
     <div *ngIf="isResponse" class="border border-[#D9DDE3] rounded-md mt-4">
       <p-table [value]="rows" [lazy]="true" (onLazyLoad)="loadData($event)" [rows]="rowss"
         [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="noOfRows" [paginator]="true"
-        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
         styleClass="w-full">
         <ng-template pTemplate="header">
           <tr class="bg-[#EEF2FB]">
             <th class="border-y border-[#D9DDE3] p-3">SL</th>
-            <th *ngFor="let columnName of columnNames" class="border-y border-[#D9DDE3] p-3">
+            <th *ngFor="let columnName of columnNames; let j = index"
+              class="border-y border-[#D9DDE3] p-3" [ngClass]="{
+                'text-center': columnHeaders[j].columnType === 'numeric',
+              }">
               {{ columnName | keyToLabel }}
             </th>
           </tr>
@@ -62,9 +66,14 @@
         <ng-template pTemplate="body" let-rowData let-i="rowIndex">
           <tr class="{{ i % 2 === 0 ? 'bg-white' : 'bg-slate-500' }}">
             <td class="border-b border-[#D9DDE3] p-3">{{ i + 1 }}</td>
-            <td *ngFor="let rowValue of rowData; let j = index" class="border-b border-[#D9DDE3]p-3">
-              {{ formatCellValue(rowValue, j) }}
-            </td>
+            <ng-container *ngFor="let rowValue of rowData; let j = index">
+              <td [ngClass]="{
+                'border-b border-[#D9DDE3] p-3': true,
+                'text-right': columnHeaders[j].columnType === 'numeric',
+                }">
+                {{ formatCellValue(rowValue, j) }}
+              </td>
+            </ng-container>
           </tr>
         </ng-template>
       </p-table>

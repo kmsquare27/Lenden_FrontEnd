@@ -8,6 +8,7 @@ import { ResponseCodeEnum } from '../Entity/response.enum';
 import { AlertService } from './alert.service';
 import { IMAGE_BASE_URL } from '../common/common.constant';
 import * as saveAs from 'file-saver';
+import { startOfDay, endOfDay, formatISO } from 'date-fns';
 
 @Injectable({
   providedIn: 'root',
@@ -263,4 +264,55 @@ export class CommonService {
 
     return { fileName, extension };
   }
+
+  formatDateToISO(
+    date: Date,
+    type: 'start' | 'end',
+    format: 'datetime' | 'date' | 'time' = 'datetime',
+    todayTimeOption: 'endOfDay' | 'currentTime' = 'endOfDay'
+  ): string {
+    if (!date) return '';
+
+    try {
+      if (!(date instanceof Date)) {
+        date = new Date(date);
+      }
+
+      // Check if the date is valid
+      if (isNaN(date.getTime())) {
+        return '';
+      }
+
+      let formattedDate: Date;
+
+      if (type === 'start') {
+        // For start date, always use start of day (00:00:00)
+        formattedDate = startOfDay(date);
+      } else {
+        // For end date, apply the todayTimeOption
+        if (todayTimeOption === 'currentTime') {
+          // Use the current time
+          formattedDate = new Date();
+        } else {
+          // Use end of day (23:59:59)
+          formattedDate = endOfDay(date);
+        }
+      }
+
+      // Format to ISO string based on format parameter using date-fns options
+      switch (format) {
+        case 'date':
+          return formatISO(formattedDate, { representation: 'date' }); // Returns "2025-09-23"
+        case 'time':
+          return formatISO(formattedDate, { representation: 'time' }); // Returns "00:00:00.000Z"
+        case 'datetime':
+        default:
+          return formatISO(formattedDate); // Returns full "2025-09-23T00:00:00.000Z"
+      }
+        } catch (error) {
+      console.log('Error formatting date to ISO:', error);
+      return '';
+        }
+      }
+
 }
