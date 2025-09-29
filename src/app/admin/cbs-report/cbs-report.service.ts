@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
@@ -35,6 +35,7 @@ export class CbsReportService {
       responseType: 'arraybuffer',
     });
   }
+
   exportGeneralLedger(data: any) {
     const params = new HttpParams()
       .set('endDate', data.endDate)
@@ -45,6 +46,7 @@ export class CbsReportService {
       { responseType: 'arraybuffer' }
     );
   }
+
   exportIncomeStatement(data: any) {
     const params = new HttpParams()
       .set('endDate', data.endDate)
@@ -54,6 +56,7 @@ export class CbsReportService {
       { responseType: 'arraybuffer' }
     );
   }
+
   exportTrailBalance(data: any) {
     const params = new HttpParams()
       .set('endDate', data.endDate)
@@ -294,5 +297,70 @@ export class CbsReportService {
         'user/statistical-dashboard'
       )}?${options}`
     );
+  }
+
+  getUserTransactionHistory(
+    userIdentity: string,
+    fromDate: string,
+    toDate: string,
+    query: any
+  ): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const url = this.applicationConfigService.getEndpointFor(
+      `report/account-statement/generate-transaction-history/${userIdentity}`
+    );
+    return this.http.get<any>(`${url}?startDate=${fromDate}&endDate=${toDate}&${options}`);
+  }
+
+  getAccountStatementSummary(userIdentity: string, query: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get(
+      `${this.applicationConfigService.getEndpointFor(
+        `report/account-statement/generate-summary/${userIdentity}`
+      )}?${options}`
+    );
+  }
+
+  exportStatementReport(walletNo: string, query: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+
+    // this.resourceUrl = this.applicationConfigService.getEndpointFor(
+    //   `report/account-statement/export/${walletNo}`
+    // );
+
+    this.resourceUrl = this.applicationConfigService.getEndpointFor(
+      `report/account-statement/portal/generate/pdf/${walletNo}`
+    );
+
+    const api = `${this.resourceUrl}?${options}`;
+
+    return this.http.get(api);
+  }
+
+
+  getReportList(query: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const url = this.applicationConfigService.getEndpointFor(
+      `report/dynamic-report/all`
+    );
+    return this.http.get<any>(`${url}?${options}`);
+  }
+
+  /**
+   * Downloads a report file from the given URL
+   * @param url - The download URL (can be relative or absolute)
+   * @param fileName - Optional custom filename
+   * @returns Observable containing the HTTP response with blob data
+   */
+  downloadReportFile(url: string, fileName?: string): Observable<HttpResponse<Blob>> {
+    // Handle relative and absolute URLs
+    const downloadUrl = url.startsWith('http')
+      ? url
+      : this.applicationConfigService.getEndpointFor(url);
+
+    return this.http.get(downloadUrl, {
+      observe: 'response',
+      responseType: 'blob'
+    });
   }
 }

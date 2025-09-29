@@ -28,6 +28,8 @@ import { ImageModule } from 'primeng/image';
 import { MenuModule } from 'primeng/menu';
 import { ClipboardModule } from 'ngx-clipboard';
 import { PaginatorModule } from 'primeng/paginator';
+import { SkeletonModule } from 'primeng/skeleton';
+import { TagModule } from 'primeng/tag';
 
 @NgModule({
   declarations: [],
@@ -57,7 +59,9 @@ import { PaginatorModule } from 'primeng/paginator';
     ImageModule,
     MenuModule,
     ClipboardModule,
-    PaginatorModule
+    PaginatorModule,
+    SkeletonModule,
+    TagModule
   ],
   exports: [
     InputTextModule,
@@ -86,7 +90,9 @@ import { PaginatorModule } from 'primeng/paginator';
     ImageModule,
     MenuModule,
     ClipboardModule,
-    PaginatorModule
+    PaginatorModule,
+    SkeletonModule,
+    TagModule
   ]
 })
 export class UIComponentModule { }

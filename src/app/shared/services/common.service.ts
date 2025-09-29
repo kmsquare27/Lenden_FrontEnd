@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { LazyLoadEvent } from 'primeng/api';
 import { Observable, Subject } from 'rxjs';
@@ -7,6 +7,7 @@ import { QueryModel } from '../common/query.model';
 import { ResponseCodeEnum } from '../Entity/response.enum';
 import { AlertService } from './alert.service';
 import { IMAGE_BASE_URL } from '../common/common.constant';
+import * as saveAs from 'file-saver';
 
 @Injectable({
   providedIn: 'root',
@@ -172,5 +173,94 @@ export class CommonService {
     const month = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
+  }
+
+  /**
+   * Downloads a file from blob data with automatic filename extraction from response headers
+   * @param response - HTTP response containing the blob
+   * @param fallbackName - Fallback filename if none found in headers
+   * @param mimeType - Optional MIME type override
+   */
+  downloadFromResponse(response: HttpResponse<Blob>, fallbackName?: string, mimeType?: string): void {
+    if (response.body) {
+      const fileInfo = this.extractFileInfoFromResponse(response, fallbackName);
+      const blob = mimeType ? new Blob([response.body], { type: mimeType }) : response.body;
+      saveAs(blob, fileInfo.fileName);
+    }
+  }
+
+  /**
+   * Downloads a file from blob data
+   * @param blob - The blob data to download
+   * @param fileName - The filename for the download
+   */
+  downloadFromBlob(blob: Blob, fileName: string): void {
+    saveAs(blob, fileName);
+  }
+
+  /**
+   * Creates and downloads a file from text content
+   * @param content - The text content
+   * @param fileName - The filename for the download
+   * @param mimeType - The MIME type (default: 'text/plain')
+   */
+  downloadFromText(content: string, fileName: string, mimeType: string = 'text/plain'): void {
+    const blob = new Blob([content], { type: mimeType });
+    saveAs(blob, fileName);
+  }
+
+  /**
+   * Downloads Excel file from blob data
+   * @param blob - The blob data
+   * @param fileName - The filename (without extension)
+   */
+  downloadExcelFile(blob: Blob, fileName: string): void {
+    const file = new File([blob], fileName + '.xlsx', {
+      type: 'application/vnd.ms-excel'
+    });
+    saveAs(file);
+  }
+
+  /**
+   * Formats file size in bytes to human readable format
+   * @param bytes - Size in bytes
+   * @returns Formatted file size string
+   */
+  formatFileSize(bytes: number): string {
+    if (bytes === 0) return '0 Bytes';
+
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  /**
+   * Extracts filename and extension from HTTP response headers or URL
+   * @param response - HTTP response
+   * @param fallbackName - Fallback filename if none found
+   * @returns Object with fileName and extension
+   */
+  private extractFileInfoFromResponse(response: HttpResponse<Blob>, fallbackName?: string): { fileName: string; extension: string } {
+    let fileName = fallbackName || 'download';
+    let extension = 'FILE';
+
+    // Try to get filename from Content-Disposition header
+    const contentDisposition = response.headers.get('Content-Disposition');
+    if (contentDisposition) {
+      const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(contentDisposition);
+      if (matches && matches[1]) {
+        fileName = matches[1].replace(/['"]/g, '');
+      }
+    }
+
+    // Extract extension
+    const lastDotIndex = fileName.lastIndexOf('.');
+    if (lastDotIndex > 0) {
+      extension = fileName.substring(lastDotIndex + 1).toUpperCase();
+    }
+
+    return { fileName, extension };
   }
 }
