@@ -12,9 +12,25 @@ import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
 import { TruncateCopyDirective } from './directives/truncate-copy.directive';
 
 @NgModule({
-  declarations: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective],
+  declarations: [
+    EnumToValuePipe,
+    KeyToLabelPipe,
+    CustomCalendarComponent,
+    BreadcrumbComponent,
+    SafeHtmlPipePipe,
+    CameltoTitleCasePipe,
+    TruncateCopyDirective,
+  ],
   imports: [UIComponentModule, CommonModule, BreadcrumbModule],
-  exports: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective],
+  exports: [
+    EnumToValuePipe,
+    KeyToLabelPipe,
+    CustomCalendarComponent,
+    BreadcrumbComponent,
+    SafeHtmlPipePipe,
+    CameltoTitleCasePipe,
+    TruncateCopyDirective,
+  ],
   providers: [MessageService],
 })
 export class SharedModule {}
