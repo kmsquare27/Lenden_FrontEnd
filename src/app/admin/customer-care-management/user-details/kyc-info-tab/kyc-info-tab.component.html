@@ -1,97 +1,7 @@
 <div class="bg-white rounded-lg shadow-sm">
-  <div class="p-6">
+  <div class="p-3">
     <!-- KYC Information Content -->
     <div *ngIf="!isDataLoading && !hasError">
-      <div class="mb-2" *ngIf="hasKycInfo(); else noKycData">
-
-        <div class="bg-white border border-gray-200 rounded-lg rounded-t-none overflow-hidden">
-          <p-table [value]="kycRequests" [loading]="isDataLoading" [lazy]="true"
-            [lazyLoadOnInit]="false" [paginator]="true" [rows]="rows" [totalRecords]="totalRecords"
-            [first]="first" [rowsPerPageOptions]="[10, 20, 30, 50]"
-            (onLazyLoad)="onPageChange($event)" dataKey="id" responsiveLayout="scroll"
-            [scrollable]="true" scrollHeight="400px">
-
-            <ng-template pTemplate="header">
-              <tr class="!bg-[#E7EBF8]">
-                <th class="text-left min-w-[120px]">Verification ID</th>
-                <th class="text-left min-w-[100px]">NID</th>
-                <th class="text-left min-w-[150px]">Full Name</th>
-                <th class="text-left min-w-[120px]">Mobile Number</th>
-                <th class="text-left min-w-[100px]">Request Date</th>
-                <th class="text-left min-w-[100px]">Status</th>
-                <!-- <th class="text-left min-w-[120px]">Actions</th> -->
-              </tr>
-            </ng-template>
-
-            <ng-template pTemplate="body" let-request>
-              <tr>
-                <td class="text-sm text-gray-900">{{ request.verificationId || 'N/A' }}</td>
-                <td class="text-sm text-gray-900">{{ request.nid || 'N/A' }}</td>
-                <td class="text-sm text-gray-900">{{ request.name || 'N/A' }}</td>
-                <td class="text-sm text-gray-900">{{ request.phoneNumber || 'N/A' }}</td>
-                <td class="text-sm text-gray-900">
-                  {{ request.submissionDate | date : "MMM d, y" : "Asia/Dhaka" }}
-                </td>
-                <td>
-                  <span [class]="getRequestStatusClass(request.status)">
-                    {{ request.status || 'Unknown' }}
-                  </span>
-                </td>
-                <!-- <td>
-                    <div class="flex space-x-2">
-                      <button pButton type="button"
-                              class="p-button-sm p-button-text p-button-plain"
-                              icon="pi pi-eye"
-                              pTooltip="View Details"
-                              tooltipPosition="top">
-                      </button>
-                      <button *ngIf="request.status === 'pending'"
-                              pButton type="button"
-                              class="p-button-sm p-button-text p-button-success"
-                              icon="pi pi-check"
-                              pTooltip="Approve"
-                              tooltipPosition="top">
-                      </button>
-                      <button *ngIf="request.status === 'pending'"
-                              pButton type="button"
-                              class="p-button-sm p-button-text p-button-danger"
-                              icon="pi pi-times"
-                              pTooltip="Reject"
-                              tooltipPosition="top">
-                      </button>
-                    </div>
-                  </td> -->
-              </tr>
-            </ng-template>
-
-            <ng-template pTemplate="emptymessage">
-              <tr>
-                <td colspan="7" class="text-center py-8">
-                  <div class="flex flex-col items-center justify-center">
-                    <i class="pi pi-info-circle text-3xl text-gray-400 mb-3"></i>
-                    <p class="text-gray-500 text-lg">No eKYC requests found</p>
-                    <p class="text-gray-400 text-sm">No eKYC requests are available for this user.
-                    </p>
-                  </div>
-                </td>
-              </tr>
-            </ng-template>
-
-            <!-- <ng-template pTemplate="loadingbody">
-              <tr>
-                <td colspan="7" class="text-center py-8">
-                  <div class="flex items-center justify-center">
-                    <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mr-3"></i>
-                    <span class="text-gray-600">Loading eKYC requests...</span>
-                  </div>
-                </td>
-              </tr>
-            </ng-template> -->
-
-          </p-table>
-        </div>
-      </div>
-
       <!-- NID Information Section -->
       <div class="mb-2">
         <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
@@ -291,6 +201,94 @@
         </div>
       </div>
 
+      <div class="mb-2" *ngIf="hasKycInfo(); else noKycData">
+        <div class="bg-white border border-gray-200 rounded-lg rounded-t-none overflow-hidden">
+          <p-table [value]="kycRequests" [loading]="isDataLoading" [lazy]="true"
+            [lazyLoadOnInit]="false" [paginator]="true" [rows]="rows" [totalRecords]="totalRecords"
+            [first]="first" [rowsPerPageOptions]="[10, 20, 30, 50]"
+            (onLazyLoad)="onPageChange($event)" dataKey="id" responsiveLayout="scroll"
+            [scrollable]="true" scrollHeight="400px">
+
+            <ng-template pTemplate="header">
+              <tr class="!bg-[#E7EBF8]">
+                <th class="text-left min-w-[120px]">Verification ID</th>
+                <th class="text-left min-w-[100px]">NID</th>
+                <th class="text-left min-w-[150px]">Full Name</th>
+                <th class="text-left min-w-[120px]">Mobile Number</th>
+                <th class="text-left min-w-[100px]">Request Date</th>
+                <th class="text-left min-w-[100px]">Status</th>
+                <!-- <th class="text-left min-w-[120px]">Actions</th> -->
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-request>
+              <tr>
+                <td class="text-sm text-gray-900">{{ request.verificationId || 'N/A' }}</td>
+                <td class="text-sm text-gray-900">{{ request.nid || 'N/A' }}</td>
+                <td class="text-sm text-gray-900">{{ request.name || 'N/A' }}</td>
+                <td class="text-sm text-gray-900">{{ request.phoneNumber || 'N/A' }}</td>
+                <td class="text-sm text-gray-900">
+                  {{ request.submissionDate | date : "MMM d, y" : "Asia/Dhaka" }}
+                </td>
+                <td>
+                  <span [class]="getRequestStatusClass(request.status)">
+                    {{ request.status || 'Unknown' }}
+                  </span>
+                </td>
+                <!-- <td>
+                    <div class="flex space-x-2">
+                      <button pButton type="button"
+                              class="p-button-sm p-button-text p-button-plain"
+                              icon="pi pi-eye"
+                              pTooltip="View Details"
+                              tooltipPosition="top">
+                      </button>
+                      <button *ngIf="request.status === 'pending'"
+                              pButton type="button"
+                              class="p-button-sm p-button-text p-button-success"
+                              icon="pi pi-check"
+                              pTooltip="Approve"
+                              tooltipPosition="top">
+                      </button>
+                      <button *ngIf="request.status === 'pending'"
+                              pButton type="button"
+                              class="p-button-sm p-button-text p-button-danger"
+                              icon="pi pi-times"
+                              pTooltip="Reject"
+                              tooltipPosition="top">
+                      </button>
+                    </div>
+                  </td> -->
+              </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="7" class="text-center py-8">
+                  <div class="flex flex-col items-center justify-center">
+                    <i class="pi pi-info-circle text-3xl text-gray-400 mb-3"></i>
+                    <p class="text-gray-500 text-lg">No eKYC requests found</p>
+                    <p class="text-gray-400 text-sm">No eKYC requests are available for this user.
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+
+            <!-- <ng-template pTemplate="loadingbody">
+              <tr>
+                <td colspan="7" class="text-center py-8">
+                  <div class="flex items-center justify-center">
+                    <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mr-3"></i>
+                    <span class="text-gray-600">Loading eKYC requests...</span>
+                  </div>
+                </td>
+              </tr>
+            </ng-template> -->
+
+          </p-table>
+        </div>
+      </div>
       <ng-template #noKycData>
         <div class="text-center py-12">
           <i class="fi fi-tr-audit text-[2.5rem] mb-4 text-gray-400"></i>
