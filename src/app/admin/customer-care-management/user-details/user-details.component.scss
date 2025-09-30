@@ -16,6 +16,17 @@
   border-radius: 0.5rem !important;
 }
 
+/* Balance Button with Fixed Width */
+.balance-button {
+  min-width: 130px !important;
+
+  ::ng-deep .p-button-label {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+}
+
 /* Custom scrollbar for tab navigation */
 .custom-tab-scroll {
   scrollbar-width: thin;
@@ -46,3 +57,32 @@
 }
 
 /* Removed all PrimeNG TabView overrides since we're using custom buttons now */
+
+/* Wallet Balances Dialog Styles */
+// ::ng-deep .wallet-balances-dialog {
+//   .p-dialog-header {
+//     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+//     color: white;
+//     border-radius: 0.5rem 0.5rem 0 0;
+//     padding: 1.25rem 1.5rem;
+
+//     .p-dialog-header-icon {
+//       color: white;
+
+//       &:hover {
+//         background-color: rgba(255, 255, 255, 0.1);
+//       }
+//     }
+//   }
+
+//   .p-dialog-content {
+//     padding: 1.5rem;
+//     max-height: 70vh;
+//     overflow-y: auto;
+//   }
+
+//   .p-dialog-footer {
+//     padding: 1rem 1.5rem;
+//     border-top: 1px solid #e5e7eb;
+//   }
+// }

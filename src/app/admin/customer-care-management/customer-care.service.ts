@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 
@@ -10,6 +11,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 export class CustomerCareService {
 
   protected resourceUrl = 'admin/customer-care';
+  private cachedBalanceData: Map<string, any> = new Map();
 
   constructor(
       protected http: HttpClient,
@@ -71,8 +73,30 @@ export class CustomerCareService {
   }
 
   getUserBalance(userIdentity: string | number): Observable<any> {
+    const key = userIdentity.toString();
+
+    // Check if data is already cached
+    if (this.cachedBalanceData.has(key)) {
+      return of(this.cachedBalanceData.get(key));
+    }
+
+    // Fetch from API and cache the result
     const url = this.configService.getEndpointFor(`${this.resourceUrl}/wallet/balance/${userIdentity}`);
-    return this.http.get(url);
+    return this.http.get(url).pipe(
+      tap((response: any) => {
+        if (response && response.responseCode === 'S100000') {
+          this.cachedBalanceData.set(key, response);
+        }
+      })
+    );
+  }
+
+  clearBalanceCache(userIdentity?: string | number): void {
+    if (userIdentity) {
+      this.cachedBalanceData.delete(userIdentity.toString());
+    } else {
+      this.cachedBalanceData.clear();
+    }
   }
 
   getKycInfo(userIdentity: string | number): Observable<any> {

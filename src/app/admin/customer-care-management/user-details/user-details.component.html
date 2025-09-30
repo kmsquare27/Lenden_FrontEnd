@@ -19,19 +19,14 @@
           </div>
         </div>
         <!-- Show Balance Button -->
-        <button pButton type="button" class="p-button-outlined p-button-primary button-custom"
-          [icon]="showBalance ? 'pi pi-eye-slash' : 'pi pi-eye'" [disabled]="isLoading" (click)="toggleBalance()">
-          <span *ngIf="!showBalance && !isAnimating" pAnimate enterClass="fadein" leaveClass="fadeout">Show
-            Balance</span>
-          <!-- <p-skeleton *ngIf="isAnimating" width="6rem" height="1rem"></p-skeleton> -->
-          <span *ngIf="showBalance" pAnimate enterClass="fadein" leaveClass="fadeout" class="animation-duration-300">
-            {{ balanceAmount | number:'1.2-2' }}
-          </span>
+        <button pButton type="button" class="p-button-outlined p-button-primary button-custom balance-button"
+          [icon]="showBalance ? 'pi pi-eye-slash' : 'pi pi-eye'" [disabled]="isLoading" (click)="toggleBalance()"
+          [label]="balanceButtonLabel">
         </button>
 
         <!-- Next Button -->
-        <button pButton type="button" icon="pi pi-chevron-right button-custom"
-          class="p-button-outlined p-button-secondary" [disabled]="isLoading"></button>
+        <button pButton type="button" icon="pi pi-chevron-right" pTooltip="View Wallet Balances"
+          class="p-button-outlined p-button-secondary button-custom" [disabled]="isLoading" (click)="showWalletBalances()"></button>
       </div>
 
       <!-- Right Side Action Buttons -->
@@ -150,3 +145,63 @@
     </div>
   </div>
 </div>
+
+<!-- Wallet Balances Modal -->
+<p-dialog
+  [(visible)]="showWalletBalancesModal"
+  [modal]="true"
+  [style]="{width: '700px'}"
+  [dismissableMask]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [maximizable]="true">
+
+  <ng-template pTemplate="header">
+    <div class="flex items-center space-x-2">
+      <i class="pi pi-wallet text-2xl text-primary"></i>
+      <span class="text-xl font-semibold">Wallet Balances</span>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="content">
+    <div class="space-y-4">
+      <!-- CBS Account Balance -->
+      <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-4 text-white">
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="text-sm opacity-90 mb-1">CBS Account Balance</p>
+            <p class="text-3xl font-bold">{{ cbsAccountBalance | number:'1.2-2' }}</p>
+          </div>
+          <span class="text-4xl opacity-80">BDT</span>
+        </div>
+      </div>
+
+      <!-- Wallet Balances List -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-semibold text-gray-700 mb-3">Available Wallets</h3>
+
+        <div *ngFor="let wallet of walletBalances; let i = index"
+             class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow duration-200">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+              <div class="!w-10 !h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <i class="pi pi-wallet text-blue-600"></i>
+              </div>
+              <p class="font-semibold text-gray-800">{{ wallet.walletTitle }}</p>
+                <!-- <p class="text-sm text-gray-500">Wallet ID: {{ wallet.walletId }}</p> -->
+            </div>
+            <div class="text-right">
+              <p class="text-xl font-bold text-gray-900">{{ wallet.availableBalance | number:'1.2-2' }}</p>
+              <p class="text-xs text-gray-500" *ngIf="wallet.priority">Priority: {{ wallet.priority }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="walletBalances.length === 0" class="text-center py-8">
+          <i class="pi pi-inbox text-6xl text-gray-300 mb-4"></i>
+          <p class="text-gray-500">No wallet balances available</p>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
