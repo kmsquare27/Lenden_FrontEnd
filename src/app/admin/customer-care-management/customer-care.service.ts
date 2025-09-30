@@ -96,4 +96,22 @@ export class CustomerCareService {
     const url = this.configService.getEndpointFor(`${this.resourceUrl}/profile/limits/${userIdentity}`);
     return this.http.get(url, { observe: 'response' });
   }
+   resetUserPin(userIdentity: string): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      `${this.resourceUrl}/user/pin/reset`
+    );
+    const payload = { userIdentity };
+    return this.http.post(url, payload, { observe: 'response' });
+  }
+
+  getPinResetHistory(queryParams?: any): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      `${this.resourceUrl}/user/pin/reset/history`
+    );
+    const params = queryParams
+      ? this.commonService.toQueryString(queryParams)
+      : '';
+    const fullUrl = params ? `${url}?${params}` : url;
+    return this.http.get(fullUrl, { observe: 'response' });
+  }
 }

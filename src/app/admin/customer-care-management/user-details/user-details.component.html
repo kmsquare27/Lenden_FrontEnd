@@ -19,46 +19,32 @@
           </div>
         </div>
         <!-- Show Balance Button -->
-        <button pButton type="button"
-          class="p-button-outlined p-button-primary button-custom"
-          [icon]="showBalance ? 'pi pi-eye-slash' : 'pi pi-eye'"
-          [disabled]="isLoading"
-          (click)="toggleBalance()">
-          <span *ngIf="!showBalance && !isAnimating"
-                pAnimate enterClass="fadein" leaveClass="fadeout">Show Balance</span>
+        <button pButton type="button" class="p-button-outlined p-button-primary button-custom"
+          [icon]="showBalance ? 'pi pi-eye-slash' : 'pi pi-eye'" [disabled]="isLoading" (click)="toggleBalance()">
+          <span *ngIf="!showBalance && !isAnimating" pAnimate enterClass="fadein" leaveClass="fadeout">Show
+            Balance</span>
           <!-- <p-skeleton *ngIf="isAnimating" width="6rem" height="1rem"></p-skeleton> -->
-          <span *ngIf="showBalance"
-                pAnimate enterClass="fadein" leaveClass="fadeout"
-                class="animation-duration-300">
+          <span *ngIf="showBalance" pAnimate enterClass="fadein" leaveClass="fadeout" class="animation-duration-300">
             {{ balanceAmount | number:'1.2-2' }}
           </span>
         </button>
 
         <!-- Next Button -->
         <button pButton type="button" icon="pi pi-chevron-right button-custom"
-          class="p-button-outlined p-button-secondary"
-          [disabled]="isLoading"></button>
+          class="p-button-outlined p-button-secondary" [disabled]="isLoading"></button>
       </div>
 
       <!-- Right Side Action Buttons -->
       <div class="flex items-center space-x-3">
         <!-- Action Buttons -->
-        <button pButton type="button" class="p-button-outlined p-button-primary button-custom"
-          label="Send Auth Code"
-          [disabled]="isLoading"
-          (click)="sendAuthCode()"></button>
-        <button pButton type="button" class="p-button-outlined p-button-danger button-custom"
-          label="Suspend Account"
-          [disabled]="isLoading"
-          (click)="suspendAccount()"></button>
-        <button pButton type="button" class="p-button-outlined p-button-warning button-custom"
-          label="Change Status"
-          [disabled]="isLoading"
-          (click)="changeStatus()"></button>
+        <button pButton type="button" class="p-button-outlined p-button-primary button-custom" label="Send Auth Code"
+          [disabled]="isLoading" (click)="sendAuthCode()"></button>
+        <button pButton type="button" class="p-button-outlined p-button-danger button-custom" label="Suspend Account"
+          [disabled]="isLoading" (click)="suspendAccount()"></button>
+        <button pButton type="button" class="p-button-outlined p-button-warning button-custom" label="Change Status"
+          [disabled]="isLoading" (click)="changeStatus()"></button>
         <button pButton type="button" class="p-button-outlined p-button-secondary button-custom"
-          label="Change Account Type"
-          [disabled]="isLoading"
-          (click)="changeAccountType()"></button>
+          label="Change Account Type" [disabled]="isLoading" (click)="changeAccountType()"></button>
       </div>
     </div>
   </div>
@@ -126,65 +112,42 @@
     <!-- Actual Tab Content -->
     <div *ngIf="!isLoading">
       <!-- Details Tab -->
-      <app-details-tab
-        *ngIf="activeTab === 'details'"
-        [userDetails]="userDetails"
-        [isLoading]="isLoading">
+      <app-details-tab *ngIf="activeTab === 'details'" [userDetails]="userDetails" [isLoading]="isLoading">
       </app-details-tab>
 
       <!-- Profile Limit Tab -->
-      <app-profile-limit-tab
-        *ngIf="activeTab === 'profile-limit'"
-        [userIdentity]="userId"
-        [isLoading]="isLoading">
+      <app-profile-limit-tab *ngIf="activeTab === 'profile-limit'" [userIdentity]="userId" [isLoading]="isLoading">
       </app-profile-limit-tab>
 
       <!-- KYC Info Tab -->
-      <app-kyc-info-tab
-        *ngIf="activeTab === 'kyc-info'"
-        [userIdentity]="userId"
-        [isLoading]="isLoading">
+      <app-kyc-info-tab *ngIf="activeTab === 'kyc-info'" [userIdentity]="userId" [isLoading]="isLoading">
       </app-kyc-info-tab>
 
       <!-- Device Info Tab -->
-      <app-device-info-tab
-        *ngIf="activeTab === 'device-info'"
-        [userIdentity]="userId"
-        [isLoading]="isLoading">
+      <app-device-info-tab *ngIf="activeTab === 'device-info'" [userIdentity]="userId" [isLoading]="isLoading">
       </app-device-info-tab>
 
       <!-- Transaction History Tab -->
-      <app-transaction-history-tab
-        *ngIf="activeTab === 'transaction-history'"
-        [userIdentity]="userId"
+      <app-transaction-history-tab *ngIf="activeTab === 'transaction-history'" [userIdentity]="userId"
         [isLoading]="isLoading">
       </app-transaction-history-tab>
 
       <!-- Operator Activity Tab -->
-      <app-operator-activity-tab
-        *ngIf="activeTab === 'operator-activity'"
-        [userDetails]="userDetails"
+      <app-operator-activity-tab *ngIf="activeTab === 'operator-activity'" [userDetails]="userDetails"
         [isLoading]="isLoading">
       </app-operator-activity-tab>
 
       <!-- Tokenization Info Tab -->
-      <app-tokenization-info-tab
-        *ngIf="activeTab === 'tokenization-info'"
-        [userDetails]="userDetails"
+      <app-tokenization-info-tab *ngIf="activeTab === 'tokenization-info'" [userDetails]="userDetails"
         [isLoading]="isLoading">
       </app-tokenization-info-tab>
 
       <!-- Block Status Tab -->
-      <app-block-status-tab
-        *ngIf="activeTab === 'block-status'"
-        [userDetails]="userDetails"
-        [isLoading]="isLoading">
+      <app-block-status-tab *ngIf="activeTab === 'block-status'" [userDetails]="userDetails" [isLoading]="isLoading">
       </app-block-status-tab>
 
       <!-- Reset PIN History Tab -->
-      <app-reset-pin-history-tab
-        *ngIf="activeTab === 'reset-pin-history'"
-        [userDetails]="userDetails"
+      <app-reset-pin-history-tab *ngIf="activeTab === 'reset-pin-history'" [userIdentity]="userId"
         [isLoading]="isLoading">
       </app-reset-pin-history-tab>
     </div>

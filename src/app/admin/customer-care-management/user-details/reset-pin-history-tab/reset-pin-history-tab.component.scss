@@ -1,1 +1,174 @@
 /* Reset PIN History Tab Component Styles */
+.reset-pin-history-tab {
+  .space-y-3 > * + * {
+    margin-top: 0.75rem;
+  }
+
+  .min-w-\[200px\] {
+    min-width: 200px;
+  }
+
+  .min-w-\[150px\] {
+    min-width: 150px;
+  }
+
+  .min-w-\[180px\] {
+    min-width: 180px;
+  }
+
+  .text-muted {
+    color: #6b7280;
+  }
+
+  .bg-blue-100 {
+    background-color: #dbeafe;
+  }
+
+  .text-blue-800 {
+    color: #1e40af;
+  }
+
+  .text-red-400 {
+    color: #f87171;
+  }
+
+  .text-red-600 {
+    color: #dc2626;
+  }
+
+  .text-red-500 {
+    color: #ef4444;
+  }
+
+  .text-gray-400 {
+    color: #9ca3af;
+  }
+
+  .text-gray-500 {
+    color: #6b7280;
+  }
+
+  .text-gray-900 {
+    color: #111827;
+  }
+
+  .border-b {
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .rounded-full {
+    border-radius: 9999px;
+  }
+
+  .px-2 {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .py-1 {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .text-xs {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .font-medium {
+    font-weight: 500;
+  }
+
+  .font-semibold {
+    font-weight: 600;
+  }
+
+  .text-lg {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+
+  .text-base {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .text-sm {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .mb-2 {
+    margin-bottom: 0.5rem;
+  }
+
+  .mb-3 {
+    margin-bottom: 0.75rem;
+  }
+
+  .mb-4 {
+    margin-bottom: 1rem;
+  }
+
+  .p-4 {
+    padding: 1rem;
+  }
+
+  .p-0 {
+    padding: 0;
+  }
+
+  .flex {
+    display: flex;
+  }
+
+  .justify-between {
+    justify-content: space-between;
+  }
+
+  .items-center {
+    align-items: center;
+  }
+
+  .flex-col {
+    flex-direction: column;
+  }
+
+  .justify-center {
+    justify-content: center;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .h-\[400px\] {
+    height: 400px;
+  }
+
+  .xl\:h-\[calc\(100vh-200px\)\] {
+    @media (min-width: 1280px) {
+      height: calc(100vh - 200px);
+    }
+  }
+
+  .lg\:h-\[calc\(100vh-250px\)\] {
+    @media (min-width: 1024px) {
+      height: calc(100vh - 250px);
+    }
+  }
+
+  .md\:h-\[calc\(100vh-300px\)\] {
+    @media (min-width: 768px) {
+      height: calc(100vh - 300px);
+    }
+  }
+
+  .h-\[calc\(100vh-350px\)\] {
+    height: calc(100vh - 350px);
+  }
+
+  .text-\[2\.5rem\] {
+    font-size: 2.5rem;
+  }
+}
