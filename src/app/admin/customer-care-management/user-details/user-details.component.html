@@ -50,15 +50,17 @@
   </div>
 
   <!-- Tab Navigation -->
-  <div class="bg-white border-b border-gray-200 mx-6">
-    <div class="px-6">
-      <nav class="flex space-x-8" *ngIf="!isLoading">
-        <button *ngFor="let tab of tabs" (click)="setActiveTab(tab.id)"
-          [class]="tab.active ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-          class="p-1 border-b-2 font-medium text-sm whitespace-nowrap">
-          {{ tab.label }}
-        </button>
-      </nav>
+  <div class="bg-white border-b border-gray-200 mx-4">
+    <div class="px-4">
+      <ng-container *ngIf="!isLoading">
+        <!-- <nav class="flex space-x-8" *ngIf="!isLoading"> -->
+          <button *ngFor="let tab of tabs" (click)="setActiveTab(tab.id)"
+            [class]="tab.active ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+            class="p-1 border-b-2 font-medium whitespace-nowrap">
+            {{ tab.label }}
+          </button>
+        <!-- </nav> -->
+      </ng-container>
       <!-- Skeleton for tab navigation -->
       <div class="flex space-x-8 py-3" *ngIf="isLoading">
         <p-skeleton width="4rem" height="1.2rem" *ngFor="let i of [1,2,3,4,5,6,7,8,9]"></p-skeleton>
@@ -67,7 +69,7 @@
   </div>
 
   <!-- Tab Content -->
-  <div class="px-6 py-6">
+  <div class="px-4 py-6">
     <!-- Loading Skeleton for Tab Content -->
     <div *ngIf="isLoading" class="bg-white rounded-lg p-6 shadow-sm">
       <!-- Details Tab Skeleton -->

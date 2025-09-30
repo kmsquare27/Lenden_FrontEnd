@@ -7,7 +7,7 @@ import { UserDetails } from '../user-details-response.interface';
   styleUrls: ['./details-tab.component.scss']
 })
 export class DetailsTabComponent {
-  @Input() userDetails!: UserDetails;
+  @Input() userDetails!: any;
   @Input() isLoading: boolean = false;
 
   constructor() { }
