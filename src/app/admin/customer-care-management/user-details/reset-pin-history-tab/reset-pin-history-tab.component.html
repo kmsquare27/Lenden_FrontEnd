@@ -16,12 +16,11 @@
       </button>
     </div>
     <div class="p-3">
-
       <p-table #dataTable [value]="pinResetHistory" [lazy]="true" [lazyLoadOnInit]="false"
         (onLazyLoad)="loadPinResetHistory($event)" [paginator]="true" [rows]="pageSize"
         [rowsPerPageOptions]="[10, 20, 30, 50]" [totalRecords]="totalRecords" [showCurrentPageReport]="true"
         [scrollable]="true" scrollHeight="flex"
-        class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
+        class="md:h-[calc(100vh-200px)] h-[calc(100vh-150px)]"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} PIN reset records">
 
         <ng-template pTemplate="header">
