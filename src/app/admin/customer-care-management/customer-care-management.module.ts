@@ -19,6 +19,7 @@ import { ResetPinHistoryTabComponent } from './user-details/reset-pin-history-ta
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { SkeletonModule } from 'primeng/skeleton';
+import { DialogModule } from 'primeng/dialog';
 
 @NgModule({
    declarations: [
@@ -43,7 +44,8 @@ import { SkeletonModule } from 'primeng/skeleton';
     UIComponentModule,
     SharedModule,
     KeyFilterModule,
-    SkeletonModule
+    SkeletonModule,
+    DialogModule
   ]
 })
 export class CustomerCareManagementModule { }
