@@ -49,109 +49,104 @@
     </div>
   </div>
 
-  <!-- Tab Navigation -->
-  <div class="bg-white border-b border-gray-200 mx-4">
-    <div class="px-4">
-      <ng-container *ngIf="!isLoading">
-        <!-- <nav class="flex space-x-8" *ngIf="!isLoading"> -->
-          <button *ngFor="let tab of tabs" (click)="setActiveTab(tab.id)"
-            [class]="tab.active ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-            class="p-1 border-b-2 font-medium whitespace-nowrap">
-            {{ tab.label }}
+  <!-- Custom Button-style Tab Navigation -->
+  <div class="px-4 py-1">
+    <ng-container *ngIf="!isLoading">
+      <!-- Custom Tab Navigation -->
+      <div class="bg-white border-b border-gray-200 px-3 py-2 rounded-lg">
+        <div class="flex overflow-x-auto gap-1 py-2 custom-tab-scroll">
+          <button
+            *ngFor="let tab of scrollableTabs; let i = index"
+            (click)="setActiveTab(tab.id)"
+            [ngClass]="{
+              'bg-primary border-primary text-white shadow-lg transform -translate-y-0.5': activeIndex === i,
+              'bg-white border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 hover:text-gray-700 hover:shadow-sm': activeIndex !== i
+            }"
+            class="px-3 py-2 mx-1 text-sm font-medium whitespace-nowrap transition-all duration-200 border rounded-md cursor-pointer inline-block text-center min-w-fit md:px-4 md:py-2.5"
+            type="button">
+            {{ tab.title }}
           </button>
-        <!-- </nav> -->
-      </ng-container>
-      <!-- Skeleton for tab navigation -->
-      <div class="flex space-x-8 py-3" *ngIf="isLoading">
-        <p-skeleton width="4rem" height="1.2rem" *ngFor="let i of [1,2,3,4,5,6,7,8,9]"></p-skeleton>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Tab Content -->
-  <div class="px-4 py-6">
+      <!-- Tab Content -->
+      <div class="py-2">
+        <!-- Details Tab -->
+        <div *ngIf="activeTab === 'details'">
+          <app-details-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-details-tab>
+        </div>
+
+        <!-- Profile Limit Tab -->
+        <div *ngIf="activeTab === 'profile-limit'">
+          <app-profile-limit-tab [userIdentity]="userId" [isLoading]="isLoading"></app-profile-limit-tab>
+        </div>
+
+        <!-- KYC Info Tab -->
+        <div *ngIf="activeTab === 'kyc-info'">
+          <app-kyc-info-tab [userIdentity]="userId" [isLoading]="isLoading"></app-kyc-info-tab>
+        </div>
+
+        <!-- Device Info Tab -->
+        <div *ngIf="activeTab === 'device-info'">
+          <app-device-info-tab [userIdentity]="userId" [isLoading]="isLoading"></app-device-info-tab>
+        </div>
+
+        <!-- Transaction History Tab -->
+        <div *ngIf="activeTab === 'transaction-history'">
+          <app-transaction-history-tab [userIdentity]="userId" [isLoading]="isLoading"></app-transaction-history-tab>
+        </div>
+
+        <!-- Operator Activity Tab -->
+        <div *ngIf="activeTab === 'operator-activity'">
+          <app-operator-activity-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-operator-activity-tab>
+        </div>
+
+        <!-- Tokenization Info Tab -->
+        <div *ngIf="activeTab === 'tokenization-info'">
+          <app-tokenization-info-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-tokenization-info-tab>
+        </div>
+
+        <!-- Block Status Tab -->
+        <div *ngIf="activeTab === 'block-status'">
+          <app-block-status-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-block-status-tab>
+        </div>
+
+        <!-- Reset PIN History Tab -->
+        <div *ngIf="activeTab === 'reset-pin-history'">
+          <app-reset-pin-history-tab [userIdentity]="userId" [isLoading]="isLoading"></app-reset-pin-history-tab>
+        </div>
+      </div>
+    </ng-container>
+
     <!-- Loading Skeleton for Tab Content -->
-    <div *ngIf="isLoading" class="bg-white rounded-lg p-6 shadow-sm">
-      <!-- Details Tab Skeleton -->
-      <div *ngIf="activeTab === 'details'" class="grid grid-cols-2 gap-8">
-        <!-- Left Column Skeleton -->
-        <div class="space-y-6">
-          <div *ngFor="let i of [1,2,3,4,5,6]" class="space-y-2">
-            <p-skeleton width="8rem" height="1rem" styleClass="mb-2"></p-skeleton>
-            <p-skeleton width="12rem" height="1.5rem"></p-skeleton>
-          </div>
-        </div>
-        <!-- Right Column Skeleton -->
-        <div class="space-y-6">
-          <div *ngFor="let i of [1,2,3,4,5,6]" class="space-y-2">
-            <p-skeleton width="8rem" height="1rem" styleClass="mb-2"></p-skeleton>
-            <p-skeleton width="12rem" height="1.5rem"></p-skeleton>
-          </div>
+    <div *ngIf="isLoading" class="tab-skeleton">
+      <!-- Tab Navigation Skeleton -->
+      <div class="bg-white border-b border-gray-200 px-3 py-2 rounded-lg">
+        <div class="flex space-x-2 overflow-x-auto pb-2">
+          <p-skeleton width="6rem" height="2.5rem" borderRadius="0.5rem" *ngFor="let i of [1,2,3,4,5,6,7,8,9]"></p-skeleton>
         </div>
       </div>
 
-      <!-- Table Tab Skeleton (for transaction history, profile limits, etc.) -->
-      <div *ngIf="activeTab !== 'details'" class="space-y-4">
-        <!-- Table Header Skeleton -->
-        <div class="grid grid-cols-5 gap-4 p-4 border-b">
-          <p-skeleton width="6rem" height="1.2rem" *ngFor="let col of [1,2,3,4,5]"></p-skeleton>
-        </div>
-        <!-- Table Rows Skeleton -->
-        <div *ngFor="let row of [1,2,3,4,5,6]" class="grid grid-cols-5 gap-4 p-4 border-b border-gray-100">
-          <p-skeleton width="5rem" height="1rem" *ngFor="let col of [1,2,3,4,5]"></p-skeleton>
-        </div>
-        <!-- Pagination Skeleton -->
-        <div class="flex justify-between items-center mt-6">
-          <p-skeleton width="8rem" height="1rem"></p-skeleton>
-          <div class="flex space-x-2">
-            <p-skeleton width="2rem" height="2rem" shape="circle" *ngFor="let page of [1,2,3,4,5]"></p-skeleton>
+      <!-- Tab Content Skeleton -->
+      <div class="bg-white rounded-lg p-6 shadow-sm">
+        <!-- Details Tab Skeleton -->
+        <div class="grid grid-cols-2 gap-8">
+          <!-- Left Column Skeleton -->
+          <div class="space-y-6">
+            <div *ngFor="let i of [1,2,3,4,5,6]" class="space-y-2">
+              <p-skeleton width="8rem" height="1rem" styleClass="mb-2"></p-skeleton>
+              <p-skeleton width="12rem" height="1.5rem"></p-skeleton>
+            </div>
           </div>
-          <p-skeleton width="6rem" height="1rem"></p-skeleton>
+          <!-- Right Column Skeleton -->
+          <div class="space-y-6">
+            <div *ngFor="let i of [1,2,3,4,5,6]" class="space-y-2">
+              <p-skeleton width="8rem" height="1rem" styleClass="mb-2"></p-skeleton>
+              <p-skeleton width="12rem" height="1.5rem"></p-skeleton>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-
-    <!-- Actual Tab Content -->
-    <div *ngIf="!isLoading">
-      <!-- Details Tab -->
-      <app-details-tab *ngIf="activeTab === 'details'" [userDetails]="userDetails" [isLoading]="isLoading">
-      </app-details-tab>
-
-      <!-- Profile Limit Tab -->
-      <app-profile-limit-tab *ngIf="activeTab === 'profile-limit'" [userIdentity]="userId" [isLoading]="isLoading">
-      </app-profile-limit-tab>
-
-      <!-- KYC Info Tab -->
-      <app-kyc-info-tab *ngIf="activeTab === 'kyc-info'" [userIdentity]="userId" [isLoading]="isLoading">
-      </app-kyc-info-tab>
-
-      <!-- Device Info Tab -->
-      <app-device-info-tab *ngIf="activeTab === 'device-info'" [userIdentity]="userId" [isLoading]="isLoading">
-      </app-device-info-tab>
-
-      <!-- Transaction History Tab -->
-      <app-transaction-history-tab *ngIf="activeTab === 'transaction-history'" [userIdentity]="userId"
-        [isLoading]="isLoading">
-      </app-transaction-history-tab>
-
-      <!-- Operator Activity Tab -->
-      <app-operator-activity-tab *ngIf="activeTab === 'operator-activity'" [userDetails]="userDetails"
-        [isLoading]="isLoading">
-      </app-operator-activity-tab>
-
-      <!-- Tokenization Info Tab -->
-      <app-tokenization-info-tab *ngIf="activeTab === 'tokenization-info'" [userDetails]="userDetails"
-        [isLoading]="isLoading">
-      </app-tokenization-info-tab>
-
-      <!-- Block Status Tab -->
-      <app-block-status-tab *ngIf="activeTab === 'block-status'" [userDetails]="userDetails" [isLoading]="isLoading">
-      </app-block-status-tab>
-
-      <!-- Reset PIN History Tab -->
-      <app-reset-pin-history-tab *ngIf="activeTab === 'reset-pin-history'" [userIdentity]="userId"
-        [isLoading]="isLoading">
-      </app-reset-pin-history-tab>
     </div>
   </div>
 </div>

@@ -14,7 +14,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   userId: string = '';
   userType: string = '';
   userDetails!: UserDetails;
-  activeTab: string = 'details';
+  activeIndex: number = 0;
   showBalance: boolean = false;
   balanceTimeout: any;
   balanceAmount: string = '0.00';
@@ -22,17 +22,22 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   shouldAnimate: boolean = false;
   isLoading: boolean = true;
 
-  tabs = [
-    { id: 'details', label: 'Details', active: true },
-    { id: 'profile-limit', label: 'Profile Limit', active: false },
-    { id: 'kyc-info', label: 'KYC Info', active: false },
-    { id: 'device-info', label: 'Device Info', active: false },
-    { id: 'transaction-history', label: 'Transaction History', active: false },
-    { id: 'operator-activity', label: 'Operator Activity', active: false },
-    { id: 'tokenization-info', label: 'Tokenization Info', active: false },
-    { id: 'block-status', label: 'Block Status', active: false },
-    { id: 'reset-pin-history', label: 'Reset PIN History', active: false }
+  scrollableTabs = [
+    { id: 'details', title: 'Details', content: 'details' },
+    { id: 'profile-limit', title: 'Profile Limit', content: 'profile-limit' },
+    { id: 'kyc-info', title: 'KYC Info', content: 'kyc-info' },
+    { id: 'device-info', title: 'Device Info', content: 'device-info' },
+    { id: 'transaction-history', title: 'Transaction History', content: 'transaction-history' },
+    { id: 'operator-activity', title: 'Operator Activity', content: 'operator-activity' },
+    { id: 'tokenization-info', title: 'Tokenization Info', content: 'tokenization-info' },
+    { id: 'block-status', title: 'Block Status', content: 'block-status' },
+    { id: 'reset-pin-history', title: 'Reset PIN History', content: 'reset-pin-history' },
   ];
+
+  // Keep the old activeTab for backward compatibility with existing tab components
+  get activeTab(): string {
+    return this.scrollableTabs[this.activeIndex]?.content || 'details';
+  }
 
   unsubscribe$ = new Subject<boolean>();
 
@@ -47,6 +52,9 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
       this.userType = params['type'];
       this.loadUserDetails();
     });
+
+    // Initialize the first tab as active
+    this.activeIndex = 0;
   }
 
   ngOnDestroy(): void {
@@ -77,10 +85,30 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   }
 
   setActiveTab(tabId: string): void {
-    this.activeTab = tabId;
-    this.tabs.forEach(tab => {
-      tab.active = tab.id === tabId;
-    });
+    const tabIndex = this.scrollableTabs.findIndex(tab => tab.id === tabId);
+    if (tabIndex >= 0) {
+      this.activeIndex = tabIndex;
+      this.scrollActiveTabIntoView();
+    }
+  }
+
+  onTabChange(event: any): void {
+    this.activeIndex = event.index;
+    this.scrollActiveTabIntoView();
+  }
+
+  private scrollActiveTabIntoView(): void {
+    setTimeout(() => {
+      // Find the active button using the new structure
+      const buttons = document.querySelectorAll('button');
+      const activeButton = Array.from(buttons).find(btn =>
+        btn.classList.contains('bg-blue-500') || btn.textContent?.trim() === this.scrollableTabs[this.activeIndex]?.title
+      );
+
+      if (activeButton) {
+        activeButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }, 100);
   }
 
   toggleBalance(): void {
