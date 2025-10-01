@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewEncapsulation, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CustomerCareService } from '../customer-care.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -10,7 +10,9 @@ import { UserDetails, UserDetailsResponse } from './user-details-response.interf
   styleUrls: ['./user-details.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class UserDetailsComponent implements OnInit, OnDestroy {
+export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('tabContainer') tabContainer!: ElementRef<HTMLDivElement>;
+
   userId: string = '';
   userType: string = '';
   userDetails!: UserDetails;
@@ -24,6 +26,13 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   showWalletBalancesModal: boolean = false;
   walletBalances: any[] = [];
   cbsAccountBalance: number = 0;
+  canScrollLeft: boolean = false;
+  canScrollRight: boolean = false;
+
+  // Track all timeouts for cleanup
+  private scrollTimeouts: Set<any> = new Set();
+  private resizeListener?: () => void;
+  private scrollListener?: () => void;
 
   scrollableTabs = [
     { id: 'details', title: 'Details', content: 'details' },
@@ -50,7 +59,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
     return this.formatBalanceForButton(parseFloat(this.balanceAmount));
   }
 
-  // Format balance with abbreviations (K, M, B, T) for large numbers
+  // Format balance with abbreviations (K, L, M, B, T) for large numbers
   private formatBalanceForButton(amount: number): string {
     const absAmount = Math.abs(amount);
 
@@ -61,7 +70,12 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
 
     // Hundreds of thousands to less than a million (use K for cleaner display)
     if (absAmount < 1000000) {
-      return (amount / 1000).toFixed(1) + ' K';
+      return (amount / 1000).toFixed(2) + ' K';
+    }
+
+    // Lac (L)
+    if (absAmount < 100000000) {
+      return (amount / 100000).toFixed(2) + ' L';
     }
 
     // Millions (M)
@@ -86,24 +100,62 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.route.params.subscribe(params => {
-      this.userId = params['userIdentity'];
-      this.userType = params['type'];
-      this.loadUserDetails();
-    });
+    this.route.params
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(params => {
+        this.userId = params['userIdentity'];
+        this.userType = params['type'];
+        this.loadUserDetails();
+      });
 
     // Initialize the first tab as active
     this.activeIndex = 0;
   }
 
+  ngAfterViewInit(): void {
+    // Initial update with longer delay to ensure DOM is fully rendered
+    const timeout = setTimeout(() => {
+      this.updateScrollButtons();
+      // Update again after a slightly longer delay to catch any late rendering
+      const timeout2 = setTimeout(() => this.updateScrollButtons(), 200);
+      this.scrollTimeouts.add(timeout2);
+    }, 300);
+    this.scrollTimeouts.add(timeout);
+
+    // Add resize listener to update scroll buttons on window resize
+    this.resizeListener = () => this.updateScrollButtons();
+    window.addEventListener('resize', this.resizeListener);
+
+    // Add scroll listener to update scroll buttons on scroll
+    if (this.tabContainer) {
+      this.scrollListener = () => this.updateScrollButtons();
+      this.tabContainer.nativeElement.addEventListener('scroll', this.scrollListener);
+    }
+  }
+
   ngOnDestroy(): void {
+    // Clear balance timeout
     if (this.balanceTimeout) {
       clearTimeout(this.balanceTimeout);
+      this.balanceTimeout = null;
+    }
+
+    // Clear all scroll-related timeouts
+    this.scrollTimeouts.forEach(timeout => clearTimeout(timeout));
+    this.scrollTimeouts.clear();
+
+    // Remove event listeners
+    if (this.resizeListener) {
+      window.removeEventListener('resize', this.resizeListener);
+    }
+    if (this.scrollListener && this.tabContainer) {
+      this.tabContainer.nativeElement.removeEventListener('scroll', this.scrollListener);
     }
 
     // Clear the cached balance data for this user
     this.customerCareService.clearBalanceCache(this.userId);
 
+    // Unsubscribe from all observables
     this.unsubscribe$.next(true);
     this.unsubscribe$.complete();
   }
@@ -118,10 +170,18 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
             this.userDetails = response.data || {};
           }
           this.isLoading = false;
+
+          // Update scroll buttons after loading completes and tabs are visible
+          const timeout = setTimeout(() => this.updateScrollButtons(), 100);
+          this.scrollTimeouts.add(timeout);
         },
         error: (err) => {
           console.error('Error fetching user details:', err);
           this.isLoading = false;
+
+          // Update scroll buttons even on error
+          const timeout = setTimeout(() => this.updateScrollButtons(), 100);
+          this.scrollTimeouts.add(timeout);
         }
       });
   }
@@ -131,17 +191,20 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
     if (tabIndex >= 0) {
       this.activeIndex = tabIndex;
       this.scrollActiveTabIntoView();
+      const timeout = setTimeout(() => this.updateScrollButtons(), 300);
+      this.scrollTimeouts.add(timeout);
     }
   }
 
   onTabChange(event: any): void {
     this.activeIndex = event.index;
     this.scrollActiveTabIntoView();
+    const timeout = setTimeout(() => this.updateScrollButtons(), 300);
+    this.scrollTimeouts.add(timeout);
   }
 
   private scrollActiveTabIntoView(): void {
-    setTimeout(() => {
-      // Find the active button using the new structure
+    const timeout = setTimeout(() => {
       const buttons = document.querySelectorAll('button');
       const activeButton = Array.from(buttons).find(btn =>
         btn.classList.contains('bg-blue-500') || btn.textContent?.trim() === this.scrollableTabs[this.activeIndex]?.title
@@ -151,6 +214,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
         activeButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }
     }, 100);
+    this.scrollTimeouts.add(timeout);
   }
 
   toggleBalance(): void {
@@ -241,5 +305,40 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
     this.showWalletBalancesModal = false;
     this.walletBalances = [];
     this.cbsAccountBalance = 0;
+  }
+
+  // Tab scroll functionality
+  scrollTabsLeft(): void {
+    if (this.tabContainer) {
+      const container = this.tabContainer.nativeElement;
+      container.scrollBy({ left: -200, behavior: 'smooth' });
+      const timeout = setTimeout(() => this.updateScrollButtons(), 300);
+      this.scrollTimeouts.add(timeout);
+    }
+  }
+
+  scrollTabsRight(): void {
+    if (this.tabContainer) {
+      const container = this.tabContainer.nativeElement;
+      container.scrollBy({ left: 200, behavior: 'smooth' });
+      const timeout = setTimeout(() => this.updateScrollButtons(), 300);
+      this.scrollTimeouts.add(timeout);
+    }
+  }
+
+  updateScrollButtons(): void {
+    if (this.tabContainer) {
+      const container = this.tabContainer.nativeElement;
+      this.canScrollLeft = container.scrollLeft > 0;
+      this.canScrollRight = container.scrollLeft < (container.scrollWidth - container.clientWidth);
+    }
+  }
+
+  // Helper method to safely clear a timeout and remove it from the set
+  private clearTrackedTimeout(timeout: any): void {
+    if (timeout) {
+      clearTimeout(timeout);
+      this.scrollTimeouts.delete(timeout);
+    }
   }
 }

@@ -47,19 +47,42 @@
   <!-- Custom Button-style Tab Navigation -->
   <div class="px-4 py-1">
     <ng-container *ngIf="!isLoading">
-      <!-- Custom Tab Navigation -->
-      <div class="bg-white border-b border-gray-200 px-3 py-2 rounded-lg">
-        <div class="flex overflow-x-auto gap-1 py-2 custom-tab-scroll">
+      <!-- Custom Tab Navigation with Scroll Buttons -->
+      <div class="bg-white border-b border-gray-200 px-2 py-2 rounded-lg">
+        <div class="flex items-center gap-2">
+          <!-- Left Scroll Button -->
           <button
-            *ngFor="let tab of scrollableTabs; let i = index"
-            (click)="setActiveTab(tab.id)"
-            [ngClass]="{
-              'bg-primary border-primary text-white shadow-lg transform -translate-y-0.5': activeIndex === i,
-              'bg-white border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 hover:text-gray-700 hover:shadow-sm': activeIndex !== i
-            }"
-            class="px-3 py-2 mx-1 text-sm font-medium whitespace-nowrap transition-all duration-200 border rounded-md cursor-pointer inline-block text-center min-w-fit md:px-4 md:py-2.5"
-            type="button">
-            {{ tab.title }}
+            pButton
+            type="button"
+            icon="pi pi-chevron-left"
+            class="p-button-text p-button-sm flex-shrink-0"
+            (click)="scrollTabsLeft()"
+            [disabled]="!canScrollLeft">
+          </button>
+
+          <!-- Tab Container -->
+          <div class="flex overflow-x-hidden gap-1 py-2 custom-tab-container flex-1" #tabContainer>
+            <button
+              *ngFor="let tab of scrollableTabs; let i = index"
+              (click)="setActiveTab(tab.id)"
+              [ngClass]="{
+                'bg-primary border-primary text-white shadow-lg transform -translate-y-0.5': activeIndex === i,
+                'bg-white border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 hover:text-gray-700 hover:shadow-sm': activeIndex !== i
+              }"
+              class="px-3 py-2 mx-1 text-sm font-medium whitespace-nowrap transition-all duration-200 border rounded-md cursor-pointer inline-block text-center min-w-fit"
+              type="button">
+              {{ tab.title }}
+            </button>
+          </div>
+
+          <!-- Right Scroll Button -->
+          <button
+            pButton
+            type="button"
+            icon="pi pi-chevron-right"
+            class="p-button-text p-button-sm flex-shrink-0"
+            (click)="scrollTabsRight()"
+            [disabled]="!canScrollRight">
           </button>
         </div>
       </div>

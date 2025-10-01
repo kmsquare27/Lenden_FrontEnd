@@ -18,7 +18,7 @@
 
 /* Balance Button with Fixed Width */
 .balance-button {
-  min-width: 130px !important;
+  min-width: 140px !important;
 
   ::ng-deep .p-button-label {
     font-family: 'Courier New', Courier, monospace;
@@ -27,62 +27,20 @@
   }
 }
 
-/* Custom scrollbar for tab navigation */
-.custom-tab-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: #d9dce1 #f3f4f6;
+/* Custom tab container - hide scrollbar */
+.custom-tab-container {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scroll-behavior: smooth;
 }
 
-.custom-tab-scroll::-webkit-scrollbar {
-  height: 4px;
-}
-
-.custom-tab-scroll::-webkit-scrollbar-track {
-  background: #f3f4f6;
-  border-radius: 0.125rem;
-}
-
-.custom-tab-scroll::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 0.125rem;
-}
-
-.custom-tab-scroll::-webkit-scrollbar-thumb:hover {
-  background: #b1b7c1;
+.custom-tab-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 /* Additional button focus states */
-.custom-tab-scroll button:focus {
+.custom-tab-container button:focus {
   @apply outline-none ring-2 ring-primary ring-opacity-50;
 }
 
 /* Removed all PrimeNG TabView overrides since we're using custom buttons now */
-
-/* Wallet Balances Dialog Styles */
-// ::ng-deep .wallet-balances-dialog {
-//   .p-dialog-header {
-//     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-//     color: white;
-//     border-radius: 0.5rem 0.5rem 0 0;
-//     padding: 1.25rem 1.5rem;
-
-//     .p-dialog-header-icon {
-//       color: white;
-
-//       &:hover {
-//         background-color: rgba(255, 255, 255, 0.1);
-//       }
-//     }
-//   }
-
-//   .p-dialog-content {
-//     padding: 1.5rem;
-//     max-height: 70vh;
-//     overflow-y: auto;
-//   }
-
-//   .p-dialog-footer {
-//     padding: 1rem 1.5rem;
-//     border-top: 1px solid #e5e7eb;
-//   }
-// }
