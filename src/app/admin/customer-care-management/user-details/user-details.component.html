@@ -119,6 +119,11 @@
           <app-operator-activity-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-operator-activity-tab>
         </div>
 
+        <!-- Complain Info Tab -->
+        <div *ngIf="activeTab === 'complain-info'">
+          <app-complain-info-tab [userIdentity]="userId" [isLoading]="isLoading"></app-complain-info-tab>
+        </div>
+
         <!-- Tokenization Info Tab -->
         <div *ngIf="activeTab === 'tokenization-info'">
           <app-tokenization-info-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-tokenization-info-tab>
@@ -126,7 +131,7 @@
 
         <!-- Block Status Tab -->
         <div *ngIf="activeTab === 'block-status'">
-          <app-block-status-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-block-status-tab>
+          <app-block-status-tab [userDetails]="userDetails" [userIdentity]="userId" [isLoading]="isLoading"></app-block-status-tab>
         </div>
 
         <!-- Reset PIN History Tab -->
