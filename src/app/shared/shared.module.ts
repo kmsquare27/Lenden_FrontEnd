@@ -14,6 +14,7 @@ import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.com
 import { DateTimeDisplayComponent } from './components/date-time-display/date-time-display.component';
 import { RemarksDisplayComponent } from './components/remarks-display/remarks-display.component';
 import { TableSkeletonComponent } from './components/table-skeleton/table-skeleton.component';
+import { EnterSubmitDirective } from './directives/enter-submit.directive';
 
 @NgModule({
   declarations: [
@@ -28,6 +29,7 @@ import { TableSkeletonComponent } from './components/table-skeleton/table-skelet
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
     TableSkeletonComponent,
+    EnterSubmitDirective
   ],
   imports: [UIComponentModule, CommonModule, BreadcrumbModule],
   exports: [
@@ -38,6 +40,7 @@ import { TableSkeletonComponent } from './components/table-skeleton/table-skelet
     SafeHtmlPipePipe,
     CameltoTitleCasePipe,
     TruncateCopyDirective,
+    EnterSubmitDirective,
     TooltipTextComponent,
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
