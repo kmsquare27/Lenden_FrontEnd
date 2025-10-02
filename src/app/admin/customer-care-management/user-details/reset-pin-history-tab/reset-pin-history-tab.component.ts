@@ -60,15 +60,14 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
           this.isDataLoading = false;
           if (
             response &&
-            response.body &&
-            response.body.responseCode === 'S100000'
+            response.responseCode === 'S100000'
           ) {
-            this.pinResetHistory = response.body.data?.data || [];
-            this.totalRecords = response.body.data?.totalItems || 0;
+            this.pinResetHistory = response.data?.data || [];
+            this.totalRecords = response.data?.totalItems || 0;
           } else {
             this.hasError = true;
             this.errorMessage =
-              response.body?.responseMessage ||
+              response?.responseMessage ||
               'Failed to load PIN reset history';
             this.pinResetHistory = [];
             this.totalRecords = 0;
@@ -82,8 +81,8 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
             'An error occurred while loading PIN reset history';
           this.pinResetHistory = [];
           this.totalRecords = 0;
-          console.error('PIN reset history error:', error);
-          this.alertService.showErrorMessage(this.errorMessage);
+          // console.error('PIN reset history error:', error);
+          // this.alertService.showErrorMessage(this.errorMessage);
         },
       });
   }
@@ -123,8 +122,8 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
           this.isResettingPin = false;
           if (
             response &&
-            response.body &&
-            response.body.responseCode === 'S100000'
+            response &&
+            response.responseCode === 'S100000'
           ) {
             this.alertService.showSuccessMessage(
               'PIN reset request submitted successfully'
@@ -133,7 +132,7 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
             this.loadPinResetHistory();
           } else {
             this.alertService.showErrorMessage(
-              response.body?.responseMessage || 'Failed to reset PIN'
+              response?.responseMessage || 'Failed to reset PIN'
             );
           }
         },

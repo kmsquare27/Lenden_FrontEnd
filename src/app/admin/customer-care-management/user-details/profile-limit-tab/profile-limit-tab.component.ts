@@ -98,12 +98,12 @@ export class ProfileLimitTabComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.isDataLoading = false;
 
-          if (response.body && response.body.responseCode === 'S100000') {
-            this.profileLimitData = response.body.data || { daily: [], monthly: [] };
+          if (response && response.responseCode === 'S100000') {
+            this.profileLimitData = response.data || { daily: [], monthly: [] };
             this.updateCurrentLimits();
           } else {
             this.hasError = true;
-            this.errorMessage = response.body?.responseMessage || 'Failed to load profile limits';
+            this.errorMessage = response?.responseMessage || 'Failed to load profile limits';
             this.alertService.showErrorMessage(this.errorMessage);
           }
         },
@@ -113,8 +113,8 @@ export class ProfileLimitTabComponent implements OnInit, OnDestroy {
           this.errorMessage = 'An error occurred while loading profile limits';
           this.profileLimitData = { daily: [], monthly: [] };
           this.currentLimits = [];
-          console.error('Profile limits error:', error);
-          this.alertService.showErrorMessage(this.errorMessage);
+          // console.error('Profile limits error:', error);
+          // this.alertService.showErrorMessage(this.errorMessage);
         }
       });
   }

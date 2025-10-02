@@ -120,14 +120,14 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.isDataLoading = false;
 
-          if (response.body && response.body.responseCode === 'S100000') {
-            this.kycData = response.body.data || {};
+          if (response && response.responseCode === 'S100000') {
+            this.kycData = response.data || {};
             this.kycRequests = this.kycData.kycRequestResponse?.data || [];
             this.totalRecords = this.kycData.kycRequestResponse?.totalItems || 0;
             this.currentPage = this.kycData.kycRequestResponse?.currentPage || 1;
           } else {
             this.hasError = true;
-            this.errorMessage = response.body?.responseMessage || 'Failed to load KYC information';
+            this.errorMessage = response?.responseMessage || 'Failed to load KYC information';
             this.alertService.showErrorMessage(this.errorMessage);
           }
         },
