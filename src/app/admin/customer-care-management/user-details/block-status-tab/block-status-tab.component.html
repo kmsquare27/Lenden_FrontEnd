@@ -1,9 +1,96 @@
 <div class="bg-white rounded-lg shadow-sm">
-  <div class="p-6">
-    <div class="text-center py-12">
-      <i class="fi fi-tr-audit text-[2.5rem] mb-4 text-gray-400"></i>
-      <h3 class="text-lg font-medium text-gray-900 mb-2">Block Status Content</h3>
-      <p class="text-gray-500">This section is under development.</p>
+  <div class="p-3">
+
+    <!-- Loading State -->
+    <div *ngIf="isDataLoading" class="text-center py-8">
+      <div class="flex items-center justify-center">
+        <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mr-3"></i>
+        <span class="text-gray-600">Loading block status...</span>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="hasError && !isDataLoading" class="text-center py-8">
+      <div class="flex flex-col items-center justify-center">
+        <i class="pi pi-exclamation-triangle text-3xl text-red-400 mb-3"></i>
+        <p class="text-red-500 text-lg mb-2">Error Loading Block Status</p>
+        <p class="text-gray-400 text-sm mb-4">{{ errorMessage }}</p>
+        <button type="button" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+          (click)="retryLoad()">
+          <i class="pi pi-refresh mr-2"></i>
+          Retry
+        </button>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div *ngIf="!isDataLoading && !hasError" class="overflow-hidden">
+      <p-table [value]="unblockList" [loading]="isDataLoading" [lazy]="true"
+        [lazyLoadOnInit]="false" [paginator]="true" [scrollable]="true" scrollHeight="400px"
+        [rows]="rows" [totalRecords]="totalRecords" [first]="first"
+        [rowsPerPageOptions]="[10, 20, 30, 50]" (onLazyLoad)="onPageChange($event)">
+
+        <ng-template pTemplate="header">
+          <tr class="!bg-[#E7EBF8]">
+            <th class="min-w-[120px]">Block Type</th>
+            <th class="min-w-[150px]">Block Reason</th>
+            <th class="min-w-[130px]">Block Date</th>
+            <th class="min-w-[100px]">Status</th>
+            <th class="min-w-[130px]">Unblock Date</th>
+            <th class="min-w-[150px]">Unblock Reason</th>
+            <th class="min-w-[120px]">Requested By</th>
+            <th class="min-w-[120px]">Approved By</th>
+            <th class="min-w-[200px]">Comments</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-item>
+          <tr>
+            <td class="min-w-[120px]">
+              <span class="font-medium">{{ item.blockType || 'N/A' }}</span>
+            </td>
+            <td class="min-w-[150px]">{{ item.blockReason || 'N/A' }}</td>
+            <td class="min-w-[130px]">{{ formatDate(item.blockDate) }}</td>
+            <td class="min-w-[100px]">
+              <span [ngClass]="'badge ' + getStatusBadgeClass(item.blockStatus)"
+                class="px-2 py-1 rounded-full text-xs font-medium">
+                {{ item.blockStatus || 'N/A' }}
+              </span>
+            </td>
+            <td class="min-w-[130px]">{{ formatDate(item.unblockDate) }}</td>
+            <td class="min-w-[150px]">{{ item.unblockReason || 'N/A' }}</td>
+            <td class="min-w-[120px]">{{ item.requestedBy || 'N/A' }}</td>
+            <td class="min-w-[120px]">{{ item.approvedBy || 'N/A' }}</td>
+            <td class="min-w-[200px]">
+              <span class="text-sm">{{ item.comments || 'N/A' }}</span>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="9" class="text-center py-8">
+              <div class="flex flex-col items-center justify-center">
+                <i class="fi fi-tr-audit text-3xl text-gray-400 mb-3"></i>
+                <p class="text-gray-500 text-lg">No block status records found</p>
+                <p class="text-gray-400 text-sm">No block or unblock records are available for this user.</p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="loadingbody">
+          <tr>
+            <td colspan="9" class="text-center py-8">
+              <div class="flex items-center justify-center">
+                <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mr-3"></i>
+                <span class="text-gray-600">Loading block status records...</span>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+      </p-table>
     </div>
   </div>
 </div>
