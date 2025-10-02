@@ -20,6 +20,7 @@ import { KeyFilterModule } from 'primeng/keyfilter';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { SkeletonModule } from 'primeng/skeleton';
 import { DialogModule } from 'primeng/dialog';
+import { ComplainInfoTabComponent } from './user-details/complain-info-tab/complain-info-tab.component';
 
 @NgModule({
    declarations: [
@@ -34,7 +35,8 @@ import { DialogModule } from 'primeng/dialog';
     OperatorActivityTabComponent,
     TokenizationInfoTabComponent,
     BlockStatusTabComponent,
-    ResetPinHistoryTabComponent
+    ResetPinHistoryTabComponent,
+    ComplainInfoTabComponent
   ],
   imports: [
     CommonModule,

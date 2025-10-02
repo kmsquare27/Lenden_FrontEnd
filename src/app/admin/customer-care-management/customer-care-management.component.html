@@ -1,4 +1,4 @@
-<div class="card flex flex-row gap-1 p-3 rounded-lg">
+<div class="card flex flex-row gap-1 p-3 rounded-lg" enterSubmit>
   <div class="flex flex-1 border border-gray-300 rounded mr-6">
     <p-dropdown [options]="userTypes" optionLabel="label" optionValue="value"
       placeholder="User type" styleClass="min-w-[180px] border-0 rounded-l"
@@ -10,7 +10,7 @@
           (ngModelChange)="queryModel.userIdentity = $event" />
   </div>
 
-  <button type="button" pButton class="p-button-sm p-button-primary min-w-28" label="Search"
+  <button type="submit" pButton class="p-button-sm p-button-primary min-w-28" label="Search"
     icon="pi pi-search" (click)="onSearch($event)"></button>
   <button type="button" pButton class="p-button-sm p-button-outlined min-w-28"
     label="Advance Filter" icon="pi pi-sliders-h" (click)="op.toggle($event)"></button>
