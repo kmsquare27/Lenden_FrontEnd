@@ -1,0 +1,182 @@
+<div class="bg-white rounded-lg shadow-sm">
+  <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
+    <h4 class="text-lg font-semibold text-gray-800">Complaint Information</h4>
+  </div>
+  <div class="p-3">
+    <!-- Complaint Information Content -->
+    <div *ngIf="!isDataLoading && !hasError">
+      <!-- Filters -->
+      <!-- <div class="mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <p-dropdown [options]="statusOptions"
+                       [(ngModel)]="filterOptions.status"
+                       optionLabel="label"
+                       optionValue="value"
+                       placeholder="Select Status"
+                       styleClass="w-full"
+                       appendTo="body">
+            </p-dropdown>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+            <p-dropdown [options]="categoryOptions"
+                       [(ngModel)]="filterOptions.category"
+                       optionLabel="label"
+                       optionValue="value"
+                       placeholder="Select Category"
+                       styleClass="w-full"
+                       appendTo="body">
+            </p-dropdown>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+            <p-dropdown [options]="priorityOptions"
+                       [(ngModel)]="filterOptions.priority"
+                       optionLabel="label"
+                       optionValue="value"
+                       placeholder="Select Priority"
+                       styleClass="w-full"
+                       appendTo="body">
+            </p-dropdown>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
+            <p-calendar [(ngModel)]="filterOptions.fromDate"
+                       dateFormat="dd-mm-yy"
+                       [showIcon]="true"
+                       placeholder="From Date"
+                       styleClass="w-full"
+                       appendTo="body">
+            </p-calendar>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
+            <p-calendar [(ngModel)]="filterOptions.toDate"
+                       dateFormat="dd-mm-yy"
+                       [showIcon]="true"
+                       placeholder="To Date"
+                       styleClass="w-full"
+                       appendTo="body">
+            </p-calendar>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button pButton type="button"
+                  class="p-button-sm p-button-primary"
+                  label="Apply Filters"
+                  icon="pi pi-search"
+                  (click)="applyFilters()">
+          </button>
+          <button pButton type="button"
+                  class="p-button-sm p-button-outlined"
+                  label="Clear"
+                  icon="pi pi-times"
+                  (click)="clearFilters()">
+          </button>
+        </div>
+      </div> -->
+
+      <!-- Data Table -->
+      <div *ngIf="complains && complains.length > 0; else noComplainData">
+        <p-table [value]="complains"
+                 [lazy]="true"
+                 [paginator]="true"
+                 [rows]="pageSize"
+                 [totalRecords]="totalRecords"
+                 [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+                 (onLazyLoad)="loadComplains($event)"
+                 [lazyLoadOnInit]="false"
+                 [scrollable]="true">
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Complain Ref No</th>
+              <th>Transaction Ref</th>
+              <th>Feature Name</th>
+              <th>Complaint Details</th>
+              <th>Status</th>
+              <th>Created By</th>
+              <th>Created Date</th>
+              <th>Action</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-complain>
+            <tr>
+              <td>
+                <span class="font-mono text-sm text-primary font-semibold">{{ complain.complainRefNo || 'N/A' }}</span>
+              </td>
+              <td>
+                <span class="font-mono text-sm">{{ complain.transactionRefNo || 'N/A' }}</span>
+              </td>
+              <td>
+                <span class="text-sm">{{ complain.transactionFeatureName || 'N/A' }}</span>
+              </td>
+              <td>
+                <div class="max-w-xs">
+                  <p class="text-sm text-gray-900 truncate">{{ complain.complainDetails || 'N/A' }}</p>
+                  <p class="text-xs text-gray-500 truncate" *ngIf="complain.complainRemarks">{{ complain.complainRemarks }}</p>
+                </div>
+              </td>
+              <td>
+                <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getStatusClasses(complain.complainStatus)">
+                  {{ complain.complainStatusDescription || 'N/A' }}
+                </span>
+              </td>
+              <td>
+                <span class="text-sm">{{ complain.createdBy || 'N/A' }}</span>
+              </td>
+              <td>
+                <span class="text-sm">{{ (complain.createdDate | date:'dd-MM-yyyy HH:mm') || 'N/A' }}</span>
+              </td>
+              <td>
+                <button pButton type="button"
+                        class="p-button-sm p-button-text p-button-primary"
+                        icon="pi pi-eye"
+                        pTooltip="View Details"
+                        (click)="viewComplainDetails(complain)">
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- No Data Template -->
+      <ng-template #noComplainData>
+        <div class="text-center py-12">
+          <i class="pi pi-inbox text-6xl text-gray-300 mb-4"></i>
+          <p class="text-gray-500 text-lg">No complaints found</p>
+          <p class="text-gray-400 text-sm mt-2">There are no complaints for this user</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isDataLoading" class="py-8">
+      <div class="flex flex-col items-center justify-center">
+        <!-- <p-progressSpinner styleClass="w-16 h-16"></p-progressSpinner> -->
+        <p class="text-gray-500 mt-4">Loading complaints...</p>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="hasError && !isDataLoading" class="text-center py-12">
+      <i class="pi pi-exclamation-triangle text-6xl text-red-400 mb-4"></i>
+      <p class="text-red-600 text-lg font-semibold">{{ errorMessage }}</p>
+      <button pButton type="button"
+              class="p-button-sm p-button-outlined mt-4"
+              label="Retry"
+              icon="pi pi-refresh"
+              (click)="loadComplains()">
+      </button>
+    </div>
+  </div>
+</div>
