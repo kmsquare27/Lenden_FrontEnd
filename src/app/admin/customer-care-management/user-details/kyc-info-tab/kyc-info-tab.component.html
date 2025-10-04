@@ -1,5 +1,150 @@
 <div class="bg-white rounded-lg shadow-sm">
   <div class="p-3">
+    <!-- Loading Skeleton -->
+    <div *ngIf="isDataLoading">
+      <!-- NID Information Skeleton -->
+      <div class="mb-2">
+        <!-- Header -->
+        <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
+          <p-skeleton width="150px" height="24px"></p-skeleton>
+        </div>
+        <!-- Content -->
+        <div class="bg-white border border-gray-200 rounded-lg rounded-t-none overflow-hidden">
+          <div class="divide-y divide-gray-100">
+            <div class="flex justify-between items-center px-3 py-2" *ngFor="let item of [1,2,3,4,5,6,7,8,9]">
+              <p-skeleton width="120px" height="20px"></p-skeleton>
+              <p-skeleton width="180px" height="20px"></p-skeleton>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address Information Skeleton -->
+      <div class="mb-2">
+        <!-- Header -->
+        <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
+          <p-skeleton width="180px" height="24px"></p-skeleton>
+        </div>
+        <!-- Content -->
+        <div class="bg-white border border-gray-200 rounded-lg rounded-t-none overflow-hidden">
+          <div class="divide-y divide-gray-100">
+            <!-- Permanent Address -->
+            <div class="px-3 py-2">
+              <div class="mb-2">
+                <p-skeleton width="160px" height="20px"></p-skeleton>
+              </div>
+              <div class="space-y-2 divide-y divide-gray-100">
+                <div class="flex justify-between items-center px-3" *ngFor="let item of [1,2,3,4]">
+                  <p-skeleton width="100px" height="18px"></p-skeleton>
+                  <p-skeleton width="200px" height="18px"></p-skeleton>
+                </div>
+              </div>
+            </div>
+            <!-- Present Address -->
+            <div class="px-3 py-2">
+              <div class="mb-2">
+                <p-skeleton width="140px" height="20px"></p-skeleton>
+              </div>
+              <div class="space-y-2 divide-y divide-gray-100">
+                <div class="flex justify-between items-center px-3" *ngFor="let item of [1,2,3,4]">
+                  <p-skeleton width="100px" height="18px"></p-skeleton>
+                  <p-skeleton width="200px" height="18px"></p-skeleton>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Uploaded Documents Skeleton -->
+      <div class="mb-2">
+        <!-- Header -->
+        <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
+          <p-skeleton width="180px" height="24px"></p-skeleton>
+        </div>
+        <!-- Content -->
+        <div class="flex gap-6 bg-white border border-gray-200 rounded-lg rounded-t-none p-4">
+          <!-- NID Front -->
+          <div class="text-center">
+            <div class="mb-3">
+              <p-skeleton width="80px" height="20px" styleClass="mx-auto"></p-skeleton>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-3 mb-3">
+              <p-skeleton width="250px" height="100px"></p-skeleton>
+            </div>
+          </div>
+          <!-- NID Back -->
+          <div class="text-center">
+            <div class="mb-3">
+              <p-skeleton width="80px" height="20px" styleClass="mx-auto"></p-skeleton>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-3 mb-3">
+              <p-skeleton width="250px" height="100px"></p-skeleton>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liveness Check & Verifications Skeleton -->
+      <div class="mb-2">
+        <!-- Header -->
+        <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
+          <p-skeleton width="250px" height="24px"></p-skeleton>
+        </div>
+        <!-- Content -->
+        <div class="flex gap-6 bg-white border border-gray-200 rounded-lg rounded-t-none p-4">
+          <!-- Live Selfie -->
+          <div class="text-center">
+            <div class="mb-3">
+              <p-skeleton width="90px" height="20px" styleClass="mx-auto"></p-skeleton>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-3 mb-3">
+              <p-skeleton width="250px" height="100px"></p-skeleton>
+            </div>
+          </div>
+          <!-- Signature -->
+          <div class="text-center">
+            <div class="mb-3">
+              <p-skeleton width="80px" height="20px" styleClass="mx-auto"></p-skeleton>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-3 mb-3">
+              <p-skeleton width="250px" height="100px"></p-skeleton>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KYC Requests Table Skeleton -->
+      <div class="mb-2">
+        <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
+          <!-- Table Header -->
+          <div class="bg-[#E7EBF8] px-3 py-3">
+            <div class="flex gap-4">
+              <p-skeleton width="120px" height="20px"></p-skeleton>
+              <p-skeleton width="100px" height="20px"></p-skeleton>
+              <p-skeleton width="150px" height="20px"></p-skeleton>
+              <p-skeleton width="120px" height="20px"></p-skeleton>
+              <p-skeleton width="100px" height="20px"></p-skeleton>
+              <p-skeleton width="100px" height="20px"></p-skeleton>
+            </div>
+          </div>
+          <!-- Table Rows -->
+          <div class="divide-y divide-gray-100">
+            <div class="px-3 py-3" *ngFor="let item of [1,2,3,4,5]">
+              <div class="flex gap-4">
+                <p-skeleton width="120px" height="18px"></p-skeleton>
+                <p-skeleton width="100px" height="18px"></p-skeleton>
+                <p-skeleton width="150px" height="18px"></p-skeleton>
+                <p-skeleton width="120px" height="18px"></p-skeleton>
+                <p-skeleton width="100px" height="18px"></p-skeleton>
+                <p-skeleton width="80px" height="24px" borderRadius="16px"></p-skeleton>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- KYC Information Content -->
     <div *ngIf="!isDataLoading && !hasError">
       <!-- NID Information Section -->
@@ -299,6 +444,3 @@
     </div>
   </div>
 </div>
-
-<!-- PrimeNG Image Menu -->
-<!-- <p-menu #imageMenu [model]="imageMenuItems" [popup]="true"></p-menu> -->
