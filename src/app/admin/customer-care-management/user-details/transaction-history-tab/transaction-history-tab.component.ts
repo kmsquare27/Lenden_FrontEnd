@@ -2,6 +2,11 @@ import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+const ITEMS_PER_PAGE = 10;
 
 @Component({
   selector: 'app-transaction-history-tab',
@@ -14,7 +19,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
   transactions: any[] = [];
   totalRecords: number = 0;
-  pageSize: number = 10;
+  pageSize: number = ITEMS_PER_PAGE;
   pageNumber: number = 0;
 
   isDataLoading: boolean = false;
@@ -25,8 +30,9 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
   filterOptions = {
     transactionType: '',
     status: '',
-    fromDate: null,
-    toDate: null
+    fromDate: null as any,
+    toDate: null as any,
+    transactionRef: ''
   };
 
   transactionTypes = [
@@ -50,7 +56,8 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
   constructor(
     private customerCareService: CustomerCareService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private commonService: CommonService
   ) { }
 
   ngOnInit(): void {
@@ -64,7 +71,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadTransactionHistory(event?: any): void {
+  loadTransactionHistory(event?: LazyLoadEvent): void {
     if (!this.userIdentity) {
       return;
     }
@@ -75,8 +82,8 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
     // Handle pagination from event
     if (event) {
-      this.pageNumber = event.first / event.rows;
-      this.pageSize = event.rows;
+      this.pageNumber = event.first! / event.rows!;
+      this.pageSize = event.rows!;
     }
 
     const queryParams = {
@@ -115,20 +122,39 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       });
   }
 
-  applyFilters(): void {
-    this.pageNumber = 0; // Reset to first page
+  protected onFilter(op: OverlayPanel, event: Event): void {
+    if (this.filterOptions?.fromDate && this.filterOptions?.toDate) {
+      this.filterOptions.fromDate = new Date(this.filterOptions.fromDate);
+      this.filterOptions.toDate = new Date(this.filterOptions.toDate);
+
+      this.filterOptions.fromDate = this.filterOptions.fromDate
+        ? this.filterOptions.fromDate.toISOString().split('T')[0]
+        : null;
+      this.filterOptions.toDate = this.filterOptions.toDate
+        ? this.filterOptions.toDate.toISOString().split('T')[0]
+        : null;
+    }
+
+    this.pageNumber = 0;
     this.loadTransactionHistory();
+    op.hide();
   }
 
-  clearFilters(): void {
+  protected onReset(op: OverlayPanel, event: Event): void {
     this.filterOptions = {
       transactionType: '',
       status: '',
       fromDate: null,
-      toDate: null
+      toDate: null,
+      transactionRef: ''
     };
     this.pageNumber = 0;
     this.loadTransactionHistory();
+    op.hide();
+  }
+
+  protected loadData(event: LazyLoadEvent): void {
+    this.loadTransactionHistory(event);
   }
 
   getStatusClasses(status: string): string {

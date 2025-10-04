@@ -1,151 +1,130 @@
-<div class="bg-white rounded-lg shadow-sm">
-  <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
-    <h4 class="text-lg font-semibold text-gray-800">Transaction History</h4>
-  </div>
-  <div class="p-3">
-    <!-- Transaction History Content -->
-    <div *ngIf="!isDataLoading && !hasError">
-      <!-- Filters -->
-      <!-- <div class="mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Transaction Type</label>
-            <p-dropdown [options]="transactionTypes"
-                       [(ngModel)]="filterOptions.transactionType"
-                       optionLabel="label"
-                       optionValue="value"
-                       placeholder="Select Type"
-                       styleClass="w-full">
-            </p-dropdown>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-            <p-dropdown [options]="statusOptions"
-                       [(ngModel)]="filterOptions.status"
-                       optionLabel="label"
-                       optionValue="value"
-                       placeholder="Select Status"
-                       styleClass="w-full" appendTo="body">
-            </p-dropdown>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
-            <p-calendar [(ngModel)]="filterOptions.fromDate"
-                       dateFormat="dd-mm-yy"
-                       [showIcon]="true"
-                       placeholder="From Date"
-                       styleClass="w-full" appendTo="body">
-            </p-calendar>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
-            <p-calendar [(ngModel)]="filterOptions.toDate"
-                       dateFormat="dd-mm-yy"
-                       [showIcon]="true"
-                       placeholder="To Date"
-                       styleClass="w-full">
-            </p-calendar>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2">
-          <button pButton type="button"
-                  class="p-button-sm p-button-primary"
-                  label="Apply Filters"
-                  icon="pi pi-search"
-                  (click)="applyFilters()">
-          </button>
-          <button pButton type="button"
-                  class="p-button-sm p-button-outlined"
-                  label="Clear"
-                  icon="pi pi-times"
-                  (click)="clearFilters()">
-          </button>
-        </div>
-      </div> -->
-
-      <!-- Data Table -->
-      <div *ngIf="transactions && transactions.length > 0; else noTransactionData">
-        <p-table [value]="transactions"
-                 [lazy]="true"
-                 [paginator]="true"
-                 [rows]="pageSize"
-                 [totalRecords]="totalRecords"
-                 [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-                 (onLazyLoad)="loadTransactionHistory($event)"
-                [lazyLoadOnInit]="false" [scrollable]="true">
-
-          <ng-template pTemplate="header">
-            <tr>
-              <th>Transaction Ref</th>
-              <th>Feature</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Date</th>
-              <th>From/To</th>
-              <th>Charge</th>
-            </tr>
-          </ng-template>
-
-          <ng-template pTemplate="body" let-transaction>
-            <tr>
-              <td>
-                <span class="font-mono text-sm">{{ transaction.transactionRef }}</span>
-              </td>
-              <td>
-                <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getTransactionTypeClasses(transaction.transactionFeatureName)">
-                  {{ transaction.transactionFeatureName }}
-                </span>
-              </td>
-              <td class="text-right">
-                <span class="font-semibold">৳ {{ transaction.transactionAmount | number:'1.2-4' }}</span>
-                <div *ngIf="transaction.grandTotal !== transaction.transactionAmount" class="text-xs text-gray-500">
-                  Total: ৳ {{ transaction.grandTotal | number:'1.2-4' }}
-                </div>
-              </td>
-              <td>
-                <span [class]="'px-2 py-1 text-xs font-medium rounded-full ' + getStatusClasses(transaction.transactionStatus)">
-                  {{ transaction.transactionStatus }}
-                </span>
-              </td>
-              <td>
-                <span>{{ transaction.transactionDateStr }}</span>
-              </td>
-              <td>
-                <div class="text-sm">
-                  <div><strong>From:</strong> {{ transaction.senderName }} ({{ transaction.fromWalletAccount }})</div>
-                  <div><strong>To:</strong> {{ transaction.receiverName }} ({{ transaction.toWalletAccount }})</div>
-                </div>
-              </td>
-              <td>
-                <span class="font-medium text-right">৳ {{ transaction.charge | number:'1.2-4' }}</span>
-              </td>
-            </tr>
-          </ng-template>
-
-          <ng-template pTemplate="emptymessage">
-            <tr>
-              <td colspan="7" class="text-center py-8">
-                <div>
-                  <i class="pi pi-search text-2xl text-gray-400 mb-2"></i>
-                  <p class="text-gray-500">No transactions found with current filters.</p>
-                </div>
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
-
-      <ng-template #noTransactionData>
-        <div class="text-center py-12">
-          <i class="fi fi-tr-audit text-[2.5rem] mb-4 text-gray-400"></i>
-          <h3 class="text-lg font-medium text-gray-900 mb-2">No Transaction History</h3>
-          <p class="text-gray-500">No transaction history available for this user.</p>
-        </div>
-      </ng-template>
+<div class="card p-3 pb-0 mb-0">
+  <section class="flex justify-between items-center mb-2">
+    <div class="text-left text-xl">
+      <h3>Transaction History</h3>
     </div>
-  </div>
+    <div class="flex flex-col sm:flex-row gap-2 text-right">
+      <button pButton icon="pi pi-filter" label="Filter"
+        class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
+      </button>
+    </div>
+  </section>
+
+  <!-- Loading Skeleton and Empty State -->
+  <app-table-skeleton
+    [isLoading]="isDataLoading"
+    [isEmpty]="!isDataLoading && (!transactions || transactions.length === 0)"
+    [rows]="10"
+    [columns]="7"
+    emptyIcon="pi pi-history"
+    emptyTitle="No Transactions Found"
+    emptyMessage="No transaction history available for this user.">
+  </app-table-skeleton>
+
+  <!-- Data Table -->
+  <p-table *ngIf="!isDataLoading && transactions && transactions.length > 0"
+    [value]="transactions" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" 
+    [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" 
+    [totalRecords]="totalRecords" [tableStyle]="{ 'min-width': '50rem' }" 
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Transaction Ref</th>
+        <th>Feature</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>From/To</th>
+        <th>Charge</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-transaction>
+      <tr>
+        <td class="min-w-[150px]">
+          <span [appTruncateCopy]="transaction?.transactionRef" [truncateLength]="30" class="font-mono text-sm"></span>
+        </td>
+        <td class="min-w-[150px]">
+          <span [ngClass]="getTransactionTypeClasses(transaction?.transactionFeatureName)"
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+            {{ transaction?.transactionFeatureName || 'N/A' }}
+          </span>
+        </td>
+        <td class="min-w-[120px] text-right">
+          <span class="font-semibold">৳ {{ transaction?.transactionAmount | number:'1.2-4' }}</span>
+          <div *ngIf="transaction?.grandTotal !== transaction?.transactionAmount" class="text-xs text-gray-500">
+            Total: ৳ {{ transaction?.grandTotal | number:'1.2-4' }}
+          </div>
+        </td>
+        <td class="min-w-[150px]">
+          <span [ngClass]="getStatusClasses(transaction?.transactionStatus)"
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+            {{ transaction?.transactionStatus || 'N/A' }}
+          </span>
+        </td>
+        <td class="min-w-[135px]">
+          <app-date-time-display [date]="transaction?.transactionDate || transaction?.transactionDateStr"></app-date-time-display>
+        </td>
+        <td class="min-w-[200px]">
+          <div class="text-sm">
+            <div><strong>From:</strong> {{ transaction?.senderName || '-' }} ({{ transaction?.fromWalletAccount || '-' }})</div>
+            <div><strong>To:</strong> {{ transaction?.receiverName || '-' }} ({{ transaction?.toWalletAccount || '-' }})</div>
+          </div>
+        </td>
+        <td class="min-w-[100px] text-right">
+          ৳ {{ transaction?.charge | number:'1.2-4' }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
 </div>
+
+<!-- Filter Overlay Panel -->
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="flex flex-col gap-2 w-full">
+      <div class="w-full">
+        <p-dropdown [options]="transactionTypes" [(ngModel)]="filterOptions.transactionType" 
+          placeholder="Select Transaction Type" [filter]="true" filterBy="label" 
+          optionLabel="label" optionValue="value" class="w-full">
+        </p-dropdown>
+      </div>
+      <div class="w-full">
+        <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.status" 
+          placeholder="Select Status" [filter]="true" filterBy="label" 
+          optionLabel="label" optionValue="value" class="w-full">
+        </p-dropdown>
+      </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="transactionRef">Transaction Reference</label>
+        <input pInputText placeholder="Transaction Reference" id="transactionRef" type="text" 
+          maxlength="50" [(ngModel)]="filterOptions.transactionRef" class="w-full">
+      </div>
+      <div class="flex gap-2">
+        <div class="flex flex-col w-full">
+          <label htmlFor="fromDate">From Date</label>
+          <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="yy-mm-dd"
+            [showIcon]="true" placeholder="From Date" class="w-full">
+          </p-calendar>
+        </div>
+        <div class="flex flex-col w-full">
+          <label htmlFor="toDate">To Date</label>
+          <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="yy-mm-dd"
+            [showIcon]="true" placeholder="To Date" class="w-full">
+          </p-calendar>
+        </div>
+      </div>
+      <div class="flex gap-2 justify-end items-center text-right">
+        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
+          (click)="onReset(op, $event)">
+        </button>
+        <button pButton label="Apply" class="p-button-primary p-button-sm"
+          (click)="onFilter(op, $event)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
