@@ -1,10 +1,13 @@
 import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { QueryModel } from 'src/app/shared/common/query.model';
 import { CommonService } from 'src/app/shared/services/common.service';
+
+const ITEMS_PER_PAGE = 10;
 
 interface UnblockItem {
   id?: string | number;
@@ -36,9 +39,31 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
 
   // Pagination
   first: number = 0;
-  rows: number = 10;
+  rows: number = ITEMS_PER_PAGE;
   totalRecords: number = 0;
-  queryModel: QueryModel = new QueryModel(0, 10);
+  queryModel: QueryModel = new QueryModel(0, ITEMS_PER_PAGE);
+
+  // Filter options
+  filterOptions = {
+    blockType: '',
+    blockStatus: '',
+    fromDate: null as any,
+    toDate: null as any
+  };
+
+  blockTypeOptions = [
+    { label: 'All Types', value: '' },
+    { label: 'Account Block', value: 'Account Block' },
+    { label: 'Transaction Block', value: 'Transaction Block' },
+    { label: 'Login Block', value: 'Login Block' }
+  ];
+
+  blockStatusOptions = [
+    { label: 'All Status', value: '' },
+    { label: 'Blocked', value: 'Blocked' },
+    { label: 'Unblocked', value: 'Unblocked' },
+    { label: 'Pending', value: 'Pending' }
+  ];
 
   private unsubscribe$ = new Subject<boolean>();
 
@@ -64,9 +89,9 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.isDataLoading = true;
-    this.hasError = false;
-    this.errorMessage = '';
+    // this.isDataLoading = true;
+    // this.hasError = false;
+    // this.errorMessage = '';
 
     // Update query model with pagination parameters
     if (event) {
@@ -75,32 +100,32 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
       this.rows = event.rows || 10;
     }
 
-    this.customerCareService
-      .getUnblockList(this.userIdentity)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (response) => {
-          this.isDataLoading = false;
+    // this.customerCareService
+    //   .getUnblockList(this.userIdentity)
+    //   .pipe(takeUntil(this.unsubscribe$))
+    //   .subscribe({
+    //     next: (response) => {
+    //       this.isDataLoading = false;
 
-          if (response && response.responseCode === 'S100000') {
-            this.unblockList = response.data?.data || [];
-            this.totalRecords = response.data?.totalItems || 0;
-          } else {
-            this.hasError = true;
-            this.errorMessage = response?.responseMessage || 'Failed to load block status';
-            this.alertService.showErrorMessage(this.errorMessage);
-          }
-        },
-        error: (error) => {
-          this.isDataLoading = false;
-          this.hasError = true;
-          this.errorMessage = 'An error occurred while loading block status';
-          this.unblockList = [];
-          this.totalRecords = 0;
-          // console.error('Block status error:', error);
-          // this.alertService.showErrorMessage(this.errorMessage);
-        }
-      });
+    //       if (response && response.responseCode === 'S100000') {
+    //         this.unblockList = response.data?.data || [];
+    //         this.totalRecords = response.data?.totalItems || 0;
+    //       } else {
+    //         this.hasError = true;
+    //         this.errorMessage = response?.responseMessage || 'Failed to load block status';
+    //         this.alertService.showErrorMessage(this.errorMessage);
+    //       }
+    //     },
+    //     error: (error) => {
+    //       this.isDataLoading = false;
+    //       this.hasError = true;
+    //       this.errorMessage = 'An error occurred while loading block status';
+    //       this.unblockList = [];
+    //       this.totalRecords = 0;
+    //       // console.error('Block status error:', error);
+    //       // this.alertService.showErrorMessage(this.errorMessage);
+    //     }
+    //   });
   }
 
   onPageChange(event: LazyLoadEvent): void {
@@ -131,5 +156,41 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
   formatDate(date: string): string {
     if (!date) return 'N/A';
     return new Date(date).toLocaleDateString() + ' ' + new Date(date).toLocaleTimeString();
+  }
+
+  protected onFilter(op: OverlayPanel, event: Event): void {
+    if (this.filterOptions?.fromDate && this.filterOptions?.toDate) {
+      this.filterOptions.fromDate = new Date(this.filterOptions.fromDate);
+      this.filterOptions.toDate = new Date(this.filterOptions.toDate);
+
+      this.filterOptions.fromDate = this.filterOptions.fromDate
+        ? this.filterOptions.fromDate.toISOString().split('T')[0]
+        : null;
+      this.filterOptions.toDate = this.filterOptions.toDate
+        ? this.filterOptions.toDate.toISOString().split('T')[0]
+        : null;
+    }
+
+    this.first = 0;
+    this.queryModel = new QueryModel(0, ITEMS_PER_PAGE);
+    this.loadUnblockList();
+    op.hide();
+  }
+
+  protected onReset(op: OverlayPanel, event: Event): void {
+    this.filterOptions = {
+      blockType: '',
+      blockStatus: '',
+      fromDate: null,
+      toDate: null
+    };
+    this.first = 0;
+    this.queryModel = new QueryModel(0, ITEMS_PER_PAGE);
+    this.loadUnblockList();
+    op.hide();
+  }
+
+  protected loadData(event: LazyLoadEvent): void {
+    this.loadUnblockList(event);
   }
 }
