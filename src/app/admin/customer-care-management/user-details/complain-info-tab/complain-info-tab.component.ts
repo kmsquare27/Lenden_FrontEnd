@@ -26,6 +26,10 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
   hasError: boolean = false;
   errorMessage: string = '';
 
+  // Modal properties
+  isDetailsVisible: boolean = false;
+  selectedComplain: any = null;
+
   // Filter options
   filterOptions = {
     complainStatus: '',
@@ -172,7 +176,34 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
   }
 
   viewComplainDetails(complain: any): void {
-    // TODO: Implement view complain details
-    console.log('View complain details:', complain);
+    this.selectedComplain = complain;
+    this.isDetailsVisible = true;
+  }
+
+  closeDetailsDialog(): void {
+    this.isDetailsVisible = false;
+    this.selectedComplain = null;
+  }
+
+  formatDateTime(dateStr: string): string {
+    if (!dateStr) return '-';
+    const date = new Date(dateStr);
+    return date.toLocaleString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  getStatusText(status: number): string {
+    const statusMap: { [key: number]: string } = {
+      0: 'Initiated',
+      1: 'In Progress',
+      2: 'Resolved',
+      3: 'Closed'
+    };
+    return statusMap[status] || 'Unknown';
   }
 }
