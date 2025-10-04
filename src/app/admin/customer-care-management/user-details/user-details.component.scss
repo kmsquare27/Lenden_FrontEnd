@@ -39,8 +39,8 @@
 }
 
 /* Additional button focus states */
-.custom-tab-container button:focus {
-  @apply outline-none ring-2 ring-primary ring-opacity-50;
-}
+// .custom-tab-container button:focus {
+//   @apply outline-none ring-2 ring-primary ring-opacity-50;
+// }
 
 /* Removed all PrimeNG TabView overrides since we're using custom buttons now */

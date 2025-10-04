@@ -6,7 +6,7 @@
     <!-- Transaction History Content -->
     <div *ngIf="!isDataLoading && !hasError">
       <!-- Filters -->
-      <div class="mb-6">
+      <!-- <div class="mb-6">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Transaction Type</label>
@@ -65,7 +65,7 @@
                   (click)="clearFilters()">
           </button>
         </div>
-      </div>
+      </div> -->
 
       <!-- Data Table -->
       <div *ngIf="transactions && transactions.length > 0; else noTransactionData">

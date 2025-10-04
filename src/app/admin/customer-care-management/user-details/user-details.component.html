@@ -67,9 +67,9 @@
               (click)="setActiveTab(tab.id)"
               [ngClass]="{
                 'bg-primary border-primary text-white shadow-lg transform -translate-y-0.5': activeIndex === i,
-                'bg-white border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 hover:text-gray-700 hover:shadow-sm': activeIndex !== i
+                'bg-white border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 hover:text-gray-700 hover:shadow-sm !focus:outline-0 !focus:outline-offset-0 !focus:shadow-none': activeIndex !== i
               }"
-              class="px-3 py-2 mx-1 text-sm font-medium whitespace-nowrap transition-all duration-200 border rounded-md cursor-pointer inline-block text-center min-w-fit"
+              class="px-3 py-2 mx-1 text-sm font-medium whitespace-nowrap border rounded-md cursor-pointer inline-block text-center min-w-fit"
               type="button">
               {{ tab.title }}
             </button>
