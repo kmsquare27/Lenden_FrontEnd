@@ -1,86 +1,107 @@
-<div class="bg-white rounded-lg shadow-sm">
-  <!-- Loading Skeleton -->
-  <div *ngIf="isDataLoading" class="p-3">
-    <p-skeleton height="40px" class="mb-3"></p-skeleton>
-    <div class="space-y-3">
-      <p-skeleton height="60px" *ngFor="let item of [1,2,3,4,5]"></p-skeleton>
+<div class="card p-3 pb-0 mb-0">
+  <section class="flex justify-between items-center mb-2">
+    <div class="text-left text-xl">
+      <h3>PIN Reset History</h3>
     </div>
-  </div>
-
-  <!-- PIN Reset History Table -->
-  <ng-container *ngIf="!isDataLoading && hasPinResetData() && !hasError">
-    <div class="bg-[#E7EBF8] p-2 px-4 rounded-lg rounded-b-none flex justify-between items-center">
-      <h4 class="text-lg font-semibold text-gray-800">PIN Reset History</h4>
-      <button type="button" pButton class="p-button-sm p-button-danger p-button-outlined" label="Reset PIN"
-        icon="pi pi-refresh" [loading]="isResettingPin" [disabled]="isResettingPin" (click)="resetUserPin()">
+    <div class="flex flex-col sm:flex-row gap-2 text-right">
+      <button pButton icon="pi pi-filter" label="Filter"
+        class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
+      </button>
+      <button type="button" pButton class="p-button-sm p-button-danger" label="Reset PIN"
+        icon="pi pi-refresh" [loading]="isResettingPin" [disabled]="isResettingPin"
+        (click)="resetUserPin()">
       </button>
     </div>
-    <div class="p-3">
-      <p-table #dataTable [value]="pinResetHistory" [lazy]="true" [lazyLoadOnInit]="false"
-        (onLazyLoad)="loadPinResetHistory($event)" [paginator]="true" [rows]="pageSize"
-        [rowsPerPageOptions]="[10, 20, 30, 50]" [totalRecords]="totalRecords" [showCurrentPageReport]="true"
-        [scrollable]="true" scrollHeight="flex"
-        class="md:h-[calc(100vh-200px)] h-[calc(100vh-150px)]"
-        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} PIN reset records">
+  </section>
 
-        <ng-template pTemplate="header">
-          <tr>
-            <th>Full Name</th>
-            <th>User Identity</th>
-            <th>PIN Changed By</th>
-            <th>Change Date</th>
-          </tr>
-        </ng-template>
+  <!-- Loading Skeleton and Empty State -->
+  <app-table-skeleton
+    [isLoading]="isDataLoading"
+    [isEmpty]="!isDataLoading && (!pinResetHistory || pinResetHistory.length === 0)"
+    [rows]="10"
+    [columns]="4"
+    emptyIcon="pi pi-lock"
+    emptyTitle="No PIN Reset History"
+    emptyMessage="No PIN reset records found for this user.">
+  </app-table-skeleton>
 
-        <ng-template pTemplate="body" let-history let-i="rowIndex">
-          <tr>
-            <td class='min-w-[200px]'>
-              <div class="font-medium">{{ history.fullName || '-' }}</div>
-            </td>
-            <td class='min-w-[150px]'>{{ history.userIdentity || '-' }}</td>
-            <td class='min-w-[150px]'>
-              <span *ngIf="history.pinChangeBy; else noChangeBy"
-                class="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
-                {{ history.pinChangeBy }}
-              </span>
-              <ng-template #noChangeBy>
-                <span class="text-gray-500">-</span>
-              </ng-template>
-            </td>
-            <td class="min-w-[180px]">
-              {{ formatDateTime(history.changeDate) }}
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
-  </ng-container>
+  <!-- Data Table -->
+  <p-table *ngIf="!isDataLoading && pinResetHistory && pinResetHistory.length > 0"
+    #dataTable [value]="pinResetHistory" [lazy]="true" [lazyLoadOnInit]="false"
+    (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50]" [totalRecords]="totalRecords"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} PIN reset records"
+    [tableStyle]="{ 'min-width': '50rem' }">
 
-  <!-- No Data State -->
-  <ng-container *ngIf="!isDataLoading && !hasError && !hasPinResetData()">
-    <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
-      <h4 class="text-lg font-semibold text-gray-800">PIN Reset History</h4>
-    </div>
-    <div class="p-3">
-      <div class="text-center py-12">
-        <i class="fi fi-tr-audit text-[2.5rem] mb-4 text-gray-400"></i>
-        <h3 class="text-lg font-medium text-gray-900 mb-2">No PIN Reset History</h3>
-        <p class="text-gray-500">No PIN reset records found for this user.</p>
-      </div>
-    </div>
-  </ng-container>
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Full Name</th>
+        <th>User Identity</th>
+        <th>PIN Changed By</th>
+        <th>Change Date</th>
+      </tr>
+    </ng-template>
 
-  <!-- Error State -->
-  <ng-container *ngIf="hasError && !isDataLoading">
-    <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
-      <h4 class="text-lg font-semibold text-gray-800">PIN Reset History</h4>
-    </div>
-    <div class="p-3">
-      <div class="text-center py-12">
-        <i class="fi fi-tr-exclamation text-[2.5rem] mb-4 text-red-400"></i>
-        <h3 class="text-lg font-medium text-red-600 mb-2">Error Loading PIN Reset History</h3>
-        <p class="text-red-500">{{ errorMessage }}</p>
-      </div>
-    </div>
-  </ng-container>
+    <ng-template pTemplate="body" let-history let-i="rowIndex">
+      <tr>
+        <td class='min-w-[200px]'>
+          <div class="font-medium">
+            <app-tooltip-text [text]="history?.fullName" [maxLength]="30"></app-tooltip-text>
+          </div>
+        </td>
+        <td class='min-w-[150px]'>
+          <span [appTruncateCopy]="history?.userIdentity" [truncateLength]="30"></span>
+        </td>
+        <td class='min-w-[150px]'>
+          <span *ngIf="history?.pinChangeBy; else noChangeBy"
+            class="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
+            {{ history?.pinChangeBy }}
+          </span>
+          <ng-template #noChangeBy>
+            <span class="text-gray-500">-</span>
+          </ng-template>
+        </td>
+        <td class="min-w-[180px]">
+          <app-date-time-display [date]="history?.changeDate"></app-date-time-display>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
 </div>
+
+<!-- Filter Overlay Panel -->
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="flex flex-col gap-2 w-full">
+      <div class="flex flex-col w-full">
+        <label htmlFor="pinChangedBy">PIN Changed By</label>
+        <input pInputText placeholder="PIN Changed By" id="pinChangedBy" type="text"
+          maxlength="50" [(ngModel)]="filterOptions.pinChangedBy" class="w-full">
+      </div>
+      <div class="flex gap-2">
+        <div class="flex flex-col w-full">
+          <label htmlFor="fromDate">From Date</label>
+          <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="yy-mm-dd"
+            [showIcon]="true" placeholder="From Date" class="w-full">
+          </p-calendar>
+        </div>
+        <div class="flex flex-col w-full">
+          <label htmlFor="toDate">To Date</label>
+          <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="yy-mm-dd"
+            [showIcon]="true" placeholder="To Date" class="w-full">
+          </p-calendar>
+        </div>
+      </div>
+      <div class="flex gap-2 justify-end items-center text-right">
+        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
+          (click)="onReset(op, $event)">
+        </button>
+        <button pButton label="Apply" class="p-button-primary p-button-sm"
+          (click)="onFilter(op, $event)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

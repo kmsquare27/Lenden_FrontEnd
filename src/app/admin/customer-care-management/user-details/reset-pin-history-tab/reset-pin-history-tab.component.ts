@@ -3,6 +3,10 @@ import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+const ITEMS_PER_PAGE = 10;
 
 @Component({
   selector: 'app-reset-pin-history-tab',
@@ -15,17 +19,25 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
 
   pinResetHistory: any[] = [];
   totalRecords: number = 0;
-  pageSize: number = 10;
+  pageSize: number = ITEMS_PER_PAGE;
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
   isResettingPin: boolean = false;
 
+  // Filter options
+  filterOptions = {
+    pinChangedBy: '',
+    fromDate: null as any,
+    toDate: null as any
+  };
+
   private unsubscribe$ = new Subject<boolean>();
 
   constructor(
     private customerCareService: CustomerCareService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private commonService: CommonService
   ) {}
 
   ngOnInit(): void {
@@ -144,5 +156,36 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
           );
         },
       });
+  }
+
+  protected onFilter(op: OverlayPanel, event: Event): void {
+    if (this.filterOptions?.fromDate && this.filterOptions?.toDate) {
+      this.filterOptions.fromDate = new Date(this.filterOptions.fromDate);
+      this.filterOptions.toDate = new Date(this.filterOptions.toDate);
+
+      this.filterOptions.fromDate = this.filterOptions.fromDate
+        ? this.filterOptions.fromDate.toISOString().split('T')[0]
+        : null;
+      this.filterOptions.toDate = this.filterOptions.toDate
+        ? this.filterOptions.toDate.toISOString().split('T')[0]
+        : null;
+    }
+
+    this.loadPinResetHistory();
+    op.hide();
+  }
+
+  protected onReset(op: OverlayPanel, event: Event): void {
+    this.filterOptions = {
+      pinChangedBy: '',
+      fromDate: null,
+      toDate: null
+    };
+    this.loadPinResetHistory();
+    op.hide();
+  }
+
+  protected loadData(event: LazyLoadEvent): void {
+    this.loadPinResetHistory(event);
   }
 }
