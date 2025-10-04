@@ -3,6 +3,10 @@ import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+const ITEMS_PER_PAGE = 10;
 
 @Component({
   selector: 'app-device-info-tab',
@@ -15,10 +19,29 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
 
   deviceList: any[] = [];
   totalRecords: number = 0;
-  pageSize: number = 10;
+  pageSize: number = ITEMS_PER_PAGE;
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
+
+  // Filter options
+  filterOptions = {
+    deviceType: '',
+    deviceStatus: '',
+    deviceUniqueId: ''
+  };
+
+  deviceTypeOptions = [
+    { label: 'All Types', value: '' },
+    { label: 'Android', value: 'Android' },
+    { label: 'iOS', value: 'iOS' }
+  ];
+
+  deviceStatusOptions = [
+    { label: 'All Status', value: '' },
+    { label: 'Active', value: 'false' },
+    { label: 'Blacklisted', value: 'true' }
+  ];
 
   // Modal properties
   isModalVisible: boolean = false;
@@ -31,7 +54,8 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
 
   constructor(
     private customerCareService: CustomerCareService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private commonService: CommonService
   ) { }
 
   ngOnInit(): void {
@@ -149,6 +173,29 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   closeConfirmation(): void {
     this.isConfirmationVisible = false;
     this.deviceToToggle = null;
+  }
+
+  protected onFilter(op: OverlayPanel, event: Event): void {
+    this.loadDeviceInfo();
+    op.hide();
+  }
+
+  protected onReset(op: OverlayPanel, event: Event): void {
+    this.filterOptions = {
+      deviceType: '',
+      deviceStatus: '',
+      deviceUniqueId: ''
+    };
+    this.loadDeviceInfo();
+    op.hide();
+  }
+
+  protected loadData(event: LazyLoadEvent): void {
+    this.loadDeviceInfo(event);
+  }
+
+  confirmBlockUnblock(): void {
+    this.confirmToggleDeviceStatus();
   }
 
   confirmToggleDeviceStatus(): void {
