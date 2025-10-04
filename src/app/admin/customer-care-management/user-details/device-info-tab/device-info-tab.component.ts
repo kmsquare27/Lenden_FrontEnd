@@ -23,6 +23,9 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   // Modal properties
   isModalVisible: boolean = false;
   selectedDevice: any = null;
+  isConfirmationVisible: boolean = false;
+  deviceToToggle: any = null;
+  isProcessing: boolean = false;
 
   private unsubscribe$ = new Subject<boolean>();
 
@@ -131,5 +134,74 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
       hour12: true,
       timeZone: 'Asia/Dhaka'
     });
+  }
+
+  // Block/Unblock device methods
+  openBlockUnblockConfirmation(device: any): void {
+    this.deviceToToggle = device;
+    // Close the details modal if it's open
+    if (this.isModalVisible) {
+      this.isModalVisible = false;
+    }
+    this.isConfirmationVisible = true;
+  }
+
+  closeConfirmation(): void {
+    this.isConfirmationVisible = false;
+    this.deviceToToggle = null;
+  }
+
+  confirmToggleDeviceStatus(): void {
+    if (!this.deviceToToggle || !this.userIdentity) {
+      return;
+    }
+
+    this.isProcessing = true;
+    const payload = {
+      deviceUniqueId: this.deviceToToggle.deviceUniqueId,
+      isBlacklisted: !this.deviceToToggle.isDeviceBlacklist
+    };
+
+    this.customerCareService
+      .blacklistDevice(this.userIdentity, payload)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response) => {
+          this.isProcessing = false;
+          if (response && response.responseCode === 'S100000') {
+            const action = payload.isBlacklisted ? 'blocked' : 'unblocked';
+            this.alertService.showSuccessMessage(
+              `Device ${action} successfully`
+            );
+            this.closeConfirmation();
+            this.loadDeviceInfo(); // Reload the device list
+          } else {
+            this.alertService.showErrorMessage(
+              response.responseMessage || 'Failed to update device status'
+            );
+          }
+        },
+        error: (error) => {
+          this.isProcessing = false;
+          console.error('Device blacklist error:', error);
+          this.alertService.showErrorMessage(
+            'An error occurred while updating device status'
+          );
+        }
+      });
+  }
+
+  getConfirmationMessage(): string {
+    if (!this.deviceToToggle) return '';
+    return this.deviceToToggle.isDeviceBlacklist
+      ? 'Are you sure you want to unblock this device?'
+      : 'Are you sure you want to block this device?';
+  }
+
+  getConfirmationTitle(): string {
+    if (!this.deviceToToggle) return '';
+    return this.deviceToToggle.isDeviceBlacklist
+      ? 'Unblock Device'
+      : 'Block Device';
   }
 }

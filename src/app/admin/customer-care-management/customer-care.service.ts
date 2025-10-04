@@ -130,4 +130,11 @@ export class CustomerCareService {
     return this.http.get(fullUrl);
   }
 
+  blacklistDevice(userIdentity: string | number, payload: any): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      `${this.resourceUrl}/blacklist-device/${userIdentity}`
+    );
+    return this.http.post(url, payload);
+  }
+
 }

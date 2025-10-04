@@ -1,28 +1,6 @@
 <div class="bg-white rounded-lg shadow-sm">
   <div class="p-3">
 
-    <!-- Loading State -->
-    <div *ngIf="isDataLoading" class="text-center py-8">
-      <div class="flex items-center justify-center">
-        <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mr-3"></i>
-        <span class="text-gray-600">Loading block status...</span>
-      </div>
-    </div>
-
-    <!-- Error State -->
-    <div *ngIf="hasError && !isDataLoading" class="text-center py-8">
-      <div class="flex flex-col items-center justify-center">
-        <i class="pi pi-exclamation-triangle text-3xl text-red-400 mb-3"></i>
-        <p class="text-red-500 text-lg mb-2">Error Loading Block Status</p>
-        <p class="text-gray-400 text-sm mb-4">{{ errorMessage }}</p>
-        <button type="button" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
-          (click)="retryLoad()">
-          <i class="pi pi-refresh mr-2"></i>
-          Retry
-        </button>
-      </div>
-    </div>
-
     <!-- Data Table -->
     <div *ngIf="!isDataLoading && !hasError" class="overflow-hidden">
       <p-table [value]="unblockList" [loading]="isDataLoading" [lazy]="true"
@@ -78,18 +56,6 @@
             </td>
           </tr>
         </ng-template>
-
-        <ng-template pTemplate="loadingbody">
-          <tr>
-            <td colspan="9" class="text-center py-8">
-              <div class="flex items-center justify-center">
-                <i class="pi pi-spin pi-spinner text-2xl text-blue-500 mr-3"></i>
-                <span class="text-gray-600">Loading block status records...</span>
-              </div>
-            </td>
-          </tr>
-        </ng-template>
-
       </p-table>
     </div>
   </div>
