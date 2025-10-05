@@ -18,7 +18,7 @@
     [isLoading]="isDataLoading"
     [isEmpty]="!isDataLoading && (!transactions || transactions.length === 0)"
     [rows]="10"
-    [columns]="7"
+    [columns]="15"
     emptyIcon="pi pi-history"
     emptyTitle="No Transactions Found"
     emptyMessage="No transaction history available for this user.">
@@ -35,32 +35,50 @@
 
     <ng-template pTemplate="header">
       <tr>
-        <th>Transaction Ref</th>
+        <th>SL</th>
+        <th>Wallet No.</th>
+        <th>Transaction Reference</th>
+        <th>Journal Entry Reference</th>
         <th>Feature</th>
-        <th class="text-center">Amount</th>
+        <th>Sender</th>
+        <th>Sender Account</th>
+        <th>Receiver</th>
         <th>Status</th>
+        <th class="text-center">Amount</th>
+        <th class="text-center">Charge</th>
+        <th class="text-center">Grand Total</th>
+        <th>Charge Bearer</th>
         <th>Date</th>
-        <th>From</th>
-        <th>To</th>
-        <th>Charge</th>
         <th>Action</th>
       </tr>
     </ng-template>
 
-    <ng-template pTemplate="body" let-transaction>
+    <ng-template pTemplate="body" let-transaction let-i="rowIndex">
       <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ transaction?.userIdentity || '--' }}</td>
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="transaction?.transactionRef" [truncateLength]="30"></span>
         </td>
+        <td>{{ transaction?.journalEntryRef || '--' }}</td>
         <td class="min-w-[150px]">
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium">
             {{ transaction?.transactionFeatureName || '--' }}
           </span>
         </td>
-        <td class="min-w-[120px] text-right">
-          <span class="font-semibold">৳ {{ transaction?.transactionAmount | number:'1.2-4' }}</span>
-          <div *ngIf="transaction?.grandTotal !== transaction?.transactionAmount" class="text-xs text-gray-500">
-            Total: ৳ {{ transaction?.grandTotal | number:'1.2-4' }}
+        <td class="min-w-[150px]">
+          <div class="text-sm">
+            <div>{{ transaction?.senderName || '--' }}</div>
+          </div>
+        </td>
+        <td class="min-w-[150px]">
+          <div class="text-sm">
+            <div>{{ transaction?.fromWalletAccount || '--' }}</div>
+          </div>
+        </td>
+        <td class="min-w-[150px]">
+          <div class="text-sm">
+            <div>{{ transaction?.receiverName || transaction?.toWalletAccount || '--' }}</div>
           </div>
         </td>
         <td class="min-w-[180px]">
@@ -69,21 +87,18 @@
             {{ transaction?.transactionStatus || '--' }}
           </span>
         </td>
-        <td class="min-w-[135px]">
-          <app-date-time-display [date]="transaction?.transactionDate || transaction?.transactionDateStr"></app-date-time-display>
-        </td>
-        <td class="min-w-[250px]">
-          <div class="text-sm">
-            <div>{{ transaction?.senderName || '-' }}</div>
-          </div>
-        </td>
-        <td class="min-w-[250px]">
-          <div class="text-sm">
-            <div>{{ transaction?.toWalletAccount || '-' }}</div>
-          </div>
+        <td class="min-w-[120px] text-right">
+          <span class="font-semibold">{{ transaction?.transactionAmount | number:'1.2-4' }}</span>
         </td>
         <td class="min-w-[100px] text-right">
-          ৳ {{ transaction?.charge | number:'1.2-4' }}
+          <span class="font-semibold">৳ {{ transaction?.charge | number:'1.2-4' }}</span>
+        </td>
+        <td class="min-w-[120px] text-right">
+          <span class="font-semibold">৳ {{ transaction?.grandTotal | number:'1.2-4' }}</span>
+        </td>
+        <td>{{ transaction?.chargeBearer || '--' }}</td>
+        <td class="min-w-[135px]">
+          <app-date-time-display [date]="transaction?.transactionDate || transaction?.transactionDateStr"></app-date-time-display>
         </td>
         <td class="min-w-[80px]">
           <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
