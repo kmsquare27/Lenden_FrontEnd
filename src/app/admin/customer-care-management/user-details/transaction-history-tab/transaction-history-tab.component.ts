@@ -199,12 +199,15 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       case 'transaction successful':
       case 'success':
       case 'successful':
+      case 'approved':
         return 'bg-green-100 text-green-800';
       case 'transaction failed':
       case 'failed':
+      case 'rejected':
         return 'bg-red-100 text-red-800';
       case 'transaction pending':
       case 'pending':
+      case 'processing':
         return 'bg-yellow-100 text-yellow-800';
       default:
         return 'bg-gray-100 text-gray-800';
@@ -328,7 +331,16 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
   }
 
   viewTransactionDetails(transaction: any) {
-    this.selectedTransaction = transaction;
+    // Enhance transaction object with additional properties for display
+    this.selectedTransaction = {
+      ...transaction,
+      // Map fields that might have different property names
+      beforeBalance: transaction.beforeBalance || transaction.beforeTrxBalance,
+      afterBalance: transaction.afterBalance || transaction.afterTrxBalance,
+      initialisedAt: transaction.initialisedAt || transaction.transactionInitialised,
+      approvedAt: transaction.approvedAt || transaction.transactionApproved,
+      reason: transaction.reason || transaction.remarks || transaction.failureReason
+    };
     this.showTransactionDetailsModal = true;
   }
 

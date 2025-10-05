@@ -147,154 +147,127 @@
 </p-overlayPanel>
 
 <!-- Transaction Details Modal -->
-<p-dialog header="Transaction Details" [(visible)]="showTransactionDetailsModal" [modal]="true"
-  [style]="{ width: '90vw', maxWidth: '1200px' }" [closable]="true" [draggable]="false" [resizable]="false">
+<p-dialog [(visible)]="showTransactionDetailsModal" [header]="'Transaction Details'" [modal]="true"
+  [closable]="true" [draggable]="false" [resizable]="true" [maximizable]="true" [style]="{width: '800px'}"
+  [baseZIndex]="10000" (onHide)="closeTransactionDetails()">
 
-  <div *ngIf="selectedTransaction" class="transaction-details">
-    <!-- Transaction Overview -->
-    <div class="grid">
-      <div class="col-12">
-        <div class="card mb-3">
-          <h5 class="card-title mb-3">Transaction Overview</h5>
-          <div class="grid">
-            <div class="col-12 md:col-6 lg:col-4">
-              <div class="field">
-                <label class="font-semibold">Transaction Reference:</label>
-                <p class="mt-1">{{ selectedTransaction.transactionRef || '--' }}</p>
-              </div>
-            </div>
-            <div class="col-12 md:col-6 lg:col-4">
-              <div class="field">
-                <label class="font-semibold">Feature:</label>
-                <p class="mt-1">{{ selectedTransaction.transactionFeatureName || '--' }}</p>
-              </div>
-            </div>
-            <div class="col-12 md:col-6 lg:col-4">
-              <div class="field">
-                <label class="font-semibold">Status:</label>
-                <p class="mt-1">
-                  <span [ngClass]="getStatusClasses(selectedTransaction.transactionStatus)"
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-                    {{ selectedTransaction.transactionStatus || '--' }}
-                  </span>
-                </p>
-              </div>
-            </div>
-            <div class="col-12 md:col-6 lg:col-4">
-              <div class="field">
-                <label class="font-semibold">Transaction Date:</label>
-                <p class="mt-1">
-                  <app-date-time-display [date]="selectedTransaction.transactionDate || selectedTransaction.transactionDateStr"></app-date-time-display>
-                </p>
-              </div>
-            </div>
-            <div class="col-12 md:col-6 lg:col-4">
-              <div class="field">
-                <label class="font-semibold">Journal Entry Reference:</label>
-                <p class="mt-1">{{ selectedTransaction.journalEntryRef || '--' }}</p>
-              </div>
-            </div>
-            <div class="col-12 md:col-6 lg:col-4">
-              <div class="field">
-                <label class="font-semibold">User Identity:</label>
-                <p class="mt-1">{{ selectedTransaction.userIdentity || '--' }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+  <div *ngIf="selectedTransaction" class="transaction-details-modal">
+    <!-- Transaction Header -->
+    <div class="flex items-center justify-between gap-2 mb-4 pb-4 border-b">
+      <div class="flex flex-col gap-2 flex-1">
+        <h4 class="text-lg font-semibold text-gray-900">#{{ selectedTransaction.transactionRef || '--' }}</h4>
+        <p class="text-sm text-gray-700">{{ selectedTransaction.transactionFeatureName || '--' }}</p>
+      </div>
+      <div>
+        <span [ngClass]="getStatusClasses(selectedTransaction.transactionStatus)"
+          class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+          {{ selectedTransaction.transactionStatus || '--' }}
+        </span>
       </div>
     </div>
 
-    <!-- Amount Details -->
-    <div class="grid">
-      <div class="col-12 md:col-6">
-        <div class="card mb-3">
-          <h5 class="card-title mb-3">Amount Details</h5>
-          <div class="grid">
-            <div class="col-12">
-              <div class="field">
-                <label class="font-semibold">Transaction Amount:</label>
-                <p class="mt-1 text-lg font-bold text-primary">৳ {{ selectedTransaction.transactionAmount | number:'1.2-4' }}</p>
-              </div>
-            </div>
-            <div class="col-12 md:col-6">
-              <div class="field">
-                <label class="font-semibold">Charge:</label>
-                <p class="mt-1">৳ {{ selectedTransaction.charge | number:'1.2-4' }}</p>
-              </div>
-            </div>
-            <div class="col-12 md:col-6">
-              <div class="field">
-                <label class="font-semibold">Grand Total:</label>
-                <p class="mt-1 font-semibold">৳ {{ selectedTransaction.grandTotal | number:'1.2-4' }}</p>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="field">
-                <label class="font-semibold">Charge Bearer:</label>
-                <p class="mt-1">{{ selectedTransaction.chargeBearer || '--' }}</p>
-              </div>
-            </div>
-          </div>
+    <!-- Transaction Information Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Transaction ID</label>
+          <p class="text-gray-900 break-all">#{{ selectedTransaction.transactionRef || '--' }}</p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Amount</label>
+          <p class="text-gray-900 font-semibold text-lg">
+            <span *ngIf="selectedTransaction.transactionAmount; else noAmount">৳ {{ selectedTransaction.transactionAmount | number:'1.2-2' }}</span>
+            <ng-template #noAmount>--</ng-template>
+          </p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Before TRX Balance</label>
+          <p class="text-gray-900">
+            <span *ngIf="selectedTransaction.beforeBalance; else noBeforeBalance">৳ {{ selectedTransaction.beforeBalance | number:'1.2-2' }}</span>
+            <ng-template #noBeforeBalance>--</ng-template>
+          </p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">After TRX Balance</label>
+          <p class="text-gray-900">
+            <span *ngIf="selectedTransaction.afterBalance; else noAfterBalance">৳ {{ selectedTransaction.afterBalance | number:'1.2-2' }}</span>
+            <ng-template #noAfterBalance>--</ng-template>
+          </p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Date & Time</label>
+          <p class="text-gray-900">
+            <span *ngIf="selectedTransaction.transactionDate || selectedTransaction.transactionDateStr; else noDateTime">
+              <app-date-time-display [date]="selectedTransaction.transactionDate || selectedTransaction.transactionDateStr"></app-date-time-display>
+            </span>
+            <ng-template #noDateTime>--</ng-template>
+          </p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Receiver Acc. No</label>
+          <p class="text-gray-900 break-all">{{ selectedTransaction.toWalletAccount || selectedTransaction.receiverWalletAccount || '--' }}</p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Category</label>
+          <p class="text-gray-900">{{ selectedTransaction.transactionFeatureName || '--' }}</p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Account Type</label>
+          <p class="text-gray-900">{{ selectedTransaction.accountType || '--' }}</p>
         </div>
       </div>
 
-      <!-- Parties Details -->
-      <div class="col-12 md:col-6">
-        <div class="card mb-3">
-          <h5 class="card-title mb-3">Transaction Parties</h5>
-          <div class="grid">
-            <div class="col-12">
-              <div class="field">
-                <label class="font-semibold">From (Sender):</label>
-                <p class="mt-1">{{ selectedTransaction.senderName || '--' }}</p>
-                <small class="text-muted">{{ selectedTransaction.fromWalletAccount || '--' }}</small>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="field">
-                <label class="font-semibold">To (Receiver):</label>
-                <p class="mt-1">{{ selectedTransaction.receiverName || '--' }}</p>
-                <small class="text-muted">{{ selectedTransaction.toWalletAccount || selectedTransaction.receiverWalletAccount || '--' }}</small>
-              </div>
-            </div>
-          </div>
+      <div class="space-y-4">
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Type</label>
+          <p class="text-gray-900">{{ selectedTransaction.transactionType || '--' }}</p>
         </div>
-      </div>
-    </div>
 
-    <!-- Additional Details -->
-    <div class="grid" *ngIf="selectedTransaction.remarks || selectedTransaction.dynamicDetails">
-      <div class="col-12">
-        <div class="card mb-3">
-          <h5 class="card-title mb-3">Additional Information</h5>
-          <div class="grid">
-            <div class="col-12" *ngIf="selectedTransaction.remarks">
-              <div class="field">
-                <label class="font-semibold">Remarks:</label>
-                <p class="mt-1">{{ selectedTransaction.remarks }}</p>
-              </div>
-            </div>
-            <div class="col-12" *ngIf="selectedTransaction.dynamicDetails">
-              <div class="field">
-                <label class="font-semibold">Dynamic Details:</label>
-                <div class="mt-1">
-                  <div *ngFor="let detail of getParsedDynamicDetails()" class="flex justify-between border-bottom-1 surface-border py-2">
-                    <span class="font-medium">{{ detail.level }}:</span>
-                    <span>{{ detail.value }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Charge & Fee Type</label>
+          <p class="text-gray-900">
+            <span *ngIf="selectedTransaction.charge !== null && selectedTransaction.charge !== undefined; else noCharge">৳ {{ selectedTransaction.charge | number:'1.2-2' }}</span>
+            <ng-template #noCharge>--</ng-template>
+          </p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Initialised</label>
+          <p class="text-gray-900">{{ selectedTransaction.initialisedAt || '--' }}</p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Approved</label>
+          <p class="text-gray-900">{{ selectedTransaction.approvedAt || '--' }}</p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Debit/Credit</label>
+          <p class="text-gray-900">{{ selectedTransaction.debitCredit || '--' }}</p>
+        </div>
+
+        <!-- <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">POS Entry Mode</label>
+          <p class="text-gray-900">{{ selectedTransaction.posEntryMode || '--' }}</p>
+        </div> -->
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Reason</label>
+          <p class="text-gray-900">{{ selectedTransaction.reason || '--' }}</p>
+        </div>
+
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">From Account</label>
+          <p class="text-gray-900 break-all">{{ selectedTransaction.fromWalletAccount || selectedTransaction.senderName || '--' }}</p>
         </div>
       </div>
     </div>
   </div>
-
-  <ng-template pTemplate="footer">
-    <div class="flex gap-2 justify-end">
-      <button pButton label="Close" class="p-button-outlined" (click)="closeTransactionDetails()"></button>
-    </div>
-  </ng-template>
 </p-dialog>
