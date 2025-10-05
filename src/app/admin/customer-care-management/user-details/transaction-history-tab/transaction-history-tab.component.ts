@@ -1,10 +1,15 @@
 import { Component, Input, OnInit, OnDestroy } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, forkJoin, of, catchError } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
+import { TransactionFeatureService } from 'src/app/admin/transaction/transaction-feature/transaction-feature.service';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import * as saveAs from 'file-saver';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -32,8 +37,21 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     status: '',
     fromDate: null as any,
     toDate: null as any,
-    transactionRef: ''
+    transactionRef: '',
+    transactionCategoryCode: null as any,
+    transactionFeatureCode: null as any,
+    senderWalletNo: null as any,
+    receiverWalletNo: null as any,
+    amount: null as any,
+    userType: null as any
   };
+
+  // Advanced filter dialog
+  showAdvanceFilerDialog = false;
+
+  // Transaction details modal
+  showTransactionDetailsModal = false;
+  selectedTransaction: any = null;
 
   transactionTypes = [
     { label: 'All Types', value: '' },
@@ -52,15 +70,25 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     { label: 'Transaction Pending', value: 'Transaction Pending' }
   ];
 
+  // Additional properties for advanced filter
+  transactionCategories: any[] = [
+    { transactionCategoryName: 'All', transactionCategoryCode: null },
+  ];
+  transactionFeatures: any[] = [];
+  userTypeList: any[] = [...USER_TYPE_LIST];
+
   private unsubscribe$ = new Subject<boolean>();
 
   constructor(
     private customerCareService: CustomerCareService,
     private alertService: AlertService,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private chargeService: ChargeService,
+    private transactionFeatureService: TransactionFeatureService
   ) { }
 
   ngOnInit(): void {
+    this.getDropDowns();
     if (this.userIdentity) {
       this.loadTransactionHistory();
     }
@@ -122,7 +150,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected onFilter(op: OverlayPanel, event: Event): void {
+  protected onFilter(op?: OverlayPanel, event?: Event): void {
     if (this.filterOptions?.fromDate && this.filterOptions?.toDate) {
       this.filterOptions.fromDate = new Date(this.filterOptions.fromDate);
       this.filterOptions.toDate = new Date(this.filterOptions.toDate);
@@ -137,20 +165,32 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
     this.pageNumber = 0;
     this.loadTransactionHistory();
-    op.hide();
+    if (op) {
+      op.hide();
+    }
+    this.showAdvanceFilerDialog = false;
   }
 
-  protected onReset(op: OverlayPanel, event: Event): void {
+  protected onReset(op?: OverlayPanel, event?: Event): void {
     this.filterOptions = {
       transactionType: '',
       status: '',
       fromDate: null,
       toDate: null,
-      transactionRef: ''
+      transactionRef: '',
+      transactionCategoryCode: null,
+      transactionFeatureCode: null,
+      senderWalletNo: null,
+      receiverWalletNo: null,
+      amount: null,
+      userType: null
     };
     this.pageNumber = 0;
     this.loadTransactionHistory();
-    op.hide();
+    if (op) {
+      op.hide();
+    }
+    this.showAdvanceFilerDialog = false;
   }
 
   protected loadData(event: LazyLoadEvent): void {
@@ -171,6 +211,151 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
         return 'bg-yellow-100 text-yellow-800';
       default:
         return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  private getDropDowns() {
+    forkJoin({
+      categories: this.chargeService
+        .getCategoryCodeDropDown()
+        .pipe(catchError((error) => of(error))),
+    }).subscribe((res: any) => {
+      this.transactionCategories = [
+        { transactionCategoryName: 'All', transactionCategoryCode: null },
+        ...res.categories.data,
+      ];
+    });
+  }
+
+  getTransactionFeaturesByCategory(categoryCode: any) {
+    if (categoryCode != null) {
+      this.transactionFeatureService.queryByCategory(categoryCode).subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.transactionFeatures = [...res?.body?.data];
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+    } else {
+      this.transactionFeatures = [];
+    }
+  }
+
+  openAdvanceFilter(op: OverlayPanel) {
+    op.hide();
+    this.showAdvanceFilerDialog = true;
+  }
+
+  onExport() {
+    // Get all transaction data for export
+    const exportParams = {
+      page: 0,
+      size: -1, // Get all records
+      ...this.filterOptions
+    };
+
+    this.isDataLoading = true;
+    this.customerCareService
+      .getTransactionHistory(this.userIdentity, exportParams)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response: any) => {
+          this.isDataLoading = false;
+          if (response && response.responseCode === 'S100000') {
+            this.exportToCSV(response.data?.data || []);
+          } else {
+            this.alertService.showErrorMessage('Failed to export transaction history');
+          }
+        },
+        error: (error: any) => {
+          this.isDataLoading = false;
+          console.error('Export error:', error);
+          this.alertService.showErrorMessage('Failed to export transaction history');
+        }
+      });
+  }
+
+  private exportToCSV(data: any[]) {
+    if (!data || data.length === 0) {
+      this.alertService.showErrorMessage('No data to export');
+      return;
+    }
+
+    const csvContent = this.convertToCSV(data);
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const file = new File(
+      [blob],
+      `Transaction History - ${this.userIdentity}.csv`,
+      { type: 'text/csv;charset=utf-8;' }
+    );
+    saveAs(file);
+  }
+
+  private convertToCSV(data: any[]): string {
+    const headers = [
+      'Transaction Ref',
+      'Feature',
+      'Amount',
+      'Status',
+      'Date',
+      'From',
+      'To',
+      'Charge',
+      'Grand Total'
+    ];
+
+    const csvRows = [headers.join(',')];
+
+    data.forEach(transaction => {
+      const row = [
+        `"${transaction.transactionRef || ''}"`,
+        `"${transaction.transactionFeatureName || ''}"`,
+        transaction.transactionAmount || 0,
+        `"${transaction.transactionStatus || ''}"`,
+        `"${transaction.transactionDate || transaction.transactionDateStr || ''}"`,
+        `"${transaction.senderName || ''}"`,
+        `"${transaction.toWalletAccount || ''}"`,
+        transaction.charge || 0,
+        transaction.grandTotal || 0
+      ];
+      csvRows.push(row.join(','));
+    });
+
+    return csvRows.join('\n');
+  }
+
+  viewTransactionDetails(transaction: any) {
+    this.selectedTransaction = transaction;
+    this.showTransactionDetailsModal = true;
+  }
+
+  closeTransactionDetails() {
+    this.showTransactionDetailsModal = false;
+    this.selectedTransaction = null;
+  }
+
+  getParsedDynamicDetails(): any[] {
+    if (!this.selectedTransaction?.dynamicDetails) {
+      return [];
+    }
+
+    try {
+      const dynamicDetailsArray = JSON.parse(this.selectedTransaction.dynamicDetails);
+      return Array.isArray(dynamicDetailsArray) ? dynamicDetailsArray : [];
+    } catch (error) {
+      console.error('Error parsing dynamic details:', error);
+      return [];
     }
   }
 

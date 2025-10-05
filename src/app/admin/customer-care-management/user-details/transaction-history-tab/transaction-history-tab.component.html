@@ -7,6 +7,9 @@
       <button pButton icon="pi pi-filter" label="Filter"
         class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
       </button>
+      <button pButton icon="pi pi-download" label="Export"
+        class="p-button-success p-button-sm" type="button" (click)="onExport()">
+      </button>
     </div>
   </section>
 
@@ -40,6 +43,7 @@
         <th>From</th>
         <th>To</th>
         <th>Charge</th>
+        <th>Action</th>
       </tr>
     </ng-template>
 
@@ -81,12 +85,106 @@
         <td class="min-w-[100px] text-right">
           ৳ {{ transaction?.charge | number:'1.2-4' }}
         </td>
+        <td class="min-w-[80px]">
+          <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+            pTooltip="View Details" tooltipPosition="top"
+            (click)="viewTransactionDetails(transaction)"></p-button>
+        </td>
       </tr>
     </ng-template>
   </p-table>
 </div>
 
-<!-- Filter Overlay Panel -->
+<!-- Advanced Filter Dialog -->
+<p-dialog header="Advanced Filter" [(visible)]="showAdvanceFilerDialog" [modal]="true"
+  [style]="{ width: '80vw', maxWidth: '1000px' }" [closable]="true" [draggable]="false" [resizable]="false">
+  <div class="p-fluid p-formgrid grid">
+
+    <!-- Row 1: Date Range -->
+    <div class="field col-12 md:col-6">
+      <label htmlFor="fromDate">From Date</label>
+      <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="yy-mm-dd"
+        [showIcon]="true" placeholder="From Date" class="w-full">
+      </p-calendar>
+    </div>
+    <div class="field col-12 md:col-6">
+      <label htmlFor="toDate">To Date</label>
+      <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="yy-mm-dd"
+        [showIcon]="true" placeholder="To Date" class="w-full">
+      </p-calendar>
+    </div>
+
+    <!-- Row 2: Transaction Category and Feature -->
+    <div class="field col-12 md:col-6">
+      <label htmlFor="transactionCategory">Transaction Category</label>
+      <p-dropdown [options]="transactionCategories" [filter]="true"
+        (onChange)="getTransactionFeaturesByCategory($event.value)" placeholder="All"
+        optionLabel="transactionCategoryName" optionValue="transactionCategoryCode"
+        [(ngModel)]="filterOptions.transactionCategoryCode" class="w-full">
+      </p-dropdown>
+    </div>
+    <div class="field col-12 md:col-6">
+      <label htmlFor="transactionFeature">Transaction Feature</label>
+      <p-dropdown [options]="transactionFeatures" [filter]="true" placeholder="Select feature"
+        optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
+        [(ngModel)]="filterOptions.transactionFeatureCode" class="w-full">
+      </p-dropdown>
+    </div>
+
+    <!-- Row 3: Sender and Receiver -->
+    <div class="field col-12 md:col-6">
+      <label htmlFor="sender">Sender Wallet No</label>
+      <input pInputText id="sender" type="text" [(ngModel)]="filterOptions.senderWalletNo"
+        placeholder="Enter sender wallet number" class="w-full" />
+    </div>
+    <div class="field col-12 md:col-6">
+      <label htmlFor="receiver">Receiver Wallet No</label>
+      <input pInputText id="receiver" type="text" [(ngModel)]="filterOptions.receiverWalletNo"
+        placeholder="Enter receiver wallet number" class="w-full" />
+    </div>
+
+    <!-- Row 4: Transaction Reference and Amount -->
+    <div class="field col-12 md:col-6">
+      <label htmlFor="transactionRef">Transaction Reference No</label>
+      <input pInputText placeholder="Transaction Reference" id="transactionRef" type="text"
+        maxlength="50" [(ngModel)]="filterOptions.transactionRef" class="w-full">
+    </div>
+    <div class="field col-12 md:col-6">
+      <label htmlFor="amount">Transaction Amount</label>
+      <input pInputText id="amount" type="number" [(ngModel)]="filterOptions.amount"
+        placeholder="Enter transaction amount" class="w-full" />
+    </div>
+
+    <!-- Row 5: Status and User Type -->
+    <div class="field col-12 md:col-6">
+      <label htmlFor="status">Status</label>
+      <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.status"
+        placeholder="Select Status" [filter]="true" filterBy="label"
+        optionLabel="label" optionValue="value" class="w-full">
+      </p-dropdown>
+    </div>
+    <div class="field col-12 md:col-6">
+      <label htmlFor="userType">User Type</label>
+      <p-dropdown [options]="userTypeList" optionLabel="label" optionValue="value" [filter]="true"
+        [(ngModel)]="filterOptions.userType" placeholder="Select User Type" class="w-full">
+      </p-dropdown>
+    </div>
+
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex gap-2 justify-end">
+      <button pButton label="Reset" class="p-button-outlined p-button-secondary"
+        (click)="onReset()">
+      </button>
+      <button pButton label="Apply Filter" class="p-button-primary"
+        (click)="onFilter()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Filter Overlay Panel (Simple Filter for quick access) -->
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
@@ -121,14 +219,172 @@
           </p-calendar>
         </div>
       </div>
-      <div class="flex gap-2 justify-end items-center text-right">
-        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
-          (click)="onReset(op, $event)">
+      <div class="flex gap-2 justify-between items-center">
+        <button pButton label="Advance Filter" class="p-button-outlined p-button-info p-button-sm"
+          (click)="openAdvanceFilter(op)">
         </button>
-        <button pButton label="Apply" class="p-button-primary p-button-sm"
-          (click)="onFilter(op, $event)">
-        </button>
+        <div class="flex gap-2">
+          <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
+            (click)="onReset(op, $event)">
+          </button>
+          <button pButton label="Apply" class="p-button-primary p-button-sm"
+            (click)="onFilter(op, $event)">
+          </button>
+        </div>
       </div>
     </div>
   </ng-template>
 </p-overlayPanel>
+
+<!-- Transaction Details Modal -->
+<p-dialog header="Transaction Details" [(visible)]="showTransactionDetailsModal" [modal]="true"
+  [style]="{ width: '90vw', maxWidth: '1200px' }" [closable]="true" [draggable]="false" [resizable]="false">
+
+  <div *ngIf="selectedTransaction" class="transaction-details">
+    <!-- Transaction Overview -->
+    <div class="grid">
+      <div class="col-12">
+        <div class="card mb-3">
+          <h5 class="card-title mb-3">Transaction Overview</h5>
+          <div class="grid">
+            <div class="col-12 md:col-6 lg:col-4">
+              <div class="field">
+                <label class="font-semibold">Transaction Reference:</label>
+                <p class="mt-1">{{ selectedTransaction.transactionRef || '--' }}</p>
+              </div>
+            </div>
+            <div class="col-12 md:col-6 lg:col-4">
+              <div class="field">
+                <label class="font-semibold">Feature:</label>
+                <p class="mt-1">{{ selectedTransaction.transactionFeatureName || '--' }}</p>
+              </div>
+            </div>
+            <div class="col-12 md:col-6 lg:col-4">
+              <div class="field">
+                <label class="font-semibold">Status:</label>
+                <p class="mt-1">
+                  <span [ngClass]="getStatusClasses(selectedTransaction.transactionStatus)"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                    {{ selectedTransaction.transactionStatus || '--' }}
+                  </span>
+                </p>
+              </div>
+            </div>
+            <div class="col-12 md:col-6 lg:col-4">
+              <div class="field">
+                <label class="font-semibold">Transaction Date:</label>
+                <p class="mt-1">
+                  <app-date-time-display [date]="selectedTransaction.transactionDate || selectedTransaction.transactionDateStr"></app-date-time-display>
+                </p>
+              </div>
+            </div>
+            <div class="col-12 md:col-6 lg:col-4">
+              <div class="field">
+                <label class="font-semibold">Journal Entry Reference:</label>
+                <p class="mt-1">{{ selectedTransaction.journalEntryRef || '--' }}</p>
+              </div>
+            </div>
+            <div class="col-12 md:col-6 lg:col-4">
+              <div class="field">
+                <label class="font-semibold">User Identity:</label>
+                <p class="mt-1">{{ selectedTransaction.userIdentity || '--' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Amount Details -->
+    <div class="grid">
+      <div class="col-12 md:col-6">
+        <div class="card mb-3">
+          <h5 class="card-title mb-3">Amount Details</h5>
+          <div class="grid">
+            <div class="col-12">
+              <div class="field">
+                <label class="font-semibold">Transaction Amount:</label>
+                <p class="mt-1 text-lg font-bold text-primary">৳ {{ selectedTransaction.transactionAmount | number:'1.2-4' }}</p>
+              </div>
+            </div>
+            <div class="col-12 md:col-6">
+              <div class="field">
+                <label class="font-semibold">Charge:</label>
+                <p class="mt-1">৳ {{ selectedTransaction.charge | number:'1.2-4' }}</p>
+              </div>
+            </div>
+            <div class="col-12 md:col-6">
+              <div class="field">
+                <label class="font-semibold">Grand Total:</label>
+                <p class="mt-1 font-semibold">৳ {{ selectedTransaction.grandTotal | number:'1.2-4' }}</p>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="field">
+                <label class="font-semibold">Charge Bearer:</label>
+                <p class="mt-1">{{ selectedTransaction.chargeBearer || '--' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parties Details -->
+      <div class="col-12 md:col-6">
+        <div class="card mb-3">
+          <h5 class="card-title mb-3">Transaction Parties</h5>
+          <div class="grid">
+            <div class="col-12">
+              <div class="field">
+                <label class="font-semibold">From (Sender):</label>
+                <p class="mt-1">{{ selectedTransaction.senderName || '--' }}</p>
+                <small class="text-muted">{{ selectedTransaction.fromWalletAccount || '--' }}</small>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="field">
+                <label class="font-semibold">To (Receiver):</label>
+                <p class="mt-1">{{ selectedTransaction.receiverName || '--' }}</p>
+                <small class="text-muted">{{ selectedTransaction.toWalletAccount || selectedTransaction.receiverWalletAccount || '--' }}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Details -->
+    <div class="grid" *ngIf="selectedTransaction.remarks || selectedTransaction.dynamicDetails">
+      <div class="col-12">
+        <div class="card mb-3">
+          <h5 class="card-title mb-3">Additional Information</h5>
+          <div class="grid">
+            <div class="col-12" *ngIf="selectedTransaction.remarks">
+              <div class="field">
+                <label class="font-semibold">Remarks:</label>
+                <p class="mt-1">{{ selectedTransaction.remarks }}</p>
+              </div>
+            </div>
+            <div class="col-12" *ngIf="selectedTransaction.dynamicDetails">
+              <div class="field">
+                <label class="font-semibold">Dynamic Details:</label>
+                <div class="mt-1">
+                  <div *ngFor="let detail of getParsedDynamicDetails()" class="flex justify-between border-bottom-1 surface-border py-2">
+                    <span class="font-medium">{{ detail.level }}:</span>
+                    <span>{{ detail.value }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex gap-2 justify-end">
+      <button pButton label="Close" class="p-button-outlined" (click)="closeTransactionDetails()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
