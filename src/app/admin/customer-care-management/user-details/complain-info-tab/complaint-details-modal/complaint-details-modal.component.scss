@@ -1,0 +1,105 @@
+.complaint-details-modal {
+  .complaint-info-item {
+    margin-bottom: 1rem;
+
+    label {
+      font-weight: 500;
+      color: #6b7280;
+      margin-bottom: 0.25rem;
+    }
+
+    p {
+      word-break: break-word;
+      line-height: 1.5;
+    }
+  }
+
+  .grid {
+    gap: 1.5rem;
+  }
+
+  .bg-gray-50 {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+  }
+
+  .bg-green-50 {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+  }
+
+  .font-mono {
+    font-family: 'Courier New', monospace;
+  }
+
+  .break-all {
+    word-break: break-all;
+  }
+
+  // Image styling
+  ::ng-deep .p-image {
+    .p-image-preview-container {
+      .p-image-preview {
+        border-radius: 8px;
+        box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+      }
+    }
+
+    img {
+      border-radius: 8px;
+      max-width: 100%;
+      height: auto;
+    }
+  }
+}
+
+/* Status classes */
+.status-pending {
+  background-color: #fef3c7;
+  color: #d97706;
+}
+
+.status-in-progress {
+  background-color: #dbeafe;
+  color: #2563eb;
+}
+
+.status-resolved {
+  background-color: #d1fae5;
+  color: #059669;
+}
+
+.status-closed {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.status-rejected {
+  background-color: #fee2e2;
+  color: #dc2626;
+}
+
+/* Dialog customization */
+.p-dialog .p-dialog-header {
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.p-dialog .p-dialog-content {
+  padding: 1.5rem;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .grid-cols-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .complaint-details-modal {
+    .flex.items-center {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+  }
+}
