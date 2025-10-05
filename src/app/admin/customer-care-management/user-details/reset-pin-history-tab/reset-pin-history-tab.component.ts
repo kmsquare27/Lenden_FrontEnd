@@ -2,7 +2,7 @@ import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
+import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { CommonService } from 'src/app/shared/services/common.service';
 
@@ -37,7 +37,8 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
   constructor(
     private customerCareService: CustomerCareService,
     private alertService: AlertService,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
@@ -124,6 +125,21 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to reset the PIN for this user?',
+      header: 'Reset PIN Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger p-button-sm',
+      rejectButtonStyleClass: 'p-button-secondary p-button-outlined p-button-sm',
+      acceptLabel: 'Yes, Reset PIN',
+      rejectLabel: 'Cancel',
+      accept: () => {
+        this.performPinReset();
+      }
+    });
+  }
+
+  private performPinReset(): void {
     this.isResettingPin = true;
 
     this.customerCareService
