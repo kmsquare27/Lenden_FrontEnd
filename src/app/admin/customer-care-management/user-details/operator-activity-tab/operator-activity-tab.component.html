@@ -15,8 +15,8 @@
     [isLoading]="isDataLoading"
     [isEmpty]="!isDataLoading && (!activities || activities.length === 0)"
     [rows]="10"
-    [columns]="6"
-    emptyIcon="pi pi-users"
+    [columns]="7"
+    emptyIcon="pi pi-list"
     emptyTitle="No Operator Activities Found"
     emptyMessage="No operator activities recorded for this user yet.">
   </app-table-skeleton>
@@ -35,18 +35,18 @@
         <th>Activity Type</th>
         <th>Operator Name</th>
         <th>Description</th>
-        <th>Previous Value</th>
-        <th>New Value</th>
+        <th>Resource</th>
+        <th>IP Address</th>
         <th>Activity Date</th>
+        <th>Actions</th>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="body" let-activity>
       <tr>
         <td class="min-w-[150px]">
-          <span [ngClass]="getActivityTypeClass(activity?.activityType)"
-            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-            {{ activity?.activityType || 'N/A' }}
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+            {{ activity?.activityType || '--' }}
           </span>
         </td>
         <td class="min-w-[150px]">
@@ -56,13 +56,21 @@
           <app-tooltip-text [text]="activity?.description" [maxLength]="35"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
-          <app-tooltip-text [text]="activity?.previousValue" [maxLength]="28"></app-tooltip-text>
+          <app-tooltip-text [text]="activity?.originalResource || activity?.newValue" [maxLength]="28"></app-tooltip-text>
         </td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="activity?.newValue" [maxLength]="28"></app-tooltip-text>
+        <td class="min-w-[120px]">
+          <app-tooltip-text [text]="activity?.ipAddress" [maxLength]="15"></app-tooltip-text>
         </td>
         <td class="min-w-[135px]">
           <app-date-time-display [date]="activity?.activityDate"></app-date-time-display>
+        </td>
+        <td class="min-w-[80px]">
+          <button pButton icon="pi pi-eye"
+            class="p-button-text p-button-sm p-button-info"
+            pTooltip="View Details"
+            tooltipPosition="top"
+            (click)="viewActivityDetails(activity)">
+          </button>
         </td>
       </tr>
     </ng-template>
@@ -74,7 +82,7 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
       <div class="w-full">
-        <p-dropdown [options]="activityTypeOptions" [(ngModel)]="filterOptions.activityType"
+        <p-dropdown [options]="activityTypeOptions" [(ngModel)]="filterOptions.action"
           placeholder="Select Activity Type" [filter]="true" filterBy="label"
           optionLabel="label" optionValue="value" class="w-full">
         </p-dropdown>
@@ -82,7 +90,7 @@
       <div class="flex flex-col w-full">
         <label htmlFor="operatorName">Operator Name</label>
         <input pInputText placeholder="Operator Name" id="operatorName" type="text"
-          maxlength="50" [(ngModel)]="filterOptions.operatorName" class="w-full">
+          maxlength="50" [(ngModel)]="filterOptions.actor" class="w-full">
       </div>
       <div class="flex gap-2">
         <div class="flex flex-col w-full">
@@ -109,3 +117,54 @@
     </div>
   </ng-template>
 </p-overlayPanel>
+
+<!-- Activity Details Modal -->
+<p-dialog [(visible)]="showActivityDetails" [modal]="true" [draggable]="false" [resizable]="false"
+  header="Activity Details" [style]="{ width: '600px' }" [closable]="true">
+  <div *ngIf="selectedActivity" class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="font-semibold text-sm text-gray-600">Activity ID:</label>
+        <p class="text-sm">{{ selectedActivity.id }}</p>
+      </div>
+      <div>
+        <label class="font-semibold text-sm text-gray-600">Activity Type:</label>
+        <p class="text-sm">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+            {{ selectedActivity.activityType }}
+          </span>
+        </p>
+      </div>
+      <div>
+        <label class="font-semibold text-sm text-gray-600">Operator Name:</label>
+        <p class="text-sm">{{ selectedActivity.operatorName }}</p>
+      </div>
+      <div>
+        <label class="font-semibold text-sm text-gray-600">Resource:</label>
+        <p class="text-sm">{{ selectedActivity.originalResource || '--' }}</p>
+      </div>
+      <div>
+        <label class="font-semibold text-sm text-gray-600">IP Address:</label>
+        <p class="text-sm">{{ selectedActivity.ipAddress }}</p>
+      </div>
+      <div>
+        <label class="font-semibold text-sm text-gray-600">Timestamp:</label>
+        <p class="text-sm">
+          <app-date-time-display [date]="selectedActivity.activityDate"></app-date-time-display>
+        </p>
+      </div>
+    </div>
+    <div>
+      <label class="font-semibold text-sm text-gray-600">Description:</label>
+      <p class="text-sm bg-gray-50 p-3 rounded-md">{{ selectedActivity.description }}</p>
+    </div>
+    <div>
+      <label class="font-semibold text-sm text-gray-600">Device Information:</label>
+      <p class="text-sm bg-gray-50 p-3 rounded-md break-all">{{ selectedActivity.deviceInfo }}</p>
+    </div>
+    <div>
+      <label class="font-semibold text-sm text-gray-600">Original Action:</label>
+      <p class="text-sm font-mono bg-gray-100 p-2 rounded">{{ selectedActivity.originalAction }}</p>
+    </div>
+  </div>
+</p-dialog>

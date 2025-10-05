@@ -8,6 +8,31 @@ import { CommonService } from 'src/app/shared/services/common.service';
 
 const ITEMS_PER_PAGE = 10;
 
+interface OperatorActivityApiResponse {
+  id: number;
+  timestamp: string;
+  actor: string;
+  action: string;
+  resource: string;
+  ipAddress: string;
+  deviceInfo: string;
+  additionalInfo: string;
+}
+
+interface MappedOperatorActivity {
+  id: number;
+  activityType: string;
+  operatorName: string;
+  description: string;
+  previousValue: string;
+  newValue: string;
+  activityDate: string;
+  ipAddress: string;
+  deviceInfo: string;
+  originalAction: string;
+  originalResource: string;
+}
+
 @Component({
   selector: 'app-operator-activity-tab',
   templateUrl: './operator-activity-tab.component.html',
@@ -18,7 +43,7 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
   @Input() userDetails: any = {};
   @Input() isLoading: boolean = false;
 
-  activities: any[] = [];
+  activities: MappedOperatorActivity[] = [];
   totalRecords: number = 0;
   pageSize: number = ITEMS_PER_PAGE;
   pageNumber: number = 0;
@@ -27,29 +52,32 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
   hasError: boolean = false;
   errorMessage: string = '';
 
+  // Modal properties
+  showActivityDetails: boolean = false;
+  selectedActivity: MappedOperatorActivity | null = null;
+
   // Filter options
   filterOptions = {
-    activityType: '',
-    operatorName: '',
+    action: '',
+    actor: '',
     fromDate: null as any,
     toDate: null as any
   };
 
   activityTypeOptions = [
     { label: 'All Types', value: '' },
-    { label: 'Profile Update', value: 'Profile Update' },
-    { label: 'Status Change', value: 'Status Change' },
-    { label: 'Limit Update', value: 'Limit Update' },
-    { label: 'Block/Unblock', value: 'Block/Unblock' },
-    { label: 'PIN Reset', value: 'PIN Reset' }
+    { label: 'View Complain List', value: 'VIEW_COMPLAIN_LIST' },
+    { label: 'Profile Update', value: 'PROFILE_UPDATE' },
+    { label: 'Status Change', value: 'STATUS_CHANGE' },
+    { label: 'Limit Update', value: 'LIMIT_UPDATE' },
+    { label: 'Block/Unblock', value: 'BLOCK_UNBLOCK' },
+    { label: 'PIN Reset', value: 'PIN_RESET' }
   ];
 
   private unsubscribe$ = new Subject<boolean>();
 
   constructor(
-    private customerCareService: CustomerCareService,
-    private alertService: AlertService,
-    private commonService: CommonService
+    private customerCareService: CustomerCareService
   ) { }
 
   ngOnInit(): void {
@@ -79,7 +107,6 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
     }
 
     const queryParams = {
-      userIdentity: this.userIdentity,
       pageNumber: this.pageNumber,
       pageSize: this.pageSize,
       ...this.filterOptions
@@ -91,10 +118,8 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
     this.activities = [];
     this.totalRecords = 0;
 
-    /*
-    // Uncomment when API is ready:
     this.customerCareService
-      .getOperatorActivities(queryParams)
+      .getOperatorActivities(this.userIdentity, queryParams)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
@@ -102,7 +127,21 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
           if (response && response.responseCode === 'S100000') {
             this.hasError = false;
             this.errorMessage = '';
-            this.activities = response.data?.data || [];
+            // Map API response to template expected structure
+            this.activities = (response.data?.content || []).map((activity: OperatorActivityApiResponse): MappedOperatorActivity => ({
+              id: activity.id,
+              activityType: this.mapActionToActivityType(activity.action),
+              operatorName: activity.actor,
+              description: activity.additionalInfo || activity.action,
+              previousValue: 'N/A', // API doesn't provide this, set default
+              newValue: activity.resource || 'N/A',
+              activityDate: activity.timestamp,
+              ipAddress: activity.ipAddress,
+              deviceInfo: activity.deviceInfo,
+              // Keep original fields for reference
+              originalAction: activity.action,
+              originalResource: activity.resource
+            }));
             this.totalRecords = response.data?.totalItems || 0;
           } else {
             this.hasError = true;
@@ -120,7 +159,6 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
           console.error('Failed to load operator activities:', err);
         }
       });
-    */
   }
 
   protected onFilter(op: OverlayPanel, event: Event): void {
@@ -143,8 +181,8 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
 
   protected onReset(op: OverlayPanel, event: Event): void {
     this.filterOptions = {
-      activityType: '',
-      operatorName: '',
+      action: '',
+      actor: '',
       fromDate: null,
       toDate: null
     };
@@ -157,14 +195,12 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
     this.loadOperatorActivities(event);
   }
 
-  getActivityTypeClass(type: string): string {
-    const typeMap: { [key: string]: string } = {
-      'profile update': 'bg-blue-100 text-blue-800',
-      'status change': 'bg-purple-100 text-purple-800',
-      'limit update': 'bg-indigo-100 text-indigo-800',
-      'block/unblock': 'bg-red-100 text-red-800',
-      'pin reset': 'bg-orange-100 text-orange-800'
-    };
-    return typeMap[type?.toLowerCase()] || 'bg-gray-100 text-gray-800';
+  private mapActionToActivityType(action: string): string {
+    return action.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  }
+
+  viewActivityDetails(activity: MappedOperatorActivity): void {
+    this.selectedActivity = activity;
+    this.showActivityDetails = true;
   }
 }

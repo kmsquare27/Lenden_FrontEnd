@@ -159,4 +159,16 @@ export class CustomerCareService {
     return this.http.post(url, formData);
   }
 
+  getOperatorActivities(userIdentity: string | number, queryParams?: any): Observable<any> {
+    const params = queryParams
+      ? this.commonService.toQueryString(queryParams)
+      : '';
+    const url = this.configService.getEndpointFor(
+      `admin/operator-audit/logs/resource/${userIdentity}`
+    );
+    const fullUrl = params ? `${url}?${params}` : url;
+    return this.http.get(fullUrl);
+  }
+
+
 }
