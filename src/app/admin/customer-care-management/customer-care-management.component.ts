@@ -22,7 +22,7 @@ import { CustomerCareQueryModel } from './customer-care-management-query.model';
 export class CustomerCareManagementComponent implements OnInit, OnDestroy {
   userTypes: { label: string; value: UserType | null }[] = [
     { label: 'ALL TYPES', value: null },
-    ...getUserTypesAsOptions(),
+    ...getUserTypesAsOptions([UserType.SELF, UserType.ADMIN]),
   ];
   userList: any[] = [];
   totalSize: number = 0;

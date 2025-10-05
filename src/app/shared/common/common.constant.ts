@@ -221,9 +221,10 @@ export enum KycStatusString {
   KYC_REVERTED = 'KYC_REVERTED',
 }
 
-export const getUserTypesAsOptions = () => {
+export const getUserTypesAsOptions = (filterOut: UserType[] = []) => {
   return Object.keys(UserType)
     .filter((key) => isNaN(Number(key)) && key !== 'All')
+    .filter((key) => !filterOut.includes(UserType[key as keyof typeof UserType]))
     .map((key) => ({
       label: key.replace('_', ' '),
       value: UserType[key as keyof typeof UserType],
