@@ -4,12 +4,12 @@
       <h3>Transaction History</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton icon="pi pi-filter" label="Filter"
-        class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
+      <button pButton icon="pi pi-sliders-h" label="Advance Filter"
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
       </button>
-      <button pButton icon="pi pi-download" label="Export"
-        class="p-button-success p-button-sm" type="button" (click)="onExport()">
-      </button>
+      <!-- <button pButton icon="pi pi-download" label="Export"
+        class="p-button-help p-button-sm !rounded-lg" type="button" (click)="onExport()">
+      </button> -->
     </div>
   </section>
 
@@ -95,142 +95,52 @@
   </p-table>
 </div>
 
-<!-- Advanced Filter Dialog -->
-<p-dialog header="Advanced Filter" [(visible)]="showAdvanceFilerDialog" [modal]="true"
-  [style]="{ width: '80vw', maxWidth: '1000px' }" [closable]="true" [draggable]="false" [resizable]="false">
-  <div class="p-fluid p-formgrid grid">
-
-    <!-- Row 1: Date Range -->
-    <div class="field col-12 md:col-6">
-      <label htmlFor="fromDate">From Date</label>
-      <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="yy-mm-dd"
-        [showIcon]="true" placeholder="From Date" class="w-full">
-      </p-calendar>
-    </div>
-    <div class="field col-12 md:col-6">
-      <label htmlFor="toDate">To Date</label>
-      <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="yy-mm-dd"
-        [showIcon]="true" placeholder="To Date" class="w-full">
-      </p-calendar>
-    </div>
-
-    <!-- Row 2: Transaction Category and Feature -->
-    <div class="field col-12 md:col-6">
-      <label htmlFor="transactionCategory">Transaction Category</label>
-      <p-dropdown [options]="transactionCategories" [filter]="true"
-        (onChange)="getTransactionFeaturesByCategory($event.value)" placeholder="All"
-        optionLabel="transactionCategoryName" optionValue="transactionCategoryCode"
-        [(ngModel)]="filterOptions.transactionCategoryCode" class="w-full">
-      </p-dropdown>
-    </div>
-    <div class="field col-12 md:col-6">
-      <label htmlFor="transactionFeature">Transaction Feature</label>
-      <p-dropdown [options]="transactionFeatures" [filter]="true" placeholder="Select feature"
-        optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
-        [(ngModel)]="filterOptions.transactionFeatureCode" class="w-full">
-      </p-dropdown>
-    </div>
-
-    <!-- Row 3: Sender and Receiver -->
-    <div class="field col-12 md:col-6">
-      <label htmlFor="sender">Sender Wallet No</label>
-      <input pInputText id="sender" type="text" [(ngModel)]="filterOptions.senderWalletNo"
-        placeholder="Enter sender wallet number" class="w-full" />
-    </div>
-    <div class="field col-12 md:col-6">
-      <label htmlFor="receiver">Receiver Wallet No</label>
-      <input pInputText id="receiver" type="text" [(ngModel)]="filterOptions.receiverWalletNo"
-        placeholder="Enter receiver wallet number" class="w-full" />
-    </div>
-
-    <!-- Row 4: Transaction Reference and Amount -->
-    <div class="field col-12 md:col-6">
-      <label htmlFor="transactionRef">Transaction Reference No</label>
-      <input pInputText placeholder="Transaction Reference" id="transactionRef" type="text"
-        maxlength="50" [(ngModel)]="filterOptions.transactionRef" class="w-full">
-    </div>
-    <div class="field col-12 md:col-6">
-      <label htmlFor="amount">Transaction Amount</label>
-      <input pInputText id="amount" type="number" [(ngModel)]="filterOptions.amount"
-        placeholder="Enter transaction amount" class="w-full" />
-    </div>
-
-    <!-- Row 5: Status and User Type -->
-    <div class="field col-12 md:col-6">
-      <label htmlFor="status">Status</label>
-      <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.status"
-        placeholder="Select Status" [filter]="true" filterBy="label"
-        optionLabel="label" optionValue="value" class="w-full">
-      </p-dropdown>
-    </div>
-    <div class="field col-12 md:col-6">
-      <label htmlFor="userType">User Type</label>
-      <p-dropdown [options]="userTypeList" optionLabel="label" optionValue="value" [filter]="true"
-        [(ngModel)]="filterOptions.userType" placeholder="Select User Type" class="w-full">
-      </p-dropdown>
-    </div>
-
-  </div>
-
-  <ng-template pTemplate="footer">
-    <div class="flex gap-2 justify-end">
-      <button pButton label="Reset" class="p-button-outlined p-button-secondary"
-        (click)="onReset()">
-      </button>
-      <button pButton label="Apply Filter" class="p-button-primary"
-        (click)="onFilter()">
-      </button>
-    </div>
-  </ng-template>
-</p-dialog>
-
 <!-- Filter Overlay Panel (Simple Filter for quick access) -->
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
-    <div class="flex flex-col gap-2 w-full">
-      <div class="w-full">
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-col">
+        <label>Transaction Type</label>
         <p-dropdown [options]="transactionTypes" [(ngModel)]="filterOptions.transactionType"
           placeholder="Select Transaction Type" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" class="w-full">
+          optionLabel="label" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
-      <div class="w-full">
+
+      <div class="flex flex-col">
+        <label>Status</label>
         <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.status"
           placeholder="Select Status" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" class="w-full">
+          optionLabel="label" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
-      <div class="flex flex-col w-full">
-        <label htmlFor="transactionRef">Transaction Reference</label>
-        <input pInputText placeholder="Transaction Reference" id="transactionRef" type="text"
-          maxlength="50" [(ngModel)]="filterOptions.transactionRef" class="w-full">
+
+      <div class="flex flex-col">
+        <label>Transaction Reference</label>
+        <input pInputText placeholder="Transaction Reference" type="text"
+          maxlength="50" [(ngModel)]="filterOptions.transactionRef" class="w-100">
       </div>
-      <div class="flex gap-2">
-        <div class="flex flex-col w-full">
+
+      <div class="flex gap-2 items-center">
+        <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="yy-mm-dd"
-            [showIcon]="true" placeholder="From Date" class="w-full">
+          <p-calendar [(ngModel)]="filterOptions.fromDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="From date">
           </p-calendar>
         </div>
-        <div class="flex flex-col w-full">
+        <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="yy-mm-dd"
-            [showIcon]="true" placeholder="To Date" class="w-full">
+          <p-calendar [(ngModel)]="filterOptions.toDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="To date">
           </p-calendar>
         </div>
       </div>
-      <div class="flex gap-2 justify-between items-center">
-        <button pButton label="Advance Filter" class="p-button-outlined p-button-info p-button-sm"
-          (click)="openAdvanceFilter(op)">
+
+      <div class="m-1 w-100 flex justify-end items-center">
+        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onReset(op, $event)">
         </button>
-        <div class="flex gap-2">
-          <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
-            (click)="onReset(op, $event)">
-          </button>
-          <button pButton label="Apply" class="p-button-primary p-button-sm"
-            (click)="onFilter(op, $event)">
-          </button>
-        </div>
+        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
+        </button>
       </div>
     </div>
   </ng-template>

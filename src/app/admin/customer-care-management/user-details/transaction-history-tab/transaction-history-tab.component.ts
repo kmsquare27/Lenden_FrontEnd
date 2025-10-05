@@ -46,9 +46,6 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     userType: null as any
   };
 
-  // Advanced filter dialog
-  showAdvanceFilerDialog = false;
-
   // Transaction details modal
   showTransactionDetailsModal = false;
   selectedTransaction: any = null;
@@ -168,7 +165,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     if (op) {
       op.hide();
     }
-    this.showAdvanceFilerDialog = false;
+
   }
 
   protected onReset(op?: OverlayPanel, event?: Event): void {
@@ -190,7 +187,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     if (op) {
       op.hide();
     }
-    this.showAdvanceFilerDialog = false;
+
   }
 
   protected loadData(event: LazyLoadEvent): void {
@@ -250,11 +247,6 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     } else {
       this.transactionFeatures = [];
     }
-  }
-
-  openAdvanceFilter(op: OverlayPanel) {
-    op.hide();
-    this.showAdvanceFilerDialog = true;
   }
 
   onExport() {
