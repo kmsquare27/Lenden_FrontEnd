@@ -41,8 +41,11 @@
               }}</small>
           </td>
           <td class='min-w-[150px]'>
-            <button type="button" pButton class="p-button-sm p-button-outlined p-button-plain rounded" label="Details"
-              icon="pi pi-eye" (click)="onViewDetails($event, user)"></button>
+          <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
+            tooltipPosition="top"
+            class="p-button-rounded p-button-secondary p-button-text p-button-raised"
+             (click)="onViewDetails($event, user)">
+          </button>
           </td>
         </tr>
       </ng-template>
