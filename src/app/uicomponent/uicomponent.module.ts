@@ -31,6 +31,7 @@ import { PaginatorModule } from 'primeng/paginator';
 import { AnimateModule } from 'primeng/animate';
 import { SkeletonModule } from 'primeng/skeleton';
 import { DialogModule } from 'primeng/dialog';
+import { TagModule } from 'primeng/tag';
 
 @NgModule({
   declarations: [],
@@ -63,7 +64,8 @@ import { DialogModule } from 'primeng/dialog';
     PaginatorModule,
     AnimateModule,
     SkeletonModule,
-    DialogModule
+    DialogModule,
+    TagModule
   ],
   exports: [
     InputTextModule,
@@ -95,7 +97,8 @@ import { DialogModule } from 'primeng/dialog';
     PaginatorModule,
     AnimateModule,
     SkeletonModule,
-    DialogModule
+    DialogModule,
+    TagModule
   ]
 })
 export class UIComponentModule { }

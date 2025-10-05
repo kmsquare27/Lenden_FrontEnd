@@ -21,6 +21,7 @@ import { PsdReportSectionBComponent } from './psd-report-section-b/psd-report-se
 import { PsdReportGovernmentPaymentComponent } from './psd-report-government-payment/psd-report-government-payment.component';
 import { EODComponent } from './eod/eod.component';
 import { StatisticalDashboardComponent } from './statistical-dashboard/statistical-dashboard.component';
+import { ReportDownloadComponent } from './report-download/report-download.component';
 
 const routes: Routes = [
   {
@@ -90,6 +91,10 @@ const routes: Routes = [
   {
     path: 'statistical-dashboard',
     component: StatisticalDashboardComponent,
+  },
+  {
+    path: 'report-download',
+    component: ReportDownloadComponent,
   },
 ];
 
