@@ -1,7 +1,12 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CalendarModule } from 'primeng/calendar';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerCareManagementRoutingModule } from './customer-care-management-routing.module';
 import { CustomerCareManagementComponent } from './customer-care-management.component';
@@ -20,7 +25,10 @@ import { KeyFilterModule } from 'primeng/keyfilter';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { SkeletonModule } from 'primeng/skeleton';
 import { DialogModule } from 'primeng/dialog';
+import { ImageModule } from 'primeng/image';
 import { ComplainInfoTabComponent } from './user-details/complain-info-tab/complain-info-tab.component';
+import { CreateComplaintModalComponent } from './user-details/complain-info-tab/create-complaint-modal/create-complaint-modal.component';
+import { ComplaintDetailsModalComponent } from './user-details/complain-info-tab/complaint-details-modal/complaint-details-modal.component';
 
 @NgModule({
    declarations: [
@@ -36,18 +44,27 @@ import { ComplainInfoTabComponent } from './user-details/complain-info-tab/compl
     TokenizationInfoTabComponent,
     BlockStatusTabComponent,
     ResetPinHistoryTabComponent,
-    ComplainInfoTabComponent
+    ComplainInfoTabComponent,
+    CreateComplaintModalComponent,
+    ComplaintDetailsModalComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     CustomerCareManagementRoutingModule,
     CalendarModule,
+    DropdownModule,
+    InputTextModule,
+    InputTextareaModule,
+    ButtonModule,
+    TooltipModule,
     UIComponentModule,
     SharedModule,
     KeyFilterModule,
     SkeletonModule,
-    DialogModule
+    DialogModule,
+    ImageModule
   ]
 })
 export class CustomerCareManagementModule { }

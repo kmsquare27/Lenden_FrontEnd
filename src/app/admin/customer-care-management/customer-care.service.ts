@@ -137,4 +137,26 @@ export class CustomerCareService {
     return this.http.post(url, payload);
   }
 
+  // Add methods for complain management
+  getServiceCategories(): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      'charge-and-fee/transaction-config/transaction-feature-list'
+    );
+    return this.http.get(url);
+  }
+
+  getProblemCategories(): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      'user/complains/category'
+    );
+    return this.http.get(url);
+  }
+
+  createComplaint(formData: FormData): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      `${this.resourceUrl}/complains/create`
+    );
+    return this.http.post(url, formData);
+  }
+
 }

@@ -4,7 +4,10 @@
       <h3>Complaint Information</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton icon="pi pi-filter" label="Filter"
+      <button pButton icon="pi pi-plus" label="Raise Complaint"
+        class="p-button-primary p-button-sm" type="button" (click)="showCreateComplaintModal()">
+      </button>
+      <button pButton icon="pi pi-filter" label="Advanced Filter"
         class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
       </button>
     </div>
@@ -27,7 +30,7 @@
     [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
     [totalRecords]="totalRecords" [tableStyle]="{ 'min-width': '50rem' }"
     [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+    class="md:h-[calc(100vh-200px)] h-[calc(100vh-125px)]"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
 
     <ng-template pTemplate="header">
@@ -39,7 +42,9 @@
         <th>Remarks</th>
         <th>Status</th>
         <th>Created By</th>
+        <th>Elapsed Time</th>
         <th>Created Date</th>
+        <th>Document</th>
         <th>Action</th>
       </tr>
     </ng-template>
@@ -47,10 +52,10 @@
     <ng-template pTemplate="body" let-complain>
       <tr>
         <td class="min-w-[150px]">
-          <span [appTruncateCopy]="complain?.complainRefNo" [truncateLength]="30" class="font-mono text-sm text-primary font-semibold"></span>
+          <span [appTruncateCopy]="complain?.complainRefNo" [truncateLength]="30" class="text-sm"></span>
         </td>
         <td class="min-w-[150px]">
-          <span [appTruncateCopy]="complain?.transactionRefNo" [truncateLength]="30" class="font-mono text-sm"></span>
+          <span [appTruncateCopy]="complain?.transactionRefNo" [truncateLength]="30" class="text-sm"></span>
         </td>
         <td class="min-w-[150px]">
           <span class="text-sm">{{ complain?.transactionFeatureName || 'N/A' }}</span>
@@ -61,17 +66,32 @@
         <td class="min-w-[70px]">
           <app-remarks-display [remarks]="complain?.complainRemarks"></app-remarks-display>
         </td>
-        <td class="min-w-[130px]">
+        <td class="min-w-[180px]">
           <span [ngClass]="getStatusClasses(complain?.complainStatus)"
             class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-            {{ complain?.complainStatusDescription || 'N/A' }}
+            {{ complain?.complainStatusDescription || '--' }}
           </span>
         </td>
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="complain?.createdBy" [maxLength]="28"></app-tooltip-text>
         </td>
+        <td class="min-w-[120px]">
+          <span class="text-sm text-gray-600">{{ getElapsedTimeDisplay(complain?.createdDate) }}</span>
+        </td>
         <td class="min-w-[135px]">
           <app-date-time-display [date]="complain?.createdDate"></app-date-time-display>
+        </td>
+        <td class="min-w-[100px]">
+          <div *ngIf="complain?.uploadedDocumentList; else noDocument">
+            <button pButton pRipple type="button" icon="pi pi-download" pTooltip="Download Document"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-text p-button-sm"
+              (click)="downloadUploadedDocument(complain)">
+            </button>
+          </div>
+          <ng-template #noDocument>
+            <span class="text-xs text-gray-400">--</span>
+          </ng-template>
         </td>
         <td class="min-w-[100px]">
           <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
@@ -85,46 +105,65 @@
   </p-table>
 </div>
 
-<!-- Filter Overlay Panel -->
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+<!-- Advanced Filter Overlay Panel -->
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '400px' }">
   <ng-template pTemplate>
-    <div class="flex flex-col gap-2 w-full">
-      <div class="w-full">
-        <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.complainStatus"
-          placeholder="Select Status" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" class="w-full">
-        </p-dropdown>
-      </div>
-      <div class="w-full">
-        <p-dropdown [options]="transactionFeatureOptions" [(ngModel)]="filterOptions.transactionFeatureName"
-          placeholder="Select Feature" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" class="w-full">
-        </p-dropdown>
-      </div>
+    <div class="flex flex-col gap-3 w-full">
+      <h6 class="text-lg font-semibold mb-2">Advanced Filters</h6>
+
+      <!-- Complain Reference No -->
       <div class="flex flex-col w-full">
-        <label htmlFor="complainRefNo">Complain Reference No</label>
-        <input pInputText placeholder="Complain Reference No" id="complainRefNo" type="text"
-          maxlength="50" [(ngModel)]="filterOptions.complainRefNo" class="w-full">
+        <label htmlFor="complainRefNo" class="text-sm font-medium mb-1">Complain Reference No</label>
+        <input pInputText [(ngModel)]="filterOptions.complainRefNo"
+          placeholder="Enter Complain Reference No" class="w-full" id="complainRefNo">
       </div>
-      <div class="flex gap-2">
-        <div class="flex flex-col w-full">
-          <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="yy-mm-dd"
-            [showIcon]="true" placeholder="From Date" class="w-full">
-          </p-calendar>
-        </div>
-        <div class="flex flex-col w-full">
-          <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="yy-mm-dd"
-            [showIcon]="true" placeholder="To Date" class="w-full">
-          </p-calendar>
-        </div>
+
+      <!-- Transaction Reference No -->
+      <div class="flex flex-col w-full">
+        <label htmlFor="transactionRefNo" class="text-sm font-medium mb-1">Transaction Reference No</label>
+        <input pInputText [(ngModel)]="filterOptions.transactionRefNo"
+          placeholder="Enter Transaction Reference No" class="w-full" id="transactionRefNo">
       </div>
-      <div class="flex gap-2 justify-end items-center text-right">
+
+      <!-- Status Filter -->
+      <div class="flex flex-col w-full">
+        <label htmlFor="statusFilter" class="text-sm font-medium mb-1">Status</label>
+        <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.complainStatus"
+          placeholder="Select Status" [filter]="true" filterBy="name"
+          optionLabel="name" class="w-full" styleClass="w-full" id="statusFilter">
+        </p-dropdown>
+      </div>
+
+      <!-- Transaction Feature Filter -->
+      <div class="flex flex-col w-full">
+        <label htmlFor="featureFilter" class="text-sm font-medium mb-1">Transaction Feature</label>
+        <p-dropdown [options]="transactionFeatureOptions" [(ngModel)]="filterOptions.transactionFeatureName"
+          placeholder="Select Feature" [filter]="true" filterBy="name"
+          optionLabel="name" class="w-full" styleClass="w-full" id="featureFilter">
+        </p-dropdown>
+      </div>
+
+      <!-- From Date Filter -->
+      <div class="flex flex-col w-full">
+        <label htmlFor="fromDate" class="text-sm font-medium mb-1">From Date</label>
+        <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="dd-mm-yy"
+          [showIcon]="true" placeholder="From Date" class="w-full" id="fromDate">
+        </p-calendar>
+      </div>
+
+      <!-- To Date Filter -->
+      <div class="flex flex-col w-full">
+        <label htmlFor="toDate" class="text-sm font-medium mb-1">To Date</label>
+        <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="dd-mm-yy"
+          [showIcon]="true" placeholder="To Date" class="w-full" id="toDate">
+        </p-calendar>
+      </div>
+
+      <div class="flex gap-2 justify-end items-center pt-2 border-t">
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="onReset(op, $event)">
         </button>
-        <button pButton label="Apply" class="p-button-primary p-button-sm"
+        <button pButton label="Apply Filters" class="p-button-primary p-button-sm"
           (click)="onFilter(op, $event)">
         </button>
       </div>
@@ -132,130 +171,16 @@
   </ng-template>
 </p-overlayPanel>
 
-<!-- Complaint Details Dialog -->
-<p-dialog [(visible)]="isDetailsVisible" [header]="'Complaint Details'"
-  [modal]="true" [closable]="true" [draggable]="false" [style]="{width: '800px'}"
-  [baseZIndex]="10000" (onHide)="closeDetailsDialog()">
+<!-- Complaint Details Modal Component -->
+<app-complaint-details-modal
+  [(visible)]="isDetailsVisible"
+  [selectedComplain]="selectedComplain"
+  (modalClosed)="closeDetailsDialog()">
+</app-complaint-details-modal>
 
-  <div *ngIf="selectedComplain" class="complaint-details-modal">
-    <!-- Complaint Header -->
-    <div class="flex items-center mb-4 pb-4 border-b">
-      <div class="flex-1">
-        <h4 class="text-lg font-semibold text-gray-900">
-          {{ selectedComplain.complainRefNo || '--' }}
-        </h4>
-        <p class="text-sm text-gray-500">Transaction: {{ selectedComplain.transactionRefNo || '--' }}</p>
-      </div>
-      <div>
-        <span [ngClass]="getStatusClasses(selectedComplain.complainStatus)"
-          class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-          {{ selectedComplain.complainStatusDescription || 'Unknown' }}
-        </span>
-      </div>
-    </div>
-
-    <!-- Complaint Information Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Left Column -->
-      <div class="space-y-4">
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Complaint Reference No</label>
-          <p class="text-gray-900 break-all font-mono text-sm">{{ selectedComplain.complainRefNo || '-' }}</p>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Reference No</label>
-          <p class="text-gray-900 break-all font-mono text-sm">{{ selectedComplain.transactionRefNo || '-' }}</p>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Feature Name</label>
-          <p class="text-gray-900">{{ selectedComplain.transactionFeatureName || '-' }}</p>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Status</label>
-          <span [ngClass]="getStatusClasses(selectedComplain.complainStatus)"
-            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-            {{ selectedComplain.complainStatusDescription || 'N/A' }}
-          </span>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Created By</label>
-          <p class="text-gray-900">{{ selectedComplain.createdBy || '-' }}</p>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Created Date</label>
-          <p class="text-gray-900">{{ formatDateTime(selectedComplain.createdDate) }}</p>
-        </div>
-      </div>
-
-      <!-- Right Column -->
-      <div class="space-y-4">
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Updated By</label>
-          <p class="text-gray-900">{{ selectedComplain.updatedBy || '-' }}</p>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Updated Date</label>
-          <p class="text-gray-900">{{ formatDateTime(selectedComplain.updatedDate) }}</p>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Resolved By</label>
-          <p class="text-gray-900">{{ selectedComplain.resolvedBy || '-' }}</p>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Resolved Date</label>
-          <p class="text-gray-900">{{ formatDateTime(selectedComplain.resolvedDate) }}</p>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Closed By</label>
-          <p class="text-gray-900">{{ selectedComplain.closedBy || '-' }}</p>
-        </div>
-
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Closed Date</label>
-          <p class="text-gray-900">{{ formatDateTime(selectedComplain.closedDate) }}</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Complaint Details Section -->
-    <div class="mt-6 pt-4 border-t">
-      <div class="space-y-4">
-        <div class="complaint-info-item">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Complaint Details</label>
-          <div class="bg-gray-50 rounded-lg p-3">
-            <p class="text-gray-900 whitespace-pre-wrap">{{ selectedComplain.complainDetails || 'No details provided' }}</p>
-          </div>
-        </div>
-
-        <div class="complaint-info-item" *ngIf="selectedComplain.complainRemarks">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Complaint Remarks</label>
-          <div class="bg-gray-50 rounded-lg p-3">
-            <p class="text-gray-900 whitespace-pre-wrap">{{ selectedComplain.complainRemarks }}</p>
-          </div>
-        </div>
-
-        <div class="complaint-info-item" *ngIf="selectedComplain.resolution">
-          <label class="block text-sm font-medium text-gray-500 mb-1">Resolution</label>
-          <div class="bg-green-50 rounded-lg p-3">
-            <p class="text-gray-900 whitespace-pre-wrap">{{ selectedComplain.resolution }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <ng-template pTemplate="footer">
-    <button type="button" pButton label="Close" icon="pi pi-times"
-      class="p-button-text p-button-sm" (click)="closeDetailsDialog()">
-    </button>
-  </ng-template>
-</p-dialog>
+<!-- Create Complaint Modal Component -->
+<app-create-complaint-modal
+  [(visible)]="isCreateComplaintVisible"
+  [userIdentity]="userIdentity"
+  (complaintCreated)="onComplaintCreated()">
+</app-create-complaint-modal>
