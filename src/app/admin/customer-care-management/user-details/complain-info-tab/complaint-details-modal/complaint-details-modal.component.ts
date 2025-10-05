@@ -38,20 +38,6 @@ export class ComplaintDetailsModalComponent {
     });
   }
 
-  isImageFile(filename: string): boolean {
-    if (!filename) return false;
-    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'];
-    const extension = filename.toLowerCase().substring(filename.lastIndexOf('.'));
-    return imageExtensions.includes(extension);
-  }
-
-  getDocumentUrl(complain: any): string {
-    if (complain.uploadedDocumentList) {
-      return environment.imageBaseUrl + complain.uploadedDocumentList;
-    }
-    return '';
-  }
-
   downloadUploadedDocument(complain: any): void {
     if (complain.uploadedDocumentList) {
       const documentUrl = environment.imageBaseUrl + complain.uploadedDocumentList;

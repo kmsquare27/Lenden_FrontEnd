@@ -24,7 +24,7 @@
         </div>
 
         <!-- Complaint Information Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-2">
           <!-- Left Column -->
           <div class="space-y-4">
             <div class="complaint-info-item">
@@ -99,7 +99,16 @@
         <div class="mt-6 pt-4 border-t">
           <div class="space-y-4">
             <div class="complaint-info-item">
-              <label class="block text-sm font-medium text-gray-500 mb-1">Complaint Details</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-sm font-medium text-gray-500">Complaint Details</label>
+                <div *ngIf="selectedComplain.uploadedDocumentList">
+                  <button pButton pRipple type="button" icon="pi pi-download" pTooltip="Download Document"
+                    tooltipPosition="top"
+                    class="p-button-rounded p-button-text p-button-sm"
+                    (click)="downloadUploadedDocument(selectedComplain)">
+                  </button>
+                </div>
+              </div>
               <div class="bg-gray-50 rounded-lg p-3 w-full">
                 <p class="text-gray-900 whitespace-pre-wrap">{{ selectedComplain.complainDetails || 'No details provided' }}</p>
               </div>
@@ -119,37 +128,7 @@
               </div>
             </div>
 
-            <!-- Uploaded Document Section -->
-            <div class="complaint-info-item" *ngIf="selectedComplain.uploadedDocumentList">
-              <label class="block text-sm font-medium text-gray-500 mb-1">Uploaded Document</label>
-              <div class="bg-gray-50 rounded-lg p-3 w-full">
-                <!-- Show image if it's an image file -->
-                <div *ngIf="isImageFile(selectedComplain.uploadedDocumentList)" class="mb-3">
-                  <p-image
-                    [src]="getDocumentUrl(selectedComplain)"
-                    [alt]="selectedComplain.uploadedDocumentList.split('/').pop()"
-                    width="300"
-                    [preview]="true"
-                    class="border rounded">
-                  </p-image>
-                </div>
 
-                <!-- Show file icon for non-image files -->
-                <div *ngIf="!isImageFile(selectedComplain.uploadedDocumentList)" class="flex items-center mb-3">
-                  <i class="pi pi-file text-2xl text-blue-500 mr-3"></i>
-                  <span class="text-sm font-medium">{{ selectedComplain.uploadedDocumentList.split('/').pop() }}</span>
-                </div>
-
-                <!-- Download button -->
-                <div class="flex justify-end">
-                  <button type="button" pButton icon="pi pi-download" pTooltip="Download Document"
-                    label="Download"
-                    class="p-button-success p-button-sm"
-                    (click)="downloadUploadedDocument(selectedComplain)">
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
