@@ -10,9 +10,9 @@
           (ngModelChange)="queryModel.userIdentity = $event" />
   </div>
 
-  <button type="submit" pButton class="p-button-sm p-button-primary min-w-28" label="Search"
+  <button type="submit" pButton class="p-button-sm p-button-primary min-w-28 !rounded-lg" label="Search"
     icon="pi pi-search" (click)="onSearch($event)"></button>
-  <button type="button" pButton class="p-button-sm p-button-outlined min-w-28"
+  <button type="button" pButton class="p-button-sm p-button-primary p-button-outlined min-w-28 !rounded-lg"
     label="Advance Filter" icon="pi pi-sliders-h" (click)="op.toggle($event)"></button>
 </div>
 
@@ -70,11 +70,9 @@
         </div>
       </div>
       <div class="m-1 w-100 flex justify-end items-center">
-        <button class="btn btn-outline-secondary m-1" (click)="onResetFilter(op, $event)">
-          Reset
+        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onResetFilter(op, $event)">
         </button>
-        <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-          Apply
+        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>
@@ -83,17 +81,17 @@
 
 <ng-template #calendarFooter>
   <div class="flex items-center gap-1 border-top p-2">
-    <button type="button" (click)="setDays(0)" pButton pRipple class="p-button-text p-button-sm">
+    <button type="button" (click)="setDays(0)" pButton pRipple class="p-button-text p-button-sm !rounded-lg">
       Today
     </button>
-    <button type="button" (click)="setDays(6)" pButton pRipple class="p-button-text p-button-sm">
+    <button type="button" (click)="setDays(6)" pButton pRipple class="p-button-text p-button-sm !rounded-lg">
       Last 7 days
     </button>
-    <button type="button" (click)="setDays(30)" pButton pRipple class="p-button-text p-button-sm">
+    <button type="button" (click)="setDays(30)" pButton pRipple class="p-button-text p-button-sm !rounded-lg">
       Last 30 days
     </button>
     <button type="button" (click)="resetCalenders()" pButton pRipple label="Reset"
-      class="p-button-primary p-button-sm">
+      class="p-button-primary p-button-sm !rounded-lg">
     </button>
   </div>
 </ng-template>

@@ -5,10 +5,10 @@
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
       <button pButton icon="pi pi-plus" label="Raise Complaint"
-        class="p-button-primary p-button-sm" type="button" (click)="showCreateComplaintModal()">
+        class="p-button-primary p-button-sm !rounded-lg" type="button" (click)="showCreateComplaintModal()">
       </button>
-      <button pButton icon="pi pi-filter" label="Advanced Filter"
-        class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
+      <button pButton icon="pi pi-sliders-h" label="Advance Filter"
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
       </button>
     </div>
   </section>
@@ -30,7 +30,7 @@
     [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
     [totalRecords]="totalRecords" [tableStyle]="{ 'min-width': '50rem' }"
     [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-    class="md:h-[calc(100vh-200px)] h-[calc(100vh-125px)]"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
 
     <ng-template pTemplate="header">
@@ -106,65 +106,56 @@
 </div>
 
 <!-- Advanced Filter Overlay Panel -->
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '400px' }">
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
-    <div class="flex flex-col gap-3 w-full">
-      <h6 class="text-lg font-semibold mb-2">Advanced Filters</h6>
-
-      <!-- Complain Reference No -->
-      <div class="flex flex-col w-full">
-        <label htmlFor="complainRefNo" class="text-sm font-medium mb-1">Complain Reference No</label>
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-col">
+        <label>Complain Reference No</label>
         <input pInputText [(ngModel)]="filterOptions.complainRefNo"
-          placeholder="Enter Complain Reference No" class="w-full" id="complainRefNo">
+          placeholder="Enter Complain Reference No" class="w-100">
       </div>
 
-      <!-- Transaction Reference No -->
-      <div class="flex flex-col w-full">
-        <label htmlFor="transactionRefNo" class="text-sm font-medium mb-1">Transaction Reference No</label>
+      <div class="flex flex-col">
+        <label>Transaction Reference No</label>
         <input pInputText [(ngModel)]="filterOptions.transactionRefNo"
-          placeholder="Enter Transaction Reference No" class="w-full" id="transactionRefNo">
+          placeholder="Enter Transaction Reference No" class="w-100">
       </div>
 
-      <!-- Status Filter -->
-      <div class="flex flex-col w-full">
-        <label htmlFor="statusFilter" class="text-sm font-medium mb-1">Status</label>
+      <div class="flex flex-col">
+        <label>Status</label>
         <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.complainStatus"
           placeholder="Select Status" [filter]="true" filterBy="name"
-          optionLabel="name" class="w-full" styleClass="w-full" id="statusFilter">
+          optionLabel="name" styleClass="w-full">
         </p-dropdown>
       </div>
 
-      <!-- Transaction Feature Filter -->
-      <div class="flex flex-col w-full">
-        <label htmlFor="featureFilter" class="text-sm font-medium mb-1">Transaction Feature</label>
+      <div class="flex flex-col">
+        <label>Transaction Feature</label>
         <p-dropdown [options]="transactionFeatureOptions" [(ngModel)]="filterOptions.transactionFeatureName"
           placeholder="Select Feature" [filter]="true" filterBy="name"
-          optionLabel="name" class="w-full" styleClass="w-full" id="featureFilter">
+          optionLabel="name" styleClass="w-full">
         </p-dropdown>
       </div>
 
-      <!-- From Date Filter -->
-      <div class="flex flex-col w-full">
-        <label htmlFor="fromDate" class="text-sm font-medium mb-1">From Date</label>
-        <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="dd-mm-yy"
-          [showIcon]="true" placeholder="From Date" class="w-full" id="fromDate">
-        </p-calendar>
+      <div class="flex gap-2 items-center">
+        <div class="flex flex-col">
+          <label htmlFor="fromDate">From Date</label>
+          <p-calendar [(ngModel)]="filterOptions.fromDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="From date">
+          </p-calendar>
+        </div>
+        <div class="flex flex-col">
+          <label htmlFor="toDate">To Date</label>
+          <p-calendar [(ngModel)]="filterOptions.toDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="To date">
+          </p-calendar>
+        </div>
       </div>
 
-      <!-- To Date Filter -->
-      <div class="flex flex-col w-full">
-        <label htmlFor="toDate" class="text-sm font-medium mb-1">To Date</label>
-        <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="dd-mm-yy"
-          [showIcon]="true" placeholder="To Date" class="w-full" id="toDate">
-        </p-calendar>
-      </div>
-
-      <div class="flex gap-2 justify-end items-center pt-2 border-t">
-        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
-          (click)="onReset(op, $event)">
+      <div class="m-1 w-100 flex justify-end items-center">
+        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onReset(op, $event)">
         </button>
-        <button pButton label="Apply Filters" class="p-button-primary p-button-sm"
-          (click)="onFilter(op, $event)">
+        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>

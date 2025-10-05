@@ -74,7 +74,7 @@
               <i class="pi pi-cloud-upload text-4xl text-gray-400 mb-2"></i>
               <p class="text-gray-600 mb-2">Click to upload or drag and drop</p>
               <button type="button" pButton label="Choose File"
-                class="p-button-outlined p-button-sm" (click)="fileInput.click()">
+                class="p-button-outlined p-button-sm !rounded-lg" (click)="fileInput.click()">
               </button>
             </div>
 
@@ -102,10 +102,10 @@
   <ng-template pTemplate="footer">
     <div class="flex justify-end gap-2">
       <button type="button" pButton label="Cancel" icon="pi pi-times"
-        class="p-button-text p-button-sm" (click)="closeModal()">
+        class="p-button-text p-button-sm !rounded-lg" (click)="closeModal()">
       </button>
       <button type="button" pButton label="Submit Complaint" icon="pi pi-check"
-        class="p-button-primary p-button-sm" (click)="onSubmitComplaint()"
+        class="p-button-primary p-button-sm !rounded-lg" (click)="onSubmitComplaint()"
         [disabled]="complainForm.invalid">
       </button>
     </div>

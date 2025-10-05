@@ -19,26 +19,26 @@
           </div>
         </div>
         <!-- Show Balance Button -->
-        <button pButton type="button" class="p-button-outlined p-button-primary button-custom balance-button"
+        <button pButton type="button" class="p-button-outlined p-button-primary button-custom balance-button !rounded-lg"
           [icon]="showBalance ? 'pi pi-eye-slash' : 'pi pi-eye'" [disabled]="isLoading" (click)="toggleBalance()"
           [label]="balanceButtonLabel">
         </button>
 
         <!-- Next Button -->
         <button pButton type="button" icon="pi pi-chevron-right" pTooltip="View Wallet Balances"
-          class="p-button-outlined p-button-secondary button-custom" [disabled]="isLoading" (click)="showWalletBalances()"></button>
+          class="p-button-outlined p-button-secondary button-custom !rounded-lg" [disabled]="isLoading" (click)="showWalletBalances()"></button>
       </div>
 
       <!-- Right Side Action Buttons -->
       <div class="flex items-center space-x-3">
         <!-- Action Buttons -->
-        <button pButton type="button" class="p-button-outlined p-button-primary button-custom" label="Send Auth Code"
+        <button pButton type="button" class="p-button-outlined p-button-primary button-custom !rounded-lg" label="Send Auth Code"
           [disabled]="isLoading" (click)="sendAuthCode()"></button>
-        <button pButton type="button" class="p-button-outlined p-button-danger button-custom" label="Suspend Account"
+        <button pButton type="button" class="p-button-outlined p-button-danger button-custom !rounded-lg" label="Suspend Account"
           [disabled]="isLoading" (click)="suspendAccount()"></button>
-        <button pButton type="button" class="p-button-outlined p-button-warning button-custom" label="Change Status"
+        <button pButton type="button" class="p-button-outlined p-button-warning button-custom !rounded-lg" label="Change Status"
           [disabled]="isLoading" (click)="changeStatus()"></button>
-        <button pButton type="button" class="p-button-outlined p-button-secondary button-custom"
+        <button pButton type="button" class="p-button-outlined p-button-secondary button-custom !rounded-lg"
           label="Change Account Type" [disabled]="isLoading" (click)="changeAccountType()"></button>
       </div>
     </div>

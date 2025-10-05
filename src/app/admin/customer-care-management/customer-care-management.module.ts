@@ -25,6 +25,9 @@ import { KeyFilterModule } from 'primeng/keyfilter';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { SkeletonModule } from 'primeng/skeleton';
 import { DialogModule } from 'primeng/dialog';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { MenuModule } from 'primeng/menu';
+import { TableModule } from 'primeng/table';
 import { ComplainInfoTabComponent } from './user-details/complain-info-tab/complain-info-tab.component';
 import { CreateComplaintModalComponent } from './user-details/complain-info-tab/create-complaint-modal/create-complaint-modal.component';
 import { ComplaintDetailsModalComponent } from './user-details/complain-info-tab/complaint-details-modal/complaint-details-modal.component';
@@ -62,7 +65,10 @@ import { ComplaintDetailsModalComponent } from './user-details/complain-info-tab
     SharedModule,
     KeyFilterModule,
     SkeletonModule,
-    DialogModule
+    DialogModule,
+    OverlayPanelModule,
+    MenuModule,
+    TableModule
   ]
 })
 export class CustomerCareManagementModule { }

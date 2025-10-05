@@ -4,8 +4,8 @@
       <h3>Block Status</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton icon="pi pi-filter" label="Filter"
-        class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
+      <button pButton icon="pi pi-sliders-h" label="Advance Filter"
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
       </button>
     </div>
   </section>
@@ -82,39 +82,42 @@
 <!-- Filter Overlay Panel -->
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
-    <div class="flex flex-col gap-2 w-full">
-      <div class="w-full">
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-col">
+        <label>Block Type</label>
         <p-dropdown [options]="blockTypeOptions" [(ngModel)]="filterOptions.blockType"
           placeholder="Select Block Type" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" class="w-full">
+          optionLabel="label" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
-      <div class="w-full">
+
+      <div class="flex flex-col">
+        <label>Status</label>
         <p-dropdown [options]="blockStatusOptions" [(ngModel)]="filterOptions.blockStatus"
           placeholder="Select Status" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" class="w-full">
+          optionLabel="label" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
-      <div class="flex gap-2">
-        <div class="flex flex-col w-full">
+
+      <div class="flex gap-2 items-center">
+        <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="yy-mm-dd"
-            [showIcon]="true" placeholder="From Date" class="w-full">
+          <p-calendar [(ngModel)]="filterOptions.fromDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="From date">
           </p-calendar>
         </div>
-        <div class="flex flex-col w-full">
+        <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="yy-mm-dd"
-            [showIcon]="true" placeholder="To Date" class="w-full">
+          <p-calendar [(ngModel)]="filterOptions.toDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="To date">
           </p-calendar>
         </div>
       </div>
-      <div class="flex gap-2 justify-end items-center text-right">
-        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
-          (click)="onReset(op, $event)">
+
+      <div class="m-1 w-100 flex justify-end items-center">
+        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onReset(op, $event)">
         </button>
-        <button pButton label="Apply" class="p-button-primary p-button-sm"
-          (click)="onFilter(op, $event)">
+        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>

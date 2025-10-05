@@ -4,10 +4,10 @@
       <h3>PIN Reset History</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton icon="pi pi-filter" label="Filter"
-        class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
+      <button pButton icon="pi pi-sliders-h" label="Advance Filter"
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
       </button>
-      <button type="button" pButton class="p-button-sm p-button-danger" label="Reset PIN"
+      <button type="button" pButton class="p-button-sm p-button-danger !rounded-lg" label="Reset PIN"
         icon="pi pi-refresh" [loading]="isResettingPin" [disabled]="isResettingPin"
         (click)="resetUserPin()">
       </button>
@@ -74,32 +74,32 @@
 <!-- Filter Overlay Panel -->
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
-    <div class="flex flex-col gap-2 w-full">
-      <div class="flex flex-col w-full">
-        <label htmlFor="pinChangedBy">PIN Changed By</label>
-        <input pInputText placeholder="PIN Changed By" id="pinChangedBy" type="text"
-          maxlength="50" [(ngModel)]="filterOptions.pinChangedBy" class="w-full">
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-col">
+        <label>PIN Changed By</label>
+        <input pInputText placeholder="PIN Changed By" type="text"
+          maxlength="50" [(ngModel)]="filterOptions.pinChangedBy" class="w-100">
       </div>
-      <div class="flex gap-2">
-        <div class="flex flex-col w-full">
+
+      <div class="flex gap-2 items-center">
+        <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="filterOptions.fromDate" dateFormat="yy-mm-dd"
-            [showIcon]="true" placeholder="From Date" class="w-full">
+          <p-calendar [(ngModel)]="filterOptions.fromDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="From date">
           </p-calendar>
         </div>
-        <div class="flex flex-col w-full">
+        <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="filterOptions.toDate" dateFormat="yy-mm-dd"
-            [showIcon]="true" placeholder="To Date" class="w-full">
+          <p-calendar [(ngModel)]="filterOptions.toDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="To date">
           </p-calendar>
         </div>
       </div>
-      <div class="flex gap-2 justify-end items-center text-right">
-        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
-          (click)="onReset(op, $event)">
+
+      <div class="m-1 w-100 flex justify-end items-center">
+        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onReset(op, $event)">
         </button>
-        <button pButton label="Apply" class="p-button-primary p-button-sm"
-          (click)="onFilter(op, $event)">
+        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>
