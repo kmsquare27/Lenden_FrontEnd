@@ -23,21 +23,22 @@
 
   <!-- Data Table -->
   <p-table *ngIf="!isDataLoading && transactions && transactions.length > 0"
-    [value]="transactions" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" 
-    [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" 
-    [totalRecords]="totalRecords" [tableStyle]="{ 'min-width': '50rem' }" 
+    [value]="transactions" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
+    [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalRecords" [tableStyle]="{ 'min-width': '50rem' }"
     [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
     class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    
+
     <ng-template pTemplate="header">
       <tr>
         <th>Transaction Ref</th>
         <th>Feature</th>
-        <th>Amount</th>
+        <th class="text-center">Amount</th>
         <th>Status</th>
         <th>Date</th>
-        <th>From/To</th>
+        <th>From</th>
+        <th>To</th>
         <th>Charge</th>
       </tr>
     </ng-template>
@@ -45,12 +46,11 @@
     <ng-template pTemplate="body" let-transaction>
       <tr>
         <td class="min-w-[150px]">
-          <span [appTruncateCopy]="transaction?.transactionRef" [truncateLength]="30" class="font-mono text-sm"></span>
+          <span [appTruncateCopy]="transaction?.transactionRef" [truncateLength]="30"></span>
         </td>
         <td class="min-w-[150px]">
-          <span [ngClass]="getTransactionTypeClasses(transaction?.transactionFeatureName)"
-            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-            {{ transaction?.transactionFeatureName || 'N/A' }}
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium">
+            {{ transaction?.transactionFeatureName || '--' }}
           </span>
         </td>
         <td class="min-w-[120px] text-right">
@@ -59,19 +59,23 @@
             Total: ৳ {{ transaction?.grandTotal | number:'1.2-4' }}
           </div>
         </td>
-        <td class="min-w-[150px]">
+        <td class="min-w-[180px]">
           <span [ngClass]="getStatusClasses(transaction?.transactionStatus)"
             class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-            {{ transaction?.transactionStatus || 'N/A' }}
+            {{ transaction?.transactionStatus || '--' }}
           </span>
         </td>
         <td class="min-w-[135px]">
           <app-date-time-display [date]="transaction?.transactionDate || transaction?.transactionDateStr"></app-date-time-display>
         </td>
-        <td class="min-w-[200px]">
+        <td class="min-w-[250px]">
           <div class="text-sm">
-            <div><strong>From:</strong> {{ transaction?.senderName || '-' }} ({{ transaction?.fromWalletAccount || '-' }})</div>
-            <div><strong>To:</strong> {{ transaction?.receiverName || '-' }} ({{ transaction?.toWalletAccount || '-' }})</div>
+            <div>{{ transaction?.senderName || '-' }}</div>
+          </div>
+        </td>
+        <td class="min-w-[250px]">
+          <div class="text-sm">
+            <div>{{ transaction?.toWalletAccount || '-' }}</div>
           </div>
         </td>
         <td class="min-w-[100px] text-right">
@@ -87,20 +91,20 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
       <div class="w-full">
-        <p-dropdown [options]="transactionTypes" [(ngModel)]="filterOptions.transactionType" 
-          placeholder="Select Transaction Type" [filter]="true" filterBy="label" 
+        <p-dropdown [options]="transactionTypes" [(ngModel)]="filterOptions.transactionType"
+          placeholder="Select Transaction Type" [filter]="true" filterBy="label"
           optionLabel="label" optionValue="value" class="w-full">
         </p-dropdown>
       </div>
       <div class="w-full">
-        <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.status" 
-          placeholder="Select Status" [filter]="true" filterBy="label" 
+        <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.status"
+          placeholder="Select Status" [filter]="true" filterBy="label"
           optionLabel="label" optionValue="value" class="w-full">
         </p-dropdown>
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="transactionRef">Transaction Reference</label>
-        <input pInputText placeholder="Transaction Reference" id="transactionRef" type="text" 
+        <input pInputText placeholder="Transaction Reference" id="transactionRef" type="text"
           maxlength="50" [(ngModel)]="filterOptions.transactionRef" class="w-full">
       </div>
       <div class="flex gap-2">

@@ -174,27 +174,4 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  getTransactionTypeClasses(type: string): string {
-    switch (type?.toLowerCase()) {
-      case 'send money':
-      case 'send_money':
-        return 'bg-blue-100 text-blue-800';
-      case 'cash in':
-      case 'cash_in':
-        return 'bg-green-100 text-green-800';
-      case 'cash out':
-      case 'cash_out':
-        return 'bg-orange-100 text-orange-800';
-      case 'add money':
-      case 'add_money':
-        return 'bg-purple-100 text-purple-800';
-      case 'merchant payment':
-      case 'payment':
-        return 'bg-indigo-100 text-indigo-800';
-      case 'salary':
-        return 'bg-teal-100 text-teal-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  }
 }
