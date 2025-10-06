@@ -1,17 +1,36 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject, takeUntil, forkJoin, of, catchError } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Table } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
 import { TransactionFeatureService } from 'src/app/admin/transaction/transaction-feature/transaction-feature.service';
-import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { USER_TYPE_LIST, TRANSACTION_STATUS } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { QueryModel } from 'src/app/shared/common/query.model';
 import * as saveAs from 'file-saver';
 
 const ITEMS_PER_PAGE = 10;
+
+class TransactionHistoryFilter extends QueryModel {
+  fromDate?: any | null = null;
+  toDate?: any | null = null;
+  transactionCategoryCode?: any | null = null;
+  transactionFeatureCode?: any | null = null;
+  senderWalletNo?: any | null = null;
+  receiverWalletNo?: any | null = null;
+  amount?: any | null = null;
+  userType?: any | null = null;
+  transactionRefNo?: string | null = null;
+  transactionStatus?: string | null = null;
+
+  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
+    super(pageNo, size);
+  }
+}
 
 @Component({
   selector: 'app-transaction-history-tab',
@@ -21,51 +40,24 @@ const ITEMS_PER_PAGE = 10;
 export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
   @Input() isLoading: boolean = false;
+  @ViewChild('dataTable') dataTable!: Table;
 
   transactions: any[] = [];
   totalRecords: number = 0;
   pageSize: number = ITEMS_PER_PAGE;
-  pageNumber: number = 0;
 
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
 
-  // Filter options
-  filterOptions = {
-    transactionType: '',
-    status: '',
-    fromDate: null as any,
-    toDate: null as any,
-    transactionRef: '',
-    transactionCategoryCode: null as any,
-    transactionFeatureCode: null as any,
-    senderWalletNo: null as any,
-    receiverWalletNo: null as any,
-    amount: null as any,
-    userType: null as any
-  };
+  // Query model for filtering and pagination
+  queryModel: TransactionHistoryFilter = new TransactionHistoryFilter();
 
   // Transaction details modal
   showTransactionDetailsModal = false;
   selectedTransaction: any = null;
 
-  transactionTypes = [
-    { label: 'All Types', value: '' },
-    { label: 'Merchant Payment', value: 'Merchant Payment' },
-    { label: 'Salary', value: 'Salary' },
-    { label: 'Send Money', value: 'Send Money' },
-    { label: 'Cash In', value: 'Cash In' },
-    { label: 'Cash Out', value: 'Cash Out' },
-    { label: 'Add Money', value: 'Add Money' }
-  ];
-
-  statusOptions = [
-    { label: 'All Status', value: '' },
-    { label: 'Transaction Successful', value: 'Transaction Successful' },
-    { label: 'Transaction Failed', value: 'Transaction Failed' },
-    { label: 'Transaction Pending', value: 'Transaction Pending' }
-  ];
+  dropdownItems: any[] = [...TRANSACTION_STATUS];
 
   // Additional properties for advanced filter
   transactionCategories: any[] = [
@@ -96,7 +88,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadTransactionHistory(event?: LazyLoadEvent): void {
+  loadTransactionHistory(): void {
     if (!this.userIdentity) {
       return;
     }
@@ -105,17 +97,11 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     this.hasError = false;
     this.errorMessage = '';
 
-    // Handle pagination from event
-    if (event) {
-      this.pageNumber = event.first! / event.rows!;
-      this.pageSize = event.rows!;
-    }
+    // Clean query model by removing null/empty values
+    const queryParams = this.cleanQueryModel();
 
-    const queryParams = {
-      page: this.pageNumber,
-      size: this.pageSize,
-      ...this.filterOptions
-    };
+    // Debug: Log the query parameters being sent to API
+    console.log('Transaction History API Query:', queryParams);
 
     this.customerCareService
       .getTransactionHistory(this.userIdentity, queryParams)
@@ -128,6 +114,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
             this.hasError = false;
             this.errorMessage = '';
             this.transactions = response.data?.data || [];
+            this.queryModel.pageNumber = response.data?.currentPage || 0;
             this.totalRecords = response.data?.totalItems || 0;
           } else {
             this.hasError = true;
@@ -147,51 +134,136 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected onFilter(op?: OverlayPanel, event?: Event): void {
-    if (this.filterOptions?.fromDate && this.filterOptions?.toDate) {
-      this.filterOptions.fromDate = new Date(this.filterOptions.fromDate);
-      this.filterOptions.toDate = new Date(this.filterOptions.toDate);
+  private hasFilterValues(): boolean {
+    return !!(this.queryModel.fromDate ||
+              this.queryModel.toDate ||
+              this.queryModel.transactionCategoryCode ||
+              this.queryModel.transactionFeatureCode ||
+              this.queryModel.senderWalletNo?.toString().trim() ||
+              this.queryModel.receiverWalletNo?.toString().trim() ||
+              this.queryModel.amount?.toString().trim() ||
+              this.queryModel.userType ||
+              this.queryModel.transactionRefNo?.trim() ||
+              this.queryModel.transactionStatus);
+  }
 
-      this.filterOptions.fromDate = this.filterOptions.fromDate
-        ? this.filterOptions.fromDate.toISOString().split('T')[0]
+  onFieldChange(event: string, field: keyof TransactionHistoryFilter) {
+    (this.queryModel as any)[field] = event.trim();
+
+    if (!(this.queryModel[field] as string)) {
+      (this.queryModel as any)[field] = null;
+    }
+  }
+
+  private cleanQueryModel(): any {
+    const cleaned: any = {
+      pageNumber: this.queryModel.pageNumber,
+      pageSize: this.queryModel.pageSize,
+      sortBy: this.queryModel.sortBy,
+      sortOrder: this.queryModel.sortOrder
+    };
+
+    if (this.queryModel.fromDate) {
+      cleaned.fromDate = this.queryModel.fromDate;
+    }
+
+    if (this.queryModel.toDate) {
+      cleaned.toDate = this.queryModel.toDate;
+    }
+
+    if (this.queryModel.transactionCategoryCode) {
+      cleaned.transactionCategoryCode = this.queryModel.transactionCategoryCode;
+    }
+
+    if (this.queryModel.transactionFeatureCode) {
+      cleaned.transactionFeatureCode = this.queryModel.transactionFeatureCode;
+    }
+
+    if (this.queryModel.senderWalletNo?.toString().trim()) {
+      cleaned.senderWalletNo = this.queryModel.senderWalletNo;
+    }
+
+    if (this.queryModel.receiverWalletNo?.toString().trim()) {
+      cleaned.receiverWalletNo = this.queryModel.receiverWalletNo;
+    }
+
+    if (this.queryModel.amount?.toString().trim()) {
+      cleaned.amount = this.queryModel.amount;
+    }
+
+    if (this.queryModel.userType) {
+      cleaned.userType = this.queryModel.userType;
+    }
+
+    if (this.queryModel.transactionRefNo?.trim()) {
+      cleaned.transactionRefNo = this.queryModel.transactionRefNo.trim();
+    }
+
+    if (this.queryModel.transactionStatus) {
+      cleaned.transactionStatus = this.queryModel.transactionStatus;
+    }
+
+    return cleaned;
+  }
+
+  protected onFilter(op?: OverlayPanel, event?: Event): void {
+    if (!this.hasFilterValues()) {
+      this.alertService.showWarningMessage('Please select or enter at least one filter criteria to search.');
+      return;
+    }
+
+    // Handle date formatting if dates are provided
+    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
+      this.queryModel.toDate = new Date(this.queryModel.toDate);
+
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
         : null;
-      this.filterOptions.toDate = this.filterOptions.toDate
-        ? this.filterOptions.toDate.toISOString().split('T')[0]
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
         : null;
     }
 
-    this.pageNumber = 0;
+    // Reset pagination when filtering
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = ITEMS_PER_PAGE;
+
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
     this.loadTransactionHistory();
     if (op) {
       op.hide();
     }
-
   }
 
   protected onReset(op?: OverlayPanel, event?: Event): void {
-    this.filterOptions = {
-      transactionType: '',
-      status: '',
-      fromDate: null,
-      toDate: null,
-      transactionRef: '',
-      transactionCategoryCode: null,
-      transactionFeatureCode: null,
-      senderWalletNo: null,
-      receiverWalletNo: null,
-      amount: null,
-      userType: null
-    };
-    this.pageNumber = 0;
+    if (!this.hasFilterValues()) {
+      this.alertService.showWarningMessage('No filters are applied to reset.');
+      return;
+    }
+
+    this.queryModel = new TransactionHistoryFilter();
+
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
     this.loadTransactionHistory();
     if (op) {
       op.hide();
     }
-
   }
 
   protected loadData(event: LazyLoadEvent): void {
-    this.loadTransactionHistory(event);
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+    this.loadTransactionHistory();
   }
 
   getStatusClasses(status: string): string {
@@ -254,10 +326,11 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
   onExport() {
     // Get all transaction data for export
+    const baseParams = this.cleanQueryModel();
     const exportParams = {
-      page: 0,
+      ...baseParams,
+      page: 1, // Start from page 1 for export
       size: -1, // Get all records
-      ...this.filterOptions
     };
 
     this.isDataLoading = true;

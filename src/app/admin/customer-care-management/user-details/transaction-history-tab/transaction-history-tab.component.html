@@ -25,9 +25,9 @@
   </app-table-skeleton>
 
   <!-- Data Table -->
-  <p-table *ngIf="!isDataLoading && transactions && transactions.length > 0"
+  <p-table *ngIf="!isDataLoading && transactions && transactions.length > 0" #dataTable
     [value]="transactions" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
-    [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [paginator]="true" [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
     [totalRecords]="totalRecords" [tableStyle]="{ 'min-width': '50rem' }"
     [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
     class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
@@ -91,10 +91,10 @@
           <span class="font-semibold">{{ transaction?.transactionAmount | number:'1.2-4' }}</span>
         </td>
         <td class="min-w-[100px] text-right">
-          <span class="font-semibold">৳ {{ transaction?.charge | number:'1.2-4' }}</span>
+          <span class="font-semibold">{{ transaction?.charge | number:'1.2-4' }}</span>
         </td>
         <td class="min-w-[120px] text-right">
-          <span class="font-semibold">৳ {{ transaction?.grandTotal | number:'1.2-4' }}</span>
+          <span class="font-semibold">{{ transaction?.grandTotal | number:'1.2-4' }}</span>
         </td>
         <td>{{ transaction?.chargeBearer || '--' }}</td>
         <td class="min-w-[135px]">
@@ -115,37 +115,76 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2">
       <div class="flex flex-col">
-        <label>Transaction Type</label>
-        <p-dropdown [options]="transactionTypes" [(ngModel)]="filterOptions.transactionType"
-          placeholder="Select Transaction Type" [filter]="true" filterBy="label"
+        <label>Transaction Category</label>
+        <p-dropdown [options]="transactionCategories" [(ngModel)]="queryModel.transactionCategoryCode"
+          (onChange)="getTransactionFeaturesByCategory($event.value)" placeholder="Select Category"
+          [filter]="true" filterBy="transactionCategoryName" optionLabel="transactionCategoryName"
+          optionValue="transactionCategoryCode" styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
+        <label>Transaction Feature</label>
+        <p-dropdown [options]="transactionFeatures" [(ngModel)]="queryModel.transactionFeatureCode"
+          placeholder="Select feature" [filter]="true" filterBy="transactionFeatureDescription"
+          optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode" styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
+        <label>Sender</label>
+        <input pInputText placeholder="Sender Wallet No" type="text"
+          maxlength="50" [(ngModel)]="queryModel.senderWalletNo"
+          (ngModelChange)="onFieldChange($event, 'senderWalletNo')" class="w-100">
+      </div>
+
+      <div class="flex flex-col">
+        <label>Receiver</label>
+        <input pInputText placeholder="Receiver Wallet No" type="text"
+          maxlength="50" [(ngModel)]="queryModel.receiverWalletNo"
+          (ngModelChange)="onFieldChange($event, 'receiverWalletNo')" class="w-100">
+      </div>
+
+      <div class="flex flex-col">
+        <label>Transaction Reference No</label>
+        <input pInputText placeholder="Transaction Reference No" type="text"
+          maxlength="50" [(ngModel)]="queryModel.transactionRefNo"
+          (ngModelChange)="onFieldChange($event, 'transactionRefNo')" class="w-100">
+      </div>
+
+      <div class="flex flex-col">
+        <label>Transaction Amount</label>
+        <input pInputText placeholder="Transaction Amount" type="number"
+          [(ngModel)]="queryModel.amount"
+          (ngModelChange)="queryModel.amount = $event.trim()" class="w-100">
+      </div>
+
+      <div class="flex flex-col">
+        <label>User Type</label>
+        <p-dropdown [options]="userTypeList" [(ngModel)]="queryModel.userType"
+          placeholder="Select User Type" [filter]="true" filterBy="label"
           optionLabel="label" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
 
       <div class="flex flex-col">
         <label>Status</label>
-        <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.status"
-          placeholder="Select Status" [filter]="true" filterBy="label"
+        <p-dropdown [options]="dropdownItems" [(ngModel)]="queryModel.transactionStatus"
+          placeholder="Select transaction status" [filter]="true" filterBy="label"
           optionLabel="label" optionValue="value" styleClass="w-full">
         </p-dropdown>
-      </div>
-
-      <div class="flex flex-col">
-        <label>Transaction Reference</label>
-        <input pInputText placeholder="Transaction Reference" type="text"
-          maxlength="50" [(ngModel)]="filterOptions.transactionRef" class="w-100">
       </div>
 
       <div class="flex gap-2 items-center">
         <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="filterOptions.fromDate" [showIcon]="true" appendTo="body"
+          <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" appendTo="body"
             dateFormat="dd-mm-yy" placeholder="From date">
           </p-calendar>
         </div>
         <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="filterOptions.toDate" [showIcon]="true" appendTo="body"
+          <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" appendTo="body"
             dateFormat="dd-mm-yy" placeholder="To date">
           </p-calendar>
         </div>
