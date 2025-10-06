@@ -18,6 +18,16 @@ export class CustomerCareService {
     private configService: ApplicationConfigService
   ) {}
 
+
+  getUserList(queryParams: any): Observable<any> {
+    const url = this.configService.getEndpointFor(`${this.resourceUrl}/user-list/all`);
+    const params = queryParams
+      ? this.commonService.toQueryString(queryParams)
+      : '';
+    const fullUrl = params ? `${url}?${params}` : url;
+    return this.http.get(fullUrl);
+  }
+
   getUserDetails(userIdentity: string | number): Observable<any> {
     const url = this.configService.getEndpointFor(
       `${this.resourceUrl}/user/details/${userIdentity}`

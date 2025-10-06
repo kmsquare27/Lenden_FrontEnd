@@ -8,7 +8,7 @@ export const CustomerCareManagementRoutes: Routes = [
     component: CustomerCareManagementComponent,
   },
   {
-    path: 'user/:userIdentity/:type',
+    path: 'user/:userIdentity',
     component: UserDetailsComponent,
   },
 ];

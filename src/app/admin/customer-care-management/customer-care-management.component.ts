@@ -12,6 +12,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ICustomerCareQueryModel } from './customer-care-management-query.interface';
 import { CustomerCareQueryModel } from './customer-care-management-query.model';
+import { CustomerCareService } from './customer-care.service';
 
 @Component({
   selector: 'app-customer-care-management',
@@ -45,6 +46,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
   constructor(
     private commonService: CommonService,
+    private customerService: CustomerCareService,
     private alertService: AlertService,
     private router: Router
   ) {}
@@ -61,6 +63,8 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     this.queryModel = new CustomerCareQueryModel();
     const today = new Date();
     this.maxDobDate = today;
+
+    this.getUserList();
   }
 
   ngOnDestroy(): void {
@@ -119,7 +123,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
   goToViewDetails(event: any) {
     if (event && event.user) {
-      this.router.navigate(['/admin/customer-care-management/user', event.user.phoneNumber, event.user.userType]);
+      this.router.navigate(['/admin/customer-care-management/user', event.user.phoneNumber]);
     }
   }
 
@@ -158,7 +162,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
   }
 
   private getUserList() {
-    this.commonService
+    this.customerService
       .getUserList(this.queryModel)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
