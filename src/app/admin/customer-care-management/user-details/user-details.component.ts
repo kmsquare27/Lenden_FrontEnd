@@ -4,6 +4,7 @@ import { CustomerCareService } from '../customer-care.service';
 import { Subject, takeUntil } from 'rxjs';
 import { UserDetails, UserDetailsResponse } from './user-details-response.interface';
 import { UserType } from 'src/app/shared/common/common.constant';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-user-details',
@@ -29,6 +30,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   cbsAccountBalance: number = 0;
   canScrollLeft: boolean = false;
   canScrollRight: boolean = false;
+
+  // Suspend Account Dialog Properties
+  showSuspendDialog: boolean = false;
+  suspendReason: string = '';
+  isSubmittingSuspend: boolean = false;
 
   // Track all timeouts for cleanup
   private scrollTimeouts: Set<any> = new Set();
@@ -98,7 +104,8 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
   constructor(
     private route: ActivatedRoute,
-    private customerCareService: CustomerCareService
+    private customerCareService: CustomerCareService,
+    private alertService: AlertService
   ) {}
 
   ngOnInit(): void {
@@ -266,8 +273,67 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   suspendAccount(): void {
-    // Implementation for suspending account
-    console.log('Suspend Account clicked');
+    this.showSuspendDialog = true;
+    this.suspendReason = '';
+  }
+
+  get suspendButtonLabel(): string {
+    if (!this.userDetails) {
+      return 'Activate Account';
+    }
+
+    if (this.userDetails.accountStatus === 5) {
+      return 'Suspend Account';
+    }
+
+    return 'Activate Account';
+  }
+
+  onSuspendDialogSubmit(): void {
+    if (!this.suspendReason.trim()) {
+      return;
+    }
+
+    this.isSubmittingSuspend = true;
+
+    const newStatus = this.userDetails && this.userDetails.accountStatus === 5 ? 1 : 5;
+    const payload = {
+      accountStatus: newStatus,
+      reason: this.suspendReason.trim()
+    };
+
+    this.customerCareService.updateAccountStatus(this.userId, payload)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response) => {
+          if (response && response.responseCode === 'S100000') {
+            // Update the local user details
+            this.userDetails.accountStatus = newStatus;
+            this.userDetails.isActive = newStatus === 1;
+
+            // Close dialog and reset form
+            this.showSuspendDialog = false;
+            this.suspendReason = '';
+
+            // Show success message
+            const actionText = newStatus === 1 ? 'activated' : 'suspended';
+            this.alertService.showSuccessMessage(`Account has been ${actionText} successfully`);
+          } else {
+            this.alertService.showResponseAlert(response?.responseCode || 'E000106', response?.responseMessage || 'Failed to update account status');
+          }
+          this.isSubmittingSuspend = false;
+        },
+        error: (err) => {
+          console.error('Error updating account status:', err);
+          this.alertService.showErrorMessage('An error occurred while updating account status');
+          this.isSubmittingSuspend = false;
+        }
+      });
+  }
+
+  onSuspendDialogCancel(): void {
+    this.showSuspendDialog = false;
+    this.suspendReason = '';
   }
 
   changeStatus(): void {

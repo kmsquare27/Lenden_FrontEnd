@@ -184,5 +184,11 @@ export class CustomerCareService {
     return this.http.get(fullUrl);
   }
 
+  updateAccountStatus(userIdentity: string | number, payload: any): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      `${this.resourceUrl}/update/account-status/${userIdentity}`
+    );
+    return this.http.post(url, payload);
+  }
 
 }

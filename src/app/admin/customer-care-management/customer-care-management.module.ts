@@ -30,6 +30,7 @@ import { MenuModule } from 'primeng/menu';
 import { TableModule } from 'primeng/table';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
 import { ComplainInfoTabComponent } from './user-details/complain-info-tab/complain-info-tab.component';
 import { CreateComplaintModalComponent } from './user-details/complain-info-tab/create-complaint-modal/create-complaint-modal.component';
 import { ComplaintDetailsModalComponent } from './user-details/complain-info-tab/complaint-details-modal/complaint-details-modal.component';
@@ -71,7 +72,8 @@ import { ComplaintDetailsModalComponent } from './user-details/complain-info-tab
     OverlayPanelModule,
     MenuModule,
     TableModule,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    ToastModule
   ],
   providers: [ConfirmationService]
 })

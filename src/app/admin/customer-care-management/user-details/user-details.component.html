@@ -1,3 +1,4 @@
+<p-toast></p-toast>
 <div class="min-h-screen bg-gray-50">
   <!-- User Header -->
   <div class="px-4 py-2">
@@ -12,8 +13,8 @@
             <span class="text-xl font-bold text-primary" *ngIf="!isLoading">{{ userId || 'N/A' }}</span>
             <p-skeleton *ngIf="isLoading" width="10rem" height="1.75rem"></p-skeleton>
 
-            <span class="px-3 py-1 text-sm font-medium bg-green-100 text-green-800 rounded-full" *ngIf="!isLoading">
-              {{ userDetails.isActive ? 'Active' : 'Inactive' }}
+            <span [ngClass]="{'text-green-800 bg-green-100': userDetails.isActive, 'text-red-800 bg-red-100': !userDetails.isActive}" class="px-3 py-1 text-sm font-medium rounded-full" *ngIf="!isLoading">
+              {{ userDetails.isActive ? 'Active' : 'Suspended' }}
             </span>
             <p-skeleton *ngIf="isLoading" width="5rem" height="1.5rem" borderRadius="1rem"></p-skeleton>
           </div>
@@ -34,8 +35,10 @@
         <!-- Action Buttons -->
         <!-- <button pButton type="button" class="p-button-outlined p-button-primary button-custom !rounded-lg" label="Send Auth Code"
           [disabled]="isLoading" (click)="sendAuthCode()"></button> -->
-        <button pButton type="button" class="p-button-outlined p-button-danger button-custom !rounded-lg" label="Suspend Account"
-          [disabled]="isLoading" (click)="suspendAccount()"></button>
+        <button pButton type="button"
+          [class]="userDetails && userDetails.accountStatus === 5 ? 'p-button-outlined p-button-success button-custom !rounded-lg' : 'p-button-outlined p-button-danger button-custom !rounded-lg'"
+          [label]="suspendButtonLabel"
+          [disabled]="isLoading || !userDetails.accountStatus" (click)="suspendAccount()"></button>
         <!-- <button pButton type="button" class="p-button-outlined p-button-warning button-custom !rounded-lg" label="Change Status"
           [disabled]="isLoading" (click)="changeStatus()"></button> -->
         <!-- <button pButton type="button" class="p-button-outlined p-button-secondary button-custom !rounded-lg"
@@ -230,6 +233,89 @@
           <p class="text-gray-500">No wallet balances available</p>
         </div>
       </div>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Suspend Account Dialog -->
+<p-dialog
+  [(visible)]="showSuspendDialog"
+  [modal]="true"
+  [style]="{width: '500px'}"
+  [dismissableMask]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="false">
+
+  <ng-template pTemplate="header">
+    <div class="flex items-center space-x-2">
+      <i [class]="userDetails && userDetails.accountStatus === 5 ? 'pi pi-check-circle text-2xl text-green-600' : 'pi pi-exclamation-triangle text-2xl text-red-600'"></i>
+      <span class="text-xl font-semibold">
+        {{ userDetails && userDetails.accountStatus === 5 ? 'Activate Account' : 'Suspend Account' }}
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="content">
+    <div class="space-y-4">
+      <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <i class="pi pi-exclamation-triangle text-yellow-400"></i>
+          </div>
+          <div class="ml-3">
+            <p class="text-sm text-yellow-800">
+              <ng-container *ngIf="userDetails && userDetails.accountStatus === 5">
+                You are about to <strong>activate</strong> this user account. This action will allow the user to access their account and perform transactions.
+              </ng-container>
+              <ng-container *ngIf="userDetails && userDetails.accountStatus !== 5">
+                You are about to <strong>suspend</strong> this user account. This action will prevent the user from accessing their account and performing transactions.
+              </ng-container>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label for="suspendReason" class="block text-sm font-medium text-gray-700">
+          Reason <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          id="suspendReason"
+          [(ngModel)]="suspendReason"
+          placeholder="Please provide a reason for this action..."
+          class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary resize-none"
+          rows="4"
+          maxlength="300"
+          [disabled]="isSubmittingSuspend">
+        </textarea>
+        <div class="flex justify-between text-sm text-gray-500">
+          <span *ngIf="!suspendReason.trim()" class="text-red-500">This field is required</span>
+          <span class="ml-auto">{{ suspendReason.length }}/300</span>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end space-x-3">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-text p-button-secondary"
+        (click)="onSuspendDialogCancel()"
+        [disabled]="isSubmittingSuspend">
+      </button>
+      <button
+        pButton
+        type="button"
+        [label]="userDetails && userDetails.accountStatus === 5 ? 'Activate Account' : 'Suspend Account'"
+        [class]="userDetails && userDetails.accountStatus === 5 ? 'p-button-success' : 'p-button-danger'"
+        [loading]="isSubmittingSuspend"
+        [disabled]="!suspendReason.trim() || isSubmittingSuspend"
+        (click)="onSuspendDialogSubmit()">
+      </button>
     </div>
   </ng-template>
 </p-dialog>
