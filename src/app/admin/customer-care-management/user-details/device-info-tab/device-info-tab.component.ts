@@ -1,12 +1,24 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Table } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 const ITEMS_PER_PAGE = 10;
+
+class DeviceFilter extends QueryModel {
+  deviceType?: string | null = null;
+  deviceStatus?: string | null = null;
+  deviceUniqueId?: string | null = null;
+
+  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
+    super(pageNo, size);
+  }
+}
 
 @Component({
   selector: 'app-device-info-tab',
@@ -16,6 +28,7 @@ const ITEMS_PER_PAGE = 10;
 export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
   @Input() isLoading: boolean = false;
+  @ViewChild('dataTable') dataTable!: Table;
 
   deviceList: any[] = [];
   totalRecords: number = 0;
@@ -24,21 +37,17 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   hasError: boolean = false;
   errorMessage: string = '';
 
-  // Filter options
-  filterOptions = {
-    deviceType: '',
-    deviceStatus: '',
-    deviceUniqueId: ''
-  };
+  // Query model for filtering and pagination
+  queryModel: DeviceFilter = new DeviceFilter();
 
   deviceTypeOptions = [
-    { label: 'All Types', value: '' },
+    { label: 'All Types', value: null },
     { label: 'Android', value: 'Android' },
     { label: 'iOS', value: 'iOS' }
   ];
 
   deviceStatusOptions = [
-    { label: 'All Status', value: '' },
+    { label: 'All Status', value: null },
     { label: 'Active', value: 'false' },
     { label: 'Blacklisted', value: 'true' }
   ];
@@ -72,12 +81,22 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Handle pagination from lazy load event
+    if (event) {
+      this.queryModel = {
+        ...this.commonService.getPaginationQuery(event, this.queryModel)
+      };
+    }
+
     this.isDataLoading = true;
     this.hasError = false;
     this.errorMessage = '';
 
+    // Clean query model by removing null/empty values
+    const queryParams = this.cleanQueryModel();
+
     this.customerCareService
-      .getDeviceDetails(this.userIdentity)
+      .getDeviceDetails(this.userIdentity, queryParams)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
@@ -85,6 +104,11 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
           if (response && response.responseCode === 'S100000') {
             this.deviceList = response.data?.data || [];
             this.totalRecords = response.data?.totalItems || 0;
+
+            // Update page number from response
+            if (response.data?.currentPage !== undefined) {
+              this.queryModel.pageNumber = response.data.currentPage;
+            }
           } else {
             this.hasError = true;
             this.errorMessage = response.responseMessage || 'Failed to load device information';
@@ -175,17 +199,66 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
     this.deviceToToggle = null;
   }
 
+  private hasFilterValues(): boolean {
+    return !!(this.queryModel.deviceType ||
+              this.queryModel.deviceStatus ||
+              this.queryModel.deviceUniqueId?.trim());
+  }
+
+  private cleanQueryModel(): any {
+    const cleaned: any = {
+      pageNumber: this.queryModel.pageNumber,
+      pageSize: this.queryModel.pageSize,
+      sortBy: this.queryModel.sortBy,
+      sortOrder: this.queryModel.sortOrder
+    };
+
+    // Only include filter properties if they have values
+    if (this.queryModel.deviceType) {
+      cleaned.deviceType = this.queryModel.deviceType;
+    }
+    if (this.queryModel.deviceStatus) {
+      cleaned.deviceStatus = this.queryModel.deviceStatus;
+    }
+    if (this.queryModel.deviceUniqueId?.trim()) {
+      cleaned.deviceUniqueId = this.queryModel.deviceUniqueId.trim();
+    }
+
+    return cleaned;
+  }
+
   protected onFilter(op: OverlayPanel, event: Event): void {
+    if (!this.hasFilterValues()) {
+      this.alertService.showWarningMessage('Please select or enter at least one filter criteria to search.');
+      return;
+    }
+
+    // Reset pagination when filtering
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = ITEMS_PER_PAGE;
+
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
     this.loadDeviceInfo();
     op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event): void {
-    this.filterOptions = {
-      deviceType: '',
-      deviceStatus: '',
-      deviceUniqueId: ''
-    };
+    if (!this.hasFilterValues()) {
+      this.alertService.showWarningMessage('No filters are applied to reset.');
+      return;
+    }
+
+    this.queryModel = new DeviceFilter();
+
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
     this.loadDeviceInfo();
     op.hide();
   }

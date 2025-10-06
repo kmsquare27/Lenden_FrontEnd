@@ -61,11 +61,15 @@ export class CustomerCareService {
     return this.http.get(url);
   }
 
-  getDeviceDetails(userIdentity: string | number): Observable<any> {
+  getDeviceDetails(userIdentity: string | number, queryParams?: any): Observable<any> {
     const url = this.configService.getEndpointFor(
       `${this.resourceUrl}/device/details/${userIdentity}`
     );
-    return this.http.get(url);
+    const params = queryParams
+      ? this.commonService.toQueryString(queryParams)
+      : '';
+    const fullUrl = params ? `${url}?${params}` : url;
+    return this.http.get(fullUrl);
   }
 
   getTransactionHistory(
