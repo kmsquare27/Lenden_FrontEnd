@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { Subject, takeUntil, forkJoin, of, catchError } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -49,6 +49,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
+  private isResetting = false; // Add this flag like aggregator component
 
   // Query model for filtering and pagination
   queryModel: TransactionHistoryFilter = new TransactionHistoryFilter();
@@ -73,7 +74,8 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     private alertService: AlertService,
     private commonService: CommonService,
     private chargeService: ChargeService,
-    private transactionFeatureService: TransactionFeatureService
+    private transactionFeatureService: TransactionFeatureService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -88,6 +90,8 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
+
+
   loadTransactionHistory(): void {
     if (!this.userIdentity) {
       return;
@@ -100,9 +104,6 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     // Clean query model by removing null/empty values
     const queryParams = this.cleanQueryModel();
 
-    // Debug: Log the query parameters being sent to API
-    console.log('Transaction History API Query:', queryParams);
-
     this.customerCareService
       .getTransactionHistory(this.userIdentity, queryParams)
       .pipe(takeUntil(this.unsubscribe$))
@@ -114,8 +115,8 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
             this.hasError = false;
             this.errorMessage = '';
             this.transactions = response.data?.data || [];
-            this.queryModel.pageNumber = response.data?.currentPage || 0;
             this.totalRecords = response.data?.totalItems || 0;
+            // No need to sync pagination - table is always rendered
           } else {
             this.hasError = true;
             this.errorMessage = response?.responseMessage || 'Failed to load transaction history';
@@ -133,6 +134,8 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
         }
       });
   }
+
+
 
   private hasFilterValues(): boolean {
     return !!(this.queryModel.fromDate ||
@@ -157,7 +160,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
   private cleanQueryModel(): any {
     const cleaned: any = {
-      pageNumber: this.queryModel.pageNumber,
+      pageNumber: this.queryModel.pageNumber, // API expects 0-based pageNumber (no conversion needed)
       pageSize: this.queryModel.pageSize,
       sortBy: this.queryModel.sortBy,
       sortOrder: this.queryModel.sortOrder
@@ -246,23 +249,31 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Follow aggregator component pattern
+    this.isResetting = true;
     this.queryModel = new TransactionHistoryFilter();
+    this.loadTransactionHistory();
 
-    // Reset the table pagination to page 1
     if (this.dataTable) {
-      this.dataTable.first = 0;
+      this.dataTable.reset();
     }
 
-    this.loadTransactionHistory();
+    this.isResetting = false;
     if (op) {
       op.hide();
     }
   }
 
   protected loadData(event: LazyLoadEvent): void {
+    // Skip if we're in the middle of a reset operation (like aggregator component)
+    if (this.isResetting) {
+      return;
+    }
+
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
+
     this.loadTransactionHistory();
   }
 
@@ -324,84 +335,84 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  onExport() {
-    // Get all transaction data for export
-    const baseParams = this.cleanQueryModel();
-    const exportParams = {
-      ...baseParams,
-      page: 1, // Start from page 1 for export
-      size: -1, // Get all records
-    };
+  // onExport() {
+  //   // Get all transaction data for export
+  //   const baseParams = this.cleanQueryModel();
+  //   const exportParams = {
+  //     ...baseParams,
+  //     page: 1, // Start from page 1 for export
+  //     size: -1, // Get all records
+  //   };
 
-    this.isDataLoading = true;
-    this.customerCareService
-      .getTransactionHistory(this.userIdentity, exportParams)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (response: any) => {
-          this.isDataLoading = false;
-          if (response && response.responseCode === 'S100000') {
-            this.exportToCSV(response.data?.data || []);
-          } else {
-            this.alertService.showErrorMessage('Failed to export transaction history');
-          }
-        },
-        error: (error: any) => {
-          this.isDataLoading = false;
-          console.error('Export error:', error);
-          this.alertService.showErrorMessage('Failed to export transaction history');
-        }
-      });
-  }
+  //   this.isDataLoading = true;
+  //   this.customerCareService
+  //     .getTransactionHistory(this.userIdentity, exportParams)
+  //     .pipe(takeUntil(this.unsubscribe$))
+  //     .subscribe({
+  //       next: (response: any) => {
+  //         this.isDataLoading = false;
+  //         if (response && response.responseCode === 'S100000') {
+  //           this.exportToCSV(response.data?.data || []);
+  //         } else {
+  //           this.alertService.showErrorMessage('Failed to export transaction history');
+  //         }
+  //       },
+  //       error: (error: any) => {
+  //         this.isDataLoading = false;
+  //         console.error('Export error:', error);
+  //         this.alertService.showErrorMessage('Failed to export transaction history');
+  //       }
+  //     });
+  // }
 
-  private exportToCSV(data: any[]) {
-    if (!data || data.length === 0) {
-      this.alertService.showErrorMessage('No data to export');
-      return;
-    }
+  // private exportToCSV(data: any[]) {
+  //   if (!data || data.length === 0) {
+  //     this.alertService.showErrorMessage('No data to export');
+  //     return;
+  //   }
 
-    const csvContent = this.convertToCSV(data);
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const file = new File(
-      [blob],
-      `Transaction History - ${this.userIdentity}.csv`,
-      { type: 'text/csv;charset=utf-8;' }
-    );
-    saveAs(file);
-  }
+  //   const csvContent = this.convertToCSV(data);
+  //   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  //   const file = new File(
+  //     [blob],
+  //     `Transaction History - ${this.userIdentity}.csv`,
+  //     { type: 'text/csv;charset=utf-8;' }
+  //   );
+  //   saveAs(file);
+  // }
 
-  private convertToCSV(data: any[]): string {
-    const headers = [
-      'Transaction Ref',
-      'Feature',
-      'Amount',
-      'Status',
-      'Date',
-      'From',
-      'To',
-      'Charge',
-      'Grand Total'
-    ];
+  // private convertToCSV(data: any[]): string {
+  //   const headers = [
+  //     'Transaction Ref',
+  //     'Feature',
+  //     'Amount',
+  //     'Status',
+  //     'Date',
+  //     'From',
+  //     'To',
+  //     'Charge',
+  //     'Grand Total'
+  //   ];
 
-    const csvRows = [headers.join(',')];
+  //   const csvRows = [headers.join(',')];
 
-    data.forEach(transaction => {
-      const row = [
-        `"${transaction.transactionRef || ''}"`,
-        `"${transaction.transactionFeatureName || ''}"`,
-        transaction.transactionAmount || 0,
-        `"${transaction.transactionStatus || ''}"`,
-        `"${transaction.transactionDate || transaction.transactionDateStr || ''}"`,
-        `"${transaction.senderName || ''}"`,
-        `"${transaction.toWalletAccount || ''}"`,
-        transaction.charge || 0,
-        transaction.grandTotal || 0
-      ];
-      csvRows.push(row.join(','));
-    });
+  //   data.forEach(transaction => {
+  //     const row = [
+  //       `"${transaction.transactionRef || ''}"`,
+  //       `"${transaction.transactionFeatureName || ''}"`,
+  //       transaction.transactionAmount || 0,
+  //       `"${transaction.transactionStatus || ''}"`,
+  //       `"${transaction.transactionDate || transaction.transactionDateStr || ''}"`,
+  //       `"${transaction.senderName || ''}"`,
+  //       `"${transaction.toWalletAccount || ''}"`,
+  //       transaction.charge || 0,
+  //       transaction.grandTotal || 0
+  //     ];
+  //     csvRows.push(row.join(','));
+  //   });
 
-    return csvRows.join('\n');
-  }
+  //   return csvRows.join('\n');
+  // }
 
   viewTransactionDetails(transaction: any) {
     // Enhance transaction object with additional properties for display

@@ -177,7 +177,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
           }
 
           if (res.data.data && res.data.data.length == 0) {
-            this.alertService.showErrorMessage(res.responseMessage);
+            this.alertService.showWarningMessage('No data found');
             return;
           }
 
