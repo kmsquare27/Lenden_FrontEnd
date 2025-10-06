@@ -1,23 +1,42 @@
 export interface UserDetailsResponse {
-  responseCode: string;
+  responseCode:    string;
   responseMessage: string;
-  data: UserDetails;
-  authUrl: null;
+  data:            UserDetails;
+  authUrl:         string | null;
 }
 
 export interface UserDetails {
-  userIdentity: string | null;
-  userName: string | null;
-  fullName: string | null;
-  email: string | null;
-  phoneNumber: string | null;
-  nid: string | null;
-  gender: string | null;
-  presentAddress: string | null;
-  permanentAddress: string | null;
-  userStatus: string | null;
-  isActive: boolean;
-  createdDate: string | null;
-  lastLoginDate: string | null;
-  accounts: string | null;
+  fullName:            string;
+  displayName:         string | null;
+  nid:                 string;
+  clientId:            number;
+  isActive:            boolean;
+  groupId:             string;
+  isUserExist:         boolean;
+  registrationStatus:  boolean;
+  accountStatus:       number;
+  userLevel:           number;
+  email:               string | null;
+  address:             string;
+  profilePhoto:        string | null;
+  merchantName:        string | null;
+  rateCardId:          string | null;
+  merchantType:        string | null;
+  pointOfContact:      string | null;
+  pocNid:              string | null;
+  pocMobileNo:         string | null;
+  agentTransferable:   boolean;
+  userType:            number;
+  userTypeString:      string | null;
+  distributorWalletNo: string | null;
+  dsrWalletNo:         string | null;
+  userAccountsDtos:    UserAccountsDto[];
+}
+
+export interface UserAccountsDto {
+  accountNo:    string | null;
+  accountType:  string;
+  cbsClientId:  number;
+  cbsAccountId: number;
+  isActive:     boolean;
 }

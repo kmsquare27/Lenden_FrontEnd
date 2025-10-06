@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { CustomerCareService } from '../customer-care.service';
 import { Subject, takeUntil } from 'rxjs';
 import { UserDetails, UserDetailsResponse } from './user-details-response.interface';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-user-details',
@@ -105,7 +106,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(params => {
         this.userId = params['userIdentity'];
-        this.userType = params['type'];
+        // this.userType = params['type'];
         this.loadUserDetails();
       });
 
@@ -171,6 +172,9 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
             this.userDetails = response.data || {};
           }
           this.isLoading = false;
+          if (this.userDetails.userType !== undefined){
+            this.userType = UserType[this.userDetails.userType] || '';
+          }
 
           // Update scroll buttons after loading completes and tabs are visible
           const timeout = setTimeout(() => this.updateScrollButtons(), 100);
