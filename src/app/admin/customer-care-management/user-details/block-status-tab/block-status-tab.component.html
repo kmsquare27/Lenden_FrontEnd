@@ -1,7 +1,7 @@
 <div class="card p-3 pb-0 mb-0">
   <section class="flex justify-between items-center mb-2">
     <div class="text-left text-xl">
-      <h3>Block Status</h3>
+      <h3>Account Status History</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
       <button pButton icon="pi pi-sliders-h" label="Advance Filter"
@@ -10,72 +10,85 @@
     </div>
   </section>
 
-  <!-- Loading Skeleton and Empty State -->
-  <app-table-skeleton
-    [isLoading]="isDataLoading"
-    [isEmpty]="!isDataLoading && (!unblockList || unblockList.length === 0)"
-    [rows]="10"
-    [columns]="9"
-    emptyIcon="pi pi-ban"
-    emptyTitle="No Block Status Records Found"
-    emptyMessage="No block or unblock records are available for this user.">
-  </app-table-skeleton>
-
-  <!-- Data Table -->
-  <p-table *ngIf="!isDataLoading && unblockList && unblockList.length > 0"
-    [value]="unblockList" [lazy]="true" [lazyLoadOnInit]="false"
-    [paginator]="true" [scrollable]="true" scrollHeight="flex"
-    [rows]="rows" [totalRecords]="totalRecords" [first]="first"
-    [rowsPerPageOptions]="[10, 20, 30, 50]" (onLazyLoad)="loadData($event)"
-    [showCurrentPageReport]="true"
-    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+  <!-- Data Table with custom loading and empty states -->
+  <p-table #dataTable
+    [value]="isDataLoading ? [] : accountStatusList"
+    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
+    [loading]="isDataLoading" [showLoader]="false" [loadingIcon]="''"
+    [paginator]="true" [rows]="queryModel.pageSize" [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    [tableStyle]="{ 'min-width': '50rem' }">
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
 
     <ng-template pTemplate="header">
       <tr>
-        <th class="min-w-[120px]">Block Type</th>
-        <th class="min-w-[150px]">Block Reason</th>
-        <th class="min-w-[130px]">Block Date</th>
-        <th class="min-w-[100px]">Status</th>
-        <th class="min-w-[130px]">Unblock Date</th>
-        <th class="min-w-[150px]">Unblock Reason</th>
-        <th class="min-w-[120px]">Requested By</th>
-        <th class="min-w-[120px]">Approved By</th>
-        <th class="min-w-[200px]">Comments</th>
+        <th>SL</th>
+        <th class="min-w-[120px]">Date</th>
+        <th class="min-w-[140px]">Status</th>
+        <th class="min-w-[70px]">Reason</th>
+        <th class="min-w-[120px]">Changed By</th>
+        <th class="min-w-[120px]">Updated Date</th>
+        <!-- <th class="min-w-[120px]">Created By</th> -->
       </tr>
     </ng-template>
 
-    <ng-template pTemplate="body" let-item>
+    <ng-template pTemplate="body" let-item let-i="rowIndex">
       <tr>
+        <td>{{ i + 1 }}</td>
         <td class="min-w-[120px]">
-          <span class="font-medium">{{ item?.blockType || 'N/A' }}</span>
+          <app-date-time-display [date]="item?.createdDate"></app-date-time-display>
         </td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="item?.blockReason" [maxLength]="28"></app-tooltip-text>
-        </td>
-        <td class="min-w-[130px]">{{ formatDate(item?.blockDate) }}</td>
-        <td class="min-w-[100px]">
-          <span [ngClass]="getStatusBadgeClass(item?.blockStatus)"
+        <td class="min-w-[140px]">
+          <span [ngClass]="getStatusBadgeClass(item?.type)"
             class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-            {{ item?.blockStatus || 'N/A' }}
+            {{ item?.type || '--' }}
           </span>
         </td>
-        <td class="min-w-[130px]">{{ formatDate(item?.unblockDate) }}</td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="item?.unblockReason" [maxLength]="28"></app-tooltip-text>
+        <td class="min-w-[70px]">
+          <app-remarks-display [remarks]="item?.reason"></app-remarks-display>
         </td>
         <td class="min-w-[120px]">
-          <app-tooltip-text [text]="item?.requestedBy" [maxLength]="20"></app-tooltip-text>
+          <app-tooltip-text [text]="item?.changedBy" [maxLength]="20"></app-tooltip-text>
         </td>
+        <!-- <td class="min-w-[120px]">
+          <app-tooltip-text [text]="item?.createdBy" [maxLength]="20"></app-tooltip-text>
+        </td> -->
         <td class="min-w-[120px]">
-          <app-tooltip-text [text]="item?.approvedBy" [maxLength]="20"></app-tooltip-text>
-        </td>
-        <td class="min-w-[200px]">
-          <app-tooltip-text [text]="item?.comments" [maxLength]="35"></app-tooltip-text>
+          <app-date-time-display [date]="item?.updatedDate"></app-date-time-display>
         </td>
       </tr>
     </ng-template>
+
+    <!-- Custom loading template using app-table-skeleton -->
+    <ng-template pTemplate="loadingbody">
+      <tr>
+        <td colspan="7" class="p-0">
+          <app-table-skeleton
+            [isLoading]="true"
+            [isEmpty]="false"
+            [rows]="10"
+            [columns]="7">
+          </app-table-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template using app-table-skeleton -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7" class="p-0">
+          <app-table-skeleton
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-history"
+            emptyTitle="No Account Status Records Found"
+            emptyMessage="No account status history available for this user.">
+          </app-table-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
   </p-table>
 </div>
 
@@ -84,31 +97,30 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2">
       <div class="flex flex-col">
-        <label>Block Type</label>
-        <p-dropdown [options]="blockTypeOptions" [(ngModel)]="filterOptions.blockType"
-          placeholder="Select Block Type" [filter]="true" filterBy="label"
+        <label>Status Type</label>
+        <p-dropdown [options]="statusTypeOptions" [(ngModel)]="queryModel.statusType"
+          placeholder="Select Status Type" [filter]="true" filterBy="label"
           optionLabel="label" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
 
       <div class="flex flex-col">
-        <label>Status</label>
-        <p-dropdown [options]="blockStatusOptions" [(ngModel)]="filterOptions.blockStatus"
-          placeholder="Select Status" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" styleClass="w-full">
-        </p-dropdown>
+        <label>Changed By</label>
+        <input pInputText placeholder="Changed By" type="text"
+          maxlength="50" [(ngModel)]="queryModel.changedBy"
+          (ngModelChange)="onFieldChange($event, 'changedBy')" class="w-100">
       </div>
 
       <div class="flex gap-2 items-center">
         <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="filterOptions.fromDate" [showIcon]="true" appendTo="body"
+          <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" appendTo="body"
             dateFormat="dd-mm-yy" placeholder="From date">
           </p-calendar>
         </div>
         <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="filterOptions.toDate" [showIcon]="true" appendTo="body"
+          <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" appendTo="body"
             dateFormat="dd-mm-yy" placeholder="To date">
           </p-calendar>
         </div>

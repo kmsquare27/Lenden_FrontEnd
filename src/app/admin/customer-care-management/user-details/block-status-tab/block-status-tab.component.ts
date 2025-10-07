@@ -1,25 +1,39 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Table } from 'primeng/table';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { QueryModel } from 'src/app/shared/common/query.model';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { USER_STATUS } from 'src/app/shared/common/common.constant';
 
 const ITEMS_PER_PAGE = 10;
 
-interface UnblockItem {
-  id?: string | number;
-  blockType?: string;
-  blockReason?: string;
-  blockDate?: string;
-  blockStatus?: string;
-  unblockDate?: string;
-  unblockReason?: string;
-  requestedBy?: string;
-  approvedBy?: string;
-  comments?: string;
+class AccountStatusHistoryFilter extends QueryModel {
+  fromDate?: any | null = null;
+  toDate?: any | null = null;
+  statusType?: string | null = null;
+  changedBy?: string | null = null;
+
+  userIdentity: string | number | null = null;
+
+  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
+    super(pageNo, size);
+  }
+}
+
+interface AccountStatusItem {
+  id?: number;
+  userIdentity?: string;
+  type?: string;
+  reason?: string;
+  changedBy?: string;
+  createdDate?: string;
+  createdBy?: string;
+  updatedDate?: string;
+  updatedBy?: string;
 }
 
 @Component({
@@ -31,39 +45,21 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
   @Input() userDetails: any = {};
   @Input() userIdentity: string = '';
   @Input() isLoading: boolean = false;
+  @ViewChild('dataTable') dataTable!: Table;
 
-  unblockList: UnblockItem[] = [];
+  accountStatusList: AccountStatusItem[] = [];
+  totalRecords: number = 0;
+  pageSize: number = ITEMS_PER_PAGE;
+
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
 
-  // Pagination
-  first: number = 0;
-  rows: number = ITEMS_PER_PAGE;
-  totalRecords: number = 0;
-  queryModel: QueryModel = new QueryModel(0, ITEMS_PER_PAGE);
+  // Query model for filtering and pagination
+  queryModel: AccountStatusHistoryFilter = new AccountStatusHistoryFilter();
 
-  // Filter options
-  filterOptions = {
-    blockType: '',
-    blockStatus: '',
-    fromDate: null as any,
-    toDate: null as any
-  };
-
-  blockTypeOptions = [
-    { label: 'All Types', value: '' },
-    { label: 'Account Block', value: 'Account Block' },
-    { label: 'Transaction Block', value: 'Transaction Block' },
-    { label: 'Login Block', value: 'Login Block' }
-  ];
-
-  blockStatusOptions = [
-    { label: 'All Status', value: '' },
-    { label: 'Blocked', value: 'Blocked' },
-    { label: 'Unblocked', value: 'Unblocked' },
-    { label: 'Pending', value: 'Pending' }
-  ];
+  // Status type options for filter
+  statusTypeOptions = USER_STATUS;
 
   private unsubscribe$ = new Subject<boolean>();
 
@@ -75,7 +71,8 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     if (this.userIdentity) {
-      this.loadUnblockList();
+      this.queryModel.userIdentity = this.userIdentity;
+      this.loadAccountStatusHistory();
     }
   }
 
@@ -84,113 +81,90 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadUnblockList(event?: LazyLoadEvent): void {
+  loadAccountStatusHistory(): void {
     if (!this.userIdentity) {
       return;
     }
 
-    // this.isDataLoading = true;
-    // this.hasError = false;
-    // this.errorMessage = '';
+    this.isDataLoading = true;
+    this.hasError = false;
+    this.errorMessage = '';
 
-    // Update query model with pagination parameters
+    this.customerCareService
+      .getAccountStatusHistory(this.queryModel)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response) => {
+          this.isDataLoading = false;
+
+          if (response && response.responseCode === 'S100000') {
+            this.accountStatusList = response.data?.data || [];
+            this.totalRecords = response.data?.totalItems || 0;
+          } else {
+            this.hasError = true;
+            this.errorMessage = response?.responseMessage || 'Failed to load account status history';
+            this.alertService.showErrorMessage(this.errorMessage);
+          }
+        },
+        error: (error) => {
+          this.isDataLoading = false;
+          this.hasError = true;
+          this.errorMessage = 'An error occurred while loading account status history';
+          this.accountStatusList = [];
+          this.totalRecords = 0;
+          console.error('Account status history error:', error);
+          this.alertService.showErrorMessage(this.errorMessage);
+        }
+      });
+  }
+
+  loadData(event: LazyLoadEvent): void {
     if (event) {
       this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) };
-      this.first = event.first || 0;
-      this.rows = event.rows || 10;
     }
-
-    // this.customerCareService
-    //   .getUnblockList(this.userIdentity)
-    //   .pipe(takeUntil(this.unsubscribe$))
-    //   .subscribe({
-    //     next: (response) => {
-    //       this.isDataLoading = false;
-
-    //       if (response && response.responseCode === 'S100000') {
-    //         this.unblockList = response.data?.data || [];
-    //         this.totalRecords = response.data?.totalItems || 0;
-    //       } else {
-    //         this.hasError = true;
-    //         this.errorMessage = response?.responseMessage || 'Failed to load block status';
-    //         this.alertService.showErrorMessage(this.errorMessage);
-    //       }
-    //     },
-    //     error: (error) => {
-    //       this.isDataLoading = false;
-    //       this.hasError = true;
-    //       this.errorMessage = 'An error occurred while loading block status';
-    //       this.unblockList = [];
-    //       this.totalRecords = 0;
-    //       // console.error('Block status error:', error);
-    //       // this.alertService.showErrorMessage(this.errorMessage);
-    //     }
-    //   });
+    this.loadAccountStatusHistory();
   }
 
-  onPageChange(event: LazyLoadEvent): void {
-    this.loadUnblockList(event);
-  }
-
-  retryLoad(): void {
-    this.first = 0;
-    this.queryModel = new QueryModel(0, 10);
-    this.loadUnblockList();
+  onFieldChange(value: any, field: string): void {
+    (this.queryModel as any)[field] = value?.trim();
   }
 
   getStatusBadgeClass(status: string): string {
-    switch (status?.toLowerCase()) {
-      case 'blocked':
-      case 'active':
-        return 'badge-danger';
-      case 'unblocked':
-      case 'resolved':
+    switch (status?.toUpperCase()) {
+      case 'ACTIVE':
         return 'badge-success';
-      case 'pending':
+      case 'ACCOUNT CLOSED':
+        return 'badge-danger';
+      case 'ACCOUNT TEMPORARY BLOCKED':
         return 'badge-warning';
+      case 'ACCOUNT PERMANENTLY BLOCKED':
+        return 'badge-danger';
       default:
         return 'badge-secondary';
     }
   }
 
-  formatDate(date: string): string {
-    if (!date) return 'N/A';
-    return new Date(date).toLocaleDateString() + ' ' + new Date(date).toLocaleTimeString();
-  }
-
   protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.filterOptions?.fromDate && this.filterOptions?.toDate) {
-      this.filterOptions.fromDate = new Date(this.filterOptions.fromDate);
-      this.filterOptions.toDate = new Date(this.filterOptions.toDate);
+    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
+      this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.filterOptions.fromDate = this.filterOptions.fromDate
-        ? this.filterOptions.fromDate.toISOString().split('T')[0]
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
         : null;
-      this.filterOptions.toDate = this.filterOptions.toDate
-        ? this.filterOptions.toDate.toISOString().split('T')[0]
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
         : null;
     }
 
-    this.first = 0;
-    this.queryModel = new QueryModel(0, ITEMS_PER_PAGE);
-    this.loadUnblockList();
+    this.queryModel.pageNumber = 0;
+    this.loadAccountStatusHistory();
     op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event): void {
-    this.filterOptions = {
-      blockType: '',
-      blockStatus: '',
-      fromDate: null,
-      toDate: null
-    };
-    this.first = 0;
-    this.queryModel = new QueryModel(0, ITEMS_PER_PAGE);
-    this.loadUnblockList();
+    this.queryModel = new AccountStatusHistoryFilter(0, ITEMS_PER_PAGE);
+    this.loadAccountStatusHistory();
     op.hide();
-  }
-
-  protected loadData(event: LazyLoadEvent): void {
-    this.loadUnblockList(event);
   }
 }
