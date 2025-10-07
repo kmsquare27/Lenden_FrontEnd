@@ -1,12 +1,25 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Table } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 const ITEMS_PER_PAGE = 10;
+
+class OperatorActivityFilter extends QueryModel {
+  action?: string | null = null;
+  actor?: string | null = null;
+  fromDate?: any | null = null;
+  toDate?: any | null = null;
+
+  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
+    super(pageNo, size);
+  }
+}
 
 interface OperatorActivityApiResponse {
   id: number;
@@ -24,8 +37,6 @@ interface MappedOperatorActivity {
   activityType: string;
   operatorName: string;
   description: string;
-  previousValue: string;
-  newValue: string;
   activityDate: string;
   ipAddress: string;
   deviceInfo: string;
@@ -42,31 +53,33 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
   @Input() userDetails: any = {};
   @Input() isLoading: boolean = false;
+  @ViewChild('dataTable') dataTable!: Table;
 
-  activities: MappedOperatorActivity[] = [];
+  activities: OperatorActivityApiResponse[] = [];
   totalRecords: number = 0;
   pageSize: number = ITEMS_PER_PAGE;
-  pageNumber: number = 0;
 
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
+  private isResetting = false; // Flag to prevent pagination during reset
+
+  // Query model for filtering and pagination
+  queryModel: OperatorActivityFilter = new OperatorActivityFilter();
 
   // Modal properties
   showActivityDetails: boolean = false;
-  selectedActivity: MappedOperatorActivity | null = null;
-
-  // Filter options
-  filterOptions = {
-    action: '',
-    actor: '',
-    fromDate: null as any,
-    toDate: null as any
-  };
+  selectedActivity: OperatorActivityApiResponse | null = null;
 
   activityTypeOptions = [
     { label: 'All Types', value: '' },
-    { label: 'View Complain List', value: 'VIEW_COMPLAIN_LIST' },
+    { label: 'User Audit Log View', value: 'VIEW_USER_AUDIT_LOG' },
+    { label: 'Transaction History View', value: 'VIEW_TRANSACTION_HISTORY' },
+    { label: 'Device Details View', value: 'VIEW_DEVICE_DETAILS' },
+    { label: 'Profile Limits View', value: 'VIEW_CUSTOMER_PROFILE_LIMITS' },
+    { label: 'Customer Profile View', value: 'VIEW_CUSTOMER_PROFILE' },
+    { label: 'Account Status History View', value: 'VIEW_ACCOUNT_STATUS_HISTORY' },
+    { label: 'Complain List View', value: 'VIEW_COMPLAIN_LIST' },
     { label: 'Profile Update', value: 'PROFILE_UPDATE' },
     { label: 'Status Change', value: 'STATUS_CHANGE' },
     { label: 'Limit Update', value: 'LIMIT_UPDATE' },
@@ -77,7 +90,10 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<boolean>();
 
   constructor(
-    private customerCareService: CustomerCareService
+    private customerCareService: CustomerCareService,
+    private alertService: AlertService,
+    private commonService: CommonService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -91,7 +107,7 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadOperatorActivities(event?: LazyLoadEvent): void {
+  loadOperatorActivities(): void {
     if (!this.userIdentity) {
       return;
     }
@@ -100,23 +116,8 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
     this.hasError = false;
     this.errorMessage = '';
 
-    // Handle pagination from event
-    if (event) {
-      this.pageNumber = event.first! / event.rows!;
-      this.pageSize = event.rows!;
-    }
-
-    const queryParams = {
-      pageNumber: this.pageNumber,
-      pageSize: this.pageSize,
-      ...this.filterOptions
-    };
-
-    // TODO: Replace with actual service call when API is available
-    // For now, using mock data or empty array
-    this.isDataLoading = false;
-    this.activities = [];
-    this.totalRecords = 0;
+    // Clean query model by removing null/empty values
+    const queryParams = this.cleanQueryModel();
 
     this.customerCareService
       .getOperatorActivities(this.userIdentity, queryParams)
@@ -127,25 +128,13 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
           if (response && response.responseCode === 'S100000') {
             this.hasError = false;
             this.errorMessage = '';
-            // Map API response to template expected structure
-            this.activities = (response.data?.content || []).map((activity: OperatorActivityApiResponse): MappedOperatorActivity => ({
-              id: activity.id,
-              activityType: this.mapActionToActivityType(activity.action),
-              operatorName: activity.actor,
-              description: activity.additionalInfo || activity.action,
-              previousValue: 'N/A', // API doesn't provide this, set default
-              newValue: activity.resource || 'N/A',
-              activityDate: activity.timestamp,
-              ipAddress: activity.ipAddress,
-              deviceInfo: activity.deviceInfo,
-              // Keep original fields for reference
-              originalAction: activity.action,
-              originalResource: activity.resource
-            }));
+            // Store raw API response data
+            this.activities = response.data?.data || [];
             this.totalRecords = response.data?.totalItems || 0;
           } else {
             this.hasError = true;
             this.errorMessage = response?.responseMessage || 'Failed to load operator activities';
+            this.alertService.showErrorMessage(this.errorMessage);
             this.activities = [];
             this.totalRecords = 0;
           }
@@ -157,49 +146,143 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
           this.activities = [];
           this.totalRecords = 0;
           console.error('Failed to load operator activities:', err);
+          this.alertService.showErrorMessage(this.errorMessage);
         }
       });
   }
 
-  protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.filterOptions?.fromDate && this.filterOptions?.toDate) {
-      this.filterOptions.fromDate = new Date(this.filterOptions.fromDate);
-      this.filterOptions.toDate = new Date(this.filterOptions.toDate);
+  private hasFilterValues(): boolean {
+    return !!(this.queryModel.action ||
+              this.queryModel.actor?.toString().trim() ||
+              this.queryModel.fromDate ||
+              this.queryModel.toDate);
+  }
 
-      this.filterOptions.fromDate = this.filterOptions.fromDate
-        ? this.filterOptions.fromDate.toISOString().split('T')[0]
+  onFieldChange(event: string, field: keyof OperatorActivityFilter) {
+    (this.queryModel as any)[field] = event.trim();
+
+    if (!(this.queryModel[field] as string)) {
+      (this.queryModel as any)[field] = null;
+    }
+  }
+
+  private cleanQueryModel(): any {
+    const cleaned: any = {
+      pageNumber: this.queryModel.pageNumber,
+      pageSize: this.queryModel.pageSize,
+      sortBy: this.queryModel.sortBy,
+      sortOrder: this.queryModel.sortOrder
+    };
+
+    if (this.queryModel.action) {
+      cleaned.action = this.queryModel.action;
+    }
+
+    if (this.queryModel.actor?.toString().trim()) {
+      cleaned.actor = this.queryModel.actor;
+    }
+
+    if (this.queryModel.fromDate) {
+      cleaned.fromDate = this.queryModel.fromDate;
+    }
+
+    if (this.queryModel.toDate) {
+      cleaned.toDate = this.queryModel.toDate;
+    }
+
+    return cleaned;
+  }
+
+  protected onFilter(op?: OverlayPanel, event?: Event): void {
+    if (!this.hasFilterValues()) {
+      this.alertService.showWarningMessage('Please select or enter at least one filter criteria to search.');
+      return;
+    }
+
+    // Handle date formatting if dates are provided
+    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
+      this.queryModel.toDate = new Date(this.queryModel.toDate);
+
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
         : null;
-      this.filterOptions.toDate = this.filterOptions.toDate
-        ? this.filterOptions.toDate.toISOString().split('T')[0]
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
         : null;
     }
 
-    this.pageNumber = 0;
+    // Reset pagination when filtering
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = ITEMS_PER_PAGE;
+
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
     this.loadOperatorActivities();
-    op.hide();
+    if (op) {
+      op.hide();
+    }
   }
 
-  protected onReset(op: OverlayPanel, event: Event): void {
-    this.filterOptions = {
-      action: '',
-      actor: '',
-      fromDate: null,
-      toDate: null
-    };
-    this.pageNumber = 0;
+  protected onReset(op?: OverlayPanel, event?: Event): void {
+    if (!this.hasFilterValues()) {
+      this.alertService.showWarningMessage('No filters are applied to reset.');
+      return;
+    }
+
+    // Follow transaction history pattern
+    this.isResetting = true;
+    this.queryModel = new OperatorActivityFilter();
     this.loadOperatorActivities();
-    op.hide();
+
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+
+    this.isResetting = false;
+    if (op) {
+      op.hide();
+    }
   }
 
   protected loadData(event: LazyLoadEvent): void {
-    this.loadOperatorActivities(event);
+    // Skip if we're in the middle of a reset operation
+    if (this.isResetting) {
+      return;
+    }
+
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+
+    this.loadOperatorActivities();
   }
 
-  private mapActionToActivityType(action: string): string {
-    return action.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  mapActionToActivityType(action: string): string {
+    // Map specific actions to more user-friendly names
+    const actionMappings: { [key: string]: string } = {
+      'VIEW_USER_AUDIT_LOG': 'User Audit Log View',
+      'VIEW_TRANSACTION_HISTORY': 'Transaction History View',
+      'VIEW_DEVICE_DETAILS': 'Device Details View',
+      'VIEW_CUSTOMER_PROFILE_LIMITS': 'Profile Limits View',
+      'VIEW_CUSTOMER_PROFILE': 'Customer Profile View',
+      'VIEW_ACCOUNT_STATUS_HISTORY': 'Account Status History View',
+      'VIEW_COMPLAIN_LIST': 'Complain List View',
+      'PROFILE_UPDATE': 'Profile Update',
+      'STATUS_CHANGE': 'Status Change',
+      'LIMIT_UPDATE': 'Limit Update',
+      'BLOCK_UNBLOCK': 'Block/Unblock',
+      'PIN_RESET': 'PIN Reset'
+    };
+
+    // Return mapped name if available, otherwise format the original action
+    return actionMappings[action] || action.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   }
 
-  viewActivityDetails(activity: MappedOperatorActivity): void {
+  viewActivityDetails(activity: OperatorActivityApiResponse): void {
     this.selectedActivity = activity;
     this.showActivityDetails = true;
   }
