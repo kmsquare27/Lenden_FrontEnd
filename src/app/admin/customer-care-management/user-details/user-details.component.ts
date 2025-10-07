@@ -37,6 +37,13 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   isSubmittingSuspend: boolean = false;
   accountStatus = AccountStatus;
 
+  // Change Status (Block/Unblock) Dialog Properties
+  showChangeStatusDialog: boolean = false;
+  changeStatusReason: string = '';
+  unlockDate: Date | null = null;
+  isSubmittingChangeStatus: boolean = false;
+  minDate: Date = new Date();
+
   // Track all timeouts for cleanup
   private scrollTimeouts: Set<any> = new Set();
   private resizeListener?: () => void;
@@ -369,7 +376,112 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   changeStatus(): void {
-    // Implementation for changing status
+    this.showChangeStatusDialog = true;
+    this.changeStatusReason = '';
+    this.unlockDate = null;
+    // Set minimum date to tomorrow
+    this.minDate = new Date();
+    this.minDate.setDate(this.minDate.getDate() + 1);
+  }
+
+  get changeStatusButtonLabel(): string {
+    if (this.isAccountBlocked()) {
+      return 'Unblock Account';
+    }
+    return 'Block Account';
+  }
+
+  get changeStatusDialogTitle(): string {
+    if (this.isAccountBlocked()) {
+      return 'Unblock Account';
+    }
+    return 'Block Account';
+  }
+
+  isAccountBlocked(): boolean {
+    return !!(this.userDetailsData?.basicInformation &&
+           [this.accountStatus.ACCOUNT_TEMPORARY_BLOCK, this.accountStatus.ACCOUNT_CLOSED].includes(this.userDetailsData.basicInformation.accountStatus));
+  }
+
+  onChangeStatusDialogSubmit(): void {
+    if (!this.changeStatusReason.trim()) {
+      this.alertService.showErrorMessage('Reason is required');
+      return;
+    }
+
+    if (!this.isAccountBlocked() && !this.unlockDate) {
+      this.alertService.showErrorMessage('Unlock date is required for blocking account');
+      return;
+    }
+
+    // Validate future date
+    if (!this.isAccountBlocked() && this.unlockDate) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const selectedDate = new Date(this.unlockDate);
+      selectedDate.setHours(0, 0, 0, 0);
+
+      if (selectedDate <= today) {
+        this.alertService.showErrorMessage('Unlock date must be a future date');
+        return;
+      }
+    }
+
+    this.isSubmittingChangeStatus = true;
+
+    const payload: any = {
+      reason: this.changeStatusReason.trim()
+    };
+
+    // Add unlock date only for blocking
+    if (!this.isAccountBlocked() && this.unlockDate) {
+      payload.unlockDate = this.formatDateForAPI(this.unlockDate);
+    }
+
+    const apiCall = this.isAccountBlocked()
+      ? this.customerCareService.unblockAccount(this.userId, payload)
+      : this.customerCareService.blockAccount(this.userId, payload);
+
+    apiCall.pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response) => {
+          if (response && response.responseCode === 'S100000') {
+            // Update the local user details - refresh the entire user details
+            this.loadUserDetails();
+
+            // Close dialog and reset form
+            this.showChangeStatusDialog = false;
+            this.changeStatusReason = '';
+            this.unlockDate = null;
+
+            // Show success message
+            const actionText = this.isAccountBlocked() ? 'unblocked' : 'blocked';
+            this.alertService.showSuccessMessage(`Account has been ${actionText} successfully`);
+          } else {
+            this.alertService.showResponseAlert(response?.responseCode || 'E000106', response?.responseMessage || 'Failed to update account status');
+          }
+          this.isSubmittingChangeStatus = false;
+        },
+        error: (err) => {
+          console.error('Error updating account status:', err);
+          this.alertService.showErrorMessage('An error occurred while updating account status');
+          this.isSubmittingChangeStatus = false;
+        }
+      });
+  }
+
+  onChangeStatusDialogCancel(): void {
+    this.showChangeStatusDialog = false;
+    this.changeStatusReason = '';
+    this.unlockDate = null;
+  }
+
+  private formatDateForAPI(date: Date): string {
+    // Format date as YYYY-MM-DD or as required by your API
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   changeAccountType(): void {
