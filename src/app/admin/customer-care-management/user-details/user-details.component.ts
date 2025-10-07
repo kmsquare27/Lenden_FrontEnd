@@ -44,14 +44,15 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
   scrollableTabs = [
     { id: 'details', title: 'Details', content: 'details' },
-    { id: 'profile-limit', title: 'Profile Limit', content: 'profile-limit' },
     { id: 'kyc-info', title: 'KYC Info', content: 'kyc-info' },
+    { id: 'profile-limit', title: 'Profile Limit', content: 'profile-limit' },
     { id: 'device-info', title: 'Device Info', content: 'device-info' },
     { id: 'transaction-history', title: 'Transaction History', content: 'transaction-history' },
     { id: 'operator-activity', title: 'Operator Activity', content: 'operator-activity' },
     { id: 'complain-info', title: 'Complain Info', content: 'complain-info' },
     // { id: 'tokenization-info', title: 'Tokenization Info', content: 'tokenization-info' },
     { id: 'block-status', title: 'Block Status', content: 'block-status' },
+    { id: 'audit-log', title: 'Audit Log', content: 'audit-log' },
     { id: 'reset-pin-history', title: 'Reset PIN History', content: 'reset-pin-history' },
   ];
 

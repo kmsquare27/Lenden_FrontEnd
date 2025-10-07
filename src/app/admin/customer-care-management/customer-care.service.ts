@@ -191,4 +191,42 @@ export class CustomerCareService {
     return this.http.post(url, payload);
   }
 
+  getAccountStatusHistory(queryParams?: any): Observable<any> {
+    const params = queryParams
+      ? this.commonService.toQueryString(queryParams)
+      : '';
+    const url = this.configService.getEndpointFor(
+      `${this.resourceUrl}/account-status-history`
+    );
+    const fullUrl = params ? `${url}?${params}` : url;
+    return this.http.get(fullUrl);
+  }
+
+  blockAccount(userIdentity: string | number, payload: any): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      `${this.resourceUrl}/block/account/${userIdentity}`
+    );
+    return this.http.put(url, payload);
+  }
+
+  unblockAccount(userIdentity: string | number, payload: any): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      `${this.resourceUrl}/unblock/account/${userIdentity}`
+    );
+    return this.http.put(url, payload);
+  }
+
+  getAuditLogHistory(userIdentity: string | number, queryParams?: any): Observable<any> {
+    const params = {
+      ...queryParams,
+      userIdentity: userIdentity
+    };
+    const queryString = this.commonService.toQueryString(params);
+    const url = this.configService.getEndpointFor(
+      `${this.resourceUrl}/user/audit-log`
+    );
+    const fullUrl = queryString ? `${url}?${queryString}` : url;
+    return this.http.get(fullUrl);
+  }
+
 }

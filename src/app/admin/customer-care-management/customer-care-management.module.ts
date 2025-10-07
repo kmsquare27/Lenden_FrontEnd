@@ -34,6 +34,7 @@ import { ToastModule } from 'primeng/toast';
 import { ComplainInfoTabComponent } from './user-details/complain-info-tab/complain-info-tab.component';
 import { CreateComplaintModalComponent } from './user-details/complain-info-tab/create-complaint-modal/create-complaint-modal.component';
 import { ComplaintDetailsModalComponent } from './user-details/complain-info-tab/complaint-details-modal/complaint-details-modal.component';
+import { AuditLogTabComponent } from './user-details/audit-log-tab/audit-log-tab.component';
 
 @NgModule({
    declarations: [
@@ -51,7 +52,8 @@ import { ComplaintDetailsModalComponent } from './user-details/complain-info-tab
     ResetPinHistoryTabComponent,
     ComplainInfoTabComponent,
     CreateComplaintModalComponent,
-    ComplaintDetailsModalComponent
+    ComplaintDetailsModalComponent,
+    AuditLogTabComponent
   ],
   imports: [
     CommonModule,

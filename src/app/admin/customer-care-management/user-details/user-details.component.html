@@ -98,15 +98,15 @@
           <app-details-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-details-tab>
         </div>
 
+        <!-- KYC Info Tab -->
+        <div *ngIf="activeTab === 'kyc-info'">
+          <app-kyc-info-tab [userIdentity]="userId" [isLoading]="isLoading"></app-kyc-info-tab>
+        </div>
+
         <!-- Profile Limit Tab -->
         <div *ngIf="activeTab === 'profile-limit'">
           <app-profile-limit-tab [userIdentity]="userId"
             [isLoading]="isLoading"></app-profile-limit-tab>
-        </div>
-
-        <!-- KYC Info Tab -->
-        <div *ngIf="activeTab === 'kyc-info'">
-          <app-kyc-info-tab [userIdentity]="userId" [isLoading]="isLoading"></app-kyc-info-tab>
         </div>
 
         <!-- Device Info Tab -->
@@ -143,6 +143,11 @@
           <app-block-status-tab [userIdentity]="userId" [isLoading]="isLoading"></app-block-status-tab>
         </div>
 
+        <!-- Audit Log Tab -->
+        <div *ngIf="activeTab === 'audit-log'">
+          <app-audit-log-tab [userIdentity]="userId" [isLoading]="isLoading"></app-audit-log-tab>
+        </div>
+
         <!-- Reset PIN History Tab -->
         <div *ngIf="activeTab === 'reset-pin-history'">
           <app-reset-pin-history-tab [userIdentity]="userId"
@@ -157,7 +162,7 @@
       <div class="bg-white border-b border-gray-200 px-3 py-2 rounded-lg">
         <div class="flex space-x-2 overflow-x-auto pb-2">
           <p-skeleton width="6rem" height="2.5rem" borderRadius="0.5rem"
-            *ngFor="let i of [1,2,3,4,5,6,7,8,9]"></p-skeleton>
+            *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]"></p-skeleton>
         </div>
       </div>
 
