@@ -17,11 +17,11 @@
             <span
               class="px-3 py-1 text-sm font-medium rounded-full"
               [ngClass]="{
-                'text-green-800 bg-green-100': userDetails && userDetails.accountStatus === accountStatus.ACTIVE,
-                'text-red-800 bg-red-100': userDetails && (userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK),
-                'text-yellow-800 bg-yellow-100': userDetails && userDetails.accountStatus !== accountStatus.ACTIVE && userDetails.accountStatus !== accountStatus.ACCOUNT_CLOSED && userDetails.accountStatus !== accountStatus.ACCOUNT_TEMPORARY_BLOCK
-              }" *ngIf="!isLoading && userDetails && userDetails.accountStatus">
-              {{ getStatusLabel(userDetails.accountStatus) }}
+                'text-green-800 bg-green-100': userDetailsData && userDetailsData.basicInformation.accountStatus === accountStatus.ACTIVE,
+                'text-red-800 bg-red-100': userDetailsData && (userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK),
+                'text-yellow-800 bg-yellow-100': userDetailsData && userDetailsData.basicInformation.accountStatus !== accountStatus.ACTIVE && userDetailsData.basicInformation.accountStatus !== accountStatus.ACCOUNT_CLOSED && userDetailsData.basicInformation.accountStatus !== accountStatus.ACCOUNT_TEMPORARY_BLOCK
+              }" *ngIf="!isLoading && userDetailsData && userDetailsData.basicInformation.accountStatus">
+              {{ getStatusLabel(userDetailsData.basicInformation.accountStatus) }}
             </span>
             <p-skeleton *ngIf="isLoading" width="5rem" height="1.5rem"
               borderRadius="1rem"></p-skeleton>
@@ -47,8 +47,8 @@
           [disabled]="isLoading" (click)="sendAuthCode()"></button> -->
         <button pButton type="button" class="p-button-outlined p-button-danger !rounded-lg"
           [ngClass]="{
-            'p-button-success' : userDetails && (userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK),
-          }" [label]="suspendButtonLabel" [disabled]="isLoading || !userDetails.accountStatus"
+            'p-button-success' : userDetailsData && (userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK),
+          }" [label]="suspendButtonLabel" [disabled]="isLoading || !userDetailsData || !userDetailsData.basicInformation.accountStatus"
           (click)="suspendAccount()"></button>
         <button pButton type="button" class="p-button-outlined p-button-help !rounded-lg" label="Change Status"
           [disabled]="isLoading" (click)="changeStatus()"></button>
@@ -95,7 +95,7 @@
       <div class="py-2">
         <!-- Details Tab -->
         <div *ngIf="activeTab === 'details'">
-          <app-details-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-details-tab>
+          <app-details-tab [userDetailsData]="userDetailsData" [isLoading]="isLoading"></app-details-tab>
         </div>
 
         <!-- KYC Info Tab -->
@@ -135,7 +135,7 @@
 
         <!-- Tokenization Info Tab -->
         <!-- <div *ngIf="activeTab === 'tokenization-info'">
-          <app-tokenization-info-tab [userDetails]="userDetails" [isLoading]="isLoading"></app-tokenization-info-tab>
+          <app-tokenization-info-tab [userDetailsData]="userDetailsData" [isLoading]="isLoading"></app-tokenization-info-tab>
         </div> -->
 
         <!-- Block Status Tab -->
@@ -253,8 +253,8 @@
   <ng-template pTemplate="header">
     <div class="flex items-center space-x-2">
       <span class="text-xl font-semibold">
-        {{ userDetails && (userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED ||
-        userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK) ? 'Activate Account' :
+        {{ userDetailsData && (userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_CLOSED ||
+        userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK) ? 'Activate Account' :
         'Suspend Account'
         }}
       </span>
@@ -268,15 +268,15 @@
           <div class="flex-shrink-0">
             <i class="pi pi-exclamation-triangle text-yellow-400"></i>
           </div>
-          <div class="ml-3" *ngIf="userDetails">
+          <div class="ml-3" *ngIf="userDetailsData">
             <p class="text-sm text-yellow-800">
               <ng-container
-                *ngIf="(userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK)">
+                *ngIf="(userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK)">
                 You are about to <strong>activate</strong> this user account. This action will allow
                 the user to access their account and perform transactions.
               </ng-container>
               <ng-container
-                *ngIf="!(userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK)">
+                *ngIf="!(userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK)">
                 You are about to <strong>suspend</strong> this user account. This action will
                 prevent the user from accessing their account and performing transactions.
               </ng-container>
@@ -308,8 +308,8 @@
         (click)="onSuspendDialogCancel()" [disabled]="isSubmittingSuspend">
       </button>
       <button pButton type="button"
-        [label]="userDetails && userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK ? 'Activate Account' : 'Suspend Account'"
-        [class]="userDetails && userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK ? 'p-button-success !rounded-lg' : 'p-button-danger !rounded-lg'"
+        [label]="userDetailsData && userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK ? 'Activate Account' : 'Suspend Account'"
+        [class]="userDetailsData && userDetailsData.basicInformation.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK ? 'p-button-success !rounded-lg' : 'p-button-danger !rounded-lg'"
         [loading]="isSubmittingSuspend" [disabled]="!suspendReason.trim() || isSubmittingSuspend"
         (click)="onSuspendDialogSubmit()">
       </button>

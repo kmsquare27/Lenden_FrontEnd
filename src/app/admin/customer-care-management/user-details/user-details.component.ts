@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, ViewEncapsulation, ViewChild, ElementRef,
 import { ActivatedRoute } from '@angular/router';
 import { CustomerCareService } from '../customer-care.service';
 import { Subject, takeUntil } from 'rxjs';
-import { UserDetails, UserDetailsResponse } from './user-details-response.interface';
+import { UserDetailsData, UserDetailsResponse } from './user-details-response.interface';
 import { AccountStatus, UserType } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
@@ -17,7 +17,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
   userId: string = '';
   userType: string = '';
-  userDetails!: UserDetails;
+  userDetailsData!: UserDetailsData;
   activeIndex: number = 0;
   showBalance: boolean = false;
   balanceTimeout: any;
@@ -211,11 +211,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       .subscribe({
         next: (response: UserDetailsResponse) => {
           if (response && response.responseCode === 'S100000') {
-            this.userDetails = response.data || {};
+            this.userDetailsData = response.data || {} as UserDetailsData;
           }
           this.isLoading = false;
-          if (this.userDetails.userType !== undefined){
-            this.userType = UserType[this.userDetails.userType] || '';
+          if (this.userDetailsData.userType !== undefined){
+            this.userType = UserType[this.userDetailsData.userType] || '';
           }
 
           // Update scroll buttons after loading completes and tabs are visible
@@ -313,7 +313,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   get suspendButtonLabel(): string {
-    if (this.userDetails && [this.accountStatus.ACCOUNT_TEMPORARY_BLOCK, this.accountStatus.ACCOUNT_CLOSED].includes(this.userDetails.accountStatus)) {
+    if (this.userDetailsData?.basicInformation && [this.accountStatus.ACCOUNT_TEMPORARY_BLOCK, this.accountStatus.ACCOUNT_CLOSED].includes(this.userDetailsData.basicInformation.accountStatus)) {
       return 'Activate Account';
     }
 
@@ -327,7 +327,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.isSubmittingSuspend = true;
 
-    const newStatus = this.userDetails && this.userDetails.accountStatus === this.accountStatus.ACCOUNT_TEMPORARY_BLOCK ? this.accountStatus.ACTIVE : this.accountStatus.ACCOUNT_TEMPORARY_BLOCK;
+    const newStatus = this.userDetailsData?.basicInformation && this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_TEMPORARY_BLOCK ? this.accountStatus.ACTIVE : this.accountStatus.ACCOUNT_TEMPORARY_BLOCK;
     const payload = {
       accountStatus: newStatus,
       reason: this.suspendReason.trim()
@@ -339,8 +339,10 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
         next: (response) => {
           if (response && response.responseCode === 'S100000') {
             // Update the local user details
-            this.userDetails.accountStatus = newStatus;
-            this.userDetails.isActive = newStatus === this.accountStatus.ACTIVE;
+            if (this.userDetailsData?.basicInformation) {
+              this.userDetailsData.basicInformation.accountStatus = newStatus;
+              this.userDetailsData.basicInformation.isActive = newStatus === this.accountStatus.ACTIVE;
+            }
 
             // Close dialog and reset form
             this.showSuspendDialog = false;
