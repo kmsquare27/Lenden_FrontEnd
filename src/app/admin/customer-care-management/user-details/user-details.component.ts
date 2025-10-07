@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { CustomerCareService } from '../customer-care.service';
 import { Subject, takeUntil } from 'rxjs';
 import { UserDetails, UserDetailsResponse } from './user-details-response.interface';
-import { UserType } from 'src/app/shared/common/common.constant';
+import { AccountStatus, UserType } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
@@ -35,6 +35,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   showSuspendDialog: boolean = false;
   suspendReason: string = '';
   isSubmittingSuspend: boolean = false;
+  accountStatus = AccountStatus;
 
   // Track all timeouts for cleanup
   private scrollTimeouts: Set<any> = new Set();
@@ -50,7 +51,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     { id: 'operator-activity', title: 'Operator Activity', content: 'operator-activity' },
     { id: 'complain-info', title: 'Complain Info', content: 'complain-info' },
     // { id: 'tokenization-info', title: 'Tokenization Info', content: 'tokenization-info' },
-    // { id: 'block-status', title: 'Block Status', content: 'block-status' },
+    { id: 'block-status', title: 'Block Status', content: 'block-status' },
     { id: 'reset-pin-history', title: 'Reset PIN History', content: 'reset-pin-history' },
   ];
 
@@ -169,6 +170,39 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.unsubscribe$.complete();
   }
 
+  getStatusLabel(statusCode: number): string {
+    switch (statusCode) {
+      case this.accountStatus.BASIC_USER:
+      case this.accountStatus.ACTIVE:
+        return 'Active';
+      case this.accountStatus.ACCOUNT_LOCKED_FOR_PASSWORD_CHANGE:
+        return 'Locked';
+      case this.accountStatus.ACCOUNT_RESTRICTED:
+        return 'Restricted';
+      case this.accountStatus.ACCOUNT_TEMPORARY_BLOCK:
+        return 'Temporary Blocked';
+      case this.accountStatus.ACCOUNT_CLOSED:
+        return 'Suspended';
+      case this.accountStatus.UNAUTHORIZED_USER_FORCE_PASSWORD_CHANGE:
+      case this.accountStatus.FORCE_PASSWORD_CHANGED:
+        return 'Password Changed';
+      case this.accountStatus.PASSWORD_EXPIRED:
+        return 'Password Expired';
+      case this.accountStatus.UNAUTHORIZED_USER:
+        return 'Unauthorized';
+      case this.accountStatus.USER_PIN_NOT_SET:
+        return 'PIN Not Set';
+      case this.accountStatus.DEVICE_BINDING:
+        return 'Device Binding';
+      case this.accountStatus.FORGOT_PASSWORD:
+        return 'Forgot Password';
+      case this.accountStatus.PIN_CHANGE_REQUIRED:
+        return 'PIN Change Required';
+      default:
+        return 'Unknown';
+    }
+  }
+
   loadUserDetails(): void {
     this.isLoading = true;
     this.customerCareService.getUserDetails(this.userId)
@@ -278,15 +312,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   get suspendButtonLabel(): string {
-    if (!this.userDetails) {
+    if (this.userDetails && [this.accountStatus.ACCOUNT_TEMPORARY_BLOCK, this.accountStatus.ACCOUNT_CLOSED].includes(this.userDetails.accountStatus)) {
       return 'Activate Account';
     }
 
-    if (this.userDetails.accountStatus === 5) {
-      return 'Suspend Account';
-    }
-
-    return 'Activate Account';
+    return 'Suspend Account';
   }
 
   onSuspendDialogSubmit(): void {
@@ -296,7 +326,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.isSubmittingSuspend = true;
 
-    const newStatus = this.userDetails && this.userDetails.accountStatus === 5 ? 1 : 5;
+    const newStatus = this.userDetails && this.userDetails.accountStatus === this.accountStatus.ACCOUNT_TEMPORARY_BLOCK ? this.accountStatus.ACTIVE : this.accountStatus.ACCOUNT_TEMPORARY_BLOCK;
     const payload = {
       accountStatus: newStatus,
       reason: this.suspendReason.trim()
@@ -309,14 +339,14 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
           if (response && response.responseCode === 'S100000') {
             // Update the local user details
             this.userDetails.accountStatus = newStatus;
-            this.userDetails.isActive = newStatus === 1;
+            this.userDetails.isActive = newStatus === this.accountStatus.ACTIVE;
 
             // Close dialog and reset form
             this.showSuspendDialog = false;
             this.suspendReason = '';
 
             // Show success message
-            const actionText = newStatus === 1 ? 'activated' : 'suspended';
+            const actionText = newStatus === this.accountStatus.ACTIVE ? 'activated' : 'suspended';
             this.alertService.showSuccessMessage(`Account has been ${actionText} successfully`);
           } else {
             this.alertService.showResponseAlert(response?.responseCode || 'E000106', response?.responseMessage || 'Failed to update account status');

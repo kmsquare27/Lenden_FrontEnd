@@ -10,24 +10,34 @@
           <p-skeleton *ngIf="isLoading" width="8rem" height="1.5rem" class="mb-2"></p-skeleton>
 
           <div class="flex items-center space-x-3">
-            <span class="text-xl font-bold text-primary" *ngIf="!isLoading">{{ userId || 'N/A' }}</span>
+            <span class="text-xl font-bold text-primary" *ngIf="!isLoading">{{ userId || 'N/A'
+              }}</span>
             <p-skeleton *ngIf="isLoading" width="10rem" height="1.75rem"></p-skeleton>
 
-            <span [ngClass]="{'text-green-800 bg-green-100': userDetails.isActive, 'text-red-800 bg-red-100': !userDetails.isActive}" class="px-3 py-1 text-sm font-medium rounded-full" *ngIf="!isLoading">
-              {{ userDetails.isActive ? 'Active' : 'Suspended' }}
+            <span
+              class="px-3 py-1 text-sm font-medium rounded-full"
+              [ngClass]="{
+                'text-green-800 bg-green-100': userDetails && userDetails.accountStatus === accountStatus.ACTIVE,
+                'text-red-800 bg-red-100': userDetails && (userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK),
+                'text-yellow-800 bg-yellow-100': userDetails && userDetails.accountStatus !== accountStatus.ACTIVE && userDetails.accountStatus !== accountStatus.ACCOUNT_CLOSED && userDetails.accountStatus !== accountStatus.ACCOUNT_TEMPORARY_BLOCK
+              }" *ngIf="!isLoading && userDetails && userDetails.accountStatus">
+              {{ getStatusLabel(userDetails.accountStatus) }}
             </span>
-            <p-skeleton *ngIf="isLoading" width="5rem" height="1.5rem" borderRadius="1rem"></p-skeleton>
+            <p-skeleton *ngIf="isLoading" width="5rem" height="1.5rem"
+              borderRadius="1rem"></p-skeleton>
           </div>
         </div>
         <!-- Show Balance Button -->
-        <button pButton type="button" class="p-button-outlined p-button-primary button-custom balance-button !rounded-lg"
-          [icon]="showBalance ? 'pi pi-eye-slash' : 'pi pi-eye'" [disabled]="isLoading" (click)="toggleBalance()"
-          [label]="balanceButtonLabel">
+        <button pButton type="button"
+          class="p-button-outlined p-button-primary button-custom balance-button !rounded-lg"
+          [icon]="showBalance ? 'pi pi-eye-slash' : 'pi pi-eye'" [disabled]="isLoading"
+          (click)="toggleBalance()" [label]="balanceButtonLabel">
         </button>
 
         <!-- Next Button -->
         <button pButton type="button" icon="pi pi-chevron-right" pTooltip="View Wallet Balances"
-          class="p-button-outlined p-button-secondary button-custom !rounded-lg" [disabled]="isLoading" (click)="showWalletBalances()"></button>
+          class="p-button-outlined p-button-secondary button-custom !rounded-lg"
+          [disabled]="isLoading" (click)="showWalletBalances()"></button>
       </div>
 
       <!-- Right Side Action Buttons -->
@@ -35,12 +45,13 @@
         <!-- Action Buttons -->
         <!-- <button pButton type="button" class="p-button-outlined p-button-primary button-custom !rounded-lg" label="Send Auth Code"
           [disabled]="isLoading" (click)="sendAuthCode()"></button> -->
-        <button pButton type="button"
-          [class]="userDetails && userDetails.accountStatus === 5 ? 'p-button-outlined p-button-success button-custom !rounded-lg' : 'p-button-outlined p-button-danger button-custom !rounded-lg'"
-          [label]="suspendButtonLabel"
-          [disabled]="isLoading || !userDetails.accountStatus" (click)="suspendAccount()"></button>
-        <!-- <button pButton type="button" class="p-button-outlined p-button-warning button-custom !rounded-lg" label="Change Status"
-          [disabled]="isLoading" (click)="changeStatus()"></button> -->
+        <button pButton type="button" class="p-button-outlined p-button-danger !rounded-lg"
+          [ngClass]="{
+            'p-button-success' : userDetails && (userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK),
+          }" [label]="suspendButtonLabel" [disabled]="isLoading || !userDetails.accountStatus"
+          (click)="suspendAccount()"></button>
+        <button pButton type="button" class="p-button-outlined p-button-help !rounded-lg" label="Change Status"
+          [disabled]="isLoading" (click)="changeStatus()"></button>
         <!-- <button pButton type="button" class="p-button-outlined p-button-secondary button-custom !rounded-lg"
           label="Change Account Type" [disabled]="isLoading" (click)="changeAccountType()"></button> -->
       </div>
@@ -54,20 +65,14 @@
       <div class="bg-white border-b border-gray-200 px-2 py-2 rounded-lg">
         <div class="flex items-center gap-2">
           <!-- Left Scroll Button -->
-          <button
-            pButton
-            type="button"
-            icon="pi pi-chevron-left"
-            class="p-button-text p-button-sm flex-shrink-0"
-            (click)="scrollTabsLeft()"
+          <button pButton type="button" icon="pi pi-chevron-left"
+            class="p-button-text p-button-sm flex-shrink-0" (click)="scrollTabsLeft()"
             [disabled]="!canScrollLeft">
           </button>
 
           <!-- Tab Container -->
           <div class="flex overflow-x-hidden gap-1 py-2 custom-tab-container flex-1" #tabContainer>
-            <button
-              *ngFor="let tab of scrollableTabs; let i = index"
-              (click)="setActiveTab(tab.id)"
+            <button *ngFor="let tab of scrollableTabs; let i = index" (click)="setActiveTab(tab.id)"
               [ngClass]="{
                 'bg-primary border-primary text-white shadow-lg transform -translate-y-0.5': activeIndex === i,
                 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 hover:text-gray-700 hover:shadow-sm !focus:outline-0 !focus:outline-offset-0 !focus:shadow-none': activeIndex !== i
@@ -79,12 +84,8 @@
           </div>
 
           <!-- Right Scroll Button -->
-          <button
-            pButton
-            type="button"
-            icon="pi pi-chevron-right"
-            class="p-button-text p-button-sm flex-shrink-0"
-            (click)="scrollTabsRight()"
+          <button pButton type="button" icon="pi pi-chevron-right"
+            class="p-button-text p-button-sm flex-shrink-0" (click)="scrollTabsRight()"
             [disabled]="!canScrollRight">
           </button>
         </div>
@@ -99,7 +100,8 @@
 
         <!-- Profile Limit Tab -->
         <div *ngIf="activeTab === 'profile-limit'">
-          <app-profile-limit-tab [userIdentity]="userId" [isLoading]="isLoading"></app-profile-limit-tab>
+          <app-profile-limit-tab [userIdentity]="userId"
+            [isLoading]="isLoading"></app-profile-limit-tab>
         </div>
 
         <!-- KYC Info Tab -->
@@ -109,22 +111,26 @@
 
         <!-- Device Info Tab -->
         <div *ngIf="activeTab === 'device-info'">
-          <app-device-info-tab [userIdentity]="userId" [isLoading]="isLoading"></app-device-info-tab>
+          <app-device-info-tab [userIdentity]="userId"
+            [isLoading]="isLoading"></app-device-info-tab>
         </div>
 
         <!-- Transaction History Tab -->
         <div *ngIf="activeTab === 'transaction-history'">
-          <app-transaction-history-tab [userIdentity]="userId" [isLoading]="isLoading"></app-transaction-history-tab>
+          <app-transaction-history-tab [userIdentity]="userId"
+            [isLoading]="isLoading"></app-transaction-history-tab>
         </div>
 
         <!-- Operator Activity Tab -->
         <div *ngIf="activeTab === 'operator-activity'">
-          <app-operator-activity-tab  [userIdentity]="userId" [isLoading]="isLoading"></app-operator-activity-tab>
+          <app-operator-activity-tab [userIdentity]="userId"
+            [isLoading]="isLoading"></app-operator-activity-tab>
         </div>
 
         <!-- Complain Info Tab -->
         <div *ngIf="activeTab === 'complain-info'">
-          <app-complain-info-tab [userIdentity]="userId" [isLoading]="isLoading"></app-complain-info-tab>
+          <app-complain-info-tab [userIdentity]="userId"
+            [isLoading]="isLoading"></app-complain-info-tab>
         </div>
 
         <!-- Tokenization Info Tab -->
@@ -133,13 +139,14 @@
         </div> -->
 
         <!-- Block Status Tab -->
-        <!-- <div *ngIf="activeTab === 'block-status'">
-          <app-block-status-tab [userDetails]="userDetails" [userIdentity]="userId" [isLoading]="isLoading"></app-block-status-tab>
-        </div> -->
+        <div *ngIf="activeTab === 'block-status'">
+          <app-block-status-tab [userIdentity]="userId" [isLoading]="isLoading"></app-block-status-tab>
+        </div>
 
         <!-- Reset PIN History Tab -->
         <div *ngIf="activeTab === 'reset-pin-history'">
-          <app-reset-pin-history-tab [userIdentity]="userId" [isLoading]="isLoading"></app-reset-pin-history-tab>
+          <app-reset-pin-history-tab [userIdentity]="userId"
+            [isLoading]="isLoading"></app-reset-pin-history-tab>
         </div>
       </div>
     </ng-container>
@@ -149,7 +156,8 @@
       <!-- Tab Navigation Skeleton -->
       <div class="bg-white border-b border-gray-200 px-3 py-2 rounded-lg">
         <div class="flex space-x-2 overflow-x-auto pb-2">
-          <p-skeleton width="6rem" height="2.5rem" borderRadius="0.5rem" *ngFor="let i of [1,2,3,4,5,6,7,8,9]"></p-skeleton>
+          <p-skeleton width="6rem" height="2.5rem" borderRadius="0.5rem"
+            *ngFor="let i of [1,2,3,4,5,6,7,8,9]"></p-skeleton>
         </div>
       </div>
 
@@ -178,14 +186,8 @@
 </div>
 
 <!-- Wallet Balances Modal -->
-<p-dialog
-  [(visible)]="showWalletBalancesModal"
-  [modal]="true"
-  [style]="{width: '700px'}"
-  [dismissableMask]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [maximizable]="true">
+<p-dialog [(visible)]="showWalletBalancesModal" [modal]="true" [style]="{width: '700px'}"
+  [dismissableMask]="true" [draggable]="false" [resizable]="false" [maximizable]="true">
 
   <ng-template pTemplate="header">
     <div class="flex items-center space-x-2">
@@ -212,18 +214,20 @@
         <h3 class="text-lg font-semibold text-gray-700 mb-3">Available Wallets</h3>
 
         <div *ngFor="let wallet of walletBalances; let i = index"
-             class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow duration-200">
+          class="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow duration-200">
           <div class="flex justify-between items-center">
             <div class="flex items-center space-x-3">
               <div class="!w-10 !h-10 rounded-full bg-blue-100 flex items-center justify-center">
                 <i class="pi pi-wallet text-blue-600"></i>
               </div>
               <p class="font-semibold text-gray-800">{{ wallet.walletTitle }}</p>
-                <!-- <p class="text-sm text-gray-500">Wallet ID: {{ wallet.walletId }}</p> -->
+              <!-- <p class="text-sm text-gray-500">Wallet ID: {{ wallet.walletId }}</p> -->
             </div>
             <div class="text-right">
-              <p class="text-xl font-bold text-gray-900">{{ wallet.availableBalance | number:'1.2-2' }}</p>
-              <p class="text-xs text-gray-500" *ngIf="wallet.priority">Priority: {{ wallet.priority }}</p>
+              <p class="text-xl font-bold text-gray-900">{{ wallet.availableBalance | number:'1.2-2'
+                }}</p>
+              <p class="text-xs text-gray-500" *ngIf="wallet.priority">Priority: {{ wallet.priority
+                }}</p>
             </div>
           </div>
         </div>
@@ -238,20 +242,16 @@
 </p-dialog>
 
 <!-- Suspend Account Dialog -->
-<p-dialog
-  [(visible)]="showSuspendDialog"
-  [modal]="true"
-  [style]="{width: '500px'}"
-  [dismissableMask]="false"
-  [draggable]="false"
-  [resizable]="false"
-  [closable]="false">
+<p-dialog [(visible)]="showSuspendDialog" [modal]="true" [style]="{width: '500px'}"
+  [dismissableMask]="false" [draggable]="false" [resizable]="false" [closable]="false">
 
   <ng-template pTemplate="header">
     <div class="flex items-center space-x-2">
-      <i [class]="userDetails && userDetails.accountStatus === 5 ? 'pi pi-check-circle text-2xl text-green-600' : 'pi pi-exclamation-triangle text-2xl text-red-600'"></i>
       <span class="text-xl font-semibold">
-        {{ userDetails && userDetails.accountStatus === 5 ? 'Activate Account' : 'Suspend Account' }}
+        {{ userDetails && (userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED ||
+        userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK) ? 'Activate Account' :
+        'Suspend Account'
+        }}
       </span>
     </div>
   </ng-template>
@@ -263,13 +263,17 @@
           <div class="flex-shrink-0">
             <i class="pi pi-exclamation-triangle text-yellow-400"></i>
           </div>
-          <div class="ml-3">
+          <div class="ml-3" *ngIf="userDetails">
             <p class="text-sm text-yellow-800">
-              <ng-container *ngIf="userDetails && userDetails.accountStatus === 5">
-                You are about to <strong>activate</strong> this user account. This action will allow the user to access their account and perform transactions.
+              <ng-container
+                *ngIf="(userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK)">
+                You are about to <strong>activate</strong> this user account. This action will allow
+                the user to access their account and perform transactions.
               </ng-container>
-              <ng-container *ngIf="userDetails && userDetails.accountStatus !== 5">
-                You are about to <strong>suspend</strong> this user account. This action will prevent the user from accessing their account and performing transactions.
+              <ng-container
+                *ngIf="!(userDetails.accountStatus === accountStatus.ACCOUNT_CLOSED || userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK)">
+                You are about to <strong>suspend</strong> this user account. This action will
+                prevent the user from accessing their account and performing transactions.
               </ng-container>
             </p>
           </div>
@@ -280,14 +284,10 @@
         <label for="suspendReason" class="block text-sm font-medium text-gray-700">
           Reason <span class="text-red-500">*</span>
         </label>
-        <textarea
-          id="suspendReason"
-          [(ngModel)]="suspendReason"
+        <textarea id="suspendReason" [(ngModel)]="suspendReason"
           placeholder="Please provide a reason for this action..."
           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary resize-none"
-          rows="4"
-          maxlength="300"
-          [disabled]="isSubmittingSuspend">
+          rows="4" maxlength="300" [disabled]="isSubmittingSuspend">
         </textarea>
         <div class="flex justify-between text-sm text-gray-500">
           <span *ngIf="!suspendReason.trim()" class="text-red-500">This field is required</span>
@@ -299,21 +299,13 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-end space-x-3">
-      <button
-        pButton
-        type="button"
-        label="Cancel"
-        class="p-button-text p-button-secondary"
-        (click)="onSuspendDialogCancel()"
-        [disabled]="isSubmittingSuspend">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-text p-button-secondary"
+        (click)="onSuspendDialogCancel()" [disabled]="isSubmittingSuspend">
       </button>
-      <button
-        pButton
-        type="button"
-        [label]="userDetails && userDetails.accountStatus === 5 ? 'Activate Account' : 'Suspend Account'"
-        [class]="userDetails && userDetails.accountStatus === 5 ? 'p-button-success' : 'p-button-danger'"
-        [loading]="isSubmittingSuspend"
-        [disabled]="!suspendReason.trim() || isSubmittingSuspend"
+      <button pButton type="button"
+        [label]="userDetails && userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK ? 'Activate Account' : 'Suspend Account'"
+        [class]="userDetails && userDetails.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK ? 'p-button-success !rounded-lg' : 'p-button-danger !rounded-lg'"
+        [loading]="isSubmittingSuspend" [disabled]="!suspendReason.trim() || isSubmittingSuspend"
         (click)="onSuspendDialogSubmit()">
       </button>
     </div>
