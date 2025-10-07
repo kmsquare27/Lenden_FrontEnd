@@ -3,11 +3,13 @@
     <p-table #dataTable [value]="userList" [lazy]="true" [lazyLoadOnInit]="false"
       (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="pageSize"
       [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-      [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-      class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+      [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
+      scrollHeight="flex"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+      class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
       <ng-template pTemplate="header">
         <tr>
+          <th>SL</th>
           <th>Name</th>
           <th>Mobile</th>
           <th>Business Name</th>
@@ -15,37 +17,54 @@
           <th>DOB</th>
           <th>KYC Status</th>
           <th>Account Type</th>
-          <th>Requested At</th>
-          <th>Actions</th>
+          <th>PIN Reset Date</th>
+          <th>Registration Date</th>
+          <th>Remarks</th>
+          <th>Action</th>
         </tr>
       </ng-template>
-      <ng-template pTemplate="body" let-i="rowIndex" let-user>
+      <ng-template pTemplate="body" let-user let-i="rowIndex">
         <tr>
-          <td class='min-w-[150px]'>{{ user.fullName }}</td>
-          <td class='min-w-[120px]'>{{ user.phoneNumber }}</td>
-          <td class='min-w-[150px]'>{{ user.businessName }}</td>
-          <td class='min-w-[150px]'>{{ user.nid }}</td>
-          <td class='min-w-[120px]'>{{ user.dob | date : "MMM d, y" : "Asia/Dhaka" }}</td>
-          <td class='min-w-[120px]'>
-            <span [class]="getKycStatusClasses(user.userLevel)" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-              {{ user.userLevel }}
-            </span>
+          <td>{{ i + 1 }}</td>
+          <td class="min-w-[150px]">
+            <div class="text-sm">
+              <div>{{ user.fullName || '--' }}</div>
+            </div>
           </td>
-          <td class='min-w-[150px]'>
-            {{ user.userType }}
+          <td class="min-w-[120px]">{{ user.phoneNumber || '--' }}</td>
+          <td class="min-w-[150px]">
+            <app-tooltip-text [text]="user.businessName" [maxLength]="20"></app-tooltip-text>
+          </td>
+          <td class="min-w-[150px]">{{ user.nid || '--' }}</td>
+          <td class="min-w-[120px]">
+            <app-date-time-display [date]="user.dob" [showTime]="false"></app-date-time-display>
           </td>
           <td class="min-w-[120px]">
-            {{ user.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
-            <small class="text-muted d-block">{{
-              user.requstedAt | date : "h:mm a" : "Asia/Dhaka"
-              }}</small>
+            <span [ngClass]="getKycStatusClasses(user.userLevel)"
+              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+              {{ user.userLevel || '--' }}
+            </span>
           </td>
-          <td class='min-w-[150px]'>
-          <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
-            tooltipPosition="top"
-            class="p-button-rounded p-button-secondary p-button-text p-button-raised"
-             (click)="onViewDetails($event, user)">
-          </button>
+          <td class="min-w-[150px]">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium">
+              {{ user.userType || '--' }}
+            </span>
+          </td>
+          <td class="min-w-[120px]">
+            <app-date-time-display [date]="user.pinResetDate"></app-date-time-display>
+          </td>
+          <td class="min-w-[135px]">
+            <app-date-time-display [date]="user.requstedAt"></app-date-time-display>
+          </td>
+          <td class="min-w-[80px]">
+            <app-remarks-display [remarks]="user.remarks"></app-remarks-display>
+          </td>
+          <td class="min-w-[80px]">
+            <button pButton pRipple type="button" icon="pi pi-eye"
+              class="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top"
+              (click)="onViewDetails($event, user)">
+            </button>
           </td>
         </tr>
       </ng-template>
@@ -57,6 +76,6 @@
     <i class="fi fi-tr-audit text-[2.5rem] mb-2"></i>
     <h3 class="text-base font-medium">Search for a Distributor, DSR, Agent, Customer, Merchant &
       PRA</h3>
-      <span class="text-muted text-sm">Enter a phone number to view KYC information</span>
+    <span class="text-muted text-sm">Enter a phone number to view KYC information</span>
   </div>
 </ng-template>

@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { UserListItem } from './user-list.interface';
 
 @Component({
   selector: 'app-user-list',
@@ -6,7 +7,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   styleUrls: ['./user-list.component.scss']
 })
 export class UserListComponent implements OnInit {
-  @Input() userList: any[] = [];
+  @Input() userList: UserListItem[] = [];
   @Input() totalSize: number = 0;
   @Input() pageSize: number = 0;
   @Output() onLoadData = new EventEmitter<any>();
@@ -20,7 +21,7 @@ export class UserListComponent implements OnInit {
     this.onLoadData.emit(event);
   }
 
-  onViewDetails(event: any, user: any) {
+  onViewDetails(event: any, user: UserListItem) {
     this.viewDetails.emit({ event, user });
   }
 
@@ -36,6 +37,10 @@ export class UserListComponent implements OnInit {
         return 'bg-red-100 text-red-800';
       case 'KYC_REVERTED':
         return 'bg-orange-100 text-orange-800';
+      case 'KYC_PENDING':
+        return 'bg-purple-100 text-purple-800';
+      case 'KYC_IN_REVIEW':
+        return 'bg-indigo-100 text-indigo-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
