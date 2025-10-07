@@ -1,6 +1,5 @@
 import { QueryModel } from "src/app/shared/common/query.model";
-import { UserType } from "../transaction/commision-config/commission-config.model";
-import { KYCStatus, KycStatusString } from "src/app/shared/common/common.constant";
+import { KYCStatus, KycStatusString, UserType } from "src/app/shared/common/common.constant";
 import { ITEMS_PER_PAGE } from "src/app/config/pagination.constants";
 
 export class CustomerCareQueryModel extends QueryModel {
@@ -11,6 +10,7 @@ export class CustomerCareQueryModel extends QueryModel {
   dob?: Date | null = null;
   fromDate?: Date | string | null = null;
   toDate?: Date | string | null = null;
+  businessName?: string | null = null;
 
   constructor(
     pageNo: number = 0,

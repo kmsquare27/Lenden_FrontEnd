@@ -1,5 +1,4 @@
-import { KYCStatus } from "src/app/shared/common/common.constant";
-import { UserType } from "../transaction/commision-config/commission-config.model";
+import { KYCStatus, UserType } from "src/app/shared/common/common.constant";
 import { IQueryModel } from "src/app/shared/common/query.model";
 
 export interface ICustomerCareQueryModel extends IQueryModel {
@@ -10,4 +9,5 @@ export interface ICustomerCareQueryModel extends IQueryModel {
   dob?: Date | null;
   fromDate?: Date | string | null;
   toDate?: Date | string | null;
+  businessName?: string | null;
 }

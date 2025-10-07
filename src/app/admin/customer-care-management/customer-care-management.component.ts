@@ -27,6 +27,8 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
   ];
   userList: any[] = [];
   totalSize: number = 0;
+  hasSearchResults: boolean = false;
+  showActiveFilters: boolean = false;
 
   queryModel: ICustomerCareQueryModel = new CustomerCareQueryModel();
 
@@ -56,7 +58,93 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
     return Object.entries(this.queryModel)
       .filter(([key, value]) => !nonFilterKeys.includes(key))
-      .some(([key, value]) => value !== null && value !== undefined && value !== '');
+      .some(
+        ([key, value]) => value !== null && value !== undefined && value !== ''
+      );
+  }
+
+  private hasSearchCriteria(queryModel: any): boolean {
+    const nonFilterKeys = ['pageNumber', 'pageSize', 'sortBy', 'sortOrder'];
+
+    return Object.entries(queryModel)
+      .filter(([key, value]) => !nonFilterKeys.includes(key))
+      .some(([key, value]) => {
+        if (value === null || value === undefined || value === '') {
+          return false;
+        }
+        // Check if userIdentity (phone number) has value
+        if (
+          key === 'userIdentity' &&
+          value &&
+          value.toString().trim().length > 0
+        ) {
+          return true;
+        }
+        // Check other filter criteria
+        return value !== null && value !== undefined && value !== '';
+      });
+  }
+
+  getUserTypeLabel(userType: UserType | null): string {
+    if (userType === null || userType === undefined) {
+      return 'All Types';
+    }
+    const userTypeOption = this.userTypes.find(
+      (type) => type.value === userType
+    );
+    return userTypeOption ? userTypeOption.label : 'Unknown';
+  }
+
+  getKYCStatusLabel(kycStatus: KYCStatus | null): string {
+    if (kycStatus === null || kycStatus === undefined) {
+      return 'All Status';
+    }
+    const statusOption = this.statusOptions.find(
+      (status) => status.value === kycStatus
+    );
+    return statusOption ? statusOption.label : 'Unknown';
+  }
+
+  onClearAllFilters(): void {
+    // Reset query model to default values
+    this.queryModel = new CustomerCareQueryModel();
+
+    // Clear cache
+    this.customerService.clearUserListCache();
+
+    // Reset search results
+    this.hasSearchResults = false;
+    this.userList = [];
+    this.totalSize = 0;
+
+    // Hide active filters display
+    this.showActiveFilters = false;
+
+    // Reset date ranges
+    this.resetCalenders();
+    this.getUserList(false);
+  }
+
+  hasAdvanceFilterValues(): boolean {
+    // Check only advance filter fields (exclude userType and userIdentity which are in main search)
+    const advanceFilterKeys = ['userLevel', 'nid', 'dob', 'fromDate', 'toDate', 'businessName'];
+
+    return advanceFilterKeys.some((key) => {
+      const value = (this.queryModel as any)[key];
+      return value !== null && value !== undefined && value !== '';
+    });
+  }
+
+  resetAdvanceFilters(): void {
+    // Reset only advance filter fields, preserve main search fields
+    const userType = this.queryModel.userType;
+    const userIdentity = this.queryModel.userIdentity;
+
+    this.queryModel = new CustomerCareQueryModel();
+
+    // Restore main search fields
+    this.queryModel.userType = userType;
+    this.queryModel.userIdentity = userIdentity;
   }
 
   ngOnInit(): void {
@@ -64,7 +152,21 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     const today = new Date();
     this.maxDobDate = today;
 
-    this.getUserList();
+    // Check if there's cached data to restore
+    if (this.customerService.hasUserListCache()) {
+      const lastQuery = this.customerService.getLastUserListQuery();
+      if (lastQuery && this.hasSearchCriteria(lastQuery)) {
+        this.queryModel = { ...this.queryModel, ...lastQuery };
+        this.getUserList(true); // Use cache
+        this.hasSearchResults = true;
+      } else {
+        // Has cache but no meaningful search criteria, call with default parameters
+        this.getUserList(false);
+      }
+    } else {
+      // No cache, call getUserList with default parameters
+      this.getUserList(false);
+    }
   }
 
   ngOnDestroy(): void {
@@ -72,12 +174,24 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  // onChangeUserType(event: any) {
-  //   console.log('Selected User Type:', event);
-  // }
-
   onSearch(event: any) {
-    this.getUserList();
+    if (this.queryModel.userIdentity === null || this.queryModel.userIdentity === undefined || this.queryModel.userIdentity.toString().trim() === '') {
+      this.alertService.showWarningMessage('Please enter a mobile number to search');
+      return;
+    }
+
+    // Clear cache for fresh search
+    this.customerService.clearUserListCache();
+
+    // Reset pagination for new search
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = 10;
+
+    this.getUserList(false); // Force fresh data for new search
+    this.hasSearchResults = true;
+
+    // Show active filters if there are any applied (main search or advance filters)
+    this.showActiveFilters = this.hasQueryModelValues;
   }
 
   setDays(dayCount: number) {
@@ -99,6 +213,9 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Clear cache for fresh filtered data
+    this.customerService.clearUserListCache();
+
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       if (this.queryModel.fromDate instanceof Date) {
         this.queryModel.fromDate = this.commonService.formatDate(
@@ -112,18 +229,39 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.getUserList();
+    // Reset pagination for new filter results
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = 10;
+
+    this.getUserList(false); // Force fresh data for filters
+    this.hasSearchResults = true; // Ensure results display is activated
   }
 
   onFilter(op: OverlayPanel, event: any) {
     event.preventDefault();
+
+    // Check if any advance filter has values (excluding userType and userIdentity which are in main search)
+    if (!this.hasAdvanceFilterValues()) {
+      this.alertService.showWarningMessage(
+        'Please select at least one filter criteria'
+      );
+      return;
+    }
+
     this.applyFilter();
+
+    // Show active filters above table after applying
+    this.showActiveFilters = true;
+
     op.hide();
   }
 
   goToViewDetails(event: any) {
     if (event && event.user) {
-      this.router.navigate(['/admin/customer-care-management/user', event.user.phoneNumber]);
+      this.router.navigate([
+        '/admin/customer-care-management/user',
+        event.user.phoneNumber,
+      ]);
     }
   }
 
@@ -132,16 +270,33 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),
       };
-      this.getUserList();
+      this.getUserList(false); // Fresh data for pagination
     }
   }
 
   onResetFilter(op: OverlayPanel, event: any) {
     event.preventDefault();
-    if (this.hasQueryModelValues) {
-      this.queryModel = new CustomerCareQueryModel();
-      this.getUserList();
+
+    // Check if any advance filter has values before allowing reset
+    if (!this.hasAdvanceFilterValues()) {
+      this.alertService.showWarningMessage(
+        'No filter criteria applied to reset'
+      );
+      return;
     }
+
+    // Reset only the advance filter fields, keep userType and userIdentity from main search
+    this.resetAdvanceFilters();
+
+    // Clear cache for fresh data
+    this.customerService.clearUserListCache();
+
+    this.getUserList(false); // Fresh data after reset
+
+    // Update active filters display - hide if no advance filters remain
+    this.showActiveFilters =
+      this.hasAdvanceFilterValues() || this.hasQueryModelValues;
+
     op.hide();
   }
 
@@ -161,9 +316,37 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     this.minTodate = new Date(value);
   }
 
-  private getUserList() {
+  onClearAll() {
+    // Clear cache
+    this.customerService.clearUserListCache();
+
+    // Reset query model
+    this.queryModel = new CustomerCareQueryModel();
+
+    // Clear UI state
+    this.userList = [];
+    this.totalSize = 0;
+    this.hasSearchResults = false;
+
+    // Hide active filters display
+    this.showActiveFilters = false;
+
+    // Reset date ranges
+    this.resetCalenders();
+
+    this.alertService.showSuccessMessage('All data cleared successfully');
+  }
+
+  get isDataFromCache(): boolean {
+    return this.customerService.hasUserListCache() && this.hasSearchResults;
+  }
+
+  private getUserList(useCache: boolean = false) {
+    // Only use cache if there are search criteria
+    const shouldUseCache = useCache && this.hasSearchCriteria(this.queryModel);
+
     this.customerService
-      .getUserList(this.queryModel)
+      .getUserList(this.queryModel, shouldUseCache)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res) => {
@@ -187,11 +370,13 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
           this.userList = res.data.data;
           this.totalSize = res.data.totalItems || 0;
+          this.hasSearchResults = true;
         },
         error: (err) => {
           console.error('Error fetching user list:', err);
           this.userList = [];
           this.totalSize = 0;
+          this.hasSearchResults = false;
         },
       });
   }

@@ -11,6 +11,8 @@ import { CommonService } from 'src/app/shared/services/common.service';
 export class CustomerCareService {
   protected resourceUrl = 'admin/customer-care';
   private cachedBalanceData: Map<string, any> = new Map();
+  private cachedUserListData: Map<string, any> = new Map();
+  private lastUserListQuery: any = null;
 
   constructor(
     protected http: HttpClient,
@@ -19,13 +21,33 @@ export class CustomerCareService {
   ) {}
 
 
-  getUserList(queryParams: any): Observable<any> {
+  getUserList(queryParams: any, useCache: boolean = true): Observable<any> {
+    const queryKey = this.generateQueryKey(queryParams);
+
+    // Check if data is already cached and cache should be used
+    if (useCache && this.cachedUserListData.has(queryKey)) {
+      return of(this.cachedUserListData.get(queryKey));
+    }
+
+    // Fetch from API
     const url = this.configService.getEndpointFor(`${this.resourceUrl}/user-list/all`);
     const params = queryParams
       ? this.commonService.toQueryString(queryParams)
       : '';
     const fullUrl = params ? `${url}?${params}` : url;
-    return this.http.get(fullUrl);
+
+    return this.http.get(fullUrl).pipe(
+      tap((response: any) => {
+        // Only cache if response has data AND there are search criteria
+        const hasSearchCriteria = this.hasQuerySearchCriteria(queryParams);
+        if (response && response.responseCode === 'S100000' &&
+            response.data && response.data.data && response.data.data.length > 0 &&
+            hasSearchCriteria) {
+          this.cachedUserListData.set(queryKey, response);
+          this.lastUserListQuery = { ...queryParams };
+        }
+      })
+    );
   }
 
   getUserDetails(userIdentity: string | number): Observable<any> {
@@ -62,6 +84,55 @@ export class CustomerCareService {
     } else {
       this.cachedBalanceData.clear();
     }
+  }
+
+  private generateQueryKey(queryParams: any): string {
+    if (!queryParams) return 'default';
+
+    // Create a consistent key from query parameters
+    const sortedParams = Object.keys(queryParams)
+      .sort()
+      .reduce((result: any, key: string) => {
+        if (queryParams[key] !== null && queryParams[key] !== undefined && queryParams[key] !== '') {
+          result[key] = queryParams[key];
+        }
+        return result;
+      }, {});
+
+    return JSON.stringify(sortedParams);
+  }
+
+  private hasQuerySearchCriteria(queryParams: any): boolean {
+    if (!queryParams) return false;
+
+    const nonFilterKeys = ['pageNumber', 'pageSize', 'sortBy', 'sortOrder'];
+
+    return Object.entries(queryParams)
+      .filter(([key, value]) => !nonFilterKeys.includes(key))
+      .some(([key, value]) => {
+        if (value === null || value === undefined || value === '') {
+          return false;
+        }
+        // Check if userIdentity (phone number) has value
+        if (key === 'userIdentity' && value && value.toString().trim().length > 0) {
+          return true;
+        }
+        // Check other filter criteria
+        return value !== null && value !== undefined && value !== '';
+      });
+  }
+
+  clearUserListCache(): void {
+    this.cachedUserListData.clear();
+    this.lastUserListQuery = null;
+  }
+
+  hasUserListCache(): boolean {
+    return this.cachedUserListData.size > 0;
+  }
+
+  getLastUserListQuery(): any {
+    return this.lastUserListQuery;
   }
 
   getKycInfo(userIdentity: string | number): Observable<any> {

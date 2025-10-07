@@ -14,6 +14,89 @@
     icon="pi pi-search" (click)="onSearch($event)"></button>
   <button type="button" pButton class="p-button-sm p-button-primary p-button-outlined min-w-28 !rounded-lg"
     label="Advance Filter" icon="pi pi-sliders-h" (click)="op.toggle($event)"></button>
+  <!-- <button type="button" pButton *ngIf="hasSearchResults"
+    class="p-button-sm p-button-danger p-button-outlined min-w-28 !rounded-lg"
+    label="Clear All" icon="pi pi-times" (click)="onClearAll()"
+    pTooltip="Clear all search results and cache" tooltipPosition="bottom"></button> -->
+</div>
+
+<!-- Active Filters Display -->
+<div *ngIf="showActiveFilters" class="mb-3">
+  <div class="bg-white shadow-sm rounded-lg py-2 pb-3 px-3">
+    <div class="flex items-start justify-between">
+      <div class="flex-1">
+        <div class="flex items-center mb-2">
+          <i class="pi pi-filter text-gray-600 mr-2"></i>
+          <h6 class="text-sm font-semibold text-gray-700 mb-0">Active Filters</h6>
+        </div>
+        <div class="flex flex-wrap gap-2">
+
+          <!-- User Type Filter -->
+          <div *ngIf="queryModel.userType !== null && queryModel.userType !== undefined"
+               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">User Type:</span>
+            <span class="font-medium text-primary">{{ getUserTypeLabel(queryModel.userType) }}</span>
+          </div>
+
+          <!-- Phone Number Filter -->
+          <div *ngIf="queryModel.userIdentity"
+               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">Phone:</span>
+            <span class="font-medium text-primary">{{ queryModel.userIdentity }}</span>
+          </div>
+
+          <div *ngIf="queryModel.businessName"
+               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">Business Name:</span>
+            <span class="font-medium text-primary">{{ queryModel.businessName }}</span>
+          </div>
+
+          <!-- KYC Status Filter -->
+          <div *ngIf="queryModel.userLevel !== null && queryModel.userLevel !== undefined"
+               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">KYC Status:</span>
+            <span class="font-medium text-primary">{{ getKYCStatusLabel(queryModel.userLevel) }}</span>
+          </div>
+
+          <!-- NID Filter -->
+          <div *ngIf="queryModel.nid"
+               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">NID:</span>
+            <span class="font-medium text-primary">{{ queryModel.nid }}</span>
+          </div>
+
+          <!-- Date of Birth Filter -->
+          <div *ngIf="queryModel.dob"
+               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">Date of Birth:</span>
+            <span class="font-medium text-primary">{{ queryModel.dob | date:'dd/MM/yyyy' }}</span>
+          </div>
+
+          <!-- Date Range Filter -->
+          <div *ngIf="queryModel.fromDate || queryModel.toDate"
+               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">Date Range:</span>
+            <span class="font-medium text-primary">
+              {{ queryModel.fromDate ? (queryModel.fromDate | date:'dd/MM/yyyy') : 'Start' }}
+              -
+              {{ queryModel.toDate ? (queryModel.toDate | date:'dd/MM/yyyy') : 'End' }}
+            </span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Clear Filters Button -->
+      <button type="button"
+              pButton
+              class="p-button-text p-button-sm p-button-danger !rounded-lg ml-3"
+              icon="pi pi-times"
+              pTooltip="Clear all filters"
+              tooltipPosition="left"
+              (click)="onClearAllFilters()">
+      </button>
+    </div>
+  </div>
 </div>
 
 <app-user-list [pageSize]="queryModel.pageSize" [userList]="userList" [totalSize]="totalSize"
@@ -31,14 +114,14 @@
         </p-dropdown>
       </div>
 
-      <!-- <div class="flex flex-col">
-        <label>Mobile Number</label>
-        <input type="tel" pInputText class="w-100" name="userIdentity" [(ngModel)]="queryModel.userIdentity" placeholder="Mobile number" />
-      </div> -->
+      <div class="flex flex-col">
+        <label>Business Name</label>
+        <input type="text" pInputText class="w-100" name="businessName" maxlength="50" [(ngModel)]="queryModel.businessName" placeholder="Business name" />
+      </div>
 
       <div class="flex flex-col">
         <label>NID</label>
-        <input pInputText class="w-100" name="nid" pKeyFilter="int" [ngModel]="queryModel.nid"
+        <input pInputText class="w-100" name="nid" pKeyFilter="int" maxlength="20" [ngModel]="queryModel.nid"
           (ngModelChange)="queryModel.nid = $event" placeholder="NID" />
       </div>
 
@@ -70,9 +153,15 @@
         </div>
       </div>
       <div class="m-1 w-100 flex justify-end items-center">
-        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onResetFilter(op, $event)">
+        <button pButton
+                class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2"
+                label="Reset"
+                (click)="onResetFilter(op, $event)">
         </button>
-        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
+        <button pButton
+                class="p-button-primary p-button-sm !rounded-lg"
+                label="Apply"
+                (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>
