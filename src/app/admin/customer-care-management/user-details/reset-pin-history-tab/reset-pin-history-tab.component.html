@@ -39,7 +39,7 @@
       <tr>
         <th>Full Name</th>
         <th>User Identity</th>
-        <th>PIN Changed By</th>
+        <th>Changed By</th>
         <th>Change Date</th>
       </tr>
     </ng-template>
@@ -55,9 +55,9 @@
           <span [appTruncateCopy]="history?.userIdentity" [truncateLength]="30"></span>
         </td>
         <td class='min-w-[150px]'>
-          <span *ngIf="history?.pinChangeBy; else noChangeBy"
+          <span *ngIf="history?.passwordChangeBy; else noChangeBy"
             class="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
-            {{ history?.pinChangeBy }}
+            {{ history?.passwordChangeBy }}
           </span>
           <ng-template #noChangeBy>
             <span class="text-gray-500">-</span>
