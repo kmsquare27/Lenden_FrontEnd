@@ -33,53 +33,53 @@
 
           <!-- User Type Filter -->
           <div *ngIf="queryModel.userType !== null && queryModel.userType !== undefined"
-               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">User Type:</span>
             <span class="font-medium text-primary">{{ getUserTypeLabel(queryModel.userType) }}</span>
           </div>
 
           <!-- Phone Number Filter -->
           <div *ngIf="queryModel.userIdentity"
-               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">Phone:</span>
             <span class="font-medium text-primary">{{ queryModel.userIdentity }}</span>
           </div>
 
-          <div *ngIf="queryModel.businessName"
-               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+          <div *ngIf="appliedAdvanceFilters.businessName"
+               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">Business Name:</span>
-            <span class="font-medium text-primary">{{ queryModel.businessName }}</span>
+            <span class="font-medium text-primary">{{ appliedAdvanceFilters.businessName }}</span>
           </div>
 
           <!-- KYC Status Filter -->
-          <div *ngIf="queryModel.userLevel !== null && queryModel.userLevel !== undefined"
-               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+          <div *ngIf="appliedAdvanceFilters.userLevel !== null && appliedAdvanceFilters.userLevel !== undefined"
+               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">KYC Status:</span>
-            <span class="font-medium text-primary">{{ getKYCStatusLabel(queryModel.userLevel) }}</span>
+            <span class="font-medium text-primary">{{ getKYCStatusLabel(appliedAdvanceFilters.userLevel) }}</span>
           </div>
 
           <!-- NID Filter -->
-          <div *ngIf="queryModel.nid"
-               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+          <div *ngIf="appliedAdvanceFilters.nid"
+               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">NID:</span>
-            <span class="font-medium text-primary">{{ queryModel.nid }}</span>
+            <span class="font-medium text-primary">{{ appliedAdvanceFilters.nid }}</span>
           </div>
 
           <!-- Date of Birth Filter -->
-          <div *ngIf="queryModel.dob"
-               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+          <div *ngIf="appliedAdvanceFilters.dob"
+               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">Date of Birth:</span>
-            <span class="font-medium text-primary">{{ queryModel.dob | date:'dd/MM/yyyy' }}</span>
+            <span class="font-medium text-primary">{{ appliedAdvanceFilters.dob | date:'dd/MM/yyyy' }}</span>
           </div>
 
           <!-- Date Range Filter -->
-          <div *ngIf="queryModel.fromDate || queryModel.toDate"
-               class="inline-flex items-center bg-primary-100 text-xs px-2.5 py-1 rounded-full">
+          <div *ngIf="appliedAdvanceFilters.fromDate || appliedAdvanceFilters.toDate"
+               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">Date Range:</span>
             <span class="font-medium text-primary">
-              {{ queryModel.fromDate ? (queryModel.fromDate | date:'dd/MM/yyyy') : 'Start' }}
+              {{ appliedAdvanceFilters.fromDate ? (appliedAdvanceFilters.fromDate | date:'dd/MM/yyyy') : 'Start' }}
               -
-              {{ queryModel.toDate ? (queryModel.toDate | date:'dd/MM/yyyy') : 'End' }}
+              {{ appliedAdvanceFilters.toDate ? (appliedAdvanceFilters.toDate | date:'dd/MM/yyyy') : 'End' }}
             </span>
           </div>
 

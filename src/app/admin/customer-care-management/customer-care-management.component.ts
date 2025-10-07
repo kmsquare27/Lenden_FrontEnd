@@ -29,6 +29,8 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
   totalSize: number = 0;
   hasSearchResults: boolean = false;
   showActiveFilters: boolean = false;
+  advanceFiltersApplied: boolean = false;
+  appliedAdvanceFilters: any = {};
 
   queryModel: ICustomerCareQueryModel = new CustomerCareQueryModel();
 
@@ -117,8 +119,10 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     this.userList = [];
     this.totalSize = 0;
 
-    // Hide active filters display
+    // Hide active filters display and reset advance filters applied flag
     this.showActiveFilters = false;
+    this.advanceFiltersApplied = false;
+    this.appliedAdvanceFilters = {};
 
     // Reset date ranges
     this.resetCalenders();
@@ -130,6 +134,16 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     const advanceFilterKeys = ['userLevel', 'nid', 'dob', 'fromDate', 'toDate', 'businessName'];
 
     return advanceFilterKeys.some((key) => {
+      const value = (this.queryModel as any)[key];
+      return value !== null && value !== undefined && value !== '';
+    });
+  }
+
+  hasMainSearchValues(): boolean {
+    // Check only main search fields (userType and userIdentity)
+    const mainSearchKeys = ['userType', 'userIdentity'];
+
+    return mainSearchKeys.some((key) => {
       const value = (this.queryModel as any)[key];
       return value !== null && value !== undefined && value !== '';
     });
@@ -159,6 +173,20 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
         this.queryModel = { ...this.queryModel, ...lastQuery };
         this.getUserList(true); // Use cache
         this.hasSearchResults = true;
+
+        // If restored query has advance filters, mark them as applied
+        if (this.hasAdvanceFilterValues()) {
+          this.advanceFiltersApplied = true;
+          this.appliedAdvanceFilters = {
+            userLevel: this.queryModel.userLevel,
+            nid: this.queryModel.nid,
+            dob: this.queryModel.dob,
+            fromDate: this.queryModel.fromDate,
+            toDate: this.queryModel.toDate,
+            businessName: this.queryModel.businessName
+          };
+        }
+        this.showActiveFilters = this.hasMainSearchValues() || this.advanceFiltersApplied;
       } else {
         // Has cache but no meaningful search criteria, call with default parameters
         this.getUserList(false);
@@ -190,8 +218,8 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     this.getUserList(false); // Force fresh data for new search
     this.hasSearchResults = true;
 
-    // Show active filters if there are any applied (main search or advance filters)
-    this.showActiveFilters = this.hasQueryModelValues;
+    // Show active filters: main search filters immediately, advance filters only if previously applied
+    this.showActiveFilters = this.hasMainSearchValues() || this.advanceFiltersApplied;
   }
 
   setDays(dayCount: number) {
@@ -250,7 +278,18 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
     this.applyFilter();
 
-    // Show active filters above table after applying
+    // Store the applied advance filters for display
+    this.appliedAdvanceFilters = {
+      userLevel: this.queryModel.userLevel,
+      nid: this.queryModel.nid,
+      dob: this.queryModel.dob,
+      fromDate: this.queryModel.fromDate,
+      toDate: this.queryModel.toDate,
+      businessName: this.queryModel.businessName
+    };
+
+    // Mark advance filters as applied and show active filters above table
+    this.advanceFiltersApplied = true;
     this.showActiveFilters = true;
 
     op.hide();
@@ -293,9 +332,10 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
     this.getUserList(false); // Fresh data after reset
 
-    // Update active filters display - hide if no advance filters remain
-    this.showActiveFilters =
-      this.hasAdvanceFilterValues() || this.hasQueryModelValues;
+    // Clear applied advance filters and reset flags
+    this.appliedAdvanceFilters = {};
+    this.advanceFiltersApplied = false;
+    this.showActiveFilters = this.hasMainSearchValues();
 
     op.hide();
   }
@@ -328,8 +368,10 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     this.totalSize = 0;
     this.hasSearchResults = false;
 
-    // Hide active filters display
+    // Hide active filters display and reset advance filters applied flag
     this.showActiveFilters = false;
+    this.advanceFiltersApplied = false;
+    this.appliedAdvanceFilters = {};
 
     // Reset date ranges
     this.resetCalenders();
