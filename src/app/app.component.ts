@@ -14,7 +14,7 @@ import { PrimeNGConfig } from 'primeng/api';
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnInit, AfterViewInit {
-  title = 'telecash-admin-mfs';
+  title = 'lenden-admin-mfs';
 
   @ViewChild('lottieContainer', { static: false }) lottieContainer!: ElementRef;
   private lottieAnimation: any = null;
