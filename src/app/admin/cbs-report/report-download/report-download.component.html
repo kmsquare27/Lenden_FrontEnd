@@ -1,0 +1,241 @@
+<div class="file-manager-container">
+  <!-- Header -->
+  <div class="file-manager-header p-2 px-3 bg-white border-b rounded-t-md">
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-3">
+        <button *ngIf="currentPath.length > 0" pButton type="button" icon="pi pi-arrow-left"
+          class="p-button-text p-button-sm" (click)="navigateUp()" pTooltip="Go Back">
+        </button>
+
+        <!-- Title and Path -->
+        <div>
+          <h2 class="text-xl font-semibold text-gray-800 mb-1">
+            {{ currentPath.length > 0 ? currentPath[currentPath.length - 1] : 'Report Downloads' }}
+          </h2>
+          <div class="text-gray-500" *ngIf="currentPath.length > 0">
+            {{ getCurrentPathString() }}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <p-selectButton [options]="viewModeOptions" [(ngModel)]="currentViewMode"
+          optionLabel="label" optionValue="value">
+          <ng-template pTemplate="item" let-item>
+            <i [class]="item.icon" pTooltip="{{item.label}}"></i>
+          </ng-template>
+        </p-selectButton>
+      </div>
+    </div>
+
+    <!-- Search and Filters Row -->
+    <div class="flex items-center justify-between gap-4">
+      <!-- Search -->
+      <div class="flex-1 max-w-md">
+        <span class="p-input-icon-left w-full">
+          <i class="pi pi-search"></i>
+          <input type="text" pInputText placeholder="Search files and folders..."
+            [(ngModel)]="searchTerm" class="w-full">
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-manager-content p-4 md:h-[calc(100vh-270px)] h-[calc(100vh-170px)]">
+    <!-- Cards View -->
+    <div *ngIf="currentViewMode === 'cards'" class="cards-container">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+        <div *ngFor="let item of filteredItems"
+          class="file-card aspect-square p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all cursor-pointer flex flex-col items-center justify-between"
+          (click)="onItemClick(item)">
+
+          <!-- Icon -->
+          <div class="flex-shrink-0 relative">
+            <i [class]="item.icon || (item.type === 'folder' ? 'pi pi-folder' : 'pi pi-file')"
+              class="!text-5xl" [class.text-blue-400]="item.type === 'folder'"
+              [class.text-gray-400]="item.type === 'file'"></i>
+            <!-- Badge for folders -->
+            <div *ngIf="item.type === 'folder' && item.fileCount"
+              class="absolute -top-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">
+              {{ item.fileCount }}
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="w-full text-center mt-2">
+            <h4
+              class="font-medium text-gray-800 text-xs leading-tight mb-1 overflow-hidden line-clamp-2"
+              [pTooltip]="item.name" tooltipPosition="top">
+              {{ item.name }}
+            </h4>
+            <div class="text-xs text-gray-500">
+              <span *ngIf="item.type === 'folder'">{{ item.fileCount }} files</span>
+              <span *ngIf="item.type === 'file'">
+                <span *ngIf="item.size">{{ item.size }}</span>
+                <span *ngIf="item.extension && item.size"> • </span>
+                <span *ngIf="item.extension">{{ item.extension }}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- List View -->
+    <div *ngIf="currentViewMode === 'list'" class="list-container space-y-2">
+      <div *ngFor="let item of filteredItems"
+        class="flex items-center p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-sm transition-all cursor-pointer"
+        (click)="onItemClick(item)">
+
+        <!-- Icon -->
+        <div class="mr-3">
+          <i [class]="item.icon || (item.type === 'folder' ? 'pi pi-folder' : 'pi pi-file')"
+            class="!text-4xl" [class.text-blue-400]="item.type === 'folder'"
+            [class.text-gray-400]="item.type === 'file'"></i>
+        </div>
+
+        <!-- Name and details -->
+        <div class="flex-1 min-w-0">
+          <h4 class="font-medium text-gray-800 text-sm truncate">{{ item.name }}</h4>
+          <div class="text-xs text-gray-500 mt-1">
+            <span *ngIf="item.type === 'folder'">{{ item.fileCount }} files</span>
+            <span *ngIf="item.type === 'file' && item.reportData">
+              {{ formatRequestDate(item.reportData.requestDate) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Size -->
+        <div class="text-sm text-gray-600 mr-4 min-w-0">
+          <span *ngIf="item.size">{{ item.size }}</span>
+          <span *ngIf="item.type === 'folder'">-</span>
+        </div>
+
+        <!-- Type -->
+        <div class="text-sm text-gray-600 mr-4 min-w-0">
+          <span *ngIf="item.extension">{{ item.extension }}</span>
+          <span *ngIf="item.type === 'folder'">Folder</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+          <button *ngIf="item.type === 'file'" pButton type="button" icon="pi pi-download"
+            class="p-button-text p-button-sm" (click)="downloadFile(item); $event.stopPropagation()"
+            pTooltip="Download">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table View -->
+    <div *ngIf="currentViewMode === 'table'"
+      class="table-container bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th
+                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">
+                <div class="flex items-center gap-2">
+                  Name
+                </div>
+              </th>
+              <th
+                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">
+                <div class="flex items-center gap-2">
+                  Size
+                  <!-- <i [class]="getSortIcon('size')" class="text-xs"></i> -->
+                </div>
+              </th>
+              <th
+                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">
+                <div class="flex items-center gap-2">
+                  Type
+                  <!-- <i [class]="getSortIcon('type')" class="text-xs"></i> -->
+                </div>
+              </th>
+              <th
+                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer">
+                <div class="flex items-center gap-2">
+                  Modified
+                  <!-- <i [class]="getSortIcon('date')" class="text-xs"></i> -->
+                </div>
+              </th>
+              <th
+                class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr *ngFor="let item of filteredItems" class="hover:bg-gray-50 cursor-pointer"
+              (click)="onItemClick(item)">
+              <td class="px-4 py-3">
+                <div class="flex items-center">
+                  <i [class]="item.icon || (item.type === 'folder' ? 'pi pi-folder' : 'pi pi-file')"
+                    class="!text-4xl mr-3" [class.text-blue-400]="item.type === 'folder'"
+                    [class.text-gray-400]="item.type === 'file'"></i>
+                  <div>
+                    <div class="text-sm font-medium text-gray-900">{{ item.name }}</div>
+                    <div *ngIf="item.type === 'folder'" class="text-xs text-gray-500">{{
+                      item.fileCount }} files</div>
+                  </div>
+                </div>
+              </td>
+
+              <td class="px-4 py-3 text-sm text-gray-600">
+                <span *ngIf="item.size">{{ item.size }}</span>
+                <span *ngIf="item.type === 'folder'">-</span>
+              </td>
+
+              <td class="px-4 py-3 text-sm text-gray-600">
+                <span *ngIf="item.extension">{{ item.extension }}</span>
+                <span *ngIf="item.type === 'folder'">Folder</span>
+              </td>
+
+              <td class="px-4 py-3 text-sm text-gray-600">
+                <span *ngIf="item.reportData">{{ formatRequestDate(item.reportData.requestDate)
+                  }}</span>
+                <span *ngIf="item.type === 'folder'">-</span>
+              </td>
+
+              <td class="px-4 py-3">
+                <button *ngIf="item.type === 'file'" pButton type="button" icon="pi pi-download"
+                  class="p-button-text p-button-sm"
+                  (click)="downloadFile(item); $event.stopPropagation()" pTooltip="Download">
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredItems.length === 0" class="text-center py-12">
+      <i class="pi pi-search text-6xl text-gray-300 mb-4" *ngIf="searchTerm.trim()"></i>
+      <i class="pi pi-folder-open text-6xl text-gray-300 mb-4" *ngIf="!searchTerm.trim()"></i>
+      <h3 class="text-lg font-medium text-gray-500 mb-2">
+        {{ searchTerm.trim() ? 'No results found' : 'No reports available' }}
+      </h3>
+      <p class="text-gray-400">
+        {{ searchTerm.trim() ?
+        'Try adjusting your search terms' :
+        'No reports found for the current page' }}
+      </p>
+      <button *ngIf="searchTerm.trim()" pButton type="button" label="Clear search"
+        class="p-button-text mt-3" (click)="searchTerm = ''">
+      </button>
+    </div>
+  </div>
+
+  <!-- Pagination (only show on root level) -->
+  <div class="mt-6" *ngIf="currentPath.length === 0 && totalItems > 0">
+    <p-paginator [rows]="pageSize" [totalRecords]="totalItems"
+      [first]="(currentPage - 1) * pageSize" [showCurrentPageReport]="true"
+      [showFirstLastIcon]="true" [rowsPerPageOptions]="[10,20,50]"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} reports"
+      (onPageChange)="onPaginatorPageChange($event)">
+    </p-paginator>
+  </div>
+</div>
