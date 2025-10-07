@@ -304,7 +304,6 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
   sendAuthCode(): void {
     // Implementation for sending auth code
-    console.log('Send Auth Code clicked');
   }
 
   suspendAccount(): void {
@@ -371,12 +370,10 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
   changeStatus(): void {
     // Implementation for changing status
-    console.log('Change Status clicked');
   }
 
   changeAccountType(): void {
     // Implementation for changing account type
-    console.log('Change Account Type clicked');
   }
 
   showWalletBalances(): void {

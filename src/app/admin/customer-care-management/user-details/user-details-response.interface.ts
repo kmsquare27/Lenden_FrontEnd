@@ -11,9 +11,9 @@ export interface UserDetailsData {
   userOnboarderType: string | null;
   userOnboarderIdentity: string | null;
   currentBalance: number;
-  basicInformation: BasicInformation;
-  userDetails: UserDetails;
-  ekycData: EkycData;
+  basicInformation: BasicInformation | null;
+  userDetails: UserDetails | null;
+  ekycData: EkycData | null;
   bankInformation: BankInformation | null;
 }
 
@@ -24,10 +24,10 @@ export interface BasicInformation {
   nomineeRelation: string | null;
   nomineeNidNumber: string | null;
   displayName: string | null;
-  walletNo: string;
+  walletNo: string | null;
   email: string | null;
   accountNo: string | null;
-  accountType: string;
+  accountType: string | null;
   accountStatus: number;
   badLoginAttempt: number;
   tempBlockDate: string | null;
@@ -38,29 +38,29 @@ export interface BasicInformation {
   usedReferralCode: string | null;
   qrCode: string | null;
   avatar: string | null;
-  userLevel: number;
-  ekycDataId: number;
+  userLevel: number | null;
+  ekycDataId: number | null;
   porichoyRequestId: string | null;
-  groupId: string;
-  temporaryPasswordValidity: string;
-  ownReferralCode: string;
+  groupId: string | null;
+  temporaryPasswordValidity: string | null;
+  ownReferralCode: string | null;
   mobileOperator: string | null;
   isEnableWeb: boolean | null;
   registrationStatus: boolean;
-  onboarderUserType: number;
-  onboarderIdentity: string;
-  accountSourceType: number;
-  isTemporaryPin: boolean;
-  isPinExpired: boolean;
+  onboarderUserType: number | null;
+  onboarderIdentity: string | null;
+  accountSourceType: number | null;
+  isTemporaryPin: boolean | null;
+  isPinExpired: boolean | null;
   operatorCode: string | null;
   unscrStatusDate: string | null;
   deviceUniqueId: string | null;
-  occupation: string;
-  banglaQrCode: string;
+  occupation: string | null;
+  banglaQrCode: string | null;
   lastLogin: string | null;
-  checkerMakerStatus: number;
-  checkerName: string;
-  makerName: string;
+  checkerMakerStatus: number | null;
+  checkerName: string | null;
+  makerName: string | null;
 }
 
 export interface UserDetails {
@@ -68,12 +68,12 @@ export interface UserDetails {
   organizationName: string;
   monthlyIncome: string | null;
   businessEmail: string | null;
-  businessName: string;
-  typeOfBusiness: string;
+  businessName: string | null;
+  typeOfBusiness: string | null;
   businessCategory: string | null;
-  businessDivision: string;
-  businessDistrict: string;
-  businessThana: string;
+  businessDivision: string | null;
+  businessDistrict: string | null;
+  businessThana: string | null;
   businessArea: string | null;
   businessAddress: string;
   subTypeOfBusiness: string | null;
@@ -81,18 +81,18 @@ export interface UserDetails {
   proposedBusinessArea: string | null;
   proposedBusinessRegion: string | null;
   proposedBusinessTerritory: string | null;
-  introducerWallet: string;
-  introducerName: string;
-  introducerId: string;
-  introducerPhone: string;
-  introducerRelation: string;
+  introducerWallet: string | null;
+  introducerName: string | null;
+  introducerId: string | null;
+  introducerPhone: string | null;
+  introducerRelation: string | null;
   tradeLicence: string | null;
-  tradeLicenseNumber: string;
-  tradeLicenseAuthority: string;
-  taxIdNumber: string;
-  tradeLicenseAttachment: string;
-  tradeLicenseExpiryDate: string;
-  distributorWalletNo: string;
+  tradeLicenseNumber: string | null;
+  tradeLicenseAuthority: string | null;
+  taxIdNumber: string | null;
+  tradeLicenseAttachment: string | null;
+  tradeLicenseExpiryDate: string | null;
+  distributorWalletNo: string | null;
   dsrWalletNo: string | null;
   distributorBusinessName: string | null;
   merchantServiceFeeType: string | null;
@@ -136,29 +136,29 @@ export interface UserDetails {
 }
 
 export interface EkycData {
-  fullName: string;
+  fullName: string | null;
   fullNameBn: string | null;
   fatherName: string | null;
   motherName: string | null;
-  dob: string;
-  nid: string;
+  dob: string | null;
+  nid: string | null;
   bloodGroup: string | null;
-  presentAddress: string;
-  permanentAddress: string;
+  presentAddress: string | null;
+  permanentAddress: string | null;
   presentDivision: string | null;
-  presentDistrict: string;
-  presentThana: string;
-  presentPostalCode: string;
+  presentDistrict: string | null;
+  presentThana: string | null;
+  presentPostalCode: string | null;
   permanentDivision: string | null;
-  permanentDistrict: string;
-  permanentThana: string;
-  permanentPostalCode: string;
-  gender: string;
+  permanentDistrict: string | null;
+  permanentThana: string | null;
+  permanentPostalCode: string | null;
+  gender: string | null;
   incomeSource: string | null;
   occupation: string | null;
-  nidFrontImageData: string;
-  nidBackImageData: string;
-  liveSelfieImageData: string;
+  nidFrontImageData: string | null;
+  nidBackImageData: string | null;
+  liveSelfieImageData: string | null;
   signatureImageData: string;
   nidPermanentAddress: string | null;
   userLevel: number;
@@ -171,8 +171,8 @@ export interface BankInformation {
 // Legacy interface for backward compatibility
 export interface UserAccountsDto {
   accountNo:    string | null;
-  accountType:  string;
-  cbsClientId:  number;
-  cbsAccountId: number;
-  isActive:     boolean;
+  accountType:  string | null;
+  cbsClientId:  number | null;
+  cbsAccountId: number | null;
+  isActive:     boolean | null;
 }
