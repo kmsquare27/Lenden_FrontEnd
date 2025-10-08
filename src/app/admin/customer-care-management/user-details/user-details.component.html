@@ -367,17 +367,18 @@
       <!-- Unlock Date Field (only for blocking) -->
       <div *ngIf="!isAccountBlocked()" class="space-y-2">
         <label for="unlockDate" class="block text-sm font-medium text-gray-700">
-          Unlock Date <span class="text-red-500">*</span>
+          Unblock Date <span class="text-red-500">*</span>
         </label>
         <p-calendar
           id="unlockDate"
           [(ngModel)]="unlockDate"
           [minDate]="minDate"
           [showIcon]="true"
-          dateFormat="dd/mm/yy"
+          dateFormat="dd-mm-yy"
           [disabled]="isSubmittingChangeStatus"
-          placeholder="Select unlock date"
-          styleClass="w-full">
+          placeholder="Select unblock date"
+          styleClass="w-full"
+          appendTo="body">
         </p-calendar>
         <div class="text-xs text-gray-500">
           Select a future date when the account should be automatically unblocked

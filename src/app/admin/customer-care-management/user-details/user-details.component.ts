@@ -5,6 +5,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { UserDetailsData, UserDetailsResponse } from './user-details-response.interface';
 import { AccountStatus, UserType } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { format, isAfter } from 'date-fns';
 
 @Component({
   selector: 'app-user-details',
@@ -333,38 +334,46 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.isSubmittingSuspend = true;
 
-    const newStatus = this.userDetailsData?.basicInformation && this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_TEMPORARY_BLOCK ? this.accountStatus.ACTIVE : this.accountStatus.ACCOUNT_TEMPORARY_BLOCK;
+    const newStatus = this.userDetailsData?.basicInformation && this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_CLOSED ? this.accountStatus.ACTIVE : this.accountStatus.ACCOUNT_TEMPORARY_BLOCK;
     const payload = {
       accountStatus: newStatus,
       reason: this.suspendReason.trim()
     };
 
-    this.customerCareService.updateAccountStatus(this.userId, payload)
+
+    const action = newStatus === this.accountStatus.ACTIVE ? 'ACTIVATE' : 'SUSPEND';
+    // Prepare data for temp request service
+    const data = {
+      userIdentity: this.userId,
+      accountStatus: newStatus,
+      action: action,
+      reason: this.suspendReason.trim(),
+      actionDate: new Date().toISOString()
+    };
+
+    const displayData = JSON.stringify({
+      userIdentity: this.userId,
+      accountStatus: newStatus,
+      action: action,
+      reason: this.suspendReason.trim(),
+      actionDate: new Date().toISOString()
+    });
+
+    const remarksDetails = 'User Account ' + (newStatus === this.accountStatus.ACTIVE ? 'Activation' : 'Suspension') + ' | User: ' + this.userId + ' | Reason: ' + this.suspendReason.trim() + ' | Timestamp: ' + new Date().toISOString();
+
+    this.customerCareService.updateUserAccountStatus(this.userId, data, displayData, remarksDetails)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
-          if (response && response.responseCode === 'S100000') {
-            // Update the local user details
-            if (this.userDetailsData?.basicInformation) {
-              this.userDetailsData.basicInformation.accountStatus = newStatus;
-              this.userDetailsData.basicInformation.isActive = newStatus === this.accountStatus.ACTIVE;
-            }
-
-            // Close dialog and reset form
-            this.showSuspendDialog = false;
-            this.suspendReason = '';
-
-            // Show success message
-            const actionText = newStatus === this.accountStatus.ACTIVE ? 'activated' : 'suspended';
-            this.alertService.showSuccessMessage(`Account has been ${actionText} successfully`);
+          if (response && response.body?.responseCode === 'S100000') {
+            this.alertService.showSuccessMessage(`Account ${action} request submitted successfully`);
           } else {
-            this.alertService.showResponseAlert(response?.responseCode || 'E000106', response?.responseMessage || 'Failed to update account status');
+            this.alertService.showResponseAlert(response?.body?.responseCode || 'E000106', response?.body?.responseMessage);
           }
           this.isSubmittingSuspend = false;
         },
         error: (err) => {
           console.error('Error updating account status:', err);
-          this.alertService.showErrorMessage('An error occurred while updating account status');
           this.isSubmittingSuspend = false;
         }
       });
@@ -400,7 +409,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
   isAccountBlocked(): boolean {
     return !!(this.userDetailsData?.basicInformation &&
-           [this.accountStatus.ACCOUNT_TEMPORARY_BLOCK, this.accountStatus.ACCOUNT_CLOSED].includes(this.userDetailsData.basicInformation.accountStatus));
+           this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_TEMPORARY_BLOCK);
   }
 
   onChangeStatusDialogSubmit(): void {
@@ -417,11 +426,9 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     // Validate future date
     if (!this.isAccountBlocked() && this.unlockDate) {
       const today = new Date();
-      today.setHours(0, 0, 0, 0);
       const selectedDate = new Date(this.unlockDate);
-      selectedDate.setHours(0, 0, 0, 0);
 
-      if (selectedDate <= today) {
+      if (!isAfter(selectedDate, today)) {
         this.alertService.showErrorMessage('Unlock date must be a future date');
         return;
       }
@@ -435,36 +442,61 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
     // Add unlock date only for blocking
     if (!this.isAccountBlocked() && this.unlockDate) {
-      payload.unlockDate = this.formatDateForAPI(this.unlockDate);
+      payload.unlockDate = format(this.unlockDate, 'yyyy-MM-dd');
     }
 
+    // Prepare data for temp request service
+    const data = {
+      userIdentity: this.userId,
+      reason: this.changeStatusReason.trim(),
+      actionDate: new Date().toISOString(),
+      ...(payload.unlockDate && { unlockDate: payload.unlockDate })
+    };
+
+    const displayData = JSON.stringify({
+      userIdentity: this.userId,
+      action: this.isAccountBlocked() ? 'Unblock User' : 'Block User',
+      reason: this.changeStatusReason.trim(),
+      ...(payload.unlockDate && { unlockDate: payload.unlockDate })
+    });
+
+
+    const remarksDetails = 'User Account ' + (this.isAccountBlocked() ? 'Unblocking' : 'Blocking') + ' | Reason: ' + this.changeStatusReason.trim() + (payload.unlockDate ? ' | Unlock Date: ' + payload.unlockDate : '') + ' | Timestamp: ' + new Date().toISOString();
+
+    // const remarksDetails = {
+    //   action: this.isAccountBlocked() ? 'User Account Unblocking' : 'User Account Blocking',
+    //   userIdentity: this.userId,
+    //   remarks: this.changeStatusReason.trim(),
+    //   timestamp: new Date().toISOString(),
+    //   ...(payload.unlockDate && { unlockDate: payload.unlockDate })
+    // };
+
     const apiCall = this.isAccountBlocked()
-      ? this.customerCareService.unblockAccount(this.userId, payload)
-      : this.customerCareService.blockAccount(this.userId, payload);
+      ? this.customerCareService.unblockUser(this.userId, data, displayData, remarksDetails)
+      : this.customerCareService.blockUser(this.userId, data, displayData, remarksDetails);
 
     apiCall.pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
           if (response && response.responseCode === 'S100000') {
-            // Update the local user details - refresh the entire user details
-            this.loadUserDetails();
+            // // Update the local user details - refresh the entire user details
+            // this.loadUserDetails();
 
-            // Close dialog and reset form
-            this.showChangeStatusDialog = false;
-            this.changeStatusReason = '';
-            this.unlockDate = null;
+            // // Close dialog and reset form
+            // this.showChangeStatusDialog = false;
+            // this.changeStatusReason = '';
+            // this.unlockDate = null;
 
             // Show success message
-            const actionText = this.isAccountBlocked() ? 'unblocked' : 'blocked';
-            this.alertService.showSuccessMessage(`Account has been ${actionText} successfully`);
+            const actionText = this.isAccountBlocked() ? 'unblocking' : 'blocking';
+            this.alertService.showSuccessMessage(`Account ${actionText} request submitted successfully`);
           } else {
-            this.alertService.showResponseAlert(response?.responseCode || 'E000106', response?.responseMessage || 'Failed to update account status');
+            this.alertService.showResponseAlert(response?.responseCode || 'E000106', response?.responseMessage);
           }
           this.isSubmittingChangeStatus = false;
         },
         error: (err) => {
           console.error('Error updating account status:', err);
-          this.alertService.showErrorMessage('An error occurred while updating account status');
           this.isSubmittingChangeStatus = false;
         }
       });
@@ -474,18 +506,6 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.showChangeStatusDialog = false;
     this.changeStatusReason = '';
     this.unlockDate = null;
-  }
-
-  private formatDateForAPI(date: Date): string {
-    // Format date as YYYY-MM-DD or as required by your API
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
-
-  changeAccountType(): void {
-    // Implementation for changing account type
   }
 
   showWalletBalances(): void {
@@ -547,11 +567,4 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  // Helper method to safely clear a timeout and remove it from the set
-  private clearTrackedTimeout(timeout: any): void {
-    if (timeout) {
-      clearTimeout(timeout);
-      this.scrollTimeouts.delete(timeout);
-    }
-  }
 }
