@@ -32,10 +32,10 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
 
   deviceList: any[] = [];
   totalRecords: number = 0;
-  pageSize: number = ITEMS_PER_PAGE;
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
+  private isResetting = false;
 
   // Query model for filtering and pagination
   queryModel: DeviceFilter = new DeviceFilter();
@@ -68,7 +68,9 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+    if (this.userIdentity) {
       this.loadDeviceInfo();
+    }
   }
 
   ngOnDestroy(): void {
@@ -76,16 +78,9 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadDeviceInfo(event?: LazyLoadEvent): void {
+  loadDeviceInfo(): void {
     if (!this.userIdentity) {
       return;
-    }
-
-    // Handle pagination from lazy load event
-    if (event) {
-      this.queryModel = {
-        ...this.commonService.getPaginationQuery(event, this.queryModel)
-      };
     }
 
     this.isDataLoading = true;
@@ -252,19 +247,30 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Follow transaction history component pattern
+    this.isResetting = true;
     this.queryModel = new DeviceFilter();
+    this.loadDeviceInfo();
 
-    // Reset the table pagination to page 1
     if (this.dataTable) {
-      this.dataTable.first = 0;
+      this.dataTable.reset();
     }
 
-    this.loadDeviceInfo();
+    this.isResetting = false;
     op.hide();
   }
 
   protected loadData(event: LazyLoadEvent): void {
-    this.loadDeviceInfo(event);
+    // Skip if we're in the middle of a reset operation
+    if (this.isResetting) {
+      return;
+    }
+
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+
+    this.loadDeviceInfo();
   }
 
   confirmBlockUnblock(): void {

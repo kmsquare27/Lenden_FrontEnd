@@ -11,21 +11,16 @@
     </div>
   </section>
 
-  <!-- Loading Skeleton and Empty State -->
-  <app-table-skeleton [isLoading]="isDataLoading"
-    [isEmpty]="!isDataLoading && (!deviceList || deviceList.length === 0)" [rows]="10" [columns]="9"
-    emptyIcon="pi pi-mobile" emptyTitle="No Device Information Found"
-    emptyMessage="No devices are registered for this user.">
-  </app-table-skeleton>
-
-  <!-- Data Table -->
-  <p-table *ngIf="!isDataLoading && deviceList && deviceList.length > 0" #dataTable
-    [value]="deviceList" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
-    [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50]"
-    [totalRecords]="totalRecords" [showCurrentPageReport]="true" [scrollable]="true"
-    scrollHeight="flex" class="md:h-[calc(100vh-200px)] h-[calc(100vh-100px)]"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} devices"
-    [tableStyle]="{ 'min-width': '50rem' }">
+  <!-- Data Table with custom loading and empty states -->
+  <p-table #dataTable
+    [value]="isDataLoading ? [] : deviceList"
+    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
+    [loading]="isDataLoading" [showLoader]="false" [loadingIcon]="''"
+    [paginator]="true" [rows]="queryModel.pageSize" [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
 
     <ng-template pTemplate="header">
       <tr>
@@ -82,6 +77,35 @@
               [icon]="device?.isDeviceBlacklist ? 'pi pi-check-circle' : 'pi pi-ban'"
               (click)="openBlockUnblockConfirmation(device)"></button>
           </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Custom loading template using app-table-skeleton -->
+    <ng-template pTemplate="loadingbody">
+      <tr>
+        <td colspan="9" class="p-0">
+          <app-table-skeleton
+            [isLoading]="true"
+            [isEmpty]="false"
+            [rows]="10"
+            [columns]="9">
+          </app-table-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template using app-table-skeleton -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9" class="p-0">
+          <app-table-skeleton
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-mobile"
+            emptyTitle="No Device Information Found"
+            emptyMessage="No devices are registered for this user.">
+          </app-table-skeleton>
         </td>
       </tr>
     </ng-template>
