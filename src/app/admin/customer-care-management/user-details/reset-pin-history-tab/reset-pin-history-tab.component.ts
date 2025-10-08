@@ -1,12 +1,24 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Table } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 const ITEMS_PER_PAGE = 10;
+
+class ResetPinHistoryFilter extends QueryModel {
+  pinChangedBy?: string | null = null;
+  fromDate?: any | null = null;
+  toDate?: any | null = null;
+
+  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
+    super(pageNo, size);
+  }
+}
 
 @Component({
   selector: 'app-reset-pin-history-tab',
@@ -14,23 +26,22 @@ const ITEMS_PER_PAGE = 10;
   styleUrls: ['./reset-pin-history-tab.component.scss'],
 })
 export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
+  @ViewChild('dataTable') dataTable!: Table;
   @Input() userIdentity: string = '';
   @Input() isLoading: boolean = false;
 
+  // Replace old properties with modern pattern
+  queryModel: ResetPinHistoryFilter = new ResetPinHistoryFilter();
+  private isResetting = false;
+
+  // Keep existing data properties
   pinResetHistory: any[] = [];
   totalRecords: number = 0;
-  pageSize: number = ITEMS_PER_PAGE;
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
   isResettingPin: boolean = false;
-
-  // Filter options
-  filterOptions = {
-    pinChangedBy: '',
-    fromDate: null as any,
-    toDate: null as any
-  };
+  currentDate = new Date(); // For date validation
 
   private unsubscribe$ = new Subject<boolean>();
 
@@ -42,7 +53,9 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.loadPinResetHistory();
+    if (this.userIdentity) {
+      this.loadPinResetHistoryData();
+    }
   }
 
   ngOnDestroy(): void {
@@ -50,7 +63,7 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadPinResetHistory(event?: LazyLoadEvent): void {
+  loadPinResetHistoryData(): void {
     if (!this.userIdentity) {
       return;
     }
@@ -59,45 +72,64 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
     this.hasError = false;
     this.errorMessage = '';
 
-    const queryParams: any = {
-      pageNumber: event ? Math.floor(event.first! / event.rows!) : 0,
-      pageSize: event ? event.rows : this.pageSize,
-      userIdentity: this.userIdentity,
-    };
+    // Clean query model by removing null/empty values
+    const queryParams = this.cleanQueryModel();
 
     this.customerCareService
-      .getPinResetHistory(queryParams)
+      .getPinResetHistory({
+        userIdentity: this.userIdentity,
+        ...queryParams
+      })
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
           this.isDataLoading = false;
-          if (
-            response &&
-            response.responseCode === 'S100000'
-          ) {
+
+          if (response && response.responseCode === 'S100000') {
+            this.hasError = false;
+            this.errorMessage = '';
             this.pinResetHistory = response.data?.data || [];
             this.totalRecords = response.data?.totalItems || 0;
           } else {
             this.hasError = true;
-            this.errorMessage =
-              response?.responseMessage ||
-              'Failed to load PIN reset history';
-            this.pinResetHistory = [];
-            this.totalRecords = 0;
+            this.errorMessage = response?.responseMessage || 'Failed to load PIN reset history';
             this.alertService.showErrorMessage(this.errorMessage);
           }
         },
         error: (error) => {
           this.isDataLoading = false;
           this.hasError = true;
-          this.errorMessage =
-            'An error occurred while loading PIN reset history';
+          this.errorMessage = 'An error occurred while loading PIN reset history';
           this.pinResetHistory = [];
           this.totalRecords = 0;
-          // console.error('PIN reset history error:', error);
-          // this.alertService.showErrorMessage(this.errorMessage);
-        },
+          console.error('PIN reset history error:', error);
+          this.alertService.showErrorMessage(this.errorMessage);
+        }
       });
+  }
+
+  // NEW: Add Query Model Cleaning Method
+  private cleanQueryModel(): any {
+    const cleaned: any = {
+      pageNumber: this.queryModel.pageNumber,
+      pageSize: this.queryModel.pageSize,
+      sortBy: this.queryModel.sortBy,
+      sortOrder: this.queryModel.sortOrder
+    };
+
+    if (this.queryModel.fromDate) {
+      cleaned.fromDate = this.queryModel.fromDate;
+    }
+
+    if (this.queryModel.toDate) {
+      cleaned.toDate = this.queryModel.toDate;
+    }
+
+    if (this.queryModel.pinChangedBy?.trim()) {
+      cleaned.pinChangedBy = this.queryModel.pinChangedBy.trim();
+    }
+
+    return cleaned;
   }
 
   hasPinResetData(): boolean {
@@ -150,14 +182,13 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
           this.isResettingPin = false;
           if (
             response &&
-            response &&
             response.responseCode === 'S100000'
           ) {
             this.alertService.showSuccessMessage(
               'PIN reset request submitted successfully'
             );
             // Reload the history to show the new reset record
-            this.loadPinResetHistory();
+            this.loadPinResetHistoryData();
           } else {
             this.alertService.showErrorMessage(
               response?.responseMessage || 'Failed to reset PIN'
@@ -174,34 +205,73 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.filterOptions?.fromDate && this.filterOptions?.toDate) {
-      this.filterOptions.fromDate = new Date(this.filterOptions.fromDate);
-      this.filterOptions.toDate = new Date(this.filterOptions.toDate);
+  private hasFilterValues(): boolean {
+    return !!(this.queryModel.fromDate ||
+              this.queryModel.toDate ||
+              this.queryModel.pinChangedBy?.trim());
+  }
 
-      this.filterOptions.fromDate = this.filterOptions.fromDate
-        ? this.filterOptions.fromDate.toISOString().split('T')[0]
+  // Filter Method - following transaction history pattern
+  protected onFilter(op: OverlayPanel, event: Event): void {
+    if (!this.hasFilterValues()) {
+      this.alertService.showWarningMessage('Please select or enter at least one filter criteria to search.');
+      return;
+    }
+
+    // Handle date formatting if dates are provided
+    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
+      this.queryModel.toDate = new Date(this.queryModel.toDate);
+
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
         : null;
-      this.filterOptions.toDate = this.filterOptions.toDate
-        ? this.filterOptions.toDate.toISOString().split('T')[0]
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
         : null;
     }
 
-    this.loadPinResetHistory();
+    // Reset pagination when filtering
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = ITEMS_PER_PAGE;
+
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
+    this.loadPinResetHistoryData();
     op.hide();
   }
 
+  // Reset Method - following transaction history pattern
   protected onReset(op: OverlayPanel, event: Event): void {
-    this.filterOptions = {
-      pinChangedBy: '',
-      fromDate: null,
-      toDate: null
-    };
-    this.loadPinResetHistory();
-    op.hide();
-  }
+    if (!this.hasFilterValues()) {
+      this.alertService.showWarningMessage('No filters are applied to reset.');
+      return;
+    }
 
+    // Follow transaction history component pattern
+    this.isResetting = true;
+    this.queryModel = new ResetPinHistoryFilter();
+    this.loadPinResetHistoryData();
+
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+
+    this.isResetting = false;
+    op.hide();
+  }  // Load Data Method - following transaction history pattern
   protected loadData(event: LazyLoadEvent): void {
-    this.loadPinResetHistory(event);
-  }
-}
+    // Skip if we're in the middle of a reset operation
+    if (this.isResetting) {
+      return;
+    }
+
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+
+    this.loadPinResetHistoryData();
+  }}
