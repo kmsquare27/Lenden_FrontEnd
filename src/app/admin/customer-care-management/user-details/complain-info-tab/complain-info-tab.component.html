@@ -13,25 +13,16 @@
     </div>
   </section>
 
-  <!-- Loading Skeleton and Empty State -->
-  <app-table-skeleton
-    [isLoading]="isDataLoading"
-    [isEmpty]="!isDataLoading && (!complains || complains.length === 0)"
-    [rows]="10"
-    [columns]="9"
-    emptyIcon="pi pi-inbox"
-    emptyTitle="No Complaints Found"
-    emptyMessage="There are no complaints for this user.">
-  </app-table-skeleton>
-
-  <!-- Data Table -->
-  <p-table *ngIf="!isDataLoading && complains && complains.length > 0"
-    [value]="complains" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
-    [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalRecords" [tableStyle]="{ 'min-width': '50rem' }"
+  <!-- Data Table with custom loading and empty states -->
+  <p-table #dataTable
+    [value]="isDataLoading ? [] : complains"
+    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
+    [loading]="isDataLoading" [showLoader]="false" [loadingIcon]="''"
+    [paginator]="true" [rows]="queryModel.pageSize" [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [tableStyle]="{ 'min-width': '50rem' }"
     [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
 
     <ng-template pTemplate="header">
       <tr>
@@ -61,7 +52,7 @@
           <span class="text-sm">{{ complain?.transactionFeatureName || 'N/A' }}</span>
         </td>
         <td class="min-w-[200px]">
-          <app-tooltip-text [text]="complain?.complainDetails" [maxLength]="35"></app-tooltip-text>
+          <app-remarks-display [remarks]="complain?.complainDetails"></app-remarks-display>
         </td>
         <td class="min-w-[70px]">
           <app-remarks-display [remarks]="complain?.complainRemarks"></app-remarks-display>
@@ -102,51 +93,83 @@
         </td>
       </tr>
     </ng-template>
+
+    <!-- Custom loading template using app-table-skeleton -->
+    <ng-template pTemplate="loadingbody">
+      <tr>
+        <td colspan="11" class="p-0">
+          <app-table-skeleton
+            [isLoading]="true"
+            [isEmpty]="false"
+            [rows]="10"
+            [columns]="11">
+          </app-table-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template using app-table-skeleton -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="11" class="p-0">
+          <app-table-skeleton
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-inbox"
+            emptyTitle="No Complaints Found"
+            emptyMessage="There are no complaints for this user.">
+          </app-table-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
   </p-table>
 </div>
 
-<!-- Advanced Filter Overlay Panel -->
+<!-- Filter Overlay Panel -->
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2">
       <div class="flex flex-col">
         <label>Complain Reference No</label>
-        <input pInputText [(ngModel)]="filterOptions.complainRefNo"
-          placeholder="Enter Complain Reference No" class="w-100">
+        <input pInputText placeholder="Enter Complain Reference No" type="text"
+          maxlength="50" [(ngModel)]="queryModel.complainRefNo"
+          (ngModelChange)="onFieldChange($event, 'complainRefNo')" class="w-100">
       </div>
 
       <div class="flex flex-col">
         <label>Transaction Reference No</label>
-        <input pInputText [(ngModel)]="filterOptions.transactionRefNo"
-          placeholder="Enter Transaction Reference No" class="w-100">
+        <input pInputText placeholder="Enter Transaction Reference No" type="text"
+          maxlength="50" [(ngModel)]="queryModel.transactionRefNo"
+          (ngModelChange)="onFieldChange($event, 'transactionRefNo')" class="w-100">
       </div>
 
       <div class="flex flex-col">
         <label>Status</label>
-        <p-dropdown [options]="statusOptions" [(ngModel)]="filterOptions.complainStatus"
+        <p-dropdown [options]="statusOptions" [(ngModel)]="queryModel.complainStatus"
           placeholder="Select Status" [filter]="true" filterBy="name"
-          optionLabel="name" styleClass="w-full">
+          optionLabel="name" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
 
       <div class="flex flex-col">
         <label>Transaction Feature</label>
-        <p-dropdown [options]="transactionFeatureOptions" [(ngModel)]="filterOptions.transactionFeatureName"
+        <p-dropdown [options]="transactionFeatureOptions" [(ngModel)]="queryModel.transactionFeatureName"
           placeholder="Select Feature" [filter]="true" filterBy="name"
-          optionLabel="name" styleClass="w-full">
+          optionLabel="name" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
 
       <div class="flex gap-2 items-center">
         <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="filterOptions.fromDate" [showIcon]="true" appendTo="body"
+          <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" appendTo="body"
             dateFormat="dd-mm-yy" placeholder="From date">
           </p-calendar>
         </div>
         <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="filterOptions.toDate" [showIcon]="true" appendTo="body"
+          <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" appendTo="body"
             dateFormat="dd-mm-yy" placeholder="To date">
           </p-calendar>
         </div>

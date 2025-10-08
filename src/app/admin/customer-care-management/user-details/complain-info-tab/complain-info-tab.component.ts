@@ -1,13 +1,28 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Table } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { environment } from 'src/environments/environment';
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 const ITEMS_PER_PAGE = 10;
+
+class ComplainInfoFilter extends QueryModel {
+  complainStatus?: any | null = null;
+  transactionFeatureName?: any | null = null;
+  fromDate?: any | null = null;
+  toDate?: any | null = null;
+  complainRefNo?: string | null = null;
+  transactionRefNo?: string | null = null;
+
+  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
+    super(pageNo, size);
+  }
+}
 
 @Component({
   selector: 'app-complain-info-tab',
@@ -17,15 +32,18 @@ const ITEMS_PER_PAGE = 10;
 export class ComplainInfoTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
   @Input() isLoading: boolean = false;
+  @ViewChild('dataTable') dataTable!: Table;
 
   complains: any[] = [];
   totalRecords: number = 0;
-  pageSize: number = ITEMS_PER_PAGE;
-  pageNumber: number = 0;
 
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
+  private isResetting = false;
+
+  // Query model for filtering and pagination
+  queryModel: ComplainInfoFilter = new ComplainInfoFilter();
 
   // Modal properties
   isDetailsVisible: boolean = false;
@@ -34,23 +52,16 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
   // Create complaint modal
   isCreateComplaintVisible: boolean = false;
 
-  // Advanced filter options (following dispute list structure)
-  filterOptions = {
-    complainStatus: null as any,
-    transactionFeatureName: null as any,
-    fromDate: null as any,
-    toDate: null as any,
-    complainRefNo: '',
-    transactionRefNo: ''
-  };
-
   statusOptions = [
+    { name: 'All', value: null },
     { name: 'Initiated', value: '0' },
     { name: 'Pending', value: '1' },
     { name: 'Resolved', value: '2' }
   ];
 
-  transactionFeatureOptions: any[] = [];
+  transactionFeatureOptions: any[] = [
+    { name: 'All', value: null }
+  ];
 
 
 
@@ -58,12 +69,13 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
 
   constructor(
     private customerCareService: CustomerCareService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private commonService: CommonService
   ) { }
 
   ngOnInit(): void {
     if (this.userIdentity) {
-      this.loadComplains();
+      this.loadComplainHistory();
     }
   }
 
@@ -72,7 +84,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadComplains(event?: LazyLoadEvent): void {
+  loadComplainHistory(): void {
     if (!this.userIdentity) {
       return;
     }
@@ -81,42 +93,15 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     this.hasError = false;
     this.errorMessage = '';
 
-    // Handle pagination from event
-    if (event) {
-      this.pageNumber = event.first! / event.rows!;
-      this.pageSize = event.rows!;
-    }
-
-    const queryParams: any = {
-      userIdentity: this.userIdentity,
-      pageNumber: this.pageNumber,
-      pageSize: this.pageSize,
-      role: 2
-    };
-
-    // Add filter options
-    if (this.filterOptions.complainStatus) {
-      queryParams.complainStatus = this.filterOptions.complainStatus.value;
-    }
-    if (this.filterOptions.transactionFeatureName) {
-      queryParams.transactionFeatureName = this.filterOptions.transactionFeatureName.value;
-    }
-    if (this.filterOptions.fromDate) {
-      queryParams.fromDate = this.filterOptions.fromDate;
-    }
-    if (this.filterOptions.toDate) {
-      queryParams.toDate = this.filterOptions.toDate;
-    }
-    if (this.filterOptions.complainRefNo) {
-      queryParams.complainRefNo = this.filterOptions.complainRefNo;
-    }
-    if (this.filterOptions.transactionRefNo) {
-      queryParams.transactionRefNo = this.filterOptions.transactionRefNo;
-    }
-
+    // Clean query model by removing null/empty values
+    const queryParams = this.cleanQueryModel();
 
     this.customerCareService
-      .getComplains(queryParams)
+      .getComplains({
+        userIdentity: this.userIdentity,
+        role: 1,
+        ...queryParams
+      })
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
@@ -130,51 +115,141 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
           } else {
             this.hasError = true;
             this.errorMessage = response?.responseMessage || 'Failed to load complains';
-            this.complains = [];
-            this.totalRecords = 0;
+            this.alertService.showErrorMessage(this.errorMessage);
           }
         },
-        error: (err) => {
+        error: (error) => {
           this.isDataLoading = false;
           this.hasError = true;
           this.errorMessage = 'An error occurred while loading complains';
           this.complains = [];
           this.totalRecords = 0;
-          console.error('Failed to load complains:', err);
+          console.error('Complain history error:', error);
+          this.alertService.showErrorMessage(this.errorMessage);
         }
       });
   }
 
-  protected onFilter(op: OverlayPanel, event: Event): void {
-    // Format dates if present
-    if (this.filterOptions?.fromDate) {
-      this.filterOptions.fromDate = new Date(this.filterOptions.fromDate).toISOString().split('T')[0];
-    }
-    if (this.filterOptions?.toDate) {
-      this.filterOptions.toDate = new Date(this.filterOptions.toDate).toISOString().split('T')[0];
+  private cleanQueryModel(): any {
+    const cleaned: any = {
+      pageNumber: this.queryModel.pageNumber,
+      pageSize: this.queryModel.pageSize,
+      sortBy: this.queryModel.sortBy,
+      sortOrder: this.queryModel.sortOrder
+    };
+
+    if (this.queryModel.fromDate) {
+      cleaned.fromDate = this.queryModel.fromDate;
     }
 
-    this.pageNumber = 0;
-    this.loadComplains();
-    op.hide();
+    if (this.queryModel.toDate) {
+      cleaned.toDate = this.queryModel.toDate;
+    }
+
+    if (this.queryModel.complainStatus) {
+      cleaned.complainStatus = this.queryModel.complainStatus;
+    }
+
+    if (this.queryModel.transactionFeatureName) {
+      cleaned.transactionFeatureName = this.queryModel.transactionFeatureName;
+    }
+
+    if (this.queryModel.complainRefNo?.trim()) {
+      cleaned.complainRefNo = this.queryModel.complainRefNo.trim();
+    }
+
+    if (this.queryModel.transactionRefNo?.trim()) {
+      cleaned.transactionRefNo = this.queryModel.transactionRefNo.trim();
+    }
+
+    return cleaned;
   }
 
-  protected onReset(op: OverlayPanel, event: Event): void {
-    this.filterOptions = {
-      complainStatus: null,
-      transactionFeatureName: null,
-      fromDate: null,
-      toDate: null,
-      complainRefNo: '',
-      transactionRefNo: ''
-    };
-    this.pageNumber = 0;
-    this.loadComplains();
-    op.hide();
+  protected onFilter(op?: OverlayPanel, event?: Event): void {
+    if (!this.hasAdvanceFilterValues()) {
+      this.alertService.showWarningMessage('Please select or enter at least one filter criteria to search.');
+      return;
+    }
+
+    // Handle date formatting if dates are provided
+    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
+      this.queryModel.toDate = new Date(this.queryModel.toDate);
+
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : null;
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : null;
+    }
+
+    // Reset pagination when filtering
+    this.queryModel.pageNumber = 0;
+    this.queryModel.pageSize = ITEMS_PER_PAGE;
+
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+
+    this.loadComplainHistory();
+    if (op) {
+      op.hide();
+    }
+  }
+
+  protected onReset(op?: OverlayPanel, event?: Event): void {
+    if (!this.hasAdvanceFilterValues()) {
+      this.alertService.showWarningMessage('No filters are applied to reset.');
+      return;
+    }
+
+    // Follow aggregator component pattern
+    this.isResetting = true;
+    this.queryModel = new ComplainInfoFilter();
+    this.loadComplainHistory();
+
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+
+    this.isResetting = false;
+    if (op) {
+      op.hide();
+    }
   }
 
   protected loadData(event: LazyLoadEvent): void {
-    this.loadComplains(event);
+    // Skip if we're in the middle of a reset operation
+    if (this.isResetting) {
+      return;
+    }
+
+    this.queryModel = {
+      ...this.queryModel,
+      pageNumber: event.first! / event.rows!,
+      pageSize: event.rows!
+    };
+
+    this.loadComplainHistory();
+  }
+
+  onFieldChange(event: string, field: keyof ComplainInfoFilter) {
+    (this.queryModel as any)[field] = event.trim();
+
+    if (!(this.queryModel[field] as string)) {
+      (this.queryModel as any)[field] = null;
+    }
+  }
+
+  private hasAdvanceFilterValues(): boolean {
+    return !!(this.queryModel.fromDate ||
+              this.queryModel.toDate ||
+              this.queryModel.complainStatus ||
+              this.queryModel.transactionFeatureName ||
+              this.queryModel.complainRefNo?.toString().trim() ||
+              this.queryModel.transactionRefNo?.toString().trim());
   }
 
   getStatusClasses(status: number): string {
@@ -226,7 +301,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
 
   // Handle complaint created event
   onComplaintCreated(): void {
-    this.loadComplains(); // Refresh the list
+    this.loadComplainHistory(); // Refresh the list
   }
 
   // Download uploaded document
