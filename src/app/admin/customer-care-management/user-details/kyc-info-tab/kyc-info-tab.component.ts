@@ -3,60 +3,24 @@ import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { environment } from 'src/environments/environment';
-import { MenuItem } from 'primeng/api';
+import { MenuItem, LazyLoadEvent } from 'primeng/api';
 import { Menu } from 'primeng/menu';
+import { Table } from 'primeng/table';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { QueryModel } from 'src/app/shared/common/query.model';
+import {
+  EkycData,
+  KycRequest,
+  KycRequestResponse,
+  KycDetailsData,
+  KycInfoData
+} from './kyc-info-tab.interfaces';
+import { KYC_STATUS_MAP, KycStatus } from '../../../customer/customer.model';const ITEMS_PER_PAGE = 10;
 
-interface EkycData {
-  id: number;
-  userIdentity: string;
-  nidFrontImageData: string;
-  nidBackImageData: string;
-  nidFrontImageUrl: string;
-  nidBackImageUrl: string;
-  liveSelfieImageUrl: string;
-  signatureImageUrl: string;
-  fullName: string;
-  fatherName: string | null;
-  motherName: string | null;
-  dob: string;
-  nid: string;
-  bloodGroup: string | null;
-  nidPermanentAddress: string | null;
-  parmanentAddress: string;
-  permanentDivision: string | null;
-  permanentDistrict: string;
-  permanentThana: string;
-  permanentPostalCode: string;
-  presentAddress: string;
-  presentDivision: string | null;
-  presentDistrict: string;
-  presentThana: string;
-  presentPostalCode: string;
-  gender: string;
-  liveSelfieImageData: string;
-  signatureImageData: string;
-  userLevel: number;
-}
-
-interface KycRequest {
-  // Define based on actual kycRequestResponse data structure
-  id?: number;
-  serialNo?: string;
-  registrationDate?: string;
-  status?: string;
-}
-
-interface KycRequestResponse {
-  currentPage: number;
-  pageSize: number;
-  totalItems: number;
-  totalPages: number;
-  data: KycRequest[];
-}
-
-interface KycInfoData {
-  ekycData?: EkycData;
-  kycRequestResponse?: KycRequestResponse;
+class KycFilter extends QueryModel {
+  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
+    super(pageNo, size);
+  }
 }
 
 @Component({
@@ -68,18 +32,26 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
   @Input() isLoading: boolean = false;
   @ViewChild('imageMenu') imageMenu!: Menu;
+  @ViewChild('dataTable') dataTable!: Table;
 
   kycData: KycInfoData = {};
   kycRequests: KycRequest[] = [];
+  kycDetailsData: KycDetailsData | null = null;
   isDataLoading: boolean = false;
-  hasError: boolean = false;
-  errorMessage: string = '';
+  isDetailsLoading: boolean = false;
+  private isResetting = false;
 
-  // Table properties
+  // Flag to track if we're viewing details from table
+  isViewingTableDetails: boolean = false;
+
+  // Cache for default KYC data
+  private cachedKycData: KycInfoData = {};
+  private cachedKycRequests: KycRequest[] = [];
+  hasCachedData: boolean = false;
+
+  // Query model for pagination
+  queryModel: KycFilter = new KycFilter();
   totalRecords: number = 0;
-  rows: number = 10;
-  first: number = 0;
-  currentPage: number = 1;
 
   // Menu properties
   imageMenuItems: MenuItem[] = [];
@@ -90,7 +62,8 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
 
   constructor(
     private customerCareService: CustomerCareService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private commonService: CommonService
   ) { }
 
   ngOnInit(): void {
@@ -104,14 +77,12 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadKycInfo(page: number = 1, pageSize: number = 10): void {
+  loadKycInfo(): void {
     if (!this.userIdentity) {
       return;
     }
 
     this.isDataLoading = true;
-    this.hasError = false;
-    this.errorMessage = '';
 
     this.customerCareService
       .getKycInfo(this.userIdentity)
@@ -124,28 +95,46 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
             this.kycData = response.data || {};
             this.kycRequests = this.kycData.kycRequestResponse?.data || [];
             this.totalRecords = this.kycData.kycRequestResponse?.totalItems || 0;
-            this.currentPage = this.kycData.kycRequestResponse?.currentPage || 1;
+
+            // Cache the successful data
+            this.cachedKycData = { ...this.kycData };
+            this.cachedKycRequests = [...this.kycRequests];
+            this.hasCachedData = true;
           } else {
-            this.hasError = true;
-            this.errorMessage = response?.responseMessage || 'Failed to load KYC information';
-            this.alertService.showErrorMessage(this.errorMessage);
+            // Show cached data if available, otherwise show empty
+            if (this.hasCachedData) {
+              this.kycData = { ...this.cachedKycData };
+              this.kycRequests = [...this.cachedKycRequests];
+              this.totalRecords = this.cachedKycData.kycRequestResponse?.totalItems || 0;
+            } else {
+              // Only show error alert if we have no fallback data
+              const errorMessage = response?.responseMessage || 'Failed to load KYC information';
+              this.alertService.showErrorMessage(errorMessage);
+            }
           }
         },
         error: (error) => {
           this.isDataLoading = false;
-          this.hasError = true;
-          this.errorMessage = 'An error occurred while loading KYC information';
-          this.kycData = {};
-          this.kycRequests = [];
+
+          // Show cached data if available, otherwise show empty and alert
+          if (this.hasCachedData) {
+            this.kycData = { ...this.cachedKycData };
+            this.kycRequests = [...this.cachedKycRequests];
+            this.totalRecords = this.cachedKycData.kycRequestResponse?.totalItems || 0;
+          } else {
+            this.kycData = {};
+            this.kycRequests = [];
+            // Only show error alert if we have no fallback data
+            const errorMessage = 'An error occurred while loading KYC information';
+            this.alertService.showErrorMessage(errorMessage);
+          }
+
           console.error('KYC info error:', error);
-          this.alertService.showErrorMessage(this.errorMessage);
         }
       });
   }
 
-  retryLoad(): void {
-    this.loadKycInfo();
-  }
+
 
   hasKycInfo(): boolean {
     return !!(this.kycData && this.kycData.ekycData && Object.keys(this.kycData.ekycData).length > 0);
@@ -153,28 +142,44 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
 
   getKycStatusClass(userLevel: number): string {
     switch (userLevel) {
-      case 3:
+      case 3: // KYC_APPROVED
         return 'bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium';
-      case 2:
+      case 2: // KYC_SUBMITTED
         return 'bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium';
-      case 1:
+      case 1: // KYC_NOT_SUBMITTED
         return 'bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium';
+      case 4: // KYC_REJECTED
+        return 'bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium';
+      case 5: // KYC_REVERTED
+        return 'bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs font-medium';
       default:
         return 'bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs font-medium';
     }
   }
 
   getKycStatusText(userLevel: number): string {
-    switch (userLevel) {
-      case 3:
-        return 'Verified';
-      case 2:
-        return 'Partial';
-      case 1:
-        return 'Pending';
-      default:
-        return 'Unknown';
+    // Find the corresponding KYC status from the map based on userLevel code
+    const kycStatusEntry = Object.values(KYC_STATUS_MAP).find(entry => entry.code === userLevel);
+
+    if (kycStatusEntry) {
+      switch (kycStatusEntry.status) {
+        case KycStatus.KYC_NOT_SUBMITTED:
+          return 'Not Submitted';
+        case KycStatus.KYC_SUBMITTED:
+          return 'Submitted';
+        case KycStatus.KYC_APPROVED:
+          return 'Approved';
+        case KycStatus.KYC_REJECTED:
+          return 'Rejected';
+        case KycStatus.KYC_REVERTED:
+          return 'Reverted';
+        default:
+          return kycStatusEntry.level;
+      }
     }
+
+    // Fallback for unknown userLevel
+    return 'Unknown';
   }
 
   viewImage(imageUrl: string): void {
@@ -229,20 +234,32 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
     return this.getImageUrl(this.kycData.ekycData?.signatureImageUrl || this.kycData.ekycData?.signatureImageData || '');
   }
 
-  onPageChange(event: any): void {
-    this.first = event.first;
-    this.rows = event.rows;
-    const page = Math.floor(event.first / event.rows) + 1;
-    this.loadKycInfo(page, event.rows);
+  protected loadData(event: LazyLoadEvent): void {
+    // Skip if we're in the middle of a reset operation
+    if (this.isResetting) {
+      return;
+    }
+
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+
+    // Only load new data if we're not viewing table details
+    if (!this.isViewingTableDetails) {
+      this.loadKycInfo();
+    }
   }
 
   getRequestStatusClass(status: string): string {
     switch (status?.toLowerCase()) {
-      case 'approved':
+      case 'success':
         return 'bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium';
-      case 'rejected':
+      case 'failed':
         return 'bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium';
       case 'pending':
+      case 'submitted':
+      case 'in progress':
+      case 'ec requested':
         return 'bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium';
       default:
         return 'bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs font-medium';
@@ -360,5 +377,79 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
     if (url.startsWith('data:')) return 'Base64 Data';
     if (url.startsWith('http://') || url.startsWith('https://')) return 'External URL';
     return 'Relative Path';
+  }
+
+  // Method to view KYC details from table record
+  viewKycDetails(verificationId: string): void {
+    if (!verificationId) {
+      this.alertService.showErrorMessage('Verification ID is required');
+      return;
+    }
+
+    this.isDetailsLoading = true;
+
+    this.customerCareService
+      .getKycDetailsInfoById(verificationId)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response) => {
+          this.isDetailsLoading = false;
+
+          if (response && response.responseCode === 'S100000' && response.data) {
+            this.kycDetailsData = response.data;
+            this.isViewingTableDetails = true;
+          } else {
+            // Failed to load details - show error alert since there's no fallback for details view
+            const errorMessage = response?.responseMessage || 'Failed to load KYC details';
+            this.alertService.showErrorMessage(errorMessage);
+          }
+        },
+        error: (error) => {
+          this.isDetailsLoading = false;
+          console.error('KYC details error:', error);
+          // Failed to load details - show error alert since there's no fallback for details view
+          this.alertService.showErrorMessage('An error occurred while loading KYC details');
+        }
+      });
+  }
+
+  // Method to go back to main KYC view
+  backToMainView(): void {
+    this.isViewingTableDetails = false;
+    this.kycDetailsData = null;
+    this.isDetailsLoading = false;
+  }
+
+  // Method to show cached default data
+  showDefaultData(): void {
+    if (this.hasCachedData) {
+      this.isViewingTableDetails = false;
+      this.kycDetailsData = null;
+      this.isDetailsLoading = false;
+      this.kycData = { ...this.cachedKycData };
+      this.kycRequests = [...this.cachedKycRequests];
+      this.totalRecords = this.cachedKycData.kycRequestResponse?.totalItems || 0;
+    }
+  }
+
+  // Helper methods for table details view
+  getDetailsKycStatusClass(status: string | undefined): string {
+    switch (status?.toLowerCase()) {
+      case 'success':
+        return 'bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium';
+      case 'failed':
+        return 'bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium';
+      case 'pending':
+      case 'submitted':
+      case 'in progress':
+      case 'ec requested':
+        return 'bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium';
+      default:
+        return 'bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs font-medium';
+    }
+  }
+
+  hasKycDetailsInfo(): boolean {
+    return !!(this.kycDetailsData && Object.keys(this.kycDetailsData).length > 0);
   }
 }
