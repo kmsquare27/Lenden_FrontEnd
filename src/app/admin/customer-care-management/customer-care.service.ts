@@ -4,6 +4,9 @@ import { Observable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +20,8 @@ export class CustomerCareService {
   constructor(
     protected http: HttpClient,
     protected commonService: CommonService,
-    private configService: ApplicationConfigService
+    private configService: ApplicationConfigService,
+    protected tempRequestService: TempRequestService
   ) {}
 
 
@@ -138,6 +142,13 @@ export class CustomerCareService {
   getKycInfo(userIdentity: string | number): Observable<any> {
     const url = this.configService.getEndpointFor(
       `${this.resourceUrl}/kyc-info/${userIdentity}`
+    );
+    return this.http.get(url);
+  }
+
+  getKycDetailsInfoById(verificationId: string): Observable<any> {
+    const url = this.configService.getEndpointFor(
+      `red-e-kyc-server/kyc-record/details?verificationId=${verificationId}`
     );
     return this.http.get(url);
   }
@@ -298,6 +309,84 @@ export class CustomerCareService {
     );
     const fullUrl = queryString ? `${url}?${queryString}` : url;
     return this.http.get(fullUrl);
+  }
+
+  /**
+   * Update user account status (suspend/activate) using temp request service
+   * @param userIdentity - User identity to update
+   * @param data - Status update data payload
+   * @param displayData - Display data for approval
+   * @param remarksDetails - Remarks for the action
+   * @returns Observable with status update response
+   */
+  updateUserAccountStatus(
+    userIdentity: string | number,
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/${this.resourceUrl}/update/account-status/${userIdentity}`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.UPDATE_CUSTOMER_STATUS,
+      remarks: 'Update request of user account status from customer care management.',
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  /**
+   * Block user account using temp request service
+   * @param userIdentity - User identity to block
+   * @param data - Block data payload
+   * @param displayData - Display data for approval
+   * @param remarksDetails - Remarks for the action
+   * @returns Observable with block response
+   */
+  blockUser(
+    userIdentity: string | number,
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/${this.resourceUrl}/block/account/${userIdentity}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.WALLET_BLOCK_UPDATE,
+      remarks: FeatureCodeEnum.WALLET_BLOCK_UPDATE,
+    };
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  /**
+   * Unblock user account using temp request service
+   * @param userIdentity - User identity to unblock
+   * @param data - Unblock data payload
+   * @param displayData - Display data for approval
+   * @param remarksDetails - Remarks for the action
+   * @returns Observable with unblock response
+   */
+  unblockUser(
+    userIdentity: string | number,
+    data: any,
+    displayData: any,
+    remarksDetails: any
+  ): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/${this.resourceUrl}/unblock/account/${userIdentity}`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.WALLET_BLOCK_UPDATE,
+      remarks: FeatureCodeEnum.WALLET_BLOCK_UPDATE,
+    };
+    return this.tempRequestService.makeRequest(payload);
   }
 
 }

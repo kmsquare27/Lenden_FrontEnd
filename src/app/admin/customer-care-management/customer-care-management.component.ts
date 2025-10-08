@@ -257,6 +257,10 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
       }
     }
 
+    if (this.queryModel.dob && this.queryModel.dob instanceof Date) {
+      this.queryModel.dob = this.commonService.formatDate(this.queryModel.dob);
+    }
+
     // Reset pagination for new filter results
     this.queryModel.pageNumber = 0;
     this.queryModel.pageSize = 10;

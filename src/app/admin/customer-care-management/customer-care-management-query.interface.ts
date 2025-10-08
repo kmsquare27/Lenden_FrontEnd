@@ -6,7 +6,7 @@ export interface ICustomerCareQueryModel extends IQueryModel {
   userIdentity?: number | null;
   nid?: number | null;
   userLevel?: KYCStatus | null;
-  dob?: Date | null;
+  dob?: Date | string | null;
   fromDate?: Date | string | null;
   toDate?: Date | string | null;
   businessName?: string | null;
