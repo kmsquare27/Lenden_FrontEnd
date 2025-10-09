@@ -38,12 +38,12 @@
 
     <ng-template pTemplate="body" let-device let-i="rowIndex">
       <tr>
-        <td class='min-w-[150px]'>
-          <div class="font-medium">
-            <span [appTruncateCopy]="device?.deviceUniqueId" [truncateLength]="30"></span>
-          </div>
+        <td class='min-w-[200px]'>
+          <span [appTruncateCopy]="device?.deviceUniqueId" [truncateLength]="20"></span>
         </td>
-        <td class='min-w-[120px]'>{{ device?.deviceType || '-' }}</td>
+        <td class='min-w-[150px]'>
+          <span [appTruncateCopy]="device?.deviceType" [truncateLength]="20"></span>
+        </td>
         <td class='min-w-[150px]'>
           <app-tooltip-text [text]="device?.deviceName" [maxLength]="28"></app-tooltip-text>
         </td>
@@ -62,7 +62,7 @@
         <td class="min-w-[140px]">
           {{device?.lastOnline || '-'}}
         </td>
-        <td class='min-w-[220px]'>
+        <td class='min-w-[100px]'>
           <div class="flex gap-2">
             <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
               tooltipPosition="top"
@@ -116,22 +116,21 @@
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
-      <div class="w-full">
-        <p-dropdown [options]="deviceTypeOptions" [(ngModel)]="queryModel.deviceType"
-          placeholder="Select Device Type" [filter]="true" filterBy="label" optionLabel="label"
-          optionValue="value" styleClass="w-full">
-        </p-dropdown>
-      </div>
-      <div class="w-full">
-        <p-dropdown [options]="deviceStatusOptions" [(ngModel)]="queryModel.deviceStatus"
-          placeholder="Select Status" [filter]="true" filterBy="label" optionLabel="label"
-          optionValue="value" styleClass="w-full">
-        </p-dropdown>
-      </div>
       <div class="flex flex-col w-full">
         <label htmlFor="deviceUniqueId">Device Unique ID</label>
         <input pInputText placeholder="Device Unique ID" id="deviceUniqueId" type="text"
           maxlength="50" [(ngModel)]="queryModel.deviceUniqueId" class="w-full">
+      </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="deviceType">Device Type</label>
+        <input pInputText placeholder="Device Type" id="deviceType" type="text"
+          maxlength="50" [(ngModel)]="queryModel.deviceType" class="w-full">
+      </div>
+      <div class="w-full">
+        <p-dropdown [options]="deviceStatusOptions" [(ngModel)]="queryModel.isBlacklisted"
+          placeholder="Select Status" [filter]="true" filterBy="label" optionLabel="label"
+          optionValue="value" styleClass="w-full">
+        </p-dropdown>
       </div>
       <div class="flex gap-2 justify-end items-center text-right">
         <button pButton label="Reset"

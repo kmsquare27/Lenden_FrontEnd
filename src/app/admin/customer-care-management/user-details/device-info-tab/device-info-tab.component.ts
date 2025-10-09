@@ -12,7 +12,7 @@ const ITEMS_PER_PAGE = 10;
 
 class DeviceFilter extends QueryModel {
   deviceType?: string | null = null;
-  deviceStatus?: string | null = null;
+  isBlacklisted?: boolean | null = null;
   deviceUniqueId?: string | null = null;
 
   constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
@@ -40,16 +40,9 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   // Query model for filtering and pagination
   queryModel: DeviceFilter = new DeviceFilter();
 
-  deviceTypeOptions = [
-    { label: 'All Types', value: null },
-    { label: 'Android', value: 'Android' },
-    { label: 'iOS', value: 'iOS' }
-  ];
-
   deviceStatusOptions = [
-    { label: 'All Status', value: null },
-    { label: 'Active', value: 'false' },
-    { label: 'Blacklisted', value: 'true' }
+    { label: 'Active', value: false },
+    { label: 'Blacklisted', value: true }
   ];
 
   // Modal properties
@@ -196,7 +189,8 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
 
   private hasFilterValues(): boolean {
     return !!(this.queryModel.deviceType ||
-              this.queryModel.deviceStatus ||
+              this.queryModel.isBlacklisted === true ||
+              this.queryModel.isBlacklisted === false ||
               this.queryModel.deviceUniqueId?.trim());
   }
 
@@ -212,9 +206,11 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
     if (this.queryModel.deviceType) {
       cleaned.deviceType = this.queryModel.deviceType;
     }
-    if (this.queryModel.deviceStatus) {
-      cleaned.deviceStatus = this.queryModel.deviceStatus;
+
+    if (this.queryModel.isBlacklisted !== null) {
+      cleaned.isBlacklisted = this.queryModel.isBlacklisted;
     }
+
     if (this.queryModel.deviceUniqueId?.trim()) {
       cleaned.deviceUniqueId = this.queryModel.deviceUniqueId.trim();
     }
