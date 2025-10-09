@@ -24,6 +24,8 @@ workflow:
   - if: $CI_COMMIT_BRANCH == "telecash/development/prod"
   - if: $CI_COMMIT_BRANCH == "lenden/dev"
     variables: *len-den
+  - if: $CI_COMMIT_BRANCH == "lenden/alpha"
+    variables: *len-den
 
 stages:
 - build

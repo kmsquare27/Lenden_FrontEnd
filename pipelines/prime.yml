@@ -41,19 +41,19 @@ variables:
     - kubectl --context ${HELM_KUBECONTEXT} --namespace ${HELM_NAMESPACE} rollout status deploy ${HELM_IMAGE_KEY} -w
 
 # ================================================================= #
-# Jobs using rules for dynamic tags and environment.                #
+# Jobs using rules for dynamic tags and environment. (dev)          #
 # ================================================================= #
 
-len-den-build:
+len-den-dev-build:
   extends: .build-template
   tags:
-  - len-den-stage-builder
+    - len-den-stage-builder
   variables:
     APP_ENV: dev
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
 
-len-den-scan:
+len-den-dev-scan:
   extends: .scan-template
   tags:
     - len-den-stage-builder
@@ -62,7 +62,7 @@ len-den-scan:
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
 
-len-den-clean-scan:
+len-den-dev-clean-scan:
   extends: .clean-template
   tags:
     - len-den-stage-builder
@@ -71,7 +71,7 @@ len-den-clean-scan:
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
 
-len-den-deploy:
+len-den-dev-deploy:
   extends: .deploy-template
   tags:
     - len-den-stage-builder
@@ -79,3 +79,43 @@ len-den-deploy:
     APP_ENV: dev
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
+
+# ================================================================= #
+# Jobs using rules for dynamic tags and environment. (alpha)        #
+# ================================================================= #
+
+len-den-alpha-build:
+  extends: .build-template
+  tags:
+    - len-den-stage-builder
+  variables:
+    APP_ENV: alpha
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/alpha"'
+
+len-den-alpha-scan:
+  extends: .scan-template
+  tags:
+    - len-den-stage-builder
+  variables:
+    APP_ENV: alpha
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/alpha"'
+
+len-den-alpha-clean-scan:
+  extends: .clean-template
+  tags:
+    - len-den-stage-builder
+  variables:
+    APP_ENV: alpha
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/alpha"'
+
+len-den-alpha-deploy:
+  extends: .deploy-template
+  tags:
+    - len-den-stage-builder
+  variables:
+    APP_ENV: alpha
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/alpha"'
