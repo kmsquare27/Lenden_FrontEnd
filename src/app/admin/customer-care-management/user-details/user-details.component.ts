@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { CustomerCareService } from '../customer-care.service';
 import { Subject, takeUntil } from 'rxjs';
 import { UserDetailsData, UserDetailsResponse } from './user-details-response.interface';
-import { AccountStatus, UserType } from 'src/app/shared/common/common.constant';
+import { AccountStatus, KYCStatus, USER_STATUS, UserType } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { format, isAfter } from 'date-fns';
 
@@ -75,6 +75,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       return 'Show Balance';
     }
     return this.formatBalanceForButton(parseFloat(this.balanceAmount));
+  }
+
+  get isEligibleToShowBalance(): boolean {
+    return !!(this.userDetailsData?.basicInformation &&
+           this.userDetailsData?.basicInformation?.userLevel === KYCStatus.KYC_APPROVED);
   }
 
   // Format balance with abbreviations (K, L, M, B, T) for large numbers
@@ -277,6 +282,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
+    if (!this.isEligibleToShowBalance) {
+      this.alertService.showWarningMessage('Balance information is available only for KYC Approved users.');
+      return;
+    }
+
     if (this.balanceTimeout) {
       clearTimeout(this.balanceTimeout);
       this.balanceTimeout = null;
@@ -320,7 +330,8 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   get suspendButtonLabel(): string {
-    if (this.userDetailsData?.basicInformation && [this.accountStatus.ACCOUNT_TEMPORARY_BLOCK, this.accountStatus.ACCOUNT_CLOSED].includes(this.userDetailsData.basicInformation.accountStatus)) {
+    if (this.userDetailsData?.basicInformation &&
+      [this.accountStatus.ACCOUNT_CLOSED].includes(this.userDetailsData.basicInformation.accountStatus)) {
       return 'Activate Account';
     }
 
@@ -334,12 +345,9 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.isSubmittingSuspend = true;
 
-    const newStatus = this.userDetailsData?.basicInformation && this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_CLOSED ? this.accountStatus.ACTIVE : this.accountStatus.ACCOUNT_TEMPORARY_BLOCK;
-    const payload = {
-      accountStatus: newStatus,
-      reason: this.suspendReason.trim()
-    };
-
+    const newStatus = this.userDetailsData?.basicInformation &&
+    this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_CLOSED ?
+    this.accountStatus.ACTIVE : this.accountStatus.ACCOUNT_CLOSED;
 
     const action = newStatus === this.accountStatus.ACTIVE ? 'ACTIVATE' : 'SUSPEND';
     // Prepare data for temp request service
@@ -385,10 +393,16 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   changeStatus(): void {
+    const notEligibleToChangeStatus = !this.isAccountBlocked() && this.isAccountSuspended();
+
+    if (notEligibleToChangeStatus) {
+      this.alertService.showWarningMessage('Cannot change status of an account that is suspended. Please activate the account first.');
+      return;
+    }
+
     this.showChangeStatusDialog = true;
     this.changeStatusReason = '';
     this.unlockDate = null;
-    // Set minimum date to tomorrow
     this.minDate = new Date();
     this.minDate.setDate(this.minDate.getDate() + 1);
   }
@@ -410,6 +424,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   isAccountBlocked(): boolean {
     return !!(this.userDetailsData?.basicInformation &&
            this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_TEMPORARY_BLOCK);
+  }
+
+  isAccountSuspended(): boolean {
+    return !!(this.userDetailsData?.basicInformation &&
+           this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_CLOSED);
   }
 
   onChangeStatusDialogSubmit(): void {
@@ -463,13 +482,6 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
     const remarksDetails = 'User Account ' + (this.isAccountBlocked() ? 'Unblocking' : 'Blocking') + ' | Reason: ' + this.changeStatusReason.trim() + (payload.unlockDate ? ' | Unlock Date: ' + payload.unlockDate : '') + ' | Timestamp: ' + new Date().toISOString();
 
-    // const remarksDetails = {
-    //   action: this.isAccountBlocked() ? 'User Account Unblocking' : 'User Account Blocking',
-    //   userIdentity: this.userId,
-    //   remarks: this.changeStatusReason.trim(),
-    //   timestamp: new Date().toISOString(),
-    //   ...(payload.unlockDate && { unlockDate: payload.unlockDate })
-    // };
 
     const apiCall = this.isAccountBlocked()
       ? this.customerCareService.unblockUser(this.userId, data, displayData, remarksDetails)
@@ -478,20 +490,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     apiCall.pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
-          if (response && response.responseCode === 'S100000') {
-            // // Update the local user details - refresh the entire user details
-            // this.loadUserDetails();
-
-            // // Close dialog and reset form
-            // this.showChangeStatusDialog = false;
-            // this.changeStatusReason = '';
-            // this.unlockDate = null;
-
-            // Show success message
+          if (response && response.body.responseCode === 'S100000') {
             const actionText = this.isAccountBlocked() ? 'unblocking' : 'blocking';
             this.alertService.showSuccessMessage(`Account ${actionText} request submitted successfully`);
           } else {
-            this.alertService.showResponseAlert(response?.responseCode || 'E000106', response?.responseMessage);
+            this.alertService.showResponseAlert(response?.body.responseCode || 'E000106', response?.body.responseMessage);
           }
           this.isSubmittingChangeStatus = false;
         },
@@ -509,6 +512,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   showWalletBalances(): void {
+    if (!this.isEligibleToShowBalance) {
+      this.alertService.showWarningMessage('Wallet balance information is available only for KYC Approved users.');
+      return;
+    }
+
     // If data is already loaded (from Show Balance button), just show the modal
     if (this.walletBalances.length > 0 || this.cbsAccountBalance > 0) {
       this.showWalletBalancesModal = true;

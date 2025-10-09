@@ -47,12 +47,9 @@
           [disabled]="isLoading" (click)="sendAuthCode()"></button> -->
         <button pButton type="button"
           [ngClass]="{
-            'p-button-primary' : userDetailsData &&
-            (userDetailsData.basicInformation?.accountStatus === accountStatus.ACCOUNT_CLOSED ||
-            userDetailsData.basicInformation?.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK),
-            'p-button-danger' : userDetailsData &&
-            !(userDetailsData.basicInformation?.accountStatus === accountStatus.ACCOUNT_CLOSED ||
-            userDetailsData.basicInformation?.accountStatus === accountStatus.ACCOUNT_TEMPORARY_BLOCK)
+            'p-button-primary': userDetailsData && userDetailsData.basicInformation?.accountStatus === accountStatus.ACCOUNT_CLOSED,
+            'p-button-danger': userDetailsData && userDetailsData.basicInformation?.accountStatus !== accountStatus.ACCOUNT_CLOSED,
+            'p-button-secondary': !userDetailsData || !userDetailsData.basicInformation?.accountStatus
           }" class="p-button-outlined !rounded-lg"
           [label]="suspendButtonLabel" [disabled]="isLoading || !userDetailsData || !userDetailsData.basicInformation?.accountStatus"
           (click)="suspendAccount()"></button>
