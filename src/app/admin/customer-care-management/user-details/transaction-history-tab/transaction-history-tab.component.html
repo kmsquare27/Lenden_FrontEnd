@@ -27,13 +27,13 @@
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
-        <th>Wallet No.</th>
         <th>Transaction Reference</th>
         <th>Journal Entry Reference</th>
         <th>Feature</th>
         <th>Sender</th>
         <th>Sender Account</th>
         <th>Receiver</th>
+        <th>Receiver Account</th>
         <th>Status</th>
         <th class="text-center">Amount</th>
         <th class="text-center">Charge</th>
@@ -47,7 +47,6 @@
     <ng-template pTemplate="body" let-transaction let-i="rowIndex">
       <tr>
         <td>{{ i + 1 }}</td>
-        <td>{{ transaction?.userIdentity || '--' }}</td>
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="transaction?.transactionRef" [truncateLength]="30"></span>
         </td>
@@ -68,9 +67,10 @@
           </div>
         </td>
         <td class="min-w-[150px]">
-          <div class="text-sm">
-            <div>{{ transaction?.receiverName || transaction?.toWalletAccount || '--' }}</div>
-          </div>
+            <div class="text-sm">{{ transaction?.receiverName || '--' }}</div>
+        </td>
+        <td class="min-w-[150px]">
+            <div class="text-sm">{{ transaction?.toWalletAccount || '--' }}</div>
         </td>
         <td class="min-w-[180px]">
           <span [ngClass]="getStatusClasses(transaction?.transactionStatus)"
