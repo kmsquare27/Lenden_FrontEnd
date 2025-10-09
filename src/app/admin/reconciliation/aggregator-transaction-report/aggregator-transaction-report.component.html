@@ -254,6 +254,17 @@
     <div class="col-12 form-container">
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label htmlFor="billerid">Biller ID</label>
+          <input
+            pInputText
+            placeholder="Filter by biller ID"
+            id="billerid"
+            type="text"
+            [(ngModel)]="queryModel.billerid"
+            (ngModelChange)="queryModel.billerid = $event.trim()"
+          />
+        </div>
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="fromWalletAccount">From Account</label>
           <input
             pInputText
