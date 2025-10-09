@@ -15,7 +15,9 @@ import {
   KycDetailsData,
   KycInfoData
 } from './kyc-info-tab.interfaces';
-import { KYC_STATUS_MAP, KycStatus } from '../../../customer/customer.model';const ITEMS_PER_PAGE = 10;
+import { KYC_STATUS_MAP, KycStatus } from '../../../customer/customer.model';
+
+const ITEMS_PER_PAGE = 10;
 
 class KycFilter extends QueryModel {
   constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
@@ -143,17 +145,17 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
   getKycStatusClass(userLevel: number): string {
     switch (userLevel) {
       case 3: // KYC_APPROVED
-        return 'bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium';
+        return 'bg-green-100 text-green-800';
       case 2: // KYC_SUBMITTED
-        return 'bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium';
+        return 'bg-blue-100 text-blue-800';
       case 1: // KYC_NOT_SUBMITTED
-        return 'bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium';
+        return 'bg-yellow-100 text-yellow-800';
       case 4: // KYC_REJECTED
-        return 'bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium';
+        return 'bg-red-100 text-red-800';
       case 5: // KYC_REVERTED
-        return 'bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs font-medium';
+        return 'bg-orange-100 text-orange-800';
       default:
-        return 'bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs font-medium';
+        return 'bg-gray-100 text-gray-800';
     }
   }
 
@@ -179,7 +181,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
     }
 
     // Fallback for unknown userLevel
-    return 'Unknown';
+    return '--';
   }
 
   viewImage(imageUrl: string): void {

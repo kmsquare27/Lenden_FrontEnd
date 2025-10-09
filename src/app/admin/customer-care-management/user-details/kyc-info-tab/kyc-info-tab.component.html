@@ -445,7 +445,8 @@
             <!-- KYC Status -->
             <div class="flex justify-between items-center px-3 py-2">
               <span class="text-gray-700">KYC Status</span>
-              <span [class]="getKycStatusClass(kycData.ekycData?.userLevel || 0)">
+              <span [ngClass]="getKycStatusClass(kycData.ekycData?.userLevel || 0)"
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
                 {{ getKycStatusText(kycData.ekycData?.userLevel || 0) }}
               </span>
             </div>
@@ -668,7 +669,7 @@
                 <td>
                     <div class="flex space-x-2">
                       <button pButton type="button"
-                              class="p-button-sm p-button-text p-button-plain"
+                              class="p-button-sm p-button-rounded p-button-secondary p-button-text p-button-raised"
                               [icon]="isDetailsLoading ? 'pi pi-spin pi-spinner' : 'pi pi-eye'"
                               pTooltip="View Details"
                               tooltipPosition="top"
