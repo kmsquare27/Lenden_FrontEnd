@@ -331,7 +331,7 @@ export class CustomerCareService {
       remarksDetails,
       url: `/api/v1/${this.resourceUrl}/update/account-status/${userIdentity}`,
       actionType: ActionTypeEnum.POST,
-      featureCode: FeatureCodeEnum.UPDATE_CUSTOMER_STATUS,
+      featureCode: FeatureCodeEnum.UPDATE_USER_ACCOUNT_STATUS,
       remarks: 'Update request of user account status from customer care management.',
     };
     return this.tempRequestService.makeRequest(payload);
