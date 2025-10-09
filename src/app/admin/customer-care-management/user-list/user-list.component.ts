@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { UserListItem } from './user-list.interface';
 import { KYC_STATUS_MAP, KycStatus } from '../../customer/customer.model';
+import { Table } from 'primeng/table';
 
 @Component({
   selector: 'app-user-list',
@@ -8,6 +9,8 @@ import { KYC_STATUS_MAP, KycStatus } from '../../customer/customer.model';
   styleUrls: ['./user-list.component.scss']
 })
 export class UserListComponent implements OnInit {
+  @ViewChild('dataTable') dataTable!: Table;
+
   @Input() userList: UserListItem[] = [];
   @Input() totalSize: number = 0;
   @Input() pageSize: number = 0;
@@ -24,6 +27,13 @@ export class UserListComponent implements OnInit {
 
   onViewDetails(event: any, user: UserListItem) {
     this.viewDetails.emit({ event, user });
+  }
+
+  resetPagination() {
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+      this.dataTable.rows = this.pageSize;
+    }
   }
 
     getKycStatusText(userLevel: string): string {
