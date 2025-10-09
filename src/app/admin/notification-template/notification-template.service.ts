@@ -176,4 +176,11 @@ export class NotificationTemplateService {
       responseType: 'blob',
     });
   }
+
+  getDynamicReport(reportCode: string): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'report/dynamic-report/list'
+    );
+    return this.http.get(`${resourceUrl}?reportCode=${reportCode}`);
+  }
 }
