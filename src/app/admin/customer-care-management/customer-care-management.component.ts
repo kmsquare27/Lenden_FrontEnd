@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { Router } from '@angular/router';
 import { addDays } from 'date-fns';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -13,6 +13,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ICustomerCareQueryModel } from './customer-care-management-query.interface';
 import { CustomerCareQueryModel } from './customer-care-management-query.model';
 import { CustomerCareService } from './customer-care.service';
+import { UserListComponent } from './user-list/user-list.component';
 
 @Component({
   selector: 'app-customer-care-management',
@@ -21,6 +22,8 @@ import { CustomerCareService } from './customer-care.service';
   encapsulation: ViewEncapsulation.None,
 })
 export class CustomerCareManagementComponent implements OnInit, OnDestroy {
+  @ViewChild(UserListComponent) userListComponent!: UserListComponent;
+
   userTypes: { label: string; value: UserType | null }[] = [
     { label: 'ALL TYPES', value: null },
     ...getUserTypesAsOptions([UserType.SELF, UserType.ADMIN]),
@@ -215,6 +218,11 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     this.queryModel.pageNumber = 0;
     this.queryModel.pageSize = 10;
 
+    // Reset table pagination to first page
+    if (this.userListComponent) {
+      this.userListComponent.resetPagination();
+    }
+
     this.getUserList(false); // Force fresh data for new search
     this.hasSearchResults = true;
 
@@ -244,26 +252,14 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     // Clear cache for fresh filtered data
     this.customerService.clearUserListCache();
 
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      if (this.queryModel.fromDate instanceof Date) {
-        this.queryModel.fromDate = this.commonService.formatDate(
-          this.queryModel.fromDate
-        );
-      }
-      if (this.queryModel.toDate instanceof Date) {
-        this.queryModel.toDate = this.commonService.formatDate(
-          this.queryModel.toDate
-        );
-      }
-    }
-
-    if (this.queryModel.dob && this.queryModel.dob instanceof Date) {
-      this.queryModel.dob = this.commonService.formatDate(this.queryModel.dob);
-    }
-
     // Reset pagination for new filter results
     this.queryModel.pageNumber = 0;
     this.queryModel.pageSize = 10;
+
+    // Reset table pagination to first page
+    if (this.userListComponent) {
+      this.userListComponent.resetPagination();
+    }
 
     this.getUserList(false); // Force fresh data for filters
     this.hasSearchResults = true; // Ensure results display is activated
@@ -280,9 +276,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.applyFilter();
-
-    // Store the applied advance filters for display
+    // Store the applied advance filters for display BEFORE formatting dates
     this.appliedAdvanceFilters = {
       userLevel: this.queryModel.userLevel,
       nid: this.queryModel.nid,
@@ -291,6 +285,8 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
       toDate: this.queryModel.toDate,
       businessName: this.queryModel.businessName
     };
+
+    this.applyFilter();
 
     // Mark advance filters as applied and show active filters above table
     this.advanceFiltersApplied = true;
@@ -391,8 +387,22 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     // Only use cache if there are search criteria
     const shouldUseCache = useCache && this.hasSearchCriteria(this.queryModel);
 
+    // Create a copy of queryModel for API call and format dates without affecting the original
+    const apiQueryModel = { ...this.queryModel };
+
+    // Format dates for API call
+    if (apiQueryModel.fromDate && apiQueryModel.fromDate instanceof Date) {
+      apiQueryModel.fromDate = this.commonService.formatDate(apiQueryModel.fromDate);
+    }
+    if (apiQueryModel.toDate && apiQueryModel.toDate instanceof Date) {
+      apiQueryModel.toDate = this.commonService.formatDate(apiQueryModel.toDate);
+    }
+    if (apiQueryModel.dob && apiQueryModel.dob instanceof Date) {
+      apiQueryModel.dob = this.commonService.formatDate(apiQueryModel.dob);
+    }
+
     this.customerService
-      .getUserList(this.queryModel, shouldUseCache)
+      .getUserList(apiQueryModel, shouldUseCache)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res) => {

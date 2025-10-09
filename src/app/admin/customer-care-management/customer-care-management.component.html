@@ -26,55 +26,55 @@
     <div class="flex items-start justify-between">
       <div class="flex-1">
         <div class="flex items-center mb-2">
-          <i class="pi pi-filter text-gray-600 mr-2"></i>
+          <i class="pi pi-filter text-primary mr-2 text-sm"></i>
           <h6 class="text-sm font-semibold text-gray-700 mb-0">Active Filters</h6>
         </div>
         <div class="flex flex-wrap gap-2">
 
           <!-- User Type Filter -->
           <div *ngIf="queryModel.userType !== null && queryModel.userType !== undefined"
-               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">User Type:</span>
             <span class="font-medium text-primary">{{ getUserTypeLabel(queryModel.userType) }}</span>
           </div>
 
           <!-- Phone Number Filter -->
           <div *ngIf="queryModel.userIdentity"
-               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">Phone:</span>
             <span class="font-medium text-primary">{{ queryModel.userIdentity }}</span>
           </div>
 
           <div *ngIf="appliedAdvanceFilters.businessName"
-               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">Business Name:</span>
             <span class="font-medium text-primary">{{ appliedAdvanceFilters.businessName }}</span>
           </div>
 
           <!-- KYC Status Filter -->
           <div *ngIf="appliedAdvanceFilters.userLevel !== null && appliedAdvanceFilters.userLevel !== undefined"
-               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">KYC Status:</span>
             <span class="font-medium text-primary">{{ getKYCStatusLabel(appliedAdvanceFilters.userLevel) }}</span>
           </div>
 
           <!-- NID Filter -->
           <div *ngIf="appliedAdvanceFilters.nid"
-               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">NID:</span>
             <span class="font-medium text-primary">{{ appliedAdvanceFilters.nid }}</span>
           </div>
 
           <!-- Date of Birth Filter -->
           <div *ngIf="appliedAdvanceFilters.dob"
-               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">Date of Birth:</span>
             <span class="font-medium text-primary">{{ appliedAdvanceFilters.dob | date:'dd/MM/yyyy' }}</span>
           </div>
 
           <!-- Date Range Filter -->
           <div *ngIf="appliedAdvanceFilters.fromDate || appliedAdvanceFilters.toDate"
-               class="inline-flex items-center bg-primary-50 text-xs px-2.5 py-1 rounded-full">
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
             <span class="font-medium mr-1">Date Range:</span>
             <span class="font-medium text-primary">
               {{ appliedAdvanceFilters.fromDate ? (appliedAdvanceFilters.fromDate | date:'dd/MM/yyyy') : 'Start' }}
@@ -89,9 +89,9 @@
       <!-- Clear Filters Button -->
       <button type="button"
               pButton
-              class="p-button-text p-button-sm p-button-danger !rounded-lg ml-3"
-              icon="pi pi-times"
-              pTooltip="Clear all filters"
+              class="p-button-danger p-button-sm p-button-outlined !rounded-lg"
+              icon="pi pi-undo"
+              pTooltip="Reset filters"
               tooltipPosition="left"
               (click)="onClearAllFilters()">
       </button>
