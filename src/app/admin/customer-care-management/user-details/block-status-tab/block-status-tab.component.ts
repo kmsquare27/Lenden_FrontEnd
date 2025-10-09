@@ -158,12 +158,24 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
     }
 
     this.queryModel.pageNumber = 0;
+    
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+    
     this.loadAccountStatusHistory();
     op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event): void {
     this.queryModel = new AccountStatusHistoryFilter(0, ITEMS_PER_PAGE);
+    
+    // Reset the table pagination
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+    
     this.loadAccountStatusHistory();
     op.hide();
   }

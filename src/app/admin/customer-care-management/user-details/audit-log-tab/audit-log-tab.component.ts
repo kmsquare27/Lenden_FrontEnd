@@ -175,12 +175,24 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     }
 
     this.queryModel.pageNumber = 0;
+    
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+    
     this.loadAuditLogHistory();
     op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event): void {
     this.queryModel = new AuditLogFilter(0, ITEMS_PER_PAGE);
+    
+    // Reset the table pagination
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+    
     this.loadAuditLogHistory();
     op.hide();
   }

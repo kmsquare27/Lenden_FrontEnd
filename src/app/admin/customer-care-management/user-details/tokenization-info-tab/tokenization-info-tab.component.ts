@@ -1,10 +1,11 @@
-import { Component, Input, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { Table } from 'primeng/table';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -14,6 +15,8 @@ const ITEMS_PER_PAGE = 10;
   styleUrls: ['./tokenization-info-tab.component.scss']
 })
 export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
+  @ViewChild('dataTable') dataTable!: Table;
+  
   @Input() userIdentity: string = '';
   @Input() userDetails: any = {};
   @Input() isLoading: boolean = false;
@@ -142,6 +145,12 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
     }
 
     this.pageNumber = 0;
+    
+    // Reset the table pagination to page 1
+    if (this.dataTable) {
+      this.dataTable.first = 0;
+    }
+    
     this.loadTokenizationInfo();
     op.hide();
   }
@@ -154,6 +163,12 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
       toDate: null
     };
     this.pageNumber = 0;
+    
+    // Reset the table pagination
+    if (this.dataTable) {
+      this.dataTable.reset();
+    }
+    
     this.loadTokenizationInfo();
     op.hide();
   }
