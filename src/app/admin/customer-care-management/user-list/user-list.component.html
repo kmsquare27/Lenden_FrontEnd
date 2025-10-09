@@ -42,7 +42,7 @@
           <td class="min-w-[120px]">
             <span [ngClass]="getKycStatusClasses(user.userLevel)"
               class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-              {{ user.userLevel || '--' }}
+              {{ getKycStatusText(user.userLevel) }}
             </span>
           </td>
           <td class="min-w-[150px]">

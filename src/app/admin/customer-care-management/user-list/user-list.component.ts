@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { UserListItem } from './user-list.interface';
+import { KYC_STATUS_MAP, KycStatus } from '../../customer/customer.model';
 
 @Component({
   selector: 'app-user-list',
@@ -24,6 +25,27 @@ export class UserListComponent implements OnInit {
   onViewDetails(event: any, user: UserListItem) {
     this.viewDetails.emit({ event, user });
   }
+
+    getKycStatusText(userLevel: string): string {
+      if (userLevel) {
+        switch (userLevel) {
+          case KycStatus.KYC_NOT_SUBMITTED:
+            return 'Not Submitted';
+          case KycStatus.KYC_SUBMITTED:
+            return 'Submitted';
+          case KycStatus.KYC_APPROVED:
+            return 'Approved';
+          case KycStatus.KYC_REJECTED:
+            return 'Rejected';
+          case KycStatus.KYC_REVERTED:
+            return 'Reverted';
+          default:
+            return '--';
+        }
+      }
+
+      return '--';
+    }
 
   getKycStatusClasses(userLevel: string): string {
     switch (userLevel) {
