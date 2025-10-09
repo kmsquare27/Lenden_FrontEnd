@@ -16,7 +16,7 @@ const ITEMS_PER_PAGE = 10;
 })
 export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
   @ViewChild('dataTable') dataTable!: Table;
-  
+
   @Input() userIdentity: string = '';
   @Input() userDetails: any = {};
   @Input() isLoading: boolean = false;
@@ -145,12 +145,12 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
     }
 
     this.pageNumber = 0;
-    
+
     // Reset the table pagination to page 1
     if (this.dataTable) {
       this.dataTable.first = 0;
     }
-    
+
     this.loadTokenizationInfo();
     op.hide();
   }
@@ -163,12 +163,12 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
       toDate: null
     };
     this.pageNumber = 0;
-    
+
     // Reset the table pagination
     if (this.dataTable) {
       this.dataTable.reset();
     }
-    
+
     this.loadTokenizationInfo();
     op.hide();
   }
