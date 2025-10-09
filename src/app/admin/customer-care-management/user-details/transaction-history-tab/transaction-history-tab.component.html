@@ -153,31 +153,31 @@
       </div>
 
       <div class="flex flex-col">
-        <label>Sender</label>
-        <input pInputText placeholder="Sender Wallet No" type="text"
-          maxlength="50" [(ngModel)]="queryModel.senderWalletNo"
+        <label>Sender Account</label>
+        <input pInputText pKeyFilter="int" placeholder="Sender Account" type="text"
+          maxlength="50" [ngModel]="queryModel.senderWalletNo"
           (ngModelChange)="onFieldChange($event, 'senderWalletNo')" class="w-100">
       </div>
 
       <div class="flex flex-col">
-        <label>Receiver</label>
-        <input pInputText placeholder="Receiver Wallet No" type="text"
-          maxlength="50" [(ngModel)]="queryModel.receiverWalletNo"
+        <label>Receiver Account</label>
+        <input pInputText pKeyFilter="int" placeholder="Receiver Account" type="text"
+          maxlength="50" [ngModel]="queryModel.receiverWalletNo"
           (ngModelChange)="onFieldChange($event, 'receiverWalletNo')" class="w-100">
       </div>
 
       <div class="flex flex-col">
         <label>Transaction Reference No</label>
         <input pInputText placeholder="Transaction Reference No" type="text"
-          maxlength="50" [(ngModel)]="queryModel.transactionRefNo"
+          maxlength="80" [(ngModel)]="queryModel.transactionRefNo"
           (ngModelChange)="onFieldChange($event, 'transactionRefNo')" class="w-100">
       </div>
 
       <div class="flex flex-col">
         <label>Transaction Amount</label>
-        <input pInputText placeholder="Transaction Amount" type="number"
-          [(ngModel)]="queryModel.amount"
-          (ngModelChange)="queryModel.amount = $event.trim()" class="w-100">
+        <input pInputText pKeyFilter="money" placeholder="Transaction Amount" type="number"
+          [ngModel]="queryModel.amount"
+          (ngModelChange)="queryModel.amount = $event.trim()" maxlength="100" class="w-100">
       </div>
 
       <div class="flex flex-col">
