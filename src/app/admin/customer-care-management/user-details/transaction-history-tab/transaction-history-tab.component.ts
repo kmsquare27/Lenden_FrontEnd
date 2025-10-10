@@ -19,6 +19,7 @@ class TransactionHistoryFilter extends QueryModel {
   fromDate?: any | null = null;
   toDate?: any | null = null;
   transactionCategoryCode?: any | null = null;
+  transactionCategoryName?: string | null = null;
   transactionFeatureCode?: any | null = null;
   senderWalletNo?: any | null = null;
   receiverWalletNo?: any | null = null;
@@ -50,6 +51,11 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
   hasError: boolean = false;
   errorMessage: string = '';
   private isResetting = false; // Add this flag like aggregator component
+
+  // Date validation properties following userlist pattern
+  today: Date = new Date();
+  maxTodate: Date = new Date();
+  minTodate: Date = new Date();
 
   // Query model for filtering and pagination
   queryModel: TransactionHistoryFilter = new TransactionHistoryFilter();
@@ -92,7 +98,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
 
 
-  loadTransactionHistory(): void {
+  loadTransactionHistory(customQueryModel?: any): void {
     if (!this.userIdentity) {
       return;
     }
@@ -101,8 +107,8 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     this.hasError = false;
     this.errorMessage = '';
 
-    // Clean query model by removing null/empty values
-    const queryParams = this.cleanQueryModel();
+    // Use custom query model if provided, otherwise clean the default query model
+    const queryParams = customQueryModel ? this.cleanQueryModel(customQueryModel) : this.cleanQueryModel();
 
     this.customerCareService
       .getTransactionHistory(this.userIdentity, queryParams)
@@ -140,13 +146,14 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
   private hasFilterValues(): boolean {
     return !!(this.queryModel.fromDate ||
               this.queryModel.toDate ||
+              this.queryModel.transactionCategoryName ||
               this.queryModel.transactionCategoryCode ||
               this.queryModel.transactionFeatureCode ||
-              this.queryModel.senderWalletNo?.toString().trim() ||
-              this.queryModel.receiverWalletNo?.toString().trim() ||
-              this.queryModel.amount?.toString().trim() ||
+              this.queryModel.senderWalletNo ||
+              this.queryModel.receiverWalletNo ||
+              this.queryModel.amount ||
               this.queryModel.userType ||
-              this.queryModel.transactionRefNo?.trim() ||
+              this.queryModel.transactionRefNo ||
               this.queryModel.transactionStatus);
   }
 
@@ -158,52 +165,56 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  private cleanQueryModel(): any {
+  private cleanQueryModel(queryModel = this.queryModel): any {
     const cleaned: any = {
-      pageNumber: this.queryModel.pageNumber, // API expects 0-based pageNumber (no conversion needed)
-      pageSize: this.queryModel.pageSize,
-      sortBy: this.queryModel.sortBy,
-      sortOrder: this.queryModel.sortOrder
+      pageNumber: queryModel.pageNumber, // API expects 0-based pageNumber (no conversion needed)
+      pageSize: queryModel.pageSize,
+      sortBy: queryModel.sortBy,
+      sortOrder: queryModel.sortOrder
     };
 
-    if (this.queryModel.fromDate) {
-      cleaned.fromDate = this.queryModel.fromDate;
+    if (queryModel.fromDate) {
+      cleaned.fromDate = queryModel.fromDate;
     }
 
-    if (this.queryModel.toDate) {
-      cleaned.toDate = this.queryModel.toDate;
+    if (queryModel.toDate) {
+      cleaned.toDate = queryModel.toDate;
     }
 
-    if (this.queryModel.transactionCategoryCode) {
-      cleaned.transactionCategoryCode = this.queryModel.transactionCategoryCode;
+    if (queryModel.transactionCategoryCode) {
+      cleaned.transactionCategoryCode = queryModel.transactionCategoryCode;
     }
 
-    if (this.queryModel.transactionFeatureCode) {
-      cleaned.transactionFeatureCode = this.queryModel.transactionFeatureCode;
+    if (queryModel.transactionCategoryName) {
+      cleaned.transactionCategoryName = queryModel.transactionCategoryName;
     }
 
-    if (this.queryModel.senderWalletNo?.toString().trim()) {
-      cleaned.senderWalletNo = this.queryModel.senderWalletNo;
+    if (queryModel.transactionFeatureCode) {
+      cleaned.transactionFeatureCode = queryModel.transactionFeatureCode;
     }
 
-    if (this.queryModel.receiverWalletNo?.toString().trim()) {
-      cleaned.receiverWalletNo = this.queryModel.receiverWalletNo;
+    if (queryModel.senderWalletNo?.toString().trim()) {
+      cleaned.senderWalletNo = queryModel.senderWalletNo;
     }
 
-    if (this.queryModel.amount?.toString().trim()) {
-      cleaned.amount = this.queryModel.amount;
+    if (queryModel.receiverWalletNo?.toString().trim()) {
+      cleaned.receiverWalletNo = queryModel.receiverWalletNo;
     }
 
-    if (this.queryModel.userType) {
-      cleaned.userType = this.queryModel.userType;
+    if (queryModel.amount?.toString().trim()) {
+      cleaned.amount = queryModel.amount;
     }
 
-    if (this.queryModel.transactionRefNo?.trim()) {
-      cleaned.transactionRefNo = this.queryModel.transactionRefNo.trim();
+    if (queryModel.userType) {
+      cleaned.userType = queryModel.userType;
     }
 
-    if (this.queryModel.transactionStatus) {
-      cleaned.transactionStatus = this.queryModel.transactionStatus;
+    if (queryModel.transactionRefNo?.trim()) {
+      cleaned.transactionRefNo = queryModel.transactionRefNo.trim();
+    }
+
+    if (queryModel.transactionStatus) {
+      cleaned.transactionStatus = queryModel.transactionStatus;
     }
 
     return cleaned;
@@ -215,17 +226,15 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Handle date formatting if dates are provided
-    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
+    // Create a copy of queryModel for API call and format dates without affecting the original
+    const apiQueryModel = { ...this.queryModel };
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : null;
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : null;
+    // Format dates for API call following userlist pattern
+    if (apiQueryModel.fromDate && apiQueryModel.fromDate instanceof Date) {
+      apiQueryModel.fromDate = this.commonService.formatDate(apiQueryModel.fromDate);
+    }
+    if (apiQueryModel.toDate && apiQueryModel.toDate instanceof Date) {
+      apiQueryModel.toDate = this.commonService.formatDate(apiQueryModel.toDate);
     }
 
     // Reset pagination when filtering
@@ -237,7 +246,8 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       this.dataTable.first = 0;
     }
 
-    this.loadTransactionHistory();
+    // Pass the formatted apiQueryModel for the API call
+    this.loadTransactionHistory(apiQueryModel);
     if (op) {
       op.hide();
     }
@@ -252,6 +262,10 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     // Follow aggregator component pattern
     this.isResetting = true;
     this.queryModel = new TransactionHistoryFilter();
+
+    // Reset date validation properties
+    this.resetCalenders();
+
     this.loadTransactionHistory();
 
     if (this.dataTable) {
@@ -445,6 +459,27 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       console.error('Error parsing dynamic details:', error);
       return [];
     }
+  }
+
+  // Date validation methods following userlist pattern
+  setMaxToDate() {
+    const value = this.queryModel.fromDate;
+    this.queryModel.toDate = null;
+
+    if (!value) {
+      return;
+    }
+
+    let nextNumberDays = this.today;
+    this.maxTodate = new Date(nextNumberDays);
+    this.minTodate = new Date(value);
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.maxTodate = new Date();
+    this.minTodate = new Date();
   }
 
 }
