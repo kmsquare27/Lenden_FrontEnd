@@ -86,7 +86,7 @@ import { LayoutService } from './service/app.layout.service';
         [state]="item.state"
         [queryParams]="item.queryParams"
         [attr.target]="item.target"
-        class="flex items-center px-6 py-2 text-white hover:text-white hover:bg-[#2674ce4f] transition-all duration-200 cursor-pointer ml-4 rounded-[8px] mx-2 active-route-bg"
+        class="flex items-center mb-1 px-6 py-2 text-white hover:text-white hover:bg-[#2674ce4f] transition-all duration-200 cursor-pointer ml-4 rounded-[8px] mx-2 active-route-bg"
         tabindex="0"
         pRipple
       >
@@ -158,6 +158,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
   active: boolean = false;
   hasScrolled: boolean = false;
+  private scrollAnimationId: number | null = null;
 
   @HostBinding('class.search-mode')
   get searchMode() {
@@ -218,9 +219,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
     // Simple scroll trigger for page refresh scenarios
     if (this.root) {
-      setTimeout(() => {
-        this.scrollToActiveMenuItem();
-      }, 2000);
+      this.triggerScrollToActive();
     }
   }
 
@@ -269,7 +268,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
         // Simple scroll trigger
         if (this.root) {
-          setTimeout(() => this.scrollToActiveMenuItem(), 1000);
+          this.triggerScrollToActive();
         }
       });
   }
@@ -292,11 +291,24 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
 
 
+  private triggerScrollToActive(): void {
+    // Cancel any pending scroll animation
+    if (this.scrollAnimationId) {
+      cancelAnimationFrame(this.scrollAnimationId);
+    }
+
+    // Use requestAnimationFrame for optimal timing
+    this.scrollAnimationId = requestAnimationFrame(() => {
+      this.scrollToActiveMenuItem();
+      this.scrollAnimationId = null;
+    });
+  }
+
   private scrollToActiveMenuItem(): void {
     // Simple scroll implementation - only execute once per component
     if (!this.root || this.hasScrolled) return;
 
-    setTimeout(() => {
+    try {
       const activeElement = document.querySelector('a.active-route');
       if (activeElement) {
         // Check if element is already within viewport
@@ -310,8 +322,22 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
           block: 'center'
         });
         this.hasScrolled = true;
+      } else {
+        // Retry once if element not found
+        requestAnimationFrame(() => {
+          const retryElement = document.querySelector('a.active-route');
+          if (retryElement && !this.isElementInViewport(retryElement)) {
+            retryElement.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            });
+            this.hasScrolled = true;
+          }
+        });
       }
-    }, 1000);
+    } catch (error) {
+      console.warn('Error during scroll to active menu item:', error);
+    }
   }
 
   private isElementInViewport(element: Element): boolean {
@@ -412,6 +438,11 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    // Clean up animation frame
+    if (this.scrollAnimationId) {
+      cancelAnimationFrame(this.scrollAnimationId);
+    }
+
     this.menuSourceSubscription?.unsubscribe();
     this.menuResetSubscription?.unsubscribe();
     this.routerSubscription?.unsubscribe();

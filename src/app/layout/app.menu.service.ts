@@ -1,14 +1,15 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { MenuChangeEvent } from './api/menuchangeevent';
 
 @Injectable({
     providedIn: 'root'
 })
-export class MenuService {
+export class MenuService implements OnDestroy {
 
     private menuSource = new Subject<MenuChangeEvent>();
     private resetSource = new Subject();
+    private scrollAnimationId: number | null = null;
 
     menuSource$ = this.menuSource.asObservable();
     resetSource$ = this.resetSource.asObservable();
@@ -23,47 +24,62 @@ export class MenuService {
 
     // Method to trigger scroll to active menu item
     scrollToActiveItem() {
-        // Wait a bit for DOM to be ready, then scroll
-        setTimeout(() => {
-            this.performScrollToActive();
-        }, 200);
+        // Cancel any pending scroll animation to prevent memory leaks
+        if (this.scrollAnimationId) {
+            cancelAnimationFrame(this.scrollAnimationId);
+        }
 
-        // Also try again after a longer delay for safety
-        setTimeout(() => {
+        // Use requestAnimationFrame for optimal timing
+        this.scrollAnimationId = requestAnimationFrame(() => {
             this.performScrollToActive();
-        }, 1000);
+            this.scrollAnimationId = null; // Clear reference after execution
+        });
     }
 
     private performScrollToActive() {
-        // Find active menu item
-        const activeElement = document.querySelector('a.active-route') ||
-                             document.querySelector('.router-link-active');
+        try {
+            // Find active menu item
+            const activeElement = document.querySelector('a.active-route') ||
+                                 document.querySelector('.router-link-active');
 
-        if (activeElement) {
-            const sidebar = document.querySelector('.layout-sidebar');
-            if (sidebar) {
-                const sidebarRect = sidebar.getBoundingClientRect();
-                const elementRect = activeElement.getBoundingClientRect();
-
-                // Check if element is visible
-                const isVisible = elementRect.top >= sidebarRect.top &&
-                                 elementRect.bottom <= sidebarRect.bottom;
-
-                if (!isVisible) {
-                    // Calculate scroll position
-                    const elementOffsetTop = activeElement.getBoundingClientRect().top -
-                                           sidebar.getBoundingClientRect().top +
-                                           sidebar.scrollTop;
-
-                    const targetScrollTop = elementOffsetTop - (sidebarRect.height / 2);
-
-                    sidebar.scrollTo({
-                        top: Math.max(0, targetScrollTop),
-                        behavior: 'smooth'
-                    });
+            if (activeElement) {
+                // Use native scrollIntoView for better performance and browser optimization
+                if (this.isElementInViewport(activeElement)) {
+                    return; // Skip scrolling if already visible
                 }
+
+                activeElement.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
             }
+        } catch (error) {
+            console.warn('Error during scroll to active menu item:', error);
         }
+    }
+
+    private isElementInViewport(element: Element): boolean {
+        const rect = element.getBoundingClientRect();
+        const sidebarContainer = document.querySelector('.layout-sidebar');
+
+        if (!sidebarContainer) {
+            // Fallback to window viewport if sidebar not found
+            return (
+                rect.top >= 0 &&
+                rect.left >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+            );
+        }
+
+        const containerRect = sidebarContainer.getBoundingClientRect();
+
+        return (
+            rect.top >= containerRect.top &&
+            rect.left >= containerRect.left &&
+            rect.bottom <= containerRect.bottom &&
+            rect.right <= containerRect.right
+        );
     }
 
     get homeRoute() {
@@ -78,5 +94,19 @@ export class MenuService {
         });
         const home = subMenus[0].menuUrl;
         return home;
+    }
+
+    // Cleanup method to prevent memory leaks
+    private cleanup(): void {
+        if (this.scrollAnimationId) {
+            cancelAnimationFrame(this.scrollAnimationId);
+            this.scrollAnimationId = null;
+        }
+    }
+
+    ngOnDestroy(): void {
+        this.cleanup();
+        this.menuSource.complete();
+        this.resetSource.complete();
     }
 }

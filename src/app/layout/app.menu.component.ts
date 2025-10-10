@@ -95,6 +95,7 @@ export class AppMenuComponent implements OnInit, OnDestroy {
   searchQuery: string = '';
 
   private routerSubscription: Subscription = new Subscription();
+  private scrollAnimationId: number | null = null;
 
   constructor(
     public layoutService: LayoutService,
@@ -115,16 +116,31 @@ export class AppMenuComponent implements OnInit, OnDestroy {
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
         // Trigger scroll to active menu item after route change
-        this.menuService.scrollToActiveItem();
+        this.triggerScrollToActive();
       });
 
     // Also trigger scroll on component initialization (handles page refresh)
-    setTimeout(() => {
+    this.triggerScrollToActive();
+  }
+
+  private triggerScrollToActive(): void {
+    // Cancel any pending scroll animation
+    if (this.scrollAnimationId) {
+      cancelAnimationFrame(this.scrollAnimationId);
+    }
+
+    // Use requestAnimationFrame for optimal timing
+    this.scrollAnimationId = requestAnimationFrame(() => {
       this.menuService.scrollToActiveItem();
-    }, 1500);
+      this.scrollAnimationId = null;
+    });
   }
 
   ngOnDestroy(): void {
+    // Clean up animation frame
+    if (this.scrollAnimationId) {
+      cancelAnimationFrame(this.scrollAnimationId);
+    }
     this.routerSubscription?.unsubscribe();
   }
 
