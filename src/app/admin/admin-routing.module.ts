@@ -14,7 +14,12 @@ const routes: Routes = [
     path: '',
     component: AdminHomeComponent,
     children: [
-      { path: '', component: DashboardComponent, data: { breadcrumb: '' } },
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full',
+      },
+      { path: 'dashboard', component: DashboardComponent, data: { breadcrumb: '' } },
       {
         path: 'users',
         loadChildren: () =>

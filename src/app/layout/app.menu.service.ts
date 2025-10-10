@@ -21,7 +21,52 @@ export class MenuService {
         this.resetSource.next(true);
     }
 
-    get homeRoute() {     
+    // Method to trigger scroll to active menu item
+    scrollToActiveItem() {
+        // Wait a bit for DOM to be ready, then scroll
+        setTimeout(() => {
+            this.performScrollToActive();
+        }, 200);
+
+        // Also try again after a longer delay for safety
+        setTimeout(() => {
+            this.performScrollToActive();
+        }, 1000);
+    }
+
+    private performScrollToActive() {
+        // Find active menu item
+        const activeElement = document.querySelector('a.active-route') ||
+                             document.querySelector('.router-link-active');
+
+        if (activeElement) {
+            const sidebar = document.querySelector('.layout-sidebar');
+            if (sidebar) {
+                const sidebarRect = sidebar.getBoundingClientRect();
+                const elementRect = activeElement.getBoundingClientRect();
+
+                // Check if element is visible
+                const isVisible = elementRect.top >= sidebarRect.top &&
+                                 elementRect.bottom <= sidebarRect.bottom;
+
+                if (!isVisible) {
+                    // Calculate scroll position
+                    const elementOffsetTop = activeElement.getBoundingClientRect().top -
+                                           sidebar.getBoundingClientRect().top +
+                                           sidebar.scrollTop;
+
+                    const targetScrollTop = elementOffsetTop - (sidebarRect.height / 2);
+
+                    sidebar.scrollTo({
+                        top: Math.max(0, targetScrollTop),
+                        behavior: 'smooth'
+                    });
+                }
+            }
+        }
+    }
+
+    get homeRoute() {
         const userAssignedMenus: any = localStorage.getItem('userAssignedMenus');
         const menus = JSON.parse(userAssignedMenus);
         const sortedMenus = menus.sort(function(a: any, b: any) {
