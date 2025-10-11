@@ -27,9 +27,7 @@
         <tr>
           <td>{{ i + 1 }}</td>
           <td class="min-w-[150px]">
-            <div class="text-sm">
-              <div>{{ user.fullName || '--' }}</div>
-            </div>
+            <app-tooltip-text [text]="user.fullName" [maxLength]="28"></app-tooltip-text>
           </td>
           <td class="min-w-[120px]">{{ user.phoneNumber || '--' }}</td>
           <td class="min-w-[150px]">
