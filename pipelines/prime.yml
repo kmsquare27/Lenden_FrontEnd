@@ -28,7 +28,7 @@ variables:
   allow_failure: true
 
 .clean-template:
-  stage: clean_scan
+  stage: clean-scan
   script:
     - docker rm $APP_ENV-$CI_PROJECT_NAME-${CI_COMMIT_SHORT_SHA}
   allow_failure: true
