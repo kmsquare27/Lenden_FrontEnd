@@ -26,6 +26,8 @@ workflow:
     variables: *len-den
   - if: $CI_COMMIT_BRANCH == "lenden/alpha"
     variables: *len-den
+  - if: $CI_COMMIT_BRANCH == "lenden/prod"
+    variables: *len-den
 
 stages:
 - build
