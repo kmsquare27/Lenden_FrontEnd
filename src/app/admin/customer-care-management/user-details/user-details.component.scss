@@ -38,6 +38,50 @@
   display: none; /* Chrome, Safari, Opera */
 }
 
+/* Prevent layout shift by fixing container widths */
+.min-h-screen {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Ensure tab content maintains consistent width */
+.tab-content-container {
+  width: 100%;
+  min-width: 0; /* Allow flex items to shrink */
+}
+
+/* Fix for tab navigation to prevent shifting */
+.bg-white.border-b.border-gray-200 {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Additional layout fixes */
+.flex.items-center.gap-2 {
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+/* Ensure tab content has stable dimensions */
+[class*="activeTab"] {
+  width: 100%;
+  min-height: 200px;
+  box-sizing: border-box;
+}
+
+/* Prevent horizontal scrollbar on main container */
+.bg-gray-50 {
+  overflow-x: hidden;
+}
+
+/* Fix for custom tab buttons */
+.custom-tab-container button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* Additional button focus states */
 // .custom-tab-container button:focus {
 //   @apply outline-none ring-2 ring-primary ring-opacity-50;

@@ -1,8 +1,8 @@
 <p-toast></p-toast>
-<div class="min-h-screen bg-gray-50">
+<div class="min-h-screen bg-gray-50 w-full">
   <!-- User Header -->
-  <div class="px-4 py-2">
-    <div class="flex items-end justify-between">
+  <div class="px-4 py-2 w-full">
+    <div class="flex items-end justify-between w-full">
       <div class="flex justify-center items-end space-x-4">
         <div class="flex flex-col">
           <!-- User Info -->
@@ -61,11 +61,11 @@
   </div>
 
   <!-- Custom Button-style Tab Navigation -->
-  <div class="px-4 py-1">
+  <div class="px-4 py-1 w-full">
     <ng-container *ngIf="!isLoading">
       <!-- Custom Tab Navigation with Scroll Buttons -->
-      <div class="bg-white border-b border-gray-200 px-2 py-2 rounded-lg">
-        <div class="flex items-center gap-2">
+      <div class="bg-white border-b border-gray-200 px-2 py-2 rounded-lg w-full">
+        <div class="flex items-center gap-2 w-full">
           <!-- Left Scroll Button -->
           <button pButton type="button" icon="pi pi-chevron-left"
             class="p-button-text p-button-sm flex-shrink-0" (click)="scrollTabsLeft()"
@@ -94,43 +94,43 @@
       </div>
 
       <!-- Tab Content -->
-      <div class="py-2">
+      <div class="py-2 w-full tab-content-container">
         <!-- Details Tab -->
-        <div *ngIf="activeTab === 'details'">
+        <div *ngIf="activeTab === 'details'" class="w-full">
           <app-details-tab [userDetailsData]="userDetailsData" [isLoading]="isLoading"></app-details-tab>
         </div>
 
         <!-- KYC Info Tab -->
-        <div *ngIf="activeTab === 'kyc-info'">
+        <div *ngIf="activeTab === 'kyc-info'" class="w-full">
           <app-kyc-info-tab [userIdentity]="userId" [isLoading]="isLoading"></app-kyc-info-tab>
         </div>
 
         <!-- Profile Limit Tab -->
-        <div *ngIf="activeTab === 'profile-limit'">
+        <div *ngIf="activeTab === 'profile-limit'" class="w-full">
           <app-profile-limit-tab [userIdentity]="userId"
             [isLoading]="isLoading"></app-profile-limit-tab>
         </div>
 
         <!-- Device Info Tab -->
-        <div *ngIf="activeTab === 'device-info'">
+        <div *ngIf="activeTab === 'device-info'" class="w-full">
           <app-device-info-tab [userIdentity]="userId"
             [isLoading]="isLoading"></app-device-info-tab>
         </div>
 
         <!-- Transaction History Tab -->
-        <div *ngIf="activeTab === 'transaction-history'">
+        <div *ngIf="activeTab === 'transaction-history'" class="w-full">
           <app-transaction-history-tab [userIdentity]="userId"
             [isLoading]="isLoading"></app-transaction-history-tab>
         </div>
 
         <!-- Operator Activity Tab -->
-        <div *ngIf="activeTab === 'operator-activity'">
+        <div *ngIf="activeTab === 'operator-activity'" class="w-full">
           <app-operator-activity-tab [userIdentity]="userId"
             [isLoading]="isLoading"></app-operator-activity-tab>
         </div>
 
         <!-- Complain Info Tab -->
-        <div *ngIf="activeTab === 'complain-info'">
+        <div *ngIf="activeTab === 'complain-info'" class="w-full">
           <app-complain-info-tab [userIdentity]="userId"
             [isLoading]="isLoading"></app-complain-info-tab>
         </div>
@@ -141,17 +141,17 @@
         </div> -->
 
         <!-- Block Status Tab -->
-        <div *ngIf="activeTab === 'block-status'">
+        <div *ngIf="activeTab === 'block-status'" class="w-full">
           <app-block-status-tab [userIdentity]="userId" [isLoading]="isLoading"></app-block-status-tab>
         </div>
 
         <!-- Audit Log Tab -->
-        <div *ngIf="activeTab === 'audit-log'">
+        <div *ngIf="activeTab === 'audit-log'" class="w-full">
           <app-audit-log-tab [userIdentity]="userId" [isLoading]="isLoading"></app-audit-log-tab>
         </div>
 
         <!-- Reset PIN History Tab -->
-        <div *ngIf="activeTab === 'reset-pin-history'">
+        <div *ngIf="activeTab === 'reset-pin-history'" class="w-full">
           <app-reset-pin-history-tab [userIdentity]="userId"
             [isLoading]="isLoading"></app-reset-pin-history-tab>
         </div>
