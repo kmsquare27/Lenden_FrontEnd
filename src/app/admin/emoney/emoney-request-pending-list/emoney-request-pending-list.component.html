@@ -3,11 +3,20 @@
     <div class="user-list-header__title text-left text-2xl">
       <h3>All Emoney Requests Pending Approval</h3>
     </div>
-    <div class="user-list-header__action text-right">
-      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
-        <i class="pi pi-filter"></i> Filter
-      </button>
-      <button class="btn btn-success mx-2" type="button" (click)="onDownloadRequest()">
+    <div class="flex flex-col sm:flex-row gap-2 text-right">
+      <button
+        pButton
+        icon="pi pi-filter"
+        label="Filter"
+        class="p-button-outlined p-button-sm"
+        type="button"
+        (click)="op.toggle($event)"
+      ></button>
+      <button
+        class="btn btn-success mx-2"
+        type="button"
+        (click)="onDownloadRequest()"
+      >
         <i class="pi pi-download"></i> Request Download
       </button>
     </div>

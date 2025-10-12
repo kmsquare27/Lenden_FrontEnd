@@ -3,14 +3,15 @@
     <div class="user-list-header__title text-left text-2xl">
       <h3>Distributor E-Money Requests</h3>
     </div>
-    <div class="user-list-header__action text-right">
+    <div class="flex flex-col sm:flex-row gap-2 text-right">
       <button
-        class="btn btn-outline-primary mx-2"
+        pButton
+        icon="pi pi-filter"
+        label="Filter"
+        class="p-button-outlined p-button-sm"
         type="button"
         (click)="op.toggle($event)"
-      >
-        <i class="pi pi-filter"></i> Filter
-      </button>
+      ></button>
       <button
         class="btn btn-success mx-2"
         type="button"
