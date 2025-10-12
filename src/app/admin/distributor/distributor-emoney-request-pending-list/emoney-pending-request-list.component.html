@@ -7,6 +7,9 @@
       <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
         <i class="pi pi-filter"></i> Filter
       </button>
+      <button class="btn btn-success mx-2" type="button" (click)="onDownloadRequest()">
+        <i class="pi pi-download"></i> Request Download
+      </button>
     </div>
   </section>
 
@@ -234,13 +237,6 @@
           </button>
           <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
             Apply
-          </button>
-          <button
-            type="button"
-            class="btn btn-success m-1"
-            (click)="onDownloadRequest(op, $event)"
-          >
-            <i class="pi pi-download"></i> Request Download
           </button>
         </div>
       </div>

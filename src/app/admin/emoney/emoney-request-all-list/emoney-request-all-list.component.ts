@@ -121,6 +121,7 @@ export class EmoneyRequestAllListComponent implements OnInit {
       );
       return;
     } else {
+      // Default to today if no date is selected
       const today = new Date();
       this.downloadDateRangeText = today.toLocaleDateString();
     }
@@ -186,8 +187,7 @@ export class EmoneyRequestAllListComponent implements OnInit {
     this.showDownloadConfirmModal = false;
   }
 
-  onDownloadRequest(op: OverlayPanel, event: Event) {
-    op.hide();
+  onDownloadRequest() {
     this.validateAndRequestDownload();
   }
 
