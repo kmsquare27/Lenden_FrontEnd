@@ -91,8 +91,7 @@ export class CustomerActivityLogComponent {
   fromDateLabel: string = 'From Date';
   toDateLabel: string = 'To Date';
 
-  // Download request model
-  downloadModel: any = {};
+  // Download request
   filterRangeInDays: number = 7;
   showDownloadConfirmModal: boolean = false;
   downloadDateRangeText: string = '';
@@ -325,31 +324,33 @@ export class CustomerActivityLogComponent {
   }
 
   // Download request methods
-  onDownloadRequest(opDownload: OverlayPanel, event: Event) {
+  onDownloadRequest() {
     // Validate date range
-    if (this.downloadModel.fromDate && this.downloadModel.toDate) {
-      const from = new Date(this.downloadModel.fromDate);
-      const to = new Date(this.downloadModel.toDate);
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      const from = new Date(this.queryModel.fromDate);
+      const to = new Date(this.queryModel.toDate);
       const diffTime = Math.abs(to.getTime() - from.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
       if (diffDays > this.filterRangeInDays) {
         this.alertService.showErrorMessage(
-          `Date range cannot exceed ${this.filterRangeInDays} days`
+          `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
         );
         return;
       }
 
       this.downloadDateRangeText = `${from.toLocaleDateString()} to ${to.toLocaleDateString()}`;
+    } else if (this.queryModel.fromDate || this.queryModel.toDate) {
+      this.alertService.showErrorMessage(
+        'Please select both From Date and To Date for download request.'
+      );
+      return;
     } else {
       // Default to today
       const today = new Date();
-      this.downloadModel.fromDate = today;
-      this.downloadModel.toDate = today;
       this.downloadDateRangeText = today.toLocaleDateString();
     }
 
-    opDownload.hide();
     this.showDownloadConfirmModal = true;
   }
 
@@ -359,21 +360,21 @@ export class CustomerActivityLogComponent {
     };
 
     // Add parameters if set
-    if (this.downloadModel.userIdentity) {
-      payload.userIdentity = this.downloadModel.userIdentity;
+    if (this.queryModel.userIdentity) {
+      payload.userIdentity = this.queryModel.userIdentity;
     }
-    if (this.downloadModel.activityTypeCode) {
-      payload.activityType = this.downloadModel.activityTypeCode;
+    if (this.queryModel.activityTypeCode) {
+      payload.activityType = this.queryModel.activityTypeCode;
     }
-    if (this.downloadModel.activityStatusCode) {
-      payload.status = this.downloadModel.activityStatusCode;
+    if (this.queryModel.activityStatusCode) {
+      payload.status = this.queryModel.activityStatusCode;
     }
-    if (this.downloadModel.fromDate) {
-      const from = new Date(this.downloadModel.fromDate);
+    if (this.queryModel.fromDate) {
+      const from = new Date(this.queryModel.fromDate);
       payload.fromDate = from.toISOString().split('T')[0];
     }
-    if (this.downloadModel.toDate) {
-      const to = new Date(this.downloadModel.toDate);
+    if (this.queryModel.toDate) {
+      const to = new Date(this.queryModel.toDate);
       payload.toDate = to.toISOString().split('T')[0];
     }
 
@@ -399,11 +400,6 @@ export class CustomerActivityLogComponent {
 
   cancelDownload() {
     this.showDownloadConfirmModal = false;
-  }
-
-  onResetDownload(opDownload: OverlayPanel, event: Event) {
-    this.downloadModel = {};
-    opDownload.hide();
   }
 
   // toggleRes() {

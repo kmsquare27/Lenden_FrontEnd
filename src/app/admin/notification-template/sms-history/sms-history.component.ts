@@ -204,17 +204,19 @@ export class SMSHistoryComponent implements OnInit {
     });
   }
 
-  onFilter() {
+  onFilter(op: OverlayPanel) {
     // Reset to first page when applying filters
     this.queryModel.pageNumber = 0;
     this.loadSMSHistory();
+    op.hide();
   }
 
-  resetFilter() {
+  resetFilter(op: OverlayPanel) {
     this.queryModel = new SMSHistoryFilter();
     this.queryModel.pageNumber = 0;
     this.queryModel.pageSize = 10;
     this.loadSMSHistory();
+    op.hide();
   }
 
   getStatusClass(status: string): string {
@@ -306,8 +308,7 @@ export class SMSHistoryComponent implements OnInit {
     this.showDownloadConfirmModal = false;
   }
 
-  onDownloadRequest(op: OverlayPanel, event: Event) {
-    op.hide();
+  onDownloadRequest() {
     this.validateAndRequestDownload();
   }
 
