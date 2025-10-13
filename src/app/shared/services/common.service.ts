@@ -163,6 +163,12 @@ export class CommonService {
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
 
+  getUserList(query: any): Observable<any> {
+    const api = this.applicationConfigService.getEndpointFor(`user/kyc-list/all`);
+    let url = `${api}?${this.toQueryString(query)}`;
+    return this.http.get<any>(url);
+  }
+
   getImageUrl(imageUrl: string) {
     return `${IMAGE_BASE_URL}${imageUrl}`;
   }

@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
@@ -17,13 +16,15 @@ import { IEmoneyRequestFilter } from '../emoney.model';
 import { EmoneyService } from '../emoney.service';
 import { EmoneyUploadedDocumentDetailsComponent } from '../emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
+import { saveAs } from 'file-saver';
 
 const ITEMS_PER_PAGE = 100;
 @Component({
   selector: 'app-emoney-request-all-list',
   templateUrl: './emoney-request-all-list.component.html',
   styleUrls: ['./emoney-request-all-list.component.scss'],
-  providers: [DialogService],
+  providers: [DialogService, DynamicDialogRef],
 })
 export class EmoneyRequestAllListComponent implements OnInit {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
@@ -48,7 +49,6 @@ export class EmoneyRequestAllListComponent implements OnInit {
   minToDate: any;
   emoneyStatus = EMONEY_STATUS;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-  private copyingFields = new Set<string>();
 
   constructor(
     public router: Router,
@@ -56,7 +56,8 @@ export class EmoneyRequestAllListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
-    private http: HttpClient
+    private http: HttpClient,
+    public documentDownloadService: DocumentDownloadService
   ) {}
 
   ngOnInit(): void {
@@ -71,6 +72,7 @@ export class EmoneyRequestAllListComponent implements OnInit {
   }
 
   protected getList() {
+    this.isLoading = true;
     this.queryModel.userType = UserType.MERCHANT;
     this.emoneyService.queryAll(this.queryModel).subscribe({
       next: (res: any) => {
@@ -78,8 +80,11 @@ export class EmoneyRequestAllListComponent implements OnInit {
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.requestList = [...res.body.data.data];
+        this.isLoading = false;
       },
-      error: (err: any) => {},
+      error: (err: any) => {
+        this.isLoading = false;
+      },
     });
   }
 
@@ -134,104 +139,65 @@ export class EmoneyRequestAllListComponent implements OnInit {
     return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
   }
 
-  protected downloadDocument(doc: any, req?: any): void {
-    if (!doc?.path) return;
-    const filename = this.getSimpleFileName(doc, req);
-    this.http.get(doc.path, { responseType: 'blob' }).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.click();
-        window.URL.revokeObjectURL(url);
+  /**
+   * Download documents using the reusable service
+   */
+  protected downloadAllDocuments(request: any): void {
+    if (!request?.uploadedDocumentList?.length || !request?.tnxRefNo) {
+      return;
+    }
+
+    const downloadRequest: DownloadRequest = {
+      documents: request.uploadedDocumentList.map((doc: any) => ({
+        path: doc.path,
+        type: doc.type,
+        fileName: doc.fileName
+      })),
+      referenceId: request.tnxRefNo,
+      entityName: 'documents'
+    };
+
+    this.documentDownloadService.downloadDocuments(downloadRequest).subscribe({
+      next: () => {
+        // Success handled by service
       },
-      error: () => {
-        const link = document.createElement('a');
-        link.href = doc.path;
-        link.download = filename;
-        link.target = '_blank';
-        link.click();
-      },
+      error: (error) => {
+        console.error('Download failed:', error);
+      }
     });
   }
 
-  private getSimpleFileName(doc: any, req?: any): string {
-    let name = doc?.type || doc?.fileName || 'document';
-    if (req?.tnxRefNo) {
-      name = `${req.tnxRefNo}_${name}`;
-    }
-    if (!name.includes('.')) {
-      const ext = this.getFileExtension(doc?.path) || 'jpg';
-      name = `${name}.${ext}`;
-    }
-    return name.replace(/[<>:"/\\|?*]/g, '_');
+  /**
+   * Get download button text using the service
+   */
+  protected getDocumentCountText(request: any): string {
+    const count = request?.uploadedDocumentList?.length || 0;
+    const downloadId = request?.tnxRefNo || '';
+    return this.documentDownloadService.getDownloadButtonText(count, downloadId);
   }
 
-  private getFileExtension(path?: string): string | null {
-    if (!path) return null;
-    const match = path.match(/\.([a-zA-Z0-9]+)(\?|$)/);
-    return match ? match[1].toLowerCase() : null;
+  /**
+   * Get download tooltip using the service
+   */
+  protected getDownloadTooltip(request: any): string {
+    const count = request?.uploadedDocumentList?.length || 0;
+    const downloadId = request?.tnxRefNo || '';
+    return this.documentDownloadService.getDownloadTooltip(count, downloadId);
   }
 
-  protected copyToClipboard(text: string, event: Event): void {
-    event.stopPropagation();
-
-    this.copyingFields.add(text);
-
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard
-        .writeText(text)
-        .then(() => {
-          this.showCopySuccess();
-          this.resetCopyState(text);
-        })
-        .catch(() => {
-          this.showCopyError();
-          this.copyingFields.delete(text);
-        });
-    } else {
-      this.alertService.showAlertMessage(
-        'INFO',
-        'Copy not supported in this context. Please copy manually.'
-      );
-      this.copyingFields.delete(text);
-    }
+  /**
+   * Check if documents are currently downloading
+   */
+  protected isDocumentsDownloading(request: any): boolean {
+    const downloadId = request?.tnxRefNo || '';
+    return this.documentDownloadService.isDownloadingSync(downloadId);
   }
 
-  private showCopySuccess(): void {
-    this.alertService.showSuccessMessage(
-      'Text copied to clipboard!',
-      'Copied!'
-    );
-  }
 
-  private showCopyError(): void {
-    this.alertService.showErrorMessage('Failed to copy to clipboard');
-  }
 
-  protected getCopyButtonIcon(fieldValue: string): string {
-    if (this.copyingFields.has(fieldValue)) {
-      return 'pi pi-check';
-    }
-    return 'pi pi-copy';
-  }
-
-  protected getCopyButtonTooltip(fieldValue: string): string {
-    if (this.copyingFields.has(fieldValue)) {
-      return 'Copied!';
-    }
-    return 'Copy to clipboard';
-  }
-
-  protected isCopying(fieldValue: string): boolean {
-    return this.copyingFields.has(fieldValue);
-  }
-
-  private resetCopyState(text: string): void {
-    setTimeout(() => {
-      this.copyingFields.delete(text);
-    }, 2000);
+  // Public method to refresh data (can be called from template)
+  refreshData() {
+    this.getList();
   }
 
   show(content: string, header: string) {
