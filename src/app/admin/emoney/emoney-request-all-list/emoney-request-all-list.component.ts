@@ -148,13 +148,18 @@ export class EmoneyRequestAllListComponent implements OnInit {
     if (this.queryModel.toAccountNumber) {
       payload.toAccountNumber = this.queryModel.toAccountNumber;
     }
-    if (this.queryModel.fromDate) {
+    
+    // Handle date range - if no dates selected, default to today
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
-      payload.fromDate = from.toISOString().split('T')[0];
-    }
-    if (this.queryModel.toDate) {
       const to = new Date(this.queryModel.toDate);
+      payload.fromDate = from.toISOString().split('T')[0];
       payload.toDate = to.toISOString().split('T')[0];
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      payload.fromDate = today.toISOString().split('T')[0];
+      payload.toDate = today.toISOString().split('T')[0];
     }
 
     console.log('Download Request Payload:', payload);
