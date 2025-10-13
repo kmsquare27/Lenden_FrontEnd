@@ -375,6 +375,8 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
         next: (response) => {
           if (response && response.body?.responseCode === 'S100000') {
             this.alertService.showSuccessMessage(`Account ${action} request submitted successfully`);
+            this.showSuspendDialog = false;
+            this.suspendReason = '';
           } else {
             this.alertService.showResponseAlert(response?.body?.responseCode || 'E000106', response?.body?.responseMessage);
           }
@@ -491,8 +493,12 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       .subscribe({
         next: (response) => {
           if (response && response.body.responseCode === 'S100000') {
+            console.log(response);
             const actionText = this.isAccountBlocked() ? 'unblocking' : 'blocking';
             this.alertService.showSuccessMessage(`Account ${actionText} request submitted successfully`);
+            this.showChangeStatusDialog = false;
+            this.changeStatusReason = '';
+            this.unlockDate = null;
           } else {
             this.alertService.showResponseAlert(response?.body.responseCode || 'E000106', response?.body.responseMessage);
           }
