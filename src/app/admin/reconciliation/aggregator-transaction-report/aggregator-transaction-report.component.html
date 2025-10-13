@@ -22,6 +22,7 @@
     #dataTable
     [value]="aggregatorTransactionReport"
     [lazy]="true"
+    [lazyLoadOnInit]="false"
     (onLazyLoad)="loadData($event)"
     [paginator]="true"
     [rows]="queryModel.pageSize"
@@ -44,8 +45,7 @@
         <th>Category Name</th>
         <th>Feature</th>
         <th>Biller Type</th>
-        <th>Account No</th>
-        <th>Meter No</th>
+        <th>Biller ID</th>
         <th>Biller Additional Info</th>
         <th class="text-center">Bill Amount</th>
         <th class="text-center">Service Charge</th>
@@ -158,13 +158,7 @@
 
         <td class="min-w-[120px]">
           <div class="flex items-center gap-1">
-            <span>{{ getAccountNo(transaction) }}</span>
-          </div>
-        </td>
-
-        <td class="min-w-[120px]">
-          <div class="flex items-center gap-1">
-            <span>{{ getMeterNo(transaction) }}</span>
+            <span>{{ transaction?.dynamicBillerId }}</span>
           </div>
         </td>
 
