@@ -1,33 +1,33 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { EMONEY_STATUS, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
-import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
+import { HttpClient } from '@angular/common/http';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+
+const ITEMS_PER_PAGE = 10;
 
 @Component({
-  selector: 'app-emoney-request-pending-list',
+  selector: 'app-payout-request-pending-list',
   templateUrl: './payout-pending-request-list.component.html',
   styleUrls: ['./payout-pending-request-list.component.scss'],
-  providers: [DialogService]
+  providers: [DialogService, DynamicDialogRef],
 })
-export class DistributorPayoutRequestPendingListComponent {
-  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
+export class DistributorPayoutRequestPendingListComponent implements OnInit {
+  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
   requestList: any[] = [];
   isLoading = false;
-  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   predicate = 'id';
   ascending = true;
-
+  bankList: { label: string; value: string }[] = [];
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
-  // page = 1;
   totalSize = 0;
 
   status = [
@@ -42,17 +42,24 @@ export class DistributorPayoutRequestPendingListComponent {
   emoneyStatus = EMONEY_STATUS;
   comments: any;
   currentRequestData: any;
+  displayDialog: boolean = false;
+  selectedRequest: any = null;
+  remarks: string = '';
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   constructor(
     public router: Router,
     public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationService,
-    private emoneyService: EmoneyService
-  ) { }
+    private emoneyService: EmoneyService,
+    private http: HttpClient
+  ) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    this.getBankList();
+    this.getList();
+  }
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -61,42 +68,51 @@ export class DistributorPayoutRequestPendingListComponent {
   }
 
   protected getList() {
+    this.isLoading = true;
     this.queryModel.userType = 4;
-    this.emoneyService.queryCheckerPayout(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.requestList = [...res.body.data.data];
-        },
-        error: (err: any) => {
-        }
-      });
+
+    // Create a copy of queryModel for API call with formatted dates
+    const apiQuery = { ...this.queryModel };
+
+    // Format dates for API if they exist
+    if (apiQuery.fromDate) {
+      const fromDate = new Date(apiQuery.fromDate);
+      apiQuery.fromDate = fromDate.toISOString().split('T')[0];
+    }
+    if (apiQuery.toDate) {
+      const toDate = new Date(apiQuery.toDate);
+      apiQuery.toDate = toDate.toISOString().split('T')[0];
+    }
+
+    this.emoneyService.queryCheckerPayout(apiQuery).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.requestList = [...res.body.data.data];
+        this.isLoading = false;
+      },
+      error: (err: any) => {
+        this.isLoading = false;
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
-    }
-
     if (
       this.queryModel.bankName ||
       this.queryModel.userIdentity ||
-      (this.queryModel.fromDate &&
-      this.queryModel.toDate)
+      (this.queryModel.fromDate && this.queryModel.toDate)
     ) {
       this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
+      this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
       op.hide();
     }
@@ -105,61 +121,107 @@ export class DistributorPayoutRequestPendingListComponent {
   protected onReset(op: OverlayPanel, event: Event) {
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
-    this.queryModel = new IEmoneyRequestFilter(0, 10);
+    this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
   }
 
   closeCommentForm(op: OverlayPanel, event: any) {
-    op.toggle(event);
-    this.comments = '';
-  }
-
-  updateStatus(id: any, status: any) {
-    const payload = {
-      id,
-      status,
-      comments: this.comments
-    }
-    const type = status === 4 ? 'Approve' : 'Reject';
-    this.confirmationService.confirm({
-      message: `Are you sure that you want to ${type}?`,
-      header: 'Update Status',
-      icon: 'pi pi-exclamation-triangle',
-      rejectButtonStyleClass: status === 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      acceptButtonStyleClass: status !== 4 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      accept: () => {
-        this.emoneyService.updatePayoutStatus(payload)
-          .subscribe({
-            next: (res) => {
-              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-              this.queryModel.pageNumber = 0;
-              this.queryModel.pageSize = 10;
-              this.getList();
-            },
-            error: (err) => {
-              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-            }
-          })
-      },
-      reject: () => {
-        this.alertService.showWarningMessage();
-      }
-    });
-
+    event.preventDefault();
+    op.hide();
     this.comments = '';
   }
 
   getEmoneyStatus(value: any) {
-    return this.emoneyStatus.find(el => el.value == value)?.label ?? '';
+    return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
   }
 
-  protected showDetails(data: any) {
-    this.ref = this.dialogService.open(EmoneyUploadedDocumentDetailsComponent, {
-      data,
-      header: "Uploaded Documents",
-      width: '70%',
-      maximizable: true
+  getEmoneyStatusClass(value: any): string {
+    const key = String(value);
+    return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
+  }
+
+  updateRequestStatus(request: any) {
+    this.selectedRequest = request;
+    this.displayDialog = true;
+  }
+
+  onApprove() {
+    if (this.remarks?.trim()) {
+      const payload = {
+        id: this.selectedRequest.id,
+        status: 4,
+        comments: this.remarks,
+      };
+      this.emoneyService.updatePayoutStatus(payload).subscribe({
+        next: (res) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          this.queryModel.pageNumber = 0;
+          this.queryModel.pageSize = ITEMS_PER_PAGE;
+          this.getList();
+        },
+        error: (err) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+      this.displayDialog = false;
+      this.remarks = '';
+    }
+  }
+
+  onReject() {
+    if (this.remarks?.trim()) {
+      const payload = {
+        id: this.selectedRequest.id,
+        status: 5,
+        comments: this.remarks,
+      };
+      this.emoneyService.updatePayoutStatus(payload).subscribe({
+        next: (res) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          this.queryModel.pageNumber = 0;
+          this.queryModel.pageSize = ITEMS_PER_PAGE;
+          this.getList();
+        },
+        error: (err) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+      this.displayDialog = false;
+      this.remarks = '';
+    }
+  }
+
+  getBankList() {
+    this.emoneyService.bankList().subscribe({
+      next: (res) => {
+        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankList = res.body.data.map((bank: any) => ({
+            label: bank.bankName,
+            value: bank.bankName,
+          }));
+        } else {
+          this.alertService.showCommonAlertMessage(
+            'Failed to load banks',
+            'ERROR'
+          );
+        }
+      },
+      error: (err) => {
+        console.error('Error loading banks:', err);
+      },
     });
-}
+  }
 }
