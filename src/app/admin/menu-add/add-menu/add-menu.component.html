@@ -11,10 +11,9 @@
           <div class="space-y-6">
             <!-- Name Field -->
             <div class="flex flex-col space-y-2">
-              <label for="name" class="text-sm font-medium text-gray-700">Name</label>
-              <input id="name" formControlName="name" type="text"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
-                placeholder="Enter menu name" />
+              <label for="name" class="font-medium text-gray-700">Name</label>
+              <input pInputText id="name" formControlName="name" type="text"
+                class="w-full !rounded-lg" placeholder="Enter menu name" />
               <div *ngIf="
                   menuForm.get('name')?.invalid && menuForm.get('name')?.touched
                 " class="text-red-600 text-sm mt-1">
@@ -24,10 +23,9 @@
 
             <!-- Position Field -->
             <div class="flex flex-col space-y-2">
-              <label for="position" class="text-sm font-medium text-gray-700">Position</label>
-              <input id="position" formControlName="position" type="number"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
-                placeholder="Enter position" />
+              <label for="position" class="font-medium text-gray-700">Position</label>
+              <input pInputText id="position" formControlName="position" type="number"
+                class="w-full !rounded-lg" placeholder="Enter position" />
               <div *ngIf="menuForm.get('position')?.errors?.['required'] && menuForm.get('position')?.touched"
                 class="text-red-600 text-sm mt-1">
                 <i class="fas fa-exclamation-circle mr-1"></i> Position is required
@@ -39,10 +37,9 @@
 
             <!-- Icon Field -->
             <div class="flex flex-col space-y-2">
-              <label for="icon" class="text-sm font-medium text-gray-700">Icon Class</label>
-              <input id="icon" formControlName="icon" type="text"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
-                placeholder="fas fa-icon" />
+              <label for="icon" class="font-medium text-gray-700">Icon Class</label>
+              <input pInputText id="icon" formControlName="icon" type="text"
+                class="w-full !rounded-lg" placeholder="fas fa-icon" />
               <div *ngIf="
                   menuForm.get('icon')?.invalid && menuForm.get('icon')?.touched
                 " class="text-red-600 text-sm mt-1">
@@ -52,16 +49,14 @@
 
             <!-- Is Active Field -->
             <div class="flex items-center space-x-3 pt-2">
-              <input id="isActive" formControlName="isActive" type="checkbox"
-                class="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
-              <label for="isActive" class="text-sm font-medium text-gray-700">Active Status</label>
+              <p-checkbox id="isActive" formControlName="isActive" [binary]="true"
+                styleClass="!rounded"></p-checkbox>
+              <label for="isActive" class="font-medium text-gray-700">Active Status</label>
             </div>
 
             <!-- Submit Button -->
             <div class="pt-6">
-              <button type="submit" [disabled]="menuForm.invalid"
-                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.01] disabled:opacity-50 disabled:cursor-not-allowed">
-                Create Menu
+              <button pButton type="submit" label="Create Menu" class="!rounded-lg" [disabled]="menuForm.invalid">
               </button>
             </div>
           </div>
