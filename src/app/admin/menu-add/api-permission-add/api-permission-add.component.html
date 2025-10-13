@@ -3,11 +3,8 @@
     <div class="w-full max-w-2xl mx-auto">
       <!-- 70% width container -->
       <div
-        class="bg-white rounded-xl shadow-lg p-8 border border-gray-200 transition-all duration-300 hover:shadow-xl"
-      >
-        <h2
-          class="text-3xl font-bold text-gray-800 mb-8 border-b-2 border-blue-100 pb-4"
-        >
+        class="bg-white rounded-xl shadow-lg p-8 border border-gray-200 transition-all duration-300 hover:shadow-xl">
+        <h2 class="text-3xl font-bold text-gray-800 mb-8 border-b-2 border-blue-100 pb-4">
           Add API Permission
         </h2>
 
@@ -15,25 +12,14 @@
           <div class="space-y-6">
             <!-- API Type Field -->
             <div class="flex flex-col space-y-2">
-              <label for="apiType" class="text-sm font-medium text-gray-700"
-                >API Type</label
-              >
-              <select
-                id="apiType"
-                formControlName="apiType"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
-              >
-                <option *ngFor="let type of apiTypes" [value]="type.value">
-                  {{ type.label }}
-                </option>
-              </select>
-              <div
-                *ngIf="
+              <label for="apiType" class="font-medium text-gray-700">API Type</label>
+              <p-dropdown id="apiType" formControlName="apiType" [options]="apiTypes"
+                optionLabel="label" optionValue="value" placeholder="Select API Type"
+                styleClass="w-full !rounded-lg"></p-dropdown>
+              <div *ngIf="
                   apiPermissionForm.get('apiType')?.invalid &&
                   apiPermissionForm.get('apiType')?.touched
-                "
-                class="text-red-600 text-sm mt-1"
-              >
+                " class="text-red-600 text-sm mt-1">
                 <i class="fas fa-exclamation-circle mr-1"></i> API Type is
                 required
               </div>
@@ -41,29 +27,14 @@
 
             <!-- Permission Field -->
             <div class="flex flex-col space-y-2">
-              <label for="permission" class="text-sm font-medium text-gray-700"
-                >Permission</label
-              >
-              <select
-                id="permission"
-                formControlName="permission"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
-              >
-                <option value="">Select Permission</option>
-                <option
-                  *ngFor="let type of permissionTypes"
-                  [value]="type.value"
-                >
-                  {{ type.label }}
-                </option>
-              </select>
-              <div
-                *ngIf="
+              <label for="permission" class="font-medium text-gray-700">Permission</label>
+              <p-dropdown id="permission" formControlName="permission" [options]="permissionTypes"
+                optionLabel="label" optionValue="value" placeholder="Select Permission"
+                styleClass="w-full !rounded-lg"></p-dropdown>
+              <div *ngIf="
                   apiPermissionForm.get('permission')?.invalid &&
                   apiPermissionForm.get('permission')?.touched
-                "
-                class="text-red-600 text-sm mt-1"
-              >
+                " class="text-red-600 text-sm mt-1">
                 <i class="fas fa-exclamation-circle mr-1"></i> Permission is
                 required
               </div>
@@ -71,19 +42,11 @@
 
             <!-- API URL Field -->
             <div class="flex flex-col space-y-2">
-              <label for="apiUrl" class="text-sm font-medium text-gray-700"
-                >API URL</label
-              >
-              <input
-                id="apiUrl"
-                formControlName="apiUrl"
-                type="text"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
-                placeholder="Enter API URL"
-                (input)="onApiUrlInput($event)"
-                (blur)="onApiUrlBlur($event)"
-              />
-              <div class="text-xs text-gray-500 mt-1">
+              <label for="apiUrl" class="font-medium text-gray-700">API URL</label>
+              <input pInputText id="apiUrl" formControlName="apiUrl" type="text"
+                class="w-full !rounded-lg" placeholder="Enter API URL"
+                (input)="onApiUrlInput($event)" (blur)="onApiUrlBlur($event)" />
+              <div class="text-gray-500 mt-1">
                 <strong>Valid examples:</strong>
                 <ul class="list-disc ml-5">
                   <li>/api/v1/admin/api_url</li>
@@ -97,17 +60,15 @@
                   <li>/api/v1/admin/api_url/{{ '{' }} parameter {{ '}' }}</li>
                 </ul>
                 <span>
-                  Use <code>{{ '{' }}parameter{{ '}' }}</code> for path variables. Only letters, numbers are allowed inside curly braces. No spaces or special characters.
+                  Use <code>{{ '{' }}parameter{{ '}' }}</code> for path variables. Only letters,
+                  numbers are allowed inside curly braces. No spaces or special characters.
                 </span>
               </div>
-              <div
-                *ngIf="
+              <div *ngIf="
                   apiPermissionForm.get('apiUrl')?.invalid &&
                   apiPermissionForm.get('apiUrl')?.touched
-                "
-                class="text-red-600 text-sm mt-1"
-              >
-                <i class="fas fa-exclamation-circle mr-1"></i> 
+                " class="text-red-600 text-sm mt-1">
+                <i class="fas fa-exclamation-circle mr-1"></i>
                 <span *ngIf="apiPermissionForm.get('apiUrl')?.errors?.['required']">
                   API URL is required.
                 </span>
@@ -119,27 +80,15 @@
 
             <!-- Main Menu Field -->
             <div class="flex flex-col space-y-2">
-              <label for="mainMenuId" class="text-sm font-medium text-gray-700"
-                >Main Menu</label
-              >
-              <select
-                id="mainMenuId"
-                formControlName="mainMenuId"
-                (change)="onMainMenuChange($event)"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
-              >
-                <option value="">Select Main Menu</option>
-                <option *ngFor="let menu of mainMenus" [value]="menu.id">
-                  {{ menu.name }}
-                </option>
-              </select>
-              <div
-                *ngIf="
+              <label for="mainMenuId" class="font-medium text-gray-700">Main Menu</label>
+              <p-dropdown id="mainMenuId" formControlName="mainMenuId" [options]="mainMenus"
+                optionLabel="name" optionValue="id" placeholder="Select Main Menu" [filter]="true"
+                [showClear]="true" (onChange)="onMainMenuChange($event)"
+                styleClass="w-full !rounded-lg"></p-dropdown>
+              <div *ngIf="
                   apiPermissionForm.get('mainMenuId')?.invalid &&
                   apiPermissionForm.get('mainMenuId')?.touched
-                "
-                class="text-red-600 text-sm mt-1"
-              >
+                " class="text-red-600 text-sm mt-1">
                 <i class="fas fa-exclamation-circle mr-1"></i> Main Menu is
                 required
               </div>
@@ -147,30 +96,15 @@
 
             <!-- Menu Link Field -->
             <div class="flex flex-col space-y-2">
-              <label for="menuLinkId" class="text-sm font-medium text-gray-700"
-                >Sub Menu </label
-              >
-              <select
-                id="menuLinkId"
-                formControlName="menuLinkId"
-                [disabled]="!filteredMenuLinks.length"
-                class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition duration-200"
-              >
-                <option value="">Select Sub Menu</option>
-                <option
-                  *ngFor="let item of filteredMenuLinks"
-                  [value]="item.id"
-                >
-                  {{ item.menuName }}
-                </option>
-              </select>
-              <div
-                *ngIf="
+              <label for="menuLinkId" class="font-medium text-gray-700">Sub Menu </label>
+              <p-dropdown id="menuLinkId" formControlName="menuLinkId" [options]="filteredMenuLinks"
+                optionLabel="menuName" optionValue="id" placeholder="Select Sub Menu"
+                [filter]="true" [showClear]="true" styleClass="w-full !rounded-lg"
+                [disabled]="!filteredMenuLinks.length"></p-dropdown>
+              <div *ngIf="
                   apiPermissionForm.get('menuLinkId')?.invalid &&
                   apiPermissionForm.get('menuLinkId')?.touched
-                "
-                class="text-red-600 text-sm mt-1"
-              >
+                " class="text-red-600 text-sm mt-1">
                 <i class="fas fa-exclamation-circle mr-1"></i> Sub Menu is
                 required
               </div>
@@ -178,12 +112,7 @@
 
             <!-- Submit Button -->
             <div class="pt-6">
-              <button
-                type="submit"
-                [disabled]="apiPermissionForm.invalid"
-                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-all duration-200 transform hover:scale-[1.01] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Submit
+              <button pButton type="submit" label="Submit" class="!rounded-lg" [disabled]="apiPermissionForm.invalid">
               </button>
             </div>
           </div>
