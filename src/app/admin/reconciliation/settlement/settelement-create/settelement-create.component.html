@@ -20,7 +20,7 @@
             </label>
             <p-dropdown [options]="settlementConfigList" placeholder="Select config"
               optionLabel="configurationName" optionValue="id" (onChange)="onConfigChange($event)"
-              formControlName="configurationId" [filter]="true" class="w-full"
+              (onFilter)="onConfigFilter($event)" formControlName="configurationId" [filter]="true" class="w-full"
               [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
             </p-dropdown>
             <small
