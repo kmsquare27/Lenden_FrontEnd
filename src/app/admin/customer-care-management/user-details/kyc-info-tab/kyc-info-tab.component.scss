@@ -1,1 +1,8 @@
 /* KYC Info Tab Component Styles */
+::ng-deep .p-image.p-component.p-image-preview-container > img:not(.p-image-preview) {
+  width: 250px !important;
+  height: 150px !important;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
