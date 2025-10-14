@@ -216,16 +216,11 @@ export class NotificationTemplateService {
 
     return this.tempRequestService.makeRequest(payload);
   }
-  updateNotificationConfig(
-    data: any,
-    displayData: any,
-    remarksDetails: any
-  ): Observable<any> {
+  updateNotificationConfig(data: any, displayData: any): Observable<any> {
     const payload = {
       data,
       displayData,
-      remarksDetails,
-      url: `/api/v1/notification/config`,
+      url: `/api/v1/notification/configuration/update`,
       actionType: ActionTypeEnum.PUT,
       featureCode: FeatureCodeEnum.EDIT_NOTIFICATION_CONFIG,
       remarks: 'Update Notification Configurion',

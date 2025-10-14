@@ -69,15 +69,16 @@ export class NotificationConfigListComponent implements OnInit {
         width: '15%',
       },
       {
-        field: 'configurationType',
+        field: 'configurationTypeStr',
         header: 'Configuration Type',
         type: 'text',
         sortable: true,
         filterable: true,
         filterType: 'dropdown',
         filterOptions: [
-          { label: 'Transactional', value: 1 },
-          { label: 'Promotional', value: 2 },
+          { label: 'TRANSACTIONAL', value: 'TRANSACTIONAL' },
+          { label: 'PROMOTIONAL', value: 'PROMOTIONAL' },
+          { label: 'SYSTEM', value: 'SYSTEM' },
         ],
         width: '20%',
       },
@@ -157,13 +158,14 @@ export class NotificationConfigListComponent implements OnInit {
         gridClass: 'col-6',
       },
       {
-        field: 'configurationType',
+        field: 'configurationTypeStr',
         type: 'dropdown',
         label: 'Configuration Type',
         placeholder: 'Select Configuration Type',
         options: [
-          { label: 'Transactional', value: 1 },
-          { label: 'Promotional', value: 2 },
+          { label: 'TRANSACTIONAL', value: 'TRANSACTIONAL' },
+          { label: 'PROMOTIONAL', value: 'PROMOTIONAL' },
+          { label: 'SYSTEM', value: 'SYSTEM' },
         ],
         gridClass: 'col-6',
       },
@@ -286,7 +288,7 @@ export class NotificationConfigListComponent implements OnInit {
         ? item.transactionFeature
         : [],
       configurationType: item.configurationType,
-      configurationTypeStr: this.getConfigurationTypeString(
+      configurationTypeStr: item.configurationTypeStr || this.getConfigurationTypeString(
         item.configurationType
       ),
       notificationTypeStr: Array.isArray(item.notificationTypeStr)
@@ -302,11 +304,26 @@ export class NotificationConfigListComponent implements OnInit {
   private getConfigurationTypeString(type: number): string {
     switch (type) {
       case 1:
-        return 'Transactional';
+        return 'TRANSACTIONAL';
       case 2:
-        return 'Promotional';
+        return 'PROMOTIONAL';
+      case 3:
+        return 'SYSTEM';
       default:
         return 'Unknown';
+    }
+  }
+
+  private getConfigurationTypeNumber(typeStr: string): number | undefined {
+    switch (typeStr) {
+      case 'TRANSACTIONAL':
+        return 1;
+      case 'PROMOTIONAL':
+        return 2;
+      case 'SYSTEM':
+        return 3;
+      default:
+        return undefined;
     }
   }
 
@@ -357,8 +374,12 @@ export class NotificationConfigListComponent implements OnInit {
     if (queryParams.typeStr) {
       apiParams.type = queryParams.typeStr;
     }
-    if (queryParams.configurationType) {
-      apiParams.configurationType = queryParams.configurationType;
+    if (queryParams.configurationTypeStr) {
+      // Convert string to number for API
+      const configTypeNum = this.getConfigurationTypeNumber(queryParams.configurationTypeStr);
+      if (configTypeNum !== undefined) {
+        apiParams.configurationType = configTypeNum;
+      }
     }
     if (queryParams.notificationTypeStr) {
       apiParams.notificationType = queryParams.notificationTypeStr;

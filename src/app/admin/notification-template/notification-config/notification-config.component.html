@@ -71,8 +71,8 @@
             </div>
           </div>
 
-          <!-- Features -->
-          <div class="form-group">
+          <!-- Features (Only show for Transactional configuration) -->
+          <div class="form-group" *ngIf="isTransactionalConfig()">
             <label class="form-label">
               Features <span class="required">*</span>
             </label>
