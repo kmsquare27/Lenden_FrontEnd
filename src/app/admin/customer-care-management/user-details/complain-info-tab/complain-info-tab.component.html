@@ -153,11 +153,26 @@
       </div>
 
       <div class="flex flex-col">
+        <label>Complaint Type</label>
+        <p-dropdown [options]="complainTypeOptions" [(ngModel)]="queryModel.complainType"
+          placeholder="Select Complaint Type" [filter]="true" filterBy="name"
+          optionLabel="name" optionValue="value" styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
         <label>Transaction Feature</label>
         <p-dropdown [options]="transactionFeatureOptions" [(ngModel)]="queryModel.transactionFeatureName"
           placeholder="Select Feature" [filter]="true" filterBy="name"
           optionLabel="name" optionValue="value" styleClass="w-full">
         </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
+        <label>Created By</label>
+        <input pInputText placeholder="Enter Created By" type="text"
+          maxlength="50" [(ngModel)]="queryModel.createdBy"
+          (ngModelChange)="onFieldChange($event, 'createdBy')" class="w-100">
       </div>
 
       <div class="flex gap-2 items-center">

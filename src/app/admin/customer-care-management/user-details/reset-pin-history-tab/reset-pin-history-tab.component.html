@@ -28,7 +28,7 @@
     <ng-template pTemplate="header">
       <tr>
         <th>Full Name</th>
-        <th>User Identity</th>
+        <!-- <th>User Identity</th> -->
         <th>Changed By</th>
         <th>Change Date</th>
       </tr>
@@ -41,9 +41,9 @@
             <app-tooltip-text [text]="history?.fullName" [maxLength]="30"></app-tooltip-text>
           </div>
         </td>
-        <td class='min-w-[150px]'>
+        <!-- <td class='min-w-[150px]'>
           <span [appTruncateCopy]="history?.userIdentity" [truncateLength]="30"></span>
-        </td>
+        </td> -->
         <td class='min-w-[150px]'>
           <span *ngIf="history?.passwordChangeBy; else noChangeBy"
             class="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
@@ -95,24 +95,16 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2">
       <div class="flex flex-col">
-        <label>PIN Changed By</label>
-        <input pInputText placeholder="PIN Changed By" type="text"
-          maxlength="50" [(ngModel)]="queryModel.pinChangedBy" class="w-100">
+        <label>First Name</label>
+        <input pInputText placeholder="Enter First Name" type="text"
+          maxlength="50" [(ngModel)]="queryModel.firstName" class="w-100">
       </div>
 
-      <div class="flex gap-2 items-center">
-        <div class="flex flex-col">
-          <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" appendTo="body"
-            dateFormat="dd-mm-yy" placeholder="From date">
-          </p-calendar>
-        </div>
-        <div class="flex flex-col">
-          <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" appendTo="body"
-            dateFormat="dd-mm-yy" placeholder="To date">
-          </p-calendar>
-        </div>
+
+      <div class="flex flex-col">
+        <label>PIN Changed By</label>
+        <input pInputText placeholder="PIN Changed By" type="text"
+          maxlength="50" [(ngModel)]="queryModel.passwordChangeBy" class="w-100">
       </div>
 
       <div class="m-1 w-100 flex justify-end items-center">

@@ -27,7 +27,7 @@
         <th class="min-w-[150px]">Activity Type</th>
         <th class="min-w-[100px]">Status</th>
         <th class="min-w-[130px]">Date</th>
-        <th class="min-w-[120px]">User Identity</th>
+        <!-- <th class="min-w-[120px]">User Identity</th> -->
         <th class="min-w-[120px]">IP Address</th>
         <th class="min-w-[100px]">Platform</th>
         <th class="min-w-[80px]">Action</th>
@@ -50,9 +50,9 @@
         <td class="min-w-[130px]">
           <app-date-time-display [date]="activity?.activityDate"></app-date-time-display>
         </td>
-        <td class="min-w-[120px]">
+        <!-- <td class="min-w-[120px]">
           <span class="font-medium">{{ activity?.userIdentity || '--' }}</span>
-        </td>
+        </td> -->
         <td class="min-w-[120px]">
           <span class="text-sm">{{ getIpAddress(activity?.metaData) }}</span>
         </td>
@@ -104,7 +104,7 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2">
       <div class="flex flex-col">
-        <label>Activity Type</label>
+        <label>Activity Type Code</label>
         <p-dropdown [options]="activityTypeOptions" [(ngModel)]="queryModel.activityTypeCode"
           placeholder="Select Activity Type" [filter]="true" filterBy="label"
           optionLabel="label" optionValue="value" styleClass="w-full">
@@ -112,9 +112,24 @@
       </div>
 
       <div class="flex flex-col">
-        <label>Status</label>
-        <p-dropdown [options]="activityStatusOptions" [(ngModel)]="queryModel.activityStatusCode"
+        <label>Activity Type Name</label>
+        <input pInputText placeholder="Enter Activity Type Name" type="text"
+          maxlength="100" [(ngModel)]="queryModel.activityTypeName"
+          (ngModelChange)="onFieldChange($event, 'activityTypeName')" class="w-100">
+      </div>
+
+      <div class="flex flex-col">
+        <label>Activity Status</label>
+        <p-dropdown [options]="activityStatusOptions" [(ngModel)]="queryModel.activityStatus"
           placeholder="Select Status" [filter]="true" filterBy="label"
+          optionLabel="label" optionValue="value" styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
+        <label>Activity Status Code</label>
+        <p-dropdown [options]="activityStatusCodeOptions" [(ngModel)]="queryModel.activityStatusCode"
+          placeholder="Select Status Code" [filter]="true" filterBy="label"
           optionLabel="label" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
