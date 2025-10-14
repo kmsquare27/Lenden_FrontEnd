@@ -438,7 +438,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
     // Add unblock date only for blocking
     if (!this.isAccountBlocked() && this.unblockDate) {
-      payload.unblockDate = format(this.unblockDate, 'yyyy-MM-dd HH:mm:ss');
+      payload.unblockDate = format(this.unblockDate, 'yyyy-MM-dd');
     }
 
     // Prepare data for temp request service

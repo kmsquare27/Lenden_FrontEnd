@@ -365,14 +365,14 @@
         <label for="unlockDate" class="block text-sm font-medium text-gray-700">
           Unblock Date <span class="text-red-500">*</span>
         </label>
+        <!-- [showTime]="true"
+        hourFormat="12" -->
         <p-calendar
           id="unblockDate"
           [(ngModel)]="unblockDate"
-          [showTime]="true"
           [minDate]="minDate"
           [showIcon]="true"
           [showClear]="true"
-          hourFormat="12"
           dateFormat="dd-mm-yy"
           [disabled]="isSubmittingChangeStatus"
           placeholder="Select unblock date"
