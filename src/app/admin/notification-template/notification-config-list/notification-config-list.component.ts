@@ -66,6 +66,15 @@ export class NotificationConfigListComponent implements OnInit {
         sortable: true,
         filterable: true,
         filterType: 'text',
+        width: '12%',
+      },
+      {
+        field: 'typeIdStr',
+        header: 'Type Description',
+        type: 'text',
+        sortable: true,
+        filterable: true,
+        filterType: 'text',
         width: '15%',
       },
       {
@@ -155,6 +164,13 @@ export class NotificationConfigListComponent implements OnInit {
         type: 'text',
         label: 'Type',
         placeholder: 'Enter Type',
+        gridClass: 'col-6',
+      },
+      {
+        field: 'typeIdStr',
+        type: 'text',
+        label: 'Type Description',
+        placeholder: 'Enter Type Description',
         gridClass: 'col-6',
       },
       {
@@ -284,6 +300,7 @@ export class NotificationConfigListComponent implements OnInit {
     return apiData.map((item) => ({
       id: item.id,
       typeStr: item.typeStr,
+      typeIdStr: item.typeIdStr,
       transactionFeature: Array.isArray(item.transactionFeature)
         ? item.transactionFeature
         : [],
@@ -373,6 +390,9 @@ export class NotificationConfigListComponent implements OnInit {
     // Add filters to API parameters
     if (queryParams.typeStr) {
       apiParams.type = queryParams.typeStr;
+    }
+    if (queryParams.typeIdStr) {
+      apiParams.typeIdStr = queryParams.typeIdStr;
     }
     if (queryParams.configurationTypeStr) {
       // Convert string to number for API
