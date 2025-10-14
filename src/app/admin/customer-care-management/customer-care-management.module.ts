@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CalendarModule } from 'primeng/calendar';
 import { DropdownModule } from 'primeng/dropdown';
@@ -77,6 +77,6 @@ import { AuditLogTabComponent } from './user-details/audit-log-tab/audit-log-tab
     ConfirmDialogModule,
     ToastModule
   ],
-  providers: [ConfirmationService]
+  providers: [ConfirmationService, DecimalPipe]
 })
 export class CustomerCareManagementModule { }

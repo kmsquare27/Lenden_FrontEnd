@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewEncapsulation, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
 import { CustomerCareService } from '../customer-care.service';
 import { Subject, takeUntil } from 'rxjs';
 import { UserDetailsData, UserDetailsResponse } from './user-details-response.interface';
@@ -41,7 +42,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   // Change Status (Block/Unblock) Dialog Properties
   showChangeStatusDialog: boolean = false;
   changeStatusReason: string = '';
-  unlockDate: Date | null = null;
+  unblockDate: Date | null = null;
   isSubmittingChangeStatus: boolean = false;
   minDate: Date = new Date();
 
@@ -82,37 +83,10 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
            this.userDetailsData?.basicInformation?.userLevel === KYCStatus.KYC_APPROVED);
   }
 
-  // Format balance with abbreviations (K, L, M, B, T) for large numbers
+  // Format balance with comma separation and two decimal places using Angular DecimalPipe
   private formatBalanceForButton(amount: number): string {
-    const absAmount = Math.abs(amount);
-
-    // Handle zero and small numbers (less than 100,000)
-    if (absAmount < 100000) {
-      return amount.toFixed(2);
-    }
-
-    // Hundreds of thousands to less than a million (use K for cleaner display)
-    if (absAmount < 1000000) {
-      return (amount / 1000).toFixed(2) + ' K';
-    }
-
-    // Lac (L)
-    if (absAmount < 100000000) {
-      return (amount / 100000).toFixed(2) + ' L';
-    }
-
-    // Millions (M)
-    if (absAmount < 1000000000) {
-      return (amount / 1000000).toFixed(2) + ' M';
-    }
-
-    // Billions (B)
-    if (absAmount < 1000000000000) {
-      return (amount / 1000000000).toFixed(2) + ' B';
-    }
-
-    // Trillions (T)
-    return (amount / 1000000000000).toFixed(2) + ' T';
+    // Use Angular's DecimalPipe: '1.2-2' means min 1 integer digit, min 2 and max 2 decimal places
+    return this.decimalPipe.transform(amount, '1.2-2') || '0.00';
   }
 
   unsubscribe$ = new Subject<boolean>();
@@ -120,7 +94,8 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   constructor(
     private route: ActivatedRoute,
     private customerCareService: CustomerCareService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private decimalPipe: DecimalPipe
   ) {}
 
   ngOnInit(): void {
@@ -404,7 +379,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.showChangeStatusDialog = true;
     this.changeStatusReason = '';
-    this.unlockDate = null;
+    this.unblockDate = null;
     this.minDate = new Date();
     this.minDate.setDate(this.minDate.getDate() + 1);
   }
@@ -439,15 +414,15 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
 
-    if (!this.isAccountBlocked() && !this.unlockDate) {
+    if (!this.isAccountBlocked() && !this.unblockDate) {
       this.alertService.showErrorMessage('Unlock date is required for blocking account');
       return;
     }
 
     // Validate future date
-    if (!this.isAccountBlocked() && this.unlockDate) {
+    if (!this.isAccountBlocked() && this.unblockDate) {
       const today = new Date();
-      const selectedDate = new Date(this.unlockDate);
+      const selectedDate = new Date(this.unblockDate);
 
       if (!isAfter(selectedDate, today)) {
         this.alertService.showErrorMessage('Unlock date must be a future date');
@@ -461,9 +436,9 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       reason: this.changeStatusReason.trim()
     };
 
-    // Add unlock date only for blocking
-    if (!this.isAccountBlocked() && this.unlockDate) {
-      payload.unlockDate = format(this.unlockDate, 'yyyy-MM-dd');
+    // Add unblock date only for blocking
+    if (!this.isAccountBlocked() && this.unblockDate) {
+      payload.unblockDate = format(this.unblockDate, 'yyyy-MM-dd HH:mm:ss');
     }
 
     // Prepare data for temp request service
@@ -471,18 +446,18 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       userIdentity: this.userId,
       reason: this.changeStatusReason.trim(),
       actionDate: new Date().toISOString(),
-      ...(payload.unlockDate && { unlockDate: payload.unlockDate })
+      ...(payload.unblockDate && { unblockDate: payload.unblockDate })
     };
 
     const displayData = JSON.stringify({
       userIdentity: this.userId,
       action: this.isAccountBlocked() ? 'Unblock User' : 'Block User',
       reason: this.changeStatusReason.trim(),
-      ...(payload.unlockDate && { unlockDate: payload.unlockDate })
+      ...(payload.unblockDate && { unblockDate: payload.unblockDate })
     });
 
 
-    const remarksDetails = 'User Account ' + (this.isAccountBlocked() ? 'Unblocking' : 'Blocking') + ' | Reason: ' + this.changeStatusReason.trim() + (payload.unlockDate ? ' | Unlock Date: ' + payload.unlockDate : '') + ' | Timestamp: ' + new Date().toISOString();
+    const remarksDetails = 'User Account ' + (this.isAccountBlocked() ? 'Unblocking' : 'Blocking') + ' | Reason: ' + this.changeStatusReason.trim() + (payload.unblockDate ? ' | Unlock Date: ' + payload.unblockDate : '') + ' | Timestamp: ' + new Date().toISOString();
 
 
     const apiCall = this.isAccountBlocked()
@@ -493,12 +468,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       .subscribe({
         next: (response) => {
           if (response && response.body.responseCode === 'S100000') {
-            console.log(response);
             const actionText = this.isAccountBlocked() ? 'unblocking' : 'blocking';
             this.alertService.showSuccessMessage(`Account ${actionText} request submitted successfully`);
             this.showChangeStatusDialog = false;
             this.changeStatusReason = '';
-            this.unlockDate = null;
+            this.unblockDate = null;
           } else {
             this.alertService.showResponseAlert(response?.body.responseCode || 'E000106', response?.body.responseMessage);
           }
@@ -514,7 +488,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   onChangeStatusDialogCancel(): void {
     this.showChangeStatusDialog = false;
     this.changeStatusReason = '';
-    this.unlockDate = null;
+    this.unblockDate = null;
   }
 
   showWalletBalances(): void {
