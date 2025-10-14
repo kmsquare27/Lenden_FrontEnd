@@ -207,8 +207,8 @@
     <div class="space-y-4">
       <!-- CBS Account Balance -->
       <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-4 text-white">
-        <div class="flex justify-between items-center">
-          <div>
+        <div class="flex justify-between items-end">
+          <div class="flex flex-col">
             <p class="text-sm opacity-90 mb-1">CBS Account Balance</p>
             <p class="text-3xl font-bold">{{ cbsAccountBalance | number:'1.2-2' }}</p>
           </div>
@@ -366,10 +366,13 @@
           Unblock Date <span class="text-red-500">*</span>
         </label>
         <p-calendar
-          id="unlockDate"
-          [(ngModel)]="unlockDate"
+          id="unblockDate"
+          [(ngModel)]="unblockDate"
+          [showTime]="true"
           [minDate]="minDate"
           [showIcon]="true"
+          [showClear]="true"
+          hourFormat="12"
           dateFormat="dd-mm-yy"
           [disabled]="isSubmittingChangeStatus"
           placeholder="Select unblock date"
@@ -418,7 +421,7 @@
         }"
         class="!rounded-lg"
         [loading]="isSubmittingChangeStatus"
-        [disabled]="!changeStatusReason.trim() || (!isAccountBlocked() && !unlockDate) || isSubmittingChangeStatus"
+        [disabled]="!changeStatusReason.trim() || (!isAccountBlocked() && !unblockDate) || isSubmittingChangeStatus"
         (click)="onChangeStatusDialogSubmit()">
       </button>
     </div>
