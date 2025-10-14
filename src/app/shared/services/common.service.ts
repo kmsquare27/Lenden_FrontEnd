@@ -6,7 +6,7 @@ import { ApplicationConfigService } from 'src/app/core/config/application-config
 import { QueryModel } from '../common/query.model';
 import { ResponseCodeEnum } from '../Entity/response.enum';
 import { AlertService } from './alert.service';
-import { IMAGE_BASE_URL } from '../common/common.constant';
+import { FALLBACK_IMAGE_URL, IMAGE_BASE_URL } from '../common/common.constant';
 import * as saveAs from 'file-saver';
 import { startOfDay, endOfDay, formatISO } from 'date-fns';
 
@@ -319,6 +319,10 @@ export class CommonService {
       console.log('Error formatting date to ISO:', error);
       return '';
         }
+      }
+
+      getFallbackImageUrl(): string {
+        return FALLBACK_IMAGE_URL; // Path to your placeholder image
       }
 
 }

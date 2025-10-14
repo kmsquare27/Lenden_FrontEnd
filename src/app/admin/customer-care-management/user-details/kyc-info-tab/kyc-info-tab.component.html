@@ -581,17 +581,17 @@
           <div class="text-center">
             <h5 class="text-sm font-medium text-gray-700 mb-3">NID Front</h5>
             <div class="border border-gray-200 rounded-lg p-2 mb-3">
-              <div *ngIf="getNidFrontImageUrl(); else nidFrontPlaceholder" class="!w-[250px] !h-[150px] overflow-hidden rounded">
-                <p-image [src]="getNidFrontImageUrl()" alt="NID Front" width="250" height="150" class="kyc-images"
+              <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
+                <p-image [src]="getNidFrontImageUrl()" (onImageError)="handleImageError($event)" alt="NID Front" width="250" height="150" class="kyc-images"
                    [preview]="true" styleClass="!block !object-cover rounded">
                 </p-image>
               </div>
-              <ng-template #nidFrontPlaceholder>
+              <!-- <ng-template #nidFrontPlaceholder>
                 <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
                   <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
                   <span class="text-sm text-gray-500">No NID Front image found</span>
                 </div>
-              </ng-template>
+              </ng-template> -->
             </div>
           </div>
 
@@ -599,17 +599,17 @@
           <div class="text-center">
             <h5 class="text-sm font-medium text-gray-700 mb-3">NID Back</h5>
             <div class="border border-gray-200 rounded-lg p-2 mb-3">
-              <div *ngIf="getNidBackImageUrl(); else nidBackPlaceholder" class="!w-[250px] !h-[150px] overflow-hidden rounded">
-                <p-image [src]="getNidBackImageUrl()" alt="NID Back" width="250" height="150" class="kyc-images"
+              <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
+                <p-image [src]="getNidBackImageUrl()" (onImageError)="handleImageError($event)" alt="NID Back" width="250" height="150" class="kyc-images"
                   [preview]="true" styleClass="!block !object-cover rounded">
                 </p-image>
               </div>
-              <ng-template #nidBackPlaceholder>
+              <!-- <ng-template #nidBackPlaceholder>
                 <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
                   <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
                   <span class="text-sm text-gray-500">No NID Back image found</span>
                 </div>
-              </ng-template>
+              </ng-template> -->
             </div>
           </div>
         </div>
@@ -626,17 +626,17 @@
           <div class="text-center">
             <h5 class="text-sm font-medium text-gray-700 mb-3">Live Selfie</h5>
             <div class="border border-gray-200 rounded-lg p-2 mb-3">
-              <div *ngIf="getLiveSelfieImageUrl(); else liveSelfieNotePlaceholder" class="!w-[250px] !h-[150px] overflow-hidden rounded">
-                <p-image [src]="getLiveSelfieImageUrl()" alt="Live Selfie"  width="250" height="150" class="kyc-images"
+              <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
+                <p-image [src]="getLiveSelfieImageUrl()" (onImageError)="handleImageError($event)" alt="Live Selfie"  width="250" height="150" class="kyc-images"
                   [preview]="true" styleClass="!block !object-cover rounded">
                 </p-image>
               </div>
-              <ng-template #liveSelfieNotePlaceholder>
+              <!-- <ng-template #liveSelfieNotePlaceholder>
                 <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
                   <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
                   <span class="text-sm text-gray-500">No live selfie found</span>
                 </div>
-              </ng-template>
+              </ng-template> -->
             </div>
           </div>
 
@@ -644,15 +644,18 @@
           <div class="text-center">
             <h5 class="text-sm font-medium text-gray-700 mb-3">Signature</h5>
             <div class="border border-gray-200 rounded-lg p-2 mb-3">
-              <div *ngIf="getSignatureImageUrl(); else signaturePlaceholder" class="!w-[250px] !h-[150px] overflow-hidden rounded">
-                <p-image [src]="getSignatureImageUrl()" alt="Signature"  width="250" height="150" class="kyc-images"
+              <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
+                <p-image [src]="getSignatureImageUrl()" (onImageError)="handleImageError($event)" alt="Signature"  width="250" height="150" class="kyc-images"
                    [preview]="true" styleClass="!block !object-cover rounded">
                 </p-image>
               </div>
               <ng-template #signaturePlaceholder>
                 <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
-                  <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
-                  <span class="text-sm text-gray-500">No signature found</span>
+                  <!-- <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
+                  <span class="text-sm text-gray-500">No signature found</span> -->
+                  <!-- <p-image [src]="getSignatureImageUrl()" alt="Signature"  width="250" height="150" class="kyc-images"
+                      [preview]="true" styleClass="!block !object-cover rounded">
+                  </p-image> -->
                 </div>
               </ng-template>
             </div>
