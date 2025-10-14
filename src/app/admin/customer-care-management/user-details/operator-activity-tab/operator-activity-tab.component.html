@@ -3,11 +3,11 @@
     <div class="text-left text-xl">
       <h3>Operator Activity</h3>
     </div>
-    <div class="flex flex-col sm:flex-row gap-2 text-right">
+    <!-- <div class="flex flex-col sm:flex-row gap-2 text-right">
       <button pButton icon="pi pi-sliders-h" label="Advance Filter"
         class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
       </button>
-    </div>
+    </div> -->
   </section>
 
   <!-- Data Table with custom loading and empty states -->
@@ -102,7 +102,7 @@
 </div>
 
 <!-- Filter Overlay Panel -->
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+<!-- <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2">
       <div class="flex flex-col">
@@ -142,7 +142,7 @@
       </div>
     </div>
   </ng-template>
-</p-overlayPanel>
+</p-overlayPanel> -->
 
 <!-- Activity Details Modal -->
 <p-dialog [(visible)]="showActivityDetails" [header]="'Operator Activity Details'" [modal]="true"
