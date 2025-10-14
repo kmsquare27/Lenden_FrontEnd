@@ -13,7 +13,7 @@ import {
   KycRequest,
   KycRequestResponse,
   KycDetailsData,
-  KycInfoData
+  KycInfoData,
 } from './kyc-info-tab.interfaces';
 import { KYC_STATUS_MAP, KycStatus } from '../../../customer/customer.model';
 
@@ -28,7 +28,7 @@ class KycFilter extends QueryModel {
 @Component({
   selector: 'app-kyc-info-tab',
   templateUrl: './kyc-info-tab.component.html',
-  styleUrls: ['./kyc-info-tab.component.scss']
+  styleUrls: ['./kyc-info-tab.component.scss'],
 })
 export class KycInfoTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
@@ -66,7 +66,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
     private customerCareService: CustomerCareService,
     private alertService: AlertService,
     private commonService: CommonService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (this.userIdentity) {
@@ -96,7 +96,8 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
           if (response && response.responseCode === 'S100000') {
             this.kycData = response.data || {};
             this.kycRequests = this.kycData.kycRequestResponse?.data || [];
-            this.totalRecords = this.kycData.kycRequestResponse?.totalItems || 0;
+            this.totalRecords =
+              this.kycData.kycRequestResponse?.totalItems || 0;
 
             // Cache the successful data
             this.cachedKycData = { ...this.kycData };
@@ -107,10 +108,12 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
             if (this.hasCachedData) {
               this.kycData = { ...this.cachedKycData };
               this.kycRequests = [...this.cachedKycRequests];
-              this.totalRecords = this.cachedKycData.kycRequestResponse?.totalItems || 0;
+              this.totalRecords =
+                this.cachedKycData.kycRequestResponse?.totalItems || 0;
             } else {
               // Only show error alert if we have no fallback data
-              const errorMessage = response?.responseMessage || 'Failed to load KYC information';
+              const errorMessage =
+                response?.responseMessage || 'Failed to load KYC information';
               this.alertService.showErrorMessage(errorMessage);
             }
           }
@@ -122,24 +125,28 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
           if (this.hasCachedData) {
             this.kycData = { ...this.cachedKycData };
             this.kycRequests = [...this.cachedKycRequests];
-            this.totalRecords = this.cachedKycData.kycRequestResponse?.totalItems || 0;
+            this.totalRecords =
+              this.cachedKycData.kycRequestResponse?.totalItems || 0;
           } else {
             this.kycData = {};
             this.kycRequests = [];
             // Only show error alert if we have no fallback data
-            const errorMessage = 'An error occurred while loading KYC information';
+            const errorMessage =
+              'An error occurred while loading KYC information';
             this.alertService.showErrorMessage(errorMessage);
           }
 
           console.error('KYC info error:', error);
-        }
+        },
       });
   }
 
-
-
   hasKycInfo(): boolean {
-    return !!(this.kycData && this.kycData.ekycData && Object.keys(this.kycData.ekycData).length > 0);
+    return !!(
+      this.kycData &&
+      this.kycData.ekycData &&
+      Object.keys(this.kycData.ekycData).length > 0
+    );
   }
 
   getKycStatusClass(userLevel: number): string {
@@ -161,7 +168,9 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
 
   getKycStatusText(userLevel: number): string {
     // Find the corresponding KYC status from the map based on userLevel code
-    const kycStatusEntry = Object.values(KYC_STATUS_MAP).find(entry => entry.code === userLevel);
+    const kycStatusEntry = Object.values(KYC_STATUS_MAP).find(
+      (entry) => entry.code === userLevel
+    );
 
     if (kycStatusEntry) {
       switch (kycStatusEntry.status) {
@@ -188,6 +197,10 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
     if (imageUrl) {
       window.open(imageUrl, '_blank');
     }
+  }
+
+  handleImageError(event: any): void {
+    event.target.src = this.commonService.getFallbackImageUrl(); // Fallback image
   }
 
   downloadImage(imageUrl: string, filename: string): void {
@@ -221,19 +234,35 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
   }
 
   getNidFrontImageUrl(): string {
-    return this.getImageUrl(this.kycData.ekycData?.nidFrontImageUrl || this.kycData.ekycData?.nidFrontImageData || '');
+    return this.getImageUrl(
+      this.kycData.ekycData?.nidFrontImageUrl ||
+        this.kycData.ekycData?.nidFrontImageData ||
+        this.commonService.getFallbackImageUrl()
+    );
   }
 
   getNidBackImageUrl(): string {
-    return this.getImageUrl(this.kycData.ekycData?.nidBackImageUrl || this.kycData.ekycData?.nidBackImageData || '');
+    return this.getImageUrl(
+      this.kycData.ekycData?.nidBackImageUrl ||
+        this.kycData.ekycData?.nidBackImageData ||
+        this.commonService.getFallbackImageUrl()
+    );
   }
 
   getLiveSelfieImageUrl(): string {
-    return this.getImageUrl(this.kycData.ekycData?.liveSelfieImageUrl || this.kycData.ekycData?.liveSelfieImageData || '');
+    return this.getImageUrl(
+      this.kycData.ekycData?.liveSelfieImageUrl ||
+        this.kycData.ekycData?.liveSelfieImageData ||
+        this.commonService.getFallbackImageUrl()
+    );
   }
 
   getSignatureImageUrl(): string {
-    return this.getImageUrl(this.kycData.ekycData?.signatureImageUrl || this.kycData.ekycData?.signatureImageData || '');
+    return this.getImageUrl(
+      this.kycData.ekycData?.signatureImageUrl ||
+        this.kycData.ekycData?.signatureImageData ||
+        this.commonService.getFallbackImageUrl()
+    );
   }
 
   protected loadData(event: LazyLoadEvent): void {
@@ -288,34 +317,34 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
             icon: 'pi pi-eye',
             command: () => {
               this.viewImageInNewTab();
-            }
+            },
           },
           {
             label: 'Download Original',
             icon: 'pi pi-download',
             command: () => {
               this.downloadImageWithFilename();
-            }
+            },
           },
           {
             label: 'Copy Image URL',
             icon: 'pi pi-copy',
             command: () => {
               this.copyImageUrl();
-            }
+            },
           },
           {
-            separator: true
+            separator: true,
           },
           {
             label: 'Image Info',
             icon: 'pi pi-info-circle',
             command: () => {
               this.showImageInfo();
-            }
-          }
-        ]
-      }
+            },
+          },
+        ],
+      },
     ];
   }
 
@@ -334,11 +363,14 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
 
   private copyImageUrl(): void {
     if (this.currentImageUrl) {
-      navigator.clipboard.writeText(this.currentImageUrl).then(() => {
-        this.alertService.showSuccessMessage('Image URL copied to clipboard');
-      }).catch(() => {
-        this.alertService.showErrorMessage('Failed to copy URL to clipboard');
-      });
+      navigator.clipboard
+        .writeText(this.currentImageUrl)
+        .then(() => {
+          this.alertService.showSuccessMessage('Image URL copied to clipboard');
+        })
+        .catch(() => {
+          this.alertService.showErrorMessage('Failed to copy URL to clipboard');
+        });
     }
   }
 
@@ -352,14 +384,15 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
         'Image Information'
       );
     }
-  }  private getFilenameForImageType(imageType: string): string {
+  }
+  private getFilenameForImageType(imageType: string): string {
     const timestamp = new Date().toISOString().split('T')[0];
     const fileMap: { [key: string]: string } = {
       'nid-front': `nid-front-${timestamp}.jpg`,
       'nid-back': `nid-back-${timestamp}.jpg`,
       'photo-ec': `photo-from-ec-${timestamp}.jpg`,
       'photo-liveness': `liveness-check-${timestamp}.jpg`,
-      'signature': `signature-${timestamp}.jpg`
+      signature: `signature-${timestamp}.jpg`,
     };
     return fileMap[imageType] || `kyc-image-${timestamp}.jpg`;
   }
@@ -370,14 +403,15 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
       'nid-back': 'NID Back Image',
       'photo-ec': 'Photo from EC',
       'photo-liveness': 'Liveness Check Photo',
-      'signature': 'Signature Image'
+      signature: 'Signature Image',
     };
     return displayMap[imageType] || 'KYC Image';
   }
 
   private getUrlType(url: string): string {
     if (url.startsWith('data:')) return 'Base64 Data';
-    if (url.startsWith('http://') || url.startsWith('https://')) return 'External URL';
+    if (url.startsWith('http://') || url.startsWith('https://'))
+      return 'External URL';
     return 'Relative Path';
   }
 
@@ -397,12 +431,17 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.isDetailsLoading = false;
 
-          if (response && response.responseCode === 'S100000' && response.data) {
+          if (
+            response &&
+            response.responseCode === 'S100000' &&
+            response.data
+          ) {
             this.kycDetailsData = response.data;
             this.isViewingTableDetails = true;
           } else {
             // Failed to load details - show error alert since there's no fallback for details view
-            const errorMessage = response?.responseMessage || 'Failed to load KYC details';
+            const errorMessage =
+              response?.responseMessage || 'Failed to load KYC details';
             this.alertService.showErrorMessage(errorMessage);
           }
         },
@@ -410,8 +449,10 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
           this.isDetailsLoading = false;
           console.error('KYC details error:', error);
           // Failed to load details - show error alert since there's no fallback for details view
-          this.alertService.showErrorMessage('An error occurred while loading KYC details');
-        }
+          this.alertService.showErrorMessage(
+            'An error occurred while loading KYC details'
+          );
+        },
       });
   }
 
@@ -430,7 +471,8 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
       this.isDetailsLoading = false;
       this.kycData = { ...this.cachedKycData };
       this.kycRequests = [...this.cachedKycRequests];
-      this.totalRecords = this.cachedKycData.kycRequestResponse?.totalItems || 0;
+      this.totalRecords =
+        this.cachedKycData.kycRequestResponse?.totalItems || 0;
     }
   }
 
@@ -452,6 +494,8 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
   }
 
   hasKycDetailsInfo(): boolean {
-    return !!(this.kycDetailsData && Object.keys(this.kycDetailsData).length > 0);
+    return !!(
+      this.kycDetailsData && Object.keys(this.kycDetailsData).length > 0
+    );
   }
 }
