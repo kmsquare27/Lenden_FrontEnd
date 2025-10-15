@@ -43,6 +43,8 @@ export class NotificationConfigListComponent implements OnInit {
     pageNumber: 0,
     pageSize: 10,
   };
+  notificationTypeList: any[] = [];
+  userTypeList: any[] = [];
 
   private initialLoad: boolean = true;
 
@@ -52,9 +54,12 @@ export class NotificationConfigListComponent implements OnInit {
     private notificationService: NotificationTemplateService
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    await Promise.all([
+      this.loadNotificationTypes(),
+      this.loadUserTypes()
+    ]);
     this.initializeTableConfig();
-    // Remove the manual loadData call - let PrimeNG's lazy loading handle it
   }
 
   private initializeTableConfig(): void {
@@ -98,11 +103,7 @@ export class NotificationConfigListComponent implements OnInit {
         sortable: false,
         filterable: true,
         filterType: 'dropdown',
-        filterOptions: [
-          { label: 'Email', value: 'Email' },
-          { label: 'SMS', value: 'SMS' },
-          { label: 'Push', value: 'Push' },
-        ],
+        filterOptions: this.getNotificationTypeFilterOptions(),
         width: '20%',
         pipe: 'join',
         pipeArgs: [', '],
@@ -167,10 +168,11 @@ export class NotificationConfigListComponent implements OnInit {
         gridClass: 'col-6',
       },
       {
-        field: 'typeIdStr',
-        type: 'text',
-        label: 'Type Description',
-        placeholder: 'Enter Type Description',
+        field: 'typeId',
+        type: 'dropdown',
+        label: 'User Type',
+        placeholder: 'Select User Type',
+        options: this.getUserTypeFilterOptions(),
         gridClass: 'col-6',
       },
       {
@@ -186,15 +188,11 @@ export class NotificationConfigListComponent implements OnInit {
         gridClass: 'col-6',
       },
       {
-        field: 'notificationTypeStr',
+        field: 'notificationType',
         type: 'dropdown',
         label: 'Notification Type',
         placeholder: 'Select Notification Type',
-        options: [
-          { label: 'Email', value: 'Email' },
-          { label: 'SMS', value: 'SMS' },
-          { label: 'Push', value: 'Push' },
-        ],
+        options: this.getNotificationTypeFilterOptions(),
         gridClass: 'col-6',
       },
       {
@@ -241,7 +239,108 @@ export class NotificationConfigListComponent implements OnInit {
     ];
   }
 
-  // Handle header button clicks
+  async loadNotificationTypes(): Promise<void> {
+    try {
+      const response = await this.notificationService
+        .getActiveNotificationTypes()
+        .toPromise();
+
+      let types: any[] = [];
+      if (Array.isArray(response)) {
+        types = response.map((nt: any) => ({
+          id: nt.id || nt.code,
+          code: nt.code,
+          name: nt.name,
+          description: nt.description,
+          isActive: nt.isActive,
+        }));
+      } else if (response && (response as any).data) {
+        const wrapped = (response as any).data;
+        types = (wrapped as any[]).map((nt: any) => ({
+          id: nt.id || nt.code,
+          code: nt.code,
+          name: nt.name,
+          description: nt.description,
+          isActive: nt.isActive,
+        }));
+      }
+
+      const uniqueCodes = new Set();
+      const uniqueTypes = types.filter((t) => {
+        if (uniqueCodes.has(t.code)) {
+          return false;
+        }
+        uniqueCodes.add(t.code);
+        return true;
+      });
+
+      const hasNone = uniqueTypes.some((t) => t.code === 0);
+
+      if (!hasNone) {
+        const maxId =
+          uniqueTypes.length > 0
+            ? Math.max(...uniqueTypes.map((t) => t.id || 0))
+            : 0;
+        this.notificationTypeList = [
+          {
+            id: maxId + 1,
+            code: 0,
+            name: 'None',
+            description: 'No notification',
+            isActive: true,
+          },
+          ...uniqueTypes,
+        ];
+      } else {
+        this.notificationTypeList = uniqueTypes;
+      }
+    } catch (error: any) {}
+  }
+
+  getNotificationTypeFilterOptions(): any[] {
+    return this.notificationTypeList.map((nt) => ({
+      label: nt.name,
+      value: nt.code,
+    }));
+  }
+
+  async loadUserTypes(): Promise<void> {
+    try {
+      const response = await this.notificationService
+        .getUserTypes()
+        .toPromise();
+      const isOk =
+        (response && (response as any).status === 'success') ||
+        (response && (response as any).responseCode === 'S100000');
+      const data = (response as any)?.data;
+      if (isOk && data) {
+        const items = Object.values(data as any);
+        this.userTypeList = (items as any[]).map((userType: any) => ({
+          value: userType.id,
+          label: userType.text,
+          description: userType.description,
+        }));
+      } else if (data) {
+        const items = Object.values(data as any);
+        this.userTypeList = (items as any[]).map((userType: any) => ({
+          value: userType.id,
+          label: userType.text,
+          description: userType.description,
+        }));
+      } else {
+        this.userTypeList = [];
+      }
+    } catch (error: any) {
+    }
+  }
+
+  getUserTypeFilterOptions(): any[] {
+    return this.userTypeList.map((ut) => ({
+      label: ut.label,
+      value: ut.value,
+    }));
+  }
+
   handleHeaderButtonClick(event: {
     buttonType: string;
     button: HeaderButton;
@@ -288,7 +387,6 @@ export class NotificationConfigListComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error loading notification config data:', error);
         this.tableData = [];
         this.totalRecords = 0;
         this.loading = false;
@@ -301,12 +399,6 @@ export class NotificationConfigListComponent implements OnInit {
       const notificationTypeStr = Array.isArray(item.notificationTypeStr)
         ? item.notificationTypeStr
         : [];
-      
-      console.log(`Item ${item.id} notification data:`, {
-        notificationType: item.notificationType,
-        notificationTypeStr: item.notificationTypeStr,
-        transformed: notificationTypeStr
-      });
 
       return {
         id: item.id,
@@ -316,9 +408,9 @@ export class NotificationConfigListComponent implements OnInit {
           ? item.transactionFeature
           : [],
         configurationType: item.configurationType,
-        configurationTypeStr: item.configurationTypeStr || this.getConfigurationTypeString(
-          item.configurationType
-        ),
+        configurationTypeStr:
+          item.configurationTypeStr ||
+          this.getConfigurationTypeString(item.configurationType),
         notificationTypeStr: notificationTypeStr,
         isActive: item.isActive ? 1 : 2, // 1 = Active (green), 2 = Inactive (gray)
         updatedDateStr: item.updatedDateStr || item.updatedDate,
@@ -362,22 +454,13 @@ export class NotificationConfigListComponent implements OnInit {
     this.loadData({ first: 0, rows: this.filterModel.pageSize });
   }
 
-  handleExport(): void {
-    console.log('Exporting notification config data...');
-    // Additional export logic if needed
-  }
+  handleExport(): void {}
 
-  handleRowSelect(rowData: any): void {
-    console.log('Row selected:', rowData);
-  }
+  handleRowSelect(rowData: any): void {}
 
-  handleActionClick(event: { action: any; rowData: any }): void {
-    console.log('Action clicked:', event.action.tooltip, event.rowData);
-  }
+  handleActionClick(event: { action: any; rowData: any }): void {}
 
-  // Method to apply filters to API call (you can enhance this based on your API requirements)
   private applyFiltersToApiCall(queryParams: any): any {
-    // Base defaults using QueryModel
     const base = new QueryModel(
       queryParams.pageNumber ?? 0,
       queryParams.pageSize ?? 10,
@@ -397,25 +480,27 @@ export class NotificationConfigListComponent implements OnInit {
           : base.sortOrder,
     };
 
-    // Add filters to API parameters
     if (queryParams.typeStr) {
       apiParams.type = queryParams.typeStr;
     }
-    if (queryParams.typeIdStr) {
-      apiParams.typeIdStr = queryParams.typeIdStr;
+    if (queryParams.typeId !== null && queryParams.typeId !== undefined) {
+      apiParams.typeId = queryParams.typeId;
     }
     if (queryParams.configurationTypeStr) {
-      // Convert string to number for API
-      const configTypeNum = this.getConfigurationTypeNumber(queryParams.configurationTypeStr);
+      const configTypeNum = this.getConfigurationTypeNumber(
+        queryParams.configurationTypeStr
+      );
       if (configTypeNum !== undefined) {
         apiParams.configurationType = configTypeNum;
       }
     }
-    if (queryParams.notificationTypeStr) {
-      apiParams.notificationType = queryParams.notificationTypeStr;
+    if (
+      queryParams.notificationType !== null &&
+      queryParams.notificationType !== undefined
+    ) {
+      apiParams.notificationType = queryParams.notificationType;
     }
     if (queryParams.isActive !== null && queryParams.isActive !== undefined) {
-      // Convert numeric filter value (1=Active, 2=Inactive) back to boolean for API
       apiParams.isActive = queryParams.isActive === 1 ? true : false;
     }
     if (queryParams.fromDate && queryParams.toDate) {

@@ -209,32 +209,42 @@ export class NotificationConfigComponent implements OnInit {
       let types: NotificationType[] = [];
       if (Array.isArray(response)) {
         types = response.map((nt: any) => ({
-          id: nt.code,
-          code: nt.code,
+          id: Number(nt.id ?? nt.code),
+          code: Number(nt.code),
           name: nt.name,
           description: nt.description,
-          isActive: nt.isActive,
+          isActive: !!nt.isActive,
         }));
       } else if (response && (response as any).data) {
         const wrapped = (response as any).data;
         types = (wrapped as any[]).map((nt: any) => ({
-          id: nt.code,
-          code: nt.code,
+          id: Number(nt.id ?? nt.code),
+          code: Number(nt.code),
           name: nt.name,
           description: nt.description,
-          isActive: nt.isActive,
+          isActive: !!nt.isActive,
         }));
       }
 
-      const hasNone = types.some(t => t.code === 0);
+      const uniqueCodes = new Set();
+      const uniqueTypes = types.filter(t => {
+        if (uniqueCodes.has(t.code)) {
+          return false;
+        }
+        uniqueCodes.add(t.code);
+        return true;
+      });
+
+      const hasNone = uniqueTypes.some(t => t.code === 0);
       
       if (!hasNone) {
+        const maxId = uniqueTypes.length > 0 ? Math.max(...uniqueTypes.map(t => Number(t.id) || 0)) : 0;
         this.notificationTypeList = [
-          { id: 0, code: 0, name: 'None', description: 'No notification', isActive: true },
-          ...types
+          { id: maxId + 1, code: 0, name: 'None', description: 'No notification', isActive: true },
+          ...uniqueTypes
         ];
       } else {
-        this.notificationTypeList = types;
+        this.notificationTypeList = uniqueTypes;
       }
     } catch (error: any) {
       this.alertService.showErrorMessage(error);
@@ -380,16 +390,30 @@ export class NotificationConfigComponent implements OnInit {
     }
   }
 
-  onNotificationTypeChange(values: number[]): void {
-    const hasNone = (values || []).includes(0);
-    if (hasNone) {
-      this.notificationForm.patchValue({ notificationType: [0] }, { emitEvent: false });
+  onNotificationTypeChange(values: number[] | string[]): void {
+    const selected = Array.isArray(values) ? values.map((v: any) => Number(v)) : [];
+    if (selected.length === 0) {
       return;
     }
 
-    const hasAll = (values || []).includes(100) || (values || []).includes(-1);
+    const hasNone = selected.includes(0);
+    const hasAll = selected.includes(100);
+
+    // Enforce exclusivity for None and All
+    if (hasNone) {
+      this.notificationForm.patchValue({ notificationType: [0] });
+      return;
+    }
+
     if (hasAll) {
-      this.notificationForm.patchValue({ notificationType: [100] }, { emitEvent: false });
+      this.notificationForm.patchValue({ notificationType: [100] });
+      return;
+    }
+
+    // Remove any stray 0/100 if present alongside regular selections
+    const cleaned = selected.filter((c) => c !== 0 && c !== 100);
+    if (cleaned.length !== selected.length) {
+      this.notificationForm.patchValue({ notificationType: cleaned });
     }
   }
 

@@ -119,8 +119,10 @@
               formControlName="notificationType"
               optionLabel="name"
               optionValue="code"
-              dataKey="code"
-              defaultLabel="Select notification types"
+              placeholder="Select notification types"
+              [showClear]="true"
+              [filter]="false"
+              [showToggleAll]="false"
               styleClass="w-full custom-multiselect"
               (onChange)="onNotificationTypeChange($event.value)"
             >
