@@ -47,6 +47,7 @@
               optionValue="value"
               placeholder="Select user"
               styleClass="w-full custom-dropdown"
+              (onChange)="onUserSelectionChange()"
             ></p-dropdown>
             <div *ngIf="hasError('selectUser')" class="error-message">
               User selection is required
@@ -82,7 +83,6 @@
               optionLabel="name"
               placeholder="Select features"
               styleClass="w-full custom-multiselect"
-              [disabled]="featuresDisabled"
               (onChange)="onFeaturesChange($event.value)"
             >
               <ng-template let-option pTemplate="item">
@@ -118,7 +118,8 @@
               [options]="notificationTypeList"
               formControlName="notificationType"
               optionLabel="name"
-              optionValue="id"
+              optionValue="code"
+              dataKey="code"
               defaultLabel="Select notification types"
               styleClass="w-full custom-multiselect"
               (onChange)="onNotificationTypeChange($event.value)"
@@ -148,7 +149,7 @@
               Cancel
             </button>
             <button type="button" class="btn btn-primary" (click)="onSave()">
-              {{ isEditMode ? "Update" : "Save" }}
+              {{ isEditMode ? "Update" : "Submit" }}
             </button>
           </div>
         </form>

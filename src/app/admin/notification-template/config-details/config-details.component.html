@@ -8,7 +8,10 @@
         <nav aria-label="breadcrumb">
           <ol class="breadcrumb">
             <li class="breadcrumb-item">
-              <a href="#">Notification Configurations</a>
+              <a
+                href="/admin/notification-template/push-notification/config/list"
+                >Notification Configurations</a
+              >
             </li>
             <li class="breadcrumb-item active" aria-current="page">
               Details #{{ configId }}
@@ -56,31 +59,31 @@
           </h5>
         </div>
         <div class="card-body">
-          <div class="row">
-            <div class="col-sm-4">
+          <div class="d-flex">
+            <div style="min-width: 180px; flex-shrink: 0;">
               <strong>Type:</strong>
             </div>
-            <div class="col-sm-8">
+            <div class="flex-grow-1">
               {{ configDetails.typeStr || getTypeString(configDetails.type) }}
             </div>
           </div>
           <hr />
 
-          <div class="row">
-            <div class="col-sm-4">
+          <div class="d-flex">
+            <div style="min-width: 180px; flex-shrink: 0;">
               <strong>Type Description:</strong>
             </div>
-            <div class="col-sm-8">
+            <div class="flex-grow-1">
               {{ configDetails.typeIdStr || "N/A" }}
             </div>
           </div>
           <hr />
 
-          <div class="row">
-            <div class="col-sm-4">
+          <div class="d-flex">
+            <div style="min-width: 180px; flex-shrink: 0;">
               <strong>Configuration Type:</strong>
             </div>
-            <div class="col-sm-8">
+            <div class="flex-grow-1">
               <span
                 class="badge"
                 [ngClass]="
@@ -97,11 +100,11 @@
           </div>
           <hr />
 
-          <div class="row">
-            <div class="col-sm-4">
+          <div class="d-flex">
+            <div style="min-width: 180px; flex-shrink: 0;">
               <strong>Status:</strong>
             </div>
-            <div class="col-sm-8">
+            <div class="flex-grow-1">
               <span
                 class="badge"
                 [ngClass]="
@@ -118,11 +121,11 @@
           </div>
           <hr />
 
-          <div class="row">
-            <div class="col-sm-4">
+          <div class="d-flex">
+            <div style="min-width: 180px; flex-shrink: 0;">
               <strong>Last Updated:</strong>
             </div>
-            <div class="col-sm-8">
+            <div class="flex-grow-1">
               {{
                 formatDate(
                   configDetails.updatedDate || configDetails.updatedDateStr
@@ -145,11 +148,11 @@
         </div>
         <div class="card-body">
           <!-- Notification Types -->
-          <div class="row mb-3">
-            <div class="col-sm-2">
+          <div class="d-flex mb-3">
+            <div style="min-width: 200px; flex-shrink: 0;">
               <strong>Notification Types:</strong>
             </div>
-            <div class="col-sm-10">
+            <div class="flex-grow-1">
               <div
                 *ngIf="
                   configDetails.notificationTypeStr &&
@@ -182,11 +185,11 @@
           </div>
 
           <!-- Transaction Features -->
-          <div class="row">
-            <div class="col-sm-2">
+          <div class="d-flex">
+            <div style="min-width: 200px; flex-shrink: 0;">
               <strong>Transaction Features:</strong>
             </div>
-            <div class="col-sm-10">
+            <div class="flex-grow-1">
               <div
                 *ngIf="
                   configDetails.transactionFeature &&

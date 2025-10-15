@@ -113,13 +113,8 @@
         <th
           *ngFor="let column of config.columns; trackBy: trackByColumn"
           [style]="getColumnStyle(column)"
-          [pSortableColumn]="column.sortable ? column.field : ''"
         >
           {{ column.header }}
-          <p-sortIcon
-            *ngIf="column.sortable"
-            [field]="column.field"
-          ></p-sortIcon>
         </th>
         <th
           *ngIf="config.actions && config.actions.length > 0"
@@ -307,8 +302,6 @@
               pRipple
               type="button"
               [icon]="action.icon"
-              [pTooltip]="action.tooltip"
-              tooltipPosition="top"
               [class]="
                 action.styleClass ||
                 'p-button-rounded p-button-secondary p-button-text p-button-raised'

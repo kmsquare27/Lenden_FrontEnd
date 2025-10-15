@@ -1,4 +1,3 @@
-// notification-config.component.ts
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -46,14 +45,11 @@ export class NotificationConfigComponent implements OnInit {
   isEditMode: boolean = false;
   configId: number | null = null;
 
-  // Enums
   UserType = UserType;
   ConfigurationType = ConfigurationType;
 
-  // Dropdown options
   typeList = [
     { value: UserType.USER, label: 'User' },
-    // { value: UserType.GROUP, label: 'Group' },
   ];
 
   configurationTypeList = [
@@ -66,8 +62,6 @@ export class NotificationConfigComponent implements OnInit {
   userList: any[] = [];
   featuresList: Feature[] = [];
   notificationTypeList: NotificationType[] = [];
-
-  // Selected features for display
   selectedFeatures: Feature[] = [];
 
   constructor(
@@ -81,9 +75,9 @@ export class NotificationConfigComponent implements OnInit {
     this.initializeForm();
   }
 
-  private loadConfigForEdit(id: number): void {
+  private async loadConfigForEdit(id: number): Promise<void> {
     this.notificationService.getNotificationConfigById(id).subscribe({
-      next: (response) => {
+      next: async (response) => {
         const ok =
           (response && response.responseCode === 'S100000' && response.data) ||
           (response && response.status === 'success' && response.data);
@@ -97,23 +91,31 @@ export class NotificationConfigComponent implements OnInit {
           return;
         }
 
-        // Patch fields
         this.notificationForm.patchValue({
           type: data.type,
           selectUser: data.typeId,
           configurationType: data.configurationType,
-          notificationType: Array.isArray(data.notificationType)
-            ? data.notificationType
-            : [],
           isActive: !!data.isActive,
-        });
+        }, { emitEvent: false });
 
-        // Map features codes to selectedFeatures (only if transactional)
+        const notificationTypes = Array.isArray(data.notificationType)
+          ? data.notificationType
+          : [];
+        
+        setTimeout(() => {
+          this.notificationForm.patchValue({
+            notificationType: notificationTypes
+          }, { emitEvent: false });
+        }, 300);
+
+        await this.loadFeatures(data.typeId);
+
+        const featuresControl = this.notificationForm.get('features');
         if (data.configurationType === ConfigurationType.TRANSACTIONAL) {
           const codes: string[] = Array.isArray(data.transactionFeature)
             ? data.transactionFeature.map((x: any) => String(x))
             : [];
-          if (codes.includes('-1')) {
+          if (codes.includes('-1') || codes.includes('All')) {
             this.featuresDisabled = true;
             this.selectedFeatures = [{ name: 'All', code: '-1' }];
           } else {
@@ -121,22 +123,23 @@ export class NotificationConfigComponent implements OnInit {
               codes.includes(f.code)
             );
           }
-          this.notificationForm.patchValue({ features: this.selectedFeatures });
+          this.notificationForm.patchValue({ features: this.selectedFeatures }, { emitEvent: false });
 
-          // Disable features if notification type contains 100 (All)
-          const nt: number[] =
-            this.notificationForm.get('notificationType')?.value || [];
-          const hasAllNotificationType =
-            (nt || []).includes(100) || (nt || []).includes(-1);
+          const hasAllNotificationType = notificationTypes.includes(100) || notificationTypes.includes(-1);
           this.featuresDisabled = hasAllNotificationType;
+          
+          if (hasAllNotificationType) {
+            featuresControl?.disable({ emitEvent: false });
+          } else {
+            featuresControl?.enable({ emitEvent: false });
+          }
         } else {
-          // Not transactional - clear features
           this.selectedFeatures = [];
           this.featuresDisabled = true;
+          featuresControl?.disable({ emitEvent: false });
         }
       },
       error: (err) => {
-        console.error('Load config failed', err);
         this.alertService.showErrorMessage('Failed to load configuration');
       },
     });
@@ -163,7 +166,6 @@ export class NotificationConfigComponent implements OnInit {
       isActive: [false],
     });
 
-    // Listen to configurationType changes
     this.notificationForm
       .get('configurationType')
       ?.valueChanges.subscribe((value) => {
@@ -174,7 +176,6 @@ export class NotificationConfigComponent implements OnInit {
   async loadInitialData(): Promise<void> {
     try {
       await Promise.all([
-        this.loadFeatures(),
         this.loadNotificationTypes(),
         this.loadUserTypes(),
       ]);
@@ -183,14 +184,16 @@ export class NotificationConfigComponent implements OnInit {
     }
   }
 
-  async loadFeatures(): Promise<void> {
+  async loadFeatures(userTypeId?: number): Promise<void> {
     try {
-      const response = await this.transactionFeature.query().toPromise();
+      const typeId = userTypeId || this.notificationForm?.get('selectUser')?.value;
+      const params = typeId ? { userType: typeId } : {};
+      
+      const response = await this.transactionFeature.query(params).toPromise();
       const loaded = response.data.data.map((item: any) => ({
         name: item.transactionFeatureName,
         code: String(item.transactionFeatureCode),
       }));
-      // Prepend "All" option (use string to match Feature.code type)
       this.featuresList = [{ name: 'All', code: '-1' }, ...loaded];
     } catch (error: any) {
       this.alertService.showErrorMessage(error);
@@ -203,8 +206,9 @@ export class NotificationConfigComponent implements OnInit {
         .getActiveNotificationTypes()
         .toPromise();
 
+      let types: NotificationType[] = [];
       if (Array.isArray(response)) {
-        this.notificationTypeList = response.map((nt: any) => ({
+        types = response.map((nt: any) => ({
           id: nt.code,
           code: nt.code,
           name: nt.name,
@@ -213,18 +217,25 @@ export class NotificationConfigComponent implements OnInit {
         }));
       } else if (response && (response as any).data) {
         const wrapped = (response as any).data;
-        this.notificationTypeList = (wrapped as any[]).map((nt: any) => ({
+        types = (wrapped as any[]).map((nt: any) => ({
           id: nt.code,
           code: nt.code,
           name: nt.name,
           description: nt.description,
           isActive: nt.isActive,
         }));
-      } else {
-        this.notificationTypeList = [];
       }
 
-      console.log('Loaded notification types:', this.notificationTypeList);
+      const hasNone = types.some(t => t.code === 0);
+      
+      if (!hasNone) {
+        this.notificationTypeList = [
+          { id: 0, code: 0, name: 'None', description: 'No notification', isActive: true },
+          ...types
+        ];
+      } else {
+        this.notificationTypeList = types;
+      }
     } catch (error: any) {
       this.alertService.showErrorMessage(error);
     }
@@ -239,6 +250,13 @@ export class NotificationConfigComponent implements OnInit {
       this.loadUserTypes();
     } else if (selectedType === UserType.GROUP) {
       this.loadGroups();
+    }
+  }
+
+  onUserSelectionChange(): void {
+    const userTypeId = this.notificationForm.get('selectUser')?.value;
+    if (userTypeId) {
+      this.loadFeatures(userTypeId);
     }
   }
 
@@ -275,9 +293,6 @@ export class NotificationConfigComponent implements OnInit {
 
   async loadGroups(): Promise<void> {
     try {
-      // Placeholder for future implementation: fetch groups based on type
-      // const response = await this.notificationService.getGroups().toPromise();
-      // this.userList = response.data.map((g: any) => ({ value: g.id, label: g.name }));
       this.userList = [];
       this.alertService.showErrorMessage(
         'Group selected. Currently no group available. Please select User.'
@@ -288,7 +303,6 @@ export class NotificationConfigComponent implements OnInit {
   }
 
   onFeaturesChange(selectedFeatures: Feature[]): void {
-    // Enforce "All" exclusivity
     const hasAll = (selectedFeatures || []).some((f) => f.code === '-1');
     if (hasAll) {
       this.selectedFeatures = [{ name: 'All', code: '-1' }];
@@ -323,34 +337,24 @@ export class NotificationConfigComponent implements OnInit {
         const payload = this.preparePayload();
         let response: any;
         if (this.isEditMode && this.configId) {
-          // Update path
           const dataWithId = { id: this.configId, ...payload.data };
           response = await this.notificationService
             .updateNotificationConfig(dataWithId, payload.displayData)
             .toPromise();
         } else {
-          // Create path
           response = await this.notificationService
             .saveNotificationConfig(payload.data, payload.displayData)
             .toPromise();
         }
 
-        // Check if response indicates success or error
-        console.log('Save response:', response);
-        
-        // Extract body if it's an HttpResponse object
         const responseData = response?.body || response;
         const responseCode = responseData?.responseCode || responseData?.status;
         const isSuccess = responseCode === 'S100000' || responseCode === 'success';
         const message = responseData?.responseMessage || responseData?.message;
 
-        console.log('Response details:', { responseData, responseCode, isSuccess, message });
-
         if (isSuccess) {
-          // Show success message
           if (message) {
             this.alertService.showSuccessMessage(message);
-            // Allow toast to render before navigation
             setTimeout(() => {
               this.onCancel();
               this.router.navigate([
@@ -358,14 +362,12 @@ export class NotificationConfigComponent implements OnInit {
               ]);
             }, 100);
           } else {
-            // No message, navigate immediately
             this.onCancel();
             this.router.navigate([
               '/admin/notification-template/push-notification/config/list',
             ]);
           }
         } else {
-          // Show error message
           if (message) {
             this.alertService.showErrorMessage(message);
           }
@@ -379,31 +381,35 @@ export class NotificationConfigComponent implements OnInit {
   }
 
   onNotificationTypeChange(values: number[]): void {
+    const hasNone = (values || []).includes(0);
+    if (hasNone) {
+      this.notificationForm.patchValue({ notificationType: [0] }, { emitEvent: false });
+      return;
+    }
+
     const hasAll = (values || []).includes(100) || (values || []).includes(-1);
     if (hasAll) {
-      // Keep only 100 (All) - normalize to 100
-      this.notificationForm.patchValue({ notificationType: [100] });
-      // Disable features and set to All
-      this.featuresDisabled = true;
-      this.onFeaturesChange([{ name: 'All', code: '-1' }]);
-    } else {
-      // Enable features only if configurationType is TRANSACTIONAL
-      const configType = this.notificationForm.get('configurationType')?.value;
-      this.featuresDisabled = configType !== ConfigurationType.TRANSACTIONAL;
+      this.notificationForm.patchValue({ notificationType: [100] }, { emitEvent: false });
     }
   }
 
   preparePayload(): any {
     const formValue = this.notificationForm.value;
 
+    let notificationTypes = Array.isArray(formValue.notificationType)
+      ? formValue.notificationType
+      : [formValue.notificationType];
+    
+    if (notificationTypes.includes(100)) {
+      notificationTypes = [100];
+    } else if (notificationTypes.includes(0)) {
+      notificationTypes = [0];
+    }
+
     const data = {
       type: formValue.type,
       typeId: formValue.selectUser,
-      notificationType: Array.isArray(formValue.notificationType)
-        ? formValue.notificationType.includes(100)
-          ? [100]
-          : formValue.notificationType
-        : [formValue.notificationType],
+      notificationType: notificationTypes,
       configurationType: formValue.configurationType,
       transactionFeature: this.isTransactionalConfig()
         ? this.selectedFeatures.some((f) => f.code === '-1')
@@ -423,13 +429,10 @@ export class NotificationConfigComponent implements OnInit {
           (ct) => ct.value === formValue.configurationType
         )?.label,
         features: this.selectedFeatures.map((f) => f.name).join(', '),
-        notificationType: (Array.isArray(formValue.notificationType)
-          ? formValue.notificationType
-          : [formValue.notificationType]
-        )
+        notificationType: notificationTypes
           .map(
             (code: number) =>
-              this.notificationTypeList.find((nt) => nt.id === code)?.name ||
+              this.notificationTypeList.find((nt) => nt.code === code)?.name ||
               code
           )
           .join(', '),
@@ -444,7 +447,6 @@ export class NotificationConfigComponent implements OnInit {
     });
   }
 
-  // Helper method to check if field has error
   hasError(fieldName: string): boolean {
     const field = this.notificationForm.get(fieldName);
     return !!(field && field.invalid && field.touched);
@@ -452,21 +454,20 @@ export class NotificationConfigComponent implements OnInit {
 
   onConfigurationTypeChange(value: number): void {
     const isTransactional = value === ConfigurationType.TRANSACTIONAL;
+    const featuresControl = this.notificationForm.get('features');
 
     if (isTransactional) {
-      // Enable features field
       this.featuresDisabled = false;
-      this.notificationForm
-        .get('features')
-        ?.setValidators([Validators.required]);
+      featuresControl?.enable({ emitEvent: false });
+      featuresControl?.setValidators([Validators.required]);
     } else {
-      // Hide and disable features field
       this.featuresDisabled = true;
-      this.notificationForm.get('features')?.clearValidators();
-      this.notificationForm.patchValue({ features: [] });
+      featuresControl?.disable({ emitEvent: false });
+      featuresControl?.clearValidators();
+      this.notificationForm.patchValue({ features: [] }, { emitEvent: false });
       this.selectedFeatures = [];
     }
-    this.notificationForm.get('features')?.updateValueAndValidity();
+    featuresControl?.updateValueAndValidity({ emitEvent: false });
   }
 
   isTransactionalConfig(): boolean {

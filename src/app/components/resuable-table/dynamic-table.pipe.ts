@@ -22,7 +22,9 @@ export class DynamicTablePipe implements PipeTransform {
       // Handle join pipe for arrays
       if (pipeName.toLowerCase() === 'join' && Array.isArray(value)) {
         const separator = pipeArgs && pipeArgs[0] ? pipeArgs[0] : ', ';
-        return value.join(separator);
+        const result = value.length > 0 ? value.join(separator) : '-';
+        console.log('Join pipe processing:', { input: value, output: result });
+        return result;
       }
 
       const pipe = this.getPipe(pipeName);

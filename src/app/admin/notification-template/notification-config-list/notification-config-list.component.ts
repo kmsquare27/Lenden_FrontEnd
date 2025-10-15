@@ -124,8 +124,8 @@ export class NotificationConfigListComponent implements OnInit {
         filterable: true,
         filterType: 'dropdown',
         filterOptions: [
-          { label: 'Active', value: true },
-          { label: 'Inactive', value: false },
+          { label: 'Active', value: 1 },
+          { label: 'Inactive', value: 2 },
         ],
         width: '10%',
         statusType: 'general',
@@ -203,8 +203,8 @@ export class NotificationConfigListComponent implements OnInit {
         label: 'Status',
         placeholder: 'Select Status',
         options: [
-          { label: 'Active', value: true },
-          { label: 'Inactive', value: false },
+          { label: 'Active', value: 1 },
+          { label: 'Inactive', value: 2 },
         ],
         gridClass: 'col-6',
       },
@@ -297,25 +297,35 @@ export class NotificationConfigListComponent implements OnInit {
   }
 
   private transformApiData(apiData: any[]): any[] {
-    return apiData.map((item) => ({
-      id: item.id,
-      typeStr: item.typeStr,
-      typeIdStr: item.typeIdStr,
-      transactionFeature: Array.isArray(item.transactionFeature)
-        ? item.transactionFeature
-        : [],
-      configurationType: item.configurationType,
-      configurationTypeStr: item.configurationTypeStr || this.getConfigurationTypeString(
-        item.configurationType
-      ),
-      notificationTypeStr: Array.isArray(item.notificationTypeStr)
+    return apiData.map((item) => {
+      const notificationTypeStr = Array.isArray(item.notificationTypeStr)
         ? item.notificationTypeStr
-        : [],
-      isActive: item.isActive,
-      updatedDateStr: item.updatedDateStr || item.updatedDate,
-      lastConfigure: item.updatedDateStr || item.updatedDate,
-      action: { edit: true, view: true },
-    }));
+        : [];
+      
+      console.log(`Item ${item.id} notification data:`, {
+        notificationType: item.notificationType,
+        notificationTypeStr: item.notificationTypeStr,
+        transformed: notificationTypeStr
+      });
+
+      return {
+        id: item.id,
+        typeStr: item.typeStr,
+        typeIdStr: item.typeIdStr,
+        transactionFeature: Array.isArray(item.transactionFeature)
+          ? item.transactionFeature
+          : [],
+        configurationType: item.configurationType,
+        configurationTypeStr: item.configurationTypeStr || this.getConfigurationTypeString(
+          item.configurationType
+        ),
+        notificationTypeStr: notificationTypeStr,
+        isActive: item.isActive ? 1 : 2, // 1 = Active (green), 2 = Inactive (gray)
+        updatedDateStr: item.updatedDateStr || item.updatedDate,
+        lastConfigure: item.updatedDateStr || item.updatedDate,
+        action: { edit: true, view: true },
+      };
+    });
   }
 
   private getConfigurationTypeString(type: number): string {
@@ -405,7 +415,8 @@ export class NotificationConfigListComponent implements OnInit {
       apiParams.notificationType = queryParams.notificationTypeStr;
     }
     if (queryParams.isActive !== null && queryParams.isActive !== undefined) {
-      apiParams.isActive = queryParams.isActive;
+      // Convert numeric filter value (1=Active, 2=Inactive) back to boolean for API
+      apiParams.isActive = queryParams.isActive === 1 ? true : false;
     }
     if (queryParams.fromDate && queryParams.toDate) {
       apiParams.fromDate = queryParams.fromDate;
