@@ -10,22 +10,13 @@
     </div>
   </section>
 
-  <!-- Loading Skeleton and Empty State -->
-  <app-table-skeleton
-    [isLoading]="isLoading"
-    [isEmpty]="!isLoading && (!requestList || requestList.length === 0)"
-    [rows]="10"
-    [columns]="13"
-    emptyIcon="pi pi-inbox"
-    emptyTitle="No E-Money Requests Found"
-    emptyMessage="There are currently no first level distributor e-money requests to display. Requests will appear here once they are submitted and processed.">
-  </app-table-skeleton>
-
   <!-- Data Table -->
-  <p-table *ngIf="!isLoading && requestList && requestList.length > 0"
-    [value]="requestList"
+  <p-table
+    [value]="isLoading ? [] : requestList"
     [lazy]="true"
     [lazyLoadOnInit]="false"
+    [loading]="isLoading"
+    [showLoader]="false"
     (onLazyLoad)="loadData($event)"
     [paginator]="true"
     [rows]="queryModel.pageSize"
@@ -119,6 +110,26 @@
           </div>
         </td>
       </tr>
+    </ng-template>
+
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <app-empty-state
+        [isLoading]="false"
+        [isEmpty]="true"
+        emptyIcon="pi pi-inbox"
+        emptyTitle="No E-Money Requests Found"
+        emptyMessage="There are currently no first level distributor e-money requests to display. Requests will appear here once they are submitted and processed.">
+      </app-empty-state>
     </ng-template>
   </p-table>
 </div>

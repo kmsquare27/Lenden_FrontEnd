@@ -77,7 +77,21 @@ export class FirstLevelEmoneyListComponent implements OnInit{
   protected getList() {
     this.isLoading = true;
     this.queryModel.userType = UserType.DISTRIBUTOR;
-    this.emoneyService.firstLevelEmoneyList(this.queryModel).subscribe({
+    
+    // Create a copy of queryModel for API call with formatted dates
+    const apiQuery = { ...this.queryModel };
+    
+    // Format dates for API if they exist
+    if (apiQuery.fromDate) {
+      const fromDate = new Date(apiQuery.fromDate);
+      apiQuery.fromDate = fromDate.toISOString().split('T')[0];
+    }
+    if (apiQuery.toDate) {
+      const toDate = new Date(apiQuery.toDate);
+      apiQuery.toDate = toDate.toISOString().split('T')[0];
+    }
+    
+    this.emoneyService.firstLevelEmoneyList(apiQuery).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
@@ -99,18 +113,6 @@ export class FirstLevelEmoneyListComponent implements OnInit{
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
-    }
-
     if (
       this.queryModel.bankName ||
       this.queryModel.userIdentity ||
