@@ -1,0 +1,10 @@
+<!-- Empty State -->
+<div *ngIf="!isLoading && isEmpty" class="empty-state-container text-center p-6">
+  <div class="flex flex-column align-items-center justify-content-center" style="min-height: 400px;">
+    <i [class]="emptyIcon" style="font-size: 4rem; color: #6c757d; margin-bottom: 1rem;"></i>
+    <h4 class="text-muted mb-2">{{ emptyTitle }}</h4>
+    <p class="text-muted mb-3" style="max-width: 400px;">
+      {{ emptyMessage }}
+    </p>
+  </div>
+</div>
