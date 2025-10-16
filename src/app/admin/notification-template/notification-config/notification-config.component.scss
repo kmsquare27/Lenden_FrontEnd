@@ -1,0 +1,235 @@
+/* notification-config.component.scss */
+.notification-config-container {
+    padding: 20px;
+    min-height: 100vh;
+    background-color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .notification-card {
+    width: 600px;
+    max-width: 90vw;
+    background: white;
+    border: 1px solid #E4EAF1;
+    border-radius: 8px;
+    overflow: hidden;
+  
+  }
+  
+  .card-header {
+    background: white;
+    padding: 24px 32px 16px;
+    border-bottom: 1px solid #E4EAF1;
+  }
+  
+  .card-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+  }
+  
+  .card-body {
+    background: #F9F9FA;
+    padding: 32px;
+  }
+  
+  .notification-form {
+    .form-group {
+      margin-bottom: 24px;
+  
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  
+    .form-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+  
+      .required {
+        color: #ef4444;
+        margin-left: 2px;
+      }
+    }
+  
+    .error-message {
+      color: #ef4444;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+  }
+  
+  // PrimeNG Component Overrides
+  ::ng-deep {
+    .custom-dropdown,
+    .custom-multiselect {
+      .p-dropdown,
+      .p-multiselect {
+        background: white;
+        border: 1px solid #E4EAF1;
+        border-radius: 6px;
+        min-height: 42px;
+  
+        &:not(.p-disabled):hover {
+          border-color: #3b82f6;
+        }
+  
+        &.p-focus {
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+  
+        .p-dropdown-label,
+        .p-multiselect-label {
+          padding: 12px 16px;
+          color: #374151;
+          font-size: 14px;
+  
+          &.p-placeholder {
+            color: #9ca3af;
+          }
+        }
+  
+        .p-dropdown-trigger,
+        .p-multiselect-trigger {
+          width: 42px;
+          color: #6b7280;
+        }
+      }
+  
+      .p-dropdown-panel,
+      .p-multiselect-panel {
+        border: 1px solid #E4EAF1;
+        border-radius: 6px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  
+        .p-dropdown-items,
+        .p-multiselect-items {
+          .p-dropdown-item,
+          .p-multiselect-item {
+            padding: 12px 16px;
+            color: #374151;
+            font-size: 14px;
+  
+            &:hover {
+              background: #f3f4f6;
+            }
+  
+            &.p-highlight {
+              background: #3b82f6;
+              color: white;
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  .selected-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  
+  .feature-tag {
+    display: inline-flex;
+    align-items: center;
+    background: #0083CB;
+    color: white;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 500;
+  
+    .remove-btn {
+      margin-left: 8px;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.8);
+      transition: color 0.2s ease;
+      font-size: 10px;
+  
+      &:hover {
+        color: white;
+      }
+    }
+  }
+  
+  .form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 8px;
+  }
+  
+  .btn {
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    min-width: 100px;
+  
+    &.btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+  
+      &:hover {
+        background: #e5e7eb;
+      }
+    }
+  
+    &.btn-primary {
+      background: #0083CB;
+      color: white;
+  
+      &:hover {
+        background: #0083CB;
+      }
+  
+      &:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+      }
+    }
+  }
+  
+  // Responsive Design
+  @media (max-width: 768px) {
+    .notification-config-container {
+      padding: 10px;
+    }
+  
+    .notification-card {
+      width: 100%;
+    }
+  
+    .card-header,
+    .card-body {
+      padding: 16px;
+    }
+  
+    .card-title {
+      font-size: 18px;
+    }
+  
+    .form-actions {
+      flex-direction: column;
+      align-items: center;
+  
+      .btn {
+        width: 100%;
+        max-width: 200px;
+      }
+    }
+  }

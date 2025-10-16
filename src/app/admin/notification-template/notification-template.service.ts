@@ -176,4 +176,56 @@ export class NotificationTemplateService {
       responseType: 'blob',
     });
   }
+
+  getActiveNotificationTypes(): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'notification/configuration/notification-types/active'
+    );
+    return this.http.get<any>(resourceUrl);
+  }
+  getNotificationConfigList(query?: any): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'notification/configuration/search'
+    );
+    const queryStr: string = this.commonService.toQueryString(query) ?? '';
+    const url = queryStr ? `${resourceUrl}?${queryStr}` : resourceUrl;
+    return this.http.get<any>(url);
+  }
+  getNotificationConfigById(id: number): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      `notification/configuration/${id}`
+    );
+    return this.http.get<any>(resourceUrl);
+  }
+  getUserTypes(): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      'meta/public/user-types'
+    );
+    return this.http.get<any>(resourceUrl);
+  }
+
+  saveNotificationConfig(data: any, displayData: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      url: `/api/v1/notification/configuration`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.ADD_NOTIFICATION_CONFIG,
+      remarks: 'Create New Notification Configurion',
+    };
+
+    return this.tempRequestService.makeRequest(payload);
+  }
+  updateNotificationConfig(data: any, displayData: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      url: `/api/v1/notification/configuration/update`,
+      actionType: ActionTypeEnum.PUT,
+      featureCode: FeatureCodeEnum.EDIT_NOTIFICATION_CONFIG,
+      remarks: 'Update Notification Configurion',
+    };
+
+    return this.tempRequestService.makeRequest(payload);
+  }
 }
