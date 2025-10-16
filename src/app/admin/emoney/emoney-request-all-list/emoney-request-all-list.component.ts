@@ -18,6 +18,7 @@ import { EmoneyUploadedDocumentDetailsComponent } from '../emoney-uploaded-docum
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
 import { saveAs } from 'file-saver';
+import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
 
 const ITEMS_PER_PAGE = 100;
 @Component({
@@ -27,7 +28,10 @@ const ITEMS_PER_PAGE = 100;
   providers: [DialogService, DynamicDialogRef],
 })
 export class EmoneyRequestAllListComponent implements OnInit {
-  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
+  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(
+    0,
+    ITEMS_PER_PAGE
+  );
   requestList: any[] = [];
   isLoading = false;
   predicate = 'id';
@@ -49,6 +53,11 @@ export class EmoneyRequestAllListComponent implements OnInit {
   minToDate: any;
   emoneyStatus = EMONEY_STATUS;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  private copyingFields = new Set<string>();
+  reportDefinition: any = null;
+  filterRangeInDays: number = 31;
+  showDownloadConfirmModal: boolean = false;
+  downloadDateRangeText: string = '';
 
   constructor(
     public router: Router,
@@ -57,12 +66,136 @@ export class EmoneyRequestAllListComponent implements OnInit {
     private commonService: CommonService,
     private emoneyService: EmoneyService,
     private http: HttpClient,
-    public documentDownloadService: DocumentDownloadService
+    public documentDownloadService: DocumentDownloadService,
+    private generateReportService: GenerateReportService
   ) {}
 
   ngOnInit(): void {
     this.getBankList();
     this.getList();
+    this.loadDynamicReportDefinition();
+  }
+
+  loadDynamicReportDefinition() {
+    this.generateReportService
+      .getDynamicReportDefinition('R-MERCHANT-ALL-E-MONEY')
+      .subscribe({
+        next: (res: any) => {
+          console.log(
+            'Dynamic Report Response for R-MERCHANT-ALL-E-MONEY:',
+            res
+          );
+          if (res?.responseCode === 'S100000') {
+            const defs = Array.isArray(res?.data) ? res.data : [];
+            const def = defs.find(
+              (d: any) => d.reportCode === 'R-MERCHANT-ALL-E-MONEY'
+            );
+            if (def) {
+              this.reportDefinition = def;
+              if (def.filterRangeInDays) {
+                this.filterRangeInDays = def.filterRangeInDays;
+              }
+            }
+          }
+        },
+        error: (err: any) => {},
+      });
+  }
+
+  validateAndRequestDownload() {
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      const from = new Date(this.queryModel.fromDate);
+      const to = new Date(this.queryModel.toDate);
+      const diffTime = Math.abs(to.getTime() - from.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays > this.filterRangeInDays) {
+        this.alertService.showErrorMessage(
+          `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
+        );
+        return;
+      }
+
+      this.downloadDateRangeText = `${from.toLocaleDateString()} to ${to.toLocaleDateString()}`;
+    } else if (this.queryModel.fromDate || this.queryModel.toDate) {
+      this.alertService.showErrorMessage(
+        'Please select both From Date and To Date for download request.'
+      );
+      return;
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      this.downloadDateRangeText = today.toLocaleDateString();
+    }
+
+    this.showDownloadConfirmModal = true;
+  }
+
+  confirmDownload() {
+    const payload: any = {
+      reportCode: 'R-MERCHANT-ALL-E-MONEY',
+    };
+
+    payload.userType = UserType.MERCHANT;
+
+    if (this.queryModel.userIdentity) {
+      payload.userIdentity = this.queryModel.userIdentity;
+    }
+    if (this.queryModel.bankName) {
+      payload.bankName = this.queryModel.bankName;
+    }
+    if (this.queryModel.tnxRefNo) {
+      payload.tnxRefNo = this.queryModel.tnxRefNo;
+    }
+    if (this.queryModel.toAccountNumber) {
+      payload.toAccountNumber = this.queryModel.toAccountNumber;
+    }
+
+    // Handle date range - if no dates selected, default to today
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      const from = new Date(this.queryModel.fromDate);
+      const to = new Date(this.queryModel.toDate);
+      payload.fromDate = from.toISOString().split('T')[0];
+      payload.toDate = to.toISOString().split('T')[0];
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      payload.fromDate = today.toISOString().split('T')[0];
+      payload.toDate = today.toISOString().split('T')[0];
+    }
+
+    console.log('Download Request Payload:', payload);
+
+    this.generateReportService.generateDynamicReport(payload).subscribe({
+      next: (res) => {
+        this.showDownloadConfirmModal = false;
+        console.log('Generate Report Response:', res);
+        if (res?.responseCode === 'S100000') {
+          this.alertService.showSuccessMessage(
+            res.responseMessage || 'Report generation requested successfully'
+          );
+        } else {
+          this.alertService.showErrorMessage(
+            res?.responseMessage || 'Failed to request report generation'
+          );
+        }
+      },
+      error: (err) => {
+        this.showDownloadConfirmModal = false;
+        console.error('Generate Report Error:', err);
+        this.alertService.showErrorMessage(
+          'Error requesting report generation'
+        );
+      },
+    });
+  }
+
+  cancelDownload() {
+    this.showDownloadConfirmModal = false;
+  }
+
+  onDownloadRequest() {
+    this.validateAndRequestDownload();
   }
 
   setMinMaxDate() {
@@ -74,10 +207,10 @@ export class EmoneyRequestAllListComponent implements OnInit {
   protected getList() {
     this.isLoading = true;
     this.queryModel.userType = UserType.MERCHANT;
-    
+
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
-    
+
     // Format dates for API if they exist
     if (apiQuery.fromDate) {
       const fromDate = new Date(apiQuery.fromDate);
@@ -87,7 +220,7 @@ export class EmoneyRequestAllListComponent implements OnInit {
       const toDate = new Date(apiQuery.toDate);
       apiQuery.toDate = toDate.toISOString().split('T')[0];
     }
-    
+
     this.emoneyService.queryAll(apiQuery).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
@@ -217,29 +350,6 @@ export class EmoneyRequestAllListComponent implements OnInit {
 
   getImageUrl(imageUrl: string) {
     return this.commonService.getImageUrl(imageUrl);
-  }
-
-  exportReport() {
-    this.queryModel.pageSize = -1;
-    this.emoneyService.exportRequestHistory(this.queryModel).subscribe({
-      next: (res: any) => {
-        this.downloadFile(res);
-        this.queryModel.pageSize = ITEMS_PER_PAGE;
-        if (res.body.responseCode !== 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-        }
-      },
-      error: (err: any) => {
-        // console.log(err);
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
   }
 
   downloadFile(res: any) {
