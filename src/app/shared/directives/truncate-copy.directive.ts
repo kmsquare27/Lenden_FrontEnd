@@ -9,13 +9,17 @@ import { takeUntil } from 'rxjs/operators';
 export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
   @Input('appTruncateCopy') text!: string;
   @Input() truncateLength: number = 20;
+  @Input() copyIconColor: string = 'text-muted';
+  @Input() successIconColor: string = 'text-success';
 
   private destroy$ = new Subject<void>();
   private textSpan: HTMLSpanElement;
   private copyIcon: HTMLElement;
   private successIcon: HTMLElement;
   private iconWrapper: HTMLElement;
+  private copiedText: HTMLElement;
   private isCopied = false;
+  private eventListeners: (() => void)[] = [];
 
   constructor(
     private el: ElementRef<HTMLElement>,
@@ -27,69 +31,91 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
     this.textSpan = this.renderer.createElement('span');
     this.copyIcon = this.renderer.createElement('i');
     this.successIcon = this.renderer.createElement('i');
+    this.copiedText = this.renderer.createElement('span');
 
-    // Create wrapper for icons
+    // Create wrapper for icons with fixed width to prevent layout shift
     this.iconWrapper = this.renderer.createElement('span');
-    this.renderer.setStyle(this.iconWrapper, 'display', 'inline-block');
-    this.renderer.setStyle(this.iconWrapper, 'position', 'relative');
-    this.renderer.setStyle(this.iconWrapper, 'width', '20px');
-    this.renderer.setStyle(this.iconWrapper, 'height', '1em');
-    this.renderer.setStyle(this.iconWrapper, 'margin-left', '8px');
-    this.renderer.setStyle(this.iconWrapper, 'vertical-align', 'middle');
+    this.renderer.addClass(this.iconWrapper, 'inline-flex');
+    this.renderer.addClass(this.iconWrapper, 'items-center');
+    this.renderer.addClass(this.iconWrapper, 'ml-2');
+    this.renderer.addClass(this.iconWrapper, 'min-w-[4rem]'); // Fixed min-width to accommodate icon + text
+    this.renderer.addClass(this.iconWrapper, 'justify-start');
 
     // Setup copy icon
     this.renderer.addClass(this.copyIcon, 'pi');
     this.renderer.addClass(this.copyIcon, 'pi-copy');
-    this.renderer.setStyle(this.copyIcon, 'cursor', 'pointer');
-    this.renderer.setStyle(this.copyIcon, 'font-size', '0.9rem');
-    this.renderer.setStyle(this.copyIcon, 'color', '#007ad9');
-    this.renderer.setStyle(this.copyIcon, 'transition', 'all 0.15s ease-out');
-    this.renderer.setStyle(this.copyIcon, 'position', 'absolute');
-    this.renderer.setStyle(this.copyIcon, 'left', '0');
-    this.renderer.setStyle(this.copyIcon, 'top', '0');
-    this.renderer.setStyle(this.copyIcon, 'z-index', '1');
-    this.renderer.setStyle(this.copyIcon, 'pointer-events', 'auto');
+    this.renderer.addClass(this.copyIcon, 'cursor-pointer');
+    this.renderer.addClass(this.copyIcon, 'text-sm');
+    this.renderer.addClass(this.copyIcon, this.copyIconColor);
+    this.renderer.addClass(this.copyIcon, 'transition-opacity');
+    this.renderer.addClass(this.copyIcon, 'duration-200');
+    this.renderer.addClass(this.copyIcon, 'ease-in-out');
     this.renderer.setAttribute(this.copyIcon, 'aria-label', 'Copy to clipboard');
     this.renderer.setAttribute(this.copyIcon, 'role', 'button');
 
     // Setup success icon
     this.renderer.addClass(this.successIcon, 'pi');
     this.renderer.addClass(this.successIcon, 'pi-check-circle');
-    this.renderer.setStyle(this.successIcon, 'font-size', '0.9rem');
-    this.renderer.setStyle(this.successIcon, 'color', '#4caf50');
-    this.renderer.setStyle(this.successIcon, 'transition', 'all 0.15s ease-out');
-    this.renderer.setStyle(this.successIcon, 'position', 'absolute');
-    this.renderer.setStyle(this.successIcon, 'left', '0');
-    this.renderer.setStyle(this.successIcon, 'top', '0');
-    this.renderer.setStyle(this.successIcon, 'z-index', '0');
-    this.renderer.setStyle(this.successIcon, 'pointer-events', 'none');
-    this.renderer.setStyle(this.successIcon, 'opacity', '0');
+    this.renderer.addClass(this.successIcon, 'text-sm');
+    this.renderer.addClass(this.successIcon, this.successIconColor);
+    this.renderer.addClass(this.successIcon, 'transition-opacity');
+    this.renderer.addClass(this.successIcon, 'duration-200');
+    this.renderer.addClass(this.successIcon, 'ease-in-out');
 
-    // Add icons to wrapper
+    // Setup copied text
+    this.renderer.addClass(this.copiedText, 'text-xs');
+    this.renderer.addClass(this.copiedText, this.successIconColor);
+    this.renderer.addClass(this.copiedText, 'font-medium');
+    this.renderer.addClass(this.copiedText, 'ml-1');
+    this.renderer.addClass(this.copiedText, 'transition-opacity');
+    this.renderer.addClass(this.copiedText, 'duration-200');
+    this.renderer.addClass(this.copiedText, 'ease-in-out');
+    const copiedTextNode = this.renderer.createText('Copied!');
+    this.renderer.appendChild(this.copiedText, copiedTextNode);
+
+    // Start with only copy icon in DOM
     this.renderer.appendChild(this.iconWrapper, this.copyIcon);
-    this.renderer.appendChild(this.iconWrapper, this.successIcon);
 
-    // Handle copy icon hover and click effects
-    this.renderer.listen(this.copyIcon, 'mouseenter', () => {
-      this.renderer.setStyle(this.copyIcon, 'transform', 'scale(1.1)');
-    });
-    this.renderer.listen(this.copyIcon, 'mouseleave', () => {
-      if (!this.isCopied) {
-        this.renderer.setStyle(this.copyIcon, 'transform', 'scale(1)');
-      }
-    });
-    this.renderer.listen(this.copyIcon, 'click', () => this.handleCopy());
+    // Handle copy icon hover and click effects - store listeners for cleanup
+    this.eventListeners.push(
+      this.renderer.listen(this.copyIcon, 'mouseenter', () => {
+        if (!this.isCopied) {
+          this.renderer.setStyle(this.copyIcon, 'transform', 'scale(1.1)');
+        }
+      })
+    );
+    this.eventListeners.push(
+      this.renderer.listen(this.copyIcon, 'mouseleave', () => {
+        if (!this.isCopied) {
+          this.renderer.setStyle(this.copyIcon, 'transform', 'scale(1)');
+        }
+      })
+    );
+    this.eventListeners.push(
+      this.renderer.listen(this.copyIcon, 'click', () => this.handleCopy())
+    );
   }
 
   ngAfterViewInit(): void {
-    if (!this.text) return;
+    if (!this.text) {
+      const container = this.renderer.createElement('span');
+      this.renderer.addClass(container, 'inline-flex');
+      this.renderer.addClass(container, 'items-center');
+      this.renderer.appendChild(this.el.nativeElement, container);
+
+      const textNode = this.renderer.createText('--');
+      this.renderer.addClass(this.textSpan, 'text-muted');
+      this.renderer.appendChild(this.textSpan, textNode);
+      this.renderer.appendChild(container, this.textSpan);
+      return;
+    }
 
     this.el.nativeElement.innerHTML = '';
 
     // Create container with flex layout
     const container = this.renderer.createElement('span');
-    this.renderer.setStyle(container, 'display', 'inline-flex');
-    this.renderer.setStyle(container, 'align-items', 'center');
+    this.renderer.addClass(container, 'inline-flex');
+    this.renderer.addClass(container, 'items-center');
     this.renderer.appendChild(this.el.nativeElement, container);
 
     // Add text content
@@ -108,40 +134,76 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
   }
 
   private handleCopy(): void {
+    // Prevent multiple simultaneous copy operations
+    if (this.isCopied) {
+      return;
+    }
+
     this.clipboard.copy(this.text);
     this.isCopied = true;
 
-    // Animate out copy icon and in success icon
-    this.renderer.setStyle(this.copyIcon, 'z-index', '0');
-    this.renderer.setStyle(this.copyIcon, 'pointer-events', 'none');
-    this.renderer.setStyle(this.copyIcon, 'opacity', '0');
-    this.renderer.setStyle(this.copyIcon, 'transform', 'scale(0.8)');
+    // Fade out copy icon
+    this.renderer.addClass(this.copyIcon, 'opacity-0');
 
-    this.renderer.setStyle(this.successIcon, 'z-index', '1');
-    this.renderer.setStyle(this.successIcon, 'opacity', '1');
-    this.renderer.setStyle(this.successIcon, 'transform', 'scale(1)');    // Reset copy state after 2 seconds
+    // After fade completes, replace with success elements
+    timer(200).pipe(takeUntil(this.destroy$)).subscribe(() => {
+      // Remove copy icon and add success elements
+      this.renderer.removeChild(this.iconWrapper, this.copyIcon);
+
+      // Add success elements with initial opacity 0
+      this.renderer.addClass(this.successIcon, 'opacity-0');
+      this.renderer.addClass(this.copiedText, 'opacity-0');
+      this.renderer.appendChild(this.iconWrapper, this.successIcon);
+      this.renderer.appendChild(this.iconWrapper, this.copiedText);
+
+      // Use timer instead of setTimeout for better cleanup
+      timer(10).pipe(takeUntil(this.destroy$)).subscribe(() => {
+        this.renderer.removeClass(this.successIcon, 'opacity-0');
+        this.renderer.removeClass(this.copiedText, 'opacity-0');
+        this.renderer.addClass(this.successIcon, 'opacity-100');
+        this.renderer.addClass(this.copiedText, 'opacity-100');
+      });
+    });
+
+    // Reset to copy icon after 2 seconds
     timer(2000)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
         this.isCopied = false;
 
-        // Restore copy icon
-        this.renderer.setStyle(this.copyIcon, 'z-index', '1');
-        this.renderer.setStyle(this.copyIcon, 'pointer-events', 'auto');
-        this.renderer.setStyle(this.copyIcon, 'opacity', '1');
-        this.renderer.setStyle(this.copyIcon, 'transform', 'scale(1)');
+        // Fade out success elements
+        this.renderer.removeClass(this.successIcon, 'opacity-100');
+        this.renderer.removeClass(this.copiedText, 'opacity-100');
+        this.renderer.addClass(this.successIcon, 'opacity-0');
+        this.renderer.addClass(this.copiedText, 'opacity-0');
 
-        // Hide success icon
-        this.renderer.setStyle(this.successIcon, 'z-index', '0');
-        this.renderer.setStyle(this.successIcon, 'pointer-events', 'none');
-        this.renderer.setStyle(this.successIcon, 'opacity', '0');
-        this.renderer.setStyle(this.successIcon, 'transform', 'scale(0.8)');
+        // After fade completes, replace with copy icon
+        timer(200).pipe(takeUntil(this.destroy$)).subscribe(() => {
+          // Remove success elements and add copy icon
+          this.renderer.removeChild(this.iconWrapper, this.successIcon);
+          this.renderer.removeChild(this.iconWrapper, this.copiedText);
+
+          // Add copy icon with initial opacity 0
+          this.renderer.addClass(this.copyIcon, 'opacity-0');
+          this.renderer.appendChild(this.iconWrapper, this.copyIcon);
+
+          // Use timer instead of setTimeout for better cleanup
+          timer(10).pipe(takeUntil(this.destroy$)).subscribe(() => {
+            this.renderer.removeClass(this.copyIcon, 'opacity-0');
+            this.renderer.addClass(this.copyIcon, 'opacity-100');
+          });
+        });
 
         this.cdr.markForCheck();
       });
   }
 
   ngOnDestroy(): void {
+    // Clean up all event listeners
+    this.eventListeners.forEach(unsubscribe => unsubscribe());
+    this.eventListeners = [];
+
+    // Complete the destroy subject to cancel all timers
     this.destroy$.next();
     this.destroy$.complete();
   }
