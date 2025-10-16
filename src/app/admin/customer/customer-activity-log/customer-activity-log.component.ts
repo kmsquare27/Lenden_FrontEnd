@@ -12,6 +12,7 @@ import {
   ActivityTypeEnum,
 } from 'src/app/shared/Entity/customer-activity.enum';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-customer-activity-log',
@@ -371,11 +372,11 @@ export class CustomerActivityLogComponent {
     }
     if (this.queryModel.fromDate) {
       const from = new Date(this.queryModel.fromDate);
-      payload.fromDate = from.toISOString().split('T')[0];
+      payload.fromDate = format(from, 'yyyy-MM-dd');
     }
     if (this.queryModel.toDate) {
       const to = new Date(this.queryModel.toDate);
-      payload.toDate = to.toISOString().split('T')[0];
+      payload.toDate = format(to, 'yyyy-MM-dd');
     }
 
     this.customerService.generateDynamicReport(payload).subscribe({

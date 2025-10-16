@@ -18,6 +18,7 @@ import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { HttpClient } from '@angular/common/http';
 import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+import { format, differenceInDays } from 'date-fns';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -108,8 +109,7 @@ export class EmoneyRequestListComponent implements OnInit {
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
       const to = new Date(this.queryModel.toDate);
-      const diffTime = Math.abs(to.getTime() - from.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = differenceInDays(to, from);
 
       if (diffDays > this.filterRangeInDays) {
         this.alertService.showErrorMessage(
@@ -118,7 +118,7 @@ export class EmoneyRequestListComponent implements OnInit {
         return;
       }
 
-      this.downloadDateRangeText = `${from.toLocaleDateString()} to ${to.toLocaleDateString()}`;
+      this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(to, 'dd-MM-yyyy')}`;
     } else if (this.queryModel.fromDate || this.queryModel.toDate) {
       this.alertService.showErrorMessage(
         'Please select both From Date and To Date for download request.'
@@ -127,7 +127,7 @@ export class EmoneyRequestListComponent implements OnInit {
     } else {
       // Default to today if no date is selected
       const today = new Date();
-      this.downloadDateRangeText = today.toLocaleDateString();
+      this.downloadDateRangeText = format(today, 'dd-MM-yyyy');
     }
 
     this.showDownloadConfirmModal = true;
@@ -157,13 +157,13 @@ export class EmoneyRequestListComponent implements OnInit {
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
       const to = new Date(this.queryModel.toDate);
-      payload.fromDate = from.toISOString().split('T')[0];
-      payload.toDate = to.toISOString().split('T')[0];
+      payload.fromDate = format(from, 'yyyy-MM-dd');
+      payload.toDate = format(to, 'yyyy-MM-dd');
     } else {
       // Default to today if no date is selected
       const today = new Date();
-      payload.fromDate = today.toISOString().split('T')[0];
-      payload.toDate = today.toISOString().split('T')[0];
+      payload.fromDate = format(today, 'yyyy-MM-dd');
+      payload.toDate = format(today, 'yyyy-MM-dd');
     }
 
     console.log('Download Request Payload:', payload);
@@ -216,11 +216,11 @@ export class EmoneyRequestListComponent implements OnInit {
     // Format dates for API if they exist
     if (apiQuery.fromDate) {
       const fromDate = new Date(apiQuery.fromDate);
-      apiQuery.fromDate = fromDate.toISOString().split('T')[0];
+      apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
     }
     if (apiQuery.toDate) {
       const toDate = new Date(apiQuery.toDate);
-      apiQuery.toDate = toDate.toISOString().split('T')[0];
+      apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
     }
 
     this.emoneyService.firstLevelEmoneyList(apiQuery).subscribe({

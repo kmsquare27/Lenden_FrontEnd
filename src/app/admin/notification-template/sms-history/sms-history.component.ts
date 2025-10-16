@@ -14,6 +14,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { forkJoin, catchError, of } from 'rxjs';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-sms-history',
@@ -277,11 +278,11 @@ export class SMSHistoryComponent implements OnInit {
     }
     if (this.queryModel.fromDate) {
       const from = new Date(this.queryModel.fromDate);
-      payload.fromDate = from.toISOString().split('T')[0];
+      payload.fromDate = format(from, 'yyyy-MM-dd');
     }
     if (this.queryModel.toDate) {
       const to = new Date(this.queryModel.toDate);
-      payload.toDate = to.toISOString().split('T')[0];
+      payload.toDate = format(to, 'yyyy-MM-dd');
     }
 
     this.generateReportService.generateDynamicReport(payload).subscribe({

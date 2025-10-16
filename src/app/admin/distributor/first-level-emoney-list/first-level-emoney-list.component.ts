@@ -18,6 +18,7 @@ import { HttpClient } from '@angular/common/http';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+import { format, differenceInDays } from 'date-fns';
 
 const ITEMS_PER_PAGE = 100;
 @Component({
@@ -111,8 +112,7 @@ export class FirstLevelEmoneyListComponent implements OnInit {
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
       const to = new Date(this.queryModel.toDate);
-      const diffTime = Math.abs(to.getTime() - from.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = differenceInDays(to, from);
 
       if (diffDays > this.filterRangeInDays) {
         this.alertService.showErrorMessage(
@@ -121,7 +121,7 @@ export class FirstLevelEmoneyListComponent implements OnInit {
         return;
       }
 
-      this.downloadDateRangeText = `${from.toLocaleDateString()} to ${to.toLocaleDateString()}`;
+      this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(to, 'dd-MM-yyyy')}`;
     } else if (this.queryModel.fromDate || this.queryModel.toDate) {
       // If only one date is selected, show error
       this.alertService.showErrorMessage(
@@ -131,7 +131,7 @@ export class FirstLevelEmoneyListComponent implements OnInit {
     } else {
       // Default to today if no date is selected
       const today = new Date();
-      this.downloadDateRangeText = today.toLocaleDateString();
+      this.downloadDateRangeText = format(today, 'dd-MM-yyyy');
     }
 
     this.showDownloadConfirmModal = true;
@@ -162,13 +162,13 @@ export class FirstLevelEmoneyListComponent implements OnInit {
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
       const to = new Date(this.queryModel.toDate);
-      payload.fromDate = from.toISOString().split('T')[0];
-      payload.toDate = to.toISOString().split('T')[0];
+      payload.fromDate = format(from, 'yyyy-MM-dd');
+      payload.toDate = format(to, 'yyyy-MM-dd');
     } else {
       // Default to today if no date is selected
       const today = new Date();
-      payload.fromDate = today.toISOString().split('T')[0];
-      payload.toDate = today.toISOString().split('T')[0];
+      payload.fromDate = format(today, 'yyyy-MM-dd');
+      payload.toDate = format(today, 'yyyy-MM-dd');
     }
 
     console.log('Download Request Payload:', payload);
