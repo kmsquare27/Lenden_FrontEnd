@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { EnumToValuePipe } from './pipes/enum-to-value.pipe';
 import { KeyToLabelPipe } from './pipes/key-to-label.pipe';
@@ -29,7 +30,7 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
     RemarksDisplayComponent,
     EmptyStateComponent,
   ],
-  imports: [UIComponentModule, CommonModule, BreadcrumbModule],
+  imports: [UIComponentModule, CommonModule, BreadcrumbModule, FormsModule],
   exports: [
     EnumToValuePipe,
     KeyToLabelPipe,

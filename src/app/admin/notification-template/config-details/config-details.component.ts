@@ -6,6 +6,7 @@ import { NotificationTemplateService } from '../notification-template.service';
   selector: 'app-config-details',
   templateUrl: './config-details.component.html',
   styleUrls: ['./config-details.component.scss'],
+  standalone: false,
 })
 export class ConfigDetailsComponent implements OnInit {
   configId: number = 0;

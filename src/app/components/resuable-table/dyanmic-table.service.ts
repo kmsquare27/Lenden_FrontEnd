@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { TableFilter, TableColumn } from './table-config.interface';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +14,7 @@ export class DyanmicTableService {
    * Convert LazyLoadEvent to TableFilter for API calls
    */
   getPaginationQuery(
-    event: LazyLoadEvent,
+    event: TableLazyLoadEvent,
     existingFilter: TableFilter = {}
   ): TableFilter {
     return {

@@ -8,12 +8,13 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Calendar } from 'primeng/calendar';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-    selector: 'app-custom-calendar',
-    templateUrl: './custom-calendar.component.html',
-    styleUrls: ['./custom-calendar.component.scss'],
-    standalone: false
+  selector: 'app-custom-calendar',
+  standalone: false,
+  templateUrl: './custom-calendar.component.html',
+  styleUrls: ['./custom-calendar.component.scss'],
 })
 export class CustomCalendarComponent {
   @Input() queryModel: any;

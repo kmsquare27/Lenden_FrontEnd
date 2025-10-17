@@ -9,13 +9,15 @@ import { DynamicTableComponent } from './dynamic-table/dynamic-table.component';
 import { DyanmicTableService } from './dyanmic-table.service';
 
 @NgModule({
-  declarations: [StatusPipe, DynamicTablePipe, DynamicTableComponent],
+  declarations: [DynamicTableComponent],
   imports: [
     CommonModule,
     UIComponentModule,
     CommonModule,
     FormsModule,
     RouterModule,
+    StatusPipe,
+    DynamicTablePipe,
   ],
   providers: [DyanmicTableService],
   exports: [DynamicTableComponent, DynamicTablePipe, StatusPipe],

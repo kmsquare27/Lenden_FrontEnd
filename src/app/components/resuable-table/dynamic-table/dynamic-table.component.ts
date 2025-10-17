@@ -25,11 +25,13 @@ import {
 import { DyanmicTableService } from '../dyanmic-table.service';
 import { StatusUtils } from '../status.constants';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-dynamic-table',
   templateUrl: './dynamic-table.component.html',
   styleUrls: ['./dynamic-table.component.scss'],
+  standalone: false,
 })
 export class DynamicTableComponent implements OnInit, AfterContentInit {
   // Input properties
@@ -173,7 +175,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     });
   }
 
-  handleLazyLoad(event: LazyLoadEvent): void {
+  handleLazyLoad(event: TableLazyLoadEvent): void {
     const queryParams = this.tableService.getPaginationQuery(
       event,
       this.filterModel

@@ -204,7 +204,11 @@ export class CustomerActivityLogComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent): void {
+    // Handle null values from TableLazyLoadEvent
+    const rows = event.rows ?? 10;
+    const first = event.first ?? 0;
+
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

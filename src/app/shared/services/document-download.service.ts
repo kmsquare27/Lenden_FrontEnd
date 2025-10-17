@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, forkJoin, of, throwError, timer } from 'rxjs';
 import { map, catchError, timeout, finalize, switchMap } from 'rxjs/operators';
-import * as JSZip from 'jszip';
+import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { AlertService } from './alert.service';
 
@@ -214,7 +214,7 @@ export class DocumentDownloadService {
             type: 'blob',
             compression: 'DEFLATE',
             compressionOptions: { level: 6 }
-          }).then(zipBlob => {
+          }).then((zipBlob: Blob) => {
             // Check if ZIP is too large (>100MB)
             if (zipBlob.size > 100 * 1024 * 1024) {
               observer.error(new Error('ZIP file too large (>100MB). Please download files individually.'));
@@ -231,7 +231,7 @@ export class DocumentDownloadService {
 
             observer.next();
             observer.complete();
-          }).catch(error => {
+          }).catch((error: any) => {
             console.error('ZIP generation failed:', error);
             observer.error(new Error('Failed to create ZIP file. Please try downloading files individually.'));
           });

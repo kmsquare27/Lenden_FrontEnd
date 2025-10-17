@@ -8,6 +8,7 @@ import {
 } from 'src/app/components/resuable-table/table-config.interface';
 import { DyanmicTableService } from 'src/app/components/resuable-table/dyanmic-table.service';
 import { LazyLoadEvent } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Router } from '@angular/router';
 import { NotificationTemplateService } from '../notification-template.service';
 import { QueryModel } from 'src/app/shared/common/query.model';
@@ -16,6 +17,7 @@ import { QueryModel } from 'src/app/shared/common/query.model';
   selector: 'app-notification-config-list',
   templateUrl: './notification-config-list.component.html',
   styleUrls: ['./notification-config-list.component.scss'],
+  standalone: false,
 })
 export class NotificationConfigListComponent implements OnInit {
   tableConfig: TableConfig = {
@@ -353,7 +355,7 @@ export class NotificationConfigListComponent implements OnInit {
     }
   }
 
-  loadData(event: LazyLoadEvent): void {
+  loadData(event: TableLazyLoadEvent): void {
     this.loading = true;
 
     if (this.initialLoad) {

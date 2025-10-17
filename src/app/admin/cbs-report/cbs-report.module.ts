@@ -47,7 +47,6 @@ import { ReportDownloadComponent } from './report-download/report-download.compo
     GeneralLedgerFormComponent,
     GeneralLedgerListComponent,
     IncomeStatementFormComponent,
-    IncomeStatementListComponent,
     TrailBalanceFormComponent,
     TrailBalanceListComponent,
     StatementComponent,
@@ -63,6 +62,7 @@ import { ReportDownloadComponent } from './report-download/report-download.compo
     EODComponent,
     StatisticalDashboardComponent,
     ReportDownloadComponent,
+    IncomeStatementListComponent,
   ],
   imports: [
     CommonModule,

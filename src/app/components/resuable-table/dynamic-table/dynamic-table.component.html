@@ -101,7 +101,7 @@
     [scrollHeight]="config.scrollHeight || 'flex'"
     [loading]="loading"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    [selectionMode]="config.selectable ? 'single' : ''"
+    [selectionMode]="config.selectable ? 'single' : null"
     (onRowSelect)="handleRowSelect($event)"
     class="dynamic- w-full"
   >
@@ -373,10 +373,10 @@
           <p-inputNumber
             [id]="filter.field"
             [(ngModel)]="filterModel[filter.field]"
-            [placeholder]="filter.placeholder || filter.label"
             class="w-100"
-          ></p-inputNumber>
-        </div>
+            ></p-inputNumber>
+          </div>
+          <!-- [placeholder]="filter.placeholder || filter.label" -->
 
         <!-- Dropdown -->
         <div *ngIf="filter.type === 'dropdown'">
@@ -413,8 +413,8 @@
             [id]="filter.field"
             [(ngModel)]="filterModel[filter.field]"
             [binary]="true"
-            [label]="filter.label"
-          ></p-checkbox>
+            ></p-checkbox>
+            <!-- [label]="filter.label" -->
         </div>
       </div>
 
