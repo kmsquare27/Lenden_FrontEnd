@@ -19,6 +19,7 @@ import { LazyLoadEvent } from 'primeng/api';
   selector: 'app-customer-activity-log',
   templateUrl: './customer-activity-log.component.html',
   styleUrls: ['./customer-activity-log.component.scss'],
+  standalone: false
 })
 export class CustomerActivityLogComponent {
   queryModel: ICustomerActivityLogFilter = new ICustomerActivityLogFilter(

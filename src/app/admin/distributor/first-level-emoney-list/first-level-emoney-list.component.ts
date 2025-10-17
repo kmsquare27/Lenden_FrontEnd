@@ -29,6 +29,7 @@ const ITEMS_PER_PAGE = 100;
   templateUrl: './first-level-emoney-list.component.html',
   styleUrls: ['./first-level-emoney-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
+  standalone: false
 })
 export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(

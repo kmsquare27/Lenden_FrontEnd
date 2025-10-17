@@ -13,7 +13,8 @@ import { Component, Input } from '@angular/core';
     <span class="text-muted">--</span>
   </ng-template>
   `,
-  styleUrls: ['./date-time-display.component.scss']
+  styleUrls: ['./date-time-display.component.scss'],
+  standalone: false
 })
 export class DateTimeDisplayComponent {
   @Input() date: string | Date | null | undefined;

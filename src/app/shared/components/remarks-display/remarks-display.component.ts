@@ -24,7 +24,8 @@ import { Component, Input } from '@angular/core';
       <span class="text-muted">{{ emptyText }}</span>
     </ng-template>
   `,
-  styleUrls: ['./remarks-display.component.scss']
+  styleUrls: ['./remarks-display.component.scss'],
+  standalone: false
 })
 export class RemarksDisplayComponent {
   @Input() remarks: string | null | undefined;

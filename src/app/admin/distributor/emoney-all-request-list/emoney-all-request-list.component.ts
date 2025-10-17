@@ -28,6 +28,7 @@ const ITEMS_PER_PAGE = 100;
   templateUrl: './emoney-all-request-list.component.html',
   styleUrls: ['./emoney-all-request-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
+  standalone: false
 })
 export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(

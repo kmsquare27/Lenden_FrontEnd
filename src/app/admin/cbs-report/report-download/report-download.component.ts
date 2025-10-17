@@ -9,7 +9,8 @@ type ViewMode = 'cards' | 'list' | 'table';
 @Component({
   selector: 'app-report-download',
   templateUrl: './report-download.component.html',
-  styleUrls: ['./report-download.component.scss']
+  styleUrls: ['./report-download.component.scss'],
+  standalone: false
 })
 export class ReportDownloadComponent implements OnInit {
 
