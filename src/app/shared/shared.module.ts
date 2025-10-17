@@ -10,12 +10,39 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
 import { SafeHtmlPipePipe } from './pipes/safe-html-pipe.pipe';
 import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
 import { TruncateCopyDirective } from './directives/truncate-copy.directive';
-import { FormsModule } from '@angular/forms';
+import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.component';
+import { DateTimeDisplayComponent } from './components/date-time-display/date-time-display.component';
+import { RemarksDisplayComponent } from './components/remarks-display/remarks-display.component';
+import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 
 @NgModule({
-  declarations: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective],
-  imports: [UIComponentModule, FormsModule, CommonModule, BreadcrumbModule],
-  exports: [EnumToValuePipe, KeyToLabelPipe, CustomCalendarComponent, BreadcrumbComponent, SafeHtmlPipePipe, CameltoTitleCasePipe, TruncateCopyDirective],
+  declarations: [
+    EnumToValuePipe,
+    KeyToLabelPipe,
+    CustomCalendarComponent,
+    BreadcrumbComponent,
+    SafeHtmlPipePipe,
+    CameltoTitleCasePipe,
+    TruncateCopyDirective,
+    TooltipTextComponent,
+    DateTimeDisplayComponent,
+    RemarksDisplayComponent,
+    EmptyStateComponent,
+  ],
+  imports: [UIComponentModule, CommonModule, BreadcrumbModule],
+  exports: [
+    EnumToValuePipe,
+    KeyToLabelPipe,
+    CustomCalendarComponent,
+    BreadcrumbComponent,
+    SafeHtmlPipePipe,
+    CameltoTitleCasePipe,
+    TruncateCopyDirective,
+    TooltipTextComponent,
+    DateTimeDisplayComponent,
+    RemarksDisplayComponent,
+    EmptyStateComponent,
+  ],
   providers: [MessageService],
 })
 export class SharedModule {}

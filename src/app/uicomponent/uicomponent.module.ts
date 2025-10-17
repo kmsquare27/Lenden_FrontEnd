@@ -31,6 +31,8 @@ import { PaginatorModule } from 'primeng/paginator';
 import { FileUploadModule } from 'primeng/fileupload';
 import { TextareaModule } from 'primeng/textarea';
 import { DialogModule } from 'primeng/dialog';
+import { SkeletonModule } from 'primeng/skeleton';
+import { TagModule } from 'primeng/tag';
 
 @NgModule({
   declarations: [],
@@ -64,7 +66,9 @@ import { DialogModule } from 'primeng/dialog';
     PaginatorModule,
     FileUploadModule,
     DialogModule,
-    TextareaModule
+    TextareaModule,
+    SkeletonModule,
+    TagModule
   ],
   exports: [
     InputTextModule,
@@ -96,7 +100,9 @@ import { DialogModule } from 'primeng/dialog';
     PaginatorModule,
     FileUploadModule,
     DialogModule,
-    TextareaModule
+    TextareaModule,
+    SkeletonModule,
+    TagModule
   ]
 })
 export class UIComponentModule { }

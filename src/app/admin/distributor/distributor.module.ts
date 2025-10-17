@@ -29,6 +29,7 @@ import { EMoneyDetailsComponent } from './e-money-details/e-money-details.compon
 import { PayoutDetailsComponent } from './payout-details/payout-details.component';
 import { DistributorEmoneyTableDetailsComponent } from './distributor-emoney-table-details/distributor-emoney-table-details.component';
 import { FirstLevelEmoneyListComponent } from './first-level-emoney-list/first-level-emoney-list.component';
+import { KeyFilterModule } from 'primeng/keyfilter';
 
 @NgModule({
   declarations: [
@@ -64,6 +65,7 @@ import { FirstLevelEmoneyListComponent } from './first-level-emoney-list/first-l
     ReactiveFormsModule,
     SharedModule,
     ImageModule,
+    KeyFilterModule
   ],
   providers: [ConfirmationService, DialogService],
 })

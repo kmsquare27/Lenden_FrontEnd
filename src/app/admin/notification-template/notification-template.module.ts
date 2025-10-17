@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DialogModule } from 'primeng/dialog';   
+import { DialogModule } from 'primeng/dialog';
 import { NotificationTemplateRoutingModule } from './notification-template-routing.module';
 import { NotificationTemplateListComponent } from './notification-template-list/notification-template-list.component';
 import { NotificationTemplateFormComponent } from './notification-template-form/notification-template-form.component';
@@ -17,6 +17,10 @@ import { PushNotificationConfigListComponent } from './push-notification/push-no
 import { PushNotificationConfigFormComponent } from './push-notification/push-notification-config-form/push-notification-config-form.component';
 import { TagModule } from 'primeng/tag';
 import { SMSHistoryComponent } from './sms-history/sms-history.component';
+import { NotificationConfigListComponent } from './notification-config-list/notification-config-list.component';
+import { ResuableTableModule } from 'src/app/components/resuable-table/resuable-table.module';
+import { NotificationConfigComponent } from './notification-config/notification-config.component';
+import { ConfigDetailsComponent } from './config-details/config-details.component';
 @NgModule({
   declarations: [
     NotificationTemplateListComponent,
@@ -27,6 +31,9 @@ import { SMSHistoryComponent } from './sms-history/sms-history.component';
     PushNotificationConfigListComponent,
     PushNotificationConfigFormComponent,
     SMSHistoryComponent,
+    NotificationConfigListComponent,
+    NotificationConfigComponent,
+    ConfigDetailsComponent,
   ],
   imports: [
     CommonModule,
@@ -39,6 +46,7 @@ import { SMSHistoryComponent } from './sms-history/sms-history.component';
     NgxEditorModule,
     DialogModule,
     TagModule,
+    ResuableTableModule,
   ],
   providers: [DatePipe],
 })

@@ -254,12 +254,23 @@ export class TrailBalanceFormComponent implements OnInit {
       return;
     }
 
-    // this.trialBalanceForm?.patchValue({
-    //   startDate: this.formattedDate,
-    //   endDate: this.formattedDate,
-    // });
+    // Format dates to ISO format for export
+    const formData = { ...this.trialBalanceForm.value };
+
+    if (formData.startDate) {
+      formData.startDate = this.commonService.formatDateToISO(formData.startDate, 'start', 'date');
+    }
+
+    if (formData.endDate) {
+      formData.endDate = this.commonService.formatDateToISO(formData.endDate, 'end', 'date');
+    }
+
+    if (!formData.startDate || !formData.endDate) {
+      return;
+    }
+
     this.cbsReportService
-      .exportTrailBalance(this.trialBalanceForm?.value)
+      .exportTrailBalance(formData)
       .subscribe({
         next: (res: any) => {
           this.downloadFile(res);

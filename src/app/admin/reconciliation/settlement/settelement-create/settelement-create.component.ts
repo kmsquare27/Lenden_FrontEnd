@@ -1,7 +1,23 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder, FormControl, AbstractControl, ValidationErrors, Validators } from '@angular/forms';
+import {
+  FormGroup,
+  FormBuilder,
+  FormControl,
+  AbstractControl,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { format, isAfter, endOfDay, parseISO, parse } from 'date-fns';
-import { forkJoin, catchError, of, switchMap, takeUntil, Subject } from 'rxjs';
+import {
+  forkJoin,
+  catchError,
+  of,
+  switchMap,
+  takeUntil,
+  Subject,
+  debounceTime,
+  distinctUntilChanged,
+} from 'rxjs';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -34,6 +50,8 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   Validators = Validators;
 
   unsubscribr$ = new Subject<boolean>();
+  private configSearchSubject$ = new Subject<string>();
+  private initialConfigList: any[] = [];
 
   constructor(
     private fb: FormBuilder,
@@ -49,8 +67,7 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
     // Dynamically add/remove transactionFee control
     this.settlementForm
       .get('hasTransactionFee')
-      ?.valueChanges
-      .pipe(takeUntil(this.unsubscribr$))
+      ?.valueChanges.pipe(takeUntil(this.unsubscribr$))
       .subscribe((checked) => {
         if (checked) {
           this.settlementForm.addControl(
@@ -81,6 +98,7 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
     this.loadDropDownData();
     this.setupTransactionFeatureListener();
     this.setupToDateListener();
+    this.setupConfigSearchListener();
   }
 
   ngOnDestroy(): void {
@@ -97,9 +115,9 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   private initForm() {
     this.settlementForm = this.fb.group({
       configurationId: ['', Validators.required],
-      transactionFeatureCode: [{value:'', disabled: true}],
-      liabilityAccountId: [{value:'', disabled: true}],
-      tcsAccountId: [{value:'', disabled: true}],
+      transactionFeatureCode: [{ value: '', disabled: true }],
+      liabilityAccountId: [{ value: '', disabled: true }],
+      tcsAccountId: [{ value: '', disabled: true }],
       toDate: ['', [Validators.required, this.noFutureDateValidator]],
       hasTransactionFee: [false],
       remarks: ['', Validators.required],
@@ -108,23 +126,23 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
 
   private getSubscriptionData() {
     this.settlementConfigService.transactionFeatures$
-    .pipe(takeUntil(this.unsubscribr$))
-    .subscribe(features => {
-      this.transactionFeatures = features;
-    });
+      .pipe(takeUntil(this.unsubscribr$))
+      .subscribe((features) => {
+        this.transactionFeatures = features;
+      });
 
     this.settlementConfigService.glAccounts$
-    .pipe(takeUntil(this.unsubscribr$))
-    .subscribe(accounts => {
-      this.glAccounts = accounts;
-    });
+      .pipe(takeUntil(this.unsubscribr$))
+      .subscribe((accounts) => {
+        this.glAccounts = accounts;
+      });
   }
 
   private loadDropDownData(): void {
     const apiCalls: any = {
       list: this.settlementConfigService
         .getSettlementConfigurationList()
-        .pipe(catchError(() => of({ responseCode: 'ERROR', data: {} })))
+        .pipe(catchError(() => of({ responseCode: 'ERROR', data: {} }))),
     };
 
     // Only add features API call if no data exists
@@ -143,6 +161,7 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
 
     forkJoin(apiCalls).subscribe((response: any) => {
       this.settlementConfigList = response.list.data.data || [];
+      this.initialConfigList = [...this.settlementConfigList];
 
       // Update features only if we made the API call
       if (response.features) {
@@ -159,45 +178,49 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   }
 
   onConfigChange(event: any) {
-    this.settlementConfigService.getSettlementConfigDetailsById(event.value).pipe(
-      takeUntil(this.unsubscribr$)
-    ).subscribe({
-      next: (res: any) => {
-      if (res && res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-        const configDetails = res.data as any;
-        this.settlementForm.patchValue({
-          transactionFeatureCode: configDetails.transactionFeatureCode,
-          liabilityAccountId: configDetails.liabilityAccountId,
-          tcsAccountId: configDetails.tcsAccountId
-        });
-      } else {
-        this.alertService.showCommonAlertMessage(
-          'Failed to load settlement configuration details',
-          'ERROR'
-        );
-        this.settlementForm.patchValue({
-          transactionFeatureCode: '',
-          liabilityAccountId: '',
-          tcsAccountId: ''
-        });
-        this.liabilityAccount = null;
-        this.tcsAccount = null;
-      }
-    },
-    error: () => {
-      this.alertService.showCommonAlertMessage(
-        'Failed to load settlement configuration details',
-        'ERROR'
-      );
-      this.settlementForm.patchValue({
-        transactionFeatureCode: '',
-        liabilityAccountId: '',
-        tcsAccountId: ''
+    this.settlementConfigService
+      .getSettlementConfigDetailsById(event.value)
+      .pipe(takeUntil(this.unsubscribr$))
+      .subscribe({
+        next: (res: any) => {
+          if (
+            res &&
+            res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
+          ) {
+            const configDetails = res.data as any;
+            this.settlementForm.patchValue({
+              transactionFeatureCode: configDetails.transactionFeatureCode,
+              liabilityAccountId: configDetails.liabilityAccountId,
+              tcsAccountId: configDetails.tcsAccountId,
+            });
+          } else {
+            this.alertService.showCommonAlertMessage(
+              'Failed to load settlement configuration details',
+              'ERROR'
+            );
+            this.settlementForm.patchValue({
+              transactionFeatureCode: '',
+              liabilityAccountId: '',
+              tcsAccountId: '',
+            });
+            this.liabilityAccount = null;
+            this.tcsAccount = null;
+          }
+        },
+        error: () => {
+          this.alertService.showCommonAlertMessage(
+            'Failed to load settlement configuration details',
+            'ERROR'
+          );
+          this.settlementForm.patchValue({
+            transactionFeatureCode: '',
+            liabilityAccountId: '',
+            tcsAccountId: '',
+          });
+          this.liabilityAccount = null;
+          this.tcsAccount = null;
+        },
       });
-      this.liabilityAccount = null;
-      this.tcsAccount = null;
-    }
-  });
   }
 
   private setupTransactionFeatureListener(): void {
@@ -322,7 +345,10 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
         : 0,
       remarks: formValue.remarks,
       fromDate: this.formattedLastSettledDate
-        ? format(parse(this.formattedLastSettledDate, 'dd MMMM yyyy', new Date()), 'yyyy-MM-dd')
+        ? format(
+            parse(this.formattedLastSettledDate, 'dd MMMM yyyy', new Date()),
+            'yyyy-MM-dd'
+          )
         : '',
       toDate: formValue.toDate
         ? format(new Date(formValue.toDate), 'yyyy-MM-dd')
@@ -385,6 +411,55 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
     return feature?.transactionFeatureDescription || 'N/A';
   }
 
+  private setupConfigSearchListener(): void {
+    this.configSearchSubject$
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        switchMap((searchText: string) => {
+          if (!searchText || searchText.trim() === '') {
+            this.settlementConfigList = [...this.initialConfigList];
+            return of(null);
+          }
+
+          // Check if the search text exists in current list
+          const foundInCurrent = this.settlementConfigList.some((config) =>
+            config.configurationName
+              .toLowerCase()
+              .includes(searchText.toLowerCase())
+          );
+
+          if (foundInCurrent) {
+            return of(null);
+          }
+
+          // Call API with configurationName parameter
+          return this.settlementConfigService
+            .getSettlementConfigurationList({ configurationName: searchText })
+            .pipe(catchError(() => of({ responseCode: 'ERROR', data: {} })));
+        }),
+        takeUntil(this.unsubscribr$)
+      )
+      .subscribe((response: any) => {
+        if (response && response.responseCode === 'S100000') {
+          const newConfigs = response.data.data || [];
+          // Merge with existing list, removing duplicates by id
+          const mergedList = [...this.settlementConfigList];
+          newConfigs.forEach((newConfig: any) => {
+            if (!mergedList.some((c) => c.id === newConfig.id)) {
+              mergedList.push(newConfig);
+            }
+          });
+          this.settlementConfigList = mergedList;
+        }
+      });
+  }
+
+  onConfigFilter(event: any): void {
+    const searchText = event.filter;
+    this.configSearchSubject$.next(searchText);
+  }
+
   // Validator to ensure date is not in the future
   noFutureDateValidator(control: AbstractControl): ValidationErrors | null {
     if (!control.value) return null;
@@ -393,4 +468,3 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
     return isAfter(inputDate, today) ? { futureDate: true } : null;
   }
 }
-

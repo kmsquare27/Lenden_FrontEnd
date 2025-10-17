@@ -302,6 +302,24 @@ export class CustomerService {
     );
   }
 
+  // Dynamic report: fetch by reportCode with pagination/sort
+  getDynamicReportAll(reportCode: string, query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    const url = this.applicationConfigService.getEndpointFor(
+      'report/dynamic-report/list'
+    );
+    const qp = options ? `&${options}` : '';
+    return this.http.get<any>(`${url}?reportCode=${reportCode}${qp}`);
+  }
+
+  // Request dynamic report generation
+  generateDynamicReport(payload: any): Observable<any> {
+    const url = this.applicationConfigService.getEndpointFor(
+      'report/dynamic-report/generate'
+    );
+    return this.http.post<any>(url, payload);
+  }
+
   /*Customer Onboard*/
 
   onboardSendOTP(payload: any): Observable<any> {

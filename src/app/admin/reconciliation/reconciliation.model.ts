@@ -1,5 +1,5 @@
-import { formatDate } from "src/app/shared/common/common.constant";
-import { QueryModel } from "src/app/shared/common/query.model";
+import { formatDate } from 'src/app/shared/common/common.constant';
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 export class IReconciliationMerchantFilter extends QueryModel {
   merchantIdentity?: any;
@@ -25,6 +25,7 @@ export class ITcsReconciliationFilter extends QueryModel {
 }
 
 export class IAggregatorReportFilter extends QueryModel {
+  billerid?: string | null;
   fromWalletAccount?: string | null;
   transactionCategoryCode?: string | null;
   transactionFeatureCode?: string | null;
@@ -40,7 +41,6 @@ export class IAggregatorReportFilter extends QueryModel {
 
   isReconcile?: boolean | null;
 }
-
 
 export const TRANSACTION_STATUS = [
   { value: 'SUCCESS', label: 'Success' },

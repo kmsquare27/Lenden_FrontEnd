@@ -1,11 +1,11 @@
 <div class="col-12">
   <div class="card">
-    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
-      <div class="limit-list-header__title col-6 text-left">
+    <section class="limit-list-header flex justify-between items-center mb-2">
+      <div class="limit-list-header__title text-left text-2xl">
         <h3>Income Statement</h3>
       </div>
-      <div class="user-list-header__action col-6 text-right">
-        <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!listLength" (click)="downloadXlsx()">
+      <div class="user-list-header__action text-right">
+        <button pBut class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!listLength" (click)="downloadXlsx()">
           Export
         </button>
       </div>
@@ -47,11 +47,16 @@
         <ng-template pTemplate="body" let-rowData>
           <tr>
             <ng-container *ngFor="let cell of rowData.row; let j = index">
-              <td class='text-right' *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric'" [ngClass]="{'fw-bold': j == 0}">
-                {{ formatNumberWithFourDecimals(cell) }}
-              </td>
-              <td *ngIf="dataList.data.columnHeaders[j].columnType !== 'numeric'" [ngClass]="{ 'fw-bold': j == 0 }">
-                {{ cell }}
+              <td [ngClass]="{'text-right': dataList.data.columnHeaders[j].columnType === 'numeric', 'fw-bold': j == 0, 'bg-slate-300': dataList.data.columnHeaders[j].columnType === 'numeric' && (cell == null || cell == '' || +cell != +cell)}">
+                <ng-container *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric' && cell != null && cell != '' && +cell === +cell">
+                  {{ formatNumberWithFourDecimals(cell) }}
+                </ng-container>
+                <ng-container *ngIf="dataList.data.columnHeaders[j].columnType != 'numeric'">
+                  {{ cell }}
+                </ng-container>
+                <ng-container *ngIf="dataList.data.columnHeaders[j].columnType === 'numeric' && (cell == null || cell == '' || +cell != +cell)">
+                  <span class="font-bold">{{ cell }}</span>
+                </ng-container>
               </td>
             </ng-container>
           </tr>

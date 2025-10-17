@@ -44,6 +44,54 @@ export class AggregatorTransactionReportComponent {
   ref: DynamicDialogRef | undefined;
   isExporting: boolean = false;
   private isResetting = false;
+
+  getAccountNo(transaction: any): string | undefined {
+    try {
+      if (!transaction?.billerAdditionalInfo) return undefined;
+      const info =
+        typeof transaction.billerAdditionalInfo === 'string'
+          ? JSON.parse(transaction.billerAdditionalInfo)
+          : transaction.billerAdditionalInfo;
+
+      // Try to get from billerAdditionalInfo
+      if (info?.bllr_inf?.bllr_accno) return info.bllr_inf.bllr_accno;
+      if (info?.accountNo) return info.accountNo;
+
+      // Try to parse from requestObject if available
+      if (transaction.requestObject) {
+        const requestObj =
+          typeof transaction.requestObject === 'string'
+            ? JSON.parse(transaction.requestObject)
+            : transaction.requestObject;
+
+        if (requestObj?.billPaymentRequest?.bllr_accno) {
+          return requestObj.billPaymentRequest.bllr_accno;
+        }
+      }
+
+      return undefined;
+    } catch (e) {
+      return undefined;
+    }
+  }
+
+  getMeterNo(transaction: any): string | undefined {
+    try {
+      if (!transaction?.billerAdditionalInfo) return undefined;
+      const info =
+        typeof transaction.billerAdditionalInfo === 'string'
+          ? JSON.parse(transaction.billerAdditionalInfo)
+          : transaction.billerAdditionalInfo;
+
+      // Try to get from billerAdditionalInfo
+      if (info?.meterNo) return info.meterNo;
+      if (info?.bllr_inf?.bll_no) return info.bllr_inf.bll_no;
+
+      return undefined;
+    } catch (e) {
+      return undefined;
+    }
+  }
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   displayData!: string;
   remarksDetails!: string;
@@ -278,17 +326,17 @@ export class AggregatorTransactionReportComponent {
     let sts = '';
     switch (status) {
       case 'PENDING':
-        sts = "px-2 py-1 text-sm rounded-full text-white bg-primary";
+        sts = 'px-2 py-1 text-sm rounded-full text-white bg-primary';
         break;
       case 'SUCCESS':
-        sts = "px-2 py-1 text-sm rounded-full text-white bg-success";
+        sts = 'px-2 py-1 text-sm rounded-full text-white bg-success';
         break;
       case 'FAILED':
-        sts = "px-2 py-1 text-sm rounded-full text-white bg-danger";
+        sts = 'px-2 py-1 text-sm rounded-full text-white bg-danger';
         break;
 
       default:
-        sts = "px-2 py-1 text-sm rounded-full text-white bg-gray-500";
+        sts = 'px-2 py-1 text-sm rounded-full text-white bg-gray-500';
         break;
     }
 
@@ -314,10 +362,12 @@ export class AggregatorTransactionReportComponent {
             this.alertService.showCommonAlertMessage(
               res.body.responseMessage,
               res.body.responseCode
-            )
-          }
-          else {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+            );
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
           }
           this.getAggregatorTransactionReport();
         },
@@ -347,9 +397,11 @@ export class AggregatorTransactionReportComponent {
               res.body.responseMessage,
               res.body.responseCode
             );
-          }
-          else {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
           }
           this.getAggregatorTransactionReport(); // Refresh the data
         },
