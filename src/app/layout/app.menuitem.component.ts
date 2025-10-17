@@ -21,9 +21,26 @@ import { MenuService } from './app.menu.service';
 import { LayoutService } from './service/app.layout.service';
 
 @Component({
-    // eslint-disable-next-line @angular-eslint/component-selector
-    selector: '[app-menuitem]',
-    template: `
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: '[app-menuitem]',
+  styles: [`
+    .active-route-bg.active-route {
+      background-color: rgba(166, 213, 250, 0.15) !important;
+      color: #e3f2fd !important;
+      font-weight: 500 !important;
+      border-left: 3px solid rgba(166, 213, 250, 0.6);
+      box-shadow: 0 1px 3px rgba(166, 213, 250, 0.1);
+    }
+
+    .active-route-bg.active-route .layout-menuitem-icon {
+      color: #e3f2fd !important;
+    }
+
+    .active-route-bg.active-route .layout-menuitem-text {
+      color: #e3f2fd !important;
+    }
+  `],
+  template: `
     <ng-container>
       <!-- Root Menu Item with Toggle -->
       <div
@@ -53,16 +70,14 @@ import { LayoutService } from './service/app.layout.service';
         *ngIf="!root"
         (click)="itemClick($event)"
         [ngClass]="item.class"
-        [routerLink]="!item.subMenus ? item.menuUrl : null"
+        [routerLink]="!item.subMenus ? (item.menuUrl || item.routerLink) : null"
         [routerLinkActive]="!item.subMenus ? 'active-route' : ''"
-        [routerLinkActiveOptions]="
-          item.routerLinkActiveOptions || {
-            paths: 'exact',
-            queryParams: 'ignored',
-            matrixParams: 'ignored',
-            fragment: 'ignored'
-          }
-        "
+        [routerLinkActiveOptions]="{
+          paths: 'subset',
+          queryParams: 'ignored',
+          matrixParams: 'ignored',
+          fragment: 'ignored'
+        }"
         [fragment]="item.fragment"
         [queryParamsHandling]="item.queryParamsHandling"
         [preserveFragment]="item.preserveFragment"
@@ -71,7 +86,7 @@ import { LayoutService } from './service/app.layout.service';
         [state]="item.state"
         [queryParams]="item.queryParams"
         [attr.target]="item.target"
-        class="flex items-center px-6 py-2 text-white hover:text-white transition-colors duration-200 cursor-pointer ml-4"
+        class="flex items-center mb-1 px-6 py-2 text-white hover:text-white hover:bg-[#2674ce4f] transition-all duration-200 cursor-pointer ml-4 rounded-[8px] mx-2 active-route-bg"
         tabindex="0"
         pRipple
       >
@@ -137,6 +152,8 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
   @Input() parentKey!: string;
 
   active: boolean = false;
+  hasScrolled: boolean = false;
+  private scrollAnimationId: number | null = null;
 
   @HostBinding('class.search-mode')
   get searchMode() {
@@ -183,7 +200,21 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
     // Set initial active state for root items with active submenus
     if (this.root && this.hasActiveSubmenu()) {
-      this.active = false;
+      this.active = true; // Keep parent menu expanded if it has active submenu
+    }
+
+    // Simple initialization - avoid complex logic
+    if (this.item.subMenus && this.item.subMenus.length > 0) {
+      // Check if any submenu is active and expand if needed
+      const hasActiveChild = this.hasActiveSubmenu();
+      if (hasActiveChild) {
+        this.active = true;
+      }
+    }
+
+    // Simple scroll trigger for page refresh scenarios
+    if (this.root) {
+      this.triggerScrollToActive();
     }
   }
 
@@ -214,15 +245,25 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       this.cd.detectChanges();
     });
 
-    // Router events subscription - this is crucial for detecting route changes
+    // Simplified router events subscription
     this.routerSubscription = this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
-        // Always trigger change detection on route changes to update active states
-        this.cd.detectChanges();
+        // Reset scroll flag on route change
+        this.hasScrolled = false;
 
-        if (this.item.routerLink) {
-          this.updateActiveStateFromRoute();
+        // Simple expansion check for parent menus
+        if (this.item.subMenus && this.item.subMenus.length > 0) {
+          const hasActiveChild = this.hasActiveSubmenu();
+          if (hasActiveChild && !this.active) {
+            this.active = true;
+            this.cd.detectChanges();
+          }
+        }
+
+        // Simple scroll trigger
+        if (this.root) {
+          this.triggerScrollToActive();
         }
       });
   }
@@ -232,39 +273,103 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    // Check if any submenu has an active route
-    return this.item.subMenus.some((submenu: any, index: number) => {
-      // Check router active state for both routerLink and menuUrl
-      if (submenu.routerLink || submenu.menuUrl) {
-        const routeToCheck = submenu.routerLink
-          ? submenu.routerLink[0]
-          : submenu.menuUrl;
-        if (routeToCheck) {
-          return this.router.isActive(routeToCheck, {
-            paths: 'exact',
-            queryParams: 'ignored',
-            matrixParams: 'ignored',
-            fragment: 'ignored',
-          });
-        }
+    const currentUrl = this.router.url;
+    return this.item.subMenus.some((submenu: any) => {
+      const routeToCheck = submenu.routerLink ? submenu.routerLink[0] : submenu.menuUrl;
+      if (routeToCheck) {
+        // Simple URL matching to avoid performance issues
+        return currentUrl.startsWith(routeToCheck);
       }
       return false;
     });
   }
 
-  updateActiveStateFromRoute(): void {
-    if (!this.item.routerLink) return;
 
-    const activeRoute = this.router.isActive(this.item.routerLink[0], {
-      paths: 'exact',
-      queryParams: 'ignored',
-      matrixParams: 'ignored',
-      fragment: 'ignored',
-    });
 
-    if (activeRoute) {
-      this.menuService.onMenuStateChange({ key: this.key, routeEvent: true });
+  private triggerScrollToActive(): void {
+    // Cancel any pending scroll animation
+    if (this.scrollAnimationId) {
+      cancelAnimationFrame(this.scrollAnimationId);
     }
+
+    // Use requestAnimationFrame for optimal timing
+    this.scrollAnimationId = requestAnimationFrame(() => {
+      this.scrollToActiveMenuItem();
+      this.scrollAnimationId = null;
+    });
+  }
+
+  private scrollToActiveMenuItem(): void {
+    // Simple scroll implementation - only execute once per component
+    if (!this.root || this.hasScrolled) return;
+
+    try {
+      const activeElement = document.querySelector('a.active-route');
+      if (activeElement) {
+        // Check if element is already within viewport
+        if (this.isElementInViewport(activeElement)) {
+          this.hasScrolled = true;
+          return;
+        }
+
+        activeElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+        this.hasScrolled = true;
+      } else {
+        // Retry once if element not found
+        requestAnimationFrame(() => {
+          const retryElement = document.querySelector('a.active-route');
+          if (retryElement && !this.isElementInViewport(retryElement)) {
+            retryElement.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            });
+            this.hasScrolled = true;
+          }
+        });
+      }
+    } catch (error) {
+      console.warn('Error during scroll to active menu item:', error);
+    }
+  }
+
+  private isElementInViewport(element: Element): boolean {
+    const rect = element.getBoundingClientRect();
+    const sidebarContainer = document.querySelector('.layout-sidebar');
+
+    if (!sidebarContainer) {
+      // Fallback to window viewport if sidebar not found
+      return (
+        rect.top >= 0 &&
+        rect.left >= 0 &&
+        rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+        rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+      );
+    }
+
+    const containerRect = sidebarContainer.getBoundingClientRect();
+
+    return (
+      rect.top >= containerRect.top &&
+      rect.left >= containerRect.left &&
+      rect.bottom <= containerRect.bottom &&
+      rect.right <= containerRect.right
+    );
+  }
+
+  private isCurrentRoute(element: HTMLAnchorElement): boolean {
+    const href = element.getAttribute('href') || element.getAttribute('routerLink');
+    if (!href) return false;
+
+    const currentPath = this.router.url;
+    return currentPath === href || currentPath.startsWith(href + '/');
+  }
+
+  updateActiveStateFromRoute(): void {
+    // Simplified - let Angular's routerLinkActive handle most of the logic
+    return;
   }
 
   itemClick(event: Event): void {
@@ -316,7 +421,23 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       : 'collapsed';
   }
 
+
+
+
+
+
+
+  // Public method to trigger scroll from external components
+  public scrollToActive(): void {
+    this.scrollToActiveMenuItem();
+  }
+
   ngOnDestroy(): void {
+    // Clean up animation frame
+    if (this.scrollAnimationId) {
+      cancelAnimationFrame(this.scrollAnimationId);
+    }
+
     this.menuSourceSubscription?.unsubscribe();
     this.menuResetSubscription?.unsubscribe();
     this.routerSubscription?.unsubscribe();

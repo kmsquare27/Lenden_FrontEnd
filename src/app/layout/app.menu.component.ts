@@ -1,10 +1,14 @@
-import { OnInit } from '@angular/core';
+import { OnInit, OnDestroy } from '@angular/core';
 import { Component } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
 import { LayoutService } from './service/app.layout.service';
 import { AccountService } from '../auth/account.service';
 import { AlertService } from '../shared/services/alert.service';
 import { DynamicMenuService } from '../admin/dynamic-menu/dynamic-menu.service';
+import { MenuService } from './app.menu.service';
 import { environment } from 'src/environments/environment';
+import { filter } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-menu',
@@ -78,7 +82,7 @@ import { environment } from 'src/environments/environment';
     ],
     standalone: false
 })
-export class AppMenuComponent implements OnInit {
+export class AppMenuComponent implements OnInit, OnDestroy {
   model: any[] = [];
   userMenuModel: any = [];
 
@@ -91,17 +95,54 @@ export class AppMenuComponent implements OnInit {
   filteredMenuItems: any[] | null = null;
   searchQuery: string = '';
 
+  private routerSubscription: Subscription = new Subscription();
+  private scrollAnimationId: number | null = null;
+
   constructor(
     public layoutService: LayoutService,
     private alertService: AlertService,
     private accountService: AccountService,
-    private dynamicMenuService: DynamicMenuService
+    private dynamicMenuService: DynamicMenuService,
+    private router: Router,
+    private menuService: MenuService
   ) {}
 
   ngOnInit(): void {
     this.isProd = environment.production;
     this.getStaticMenus();
     this.getAssignedMenus();
+
+    // Subscribe to router events to trigger scroll on navigation
+    this.routerSubscription = this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+        // Trigger scroll to active menu item after route change
+        this.triggerScrollToActive();
+      });
+
+    // Also trigger scroll on component initialization (handles page refresh)
+    this.triggerScrollToActive();
+  }
+
+  private triggerScrollToActive(): void {
+    // Cancel any pending scroll animation
+    if (this.scrollAnimationId) {
+      cancelAnimationFrame(this.scrollAnimationId);
+    }
+
+    // Use requestAnimationFrame for optimal timing
+    this.scrollAnimationId = requestAnimationFrame(() => {
+      this.menuService.scrollToActiveItem();
+      this.scrollAnimationId = null;
+    });
+  }
+
+  ngOnDestroy(): void {
+    // Clean up animation frame
+    if (this.scrollAnimationId) {
+      cancelAnimationFrame(this.scrollAnimationId);
+    }
+    this.routerSubscription?.unsubscribe();
   }
 
   getStaticMenus() {
@@ -112,7 +153,7 @@ export class AppMenuComponent implements OnInit {
           {
             menuName: 'Dashboard',
             icon: 'pi pi-fw pi-home',
-            menuUrl: ['/admin'],
+            menuUrl: ['/admin/dashboard']
           },
           {
             menuName: 'Pending Actions',
