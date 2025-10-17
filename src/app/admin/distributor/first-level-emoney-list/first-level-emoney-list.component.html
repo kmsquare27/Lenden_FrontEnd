@@ -135,13 +135,17 @@
 
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
-      <app-empty-state
-        [isLoading]="false"
-        [isEmpty]="true"
-        emptyIcon="pi pi-inbox"
-        emptyTitle="No E-Money Requests Found"
-        emptyMessage="There are currently no first level distributor e-money requests to display. Requests will appear here once they are submitted and processed.">
-      </app-empty-state>
+      <tr>
+        <td colspan="15">
+          <app-empty-state
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-inbox"
+            emptyTitle="No E-Money Requests Found"
+            emptyMessage="There are currently no first level distributor e-money requests to display. Requests will appear here once they are submitted and processed.">
+          </app-empty-state>
+        </td>
+      </tr>
     </ng-template>
   </p-table>
 </div>
@@ -231,14 +235,24 @@
         <input pInputText placeholder="To Account Number" id="toAccountNumber" type="text" maxlength="50"
           [(ngModel)]="queryModel.toAccountNumber" class="w-full">
       </div>
-      <div class="flex gap-2">
-        <div class="flex flex-col w-full">
+      <div class="flex gap-2 items-center w-full">
+        <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <app-custom-calendar [queryModel]="this.queryModel" calendarType="from" class="w-full"></app-custom-calendar>
+          <p-calendar [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" [(ngModel)]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
+              <ng-template pTemplate="footer" styleClass="w-full">
+                <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+              </ng-template>
+          </p-calendar>
         </div>
-        <div class="flex flex-col w-full">
+        <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <app-custom-calendar [queryModel]="this.queryModel" calendarType="to" class="w-full"></app-custom-calendar>
+          <p-calendar [showIcon]="true" appendTo="body" styleClass="w-full"
+            dateFormat="dd-mm-yy"  [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate" [minDate]="minToDate">
+              <ng-template pTemplate="footer">
+                <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+              </ng-template>
+          </p-calendar>
         </div>
       </div>
       <div class="flex w-full">
@@ -296,3 +310,35 @@
     ></button>
   </ng-template>
 </p-dialog>
+
+<ng-template #calendarFooter>
+  <div class="border-top p-2 flex flex-wrap gap-2 items-center">
+    <button
+      pButton
+      type="button"
+      (click)="setDays(0)"
+      class="p-button-outlined p-button-sm"
+    >
+      Today
+    </button>
+    <button
+      pButton
+      type="button"
+      (click)="setDays(6)"
+      class="p-button-outlined p-button-sm"
+    >
+      Last 7 days
+    </button>
+    <button
+      pButton
+      type="button"
+      (click)="setDays(31)"
+      class="p-button-outlined p-button-sm"
+    >
+      Last 30 days
+    </button>
+    <button pButton type="button" (click)="resetCalenders()" class="p-button-text p-button-danger p-button-sm">
+      Clear
+    </button>
+  </div>
+</ng-template>
