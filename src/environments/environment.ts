@@ -2,6 +2,12 @@ export const environment = {
   production: false,
   imageBaseUrl: 'https://dev-admin-api.telecash.finance',
   baseUrl: 'https://dev-admin-api.telecash.finance',
-  secretKey: 'TELE_c@sh_123',
-  keyAlgorithm: 'AES',
 };
+
+export function getSecretKey(): string {
+  return 'TELE_c@sh_123';
+}
+
+export function getKeyAlgorithm(): string {
+  return 'AES';
+}

@@ -1,19 +1,17 @@
 import { Injectable } from '@angular/core';
 import * as CryptoJS from 'crypto-js';
-import { environment } from 'src/environments/environment';
+import { getSecretKey } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EncryptionService {
-  private readonly KEY_ALGORITHM = environment.keyAlgorithm;
-  private readonly secretKey: string = environment.secretKey;
 
   constructor() {}
 
   private generateKey(): CryptoJS.lib.WordArray {
     const keyHash = CryptoJS.algo.SHA256.create()
-      .update(this.secretKey)
+      .update(getSecretKey())
       .finalize();
 
     const keyHex = keyHash.toString(CryptoJS.enc.Hex).substring(0, 32);

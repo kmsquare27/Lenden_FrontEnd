@@ -1,6 +1,20 @@
 ## Step 1: Build the application
 FROM node:20.17.0 AS build
-ARG APP_ENV=prod
+
+# Environment variables for build-time injection
+ARG NG_PRODUCTION=false
+ARG NG_IMAGE_BASE_URL=https://dev-admin-api.telecash.finance
+ARG NG_BASE_URL=https://dev-admin-api.telecash.finance
+ARG NG_SECRET_KEY=TELE_c@sh_123
+ARG NG_KEY_ALGORITHM=AES
+
+# Set environment variables for the build process
+ENV NG_PRODUCTION=${NG_PRODUCTION}
+ENV NG_IMAGE_BASE_URL=${NG_IMAGE_BASE_URL}
+ENV NG_BASE_URL=${NG_BASE_URL}
+ENV NG_SECRET_KEY=${NG_SECRET_KEY}
+ENV NG_KEY_ALGORITHM=${NG_KEY_ALGORITHM}
+
 RUN apt-get update && apt-get install -y git
 WORKDIR /app
 
@@ -8,9 +22,6 @@ COPY package.json package-lock.json ./
 RUN npm install --legacy-peer-deps
 
 COPY . .
-RUN rm -f src/environments/environment.*
-COPY src/environments/env.${APP_ENV} src/environments/environment.ts
-RUN cat src/environments/environment.ts
 RUN npm run build
 
 
