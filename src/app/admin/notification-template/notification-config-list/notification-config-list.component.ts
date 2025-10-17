@@ -5,8 +5,8 @@ import {
   TableColumn,
   TableAction,
   HeaderButton,
-} from 'src/app/components/resuable-table/table-config.interface';
-import { DyanmicTableService } from 'src/app/components/resuable-table/dyanmic-table.service';
+} from 'src/app/shared/components/resuable-table/table-config.interface';
+import { DyanmicTableService } from 'src/app/shared/components/resuable-table/dyanmic-table.service';
 import { LazyLoadEvent } from 'primeng/api';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { Router } from '@angular/router';

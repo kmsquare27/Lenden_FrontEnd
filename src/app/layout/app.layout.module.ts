@@ -20,7 +20,6 @@ import { MenuModule } from 'primeng/menu';
 import { ButtonModule } from 'primeng/button';
 import { SortPipe } from '../shared/pipes/sort.pipe';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
-import { BreadcrumbComponent } from '../shared/components/breadcrumb/breadcrumb.component';
 import { SharedModule } from '../shared/shared.module';
 
 @NgModule({
