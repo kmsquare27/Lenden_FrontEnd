@@ -65,13 +65,15 @@ import { GlobalErrorHandler } from './core/util/global-error-handler';
     ),
     providePrimeNG({
       theme: {
-        preset: Aura,
+        preset: Aura, // Start with default Aura, then customize via API
         options: {
           prefix: 'p',
           darkModeSelector: '.app-dark',
           cssLayer: false,
         },
       },
+      ripple: true,
+      inputStyle: 'outlined'
     }),
   ],
 })

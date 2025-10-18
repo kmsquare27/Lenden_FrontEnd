@@ -6,6 +6,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import lottie from 'lottie-web';
+import { ThemeCustomizationService } from './core/services/theme-customization.service';
 
 @Component({
     selector: 'app-root',
@@ -19,10 +20,19 @@ export class AppComponent implements OnInit, AfterViewInit {
   @ViewChild('lottieContainer', { static: false }) lottieContainer!: ElementRef;
   private lottieAnimation: any = null;
 
-  constructor() {}
+  constructor(private themeService: ThemeCustomizationService) {}
+
+  async setCustomTheme(): Promise<void> {
+    try {
+      await this.themeService.updateBrandColor('blue'); // Set brand color to blue
+      console.log('Custom theme applied successfully');
+    } catch (error) {
+      console.error('Failed to apply custom theme:', error);
+    }
+  }
 
   ngOnInit(): void {
-    // PrimeNG ripple is now handled by the providePrimeNG configuration
+    this.setCustomTheme();
   }
 
   ngAfterViewInit(): void {
