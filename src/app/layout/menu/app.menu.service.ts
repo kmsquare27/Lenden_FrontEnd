@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
-import { MenuChangeEvent } from './api/menuchangeevent';
+import { Subject } from 'rxjs';
+import { MenuChangeEvent } from './menuchangeevent';
 
 @Injectable({
     providedIn: 'root'
