@@ -43,6 +43,7 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
     EmptyStateComponent,
+    UIComponentModule
   ],
   providers: [MessageService],
 })

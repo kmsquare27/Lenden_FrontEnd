@@ -33,6 +33,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { DialogModule } from 'primeng/dialog';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
 
 @NgModule({
   declarations: [],
@@ -68,7 +69,8 @@ import { TagModule } from 'primeng/tag';
     DialogModule,
     TextareaModule,
     SkeletonModule,
-    TagModule
+    TagModule,
+    BreadcrumbModule,
   ],
   exports: [
     InputTextModule,
@@ -102,7 +104,8 @@ import { TagModule } from 'primeng/tag';
     DialogModule,
     TextareaModule,
     SkeletonModule,
-    TagModule
+    TagModule,
+    BreadcrumbModule,
   ]
 })
 export class UIComponentModule { }

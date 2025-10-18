@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { MenuService } from 'src/app/layout/app.menu.service';
+import { MenuService } from 'src/app/layout/menu/app.menu.service';
 
 @Component({
     selector: 'app-not-found',

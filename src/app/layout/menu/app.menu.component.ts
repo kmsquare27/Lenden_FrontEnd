@@ -1,14 +1,14 @@
 import { OnInit, OnDestroy } from '@angular/core';
 import { Component } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
-import { LayoutService } from './service/app.layout.service';
-import { AccountService } from '../auth/account.service';
-import { AlertService } from '../shared/services/alert.service';
-import { DynamicMenuService } from '../admin/dynamic-menu/dynamic-menu.service';
 import { MenuService } from './app.menu.service';
 import { environment } from 'src/environments/environment';
 import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
+import { DynamicMenuService } from 'src/app/admin/dynamic-menu/dynamic-menu.service';
+import { AccountService } from 'src/app/auth/account.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { LayoutService } from '../service/app.layout.service';
 
 @Component({
     selector: 'app-menu',

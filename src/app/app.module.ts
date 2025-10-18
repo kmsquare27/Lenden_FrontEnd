@@ -15,13 +15,16 @@ import {
   withLocalStorage,
   withSessionStorage,
 } from 'ngx-webstorage';
-import { providePrimeNG } from 'primeng/config';
-import { ToastModule } from 'primeng/toast';
-import Aura from '@primeng/themes/aura';
-import { SharedModule } from 'src/app/shared/shared.module';
+
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { CoreModule } from './core/core.module';
+import { SharedModule } from 'src/app/shared/shared.module';
+
+import { providePrimeNG } from 'primeng/config';
+import { ToastModule } from 'primeng/toast';
+import Aura from '@primeng/themes/aura';
+
 import { ErrorInterceptor } from './core/interceptors/error.interceptor';
 import { JwtInterceptor } from './core/interceptors/jwt.interceptor';
 import { LoadingInterceptor } from './core/interceptors/loading.interceptor';

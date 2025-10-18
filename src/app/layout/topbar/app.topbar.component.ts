@@ -1,9 +1,9 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { MenuItem } from 'primeng/api';
-import { AccountService } from '../auth/account.service';
-import { AuthService } from '../auth/auth.service';
-import { MenuService } from './app.menu.service';
-import { LayoutService } from './service/app.layout.service';
+import { AccountService } from '../../auth/account.service';
+import { AuthService } from '../../auth/auth.service';
+import { MenuService } from '../menu/app.menu.service';
+import { LayoutService } from '../service/app.layout.service';
 
 @Component({
     selector: 'app-topbar',

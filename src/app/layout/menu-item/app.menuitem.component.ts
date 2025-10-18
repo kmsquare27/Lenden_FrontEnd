@@ -17,8 +17,8 @@ import {
 } from '@angular/animations';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
-import { MenuService } from './app.menu.service';
-import { LayoutService } from './service/app.layout.service';
+import { LayoutService } from '../service/app.layout.service';
+import { MenuService } from '../menu/app.menu.service';
 
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
