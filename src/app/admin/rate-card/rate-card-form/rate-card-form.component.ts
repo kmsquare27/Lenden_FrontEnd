@@ -19,6 +19,7 @@ export class RateCardFormComponent {
   updatedData: any;
   displayData: any;
   remarksDetails: any;
+  transactionFeatureList: any[] = [];
 
   constructor(
     private router: Router,
@@ -31,6 +32,7 @@ export class RateCardFormComponent {
 
   ngOnInit(): void {
     const id = this.activatedRoute.snapshot.params['id'] || null;
+    this.loadTransactionFeatures(); // Load dropdown data
     if (id !== null) {
       this.getDetails(id);
       this.isEditMode = true;
@@ -189,6 +191,34 @@ export class RateCardFormComponent {
         'INFO'
       );
     }
+  }
+
+  loadTransactionFeatures(): void {
+    this.rateCardService.getTransactionFeatures(1000, 0).subscribe({
+      next: (response: any) => {
+        // Handle the response structure: response.body.data.data (nested data structure)
+        const responseBody = response.body;
+        if (responseBody && responseBody.data && responseBody.data.data) {
+          this.transactionFeatureList = responseBody.data.data.map(
+            (item: any) => ({
+              label: item.transactionFeatureName,
+              value: item.transactionFeatureCode,
+              code: item.transactionFeatureCode,
+              name: item.transactionFeatureName,
+              description: item.transactionFeatureDescription,
+              category: item.transactionCategoryName,
+            })
+          );
+        } else {
+          this.transactionFeatureList = [];
+        }
+      },
+      error: (error: any) => {
+        console.error('Error loading transaction features:', error);
+        // Set empty array on error to prevent dropdown issues
+        this.transactionFeatureList = [];
+      },
+    });
   }
 
   loadData() {

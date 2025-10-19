@@ -37,15 +37,26 @@
             <label htmlFor="transactionFeatureCode"
               >Transaction Feature Code <span class="required">*</span></label
             >
-            <input
-              pInputText
-              id="transactionFeatureCode"
-              type="text"
+            <p-dropdown
+              [options]="transactionFeatureList"
               formControlName="transactionFeatureCode"
-              maxlength="50"
-              placeholder="Enter transaction feature code (max 50 characters)"
-              autocomplete="off"
-            />
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Transaction Feature Code"
+              [filter]="true"
+              filterBy="value,label,name"
+              [showClear]="true"
+              styleClass="w-100"
+            >
+              <ng-template let-option pTemplate="item">
+                <div class="dropdown-item-wrapper">
+                  <div class="font-weight-bold">
+                    {{ option.value }}
+                  </div>
+                  <div class="text-xs text-gray-500">{{ option.category }}</div>
+                </div>
+              </ng-template>
+            </p-dropdown>
           </div>
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="rateInPercentage">Rate Card Percentage</label>

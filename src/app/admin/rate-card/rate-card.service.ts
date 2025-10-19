@@ -13,6 +13,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 export class RateCardService {
   resourceUrl: any;
   requestUrl: any;
+  transactionFeatureUrl: any;
 
   constructor(
     protected http: HttpClient,
@@ -25,6 +26,9 @@ export class RateCardService {
     );
     this.requestUrl = this.applicationConfigService.getRequestUrlFor(
       'charge-and-fee/rate-card'
+    );
+    this.transactionFeatureUrl = this.applicationConfigService.getEndpointFor(
+      'charge-and-fee/transaction-feature'
     );
   }
 
@@ -65,5 +69,15 @@ export class RateCardService {
       remarks: FeatureCodeEnum.EDIT_RATE_CARD,
     };
     return this.tempRequestService.makeRequest(payload);
+  }
+
+  getTransactionFeatures(
+    pageSize: number = 1000,
+    pageNumber: number = 0
+  ): Observable<any> {
+    const params = `?pageSize=${pageSize}&pageNumber=${pageNumber}`;
+    return this.http.get<any>(`${this.transactionFeatureUrl}/all${params}`, {
+      observe: 'response',
+    });
   }
 }
