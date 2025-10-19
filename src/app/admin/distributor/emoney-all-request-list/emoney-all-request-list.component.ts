@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -19,7 +19,8 @@ import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
 import { saveAs } from 'file-saver';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
-import { format, differenceInDays } from 'date-fns';
+import { format, differenceInDays, isAfter, addDays } from 'date-fns';
+import { Subject, takeUntil } from 'rxjs';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -29,7 +30,7 @@ const ITEMS_PER_PAGE = 100;
   styleUrls: ['./emoney-all-request-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
 })
-export class EmoneyAllRequestListComponent implements OnInit {
+export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(
     0,
     ITEMS_PER_PAGE
@@ -49,17 +50,17 @@ export class EmoneyAllRequestListComponent implements OnInit {
     { name: 'Inactive', value: 'false' },
   ];
   ref: DynamicDialogRef | any;
-  maxFromDate: any = new Date();
-  minFromDate: any;
-  maxToDate: any = new Date();
-  minToDate: any;
+  today: Date = new Date();
+  maxToDate: Date = new Date();
+  minToDate: Date = new Date();
   emoneyStatus = EMONEY_STATUS;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-  private copyingFields = new Set<string>();
   reportDefinition: any = null;
   filterRangeInDays: number = 31;
   showDownloadConfirmModal: boolean = false;
   downloadDateRangeText: string = '';
+
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     public router: Router,
@@ -67,7 +68,6 @@ export class EmoneyAllRequestListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
-    private http: HttpClient,
     public documentDownloadService: DocumentDownloadService,
     private generateReportService: GenerateReportService
   ) {}
@@ -78,15 +78,21 @@ export class EmoneyAllRequestListComponent implements OnInit {
     this.loadDynamicReportDefinition();
   }
 
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+
+    if (this.ref) {
+      this.ref.close();
+    }
+  }
+
   loadDynamicReportDefinition() {
     this.generateReportService
       .getDynamicReportDefinition('R-DISTRIBUTOR-ALL-E-MONEY')
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          console.log(
-            'Dynamic Report Response for R-DISTRIBUTOR-ALL-E-MONEY:',
-            res
-          );
           if (res?.responseCode === 'S100000') {
             const defs = Array.isArray(res?.data) ? res.data : [];
             const def = defs.find(
@@ -168,12 +174,11 @@ export class EmoneyAllRequestListComponent implements OnInit {
       payload.toDate = format(today, 'yyyy-MM-dd');
     }
 
-    console.log('Download Request Payload:', payload);
-
-    this.generateReportService.generateDynamicReport(payload).subscribe({
+    this.generateReportService.generateDynamicReport(payload)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
       next: (res) => {
         this.showDownloadConfirmModal = false;
-        console.log('Generate Report Response:', res);
         if (res?.responseCode === 'S100000') {
           this.alertService.showSuccessMessage(
             res.responseMessage || 'Report generation requested successfully'
@@ -202,10 +207,37 @@ export class EmoneyAllRequestListComponent implements OnInit {
     this.validateAndRequestDownload();
   }
 
-  setMinMaxDate() {
-    this.maxFromDate = new Date(this.queryModel.toDate);
-    this.minToDate = new Date(this.queryModel.fromDate);
-    this.minFromDate = new Date(this.queryModel.fromDate);
+  setMaxToDate(event?: any) {
+    const value = this.queryModel.fromDate;
+    if (event) {
+      this.queryModel.toDate = null;
+    }
+
+    if (!value) {
+      return;
+    }
+
+    if (isAfter(value, new Date())) {
+      this.queryModel.toDate = new Date();
+    }
+
+    this.maxToDate = new Date();
+    this.minToDate = new Date(value);
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.maxToDate = new Date();
+    this.minToDate = new Date();
+  }
+
+  setDays(dayCount: number) {
+    const today = new Date();
+    const startDate = addDays(today, -dayCount);
+    this.queryModel.fromDate = startDate;
+    this.queryModel.toDate = today;
+    this.setMaxToDate();
   }
 
   protected getList() {
@@ -225,7 +257,9 @@ export class EmoneyAllRequestListComponent implements OnInit {
       apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
     }
 
-    this.emoneyService.queryAll(apiQuery).subscribe({
+    this.emoneyService.queryAll(apiQuery)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
@@ -262,7 +296,6 @@ export class EmoneyAllRequestListComponent implements OnInit {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
-    this.maxFromDate = new Date();
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
@@ -297,7 +330,9 @@ export class EmoneyAllRequestListComponent implements OnInit {
       entityName: 'documents'
     };
 
-    this.documentDownloadService.downloadDocuments(downloadRequest).subscribe({
+    this.documentDownloadService.downloadDocuments(downloadRequest)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
       next: () => {
         // Download completed successfully - service handles success messages
       },
@@ -334,13 +369,6 @@ export class EmoneyAllRequestListComponent implements OnInit {
     return this.documentDownloadService.isDownloadingSync(downloadId);
   }
 
-  // Public method to refresh data (can be called from template)
-  refreshData() {
-    this.getList();
-  }
-
-
-
   show(content: string, header: string) {
     this.ref = this.dialogService.open(DistributorEmoneyTableDetailsComponent, {
       data: {
@@ -358,16 +386,9 @@ export class EmoneyAllRequestListComponent implements OnInit {
     return this.commonService.getImageUrl(imageUrl);
   }
 
-  downloadFile(res: any) {
-    const fileName = 'e-money-request-history';
-    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
-    const file = new File([blob], fileName + '.xlsx', {
-      type: 'application/vnd.ms.excel',
-    });
-    saveAs(file);
-  }
   getBankList() {
-    this.emoneyService.bankList().subscribe({
+    this.emoneyService.bankList()
+    .pipe(takeUntil(this.unsubscribe$)).subscribe({
       next: (res) => {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.bankList = res.body.data.map((bank: any) => ({
