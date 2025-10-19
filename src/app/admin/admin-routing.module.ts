@@ -238,11 +238,9 @@ const routes: Routes = [
         data: { breadcrumb: 'Merchant Groups' },
       },
       {
-        path: 'merchant-rate-card',
+        path: 'rate-card',
         loadChildren: () =>
-          import('./merchant-rate-card/merchant-rate-card.module').then(
-            (m) => m.MerchantRateCardModule
-          ),
+          import('./rate-card/rate-card.module').then((m) => m.RateCardModule),
         data: { breadcrumb: 'Merchant Rate Card' },
       },
       {
