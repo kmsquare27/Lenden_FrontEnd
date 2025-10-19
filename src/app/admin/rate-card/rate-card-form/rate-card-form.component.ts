@@ -201,7 +201,7 @@ export class RateCardFormComponent {
         if (responseBody && responseBody.data && responseBody.data.data) {
           this.transactionFeatureList = responseBody.data.data.map(
             (item: any) => ({
-              label: item.transactionFeatureName,
+              label: item.transactionFeatureCode,
               value: item.transactionFeatureCode,
               code: item.transactionFeatureCode,
               name: item.transactionFeatureName,
