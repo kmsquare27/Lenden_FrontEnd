@@ -4,16 +4,35 @@
       <h3>User' Activity Log</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+      <button
+        class="btn btn-outline-primary mx-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
         <i class="pi pi-filter"></i> Filter
+      </button>
+      <button
+        class="btn btn-success mx-2"
+        type="button"
+        (click)="onDownloadRequest()"
+      >
+        <i class="pi pi-download"></i> Request Download
       </button>
     </div>
   </section>
 
-  <p-table [value]="activityLogs" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+  <p-table
+    [value]="activityLogs"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -30,15 +49,21 @@
         <td>{{ activityLog.userIdentity }}</td>
         <td>{{ activityLog?.activityTypeName }}</td>
         <td>{{ activityLog?.activityStatus }}</td>
-        <td>{{ activityLog?.activityDate | date : "MMM d, y" : "Asia/Dhaka" }}
+        <td>
+          {{ activityLog?.activityDate | date : "MMM d, y" : "Asia/Dhaka" }}
           <small class="text-muted d-block">{{
             activityLog?.activityDate | date : "h:mm a" : "Asia/Dhaka"
-            }}</small>
+          }}</small>
         </td>
         <td>
           <div class="btn-wrapper">
-            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top" (click)="showRequest(activityLog)"></p-button>
+            <p-button
+              icon="pi pi-eye"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details"
+              tooltipPosition="top"
+              (click)="showRequest(activityLog)"
+            ></p-button>
           </div>
         </td>
       </tr>
@@ -54,35 +79,71 @@
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
           <div class="col">
-            <label htmlFor="userIdentity">Wallet No.</label>
-            <input pInputText placeholder="Wallet No." id="userIdentity" type="text"
-              [(ngModel)]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event.trim()" />
+            <label htmlFor="userIdentity">{{ userIdentityLabel }}</label>
+            <input
+              pInputText
+              [placeholder]="userIdentityLabel"
+              id="userIdentity"
+              type="text"
+              [(ngModel)]="queryModel.userIdentity"
+              (ngModelChange)="queryModel.userIdentity = $event.trim()"
+            />
           </div>
           <div class="col">
-            <label htmlFor="accountStatus">Activity Type</label>
-            <p-dropdown [options]="activityTypeList" [(ngModel)]="queryModel.activityTypeCode"
-              placeholder="Select Activity Type" [filter]="true" filterBy="name" optionLabel="name" optionValue="value"
-              [showClear]="true"></p-dropdown>
+            <label htmlFor="accountStatus">{{ activityTypeLabel }}</label>
+            <p-dropdown
+              [options]="activityTypeList"
+              [(ngModel)]="queryModel.activityTypeCode"
+              [placeholder]="'Select ' + activityTypeLabel"
+              [filter]="true"
+              filterBy="name"
+              optionLabel="name"
+              optionValue="value"
+              [showClear]="true"
+            ></p-dropdown>
           </div>
           <div class="col">
-            <label htmlFor="accountStatus">Activity Status</label>
-            <p-dropdown [options]="activityStatusList" [(ngModel)]="queryModel.activityStatusCode"
-              placeholder="Select Activity Status" [filter]="true" filterBy="name" optionLabel="name"
-              optionValue="value" [showClear]="true"></p-dropdown>
+            <label htmlFor="accountStatus">{{ activityStatusLabel }}</label>
+            <p-dropdown
+              [options]="activityStatusList"
+              [(ngModel)]="queryModel.activityStatusCode"
+              [placeholder]="'Select ' + activityStatusLabel"
+              [filter]="true"
+              filterBy="name"
+              optionLabel="name"
+              optionValue="value"
+              [showClear]="true"
+            ></p-dropdown>
           </div>
           <div class="row">
             <div class="col">
-              <label htmlFor="username">From Date</label>
-              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+              <label htmlFor="username">{{ fromDateLabel }}</label>
+              <app-custom-calendar
+                [queryModel]="this.queryModel"
+                calendarType="from"
+              ></app-custom-calendar>
             </div>
             <div class="col">
-              <label htmlFor="username">To Date</label>
-              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+              <label htmlFor="username">{{ toDateLabel }}</label>
+              <app-custom-calendar
+                [queryModel]="this.queryModel"
+                calendarType="to"
+              ></app-custom-calendar>
             </div>
           </div>
         </div>
+
+        <div class="form-group col-12">
+          <small class="text-muted">
+            <i class="pi pi-info-circle"></i> Note: For download requests, date range cannot exceed {{ filterRangeInDays }} days. Table filtering has no date range limit.
+          </small>
+        </div>
+
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="onReset(op, $event)"
+          >
             Reset
           </button>
           <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
@@ -94,9 +155,52 @@
   </ng-template>
 </p-overlayPanel>
 
-<p-dialog header="Request Details" [modal]="true" [(visible)]="visible" (onHide)="toggleReq()"
-  [style]="{ width: '35rem' }">
-  
+<!-- Download Confirmation Modal -->
+<p-dialog
+  header="Confirm Download Request"
+  [modal]="true"
+  [(visible)]="showDownloadConfirmModal"
+  [style]="{ width: '400px' }"
+>
+  <div class="confirmation-content">
+    <p><i class="pi pi-info-circle" style="font-size: 2rem; color: #2196F3;"></i></p>
+    <p class="mt-3">
+      Report download will be requested for the following date or date range:
+    </p>
+    <p class="font-bold text-center mt-2" style="font-size: 1.1rem;">
+      {{ downloadDateRangeText }}
+    </p>
+    <p class="text-muted mt-3" style="font-size: 0.9rem;">
+      You will be notified once the report is ready for download.
+    </p>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      icon="pi pi-times"
+      class="p-button-text"
+      (click)="cancelDownload()"
+    ></button>
+    <button
+      pButton
+      type="button"
+      label="Confirm"
+      icon="pi pi-check"
+      class="p-button-success"
+      (click)="confirmDownload()"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Request Details"
+  [modal]="true"
+  [(visible)]="visible"
+  (onHide)="toggleReq()"
+  [style]="{ width: '35rem' }"
+>
   <!-- MetaData Section -->
   <span><strong>MetaData</strong></span>
   <div *ngIf="metadata">

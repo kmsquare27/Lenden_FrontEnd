@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
@@ -12,10 +12,12 @@ import {
 } from 'src/app/shared/common/common.constant';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
-import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
-import { HttpClient } from '@angular/common/http';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
+import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+import { format, differenceInDays, isAfter, addDays } from 'date-fns';
+import { Subject, takeUntil } from 'rxjs';
+import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -25,7 +27,7 @@ const ITEMS_PER_PAGE = 100;
   styleUrls: ['./emoney-pending-request-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
 })
-export class DistributorEmoneyRequestPendingListComponent implements OnInit {
+export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(
     0,
     ITEMS_PER_PAGE
@@ -39,15 +41,15 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
   totalItems = 0;
   totalSize = 0;
 
+  today: Date = new Date();
+  maxToDate: Date = new Date();
+  minToDate: Date = new Date();
+
   status = [
     { name: 'Active', value: 'true' },
     { name: 'Inactive', value: 'false' },
   ];
   ref: DynamicDialogRef | any;
-  maxFromDate: any = new Date();
-  minFromDate: any;
-  maxToDate: any = new Date();
-  minToDate: any;
   emoneyStatus = EMONEY_STATUS;
   comments: any;
   currentRequestData: any;
@@ -55,6 +57,12 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
   selectedRequest: any = null;
   remarks: string = '';
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  reportDefinition: any = null;
+  filterRangeInDays: number = 31;
+  showDownloadConfirmModal: boolean = false;
+  downloadDateRangeText: string = '';
+
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     public router: Router,
@@ -62,39 +70,196 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
-    private http: HttpClient,
-    public documentDownloadService: DocumentDownloadService
+    public documentDownloadService: DocumentDownloadService,
+    private generateReportService: GenerateReportService
   ) {}
 
   ngOnInit(): void {
     this.getBankList();
     this.getList();
+    this.loadDynamicReportDefinition();
   }
 
-  setMinMaxDate() {
-    this.maxFromDate = new Date(this.queryModel.toDate);
-    this.minToDate = new Date(this.queryModel.fromDate);
-    this.minFromDate = new Date(this.queryModel.fromDate);
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+
+    if (this.ref) {
+      this.ref.close();
+    }
+  }
+
+  setMaxToDate(event?: any) {
+    const value = this.queryModel.fromDate;
+    if (event) {
+      this.queryModel.toDate = null;
+    }
+
+    if (!value) {
+      return;
+    }
+
+    if (isAfter(value, new Date())) {
+      this.queryModel.toDate = new Date();
+    }
+
+    this.maxToDate = new Date();
+    this.minToDate = new Date(value);
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.maxToDate = new Date();
+    this.minToDate = new Date();
+  }
+
+  setDays(dayCount: number) {
+    const today = new Date();
+    const startDate = addDays(today, -dayCount);
+    this.queryModel.fromDate = startDate;
+    this.queryModel.toDate = today;
+    this.setMaxToDate();
+  }
+
+
+  loadDynamicReportDefinition() {
+    this.generateReportService
+      .getDynamicReportDefinition('R-DISTRIBUTOR-PENDING-E-MONEY')
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          if (res?.responseCode === 'S100000') {
+            const defs = Array.isArray(res?.data) ? res.data : [];
+            const def = defs.find(
+              (d: any) => d.reportCode === 'R-DISTRIBUTOR-PENDING-E-MONEY'
+            );
+            if (def) {
+              this.reportDefinition = def;
+              if (def.filterRangeInDays) {
+                this.filterRangeInDays = def.filterRangeInDays;
+              }
+            }
+          }
+        },
+        error: (err: any) => {},
+      });
+  }
+
+  validateAndRequestDownload() {
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      const from = new Date(this.queryModel.fromDate);
+      const to = new Date(this.queryModel.toDate);
+      const diffDays = differenceInDays(to, from);
+
+      if (diffDays > this.filterRangeInDays) {
+        this.alertService.showErrorMessage(
+          `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
+        );
+        return;
+      }
+
+      this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(to, 'dd-MM-yyyy')}`;
+    } else if (this.queryModel.fromDate || this.queryModel.toDate) {
+      this.alertService.showErrorMessage(
+        'Please select both From Date and To Date for download request.'
+      );
+      return;
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      this.downloadDateRangeText = format(today, 'dd-MM-yyyy');
+    }
+
+    this.showDownloadConfirmModal = true;
+  }
+
+  confirmDownload() {
+    const payload: any = {
+      reportCode: 'R-DISTRIBUTOR-PENDING-E-MONEY',
+    };
+
+    payload.userType = 4;
+
+    if (this.queryModel.userIdentity) {
+      payload.userIdentity = this.queryModel.userIdentity;
+    }
+    if (this.queryModel.bankName) {
+      payload.bankName = this.queryModel.bankName;
+    }
+    if (this.queryModel.tnxRefNo) {
+      payload.tnxRefNo = this.queryModel.tnxRefNo;
+    }
+    if (this.queryModel.toAccountNumber) {
+      payload.toAccountNumber = this.queryModel.toAccountNumber;
+    }
+
+    // Handle date range - if no dates selected, default to today
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      const from = new Date(this.queryModel.fromDate);
+      const to = new Date(this.queryModel.toDate);
+      payload.fromDate = format(from, 'yyyy-MM-dd');
+      payload.toDate = format(to, 'yyyy-MM-dd');
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      payload.fromDate = format(today, 'yyyy-MM-dd');
+      payload.toDate = format(today, 'yyyy-MM-dd');
+    }
+
+    this.generateReportService.generateDynamicReport(payload)
+    .pipe(takeUntil(this.unsubscribe$)).subscribe({
+      next: (res) => {
+        this.showDownloadConfirmModal = false;
+        if (res?.responseCode === 'S100000') {
+          this.alertService.showSuccessMessage(
+            res.responseMessage || 'Report generation requested successfully'
+          );
+        } else {
+          this.alertService.showErrorMessage(
+            res?.responseMessage || 'Failed to request report generation'
+          );
+        }
+      },
+      error: (err) => {
+        this.showDownloadConfirmModal = false;
+        console.error('Generate Report Error:', err);
+        this.alertService.showErrorMessage(
+          'Error requesting report generation'
+        );
+      },
+    });
+  }
+
+  cancelDownload() {
+    this.showDownloadConfirmModal = false;
+  }
+
+  onDownloadRequest() {
+    this.validateAndRequestDownload();
   }
 
   protected getList() {
     this.isLoading = true;
     this.queryModel.userType = 4;
-    
+
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
-    
+
     // Format dates for API if they exist
     if (apiQuery.fromDate) {
       const fromDate = new Date(apiQuery.fromDate);
-      apiQuery.fromDate = fromDate.toISOString().split('T')[0];
+      apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
     }
+
     if (apiQuery.toDate) {
       const toDate = new Date(apiQuery.toDate);
-      apiQuery.toDate = toDate.toISOString().split('T')[0];
+      apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
     }
-    
-    this.emoneyService.queryChecker(apiQuery).subscribe({
+
+    this.emoneyService.queryChecker(apiQuery)
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
@@ -131,7 +296,6 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
-    this.maxFromDate = new Date();
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
@@ -177,7 +341,8 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
       entityName: 'documents'
     };
 
-    this.documentDownloadService.downloadDocuments(downloadRequest).subscribe({
+    this.documentDownloadService.downloadDocuments(downloadRequest)
+    .pipe(takeUntil(this.unsubscribe$)).subscribe({
       next: () => {
         // Download completed successfully - service handles success messages
       },
@@ -239,7 +404,8 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
         status: 4,
         comments: this.remarks,
       };
-      this.emoneyService.updateStatus(payload).subscribe({
+      this.emoneyService.updateStatus(payload)
+    .pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res) => {
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
@@ -268,7 +434,8 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
         status: 5,
         comments: this.remarks,
       };
-      this.emoneyService.updateStatus(payload).subscribe({
+      this.emoneyService.updateStatus(payload)
+    .pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res) => {
           this.alertService.showCommonAlertMessage(
             res.body.responseMessage,
@@ -291,7 +458,8 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit {
   }
 
   getBankList() {
-    this.emoneyService.bankList().subscribe({
+    this.emoneyService.bankList()
+    .pipe(takeUntil(this.unsubscribe$)).subscribe({
       next: (res) => {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.bankList = res.body.data.map((bank: any) => ({
