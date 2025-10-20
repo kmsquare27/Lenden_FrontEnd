@@ -51,16 +51,16 @@
           {{ formatNumberWithFourDecimals(getAmountLimit(limit)) }}
         </td>
         <td class="text-right min-w-[120px]">
-          {{ formatNumberWithFourDecimals(getUsageCount(limit)) }}
+          {{ getUsageCount(limit) }}
         </td>
         <td class="text-right min-w-[120px]">
           {{ formatNumberWithFourDecimals(getUsageAmount(limit)) }}
         </td>
         <td class="text-right min-w-[120px]">
-          {{ formatNumberWithFourDecimals(getRemainingAmount(getTransactionLimit(limit), getUsageCount(limit))) }}
+          {{ getRemainingAmount(getTransactionLimit(limit), getUsageCount(limit)) }}
         </td>
         <td class="text-right min-w-[120px]">
-          {{ formatNumberWithFourDecimals(getRemainingAmount(getAmountLimit(limit), getUsageAmount(limit))) }}
+          {{ getRemainingAmount(getAmountLimit(limit), getUsageAmount(limit)) }}
         </td>
         <td class="text-right min-w-[120px]">
           {{ formatNumberWithFourDecimals(getPerTransactionLimit(limit)) }}
