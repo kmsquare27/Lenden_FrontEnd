@@ -94,33 +94,24 @@
       </tr>
     </ng-template>
 
-    <!-- Custom loading template using app-table-skeleton -->
+    <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
-      <tr>
-        <td colspan="11" class="p-0">
-          <app-table-skeleton
-            [isLoading]="true"
-            [isEmpty]="false"
-            [rows]="10"
-            [columns]="11">
-          </app-table-skeleton>
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
     </ng-template>
 
-    <!-- Empty state template using app-table-skeleton -->
+    <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="11" class="p-0">
-          <app-table-skeleton
-            [isLoading]="false"
-            [isEmpty]="true"
-            emptyIcon="pi pi-inbox"
-            emptyTitle="No Complaints Found"
-            emptyMessage="There are no complaints for this user.">
-          </app-table-skeleton>
-        </td>
-      </tr>
+      <app-empty-state
+        [isLoading]="false"
+        [isEmpty]="true"
+        emptyIcon="pi pi-inbox"
+        emptyTitle="No Complaints Found"
+        emptyMessage="There are no complaints for this user.">
+      </app-empty-state>
     </ng-template>
 
   </p-table>
@@ -153,11 +144,26 @@
       </div>
 
       <div class="flex flex-col">
+        <label>Complaint Type</label>
+        <p-dropdown [options]="complainTypeOptions" [(ngModel)]="queryModel.complainType"
+          placeholder="Select Complaint Type" [filter]="true" filterBy="name"
+          optionLabel="name" optionValue="value" styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
         <label>Transaction Feature</label>
         <p-dropdown [options]="transactionFeatureOptions" [(ngModel)]="queryModel.transactionFeatureName"
           placeholder="Select Feature" [filter]="true" filterBy="name"
           optionLabel="name" optionValue="value" styleClass="w-full">
         </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
+        <label>Created By</label>
+        <input pInputText placeholder="Enter Created By" type="text"
+          maxlength="50" [(ngModel)]="queryModel.createdBy"
+          (ngModelChange)="onFieldChange($event, 'createdBy')" class="w-100">
       </div>
 
       <div class="flex gap-2 items-center">

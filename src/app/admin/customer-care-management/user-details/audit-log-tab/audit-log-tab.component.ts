@@ -13,8 +13,10 @@ const ITEMS_PER_PAGE = 10;
 class AuditLogFilter extends QueryModel {
   fromDate?: any | null = null;
   toDate?: any | null = null;
-  activityTypeCode?: string | null = null;
+  activityStatus?: string | null = null;
   activityStatusCode?: string | null = null;
+  activityTypeName?: string | null = null;
+  activityTypeCode?: string | null = null;
 
   constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
     super(pageNo, size);
@@ -51,6 +53,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
   isDataLoading: boolean = false;
   hasError: boolean = false;
   errorMessage: string = '';
+  private isResetting = false;
 
   // Query model for filtering and pagination
   queryModel: AuditLogFilter = new AuditLogFilter();
@@ -71,12 +74,20 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     { label: 'Bill Payment', value: 'BILL_PAYMENT' }
   ];
 
-  // Activity status options for filter
+  // Activity status options for filter (activityStatus - text values)
   activityStatusOptions = [
     { label: 'All Status', value: null },
+    { label: 'Initiate', value: 'Initiate' },
+    { label: 'Success', value: 'Success' },
+    { label: 'Failed', value: 'Failed' }
+  ];
+
+  // Activity status code options for filter (activityStatusCode - numeric codes)
+  activityStatusCodeOptions = [
+    { label: 'All Status Code', value: null },
     { label: 'Initiate', value: '1' },
     { label: 'Success', value: '2' },
-    { label: 'Failed', value: '3' }
+    { label: 'Failed', value: '4' }
   ];
 
   private unsubscribe$ = new Subject<boolean>();
@@ -99,7 +110,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadAuditLogHistory(): void {
+  loadAuditLogHistory(customQueryModel?: any): void {
     if (!this.userIdentity) {
       return;
     }
@@ -108,14 +119,19 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     this.hasError = false;
     this.errorMessage = '';
 
+    // Use custom query model if provided, otherwise clean the default query model
+    const queryParams = customQueryModel ? this.cleanQueryModel(customQueryModel) : this.cleanQueryModel();
+
     this.customerCareService
-      .getAuditLogHistory(this.userIdentity, this.queryModel)
+      .getAuditLogHistory(this.userIdentity, queryParams)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
           this.isDataLoading = false;
 
           if (response && response.responseCode === 'S100000') {
+            this.hasError = false;
+            this.errorMessage = '';
             this.auditLogs = response.data?.data || [];
             this.totalRecords = response.data?.totalItems || 0;
           } else {
@@ -136,15 +152,59 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
       });
   }
 
+  private cleanQueryModel(queryModel = this.queryModel): any {
+    const cleaned: any = {
+      pageNumber: queryModel.pageNumber,
+      pageSize: queryModel.pageSize,
+      sortBy: queryModel.sortBy,
+      sortOrder: queryModel.sortOrder
+    };
+
+    if (queryModel.fromDate) {
+      cleaned.fromDate = queryModel.fromDate;
+    }
+
+    if (queryModel.toDate) {
+      cleaned.toDate = queryModel.toDate;
+    }
+
+    if (queryModel.activityStatus) {
+      cleaned.activityStatus = queryModel.activityStatus;
+    }
+
+    if (queryModel.activityStatusCode) {
+      cleaned.activityStatusCode = queryModel.activityStatusCode;
+    }
+
+    if (queryModel.activityTypeName?.trim()) {
+      cleaned.activityTypeName = queryModel.activityTypeName.trim();
+    }
+
+    if (queryModel.activityTypeCode) {
+      cleaned.activityTypeCode = queryModel.activityTypeCode;
+    }
+
+    return cleaned;
+  }
+
   loadData(event: LazyLoadEvent): void {
+    // Skip if we're in the middle of a reset operation
+    if (this.isResetting) {
+      return;
+    }
+
     if (event) {
       this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) };
     }
     this.loadAuditLogHistory();
   }
 
-  onFieldChange(value: any, field: string): void {
+  onFieldChange(value: any, field: keyof AuditLogFilter): void {
     (this.queryModel as any)[field] = value?.trim();
+
+    if (!(this.queryModel[field] as string)) {
+      (this.queryModel as any)[field] = null;
+    }
   }
 
   getStatusBadgeClass(status: string): string {
@@ -162,39 +222,63 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : null;
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : null;
+    if (!this.hasAdvanceFilterValues()) {
+      this.alertService.showWarningMessage('Please select or enter at least one filter criteria to search.');
+      return;
     }
 
+    // Create a copy of queryModel for API call and format dates without affecting the original
+    const apiQueryModel = { ...this.queryModel };
+
+    // Format dates for API call
+    if (apiQueryModel.fromDate && apiQueryModel.fromDate instanceof Date) {
+      apiQueryModel.fromDate = this.commonService.formatDate(apiQueryModel.fromDate);
+    }
+    if (apiQueryModel.toDate && apiQueryModel.toDate instanceof Date) {
+      apiQueryModel.toDate = this.commonService.formatDate(apiQueryModel.toDate);
+    }
+
+    // Reset pagination when filtering
     this.queryModel.pageNumber = 0;
-    
+    this.queryModel.pageSize = ITEMS_PER_PAGE;
+
     // Reset the table pagination to page 1
     if (this.dataTable) {
       this.dataTable.first = 0;
     }
-    
-    this.loadAuditLogHistory();
+
+    // Pass the formatted apiQueryModel for the API call
+    this.loadAuditLogHistory(apiQueryModel);
     op.hide();
   }
 
   protected onReset(op: OverlayPanel, event: Event): void {
+    if (!this.hasAdvanceFilterValues()) {
+      this.alertService.showWarningMessage('No filters are applied to reset.');
+      return;
+    }
+
+    // Follow transaction history component pattern
+    this.isResetting = true;
     this.queryModel = new AuditLogFilter(0, ITEMS_PER_PAGE);
-    
+
     // Reset the table pagination
     if (this.dataTable) {
       this.dataTable.reset();
     }
-    
+
     this.loadAuditLogHistory();
+    this.isResetting = false;
     op.hide();
+  }
+
+  private hasAdvanceFilterValues(): boolean {
+    return !!(this.queryModel.fromDate ||
+              this.queryModel.toDate ||
+              this.queryModel.activityStatus ||
+              this.queryModel.activityStatusCode ||
+              this.queryModel.activityTypeName?.trim() ||
+              this.queryModel.activityTypeCode);
   }
 
   viewActivityDetails(activity: AuditLogItem): void {
