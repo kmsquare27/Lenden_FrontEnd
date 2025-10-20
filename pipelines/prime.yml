@@ -1,7 +1,7 @@
 variables:
   HELM_NAME: len-den
   HELM_IMAGE_KEY: admin-frontend
-  HELM_KUBECONTEXT: len-den-stage
+  HELM_KUBECONTEXT: len-den-prod
   HELM_REPO_URL: oci://$IMAGE_REGISTRY/len-den-helm
   HELM_NAMESPACE: $APP_ENV
 
