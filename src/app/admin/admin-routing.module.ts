@@ -19,7 +19,11 @@ const routes: Routes = [
         redirectTo: 'dashboard',
         pathMatch: 'full',
       },
-      { path: 'dashboard', component: DashboardComponent, data: { breadcrumb: '' } },
+      {
+        path: 'dashboard',
+        component: DashboardComponent,
+        data: { breadcrumb: '' },
+      },
       {
         path: 'users',
         loadChildren: () =>

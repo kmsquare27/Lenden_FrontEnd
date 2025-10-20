@@ -2,23 +2,24 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { CounterFormComponent } from './counter-form/counter-form.component';
 import { CounterManagementComponent } from './counter-management-list/counter-management.component';
-import { CounterChangePasswordComponent } from './counter-change-password/counter-change-password.component'
-import { CounterDetailsComponent } from './counter-details/counter-details.component'
-import { PendingCounterListComponent } from './pending-counter-list/pending-counter-list.component'
-
-
+import { CounterChangePasswordComponent } from './counter-change-password/counter-change-password.component';
+import { CounterDetailsComponent } from './counter-details/counter-details.component';
+import { PendingCounterListComponent } from './pending-counter-list/pending-counter-list.component';
 
 const routes: Routes = [
-    { path: '', component : CounterManagementComponent },
-    { path: 'create', component: CounterFormComponent },
-    { path: 'edit/:userName', component: CounterFormComponent },
-    { path: 'details/:userName', component: CounterDetailsComponent },
-    { path: 'counter-change-password/:userName', component: CounterChangePasswordComponent },
-    { path: 'pending', component: PendingCounterListComponent },
+  { path: 'list', component: CounterManagementComponent },
+  { path: 'create', component: CounterFormComponent },
+  { path: 'edit/:userName', component: CounterFormComponent },
+  { path: 'details/:userName', component: CounterDetailsComponent },
+  {
+    path: 'counter-change-password/:userName',
+    component: CounterChangePasswordComponent,
+  },
+  { path: 'pending', component: PendingCounterListComponent },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class CounterRoutingModule { }
+export class CounterRoutingModule {}
