@@ -1,0 +1,113 @@
+<p-dialog [(visible)]="visible" [header]="'Raise New Complaint'"
+  [modal]="true" [closable]="true" [draggable]="false"
+  [maximizable]="true" [style]="{width: '600px'}"
+  [baseZIndex]="10000" (onHide)="closeModal()">
+
+  <!-- Centered Container for Form -->
+  <div class="flex justify-center w-full">
+    <div class="w-full max-w-2xl">
+      <form [formGroup]="complainForm" (ngSubmit)="onSubmitComplaint()">
+
+        <!-- Service Selection -->
+        <div class="field mb-4">
+          <label class="block font-semibold mb-2">
+            Select Services <span class="text-red-500">*</span>
+          </label>
+          <p-dropdown [options]="services" formControlName="service"
+            placeholder="-- Select Service --" [filter]="true" filterBy="transactionFeatureName"
+            optionLabel="transactionFeatureName" optionValue="transactionFeatureName"
+            styleClass="w-full"
+            [class.ng-invalid]="complainForm.get('service')?.invalid && complainForm.get('service')?.touched">
+          </p-dropdown>
+          <small class="p-error" *ngIf="complainForm.get('service')?.invalid && complainForm.get('service')?.touched">
+            Service selection is required
+          </small>
+        </div>
+
+        <!-- Transaction ID -->
+        <div class="field mb-4">
+          <label class="block font-semibold mb-2">Transaction ID (Optional)</label>
+          <input type="text" pInputText formControlName="transactionId"
+            placeholder="Enter Transaction ID" class="w-full">
+        </div>
+
+        <!-- Problem Type -->
+        <div class="field mb-4">
+          <label class="block font-semibold mb-2">
+            Problem Type <span class="text-red-500">*</span>
+          </label>
+          <p-dropdown [options]="problems" formControlName="problemType"
+            placeholder="-- Select Problem Type --" [filter]="true"
+            styleClass="w-full"
+            [class.ng-invalid]="complainForm.get('problemType')?.invalid && complainForm.get('problemType')?.touched">
+          </p-dropdown>
+          <small class="p-error" *ngIf="complainForm.get('problemType')?.invalid && complainForm.get('problemType')?.touched">
+            Problem type is required
+          </small>
+        </div>
+
+        <!-- Problem Details (conditional) -->
+        <div class="field mb-4" *ngIf="showDetailsField">
+          <label class="block font-semibold mb-2">
+            Problem Details <span class="text-red-500">*</span>
+          </label>
+          <textarea pInputTextarea formControlName="problemDetails" rows="4"
+            placeholder="Describe your problem in detail..." class="w-full resize-none"
+            [class.ng-invalid]="complainForm.get('problemDetails')?.invalid && complainForm.get('problemDetails')?.touched">
+          </textarea>
+          <div class="flex justify-between items-center mt-1">
+            <small class="p-error" *ngIf="complainForm.get('problemDetails')?.invalid && complainForm.get('problemDetails')?.touched">
+              Problem details are required
+            </small>
+            <small class="text-gray-500">{{ wordCount }}/{{ maxWords }} words</small>
+          </div>
+        </div>
+
+        <!-- File Upload -->
+        <div class="field mb-4">
+          <label class="block font-semibold mb-2">Upload Document (Optional)</label>
+          <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center w-full">
+            <input type="file" #fileInput (change)="onFileSelected($event)"
+              accept="image/*,application/pdf,.doc,.docx" class="hidden">
+
+            <div *ngIf="!uploadedFile; else filePreviewTemplate">
+              <i class="pi pi-cloud-upload text-4xl text-gray-400 mb-2"></i>
+              <p class="text-gray-600 mb-2">Click to upload or drag and drop</p>
+              <button type="button" pButton label="Choose File"
+                class="p-button-outlined p-button-sm !rounded-lg" (click)="fileInput.click()">
+              </button>
+            </div>
+
+            <ng-template #filePreviewTemplate>
+              <div class="flex items-center justify-between bg-gray-50 p-3 rounded w-full">
+                <div class="flex items-center">
+                  <i class="pi pi-file text-2xl text-blue-500 mr-3"></i>
+                  <span class="text-sm font-medium">{{ uploadedFile?.name }}</span>
+                </div>
+                <button type="button" pButton icon="pi pi-times"
+                  class="p-button-rounded p-button-text p-button-sm" (click)="removeFile()">
+                </button>
+              </div>
+            </ng-template>
+          </div>
+          <small class="text-gray-500 mt-1 block">
+            Supported formats: Images, PDF, DOC, DOCX (Max 10MB)
+          </small>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button type="button" pButton label="Cancel" icon="pi pi-times"
+        class="p-button-text p-button-sm !rounded-lg" (click)="closeModal()">
+      </button>
+      <button type="button" pButton label="Submit Complaint" icon="pi pi-check"
+        class="p-button-primary p-button-sm !rounded-lg" (click)="onSubmitComplaint()"
+        [disabled]="complainForm.invalid">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

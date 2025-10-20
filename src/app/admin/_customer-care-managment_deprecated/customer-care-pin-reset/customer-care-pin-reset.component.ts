@@ -18,6 +18,8 @@ export class CustomerCarePinResetComponent {
   ) { }
 
   ngOnInit() {
+    console.log('customer care pin reset init');
+
     this.items = [
       {
         label: 'Send OTP',

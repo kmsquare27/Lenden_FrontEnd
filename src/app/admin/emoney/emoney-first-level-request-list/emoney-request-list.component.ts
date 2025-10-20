@@ -16,6 +16,7 @@ import {
 import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { HttpClient } from '@angular/common/http';
+import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -23,7 +24,7 @@ const ITEMS_PER_PAGE = 100;
   selector: 'app-emoney-request-list',
   templateUrl: './emoney-request-list.component.html',
   styleUrls: ['./emoney-request-list.component.scss'],
-  providers: [DialogService],
+  providers: [DialogService, DynamicDialogRef],
 })
 export class EmoneyRequestListComponent implements OnInit {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
@@ -53,7 +54,6 @@ export class EmoneyRequestListComponent implements OnInit {
   selectedRequest: any = null;
   remarks: string = '';
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-  private copyingFields = new Set<string>();
 
   constructor(
     public router: Router,
@@ -61,7 +61,8 @@ export class EmoneyRequestListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
-    private http: HttpClient
+    private http: HttpClient,
+    public documentDownloadService: DocumentDownloadService
   ) {}
 
   ngOnInit(): void {
@@ -76,15 +77,33 @@ export class EmoneyRequestListComponent implements OnInit {
   }
 
   protected getList() {
+    this.isLoading = true;
     this.queryModel.userType = UserType.MERCHANT;
-    this.emoneyService.firstLevelEmoneyList(this.queryModel).subscribe({
+    
+    // Create a copy of queryModel for API call with formatted dates
+    const apiQuery = { ...this.queryModel };
+    
+    // Format dates for API if they exist
+    if (apiQuery.fromDate) {
+      const fromDate = new Date(apiQuery.fromDate);
+      apiQuery.fromDate = fromDate.toISOString().split('T')[0];
+    }
+    if (apiQuery.toDate) {
+      const toDate = new Date(apiQuery.toDate);
+      apiQuery.toDate = toDate.toISOString().split('T')[0];
+    }
+    
+    this.emoneyService.firstLevelEmoneyList(apiQuery).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.requestList = [...res.body.data.data];
+        this.isLoading = false;
       },
-      error: (err: any) => {},
+      error: (err: any) => {
+        this.isLoading = false;
+      },
     });
   }
 
@@ -96,18 +115,6 @@ export class EmoneyRequestListComponent implements OnInit {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
-    }
-
     if (
       this.queryModel.bankName ||
       this.queryModel.userIdentity ||
@@ -145,24 +152,74 @@ export class EmoneyRequestListComponent implements OnInit {
     return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
   }
 
+  /**
+   * Download documents using the reusable service
+   */
+  protected downloadAllDocuments(request: any): void {
+    if (!request?.uploadedDocumentList?.length || !request?.tnxRefNo) {
+      return;
+    }
+
+    const downloadRequest: DownloadRequest = {
+      documents: request.uploadedDocumentList.map((doc: any) => ({
+        path: doc.path,
+        type: doc.type,
+        fileName: doc.fileName
+      })),
+      referenceId: request.tnxRefNo,
+      entityName: 'documents'
+    };
+
+    this.documentDownloadService.downloadDocuments(downloadRequest).subscribe({
+      next: () => {
+        // Success handled by service
+      },
+      error: (error) => {
+        console.error('Download failed:', error);
+      }
+    });
+  }
+
+  /**
+   * Get download button text using the service
+   */
+  protected getDocumentCountText(request: any): string {
+    const count = request?.uploadedDocumentList?.length || 0;
+    const downloadId = request?.tnxRefNo || '';
+    return this.documentDownloadService.getDownloadButtonText(count, downloadId);
+  }
+
+  /**
+   * Get download tooltip using the service
+   */
+  protected getDownloadTooltip(request: any): string {
+    const count = request?.uploadedDocumentList?.length || 0;
+    const downloadId = request?.tnxRefNo || '';
+    return this.documentDownloadService.getDownloadTooltip(count, downloadId);
+  }
+
+  /**
+   * Check if documents are currently downloading
+   */
+  protected isDocumentsDownloading(request: any): boolean {
+    const downloadId = request?.tnxRefNo || '';
+    return this.documentDownloadService.isDownloadingSync(downloadId);
+  }
+
   protected downloadDocument(doc: any, req?: any): void {
     if (!doc?.path) return;
     const filename = this.getSimpleFileName(doc, req);
     this.http.get(doc.path, { responseType: 'blob' }).subscribe({
       next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.click();
-        window.URL.revokeObjectURL(url);
+        this.alertService.showSuccessMessage(
+          'Document downloaded successfully!',
+          'Downloaded!'
+        );
       },
       error: () => {
-        const link = document.createElement('a');
-        link.href = doc.path;
-        link.download = filename;
-        link.target = '_blank';
-        link.click();
+        this.alertService.showErrorMessage(
+          'Failed to download document. Please try again.'
+        );
       },
     });
   }
@@ -185,63 +242,9 @@ export class EmoneyRequestListComponent implements OnInit {
     return match ? match[1].toLowerCase() : null;
   }
 
-  protected copyToClipboard(text: string, event: Event): void {
-    event.stopPropagation();
-    this.copyingFields.add(text);
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard
-        .writeText(text)
-        .then(() => {
-          this.showCopySuccess();
-          this.resetCopyState(text);
-        })
-        .catch(() => {
-          this.showCopyError();
-          this.copyingFields.delete(text);
-        });
-    } else {
-      // For non-secure contexts, show user-friendly message
-      this.alertService.showAlertMessage(
-        'INFO',
-        'Copy not supported in this context. Please copy manually.'
-      );
-      this.copyingFields.delete(text);
-    }
-  }
-
-  private resetCopyState(text: string): void {
-    setTimeout(() => {
-      this.copyingFields.delete(text);
-    }, 2000);
-  }
-
-  private showCopySuccess(): void {
-    this.alertService.showSuccessMessage(
-      'Text copied to clipboard!',
-      'Copied!'
-    );
-  }
-
-  private showCopyError(): void {
-    this.alertService.showErrorMessage('Failed to copy to clipboard');
-  }
-
-  protected getCopyButtonIcon(fieldValue: string): string {
-    if (this.copyingFields.has(fieldValue)) {
-      return 'pi pi-check';
-    }
-    return 'pi pi-copy';
-  }
-
-  protected getCopyButtonTooltip(fieldValue: string): string {
-    if (this.copyingFields.has(fieldValue)) {
-      return 'Copied!';
-    }
-    return 'Copy to clipboard';
-  }
-
-  protected isCopying(fieldValue: string): boolean {
-    return this.copyingFields.has(fieldValue);
+  // Public method to refresh data (can be called from template)
+  refreshData() {
+    this.getList();
   }
 
   updateRequestStatus(request: any) {

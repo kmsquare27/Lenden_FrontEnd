@@ -1,11 +1,15 @@
 <div class="card">
   <section class="user-list-header col-12 d-flex justify-content-space mb-2">
     <div class="user-list-header__title col-6 text-left">
-      <h3>All Package Heads</h3>
+      <h3>All Bundle Heads</h3>
     </div>
     <div class="user-list-header__action col-6 text-right">
       <!-- Filter button -->
-      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
+      <button
+        class="btn btn-outline-primary mx-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
         <i class="pi pi-filter"></i> Filter
       </button>
       <!-- Create button -->
@@ -16,10 +20,18 @@
     </div>
   </section>
 
-  <p-table [value]="topupHeadtitleList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+  <p-table
+    [value]="topupHeadtitleList"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -34,18 +46,28 @@
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-topupHeadtitle>
       <tr>
-        <td>{{i + 1}}</td>
-        <td>{{topupHeadtitle?.nameInPrimaryLanguage}}</td>
-        <td>{{topupHeadtitle?.nameInSecondaryLanguage}}</td>
-        <td>{{getOperatorName(topupHeadtitle?.operatorType)}}</td>
-        <td>{{topupHeadtitle?.connectionType}}</td>
-        <td>{{topupHeadtitle?.isActive ? 'Active' : 'Inactive'}}</td>
-        <td>{{topupHeadtitle?.sequence}}</td>
+        <td>{{ i + 1 }}</td>
+        <td>{{ topupHeadtitle?.nameInPrimaryLanguage }}</td>
+        <td>{{ topupHeadtitle?.nameInSecondaryLanguage }}</td>
+        <td>{{ getOperatorName(topupHeadtitle?.operatorType) }}</td>
+        <td>{{ topupHeadtitle?.connectionType }}</td>
+        <td>{{ topupHeadtitle?.isActive ? "Active" : "Inactive" }}</td>
+        <td>{{ topupHeadtitle?.sequence }}</td>
         <td>
           <div class="btn-wrapper">
-            <button pButton pRipple type="button" icon="pi pi-pencil"
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-pencil"
               class="p-button-rounded p-button-secondary p-button-text"
-              [routerLink]="['../', topupHeadtitle?.operatorType, 'edit', topupHeadtitle?.id]"></button>
+              [routerLink]="[
+                '../',
+                topupHeadtitle?.operatorType,
+                'edit',
+                topupHeadtitle?.id
+              ]"
+            ></button>
           </div>
         </td>
       </tr>
@@ -55,19 +77,28 @@
   </p-table>
 </div>
 
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="col-12 form-container">
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
         <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label for="operatorType">Operator Type</label>
-          <p-dropdown [options]="operators" [(ngModel)]="queryModel.operatorType" placeholder="Select Operator Type"
-                      [showClear]="true" optionLabel="name" optionValue="value"></p-dropdown>
+          <p-dropdown
+            [options]="operators"
+            [(ngModel)]="queryModel.operatorType"
+            placeholder="Select Operator Type"
+            [showClear]="true"
+            optionLabel="name"
+            optionValue="value"
+          ></p-dropdown>
         </div>
-        
+
         <!-- Other filters can be added here -->
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="onReset(op, $event)"
+          >
             Reset
           </button>
           <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">

@@ -9,6 +9,7 @@ import { PayoutRejectedListComponent } from './rejected/payout-rejected-list/pay
 import { PayoutPendingListComponent } from './pending/payout-pending-list/payout-pending-list.component';
 import { CreatePayoutRequestComponent } from './create-payout-request/create-payout-request.component';
 import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-all-request-list.component';
+import { PayoutDetailsComponent } from './payout-details/payout-details.component';
 
 const routes: Routes = [
   {
@@ -46,6 +47,10 @@ const routes: Routes = [
   {
     path: 'merchant-all-payout-request',
     component: PayoutAllRequestListComponent,
+  },
+  {
+    path: 'details',
+    component: PayoutDetailsComponent,
   },
 ];
 

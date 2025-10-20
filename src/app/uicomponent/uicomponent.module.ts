@@ -28,7 +28,9 @@ import { ImageModule } from 'primeng/image';
 import { MenuModule } from 'primeng/menu';
 import { ClipboardModule } from 'ngx-clipboard';
 import { PaginatorModule } from 'primeng/paginator';
+import { AnimateModule } from 'primeng/animate';
 import { SkeletonModule } from 'primeng/skeleton';
+import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 
 @NgModule({
@@ -60,7 +62,9 @@ import { TagModule } from 'primeng/tag';
     MenuModule,
     ClipboardModule,
     PaginatorModule,
+    AnimateModule,
     SkeletonModule,
+    DialogModule,
     TagModule
   ],
   exports: [
@@ -91,7 +95,9 @@ import { TagModule } from 'primeng/tag';
     MenuModule,
     ClipboardModule,
     PaginatorModule,
+    AnimateModule,
     SkeletonModule,
+    DialogModule,
     TagModule
   ]
 })

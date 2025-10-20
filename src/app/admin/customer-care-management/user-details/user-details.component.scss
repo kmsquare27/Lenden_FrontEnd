@@ -1,0 +1,90 @@
+/* User Details Component Styles */
+.user-avatar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.tab-navigation {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tab-content {
+  min-height: 400px;
+}
+
+.button-custom {
+  border: 1px solid !important;
+  border-radius: 0.5rem !important;
+}
+
+/* Balance Button with Fixed Width */
+.balance-button {
+  min-width: 140px !important;
+
+  ::ng-deep .p-button-label {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+}
+
+/* Custom tab container - hide scrollbar */
+.custom-tab-container {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scroll-behavior: smooth;
+}
+
+.custom-tab-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+/* Prevent layout shift by fixing container widths */
+.min-h-screen {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Ensure tab content maintains consistent width */
+.tab-content-container {
+  width: 100%;
+  min-width: 0; /* Allow flex items to shrink */
+}
+
+/* Fix for tab navigation to prevent shifting */
+.bg-white.border-b.border-gray-200 {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Additional layout fixes */
+.flex.items-center.gap-2 {
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+/* Ensure tab content has stable dimensions */
+[class*="activeTab"] {
+  width: 100%;
+  min-height: 200px;
+  box-sizing: border-box;
+}
+
+/* Prevent horizontal scrollbar on main container */
+.bg-gray-50 {
+  overflow-x: hidden;
+}
+
+/* Fix for custom tab buttons */
+.custom-tab-container button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Additional button focus states */
+// .custom-tab-container button:focus {
+//   @apply outline-none ring-2 ring-primary ring-opacity-50;
+// }
+
+/* Removed all PrimeNG TabView overrides since we're using custom buttons now */

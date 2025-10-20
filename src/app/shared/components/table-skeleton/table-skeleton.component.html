@@ -1,0 +1,31 @@
+<!-- Loading Skeleton -->
+ <div class="table-skeleton-container" *ngIf="isLoading" >
+   <p-table [value]="rowArray" [responsiveLayout]="'scroll'">
+     <ng-template pTemplate="header">
+       <tr>
+         <th *ngFor="let col of columnArray">
+           <p-skeleton width="6rem" height="1rem"></p-skeleton>
+         </th>
+       </tr>
+     </ng-template>
+     <ng-template pTemplate="body" let-row>
+       <tr>
+         <td *ngFor="let col of columnArray" class="min-w-[120px]">
+           <p-skeleton width="8rem" height="1rem"></p-skeleton>
+         </td>
+       </tr>
+     </ng-template>
+   </p-table>
+ </div>
+
+<!-- Empty State -->
+<div *ngIf="!isLoading && isEmpty" class="empty-state-container text-center p-6">
+  <div class="flex flex-column align-items-center justify-content-center" style="min-height: 400px;">
+    <i [class]="emptyIcon" style="font-size: 4rem; color: #6c757d; margin-bottom: 1rem;"></i>
+    <h4 class="text-muted mb-2">{{ emptyTitle }}</h4>
+    <p class="text-muted mb-3" style="max-width: 400px;">
+      {{ emptyMessage }}
+    </p>
+    <ng-content *ngIf="showEmptyActions"></ng-content>
+  </div>
+</div>

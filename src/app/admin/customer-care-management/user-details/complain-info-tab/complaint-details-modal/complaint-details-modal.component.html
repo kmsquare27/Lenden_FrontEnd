@@ -1,0 +1,137 @@
+<p-dialog [(visible)]="visible" [header]="'Complaint Details'"
+  [modal]="true" [closable]="true" [draggable]="false"
+  [maximizable]="true" [style]="{width: '800px'}"
+  [baseZIndex]="10000" (onHide)="closeModal()">
+
+  <!-- Centered Container for Content -->
+  <div class="flex justify-center w-full">
+    <div class="w-full max-w-4xl">
+      <div *ngIf="selectedComplain" class="complaint-details-modal">
+        <!-- Complaint Header -->
+        <div class="flex items-center mb-4 pb-4 border-b">
+          <div class="flex-1">
+            <h4 class="text-lg font-semibold text-gray-900">
+              {{ selectedComplain.complainRefNo || '--' }}
+            </h4>
+            <p class="text-sm text-gray-500">Transaction: {{ selectedComplain.transactionRefNo || '--' }}</p>
+          </div>
+          <div>
+            <span [ngClass]="getStatusClasses(selectedComplain.complainStatus)"
+              class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+              {{ selectedComplain.complainStatusDescription || 'Unknown' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Complaint Information Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-2">
+          <!-- Left Column -->
+          <div class="space-y-4">
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Complaint Reference No</label>
+              <p class="text-gray-900 break-all">{{ selectedComplain.complainRefNo || '-' }}</p>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Reference No</label>
+              <p class="text-gray-900 break-all">{{ selectedComplain.transactionRefNo || '-' }}</p>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Feature Name</label>
+              <p class="text-gray-900">{{ selectedComplain.transactionFeatureName || '-' }}</p>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Status</label>
+              <span [ngClass]="getStatusClasses(selectedComplain.complainStatus)"
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                {{ selectedComplain.complainStatusDescription || 'N/A' }}
+              </span>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Created By</label>
+              <p class="text-gray-900">{{ selectedComplain.createdBy || '-' }}</p>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Created Date</label>
+              <p class="text-gray-900">{{ formatDateTime(selectedComplain.createdDate) }}</p>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="space-y-4">
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Updated By</label>
+              <p class="text-gray-900">{{ selectedComplain.updatedBy || '-' }}</p>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Updated Date</label>
+              <p class="text-gray-900">{{ formatDateTime(selectedComplain.updatedDate) }}</p>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Resolved By</label>
+              <p class="text-gray-900">{{ selectedComplain.resolvedBy || '-' }}</p>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Resolved Date</label>
+              <p class="text-gray-900">{{ formatDateTime(selectedComplain.resolvedDate) }}</p>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Closed By</label>
+              <p class="text-gray-900">{{ selectedComplain.closedBy || '-' }}</p>
+            </div>
+
+            <div class="complaint-info-item">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Closed Date</label>
+              <p class="text-gray-900">{{ formatDateTime(selectedComplain.closedDate) }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complaint Details Section -->
+        <div class="mt-6 pt-4 border-t">
+          <div class="space-y-4">
+            <div class="complaint-info-item">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-sm font-medium text-gray-500">Complaint Details</label>
+                <div *ngIf="selectedComplain.uploadedDocumentList">
+                  <button pButton pRipple type="button" icon="pi pi-download" pTooltip="Download Document"
+                    tooltipPosition="top"
+                    class="p-button-rounded p-button-text p-button-sm"
+                    (click)="downloadUploadedDocument(selectedComplain)">
+                  </button>
+                </div>
+              </div>
+              <div class="bg-gray-50 rounded-lg p-3 w-full">
+                <p class="text-gray-900 whitespace-pre-wrap">{{ selectedComplain.complainDetails || 'No details provided' }}</p>
+              </div>
+            </div>
+
+            <div class="complaint-info-item" *ngIf="selectedComplain.complainRemarks">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Complaint Remarks</label>
+              <div class="bg-gray-50 rounded-lg p-3 w-full">
+                <p class="text-gray-900 whitespace-pre-wrap">{{ selectedComplain.complainRemarks }}</p>
+              </div>
+            </div>
+
+            <div class="complaint-info-item" *ngIf="selectedComplain.resolution">
+              <label class="block text-sm font-medium text-gray-500 mb-1">Resolution</label>
+              <div class="bg-green-50 rounded-lg p-3 w-full">
+                <p class="text-gray-900 whitespace-pre-wrap">{{ selectedComplain.resolution }}</p>
+              </div>
+            </div>
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</p-dialog>

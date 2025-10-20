@@ -33,7 +33,7 @@ export class ErrorInterceptor implements HttpInterceptor {
         if (!this.authService.isAuthenticated()) {
           this.prefixUrl = '';
         }
-        console.log('error', error);
+        // console.log('error', error);
 
         if (error.status === 403) {
           this.authService.logout();
@@ -67,7 +67,11 @@ export class ErrorInterceptor implements HttpInterceptor {
               this.router.navigate([`${this.prefixUrl}error/${error.status}`]);
               break;
             case 503:
-              this.router.navigate([`${this.prefixUrl}error/${error.status}`]);
+              this.alertService.showErrorMessage(
+                'An Unknown Error Occurred',
+                error.status
+              );
+              // this.router.navigate([`${this.prefixUrl}error/${error.status}`]);
               break;
             default:
               this.alertService.showErrorMessage(

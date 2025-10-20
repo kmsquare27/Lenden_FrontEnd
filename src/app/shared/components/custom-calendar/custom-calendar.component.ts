@@ -41,7 +41,6 @@ export class CustomCalendarComponent {
 
   setMinMaxDate() {
     this.minToDate = new Date(this.queryModel.fromDate);
-    console.log('minn', this.minToDate);
   }
 
   setDay() {

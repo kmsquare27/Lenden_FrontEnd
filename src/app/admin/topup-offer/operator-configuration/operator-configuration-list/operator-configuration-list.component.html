@@ -1,0 +1,60 @@
+<div class="card">
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>Operator Configurations</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <!-- Create button -->
+      <!-- <button class="btn btn-primary" [routerLink]="['../create']">
+        <i class="uil-plus"></i>
+        Create
+      </button> -->
+    </div>
+  </section>
+
+  <p-table
+    [value]="operatorConfigurationList"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="false"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Operator Type</th>
+        <th>Gateway</th>
+        <th>Status</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-configuration>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td>{{ getOperatorName(configuration?.operatorType) }}</td>
+        <td>{{ getGatewayName(configuration?.gateway) }}</td>
+        <td>{{ configuration?.isActive ? "Active" : "Inactive" }}</td>
+        <td>
+          <div class="btn-wrapper text-center">
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-pencil"
+              class="p-button-rounded p-button-secondary p-button-text"
+              [routerLink]="['../edit', configuration?.id]"
+              title="Edit Configuration"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="paginatorleft"> </ng-template>
+    <ng-template pTemplate="paginatorright"> </ng-template>
+  </p-table>
+</div>

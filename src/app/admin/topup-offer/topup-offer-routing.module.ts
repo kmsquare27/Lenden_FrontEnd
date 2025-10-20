@@ -6,24 +6,41 @@ import { TopupOfferFormComponent } from './topup-offer-form/topup-offer-form.com
 const routes: Routes = [
   {
     path: 'offer/operator/:operatorType',
-    component: TopupOfferListComponent
+    component: TopupOfferListComponent,
   },
   {
     path: 'offer/operator/:operatorType/create',
-    component: TopupOfferFormComponent
+    component: TopupOfferFormComponent,
   },
   {
     path: 'offer/operator/:operatorType/edit/:id',
-    component: TopupOfferFormComponent
+    component: TopupOfferFormComponent,
   },
-  { path: '',
-    children : [{ path: 'offer/head-title', loadChildren: () => import('./topup-headtitle/topup-headtitle.module').then(m => m.TopupHeadtitleModule), data: { breadcrumb: 'Topup' }  }]}
-  
-  
+  {
+    path: '',
+    children: [
+      {
+        path: 'offer/head-title',
+        loadChildren: () =>
+          import('./topup-headtitle/topup-headtitle.module').then(
+            (m) => m.TopupHeadtitleModule
+          ),
+        data: { breadcrumb: 'Topup' },
+      },
+      {
+        path: 'operator-configuration',
+        loadChildren: () =>
+          import('./operator-configuration/operator-configuration.module').then(
+            (m) => m.OperatorConfigurationModule
+          ),
+        data: { breadcrumb: 'Topup' },
+      },
+    ],
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class TopupOfferRoutingModule { }
+export class TopupOfferRoutingModule {}

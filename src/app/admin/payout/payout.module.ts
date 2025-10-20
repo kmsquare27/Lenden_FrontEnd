@@ -17,6 +17,8 @@ import { CreatePayoutRequestComponent } from './create-payout-request/create-pay
 import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-all-request-list.component';
 import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { DialogService } from 'primeng/dynamicdialog';
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { PayoutDetailsComponent } from './payout-details/payout-details.component';
 
 @NgModule({
   declarations: [
@@ -29,12 +31,14 @@ import { DialogService } from 'primeng/dynamicdialog';
     PayoutPendingListComponent,
     CreatePayoutRequestComponent,
     PayoutAllRequestListComponent,
+    PayoutDetailsComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
+    InputTextareaModule,
     DialogModule,
     PayoutRoutingModule,
     SharedModule,

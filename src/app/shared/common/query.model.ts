@@ -1,6 +1,6 @@
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 
-interface IQueryModel {
+export interface IQueryModel {
   pageNumber: number;
   pageSize: number;
   sortBy: string;

@@ -1,0 +1,200 @@
+<div class="card p-3 pb-0 mb-0">
+  <section class="flex justify-between items-center mb-2">
+    <div class="text-left text-xl">
+      <h3>Complaint Information</h3>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2 text-right">
+      <button pButton icon="pi pi-plus" label="Raise Complaint"
+        class="p-button-primary p-button-sm !rounded-lg" type="button" (click)="showCreateComplaintModal()">
+      </button>
+      <button pButton icon="pi pi-sliders-h" label="Advance Filter"
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
+      </button>
+    </div>
+  </section>
+
+  <!-- Data Table with custom loading and empty states -->
+  <p-table #dataTable
+    [value]="isDataLoading ? [] : complains"
+    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
+    [loading]="isDataLoading" [showLoader]="false" [loadingIcon]="''"
+    [paginator]="true" [rows]="queryModel.pageSize" [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Complain Ref No</th>
+        <th>Transaction Ref</th>
+        <th>Feature Name</th>
+        <th>Complaint Details</th>
+        <th>Remarks</th>
+        <th>Status</th>
+        <th>Created By</th>
+        <th>Elapsed Time</th>
+        <th>Created Date</th>
+        <th>Document</th>
+        <th>Action</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-complain>
+      <tr>
+        <td class="min-w-[150px]">
+          <span [appTruncateCopy]="complain?.complainRefNo" [truncateLength]="30" class="text-sm"></span>
+        </td>
+        <td class="min-w-[150px]">
+          <span [appTruncateCopy]="complain?.transactionRefNo" [truncateLength]="30" class="text-sm"></span>
+        </td>
+        <td class="min-w-[150px]">
+          <span class="text-sm">{{ complain?.transactionFeatureName || 'N/A' }}</span>
+        </td>
+        <td class="min-w-[200px]">
+          <app-remarks-display [remarks]="complain?.complainDetails"></app-remarks-display>
+        </td>
+        <td class="min-w-[70px]">
+          <app-remarks-display [remarks]="complain?.complainRemarks"></app-remarks-display>
+        </td>
+        <td class="min-w-[180px]">
+          <span [ngClass]="getStatusClasses(complain?.complainStatus)"
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+            {{ complain?.complainStatusDescription || '--' }}
+          </span>
+        </td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="complain?.createdBy" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[120px]">
+          <span class="text-sm text-gray-600">{{ getElapsedTimeDisplay(complain?.createdDate) }}</span>
+        </td>
+        <td class="min-w-[135px]">
+          <app-date-time-display [date]="complain?.createdDate"></app-date-time-display>
+        </td>
+        <td class="min-w-[100px]">
+          <div *ngIf="complain?.uploadedDocumentList; else noDocument">
+            <button pButton pRipple type="button" icon="pi pi-download" pTooltip="Download Document"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-text p-button-sm"
+              (click)="downloadUploadedDocument(complain)">
+            </button>
+          </div>
+          <ng-template #noDocument>
+            <span class="text-xs text-gray-400">--</span>
+          </ng-template>
+        </td>
+        <td class="min-w-[100px]">
+          <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
+            tooltipPosition="top"
+            class="p-button-rounded p-button-secondary p-button-text p-button-raised"
+            (click)="viewComplainDetails(complain)">
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Custom loading template using app-table-skeleton -->
+    <ng-template pTemplate="loadingbody">
+      <tr>
+        <td colspan="11" class="p-0">
+          <app-table-skeleton
+            [isLoading]="true"
+            [isEmpty]="false"
+            [rows]="10"
+            [columns]="11">
+          </app-table-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template using app-table-skeleton -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="11" class="p-0">
+          <app-table-skeleton
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-inbox"
+            emptyTitle="No Complaints Found"
+            emptyMessage="There are no complaints for this user.">
+          </app-table-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+</div>
+
+<!-- Filter Overlay Panel -->
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-col">
+        <label>Complain Reference No</label>
+        <input pInputText placeholder="Enter Complain Reference No" type="text"
+          maxlength="50" [(ngModel)]="queryModel.complainRefNo"
+          (ngModelChange)="onFieldChange($event, 'complainRefNo')" class="w-100">
+      </div>
+
+      <div class="flex flex-col">
+        <label>Transaction Reference No</label>
+        <input pInputText placeholder="Enter Transaction Reference No" type="text"
+          maxlength="50" [(ngModel)]="queryModel.transactionRefNo"
+          (ngModelChange)="onFieldChange($event, 'transactionRefNo')" class="w-100">
+      </div>
+
+      <div class="flex flex-col">
+        <label>Status</label>
+        <p-dropdown [options]="statusOptions" [(ngModel)]="queryModel.complainStatus"
+          placeholder="Select Status" [filter]="true" filterBy="name"
+          optionLabel="name" optionValue="value" styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
+        <label>Transaction Feature</label>
+        <p-dropdown [options]="transactionFeatureOptions" [(ngModel)]="queryModel.transactionFeatureName"
+          placeholder="Select Feature" [filter]="true" filterBy="name"
+          optionLabel="name" optionValue="value" styleClass="w-full">
+        </p-dropdown>
+      </div>
+
+      <div class="flex gap-2 items-center">
+        <div class="flex flex-col">
+          <label htmlFor="fromDate">From Date</label>
+          <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="From date">
+          </p-calendar>
+        </div>
+        <div class="flex flex-col">
+          <label htmlFor="toDate">To Date</label>
+          <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" placeholder="To date">
+          </p-calendar>
+        </div>
+      </div>
+
+      <div class="m-1 w-100 flex justify-end items-center">
+        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onReset(op, $event)">
+        </button>
+        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<!-- Complaint Details Modal Component -->
+<app-complaint-details-modal
+  [(visible)]="isDetailsVisible"
+  [selectedComplain]="selectedComplain"
+  (modalClosed)="closeDetailsDialog()">
+</app-complaint-details-modal>
+
+<!-- Create Complaint Modal Component -->
+<app-create-complaint-modal
+  [(visible)]="isCreateComplaintVisible"
+  [userIdentity]="userIdentity"
+  (complaintCreated)="onComplaintCreated()">
+</app-create-complaint-modal>
