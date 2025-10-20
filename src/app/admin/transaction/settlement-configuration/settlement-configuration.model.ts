@@ -42,6 +42,7 @@ export interface ISettlementConfigurationResponse {
 
 export class ISettlementConfigurationFilter extends QueryModel {
   featureCode?: string;
+  configurationName?: string;
 }
 
 export enum UserType {

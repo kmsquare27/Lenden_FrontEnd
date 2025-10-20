@@ -12,6 +12,9 @@ import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
 import { TransactionFeatureService } from 'src/app/admin/transaction/transaction-feature/transaction-feature.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { forkJoin, catchError, of } from 'rxjs';
+import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-sms-history',
@@ -33,11 +36,18 @@ export class SMSHistoryComponent implements OnInit {
   ];
   transactionFeatures: any[] = [];
 
+  // Download request
+  filterRangeInDays: number = 7;
+  showDownloadConfirmModal: boolean = false;
+  downloadDateRangeText: string = '';
+  reportDefinition: any = null;
+
   constructor(
     private notificationTemplateService: NotificationTemplateService,
     private alertService: AlertService,
     private chargeService: ChargeService,
-    private transactionFeatureService: TransactionFeatureService
+    private transactionFeatureService: TransactionFeatureService,
+    private generateReportService: GenerateReportService
   ) {
     // Initialize with default values
     this.queryModel.pageNumber = 0;
@@ -47,6 +57,43 @@ export class SMSHistoryComponent implements OnInit {
   ngOnInit() {
     this.getDropDowns();
     this.loadSMSHistory();
+    this.loadDynamicReportDefinition();
+  }
+
+  loadDynamicReportDefinition() {
+    this.generateReportService
+      .getDynamicReportDefinition('R-SMS-HISTORY')
+      .subscribe({
+        next: (res: any) => {
+          console.log('Dynamic Report Response:', res);
+          const defs = Array.isArray(res?.data) ? res.data : [];
+          const def = defs.find((d: any) => d.reportCode === 'R-SMS-HISTORY');
+          if (def) {
+            this.reportDefinition = def;
+            if (def.filterRangeInDays) {
+              this.filterRangeInDays = def.filterRangeInDays;
+            }
+            // Update status options from dynamic parameters if available
+            const statusParam = def.dynamicParameterDtoList?.find(
+              (p: any) => p.parameterKey === 'status'
+            );
+            if (
+              statusParam?.hasDropdown &&
+              Array.isArray(statusParam.dropdownOptionDtoList)
+            ) {
+              this.statusOptions = statusParam.dropdownOptionDtoList.map(
+                (opt: any) => ({
+                  label: opt.displayText,
+                  value: opt.value,
+                })
+              );
+            }
+          }
+        },
+        error: (err: any) => {
+          console.error('Dynamic Report Error:', err);
+        },
+      });
   }
 
   private getDropDowns() {
@@ -158,17 +205,19 @@ export class SMSHistoryComponent implements OnInit {
     });
   }
 
-  onFilter() {
+  onFilter(op: OverlayPanel) {
     // Reset to first page when applying filters
     this.queryModel.pageNumber = 0;
     this.loadSMSHistory();
+    op.hide();
   }
 
-  resetFilter() {
+  resetFilter(op: OverlayPanel) {
     this.queryModel = new SMSHistoryFilter();
     this.queryModel.pageNumber = 0;
     this.queryModel.pageSize = 10;
     this.loadSMSHistory();
+    op.hide();
   }
 
   getStatusClass(status: string): string {
@@ -184,20 +233,84 @@ export class SMSHistoryComponent implements OnInit {
     }
   }
 
-  exportSMSHistory() {
-    this.notificationTemplateService
-      .exportSMSHistory(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.downloadFile(res);
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
+  validateAndRequestDownload() {
+    // Validate date range for download only
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      const from = new Date(this.queryModel.fromDate);
+      const to = new Date(this.queryModel.toDate);
+      const diffTime = Math.abs(to.getTime() - from.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays > this.filterRangeInDays) {
+        this.alertService.showErrorMessage(
+          `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
+        );
+        return;
+      }
+
+      this.downloadDateRangeText = `${from.toLocaleDateString()} to ${to.toLocaleDateString()}`;
+    } else if (this.queryModel.fromDate || this.queryModel.toDate) {
+      // If only one date is selected, show error
+      this.alertService.showErrorMessage(
+        'Please select both From Date and To Date for download request.'
+      );
+      return;
+    } else {
+      // Default to today
+      const today = new Date();
+      this.downloadDateRangeText = today.toLocaleDateString();
+    }
+
+    this.showDownloadConfirmModal = true;
+  }
+
+  confirmDownload() {
+    const payload: any = {
+      reportCode: 'R-SMS-HISTORY',
+    };
+
+    // Map filter values to dynamic report parameters
+    if (this.queryModel.recipientPhoneNumber) {
+      payload.userIdentity = this.queryModel.recipientPhoneNumber;
+    }
+    if (this.queryModel.smsStatus) {
+      payload.status = this.queryModel.smsStatus;
+    }
+    if (this.queryModel.fromDate) {
+      const from = new Date(this.queryModel.fromDate);
+      payload.fromDate = format(from, 'yyyy-MM-dd');
+    }
+    if (this.queryModel.toDate) {
+      const to = new Date(this.queryModel.toDate);
+      payload.toDate = format(to, 'yyyy-MM-dd');
+    }
+
+    this.generateReportService.generateDynamicReport(payload).subscribe({
+      next: (res) => {
+        this.showDownloadConfirmModal = false;
+        if (res?.responseCode === 'S100000') {
+          this.alertService.showSuccessMessage(
+            res.responseMessage || 'Report generation requested successfully'
           );
-        },
-      });
+        } else {
+          this.alertService.showErrorMessage(
+            res?.responseMessage || 'Failed to request report generation'
+          );
+        }
+      },
+      error: (err) => {
+        this.showDownloadConfirmModal = false;
+        this.alertService.showErrorMessage('Error requesting report generation');
+      },
+    });
+  }
+
+  cancelDownload() {
+    this.showDownloadConfirmModal = false;
+  }
+
+  onDownloadRequest() {
+    this.validateAndRequestDownload();
   }
 
   downloadFile(res: any) {
