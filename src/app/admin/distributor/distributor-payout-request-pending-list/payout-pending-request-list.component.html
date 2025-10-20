@@ -112,32 +112,26 @@
         </td>
       </tr>
     </ng-template>
+    <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
-      <tr>
-        <td colspan="19" class="p-0">
-          <app-table-skeleton
-            [isLoading]="true"
-            [isEmpty]="false"
-            [rows]="10"
-            [columns]="19"
-            emptyIcon=""
-            emptyTitle=""
-            emptyMessage="">
-          </app-table-skeleton>
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
         </td>
+      </tr>
     </ng-template>
+
+    <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="19" class="p-0">
-          <app-table-skeleton
+        <td colspan="19">
+          <app-empty-state
             [isLoading]="false"
             [isEmpty]="true"
-            [rows]="10"
-            [columns]="19"
             emptyIcon="pi pi-inbox"
             emptyTitle="No Pending Requests Found"
             emptyMessage="There are currently no payout requests pending approval. Requests will appear here once they are submitted and require your review.">
-          </app-table-skeleton>
+          </app-empty-state>
         </td>
       </tr>
     </ng-template>
