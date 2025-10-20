@@ -235,6 +235,14 @@ const routes: Routes = [
         data: { breadcrumb: 'Merchant Groups' },
       },
       {
+        path: 'config-setup',
+        loadChildren: () =>
+          import('./config-setup/config-setup.module').then(
+            (m) => m.ConfigSetupModule
+          ),
+        data: { breadcrumb: 'Config Setup' },
+      },
+      {
         path: 'rate-card',
         loadChildren: () =>
           import('./rate-card/rate-card.module').then((m) => m.RateCardModule),

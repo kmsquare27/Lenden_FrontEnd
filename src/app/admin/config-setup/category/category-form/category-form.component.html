@@ -1,0 +1,80 @@
+<div class="card">
+    <div class="card-header">
+        <h4 class="card-title mb-0">
+            {{ isEditMode ? 'Edit Category' : 'Create New Category' }}
+        </h4>
+    </div>
+    <div class="card-body">
+        <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="needs-validation"
+            novalidate>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="categoryName" class="form-label required-field">Category
+                            Name</label>
+                        <input type="text" class="form-control" id="categoryName"
+                            formControlName="categoryName" placeholder="Enter category name"
+                            [class.is-invalid]="categoryForm.get('categoryName')?.invalid && categoryForm.get('categoryName')?.touched" />
+                        <div class="invalid-feedback" *ngIf="getFieldError('categoryName')">
+                            {{ getFieldError('categoryName') }}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="categoryCode" class="form-label required-field">Category
+                            Code</label>
+                        <input type="text" class="form-control" id="categoryCode"
+                            formControlName="categoryCode" placeholder="Enter category code"
+                            [class.is-invalid]="categoryForm.get('categoryCode')?.invalid && categoryForm.get('categoryCode')?.touched" />
+                        <div class="invalid-feedback" *ngIf="getFieldError('categoryCode')">
+                            {{ getFieldError('categoryCode') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description"
+                            formControlName="description" rows="4"
+                            placeholder="Enter category description"
+                            [class.is-invalid]="categoryForm.get('description')?.invalid && categoryForm.get('description')?.touched"></textarea>
+                        <div class="invalid-feedback" *ngIf="getFieldError('description')">
+                            {{ getFieldError('description') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="isActive"
+                                formControlName="isActive" />
+                            <label class="form-check-label" for="isActive">
+                                Active Status
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary" (click)="onCancel()"
+                    [disabled]="isSubmitting">
+                    Cancel
+                </button>
+                <button type="submit" class="btn btn-primary"
+                    [disabled]="categoryForm.invalid || isSubmitting">
+                    <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"
+                        role="status"></span>
+                    {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create') }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
