@@ -7,16 +7,23 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICustomerActivityLogFilter } from '../customer.model';
 import { CustomerService } from '../customer.service';
-import { ActivityStatusEnum, ActivityTypeEnum } from 'src/app/shared/Entity/customer-activity.enum';
+import {
+  ActivityStatusEnum,
+  ActivityTypeEnum,
+} from 'src/app/shared/Entity/customer-activity.enum';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-customer-activity-log',
   templateUrl: './customer-activity-log.component.html',
-  styleUrls: ['./customer-activity-log.component.scss']
+  styleUrls: ['./customer-activity-log.component.scss'],
 })
 export class CustomerActivityLogComponent {
-  queryModel: ICustomerActivityLogFilter = new ICustomerActivityLogFilter(0, 10);
+  queryModel: ICustomerActivityLogFilter = new ICustomerActivityLogFilter(
+    0,
+    10
+  );
   activityLogs: any[] = [];
   isLoading = false;
 
@@ -35,27 +42,27 @@ export class CustomerActivityLogComponent {
     { name: 'Failed', value: '4' },
   ];
   activityTypeList = [
-    { value: "AD101", name: "Add money from card" },
-    { value: "AD102", name: "Add money from bank" },
-    { value: "LG101", name: "Login" },
-    { value: "LG102", name: "Logout" },
-    { value: "CP103", name: "Change Pin" },
-    { value: "PP104", name: "Profile Photo Change" },
-    { value: "DN105", name: "Display Name Change" },
-    { value: "BM106", name: "Biometric Status Change" },
-    { value: "MP202", name: "Merchant bill Payment" },
-    { value: "DESCO203", name: "DESCO Bill Payment" },
-    { value: "MXP202", name: "Merchant External Payment" },
-    { value: "DPDC203", name: "DPDC Bill Payment" },
-    { value: "AKASH203", name: "Akash Bill Payment" },
-    { value: "WASA203", name: "WASA Bill Payment" },
-    { value: "MBR204", name: "Mobile Recharge Prepaid" },
-    { value: "MBR205", name: "Mobile Recharge Postpaid" },
-    { value: "NSU205", name: "North South University" },
-    { value: "500", name: "Wallet To Wallet Transfer" },
-    { value: "501", name: "Request Money" },
-    { value: "SM101", name: "Send Money From Pocket Wallet To Bank" },
-    { value: "MSM101", name: "Merchant Send Money From Pocket Wallet To Bank" },
+    { value: 'AD101', name: 'Add money from card' },
+    { value: 'AD102', name: 'Add money from bank' },
+    { value: 'LG101', name: 'Login' },
+    { value: 'LG102', name: 'Logout' },
+    { value: 'CP103', name: 'Change Pin' },
+    { value: 'PP104', name: 'Profile Photo Change' },
+    { value: 'DN105', name: 'Display Name Change' },
+    { value: 'BM106', name: 'Biometric Status Change' },
+    { value: 'MP202', name: 'Merchant bill Payment' },
+    { value: 'DESCO203', name: 'DESCO Bill Payment' },
+    { value: 'MXP202', name: 'Merchant External Payment' },
+    { value: 'DPDC203', name: 'DPDC Bill Payment' },
+    { value: 'AKASH203', name: 'Akash Bill Payment' },
+    { value: 'WASA203', name: 'WASA Bill Payment' },
+    { value: 'MBR204', name: 'Mobile Recharge Prepaid' },
+    { value: 'MBR205', name: 'Mobile Recharge Postpaid' },
+    { value: 'NSU205', name: 'North South University' },
+    { value: '500', name: 'Wallet To Wallet Transfer' },
+    { value: '501', name: 'Request Money' },
+    { value: 'SM101', name: 'Send Money From Pocket Wallet To Bank' },
+    { value: 'MSM101', name: 'Merchant Send Money From Pocket Wallet To Bank' },
   ];
   maxFromDate: any = new Date();
   minFromDate: any;
@@ -78,16 +85,99 @@ export class CustomerActivityLogComponent {
   stringResponse: boolean = false;
   stringMetadata: boolean = false;
 
+  // Dynamic labels (default fallbacks)
+  userIdentityLabel: string = 'Wallet No.';
+  activityTypeLabel: string = 'Activity Type';
+  activityStatusLabel: string = 'Activity Status';
+  fromDateLabel: string = 'From Date';
+  toDateLabel: string = 'To Date';
+
+  // Download request
+  filterRangeInDays: number = 7;
+  showDownloadConfirmModal: boolean = false;
+  downloadDateRangeText: string = '';
+
   constructor(
     public router: Router,
     private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private commonService: CommonService,
     private customerService: CustomerService
-  ) {
+  ) {}
+
+  ngOnInit() {
+    // Load report definition to populate filter dropdowns dynamically
+    this.customerService.getDynamicReportAll('R-USER-ACTIVITY-LOG').subscribe({
+      next: (res) => {
+        const defs = Array.isArray(res?.data) ? res.data : [];
+        const def = defs.find(
+          (d: any) => d.reportCode === 'R-USER-ACTIVITY-LOG'
+        );
+        if (def?.dynamicParameterDtoList) {
+          this.applyDynamicParameters(def.dynamicParameterDtoList);
+        }
+        if (def?.filterRangeInDays) {
+          this.filterRangeInDays = def.filterRangeInDays;
+        }
+      },
+      error: (err) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
-  ngOnInit() { }
+  private applyDynamicParameters(params: any[]) {
+    const findParam = (key: string) =>
+      params.find((p) => p.parameterKey === key);
+
+    const statusParam = findParam('status');
+    if (
+      statusParam?.hasDropdown &&
+      Array.isArray(statusParam.dropdownOptionDtoList)
+    ) {
+      this.activityStatusList = statusParam.dropdownOptionDtoList.map(
+        (opt: any) => ({
+          name: opt.displayText,
+          value: opt.value,
+        })
+      );
+    }
+    if (statusParam?.parameterDisplayName) {
+      this.activityStatusLabel = statusParam.parameterDisplayName;
+    }
+
+    const typeParam = findParam('activityType');
+    if (
+      typeParam?.hasDropdown &&
+      Array.isArray(typeParam.dropdownOptionDtoList)
+    ) {
+      this.activityTypeList = typeParam.dropdownOptionDtoList.map(
+        (opt: any) => ({
+          name: opt.displayText,
+          value: opt.value,
+        })
+      );
+    }
+    if (typeParam?.parameterDisplayName) {
+      this.activityTypeLabel = typeParam.parameterDisplayName;
+    }
+
+    const userParam = findParam('userIdentity');
+    if (userParam?.parameterDisplayName) {
+      this.userIdentityLabel = userParam.parameterDisplayName;
+    }
+
+    const fromParam = findParam('fromDate');
+    if (fromParam?.parameterDisplayName) {
+      this.fromDateLabel = fromParam.parameterDisplayName;
+    }
+
+    const toParam = findParam('toDate');
+    if (toParam?.parameterDisplayName) {
+      this.toDateLabel = toParam.parameterDisplayName;
+    }
+    // fromDate/toDate are already bound to custom calendars
+  }
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -98,23 +188,24 @@ export class CustomerActivityLogComponent {
   protected getList() {
     console.log(this.activityStatusList);
 
-    this.customerService.activityLog(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.activityLogs = [...res.body.data.data];
-          console.log(this.activityLogs);
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.customerService.activityLog(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.activityLogs = [...res.body.data.data];
+        console.log(this.activityLogs);
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getList();
   }
 
@@ -123,17 +214,21 @@ export class CustomerActivityLogComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
+      this.queryModel.fromDate = this.queryModel.fromDate
+        ? this.queryModel.fromDate.toISOString().split('T')[0]
+        : '';
+      this.queryModel.toDate = this.queryModel.toDate
+        ? this.queryModel.toDate.toISOString().split('T')[0]
+        : '';
     }
-
 
     if (
       this.queryModel.userIdentity ||
       this.queryModel.activityTypeName ||
       this.queryModel.activityTypeCode ||
       this.queryModel.activityStatusCode ||
-      (this.queryModel.fromDate && this.queryModel.toDate)) {
+      (this.queryModel.fromDate && this.queryModel.toDate)
+    ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
@@ -154,25 +249,40 @@ export class CustomerActivityLogComponent {
     this.stringResponse = false;
     this.stringMetadata = false;
 
-    if(!activityLog.request.trim().startsWith('{')) {this.stringRequest = true;this.request=activityLog.request}
-    if(!activityLog.response.trim().startsWith('{')) {this.stringResponse = true;this.response=activityLog.response}
+    if (!activityLog.request.trim().startsWith('{')) {
+      this.stringRequest = true;
+      this.request = activityLog.request;
+    }
+    if (!activityLog.response.trim().startsWith('{')) {
+      this.stringResponse = true;
+      this.response = activityLog.response;
+    }
 
     this.visible = true;
     this.error = activityLog.error;
     this.request = JSON.parse(activityLog.request);
-    this.requestTableData = Object.keys(this.request).map(key => ({ key, value: this.request[key] }));
+    this.requestTableData = Object.keys(this.request).map((key) => ({
+      key,
+      value: this.request[key],
+    }));
 
     this.response = JSON.parse(activityLog.response);
-    this.responseTableData = Object.keys(this.response).map(key => ({ key, value: this.response[key] }));
+    this.responseTableData = Object.keys(this.response).map((key) => ({
+      key,
+      value: this.response[key],
+    }));
 
     // Handle metadata if it exists
     if (activityLog.metaData) {
-      if(!activityLog.metaData.trim().startsWith('{')) {
+      if (!activityLog.metaData.trim().startsWith('{')) {
         this.stringMetadata = true;
         this.metadata = activityLog.metaData;
       } else {
         this.metadata = JSON.parse(activityLog.metaData);
-        this.metadataTableData = Object.keys(this.metadata).map(key => ({ key, value: this.metadata[key] }));
+        this.metadataTableData = Object.keys(this.metadata).map((key) => ({
+          key,
+          value: this.metadata[key],
+        }));
       }
     } else {
       this.metadata = null;
@@ -199,7 +309,7 @@ export class CustomerActivityLogComponent {
   }
 
   toggleReq() {
-    if(!this.visible) {
+    if (!this.visible) {
       this.isRawDataReq = false;
       this.request = null;
       this.requestTableData = null;
@@ -212,6 +322,85 @@ export class CustomerActivityLogComponent {
       this.metadata = null;
       this.metadataTableData = null;
     }
+  }
+
+  // Download request methods
+  onDownloadRequest() {
+    // Validate date range
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      const from = new Date(this.queryModel.fromDate);
+      const to = new Date(this.queryModel.toDate);
+      const diffTime = Math.abs(to.getTime() - from.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays > this.filterRangeInDays) {
+        this.alertService.showErrorMessage(
+          `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
+        );
+        return;
+      }
+
+      this.downloadDateRangeText = `${from.toLocaleDateString()} to ${to.toLocaleDateString()}`;
+    } else if (this.queryModel.fromDate || this.queryModel.toDate) {
+      this.alertService.showErrorMessage(
+        'Please select both From Date and To Date for download request.'
+      );
+      return;
+    } else {
+      // Default to today
+      const today = new Date();
+      this.downloadDateRangeText = today.toLocaleDateString();
+    }
+
+    this.showDownloadConfirmModal = true;
+  }
+
+  confirmDownload() {
+    const payload: any = {
+      reportCode: 'R-USER-ACTIVITY-LOG',
+    };
+
+    // Add parameters if set
+    if (this.queryModel.userIdentity) {
+      payload.userIdentity = this.queryModel.userIdentity;
+    }
+    if (this.queryModel.activityTypeCode) {
+      payload.activityType = this.queryModel.activityTypeCode;
+    }
+    if (this.queryModel.activityStatusCode) {
+      payload.status = this.queryModel.activityStatusCode;
+    }
+    if (this.queryModel.fromDate) {
+      const from = new Date(this.queryModel.fromDate);
+      payload.fromDate = format(from, 'yyyy-MM-dd');
+    }
+    if (this.queryModel.toDate) {
+      const to = new Date(this.queryModel.toDate);
+      payload.toDate = format(to, 'yyyy-MM-dd');
+    }
+
+    this.customerService.generateDynamicReport(payload).subscribe({
+      next: (res) => {
+        this.showDownloadConfirmModal = false;
+        if (res?.responseCode === 'S100000') {
+          this.alertService.showSuccessMessage(
+            res.responseMessage || 'Report generation requested successfully'
+          );
+        } else {
+          this.alertService.showErrorMessage(
+            res?.responseMessage || 'Failed to request report generation'
+          );
+        }
+      },
+      error: (err) => {
+        this.showDownloadConfirmModal = false;
+        this.alertService.showErrorMessage('Error requesting report generation');
+      },
+    });
+  }
+
+  cancelDownload() {
+    this.showDownloadConfirmModal = false;
   }
 
   // toggleRes() {

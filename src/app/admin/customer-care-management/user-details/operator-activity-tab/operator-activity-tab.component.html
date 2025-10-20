@@ -3,11 +3,11 @@
     <div class="text-left text-xl">
       <h3>Operator Activity</h3>
     </div>
-    <div class="flex flex-col sm:flex-row gap-2 text-right">
+    <!-- <div class="flex flex-col sm:flex-row gap-2 text-right">
       <button pButton icon="pi pi-sliders-h" label="Advance Filter"
         class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
       </button>
-    </div>
+    </div> -->
   </section>
 
   <!-- Data Table with custom loading and empty states -->
@@ -69,40 +69,31 @@
       </tr>
     </ng-template>
 
-    <!-- Custom loading template using app-table-skeleton -->
+    <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
-      <tr>
-        <td colspan="9" class="p-0">
-          <app-table-skeleton
-            [isLoading]="true"
-            [isEmpty]="false"
-            [rows]="10"
-            [columns]="9">
-          </app-table-skeleton>
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
     </ng-template>
 
-    <!-- Empty state template using app-table-skeleton -->
+    <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="9" class="p-0">
-          <app-table-skeleton
-            [isLoading]="false"
-            [isEmpty]="true"
-            emptyIcon="pi pi-list"
-            emptyTitle="No Operator Activities Found"
-            emptyMessage="No operator activities recorded for this user yet.">
-          </app-table-skeleton>
-        </td>
-      </tr>
+      <app-empty-state
+        [isLoading]="false"
+        [isEmpty]="true"
+        emptyIcon="pi pi-list"
+        emptyTitle="No Operator Activities Found"
+        emptyMessage="No operator activities recorded for this user yet.">
+      </app-empty-state>
     </ng-template>
 
   </p-table>
 </div>
 
 <!-- Filter Overlay Panel -->
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+<!-- <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2">
       <div class="flex flex-col">
@@ -142,7 +133,7 @@
       </div>
     </div>
   </ng-template>
-</p-overlayPanel>
+</p-overlayPanel> -->
 
 <!-- Activity Details Modal -->
 <p-dialog [(visible)]="showActivityDetails" [header]="'Operator Activity Details'" [modal]="true"

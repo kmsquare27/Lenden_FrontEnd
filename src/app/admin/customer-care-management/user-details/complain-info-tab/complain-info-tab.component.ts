@@ -8,16 +8,19 @@ import { Table } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { environment } from 'src/environments/environment';
 import { QueryModel } from 'src/app/shared/common/query.model';
+import { format } from 'date-fns';
 
 const ITEMS_PER_PAGE = 10;
 
 class ComplainInfoFilter extends QueryModel {
   complainStatus?: any | null = null;
+  complainType?: any | null = null;
   transactionFeatureName?: any | null = null;
   fromDate?: any | null = null;
   toDate?: any | null = null;
   complainRefNo?: string | null = null;
   transactionRefNo?: string | null = null;
+  createdBy?: string | null = null;
 
   constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
     super(pageNo, size);
@@ -57,6 +60,10 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     { name: 'Initiated', value: '0' },
     { name: 'Pending', value: '1' },
     { name: 'Resolved', value: '2' }
+  ];
+
+  complainTypeOptions: any[] = [
+    { name: 'All', value: null }
   ];
 
   transactionFeatureOptions: any[] = [
@@ -139,15 +146,19 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     };
 
     if (this.queryModel.fromDate) {
-      cleaned.fromDate = this.queryModel.fromDate;
+      cleaned.fromDate = format(this.queryModel.fromDate, 'yyyy-MM-dd');
     }
 
     if (this.queryModel.toDate) {
-      cleaned.toDate = this.queryModel.toDate;
+      cleaned.toDate = format(this.queryModel.toDate, 'yyyy-MM-dd');
     }
 
     if (this.queryModel.complainStatus) {
       cleaned.complainStatus = this.queryModel.complainStatus;
+    }
+
+    if (this.queryModel.complainType) {
+      cleaned.complainType = this.queryModel.complainType;
     }
 
     if (this.queryModel.transactionFeatureName) {
@@ -160,6 +171,10 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
 
     if (this.queryModel.transactionRefNo?.trim()) {
       cleaned.transactionRefNo = this.queryModel.transactionRefNo.trim();
+    }
+
+    if (this.queryModel.createdBy?.trim()) {
+      cleaned.createdBy = this.queryModel.createdBy.trim();
     }
 
     return cleaned;
@@ -247,9 +262,11 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     return !!(this.queryModel.fromDate ||
               this.queryModel.toDate ||
               this.queryModel.complainStatus ||
+              this.queryModel.complainType ||
               this.queryModel.transactionFeatureName ||
               this.queryModel.complainRefNo?.toString().trim() ||
-              this.queryModel.transactionRefNo?.toString().trim());
+              this.queryModel.transactionRefNo?.toString().trim() ||
+              this.queryModel.createdBy?.toString().trim());
   }
 
   getStatusClasses(status: number): string {

@@ -20,7 +20,7 @@
             </label>
             <p-dropdown [options]="settlementConfigList" placeholder="Select config"
               optionLabel="configurationName" optionValue="id" (onChange)="onConfigChange($event)"
-              formControlName="configurationId" [filter]="true" class="w-full"
+              (onFilter)="onConfigFilter($event)" formControlName="configurationId" [filter]="true" class="w-full"
               [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
             </p-dropdown>
             <small
@@ -151,7 +151,7 @@
       </form>
     </div>
     <!-- Right Section: Payment Details -->
-    <div class="w-full md:w-1/3">
+    <div class="w-full sm:w-1/3">
       <div class="border rounded-lg p-6 bg-[#F9FAFB] shadow">
         <h4 class="font-semibold mb-2">Payment Details</h4>
         <ng-container

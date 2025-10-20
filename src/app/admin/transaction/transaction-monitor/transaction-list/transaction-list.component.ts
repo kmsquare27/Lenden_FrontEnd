@@ -9,6 +9,7 @@ import {
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
 import { ITransaction, TransactionFilter } from '../transaction-monitor.models';
 import { TransactionService } from '../transaction.service';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -43,6 +44,8 @@ export class TransactionListComponent implements OnInit {
   minFromDate: any;
   maxToDate: any = new Date();
   minToDate: any;
+  reportDefinition: any = null;
+  filterRangeInDays: number = 7;
 
   constructor(
     private transactionService: TransactionService,
@@ -51,13 +54,40 @@ export class TransactionListComponent implements OnInit {
     private commonService: CommonService,
     private alertService: AlertService,
     public dialogService: DialogService,
-    public ref2: DynamicDialogRef
+    public ref2: DynamicDialogRef,
+    private generateReportService: GenerateReportService
   ) {}
 
   ngOnInit(): void {
     this.getDropDowns();
     this.userTypeList = [...USER_TYPE_LIST];
     this.queryModel.transactionCategoryCode = null;
+    this.loadDynamicReportDefinition();
+  }
+
+  loadDynamicReportDefinition() {
+    this.generateReportService
+      .getDynamicReportDefinition('R-USER-TRANSACTION-HISTORY')
+      .subscribe({
+        next: (res: any) => {
+          console.log('Dynamic Report Response for R-USER-TRANSACTION-HISTORY:', res);
+          const defs = Array.isArray(res?.data) ? res.data : [];
+          const def = defs.find(
+            (d: any) => d.reportCode === 'R-USER-TRANSACTION-HISTORY'
+          );
+          if (def) {
+            this.reportDefinition = def;
+            if (def.filterRangeInDays) {
+              this.filterRangeInDays = def.filterRangeInDays;
+            }
+            console.log('Report Definition:', this.reportDefinition);
+            console.log('Filter Range In Days:', this.filterRangeInDays);
+          }
+        },
+        error: (err: any) => {
+          console.error('Dynamic Report Error:', err);
+        },
+      });
   }
 
   setMinMaxDate() {
