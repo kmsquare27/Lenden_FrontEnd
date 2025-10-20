@@ -9,7 +9,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { format, addDays } from 'date-fns';
 
-const ITEMS_PER_PAGE = 100;
+const ITEMS_PER_PAGE = 10;
 
 @Component({
   selector: 'app-category-list',
@@ -26,9 +26,9 @@ export class CategoryListComponent implements OnInit, OnDestroy {
   totalItems = 0;
   totalSize = 0;
 
-  today: Date = new Date();
-  maxToDate: Date = new Date();
-  minToDate: Date = new Date();
+  // today: Date = new Date();
+  // maxToDate: Date = new Date();
+  // minToDate: Date = new Date();
 
   statusOptions = [
     { name: 'Active', value: true },
@@ -53,34 +53,34 @@ export class CategoryListComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  setMaxToDate(event?: any) {
-    const value = this.queryModel.fromDate;
-    if (event) {
-      this.queryModel.toDate = null;
-    }
+  // setMaxToDate(event?: any) {
+  //   const value = this.queryModel.fromDate;
+  //   if (event) {
+  //     // this.queryModel.toDate = null;
+  //   }
 
-    if (!value) {
-      return;
-    }
+  //   if (!value) {
+  //     return;
+  //   }
 
-    this.maxToDate = new Date();
-    this.minToDate = new Date(value);
-  }
+  //   this.maxToDate = new Date();
+  //   this.minToDate = new Date(value);
+  // }
 
-  resetCalenders() {
-    this.queryModel.fromDate = null;
-    this.queryModel.toDate = null;
-    this.maxToDate = new Date();
-    this.minToDate = new Date();
-  }
+  // resetCalenders() {
+  //   this.queryModel.fromDate = null;
+  //   this.queryModel.toDate = null;
+  //   this.maxToDate = new Date();
+  //   this.minToDate = new Date();
+  // }
 
-  setDays(dayCount: number) {
-    const today = new Date();
-    const startDate = addDays(today, -dayCount);
-    this.queryModel.fromDate = startDate;
-    this.queryModel.toDate = today;
-    this.setMaxToDate();
-  }
+  // setDays(dayCount: number) {
+  //   const today = new Date();
+  //   const startDate = addDays(today, -dayCount);
+  //   this.queryModel.fromDate = startDate;
+  //   this.queryModel.toDate = today;
+  //   this.setMaxToDate();
+  // }
 
   protected getList() {
     this.isLoading = true;
@@ -89,15 +89,15 @@ export class CategoryListComponent implements OnInit, OnDestroy {
     const apiQuery = { ...this.queryModel };
 
     // Format dates for API if they exist
-    if (apiQuery.fromDate) {
-      const fromDate = new Date(apiQuery.fromDate);
-      apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
-    }
+    // if (apiQuery.fromDate) {
+    //   const fromDate = new Date(apiQuery.fromDate);
+    //   apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
+    // }
 
-    if (apiQuery.toDate) {
-      const toDate = new Date(apiQuery.toDate);
-      apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
-    }
+    // if (apiQuery.toDate) {
+    //   const toDate = new Date(apiQuery.toDate);
+    //   apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
+    // }
 
     this.categoryService
       .query(apiQuery)
@@ -139,7 +139,7 @@ export class CategoryListComponent implements OnInit, OnDestroy {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
-    this.maxToDate = new Date();
+    // this.maxToDate = new Date();
     this.queryModel = new ICategoryFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();

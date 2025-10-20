@@ -17,37 +17,27 @@ export class CategoryService {
     protected applicationConfigService: ApplicationConfigService
   ) {
     this.resourceUrl =
-      this.applicationConfigService.getEndpointFor('admin/category');
+      this.applicationConfigService.getEndpointFor('merchant/category');
   }
 
   create(category: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}`, category, {
-      observe: 'response',
-    });
+    return this.http.post<any>(`${this.resourceUrl}`, category);
   }
 
   update(id: number, category: any): Observable<any> {
-    return this.http.put<any>(`${this.resourceUrl}/${id}`, category, {
-      observe: 'response',
-    });
+    return this.http.put<any>(`${this.resourceUrl}/${id}`, category);
   }
 
   find(id: number): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/${id}`, {
-      observe: 'response',
-    });
+    return this.http.get<any>(`${this.resourceUrl}/${id}`);
   }
 
   query(filter?: ICategoryFilter): Observable<any> {
     const options: any = this.commonService.toQueryString(filter) ?? '';
-    return this.http.get<any[]>(`${this.resourceUrl}?${options}`, {
-      observe: 'response',
-    });
+    return this.http.get<any[]>(`${this.resourceUrl}?${options}`);
   }
 
   delete(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.resourceUrl}/${id}`, {
-      observe: 'response',
-    });
+    return this.http.delete<any>(`${this.resourceUrl}/${id}`);
   }
 }

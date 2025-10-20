@@ -53,34 +53,34 @@ export class TypeListComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  setMaxToDate(event?: any) {
-    const value = this.queryModel.fromDate;
-    if (event) {
-      this.queryModel.toDate = null;
-    }
+  // setMaxToDate(event?: any) {
+  //   const value = this.queryModel.fromDate;
+  //   if (event) {
+  //     this.queryModel.toDate = null;
+  //   }
 
-    if (!value) {
-      return;
-    }
+  //   if (!value) {
+  //     return;
+  //   }
 
-    this.maxToDate = new Date();
-    this.minToDate = new Date(value);
-  }
+  //   this.maxToDate = new Date();
+  //   this.minToDate = new Date(value);
+  // }
 
-  resetCalenders() {
-    this.queryModel.fromDate = null;
-    this.queryModel.toDate = null;
-    this.maxToDate = new Date();
-    this.minToDate = new Date();
-  }
+  // resetCalenders() {
+  //   this.queryModel.fromDate = null;
+  //   this.queryModel.toDate = null;
+  //   this.maxToDate = new Date();
+  //   this.minToDate = new Date();
+  // }
 
-  setDays(dayCount: number) {
-    const today = new Date();
-    const startDate = addDays(today, -dayCount);
-    this.queryModel.fromDate = startDate;
-    this.queryModel.toDate = today;
-    this.setMaxToDate();
-  }
+  // setDays(dayCount: number) {
+  //   const today = new Date();
+  //   const startDate = addDays(today, -dayCount);
+  //   this.queryModel.fromDate = startDate;
+  //   this.queryModel.toDate = today;
+  //   this.setMaxToDate();
+  // }
 
   protected getList() {
     this.isLoading = true;
@@ -89,15 +89,15 @@ export class TypeListComponent implements OnInit, OnDestroy {
     const apiQuery = { ...this.queryModel };
 
     // Format dates for API if they exist
-    if (apiQuery.fromDate) {
-      const fromDate = new Date(apiQuery.fromDate);
-      apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
-    }
+    // if (apiQuery.fromDate) {
+    //   const fromDate = new Date(apiQuery.fromDate);
+    //   apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
+    // }
 
-    if (apiQuery.toDate) {
-      const toDate = new Date(apiQuery.toDate);
-      apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
-    }
+    // if (apiQuery.toDate) {
+    //   const toDate = new Date(apiQuery.toDate);
+    //   apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
+    // }
 
     this.typeService
       .query(apiQuery)

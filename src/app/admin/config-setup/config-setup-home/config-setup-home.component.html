@@ -2,18 +2,18 @@
     <h3 class="text-xl mb-3">Configuration Setup</h3>
     <p class="text-muted mb-4">Choose a configuration to manage.</p>
 
-    <div class="grid">
-        <div class="col-12 md:col-4">
-            <button pButton class="w-full p-button" icon="pi pi-tags" label="Category"
-                [routerLink]="['./category']"></button>
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="">
+            <button pButton class="w-full p-button !rounded-lg" icon="pi pi-tags"
+                label="Merchant Category" [routerLink]="['./category']"></button>
         </div>
-        <div class="col-12 md:col-4">
-            <button pButton class="w-full p-button" icon="pi pi-list" label="Type"
-                [routerLink]="['./type']"></button>
+        <div class="">
+            <button pButton class="w-full p-button !rounded-lg" icon="pi pi-list"
+                label="Merchant Type" [routerLink]="['./type']"></button>
         </div>
-        <div class="col-12 md:col-4">
-            <button pButton class="w-full p-button" icon="pi pi-sitemap" label="Sub Type"
-                [routerLink]="['./subtype']"></button>
+        <div class="">
+            <button pButton class="w-full p-button !rounded-lg" icon="pi pi-sitemap"
+                label="Merchant Sub Type" [routerLink]="['./subtype']"></button>
         </div>
     </div>
 </div>

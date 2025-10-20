@@ -17,37 +17,27 @@ export class TypeService {
     protected applicationConfigService: ApplicationConfigService
   ) {
     this.resourceUrl =
-      this.applicationConfigService.getEndpointFor('admin/type');
+      this.applicationConfigService.getEndpointFor('merchant/type');
   }
 
   create(type: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}`, type, {
-      observe: 'response',
-    });
+    return this.http.post<any>(`${this.resourceUrl}`, type);
   }
 
   update(id: number, type: any): Observable<any> {
-    return this.http.put<any>(`${this.resourceUrl}/${id}`, type, {
-      observe: 'response',
-    });
+    return this.http.put<any>(`${this.resourceUrl}/${id}`, type);
   }
 
   find(id: number): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/${id}`, {
-      observe: 'response',
-    });
+    return this.http.get<any>(`${this.resourceUrl}/${id}`);
   }
 
   query(filter?: ITypeFilter): Observable<any> {
     const options: any = this.commonService.toQueryString(filter) ?? '';
-    return this.http.get<any[]>(`${this.resourceUrl}?${options}`, {
-      observe: 'response',
-    });
+    return this.http.get<any[]>(`${this.resourceUrl}?${options}`);
   }
 
   delete(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.resourceUrl}/${id}`, {
-      observe: 'response',
-    });
+    return this.http.delete<any>(`${this.resourceUrl}/${id}`);
   }
 }

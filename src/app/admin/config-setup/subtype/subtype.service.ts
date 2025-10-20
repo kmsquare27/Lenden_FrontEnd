@@ -17,37 +17,27 @@ export class SubTypeService {
     protected applicationConfigService: ApplicationConfigService
   ) {
     this.resourceUrl =
-      this.applicationConfigService.getEndpointFor('admin/subtype');
+      this.applicationConfigService.getEndpointFor('merchant/subtype');
   }
 
   create(subType: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}`, subType, {
-      observe: 'response',
-    });
+    return this.http.post<any>(`${this.resourceUrl}`, subType);
   }
 
   update(id: number, subType: any): Observable<any> {
-    return this.http.put<any>(`${this.resourceUrl}/${id}`, subType, {
-      observe: 'response',
-    });
+    return this.http.put<any>(`${this.resourceUrl}/${id}`, subType);
   }
 
   find(id: number): Observable<any> {
-    return this.http.get<any>(`${this.resourceUrl}/${id}`, {
-      observe: 'response',
-    });
+    return this.http.get<any>(`${this.resourceUrl}/${id}`);
   }
 
   query(filter?: ISubTypeFilter): Observable<any> {
     const options: any = this.commonService.toQueryString(filter) ?? '';
-    return this.http.get<any[]>(`${this.resourceUrl}?${options}`, {
-      observe: 'response',
-    });
+    return this.http.get<any[]>(`${this.resourceUrl}?${options}`);
   }
 
   delete(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.resourceUrl}/${id}`, {
-      observe: 'response',
-    });
+    return this.http.delete<any>(`${this.resourceUrl}/${id}`);
   }
 }
