@@ -17,7 +17,7 @@ export class TypeService {
     protected applicationConfigService: ApplicationConfigService
   ) {
     this.resourceUrl =
-      this.applicationConfigService.getEndpointFor('merchant/type');
+      this.applicationConfigService.getEndpointFor('user/merchant/type');
   }
 
   create(type: any): Observable<any> {

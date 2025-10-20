@@ -16,8 +16,9 @@ export class CategoryService {
     protected commonService: CommonService,
     protected applicationConfigService: ApplicationConfigService
   ) {
-    this.resourceUrl =
-      this.applicationConfigService.getEndpointFor('merchant/category');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor(
+      'user/merchant/category'
+    );
   }
 
   create(category: any): Observable<any> {

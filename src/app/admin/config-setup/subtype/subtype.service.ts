@@ -16,8 +16,9 @@ export class SubTypeService {
     protected commonService: CommonService,
     protected applicationConfigService: ApplicationConfigService
   ) {
-    this.resourceUrl =
-      this.applicationConfigService.getEndpointFor('merchant/subtype');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor(
+      'user/merchant/subtype'
+    );
   }
 
   create(subType: any): Observable<any> {
