@@ -34,7 +34,7 @@ export class TypeService {
 
   query(filter?: ITypeFilter): Observable<any> {
     const options: any = this.commonService.toQueryString(filter) ?? '';
-    return this.http.get<any[]>(`${this.resourceUrl}?${options}`);
+    return this.http.get<any[]>(`${this.resourceUrl}/list?${options}`);
   }
 
   delete(id: number): Observable<any> {
