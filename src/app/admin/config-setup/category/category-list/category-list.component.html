@@ -7,7 +7,7 @@
             <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm"
                 type="button" (click)="op.toggle($event)"></button>
             <button pButton icon="pi pi-plus" label="Create Category"
-                class="p-button-primary p-button-sm" [routerLink]="['./create']"></button>
+                class="p-button-primary p-button-sm" (click)="openCreateDialog()"></button>
         </div>
     </section>
 
@@ -24,9 +24,6 @@
                 <th>SL</th>
                 <th>Category Name</th>
                 <th>Category Code</th>
-                <th>Description</th>
-                <th>Status</th>
-                <th>Created Date</th>
                 <th class="text-center">Action</th>
             </tr>
         </ng-template>
@@ -35,31 +32,17 @@
                 <td>{{ i + 1 }}</td>
                 <td class="min-w-[150px]">
                     <app-tooltip-text [text]="category?.categoryName"
-                        [maxLength]="28"></app-tooltip-text>
+                        [maxLength]="30"></app-tooltip-text>
                 </td>
                 <td class="min-w-[120px]">
                     <span [appTruncateCopy]="category?.categoryCode" [truncateLength]="20"></span>
-                </td>
-                <td class="min-w-[200px]">
-                    <app-tooltip-text [text]="category?.description"
-                        [maxLength]="40"></app-tooltip-text>
-                </td>
-                <td class="min-w-[100px]">
-                    <span
-                        [ngClass]="category?.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
-                        class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-                        {{ category?.isActive ? 'Active' : 'Inactive' }}
-                    </span>
-                </td>
-                <td class="min-w-[120px]">
-                    <app-date-time-display [date]="category?.createdDate"></app-date-time-display>
                 </td>
                 <td class="min-w-[150px]">
                     <div class="flex justify-center items-center gap-2">
                         <button pButton pRipple type="button" icon="pi pi-pencil"
                             pTooltip="Edit Category" tooltipPosition="top"
-                            class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
-                            [routerLink]="['./edit', category?.id]"></button>
+                            class="p-button-rounded p-button-secondary p-button-text p-button-raised leading-[0]"
+                            (click)="openEditDialog(category)"></button>
 
                         <!-- <button pButton pRipple type="button" icon="pi pi-trash"
                             pTooltip="Delete Category" tooltipPosition="top"
@@ -73,7 +56,7 @@
         <!-- Loading template -->
         <ng-template pTemplate="loadingbody">
             <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-                <td *ngFor="let j of [1,2,3,4,5,6,7]" [class.min-w-[150px]]="j > 1">
+                <td *ngFor="let j of [1,2,3,4]" [class.min-w-[150px]]="j > 1">
                     <p-skeleton height="2rem"></p-skeleton>
                 </td>
             </tr>
@@ -82,7 +65,7 @@
         <!-- Empty state template -->
         <ng-template pTemplate="emptymessage">
             <tr>
-                <td colspan="7">
+                <td colspan="4">
                     <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
                         emptyTitle="No Categories Found"
                         emptyMessage="There are currently no categories available. Create your first category to get started.">
@@ -107,13 +90,13 @@
                 <input pInputText placeholder="Category Code" id="categoryCode" type="text"
                     maxlength="50" [(ngModel)]="queryModel.categoryCode" />
             </div>
-            <div class="w-full">
+            <!-- <div class="w-full">
                 <label htmlFor="status">Status</label>
                 <p-dropdown [options]="statusOptions" [(ngModel)]="queryModel.isActive"
                     placeholder="Select Status" [filter]="false" styleClass="w-full"
                     optionLabel="name" optionValue="value" [showClear]="true"></p-dropdown>
             </div>
-            <!-- <div class="flex gap-2 items-center w-full">
+            <div class="flex gap-2 items-center w-full">
                 <div class="flex flex-col">
                     <label htmlFor="fromDate">From Date</label>
                     <p-calendar [showIcon]="true" appendTo="body" dateFormat="dd-mm-yy"
@@ -133,7 +116,7 @@
                         </ng-template>
                     </p-calendar>
                 </div>
-            </div>
+            </div> -->
 
             <div class="flex gap-2 justify-end items-center text-right">
                 <button pButton label="Reset"
@@ -143,7 +126,7 @@
                 <button pButton label="Apply" class="p-button-primary p-button-sm"
                     (click)="onFilter(op, $event)">
                 </button>
-            </div> -->
+            </div>
         </div>
     </ng-template>
 </p-overlayPanel>
@@ -165,3 +148,6 @@
         </button>
     </div>
 </ng-template> -->
+
+<!-- Confirmation Dialog -->
+<p-confirmDialog></p-confirmDialog>

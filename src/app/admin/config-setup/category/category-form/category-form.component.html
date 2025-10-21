@@ -1,38 +1,55 @@
-<div class="card">
-    <div class="card-header">
-        <h4 class="card-title mb-0">
-            {{ isEditMode ? 'Edit Category' : 'Create New Category' }}
-        </h4>
-    </div>
-    <div class="card-body">
-        <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="needs-validation"
-            novalidate>
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="categoryName" class="form-label required-field">Category Name</label>
-                        <input type="text" class="form-control" id="categoryName"
-                            formControlName="categoryName" placeholder="Enter category name"
-                            [class.is-invalid]="categoryForm.get('categoryName')?.invalid && categoryForm.get('categoryName')?.touched" />
-                        <div class="invalid-feedback" *ngIf="getFieldError('categoryName')">
-                            {{ getFieldError('categoryName') }}
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div class="p-4">
+    <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+        <div class="field">
+            <label for="categoryName" class="block text-sm font-medium mb-2">
+                Category Name <span class="text-red-500">*</span>
+            </label>
+            <input
+                pInputText
+                id="categoryName"
+                formControlName="categoryName"
+                placeholder="Enter category name"
+                class="w-full"
+                [class.ng-invalid]="categoryForm.get('categoryName')?.invalid && categoryForm.get('categoryName')?.touched"
+            />
+            <small
+                class="p-error block mt-1"
+                *ngIf="getFieldError('categoryName')"
+            >
+                {{ getFieldError('categoryName') }}
+            </small>
+        </div>
 
-            <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="btn btn-secondary" (click)="onCancel()"
-                    [disabled]="isSubmitting">
-                    Cancel
-                </button>
-                <button type="submit" class="btn btn-primary"
-                    [disabled]="categoryForm.invalid || isSubmitting">
-                    <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"
-                        role="status"></span>
-                    {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create') }}
-                </button>
-            </div>
-        </form>
-    </div>
+        <div class="field" *ngIf="isEditMode">
+            <label for="categoryCode" class="block text-sm font-medium mb-2">
+                Category Code
+            </label>
+            <input
+                pInputText
+                id="categoryCode"
+                formControlName="categoryCode"
+                placeholder="Enter category code"
+                class="w-full"
+            />
+        </div>
+
+        <div class="flex justify-end gap-2 mt-4">
+            <button
+                pButton
+                type="button"
+                label="Cancel"
+                class="p-button-outlined p-button-secondary"
+                (click)="onCancel()"
+                [disabled]="isSubmitting"
+            ></button>
+            <button
+                pButton
+                type="submit"
+                [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
+                class="p-button-primary"
+                [disabled]="categoryForm.invalid || isSubmitting"
+                [loading]="isSubmitting"
+            ></button>
+        </div>
+    </form>
 </div>

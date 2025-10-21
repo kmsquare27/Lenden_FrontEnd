@@ -1,10 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
+import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { ICategoryFilter } from '../category.model';
 import { CategoryService } from '../category.service';
+import { CategoryFormComponent } from '../category-form/category-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { format, addDays } from 'date-fns';
@@ -36,12 +38,15 @@ export class CategoryListComponent implements OnInit, OnDestroy {
   ];
 
   unsubscribe$ = new Subject<void>();
+  ref: DynamicDialogRef | undefined;
 
   constructor(
     public router: Router,
     private alertService: AlertService,
     private commonService: CommonService,
-    private categoryService: CategoryService
+    private categoryService: CategoryService,
+    private dialogService: DialogService,
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
@@ -51,64 +56,27 @@ export class CategoryListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
+
+    if (this.ref) {
+      this.ref.close();
+    }
   }
-
-  // setMaxToDate(event?: any) {
-  //   const value = this.queryModel.fromDate;
-  //   if (event) {
-  //     // this.queryModel.toDate = null;
-  //   }
-
-  //   if (!value) {
-  //     return;
-  //   }
-
-  //   this.maxToDate = new Date();
-  //   this.minToDate = new Date(value);
-  // }
-
-  // resetCalenders() {
-  //   this.queryModel.fromDate = null;
-  //   this.queryModel.toDate = null;
-  //   this.maxToDate = new Date();
-  //   this.minToDate = new Date();
-  // }
-
-  // setDays(dayCount: number) {
-  //   const today = new Date();
-  //   const startDate = addDays(today, -dayCount);
-  //   this.queryModel.fromDate = startDate;
-  //   this.queryModel.toDate = today;
-  //   this.setMaxToDate();
-  // }
 
   protected getList() {
     this.isLoading = true;
 
-    // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
-
-    // Format dates for API if they exist
-    // if (apiQuery.fromDate) {
-    //   const fromDate = new Date(apiQuery.fromDate);
-    //   apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
-    // }
-
-    // if (apiQuery.toDate) {
-    //   const toDate = new Date(apiQuery.toDate);
-    //   apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
-    // }
 
     this.categoryService
       .query(apiQuery)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.categoryList = [...res.body.data.data];
           this.isLoading = false;
+          this.queryModel.pageNumber = res.data.currentPage - 1;
+          this.queryModel.pageSize = res.data.pageSize || 0;
+          this.totalSize = res.data.totalItems || 0;
+          this.categoryList = res.data.data || [];
         },
         error: (err: any) => {
           this.isLoading = false;
@@ -127,10 +95,7 @@ export class CategoryListComponent implements OnInit, OnDestroy {
   protected onFilter(op: OverlayPanel, event: Event) {
     if (
       this.queryModel.categoryName ||
-      this.queryModel.categoryCode ||
-      this.queryModel.isActive !== undefined ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
+      this.queryModel.categoryCode) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -139,32 +104,70 @@ export class CategoryListComponent implements OnInit, OnDestroy {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
-    // this.maxToDate = new Date();
     this.queryModel = new ICategoryFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
   }
 
   deleteCategory(category: any) {
-    if (
-      confirm(
-        `Are you sure you want to delete category "${category.categoryName}"?`
-      )
-    ) {
-      this.categoryService
-        .delete(category.id)
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe({
-          next: (res: any) => {
-            this.alertService.showSuccessMessage(
-              'Category deleted successfully'
-            );
-            this.getList();
-          },
-          error: (err: any) => {
-            this.alertService.showErrorMessage('Failed to delete category');
-          },
-        });
-    }
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete category "${category.categoryName}"?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        // Use categoryCode as identifier since there's no id in the response
+        const identifier = category.id || category.categoryCode;
+        this.categoryService
+          .delete(identifier)
+          .pipe(takeUntil(this.unsubscribe$))
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showSuccessMessage(
+                'Category deleted successfully'
+              );
+              this.getList();
+            },
+            error: (err: any) => {
+              this.alertService.showErrorMessage('Failed to delete category');
+            },
+          });
+      }
+    });
+  }
+
+  openCreateDialog() {
+    this.ref = this.dialogService.open(CategoryFormComponent, {
+      header: 'Create New Category',
+      width: '600px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: false,
+      data: {}
+    });
+
+    this.ref.onClose.subscribe((result: any) => {
+      if (result) {
+        this.getList();
+      }
+    });
+  }
+
+  openEditDialog(category: any) {
+    this.ref = this.dialogService.open(CategoryFormComponent, {
+      header: 'Edit Category',
+      width: '600px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: false,
+      data: {
+        category
+      }
+    });
+
+    this.ref.onClose.subscribe((result: any) => {
+      if (result) {
+        this.getList();
+      }
+    });
   }
 }

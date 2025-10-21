@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { CategoryService } from '../category.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -14,6 +14,7 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
   categoryForm: FormGroup;
   isEditMode = false;
   categoryId: number | null = null;
+  originalCategory: any = null; // Store the original category data
   isLoading = false;
   isSubmitting = false;
 
@@ -21,8 +22,8 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
 
   constructor(
     private fb: FormBuilder,
-    private route: ActivatedRoute,
-    private router: Router,
+    private ref: DynamicDialogRef,
+    private config: DynamicDialogConfig,
     private categoryService: CategoryService,
     private alertService: AlertService
   ) {
@@ -30,13 +31,15 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.route.params.subscribe((params) => {
-      if (params['id']) {
-        this.isEditMode = true;
-        this.categoryId = +params['id'];
-        this.loadCategory();
-      }
-    });
+    // Check if this is edit mode based on config data
+    if (this.config.data?.category) {
+      // If we have the full category object, use it directly
+      this.isEditMode = true;
+      this.originalCategory = this.config.data.category;
+      this.categoryForm.patchValue(this.config.data.category);
+      this.categoryForm.get('categoryCode')?.disable();
+      this.categoryForm.get('categoryCode')?.updateValueAndValidity();
+    }
   }
 
   ngOnDestroy(): void {
@@ -51,36 +54,41 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadCategory(): void {
-    if (!this.categoryId) return;
+  // private loadCategory(): void {
+  //   if (!this.categoryId) return;
 
-    this.isLoading = true;
-    this.categoryService
-      .find(this.categoryId)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (res: any) => {
-          if (res.body?.data) {
-            this.categoryForm.patchValue(res.body.data);
-          }
-          this.isLoading = false;
-        },
-        error: (err: any) => {
-          this.isLoading = false;
-          this.alertService.showErrorMessage('Failed to load category details');
-          this.router.navigate(['/admin/config-setup/category']);
-        },
-      });
-  }
+  //   this.isLoading = true;
+  //   this.categoryService
+  //     .find(this.categoryId)
+  //     .pipe(takeUntil(this.unsubscribe$))
+  //     .subscribe({
+  //       next: (res: any) => {
+  //         if (res.body?.data) {
+  //           this.categoryForm.patchValue(res.body.data);
+  //         }
+  //         this.isLoading = false;
+  //       },
+  //       error: (err: any) => {
+  //         this.isLoading = false;
+  //         this.alertService.showErrorMessage('Failed to load category details');
+  //         this.ref.close();
+  //       },
+  //     });
+  // }
 
   onSubmit(): void {
     if (this.categoryForm.valid && !this.isSubmitting) {
       this.isSubmitting = true;
       const formData = this.categoryForm.value;
 
-      const operation = this.isEditMode
-        ? this.categoryService.update(this.categoryId!, formData)
-        : this.categoryService.create(formData);
+      let operation;
+      if (this.isEditMode) {
+        // For edit mode, use categoryId if available, otherwise use categoryCode as identifier
+        const identifier = this.categoryId || this.originalCategory?.categoryCode;
+        operation = this.categoryService.update(identifier, formData);
+      } else {
+        operation = this.categoryService.create(formData);
+      }
 
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
@@ -89,14 +97,14 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
             ? 'Category updated successfully'
             : 'Category created successfully';
           this.alertService.showSuccessMessage(message);
-          this.router.navigate(['/admin/category']);
+          this.ref.close(res);
         },
         error: (err: any) => {
           this.isSubmitting = false;
           const message = this.isEditMode
             ? 'Failed to update category'
             : 'Failed to create category';
-          this.alertService.showErrorMessage(message);
+          // this.alertService.showErrorMessage(message);
         },
       });
     } else {
@@ -105,7 +113,7 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
   }
 
   onCancel(): void {
-    this.router.navigate(['/admin/config-setup/category']);
+    this.ref.close();
   }
 
   private markFormGroupTouched(): void {
