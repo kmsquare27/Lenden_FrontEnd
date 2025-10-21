@@ -64,7 +64,7 @@ export const CUSTOMER_RESET_PIN_ROUTES = [
 
 export const CUSTOMER_ROUTES = [
   {
-    path: '',
+    path: 'list',
     component: CustomerListComponent,
   },
   {

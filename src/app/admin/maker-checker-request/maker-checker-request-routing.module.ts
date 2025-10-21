@@ -6,7 +6,7 @@ import { MakerCheckerApprovedListComponent } from './maker-checker-approved-list
 
 const routes: Routes = [
   {
-    path: '',
+    path: 'pending',
     component: MakerCheckerRequestListComponent,
     data: { breadcrumb: null },
   },

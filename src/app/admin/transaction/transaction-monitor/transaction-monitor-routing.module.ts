@@ -5,18 +5,27 @@ import { TransactionMonitorDashboardComponent } from './transaction-monitor-dash
 import { TransactionListComponent } from './transaction-list/transaction-list.component';
 import { TransactionDetailsComponent } from './transaction-details/transaction-details.component';
 
-
 const routes: Routes = [
-  { path: '', component: TransactionListComponent, data: { breadcrumb: 'History' } },
-  { path: 'dashboard', component: TransactionMonitorDashboardComponent, data: { breadcrumb: 'Dashboard' } },
-  { path: 'details/:id', component: TransactionDetailsComponent, data: { breadcrumb: 'Details' } },
-]
+  {
+    path: 'users/transaction-history',
+    component: TransactionListComponent,
+    data: { breadcrumb: 'History' },
+  },
+  {
+    path: 'dashboard',
+    component: TransactionMonitorDashboardComponent,
+    data: { breadcrumb: 'Dashboard' },
+  },
+  {
+    path: 'details/:id',
+    component: TransactionDetailsComponent,
+    data: { breadcrumb: 'Details' },
+  },
+];
 
 @NgModule({
   declarations: [],
-  imports: [
-    RouterModule.forChild(routes)
-  ],
-  exports: [RouterModule]
+  imports: [RouterModule.forChild(routes)],
+  exports: [RouterModule],
 })
-export class TransactionMonitorRoutingModule { }
+export class TransactionMonitorRoutingModule {}
