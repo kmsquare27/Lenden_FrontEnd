@@ -1,7 +1,20 @@
+.len-den: &len-den
+  IMAGE_REGISTRY: $LEN_DEN_REGISTRY
+  REGISTRY_USERNAME: $LEN_DEN_CONTAINERD_USERNAME
+  REGISTRY_PASSWORD: $LEN_DEN_CONTAINERD_PASSWORD
+  PROJECT_SONAR_TOKEN: $LEN_DEN_SONAR_TOKEN
+  PROJECT_SONAR_HOST_URL: $LEN_DEN_SONAR_HOST_URL
+
+.len-den-dr: &len-den-dr
+  IMAGE_REGISTRY: $LEN_DEN_DR_REGISTRY
+  REGISTRY_USERNAME: $LEN_DEN_DR_CONTAINERD_USERNAME
+  REGISTRY_PASSWORD: $LEN_DEN_DR_CONTAINERD_PASSWORD
+  PROJECT_SONAR_TOKEN: $LEN_DEN_DR_SONAR_TOKEN
+  PROJECT_SONAR_HOST_URL: $LEN_DEN_DR_SONAR_HOST_URL
+
 variables:
   HELM_NAME: len-den
   HELM_IMAGE_KEY: admin-frontend
-  HELM_KUBECONTEXT: len-den-prod
   HELM_REPO_URL: oci://$IMAGE_REGISTRY/len-den-helm
   HELM_NAMESPACE: $APP_ENV
 
@@ -9,11 +22,8 @@ variables:
   stage: build
   script:
     - echo "Building for $APP_ENV"
-    - docker build . -t $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV --build-arg REGISTRY=$IMAGE_REGISTRY/$APP_ENV
-    - docker tag $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-latest
     - docker login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD $IMAGE_REGISTRY
-    - docker push $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
-    - docker push $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker build . -t $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV --build-arg REGISTRY=$IMAGE_REGISTRY/$APP_ENV
 
 .scan-template:
   stage: scan
@@ -26,6 +36,14 @@ variables:
     - docker cp $APP_ENV-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA:/app/classes classes
     - sonar-scanner -Dsonar.host.url="$PROJECT_SONAR_HOST_URL" -Dsonar.token="$PROJECT_SONAR_TOKEN"
   allow_failure: true
+
+.push-template:
+  stage: push
+  script:
+    - docker login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD $IMAGE_REGISTRY
+    - docker tag $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker push $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+    - docker push $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-latest
 
 .clean-template:
   stage: clean-scan
@@ -49,6 +67,17 @@ len-den-dev-build:
   tags:
     - len-den-stage-builder
   variables:
+    <<: *len-den
+    APP_ENV: dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
+
+len-den-dev-push:
+  extends: .push-template
+  tags:
+    - len-den-stage-builder
+  variables:
+    <<: *len-den
     APP_ENV: dev
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
@@ -58,6 +87,7 @@ len-den-dev-scan:
   tags:
     - len-den-stage-builder
   variables:
+    <<: *len-den
     APP_ENV: dev
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
@@ -67,6 +97,7 @@ len-den-dev-clean-scan:
   tags:
     - len-den-stage-builder
   variables:
+    <<: *len-den
     APP_ENV: dev
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
@@ -76,7 +107,9 @@ len-den-dev-deploy:
   tags:
     - len-den-stage-builder
   variables:
+    <<: *len-den
     APP_ENV: dev
+    HELM_KUBECONTEXT: len-den-stage
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/dev"'
 
@@ -89,6 +122,17 @@ len-den-alpha-build:
   tags:
     - len-den-stage-builder
   variables:
+    <<: *len-den
+    APP_ENV: alpha
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/alpha"'
+
+len-den-alpha-push:
+  extends: .push-template
+  tags:
+    - len-den-stage-builder
+  variables:
+    <<: *len-den
     APP_ENV: alpha
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/alpha"'
@@ -98,6 +142,7 @@ len-den-alpha-scan:
   tags:
     - len-den-stage-builder
   variables:
+    <<: *len-den
     APP_ENV: alpha
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/alpha"'
@@ -107,6 +152,7 @@ len-den-alpha-clean-scan:
   tags:
     - len-den-stage-builder
   variables:
+    <<: *len-den
     APP_ENV: alpha
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/alpha"'
@@ -116,7 +162,9 @@ len-den-alpha-deploy:
   tags:
     - len-den-stage-builder
   variables:
+    <<: *len-den
     APP_ENV: alpha
+    HELM_KUBECONTEXT: len-den-stage
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/alpha"'
 
@@ -129,6 +177,17 @@ len-den-prod-build:
   tags:
     - len-den-prod-builder
   variables:
+    <<: *len-den
+    APP_ENV: prod
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "lenden/prod"'
+
+len-den-prod-push:
+  extends: .push-template
+  tags:
+    - len-den-prod-builder
+  variables:
+    <<: *len-den
     APP_ENV: prod
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/prod"'
@@ -138,24 +197,31 @@ len-den-prod-scan:
   tags:
     - len-den-prod-builder
   variables:
+    <<: *len-den
     APP_ENV: prod
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/prod"'
 
-len-den-prod-clean-scan:
+len-den-prod-clean_scan:
   extends: .clean-template
   tags:
     - len-den-prod-builder
   variables:
+    <<: *len-den
     APP_ENV: prod
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/prod"'
 
 len-den-prod-deploy:
   extends: .deploy-template
+  parallel:
+    matrix:
+      - HELM_KUBECONTEXT: len-den-prod
+      - HELM_KUBECONTEXT: len-den-dr
   tags:
     - len-den-prod-builder
   variables:
+    <<: *len-den
     APP_ENV: prod
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/prod"'

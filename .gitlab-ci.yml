@@ -1,37 +1,20 @@
-# .mercantile: &mercantile
-#   IMAGE_REGISTRY: $MERCANTILE_REGISTRY
-#   IMAGE_CONTAINERD_USERNAME: $MERCANTILE_CONTAINERD_USERNAME
-#   IMAGE_CONTAINERD_PASSWORD: $MERCANTILE_CONTAINERD_PASSWORD
-#   IMAGE_SONAR_TOKEN: $MERCANTILE_SONAR_TOKEN
-#   IMAGE_SONAR_HOST_URL: $MERCANTILE_SONAR_HOST_URL
-
-.len-den: &len-den
-  IMAGE_REGISTRY: $LEN_DEN_REGISTRY
-  REGISTRY_USERNAME: $LEN_DEN_CONTAINERD_USERNAME
-  REGISTRY_PASSWORD: $LEN_DEN_CONTAINERD_PASSWORD
-  PROJECT_SONAR_TOKEN: $LEN_DEN_SONAR_TOKEN
-  PROJECT_SONAR_HOST_URL: $LEN_DEN_SONAR_HOST_URL
-
 variables:
   GIT_STRATEGY: fetch
   GIT_DEPTH: 0
 
 workflow:
   rules:
-  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
-  - if: $CI_COMMIT_BRANCH == "telecash/development/uat"
-  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
   - if: $CI_COMMIT_BRANCH == "telecash/development/prod"
+  - if: $CI_COMMIT_BRANCH == "telecash/development/alpha"
+  - if: $CI_COMMIT_BRANCH == "telecash/development/dev"
   - if: $CI_COMMIT_BRANCH == "lenden/dev"
-    variables: *len-den
   - if: $CI_COMMIT_BRANCH == "lenden/alpha"
-    variables: *len-den
   - if: $CI_COMMIT_BRANCH == "lenden/prod"
-    variables: *len-den
 
 stages:
 - build
 - scan
+- push
 - clean-scan
 - deploy
 - notify
