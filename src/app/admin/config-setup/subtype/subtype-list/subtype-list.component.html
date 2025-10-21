@@ -1,167 +1,102 @@
 <div class="card p-3 pb-0 mb-0">
-    <section class="flex justify-between items-center mb-2">
-        <div class="text-left text-xl">
-            <h3>Sub Type Management</h3>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2 text-right">
-            <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm"
-                type="button" (click)="op.toggle($event)"></button>
-            <button pButton icon="pi pi-plus" label="Create Sub Type"
-                class="p-button-primary p-button-sm" [routerLink]="['./create']"></button>
-        </div>
-    </section>
+  <section class="flex justify-between items-center mb-2">
+    <div class="text-left text-xl">
+      <h3>Sub Type Management</h3>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2 text-right">
+      <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm"
+        type="button" (click)="op.toggle($event)"></button>
+      <button pButton icon="pi pi-plus" label="Create Sub Type" class="p-button-primary p-button-sm"
+        (click)="openCreateDialog()"></button>
+    </div>
+  </section>
 
-    <!-- Data Table -->
-    <p-table [value]="isLoading ? [] : subTypeList" [lazy]="true" [lazyLoadOnInit]="false"
-        [loading]="isLoading" [showLoader]="false" (onLazyLoad)="loadData($event)"
-        [paginator]="true" [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-        [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
-        [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-        class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
-        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-        <ng-template pTemplate="header">
-            <tr>
-                <th>SL</th>
-                <th>Sub Type Name</th>
-                <th>Sub Type Code</th>
-                <th>Description</th>
-                <th>Status</th>
-                <th>Created Date</th>
-                <th class="text-center">Action</th>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-i="rowIndex" let-subType>
-            <tr>
-                <td>{{ i + 1 }}</td>
-                <td class="min-w-[150px]">
-                    <app-tooltip-text [text]="subType?.subTypeName"
-                        [maxLength]="28"></app-tooltip-text>
-                </td>
-                <td class="min-w-[120px]">
-                    <span [appTruncateCopy]="subType?.subTypeCode" [truncateLength]="20"></span>
-                </td>
-                <td class="min-w-[200px]">
-                    <app-tooltip-text [text]="subType?.description"
-                        [maxLength]="40"></app-tooltip-text>
-                </td>
-                <td class="min-w-[100px]">
-                    <span
-                        [ngClass]="subType?.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
-                        class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-                        {{ subType?.isActive ? 'Active' : 'Inactive' }}
-                    </span>
-                </td>
-                <td class="min-w-[120px]">
-                    <app-date-time-display [date]="subType?.createdDate"></app-date-time-display>
-                </td>
-                <td class="min-w-[150px]">
-                    <div class="flex justify-center items-center gap-2">
-                        <button pButton pRipple type="button" icon="pi pi-pencil"
-                            pTooltip="Edit Sub Type" tooltipPosition="top"
-                            class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
-                            [routerLink]="['./edit', subType?.id]"></button>
+  <!-- Data Table -->
+  <p-table [value]="isLoading ? [] : subTypeList" [lazy]="true" [lazyLoadOnInit]="false"
+    [loading]="isLoading" [showLoader]="false" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Sub Type Name</th>
+        <th>Sub Type Code</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-subType>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="subType?.subTypeName" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[120px]">
+          <span [appTruncateCopy]="subType?.subTypeCode" [truncateLength]="20"></span>
+        </td>
+        <td class="min-w-[150px]">
+          <div class="flex justify-center items-center gap-2">
+            <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit Sub Type"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
+              (click)="openEditDialog(subType)"></button>
 
-                        <button pButton pRipple type="button" icon="pi pi-trash"
-                            pTooltip="Delete Sub Type" tooltipPosition="top"
-                            class="p-button-rounded p-button-danger p-button-text p-button-raised leading-[0]"
-                            (click)="deleteSubType(subType)"></button>
-                    </div>
-                </td>
-            </tr>
-        </ng-template>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
 
-        <!-- Loading template -->
-        <ng-template pTemplate="loadingbody">
-            <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-                <td *ngFor="let j of [1,2,3,4,5,6,7]" [class.min-w-[150px]]="j > 1">
-                    <p-skeleton height="2rem"></p-skeleton>
-                </td>
-            </tr>
-        </ng-template>
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
 
-        <!-- Empty state template -->
-        <ng-template pTemplate="emptymessage">
-            <tr>
-                <td colspan="7">
-                    <!-- <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
-                        emptyTitle="No Sub Types Found"
-                        emptyMessage="There are currently no sub types available. Create your first sub type to get started.">
-                    </app-empty-state> -->
-                </td>
-            </tr>
-        </ng-template>
-    </p-table>
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="4">
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
+            emptyTitle="No Sub Types Found"
+            emptyMessage="There are currently no sub types available. Create your first sub type to get started.">
+          </app-empty-state>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
 </div>
 
 <!-- Filter Overlay Panel -->
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-    <ng-template pTemplate>
-        <div class="flex flex-col gap-2 w-full">
-            <div class="w-full">
-                <label htmlFor="subTypeName">Sub Type Name</label>
-                <input pInputText placeholder="Sub Type Name" id="subTypeName" type="text"
-                    maxlength="100" [(ngModel)]="queryModel.subTypeName" />
-            </div>
-            <div class="w-full">
-                <label htmlFor="subTypeCode">Sub Type Code</label>
-                <input pInputText placeholder="Sub Type Code" id="subTypeCode" type="text"
-                    maxlength="50" [(ngModel)]="queryModel.subTypeCode" />
-            </div>
-            <div class="w-full">
-                <label htmlFor="status">Status</label>
-                <p-dropdown [options]="statusOptions" [(ngModel)]="queryModel.isActive"
-                    placeholder="Select Status" [filter]="false" styleClass="w-full"
-                    optionLabel="name" optionValue="value" [showClear]="true"></p-dropdown>
-            </div>
-            <!-- <div class="flex gap-2 items-center w-full">
-                <div class="flex flex-col">
-                    <label htmlFor="fromDate">From Date</label>
-                    <p-calendar [showIcon]="true" appendTo="body" dateFormat="dd-mm-yy"
-                        [(ngModel)]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
-                        <ng-template pTemplate="footer" styleClass="w-full">
-                            <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
-                        </ng-template>
-                    </p-calendar>
-                </div>
-                <div class="flex flex-col">
-                    <label htmlFor="toDate">To Date</label>
-                    <p-calendar [showIcon]="true" appendTo="body" styleClass="w-full"
-                        dateFormat="dd-mm-yy" [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate"
-                        [minDate]="minToDate">
-                        <ng-template pTemplate="footer">
-                            <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
-                        </ng-template>
-                    </p-calendar>
-                </div>
-            </div> -->
+  <ng-template pTemplate>
+    <div class="flex flex-col gap-2 w-full">
+      <div class="w-full">
+        <label htmlFor="subTypeName">Sub Type Name</label>
+        <input pInputText placeholder="Sub Type Name" id="subTypeName" type="text" maxlength="100"
+          [(ngModel)]="queryModel.subTypeName" />
+      </div>
+      <div class="w-full">
+        <label htmlFor="subTypeCode">Sub Type Code</label>
+        <input pInputText placeholder="Sub Type Code" id="subTypeCode" type="text" maxlength="50"
+          [(ngModel)]="queryModel.subTypeCode" />
+      </div>
 
-            <div class="flex gap-2 justify-end items-center text-right">
-                <button pButton label="Reset"
-                    class="p-button-outlined p-button-secondary p-button-sm"
-                    (click)="onReset(op, $event)">
-                </button>
-                <button pButton label="Apply" class="p-button-primary p-button-sm"
-                    (click)="onFilter(op, $event)">
-                </button>
-            </div>
-        </div>
-    </ng-template>
+      <div class="flex gap-2 justify-end items-center text-right">
+        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
+          (click)="onReset(op, $event)">
+        </button>
+        <button pButton label="Apply" class="p-button-primary p-button-sm"
+          (click)="onFilter(op, $event)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
 </p-overlayPanel>
 
-<!-- <ng-template #calendarFooter>
-    <div class="border-top p-2 flex flex-wrap gap-2 items-center">
-        <button pButton type="button" (click)="setDays(0)" class="p-button-outlined p-button-sm">
-            Today
-        </button>
-        <button pButton type="button" (click)="setDays(6)" class="p-button-outlined p-button-sm">
-            Last 7 days
-        </button>
-        <button pButton type="button" (click)="setDays(31)" class="p-button-outlined p-button-sm">
-            Last 30 days
-        </button>
-        <button pButton type="button" (click)="resetCalenders()"
-            class="p-button-text p-button-danger p-button-sm">
-            Clear
-        </button>
-    </div>
-</ng-template> -->
+<!-- Confirmation Dialog -->
+<p-confirmDialog></p-confirmDialog>

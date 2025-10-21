@@ -1,9 +1,11 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { SubTypeService } from '../subtype.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-subtype-form',
@@ -14,6 +16,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
   subTypeForm: FormGroup;
   isEditMode = false;
   subTypeId: number | null = null;
+  originalSubType: any = null; // Store the original subtype data
   isLoading = false;
   isSubmitting = false;
 
@@ -21,22 +24,25 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
 
   constructor(
     private fb: FormBuilder,
-    private route: ActivatedRoute,
-    private router: Router,
+    private ref: DynamicDialogRef,
+    private config: DynamicDialogConfig,
     private subTypeService: SubTypeService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private tempRequestService: TempRequestService
   ) {
     this.subTypeForm = this.createForm();
   }
 
   ngOnInit(): void {
-    this.route.params.subscribe((params) => {
-      if (params['id']) {
-        this.isEditMode = true;
-        this.subTypeId = +params['id'];
-        this.loadSubType();
-      }
-    });
+    // Check if this is edit mode based on config data
+    if (this.config.data?.subType) {
+      // If we have the full subtype object, use it directly
+      this.isEditMode = true;
+      this.originalSubType = this.config.data.subType;
+      this.subTypeForm.patchValue(this.config.data.subType);
+      this.subTypeForm.get('subTypeCode')?.disable();
+      this.subTypeForm.get('subTypeCode')?.updateValueAndValidity();
+    }
   }
 
   ngOnDestroy(): void {
@@ -47,32 +53,8 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
   private createForm(): FormGroup {
     return this.fb.group({
       subTypeName: ['', [Validators.required, Validators.maxLength(100)]],
-      subTypeCode: ['', [Validators.required, Validators.maxLength(50)]],
-      description: ['', [Validators.maxLength(500)]],
-      isActive: [true],
+      subTypeCode: [''],
     });
-  }
-
-  private loadSubType(): void {
-    if (!this.subTypeId) return;
-
-    this.isLoading = true;
-    this.subTypeService
-      .find(this.subTypeId)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (res: any) => {
-          if (res.body?.data) {
-            this.subTypeForm.patchValue(res.body.data);
-          }
-          this.isLoading = false;
-        },
-        error: (err: any) => {
-          this.isLoading = false;
-          this.alertService.showErrorMessage('Failed to load sub type details');
-          this.router.navigate(['/admin/config-setup/subtype']);
-        },
-      });
   }
 
   onSubmit(): void {
@@ -80,25 +62,46 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
       this.isSubmitting = true;
       const formData = this.subTypeForm.value;
 
-      const operation = this.isEditMode
-        ? this.subTypeService.update(this.subTypeId!, formData)
-        : this.subTypeService.create(formData);
+      let operation;
+      if (this.isEditMode) {
+        const updatedSubType = {
+          subTypeName: this.subTypeForm.value.subTypeName,
+        };
+
+        const remarksDetails = this.tempRequestService.compareChanges(
+          this.originalSubType,
+          updatedSubType
+        );
+
+        const displayData = JSON.stringify(updatedSubType);
+        operation = this.subTypeService.makeRequestUpdateType(this.subTypeForm.getRawValue(), displayData, remarksDetails);
+      } else {
+        const remarksDetails = 'New data has been created';
+        const displayData = JSON.stringify({
+          subTypeName: formData.subTypeName,
+        });
+
+        operation = this.subTypeService.makeRequestCreateType(formData, displayData, remarksDetails);
+      }
 
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          const message = this.isEditMode
-            ? 'Sub type updated successfully'
-            : 'Sub type created successfully';
-          this.alertService.showSuccessMessage(message);
-          this.router.navigate(['/admin/subtype']);
+          if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            const message = this.isEditMode
+              ? 'Sub type updated successfully'
+              : 'Sub type created successfully';
+            this.alertService.showSuccessMessage(message);
+            this.ref.close(res);
+            return;
+          }
+
+          if (res && res.body && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showErrorMessage(res.body.responseMessage || 'Operation failed');
+          }
         },
         error: (err: any) => {
           this.isSubmitting = false;
-          const message = this.isEditMode
-            ? 'Failed to update sub type'
-            : 'Failed to create sub type';
-          this.alertService.showErrorMessage(message);
         },
       });
     } else {
@@ -107,7 +110,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
   }
 
   onCancel(): void {
-    this.router.navigate(['/admin/config-setup/subtype']);
+    this.ref.close();
   }
 
   private markFormGroupTouched(): void {

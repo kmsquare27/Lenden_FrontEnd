@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
+import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Subject, takeUntil } from 'rxjs';
 import { ISubTypeFilter } from '../subtype.model';
@@ -8,6 +8,8 @@ import { SubTypeService } from '../subtype.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { format, addDays } from 'date-fns';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { SubTypeFormComponent } from '../subtype-form/subtype-form.component';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -36,12 +38,15 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
   ];
 
   unsubscribe$ = new Subject<void>();
+  ref: DynamicDialogRef | undefined;
 
   constructor(
     public router: Router,
     private alertService: AlertService,
     private commonService: CommonService,
-    private subTypeService: SubTypeService
+    private subTypeService: SubTypeService,
+    private dialogService: DialogService,
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
@@ -51,36 +56,48 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
+
+    if (this.ref) {
+      this.ref.close();
+    }
   }
 
-  // setMaxToDate(event?: any) {
-  //   const value = this.queryModel.fromDate;
-  //   if (event) {
-  //     this.queryModel.toDate = null;
-  //   }
+  openCreateDialog() {
+    this.ref = this.dialogService.open(SubTypeFormComponent, {
+      header: 'Create New Sub Type',
+      width: '600px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: false,
+      data: {}
+    });
 
-  //   if (!value) {
-  //     return;
-  //   }
+    this.ref.onClose.subscribe((result: any) => {
+      if (result) {
+        this.getList(); // Refresh the list when dialog closes with result
+      }
+    });
+  }
 
-  //   this.maxToDate = new Date();
-  //   this.minToDate = new Date(value);
-  // }
+  openEditDialog(subType: any) {
+    this.ref = this.dialogService.open(SubTypeFormComponent, {
+      header: 'Edit Sub Type',
+      width: '600px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: false,
+      data: {
+        subType
+      }
+    });
 
-  // resetCalenders() {
-  //   this.queryModel.fromDate = null;
-  //   this.queryModel.toDate = null;
-  //   this.maxToDate = new Date();
-  //   this.minToDate = new Date();
-  // }
+    this.ref.onClose.subscribe((result: any) => {
+      if (result) {
+        this.getList(); // Refresh the list when dialog closes with result
+      }
+    });
+  }
 
-  // setDays(dayCount: number) {
-  //   const today = new Date();
-  //   const startDate = addDays(today, -dayCount);
-  //   this.queryModel.fromDate = startDate;
-  //   this.queryModel.toDate = today;
-  //   this.setMaxToDate();
-  // }
 
   protected getList() {
     this.isLoading = true;
@@ -88,23 +105,12 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
 
-    // Format dates for API if they exist
-    // if (apiQuery.fromDate) {
-    //   const fromDate = new Date(apiQuery.fromDate);
-    //   apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
-    // }
-
-    // if (apiQuery.toDate) {
-    //   const toDate = new Date(apiQuery.toDate);
-    //   apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
-    // }
-
     this.subTypeService
       .query(apiQuery)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage;
+          this.queryModel.pageNumber = res.body.data.currentPage - 1;
           this.queryModel.pageSize = res.body.data.pageSize;
           this.totalSize = res.body.data.totalItems;
           this.subTypeList = [...res.body.data.data];
@@ -127,9 +133,7 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
   protected onFilter(op: OverlayPanel, event: Event) {
     if (
       this.queryModel.subTypeName ||
-      this.queryModel.subTypeCode ||
-      this.queryModel.isActive !== undefined ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
+      this.queryModel.subTypeCode
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
@@ -145,26 +149,4 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
     op.hide();
   }
 
-  deleteSubType(subType: any) {
-    if (
-      confirm(
-        `Are you sure you want to delete sub type "${subType.subTypeName}"?`
-      )
-    ) {
-      this.subTypeService
-        .delete(subType.id)
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe({
-          next: (res: any) => {
-            this.alertService.showSuccessMessage(
-              'Sub type deleted successfully'
-            );
-            this.getList();
-          },
-          error: (err: any) => {
-            this.alertService.showErrorMessage('Failed to delete sub type');
-          },
-        });
-    }
-  }
 }
