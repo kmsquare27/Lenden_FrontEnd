@@ -38,7 +38,7 @@ export class TypeService {
 
   query(filter?: ITypeFilter): Observable<any> {
     const options: any = this.commonService.toQueryString(filter) ?? '';
-    return this.http.get<any[]>(`${this.resourceUrl}/list?${options}`);
+    return this.http.get<any[]>(`${this.resourceUrl}/all?${options}`);
   }
 
   delete(id: number): Observable<any> {
@@ -50,7 +50,7 @@ export class TypeService {
       data,
       displayData,
       remarksDetails,
-      url: `/api/v1/user/merchant/type`,
+      url: `/api/v1/user/merchant/type/save`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.CREATE_MERCHANT_TYPE,
       remarks: 'New merchant type creation.'

@@ -53,32 +53,8 @@ export class TypeFormComponent implements OnInit, OnDestroy {
   private createForm(): FormGroup {
     return this.fb.group({
       typeName: ['', [Validators.required, Validators.maxLength(100)]],
-      typeCode: ['', [Validators.required, Validators.maxLength(50)]],
-      description: ['', [Validators.maxLength(500)]],
-      isActive: [true],
+      typeCode: [''],
     });
-  }
-
-  private loadType(): void {
-    if (!this.typeId) return;
-
-    this.isLoading = true;
-    this.typeService
-      .find(this.typeId)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (res: any) => {
-          if (res.body?.data) {
-            this.typeForm.patchValue(res.body.data);
-          }
-          this.isLoading = false;
-        },
-        error: (err: any) => {
-          this.isLoading = false;
-          this.alertService.showErrorMessage('Failed to load type details');
-          this.ref.close();
-        },
-      });
   }
 
   onSubmit(): void {
