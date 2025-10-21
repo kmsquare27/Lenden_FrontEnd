@@ -4,6 +4,9 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ITypeFilter } from './type.model';
+import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +17,8 @@ export class TypeService {
   constructor(
     protected http: HttpClient,
     protected commonService: CommonService,
-    protected applicationConfigService: ApplicationConfigService
+    protected applicationConfigService: ApplicationConfigService,
+    protected tempRequestService: TempRequestService
   ) {
     this.resourceUrl =
       this.applicationConfigService.getEndpointFor('user/merchant/type');
@@ -39,5 +43,31 @@ export class TypeService {
 
   delete(id: number): Observable<any> {
     return this.http.delete<any>(`${this.resourceUrl}/${id}`);
+  }
+
+  makeRequestCreateType(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/user/merchant/type`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.CREATE_MERCHANT_TYPE,
+      remarks: 'New merchant type creation.'
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
+
+  makeRequestUpdateType(data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/user/merchant/type/update`,
+      actionType: ActionTypeEnum.POST,
+      featureCode: FeatureCodeEnum.UPDATE_MERCHANT_TYPE,
+      remarks: 'Merchant type update.'
+    }
+    return this.tempRequestService.makeRequest(payload);
   }
 }

@@ -1,10 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
+import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { ITypeFilter } from '../type.model';
 import { TypeService } from '../type.service';
+import { TypeFormComponent } from '../type-form/type-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { format, addDays } from 'date-fns';
@@ -36,12 +38,15 @@ export class TypeListComponent implements OnInit, OnDestroy {
   ];
 
   unsubscribe$ = new Subject<void>();
+  ref: DynamicDialogRef | undefined;
 
   constructor(
     public router: Router,
     private alertService: AlertService,
     private commonService: CommonService,
-    private typeService: TypeService
+    private typeService: TypeService,
+    private dialogService: DialogService,
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
@@ -51,36 +56,11 @@ export class TypeListComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
+
+    if (this.ref) {
+      this.ref.close();
+    }
   }
-
-  // setMaxToDate(event?: any) {
-  //   const value = this.queryModel.fromDate;
-  //   if (event) {
-  //     this.queryModel.toDate = null;
-  //   }
-
-  //   if (!value) {
-  //     return;
-  //   }
-
-  //   this.maxToDate = new Date();
-  //   this.minToDate = new Date(value);
-  // }
-
-  // resetCalenders() {
-  //   this.queryModel.fromDate = null;
-  //   this.queryModel.toDate = null;
-  //   this.maxToDate = new Date();
-  //   this.minToDate = new Date();
-  // }
-
-  // setDays(dayCount: number) {
-  //   const today = new Date();
-  //   const startDate = addDays(today, -dayCount);
-  //   this.queryModel.fromDate = startDate;
-  //   this.queryModel.toDate = today;
-  //   this.setMaxToDate();
-  // }
 
   protected getList() {
     this.isLoading = true;
@@ -88,26 +68,15 @@ export class TypeListComponent implements OnInit, OnDestroy {
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
 
-    // Format dates for API if they exist
-    // if (apiQuery.fromDate) {
-    //   const fromDate = new Date(apiQuery.fromDate);
-    //   apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
-    // }
-
-    // if (apiQuery.toDate) {
-    //   const toDate = new Date(apiQuery.toDate);
-    //   apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
-    // }
-
     this.typeService
       .query(apiQuery)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage;
+          this.queryModel.pageNumber = res.body.data.currentPage - 1;
           this.queryModel.pageSize = res.body.data.pageSize;
           this.totalSize = res.body.data.totalItems;
-          this.typeList = [...res.body.data.data];
+          this.typeList = res.body.data.data || []; // Correctly map the nested data array
           this.isLoading = false;
         },
         error: (err: any) => {
@@ -127,9 +96,7 @@ export class TypeListComponent implements OnInit, OnDestroy {
   protected onFilter(op: OverlayPanel, event: Event) {
     if (
       this.queryModel.typeName ||
-      this.queryModel.typeCode ||
-      this.queryModel.isActive !== undefined ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
+      this.queryModel.typeCode
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
@@ -139,26 +106,69 @@ export class TypeListComponent implements OnInit, OnDestroy {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
-    this.maxToDate = new Date();
+    // this.maxToDate = new Date();
     this.queryModel = new ITypeFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
   }
 
   deleteType(type: any) {
-    if (confirm(`Are you sure you want to delete type "${type.typeName}"?`)) {
-      this.typeService
-        .delete(type.id)
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe({
-          next: (res: any) => {
-            this.alertService.showSuccessMessage('Type deleted successfully');
-            this.getList();
-          },
-          error: (err: any) => {
-            this.alertService.showErrorMessage('Failed to delete type');
-          },
-        });
-    }
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete type "${type.typeName}"?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        // Use id if available, otherwise use typeCode as identifier
+        const identifier = type.id || type.typeCode;
+        this.typeService
+          .delete(identifier)
+          .pipe(takeUntil(this.unsubscribe$))
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showSuccessMessage('Type deleted successfully');
+              this.getList();
+            },
+            error: (err: any) => {
+              this.alertService.showErrorMessage('Failed to delete type');
+            },
+          });
+      }
+    });
+  }
+
+  openCreateDialog() {
+    this.ref = this.dialogService.open(TypeFormComponent, {
+      header: 'Create New Type',
+      width: '600px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: false,
+      data: {}
+    });
+
+    this.ref.onClose.subscribe((result: any) => {
+      if (result) {
+        this.getList(); // Refresh the list when dialog closes with result
+      }
+    });
+  }
+
+  openEditDialog(type: any) {
+    this.ref = this.dialogService.open(TypeFormComponent, {
+      header: 'Edit Type',
+      width: '600px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: false,
+      data: {
+        type
+      }
+    });
+
+    this.ref.onClose.subscribe((result: any) => {
+      if (result) {
+        this.getList(); // Refresh the list when dialog closes with result
+      }
+    });
   }
 }

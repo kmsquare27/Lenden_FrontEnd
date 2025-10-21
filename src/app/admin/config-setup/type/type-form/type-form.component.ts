@@ -1,9 +1,11 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { TypeService } from '../type.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-type-form',
@@ -14,6 +16,7 @@ export class TypeFormComponent implements OnInit, OnDestroy {
   typeForm: FormGroup;
   isEditMode = false;
   typeId: number | null = null;
+  originalType: any = null; // Store the original type data
   isLoading = false;
   isSubmitting = false;
 
@@ -21,22 +24,25 @@ export class TypeFormComponent implements OnInit, OnDestroy {
 
   constructor(
     private fb: FormBuilder,
-    private route: ActivatedRoute,
-    private router: Router,
+    private ref: DynamicDialogRef,
+    private config: DynamicDialogConfig,
     private typeService: TypeService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private tempRequestService: TempRequestService
   ) {
     this.typeForm = this.createForm();
   }
 
   ngOnInit(): void {
-    this.route.params.subscribe((params) => {
-      if (params['id']) {
-        this.isEditMode = true;
-        this.typeId = +params['id'];
-        this.loadType();
-      }
-    });
+    // Check if this is edit mode based on config data
+    if (this.config.data?.type) {
+      // If we have the full type object, use it directly
+      this.isEditMode = true;
+      this.originalType = this.config.data.type;
+      this.typeForm.patchValue(this.config.data.type);
+      this.typeForm.get('typeCode')?.disable();
+      this.typeForm.get('typeCode')?.updateValueAndValidity();
+    }
   }
 
   ngOnDestroy(): void {
@@ -70,7 +76,7 @@ export class TypeFormComponent implements OnInit, OnDestroy {
         error: (err: any) => {
           this.isLoading = false;
           this.alertService.showErrorMessage('Failed to load type details');
-          this.router.navigate(['/admin/config-setup/type']);
+          this.ref.close();
         },
       });
   }
@@ -80,25 +86,46 @@ export class TypeFormComponent implements OnInit, OnDestroy {
       this.isSubmitting = true;
       const formData = this.typeForm.value;
 
-      const operation = this.isEditMode
-        ? this.typeService.update(this.typeId!, formData)
-        : this.typeService.create(formData);
+      let operation;
+      if (this.isEditMode) {
+        const updatedType = {
+          typeName: this.typeForm.value.typeName,
+        };
+
+        const remarksDetails = this.tempRequestService.compareChanges(
+          this.originalType,
+          updatedType
+        );
+
+        const displayData = JSON.stringify(updatedType);
+        operation = this.typeService.makeRequestUpdateType(this.typeForm.getRawValue(), displayData, remarksDetails);
+      } else {
+        const remarksDetails = 'New data has been created';
+        const displayData = JSON.stringify({
+          typeName: formData.typeName,
+        });
+
+        operation = this.typeService.makeRequestCreateType(formData, displayData, remarksDetails);
+      }
 
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          const message = this.isEditMode
-            ? 'Type updated successfully'
-            : 'Type created successfully';
-          this.alertService.showSuccessMessage(message);
-          this.router.navigate(['/admin/type']);
+          if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            const message = this.isEditMode
+              ? 'Type updated successfully'
+              : 'Type created successfully';
+            this.alertService.showSuccessMessage(message);
+            this.ref.close(res);
+            return;
+          }
+
+          if (res && res.body && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showErrorMessage(res.body.responseMessage || 'Operation failed');
+          }
         },
         error: (err: any) => {
           this.isSubmitting = false;
-          const message = this.isEditMode
-            ? 'Failed to update type'
-            : 'Failed to create type';
-          this.alertService.showErrorMessage(message);
         },
       });
     } else {
@@ -107,7 +134,7 @@ export class TypeFormComponent implements OnInit, OnDestroy {
   }
 
   onCancel(): void {
-    this.router.navigate(['/admin/config-setup/type']);
+    this.ref.close();
   }
 
   private markFormGroupTouched(): void {
