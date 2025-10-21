@@ -21,7 +21,7 @@ export class DyanmicTableService {
       ...existingFilter,
       pageNumber: Math.floor((event.first || 0) / (event.rows || 10)),
       pageSize: event.rows || 10,
-      sortField: event.sortField || undefined,
+      // sortField: event.sortField || undefined,
       sortOrder: event.sortOrder || undefined,
     };
   }
