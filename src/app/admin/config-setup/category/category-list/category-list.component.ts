@@ -109,32 +109,6 @@ export class CategoryListComponent implements OnInit, OnDestroy {
     op.hide();
   }
 
-  deleteCategory(category: any) {
-    this.confirmationService.confirm({
-      message: `Are you sure you want to delete category "${category.categoryName}"?`,
-      header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        // Use categoryCode as identifier since there's no id in the response
-        const identifier = category.id || category.categoryCode;
-        this.categoryService
-          .delete(identifier)
-          .pipe(takeUntil(this.unsubscribe$))
-          .subscribe({
-            next: (res: any) => {
-              this.alertService.showSuccessMessage(
-                'Category deleted successfully'
-              );
-              this.getList();
-            },
-            error: (err: any) => {
-              this.alertService.showErrorMessage('Failed to delete category');
-            },
-          });
-      }
-    });
-  }
-
   openCreateDialog() {
     this.ref = this.dialogService.open(CategoryFormComponent, {
       header: 'Create New Category',

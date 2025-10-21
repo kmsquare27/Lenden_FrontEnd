@@ -4,6 +4,8 @@ import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { CategoryService } from '../category.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-category-form',
@@ -25,7 +27,8 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
     private ref: DynamicDialogRef,
     private config: DynamicDialogConfig,
     private categoryService: CategoryService,
-    private alertService: AlertService
+    private alertService: AlertService,
+    private tempRequestService: TempRequestService
   ) {
     this.categoryForm = this.createForm();
   }
@@ -83,28 +86,44 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
 
       let operation;
       if (this.isEditMode) {
-        // For edit mode, use categoryId if available, otherwise use categoryCode as identifier
-        const identifier = this.categoryId || this.originalCategory?.categoryCode;
-        operation = this.categoryService.update(identifier, formData);
+        const updatedCategory = {
+          categoryName: this.categoryForm.value.categoryName,
+        };
+
+        const remarksDetails = this.tempRequestService.compareChanges(
+          this.originalCategory,
+          updatedCategory
+        );
+
+        const displayData = JSON.stringify(updatedCategory);
+        operation = this.categoryService.makeRequestUpdateType(this.categoryForm.getRawValue(), displayData, remarksDetails);
       } else {
-        operation = this.categoryService.create(formData);
+        const remarksDetails = 'New data has been created';
+        const displayData = JSON.stringify({
+          categoryName: formData.categoryName,
+        });
+
+        operation = this.categoryService.makeRequestCreateType(formData, displayData, remarksDetails);
       }
 
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          const message = this.isEditMode
-            ? 'Category updated successfully'
-            : 'Category created successfully';
-          this.alertService.showSuccessMessage(message);
-          this.ref.close(res);
+          if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            const message = this.isEditMode
+              ? 'Category updated successfully'
+              : 'Category created successfully';
+            this.alertService.showSuccessMessage(message);
+            this.ref.close(res);
+            return;
+          }
+
+          if (res && res.body && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showErrorMessage(res.body.responseMessage || 'Operation failed');
+          }
         },
         error: (err: any) => {
           this.isSubmitting = false;
-          const message = this.isEditMode
-            ? 'Failed to update category'
-            : 'Failed to create category';
-          // this.alertService.showErrorMessage(message);
         },
       });
     } else {
