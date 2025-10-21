@@ -22,7 +22,7 @@ export class CategoryService {
   }
 
   create(category: any): Observable<any> {
-    return this.http.post<any>(`${this.resourceUrl}`, category);
+    return this.http.post<any>(`${this.resourceUrl}/save`, category);
   }
 
   update(id: number, category: any): Observable<any> {

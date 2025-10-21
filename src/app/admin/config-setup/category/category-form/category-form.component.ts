@@ -47,9 +47,7 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
   private createForm(): FormGroup {
     return this.fb.group({
       categoryName: ['', [Validators.required, Validators.maxLength(100)]],
-      categoryCode: ['', [Validators.required, Validators.maxLength(50)]],
-      description: ['', [Validators.maxLength(500)]],
-      isActive: [true],
+      categoryCode: [''],
     });
   }
 
