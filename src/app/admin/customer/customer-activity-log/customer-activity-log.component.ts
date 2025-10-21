@@ -186,18 +186,14 @@ export class CustomerActivityLogComponent {
   }
 
   protected getList() {
-    console.log(this.activityStatusList);
-
     this.customerService.activityLog(this.queryModel).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.activityLogs = [...res.body.data.data];
-        console.log(this.activityLogs);
       },
       error: (err: any) => {
-        console.log(err);
       },
     });
   }
@@ -370,13 +366,18 @@ export class CustomerActivityLogComponent {
     if (this.queryModel.activityStatusCode) {
       payload.status = this.queryModel.activityStatusCode;
     }
-    if (this.queryModel.fromDate) {
+
+    // Handle date range - if no dates selected, default to today
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
-      payload.fromDate = format(from, 'yyyy-MM-dd');
-    }
-    if (this.queryModel.toDate) {
       const to = new Date(this.queryModel.toDate);
+      payload.fromDate = format(from, 'yyyy-MM-dd');
       payload.toDate = format(to, 'yyyy-MM-dd');
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      payload.fromDate = format(today, 'yyyy-MM-dd');
+      payload.toDate = format(today, 'yyyy-MM-dd');
     }
 
     this.customerService.generateDynamicReport(payload).subscribe({

@@ -14,7 +14,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { forkJoin, catchError, of } from 'rxjs';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { format } from 'date-fns';
+import { format, differenceInDays } from 'date-fns';
 
 @Component({
   selector: 'app-sms-history',
@@ -65,7 +65,6 @@ export class SMSHistoryComponent implements OnInit {
       .getDynamicReportDefinition('R-SMS-HISTORY')
       .subscribe({
         next: (res: any) => {
-          console.log('Dynamic Report Response:', res);
           const defs = Array.isArray(res?.data) ? res.data : [];
           const def = defs.find((d: any) => d.reportCode === 'R-SMS-HISTORY');
           if (def) {
@@ -238,8 +237,7 @@ export class SMSHistoryComponent implements OnInit {
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
       const to = new Date(this.queryModel.toDate);
-      const diffTime = Math.abs(to.getTime() - from.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = differenceInDays(to, from) + 1; // +1 for inclusive date range
 
       if (diffDays > this.filterRangeInDays) {
         this.alertService.showErrorMessage(
@@ -276,13 +274,18 @@ export class SMSHistoryComponent implements OnInit {
     if (this.queryModel.smsStatus) {
       payload.status = this.queryModel.smsStatus;
     }
-    if (this.queryModel.fromDate) {
+
+    // Handle date range - if no dates selected, default to today
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
-      payload.fromDate = format(from, 'yyyy-MM-dd');
-    }
-    if (this.queryModel.toDate) {
       const to = new Date(this.queryModel.toDate);
+      payload.fromDate = format(from, 'yyyy-MM-dd');
       payload.toDate = format(to, 'yyyy-MM-dd');
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      payload.fromDate = format(today, 'yyyy-MM-dd');
+      payload.toDate = format(today, 'yyyy-MM-dd');
     }
 
     this.generateReportService.generateDynamicReport(payload).subscribe({
