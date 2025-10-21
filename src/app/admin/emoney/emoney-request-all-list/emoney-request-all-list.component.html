@@ -4,29 +4,33 @@
       <h3>All E-Money Requests</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton icon="pi pi-filter" label="Filter"
-        class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
-      </button>
-      <button pButton icon="pi pi-file-export" label="Export"
-        class="p-button-sm" type="button" (click)="exportReport()">
+      <button
+        pButton
+        icon="pi pi-filter"
+        label="Filter"
+        class="p-button-outlined p-button-sm"
+        type="button"
+        (click)="op.toggle($event)"
+      ></button>
+      <button
+        class="btn btn-success mx-2"
+        type="button"
+        (click)="onDownloadRequest()"
+      >
+        <i class="pi pi-download"></i> Request Download
       </button>
     </div>
   </section>
 
-  <!-- Loading Skeleton and Empty State -->
-  <app-table-skeleton
-    [isLoading]="isLoading"
-    [isEmpty]="!isLoading && (!requestList || requestList.length === 0)"
-    [rows]="10"
-    [columns]="15"
-    emptyIcon="pi pi-inbox"
-    emptyTitle="No E-Money Requests Found"
-    emptyMessage="There are currently no merchant e-money requests to display. Requests will appear here once they are submitted and processed.">
-  </app-table-skeleton>
-
   <!-- Data Table -->
-  <p-table *ngIf="!isLoading && requestList && requestList.length > 0"
-    [value]="requestList" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" [paginator]="true"
+  <p-table
+    [value]="isLoading ? [] : requestList"
+    [lazy]="true"
+    [lazyLoadOnInit]="false"
+    [loading]="isLoading"
+    [showLoader]="false"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
     [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
     [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
     scrollHeight="flex"
@@ -119,6 +123,30 @@
         </td>
       </tr>
     </ng-template>
+
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="15">
+          <app-empty-state
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-inbox"
+            emptyTitle="No E-Money Requests Found"
+            emptyMessage="There are currently no merchant e-money requests to display. Requests will appear here once they are submitted and processed.">
+          </app-empty-state>
+        </td>
+      </tr>
+    </ng-template>
   </p-table>
 </div>
 
@@ -128,7 +156,7 @@
     <div class="flex flex-col gap-2 w-full">
       <div class="w-full">
         <p-dropdown [options]="bankList" [(ngModel)]="queryModel.bankName" placeholder="Select Bank"
-          [filter]="true" filterBy="label" optionLabel="label" optionValue="value" class="w-full">
+          [filter]="true" filterBy="label" optionLabel="label" optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
       <div class="flex flex-col w-full">
@@ -146,16 +174,34 @@
         <input pInputText placeholder="To Account Number" id="toAccountNumber" type="text" maxlength="50"
           [(ngModel)]="queryModel.toAccountNumber" class="w-full">
       </div>
-      <div class="flex gap-2">
-        <div class="flex flex-col w-full">
+      <div class="flex gap-2 items-center w-full">
+        <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <app-custom-calendar [queryModel]="this.queryModel" calendarType="from" class="w-full"></app-custom-calendar>
+          <p-calendar [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" [(ngModel)]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
+              <ng-template pTemplate="footer" styleClass="w-full">
+                <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+              </ng-template>
+          </p-calendar>
         </div>
-        <div class="flex flex-col w-full">
+        <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <app-custom-calendar [queryModel]="this.queryModel" calendarType="to" class="w-full"></app-custom-calendar>
+          <p-calendar [showIcon]="true" appendTo="body" styleClass="w-full"
+            dateFormat="dd-mm-yy"  [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate" [minDate]="minToDate">
+              <ng-template pTemplate="footer">
+                <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+              </ng-template>
+          </p-calendar>
         </div>
       </div>
+      <div class="flex w-full">
+        <small class="text-muted">
+          <i class="pi pi-info-circle"></i> Note: For download requests, date
+          range cannot exceed {{ filterRangeInDays }} days. Table filtering
+          has no date range limit.
+        </small>
+      </div>
+
       <div class="flex gap-2 justify-end items-center text-right">
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="onReset(op, $event)">
@@ -167,3 +213,74 @@
     </div>
   </ng-template>
 </p-overlayPanel>
+
+<!-- Download Confirmation Modal -->
+<p-dialog
+  header="Confirm Download Request"
+  [modal]="true"
+  [(visible)]="showDownloadConfirmModal"
+  [style]="{ width: '400px' }"
+>
+  <div class="confirmation-content">
+    <p>
+      <i class="pi pi-info-circle" style="font-size: 2rem; color: #2196f3"></i>
+    </p>
+    <p class="mt-3">Report download will be requested for the following date or date range:</p>
+    <p class="font-bold text-center mt-2" style="font-size: 1.1rem">
+      {{ downloadDateRangeText }}
+    </p>
+    <p class="text-muted mt-3" style="font-size: 0.9rem">
+      You will be notified once the report is ready for download.
+    </p>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      icon="pi pi-times"
+      class="p-button-text"
+      (click)="cancelDownload()"
+    ></button>
+    <button
+      pButton
+      type="button"
+      label="Confirm"
+      icon="pi pi-check"
+      class="p-button-success"
+      (click)="confirmDownload()"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<ng-template #calendarFooter>
+  <div class="border-top p-2 flex flex-wrap gap-2 items-center">
+    <button
+      pButton
+      type="button"
+      (click)="setDays(0)"
+      class="p-button-outlined p-button-sm"
+    >
+      Today
+    </button>
+    <button
+      pButton
+      type="button"
+      (click)="setDays(6)"
+      class="p-button-outlined p-button-sm"
+    >
+      Last 7 days
+    </button>
+    <button
+      pButton
+      type="button"
+      (click)="setDays(31)"
+      class="p-button-outlined p-button-sm"
+    >
+      Last 30 days
+    </button>
+    <button pButton type="button" (click)="resetCalenders()" class="p-button-text p-button-danger p-button-sm">
+      Clear
+    </button>
+  </div>
+</ng-template>

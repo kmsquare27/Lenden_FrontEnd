@@ -10,20 +10,14 @@
     </div>
   </section>
 
-  <!-- Loading Skeleton and Empty State -->
-  <app-table-skeleton
-    [isLoading]="isDataLoading"
-    [isEmpty]="!isDataLoading && (!tokens || tokens.length === 0)"
-    [rows]="10"
-    [columns]="7"
-    emptyIcon="pi pi-key"
-    emptyTitle="No Tokenization Records Found"
-    emptyMessage="No tokenization records available for this user.">
-  </app-table-skeleton>
-
   <!-- Data Table -->
-  <p-table *ngIf="!isDataLoading && tokens && tokens.length > 0"
-    [value]="tokens" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
+  <p-table
+    [value]="isDataLoading ? [] : tokens"
+    [loading]="isDataLoading"
+    [showLoader]="false"
+    [lazy]="true"
+    [lazyLoadOnInit]="false"
+    (onLazyLoad)="loadData($event)"
     [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
     [totalRecords]="totalRecords" [tableStyle]="{ 'min-width': '50rem' }"
     [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
@@ -72,6 +66,26 @@
           <app-date-time-display [date]="token?.lastUsedDate"></app-date-time-display>
         </td>
       </tr>
+    </ng-template>
+
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <app-empty-state
+        [isLoading]="false"
+        [isEmpty]="true"
+        emptyIcon="pi pi-key"
+        emptyTitle="No Tokenization Records Found"
+        emptyMessage="No tokenization records available for this user.">
+      </app-empty-state>
     </ng-template>
   </p-table>
 </div>

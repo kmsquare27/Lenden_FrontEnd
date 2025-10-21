@@ -11,9 +11,9 @@ import { QueryModel } from 'src/app/shared/common/query.model';
 const ITEMS_PER_PAGE = 10;
 
 class ResetPinHistoryFilter extends QueryModel {
-  pinChangedBy?: string | null = null;
-  fromDate?: any | null = null;
-  toDate?: any | null = null;
+  passwordChangeBy?: string | null = null;
+  firstName?: string | null = null;
+
 
   constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
     super(pageNo, size);
@@ -117,16 +117,8 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
       sortOrder: this.queryModel.sortOrder
     };
 
-    if (this.queryModel.fromDate) {
-      cleaned.fromDate = this.queryModel.fromDate;
-    }
-
-    if (this.queryModel.toDate) {
-      cleaned.toDate = this.queryModel.toDate;
-    }
-
-    if (this.queryModel.pinChangedBy?.trim()) {
-      cleaned.pinChangedBy = this.queryModel.pinChangedBy.trim();
+    if (this.queryModel.passwordChangeBy?.trim()) {
+      cleaned.passwordChangeBy = this.queryModel.passwordChangeBy.trim();
     }
 
     return cleaned;
@@ -206,9 +198,8 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
   }
 
   private hasFilterValues(): boolean {
-    return !!(this.queryModel.fromDate ||
-              this.queryModel.toDate ||
-              this.queryModel.pinChangedBy?.trim());
+    return !!(this.queryModel.firstName?.trim() ||
+              this.queryModel.passwordChangeBy?.trim());
   }
 
   // Filter Method - following transaction history pattern
@@ -216,19 +207,6 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
     if (!this.hasFilterValues()) {
       this.alertService.showWarningMessage('Please select or enter at least one filter criteria to search.');
       return;
-    }
-
-    // Handle date formatting if dates are provided
-    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : null;
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : null;
     }
 
     // Reset pagination when filtering

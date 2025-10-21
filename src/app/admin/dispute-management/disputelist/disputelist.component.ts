@@ -1,14 +1,9 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { LazyLoadEvent } from 'primeng/api';
 import { DisputeService } from '../dispute.service';
 import { TableModule } from 'primeng/table';
 import { CommonModule } from '@angular/common';
-import {
-  FormsModule,
-  ReactiveFormsModule,
-  FormBuilder,
-  FormGroup,
-} from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ComplainFilter } from '../dispute-management.model';
 import { InputTextModule } from 'primeng/inputtext';
@@ -17,10 +12,13 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DropdownModule } from 'primeng/dropdown';
 import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { saveAs } from 'file-saver';
 import { Table } from 'primeng/table';
+import { ButtonModule } from 'primeng/button';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-dispute-list',
@@ -36,9 +34,11 @@ import { Table } from 'primeng/table';
     DropdownModule,
     ReactiveFormsModule,
     SharedModule,
+    ButtonModule,
+    SelectButtonModule,
   ],
 })
-export class DisputeListComponent implements OnInit {
+export class DisputeListComponent implements OnInit, OnDestroy {
   disputes: any[] = [];
   totalRecords = 0;
   rows = 10;
@@ -52,12 +52,12 @@ export class DisputeListComponent implements OnInit {
   filteredDisputes: any[] = [];
   showButton = false;
   userRoleId: number | null = null;
-  filterForm: FormGroup;
+  selectedStatus: any = null;
 
   searchType = 'complainRefNo';
   searchTypeOptions = [
-    { name: 'Complain Reference No', value: 'complainRefNo' },
-    { name: 'Transaction Reference No', value: 'transactionRefNo' },
+    { name: 'Complain ID', value: 'complainRefNo' },
+    { name: 'Transaction ID', value: 'transactionRefNo' },
   ];
 
   statusOptions = [
@@ -65,33 +65,34 @@ export class DisputeListComponent implements OnInit {
     { name: 'Resolved', value: 'Resolved' },
   ];
   private searchSubject = new Subject<{ query: string; type: string }>();
-  private initialFormValues: any;
 
   @ViewChild('dt') dt!: Table;
+
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     private disputeService: DisputeService,
     private alertService: AlertService,
-    private router: Router,
-    private fb: FormBuilder
-  ) {
-    this.filterForm = this.fb.group({
-      fromDate: [null],
-      toDate: [null],
-      status: [null],
-    });
-    this.initialFormValues = this.filterForm.value;
+    private router: Router
+  ) {}
 
-    this.filterForm.get('status')?.valueChanges.subscribe((value) => {
-      console.log('Status dropdown value changed:', value);
-      if (value) {
-        console.log('Selected status name:', value.name);
-        console.log('Selected status value:', value.value);
-      }
-    });
+  get searchPlaceholder(): string {
+    return this.searchType === 'complainRefNo'
+      ? 'Search by Complain ID'
+      : 'Search by Transaction ID';
+  }
+
+  ngOnInit(): void {
+    // Initialize queryModel with default sort values
+    this.queryModel.sortBy = this.sortField;
+    this.queryModel.sortOrder = this.sortOrder;
 
     this.searchSubject
-      .pipe(debounceTime(500), distinctUntilChanged())
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe(({ query, type }) => {
         this.queryModel.complainRefNo = null;
         this.queryModel.transactionRefNo = null;
@@ -105,56 +106,79 @@ export class DisputeListComponent implements OnInit {
 
         this.applyFilter();
       });
-  }
 
-  ngOnInit(): void {
     this.checkRaiseButtonVisibility();
   }
 
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
   private checkRaiseButtonVisibility() {
-    this.disputeService.fetchAccount().subscribe({
-      next: (response) => {
-        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          const roles = response.data.roleList || [];
-          const hasCustomerCareRole = roles.some((role) => {
-            const name = role.roleName?.toLowerCase().trim();
-            return name === 'customer-care';
-          });
+    this.disputeService
+      .fetchAccount()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response) => {
+          if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            const roles = response.data.roleList || [];
+            const hasCustomerCareRole = roles.some((role) => {
+              const name = role.roleName?.toLowerCase().trim();
+              return name === 'customer-care';
+            });
 
-          this.showButton = hasCustomerCareRole;
-          this.statusOptions = [
-            { name: 'Initiated', value: 'Initiated' },
-            { name: 'Pending', value: 'Pending' },
-            { name: 'Resolved', value: 'Resolved' },
-          ];
-
-          this.dt.onLazyLoad.emit(this.dt.createLazyLoadMetadata());
-        } else {
-          this.alertService.showCommonAlertMessage(
-            'Failed to fetch user roles'
-          );
-        }
-      },
-      error: (error) => {
-        this.alertService.showCommonAlertMessage('Error fetching user roles');
-      },
-    });
+            this.showButton = hasCustomerCareRole;
+            this.statusOptions = [
+              { name: 'Initiated', value: 'Initiated' },
+              { name: 'Pending', value: 'Pending' },
+              { name: 'Resolved', value: 'Resolved' },
+            ];
+          } else {
+            this.alertService.showCommonAlertMessage(
+              'Failed to fetch user roles'
+            );
+          }
+        },
+        error: (error) => {
+          this.alertService.showCommonAlertMessage('Error fetching user roles');
+        },
+      });
   }
 
   loadDisputes(): void {
     this.isLoading = true;
-    this.disputeService.getDisputes(this.queryModel).subscribe({
-      next: (res) => {
-        this.allDisputes = res.data.data;
-        this.filteredDisputes = [...this.allDisputes];
-        this.totalRecords = res.data.totalItems;
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.alertService.showErrorMessage(err);
-        this.isLoading = false;
-      },
-    });
+
+    // Create a copy of queryModel for API call with formatted dates (like e-money components)
+    const apiQuery = { ...this.queryModel };
+
+    // Format dates for API if they exist
+    if (apiQuery.fromDate) {
+      const fromDate = new Date(apiQuery.fromDate);
+      apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
+    }
+    if (apiQuery.toDate) {
+      const toDate = new Date(apiQuery.toDate);
+      apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
+    }
+
+    this.disputeService
+      .getDisputes(apiQuery)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res) => {
+          this.queryModel.pageNumber = res.data.currentPage - 1;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.allDisputes = res.data.data;
+          this.filteredDisputes = [...this.allDisputes];
+          this.totalRecords = res.data.totalItems;
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.alertService.showErrorMessage(err);
+          this.isLoading = false;
+        },
+      });
   }
 
   onSearchInput(): void {
@@ -181,71 +205,66 @@ export class DisputeListComponent implements OnInit {
   }
 
   onFilter(op: any, event: any): void {
-    const formValue = this.filterForm.value;
-    console.log('Filter form value:', formValue);
+    // Check if any filter values are present
+    const hasFromDate = this.queryModel.fromDate;
+    const hasToDate = this.queryModel.toDate;
+    const hasStatus = this.selectedStatus;
 
-    if (formValue.fromDate) {
-      const fromDate = new Date(formValue.fromDate);
-      this.queryModel.fromDate = fromDate;
+    if (!hasFromDate && !hasToDate && !hasStatus) {
+      this.alertService.showErrorMessage('Please select at least one filter criteria before applying.');
+      return;
     }
-    if (formValue.toDate) {
-      const toDate = new Date(formValue.toDate);
-      this.queryModel.toDate = toDate;
-    }
-    const statusControl = this.filterForm.get('status');
-    console.log('Status control before setting:', statusControl?.value);
 
-    if (statusControl?.value) {
+    // Map selected status to queryModel
+    if (this.selectedStatus) {
       const statusMap: { [key: string]: string } = {
         Initiated: '0',
         Pending: '1',
         Resolved: '2',
       };
       this.queryModel.complainStatus =
-        statusMap[statusControl.value.name] ?? null;
-      console.log('Setting complainStatus to:', this.queryModel.complainStatus);
+        statusMap[this.selectedStatus.name] ?? null;
     } else {
       this.queryModel.complainStatus = null;
-      console.log('No status selected, setting complainStatus to null');
     }
 
-    console.log('Final query model:', this.queryModel);
     this.applyFilter();
     op.hide();
   }
 
-  onStatusChange(event: any): void {
-    console.log('Dropdown changed:', event.value);
-    if (event.value) {
-      console.log('Selected status name:', event.value.name);
-      console.log('Selected status value:', event.value.value);
-      this.filterForm.get('status')?.setValue(event.value);
-      console.log(
-        'Form status after update:',
-        this.filterForm.get('status')?.value
-      );
-    }
-  }
-
   onReset(op: any, event: any): void {
-    this.filterForm.reset();
+    // Check if any values are present to reset
+    const hasFromDate = this.queryModel.fromDate;
+    const hasToDate = this.queryModel.toDate;
+    const hasStatus = this.selectedStatus;
+    const hasSearch = this.searchQuery?.trim();
+
+    if (!hasFromDate && !hasToDate && !hasStatus && !hasSearch) {
+      return;
+    }
+
+    // Reset queryModel properties
     this.queryModel.fromDate = null;
     this.queryModel.toDate = null;
     this.queryModel.complainStatus = null;
     this.queryModel.complainRefNo = null;
     this.queryModel.transactionRefNo = null;
     this.searchQuery = '';
+    this.selectedStatus = null;
     this.applyFilter();
     op.hide();
   }
 
   applyFilter(): void {
-    console.log('Applying filter with query model:', this.queryModel);
     this.loadDisputes();
   }
 
   toggleSort(): void {
-    this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
+    // Toggle sort order in queryModel (single source of truth)
+    this.queryModel.sortOrder = this.queryModel.sortOrder === 'asc' ? 'desc' : 'asc';
+    this.queryModel.sortBy = this.sortField;
+    // Sync component property with queryModel
+    this.sortOrder = this.queryModel.sortOrder;
     this.loadDisputes();
   }
 
@@ -263,7 +282,9 @@ export class DisputeListComponent implements OnInit {
   }
 
   export() {
+    // Use the same formatted query pattern as loadDisputes()
     const params = this.getParamsBasedOnFormState();
+    params.pageSize = -1;
     this.disputeService.exportDisputes(params).subscribe({
       next: (blob) => {
         saveAs(blob, 'Complain List Report.xlsx');
@@ -275,45 +296,35 @@ export class DisputeListComponent implements OnInit {
   }
 
   private getParamsBasedOnFormState(): any {
-    const formValue = this.filterForm.value;
-    const params: any = {};
+    // Create a copy of queryModel for export with formatted dates
+    const params: any = { ...this.queryModel };
 
-    // Updated to use selected search type
-    if (this.searchQuery.trim()) {
-      if (this.searchType === 'complainRefNo') {
-        params.complainRefNo = this.searchQuery;
-      } else if (this.searchType === 'transactionRefNo') {
-        params.transactionRefNo = this.searchQuery;
+    // Format dates for export if they exist (using date-fns format like e-money components)
+    if (params.fromDate) {
+      const fromDate = new Date(params.fromDate);
+      params.fromDate = format(fromDate, 'yyyy-MM-dd');
+    }
+    if (params.toDate) {
+      const toDate = new Date(params.toDate);
+      params.toDate = format(toDate, 'yyyy-MM-dd');
+    }
+
+    // Filter out empty/null fields
+    const filteredParams: any = {};
+    Object.keys(params).forEach(key => {
+      const value = params[key];
+      if (value !== null && value !== undefined && value !== '') {
+        filteredParams[key] = value;
       }
-    }
+    });
 
-    if (formValue.fromDate) {
-      params.fromDate = formValue.fromDate.toISOString().split('T')[0];
-    }
-    if (formValue.toDate) {
-      params.toDate = formValue.toDate.toISOString().split('T')[0];
-    }
-    if (formValue.status) {
-      const statusMap: { [key: string]: string } = {
-        Initiated: '0',
-        Pending: '1',
-        Resolved: '2',
-      };
-      params.complainStatus = statusMap[formValue.status.name] ?? null;
-    }
-
-    return params;
+    return filteredParams;
   }
 
   loadDisputesLazy(event: LazyLoadEvent): void {
     if (event.first !== undefined && event.rows !== undefined) {
       this.queryModel.pageNumber = Math.floor(event.first / event.rows);
       this.queryModel.pageSize = event.rows;
-    }
-
-    if (event.sortField) {
-      this.sortField = event.sortField;
-      this.sortOrder = event.sortOrder === 1 ? 'asc' : 'desc';
     }
 
     this.loadDisputes();

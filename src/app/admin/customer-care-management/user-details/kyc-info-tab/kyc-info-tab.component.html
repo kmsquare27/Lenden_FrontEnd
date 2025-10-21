@@ -716,33 +716,24 @@
               </tr>
             </ng-template>
 
-            <!-- Custom loading template using app-table-skeleton -->
+            <!-- Loading template -->
             <ng-template pTemplate="loadingbody">
-              <tr>
-                <td colspan="7" class="p-0">
-                  <app-table-skeleton
-                    [isLoading]="true"
-                    [isEmpty]="false"
-                    [rows]="10"
-                    [columns]="7">
-                  </app-table-skeleton>
+              <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+                <td *ngFor="let j of [1,2,3,4,5,6,7]" [class.min-w-[150px]]="j > 1">
+                  <p-skeleton height="2rem"></p-skeleton>
                 </td>
               </tr>
             </ng-template>
 
-            <!-- Empty state template using app-table-skeleton -->
+            <!-- Empty state template -->
             <ng-template pTemplate="emptymessage">
-              <tr>
-                <td colspan="7" class="p-0">
-                  <app-table-skeleton
-                    [isLoading]="false"
-                    [isEmpty]="true"
-                    emptyIcon="pi pi-info-circle"
-                    emptyTitle="No eKYC requests found"
-                    emptyMessage="No eKYC requests are available for this user.">
-                  </app-table-skeleton>
-                </td>
-              </tr>
+              <app-empty-state
+                [isLoading]="false"
+                [isEmpty]="true"
+                emptyIcon="pi pi-info-circle"
+                emptyTitle="No eKYC requests found"
+                emptyMessage="No eKYC requests are available for this user.">
+              </app-empty-state>
             </ng-template>
 
           </p-table>
