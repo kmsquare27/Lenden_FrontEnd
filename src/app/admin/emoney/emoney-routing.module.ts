@@ -20,17 +20,17 @@ const routes: Routes = [
   {
     path: 'request/all',
     component: EmoneyRequestAllListComponent,
-    data: { breadcrumb: 'Merchant All lifting Request' },
+    data: { breadcrumb: null },
   },
   {
     path: 'first-level/request/list',
     component: EmoneyRequestListComponent,
-    data: { breadcrumb: 'Merchant First Level lifting request list' },
+    data: { breadcrumb: null },
   },
   {
     path: 'request-pending',
     component: EmoneyRequestPendingListComponent,
-    data: { breadcrumb: 'Merchant Pending lifting Requests' },
+    data: { breadcrumb: null },
   },
 ];
 

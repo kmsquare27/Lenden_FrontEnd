@@ -6,36 +6,19 @@ import { AppsettingsFormComponent } from './appsettings-form/appsettings-form.co
 import { SettingsDetailsComponent } from './settings-details/settings-details.component';
 import { AppsettingsHomeComponent } from './appsettings-home/appsettings-home.component';
 
+
 const routes: Routes | any = [
-  {
-    path: '',
-    component: AppsettingsHomeComponent,
-    data: { breadcrumb: 'App Settings' },
-  },
-  {
-    path: 'list',
-    queryParams: { service: ':serviceType' },
-    component: AppsettingsListComponent,
-  },
-  {
-    path: 'create',
-    queryParams: { service: ':serviceType' },
-    component: AppsettingsFormComponent,
-  },
-  {
-    path: 'edit/:id',
-    queryParams: { service: ':serviceType' },
-    component: AppsettingsFormComponent,
-  },
-  {
-    path: 'details/:id',
-    queryParams: { service: ':serviceType' },
-    component: SettingsDetailsComponent,
-  },
-];
+  { path: '', component: AppsettingsHomeComponent },
+  { path: 'list', queryParams: { service: ':serviceType' }, component: AppsettingsListComponent },
+  { path: 'create', queryParams: { service: ':serviceType' }, component: AppsettingsFormComponent },
+  { path: 'edit/:id', queryParams: { service: ':serviceType' }, component: AppsettingsFormComponent },
+  { path: 'details/:id', queryParams: { service: ':serviceType' }, component: SettingsDetailsComponent },
+]
 @NgModule({
   declarations: [],
-  imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
+  imports: [
+    RouterModule.forChild(routes)
+  ],
+  exports: [RouterModule]
 })
-export class AppsettingsRoutingModule {}
+export class AppsettingsRoutingModule { }

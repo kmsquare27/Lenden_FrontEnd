@@ -11,22 +11,18 @@ const routes: Routes = [
     path: '',
     component: AdminHomeComponent,
     children: [
-      {
-        path: '',
-        component: DashboardComponent,
-        data: { breadcrumb: 'Dashboard', breadcrumbParent: 'Home' },
-      },
+      { path: '', component: DashboardComponent, data: { breadcrumb: '' } },
       {
         path: 'users',
         loadChildren: () =>
           import('./user/user.module').then((m) => m.UserModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Admin User and Role' },
+        data: { breadcrumb: 'Users' },
       },
       {
         path: 'role',
         loadChildren: () =>
           import('./role/role.module').then((m) => m.RoleModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Admin User and Role' },
+        data: { breadcrumb: 'Roles' },
       },
       {
         path: 'transaction-category',
@@ -34,10 +30,7 @@ const routes: Routes = [
           import(
             './transaction/transaction-category/transaction-category.module'
           ).then((m) => m.TransactionCategoryModule),
-        data: {
-          breadcrumb: 'Transaction Categories',
-          breadcrumbParent: 'Transaction Configuration',
-        },
+        data: { breadcrumb: 'Customer Transaction Categories' },
       },
       {
         path: 'transaction-feature',
@@ -45,10 +38,7 @@ const routes: Routes = [
           import(
             './transaction/transaction-feature/transaction-feature.module'
           ).then((m) => m.TransactionFeatureModule),
-        data: {
-          breadcrumb: 'Transaction Features',
-          breadcrumbParent: 'Transaction Configuration',
-        },
+        data: { breadcrumb: 'Customer Transaction Features' },
       },
       {
         path: 'transaction-config-selector',
@@ -56,10 +46,7 @@ const routes: Routes = [
           import(
             './transaction/transaction-config-selector/transaction-config-selector.module'
           ).then((m) => m.TransactionConfigSelectorModule),
-        data: {
-          breadcrumb: 'Config Selectors',
-          breadcrumbParent: 'Developer Settings',
-        },
+        data: { breadcrumb: 'Customer Config Selector' },
       },
       {
         path: 'transaction-monthly-charge-slab',
@@ -67,10 +54,7 @@ const routes: Routes = [
           import(
             './transaction/transaction-monthly-charge-slab/transaction-monthly-charge-slab.module'
           ).then((m) => m.TransactionMonthlyChargeSlabModule),
-        data: {
-          breadcrumb: 'Monthly Charge Slab',
-          breadcrumbParent: 'Transaction Configuration',
-        },
+        data: { breadcrumb: 'Customer Monthly Charge Slab' },
       },
       {
         path: 'transaction-amount-charge-slab',
@@ -78,10 +62,7 @@ const routes: Routes = [
           import(
             './transaction/transaction-amount-charge-slab/transaction-amount-charge-slab.module'
           ).then((m) => m.TransactionAmountChargeSlabModule),
-        data: {
-          breadcrumb: 'Amount Charge Slab',
-          breadcrumbParent: 'Transaction Configuration',
-        },
+        data: { breadcrumb: 'Customer Amount Charge Slab' },
       },
       {
         path: 'limit',
@@ -89,10 +70,7 @@ const routes: Routes = [
           import('./limit-configuration/limit-configuration.module').then(
             (m) => m.LimitConfigurationModule
           ),
-        data: {
-          breadcrumb: null,
-          breadcrumbParent: 'Transaction Configuration',
-        },
+        data: { breadcrumb: 'Customer Limit Config' },
       },
       {
         path: 'charges-and-gl',
@@ -106,7 +84,7 @@ const routes: Routes = [
         path: 'customers',
         loadChildren: () =>
           import('./customer/customer.module').then((m) => m.CustomerModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Customer Management' },
+        data: { breadcrumb: 'Customer' },
       },
       {
         path: 'customer-group',
@@ -114,7 +92,7 @@ const routes: Routes = [
           import('./customer-group/customer-group.module').then(
             (m) => m.CustomerGroupModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Customer Management' },
+        data: { breadcrumb: 'Customer Groups' },
       },
       {
         path: 'cog',
@@ -204,7 +182,7 @@ const routes: Routes = [
           import('./activitylog/activitylog.module').then(
             (m) => m.ActivitylogModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Reports' },
+        data: { breadcrumb: 'Activity Log' },
       },
       {
         path: 'app-settings',
@@ -212,13 +190,13 @@ const routes: Routes = [
           import('./application-settings/application-settings.module').then(
             (m) => m.ApplicationSettingsModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Developer Settings' },
+        data: { breadcrumb: 'App Settings' },
       },
       {
         path: 'emoney',
         loadChildren: () =>
           import('./emoney/emoney.module').then((m) => m.EmoneyModule),
-        data: { breadcrumb: null, breadcrumbParent: 'E-Money Management' },
+        data: { breadcrumb: 'Emoney' },
       },
       {
         path: 'campaign',
@@ -232,7 +210,7 @@ const routes: Routes = [
           import('./counter-management/counter-management.module').then(
             (m) => m.CounterModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Merchant Management' },
+        data: { breadcrumb: 'Counter' },
       },
       {
         path: 'monthend-process',
@@ -246,7 +224,7 @@ const routes: Routes = [
         path: 'merchant',
         loadChildren: () =>
           import('./merchant/merchant.module').then((m) => m.MerchantModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Merchant Management' },
+        data: { breadcrumb: 'Merchant' },
       },
       {
         path: 'merchant-group',
@@ -254,16 +232,13 @@ const routes: Routes = [
           import('./merchant-group/merchant-group.module').then(
             (m) => m.MerchantGroupModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Merchant Portal Config' },
+        data: { breadcrumb: 'Merchant Groups' },
       },
       {
         path: 'rate-card',
         loadChildren: () =>
           import('./rate-card/rate-card.module').then((m) => m.RateCardModule),
-        data: {
-          breadcrumb: 'Rate Card',
-          breadcrumbParent: 'Developer Settings',
-        },
+        data: { breadcrumb: 'Merchant Rate Card' },
       },
       {
         path: 'merchant-user-management',
@@ -271,7 +246,7 @@ const routes: Routes = [
           import('./merchant-user/merchantuser.module').then(
             (m) => m.MerchantUserModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Merchant Portal Config' },
+        data: { breadcrumb: 'Merchant Admins' },
       },
       {
         path: 'merchant-bulk-registration',
@@ -343,16 +318,13 @@ const routes: Routes = [
           import(
             './transaction/transaction-monitor/transaction-monitor.module'
           ).then((m) => m.TransactionMonitorModule),
-        data: {
-          breadcrumb: null,
-          breadcrumbParent: 'Transaction Configuration',
-        },
+        data: { breadcrumb: 'Customer Transaction' },
       },
       {
         path: 'promotion-banner',
         loadChildren: () =>
           import('./promotion/promotion.module').then((m) => m.PromotionModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Banner Management' },
+        data: { breadcrumb: 'Promotional Banner' },
       },
       {
         path: 'offer',
@@ -366,7 +338,7 @@ const routes: Routes = [
           import('./topup-offer/topup-offer.module').then(
             (m) => m.TopupOfferModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Recharge Configuration' },
+        data: { breadcrumb: 'Topup' },
       },
       {
         path: 'requests',
@@ -374,7 +346,7 @@ const routes: Routes = [
           import('./maker-checker-request/maker-checker-request.module').then(
             (m) => m.MakerCheckerRequestModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Home' },
+        data: { breadcrumb: 'Pending Actions' },
       },
       {
         path: 'language',
@@ -386,13 +358,13 @@ const routes: Routes = [
         path: 'feedback',
         loadChildren: () =>
           import('./feedback/feedback.module').then((m) => m.FeedbackModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Feedbacks' },
+        data: { breadcrumb: 'Users' },
       },
       {
         path: 'report',
         loadChildren: () =>
           import('./report/report.module').then((m) => m.ReportModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Reports' },
+        data: { breadcrumb: 'Users' },
       },
       {
         path: 'reconciliation',
@@ -400,10 +372,7 @@ const routes: Routes = [
           import('./reconciliation/reconciliation.module').then(
             (m) => m.ReconciliationModule
           ),
-        data: {
-          breadcrumb: null,
-          breadcrumbParent: 'Reconciliation Management',
-        },
+        data: { breadcrumb: 'Users' },
       },
       {
         path: 'settlement',
@@ -411,13 +380,13 @@ const routes: Routes = [
           import('./settlement/settlement.module').then(
             (m) => m.SettlementModule
           ),
-        data: { breadcrumb: null },
+        data: { breadcrumb: 'Users' },
       },
       {
         path: 'payout',
         loadChildren: () =>
           import('./payout/payout.module').then((m) => m.PayoutModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Refund Management' },
+        data: { breadcrumb: 'Users' },
       },
       {
         path: 'tfa-config',
@@ -425,7 +394,7 @@ const routes: Routes = [
           import('./tfa-config/tfa-config.module').then(
             (m) => m.TfaConfigModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Developer Settings' },
+        data: { breadcrumb: 'Users' },
       },
       {
         path: 'notification-template',
@@ -433,10 +402,7 @@ const routes: Routes = [
           import('./notification-template/notification-template.module').then(
             (m) => m.NotificationTemplateModule
           ),
-        data: {
-          breadcrumb: null,
-          breadcrumbParent: 'Notifications Management',
-        },
+        data: { breadcrumb: 'Users' },
       },
       {
         path: 'terms-and-condition',
@@ -444,7 +410,7 @@ const routes: Routes = [
           import('./terms-condition/terms-condition.module').then(
             (m) => m.TermsConditionModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'System Settings' },
+        data: { breadcrumb: 'Users' },
       },
       {
         path: 'menu',
@@ -460,10 +426,7 @@ const routes: Routes = [
           import(
             './customer-care-management/customer-care-management.module'
           ).then((m) => m.CustomerCareManagementModule),
-        data: {
-          breadcrumb: 'Customer Care Management',
-          breadcrumbParent: 'Home',
-        },
+        data: { breadcrumb: 'Customer Care Management' },
       },
       {
         path: 'debit-card-operations',
@@ -479,19 +442,16 @@ const routes: Routes = [
           import('./gl-account/gl-account.module').then(
             (m) => m.GlAccountModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Accounting' },
       },
       {
         path: 'journal',
         loadChildren: () =>
           import('./journal/journal.module').then((m) => m.JournalModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Accounting' },
       },
       {
         path: 'cbs-report',
         loadChildren: () =>
           import('./cbs-report/cbs-report.module').then((m) => m.CbsModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Reports' },
       },
       { path: 'error/:code', component: ServerErrorComponent },
       {
@@ -537,7 +497,6 @@ const routes: Routes = [
           import(
             './bangla-qr/bulk-bangla-qr-code/bulk-bangla-qr-code.module'
           ).then((m) => m.BulkBanglaQrCodeModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Bangla QR' },
       },
       {
         path: 'bangla-qr-charge-fee-config',
@@ -578,7 +537,6 @@ const routes: Routes = [
           import('./slider-banner/slider-banner.module').then(
             (m) => m.SliderModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Banner Management' },
       },
       {
         path: 'feature-management',
@@ -594,7 +552,7 @@ const routes: Routes = [
           import('./multi-wallet/multi-wallet.module').then(
             (m) => m.MultiWalletModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Multiwallet Management' },
+        data: { breadcrumb: 'Multi Wallet' },
       },
       {
         path: 'distributor',
@@ -602,18 +560,15 @@ const routes: Routes = [
           import('./distributor/distributor.module').then(
             (m) => m.DistributorModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Distributor Management' },
       },
       {
         path: 'dsr',
         loadChildren: () => import('./dsr/dsr.module').then((m) => m.DsrModule),
-        data: { breadcrumb: null, breadcrumbParent: 'DSO Management' },
       },
       {
         path: 'agent',
         loadChildren: () =>
           import('./agent/agent.module').then((m) => m.AgentModule),
-        data: { breadcrumb: null, breadcrumbParent: 'Agent Management' },
       },
       {
         path: 'slider-banner',
@@ -621,7 +576,6 @@ const routes: Routes = [
           import('./slider-banner/slider-banner.module').then(
             (m) => m.SliderModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Banner Management' },
       },
       {
         path: 'feature-management',
@@ -637,7 +591,7 @@ const routes: Routes = [
           import('./multi-wallet/multi-wallet.module').then(
             (m) => m.MultiWalletModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Multiwallet Management' },
+        data: { breadcrumb: 'Multi Wallet' },
       },
       {
         path: 'commission-config',
@@ -645,16 +599,12 @@ const routes: Routes = [
           import('./transaction/commision-config/commision-config.module').then(
             (m) => m.CommisionConfigModule
           ),
-        data: {
-          breadcrumb: 'Commission Config',
-          breadcrumbParent: 'Transaction Configuration',
-        },
+        data: { breadcrumb: 'Commission Config' },
       },
       {
         path: 'password-policy',
         loadChildren: () =>
           import('./password/password.module').then((m) => m.PasswordModule),
-        data: { breadcrumb: null, breadcrumbParent: 'System Settings' },
       },
       {
         path: 'un-sanction',
@@ -662,12 +612,10 @@ const routes: Routes = [
           import('./un-sanction/un-sanction.module').then(
             (m) => m.UnSanctionModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'System Settings' },
       },
       {
         path: 'pra',
         loadChildren: () => import('./pra/pra.module').then((m) => m.PRAModule),
-        data: { breadcrumb: null, breadcrumbParent: 'PRA Management' },
       },
       {
         path: 'menu',
@@ -680,16 +628,11 @@ const routes: Routes = [
           import('./dispute-management/dispute-management.module').then(
             (m) => m.DisputeManagementModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Complain Management' },
       },
       {
         path: 'ekyc',
         loadChildren: () =>
           import('./ekyc/ekyc.module').then((m) => m.EkycModule),
-        data: {
-          breadcrumb: null,
-          breadcrumbParent: 'Customer EKYC Management',
-        },
       },
       {
         path: 'transaction-feature-mapping',
@@ -697,10 +640,6 @@ const routes: Routes = [
           import(
             './transaction-feature-mapping/transaction-feature-mapping.module'
           ).then((m) => m.TransactionFeatureMappingModule),
-        data: {
-          breadcrumb: 'Transaction Feature Mapping List',
-          breadcrumbParent: 'Transaction Configuration',
-        },
       },
       {
         path: 'fraud-management',
@@ -708,7 +647,6 @@ const routes: Routes = [
           import('./fraud-management/fraud-management.module').then(
             (m) => m.FraudManagementModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Fraud Management' },
       },
       {
         path: 'app-configuration',
@@ -716,7 +654,6 @@ const routes: Routes = [
           import('./app-configuration/app-configuration.module').then(
             (m) => m.AppConfigurationModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Developer Settings' },
       },
       {
         path: 'message-config',
@@ -724,7 +661,7 @@ const routes: Routes = [
           import('./message-config/message-config.module').then(
             (m) => m.MessageConfigModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'Developer Settings' },
+        data: { breadcrumb: 'Message Config' },
       },
       {
         path: 'not-found',

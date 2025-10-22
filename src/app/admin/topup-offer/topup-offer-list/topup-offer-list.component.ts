@@ -12,7 +12,7 @@ import { OperatorTypeEnum } from 'src/app/shared/Entity/operator-type.enum';
 @Component({
   selector: 'app-topup-offer-list',
   templateUrl: './topup-offer-list.component.html',
-  styleUrls: ['./topup-offer-list.component.scss'],
+  styleUrls: ['./topup-offer-list.component.scss']
 })
 export class TopupOfferListComponent {
   queryModel: ITopupOfferFilter = new ITopupOfferFilter(0, 10);
@@ -54,36 +54,34 @@ export class TopupOfferListComponent {
     private alertService: AlertService,
     private commonService: CommonService,
     private topupOfferService: TopupOfferService
-  ) {}
+  ) { }
+
 
   ngOnInit() {
     this.operator = this.activatedRoute.snapshot.params['operatorType'];
-    this.activatedRoute.params.subscribe((params) => {
+    this.activatedRoute.params.subscribe(params => {
       this.checkPageInit = true;
       // this.queryModel.operatorType = params['operatorType'];
       this.operator = params['operatorType'];
-      this.operatorName = this.operatorEnum[this.operator];
-
+      this.operatorName = this.operatorEnum[this.operator]
       this.getList();
-    });
+    })
   }
 
   getOfferStatus(index: number): string {
     const today = new Date();
     const endOfferDate = new Date(this.topupOfferListFiltered[index]?.endDate);
 
-    if (endOfferDate < today) {
-      return 'Expired';
+    if(endOfferDate < today) {
+      return 'Expired'
     } else {
-      this.offerStatus = this.topupOfferListFiltered[index]?.isActive
-        ? 'Active'
-        : 'Inactive';
+      this.offerStatus = this.topupOfferListFiltered[index]?.isActive ? 'Active' : 'Inactive';
     }
     return this.offerStatus;
   }
-
+  
   applyFilter() {
-    this.topupOfferListFiltered = [...this.topupOfferList];
+    this.topupOfferListFiltered = [...this.topupOfferList]
     if (this.searchTerm) {
       //console.log("After Filter .................................." + this.topupOfferList);
       this.topupOfferListFiltered = this.topupOfferListFiltered.filter((item) =>
@@ -93,22 +91,19 @@ export class TopupOfferListComponent {
   }
 
   matchSearchTerm(item: any, term: string): boolean {
-    const valuesArray = Object.values(item).map((value) =>
-      value?.toString().toLowerCase()
-    );
-    return valuesArray.some((value) => value?.includes(term.toLowerCase()));
+    const valuesArray = Object.values(item).map(value => value?.toString().toLowerCase());
+    return valuesArray.some(value => value?.includes(term.toLowerCase()));
   }
 
-  protected getList() {
-    if (this.checkPageInit === true) {
+  protected getList() { 
+    if(this.checkPageInit === true) {
       this.queryModel.pageNumber = 0;
     }
-    this.topupOfferService
-      .queryOffer(this.queryModel, this.operator)
+    this.topupOfferService.queryOffer(this.queryModel, this.operator)
       .subscribe({
         next: (res: any) => {
           // console.log(res);
-          if (this.checkPageInit === true) {
+          if(this.checkPageInit === true) {
             this.queryModel.pageNumber = 0;
             this.checkPageInit = false;
           } else this.queryModel.pageNumber = res.body.data.currentPage;
@@ -120,14 +115,12 @@ export class TopupOfferListComponent {
         },
         error: (err: any) => {
           console.log(err);
-        },
+        }
       });
   }
 
   protected loadData(event: LazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
+    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }
 

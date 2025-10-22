@@ -42,15 +42,10 @@ const routes: Routes = [
   {
     path: 'mobile-recharge/histroy',
     component: MobileRechargeTransactionHistoryListComponent,
-    data: {
-      breadcrumb: 'Mobile Recharge Settlement Report',
-      breadcrumbParent: 'Reconciliation Management',
-    },
   },
   {
     path: 'biller-account-statement',
     component: BillerAccountStatementComponent,
-    data: { breadcrumb: 'Biller Account Statement' },
   },
 ];
 
