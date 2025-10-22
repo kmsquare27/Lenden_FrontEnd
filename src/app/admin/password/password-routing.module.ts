@@ -15,7 +15,7 @@ const routes: Routes = [
     component: PasswordPolicyListComponent,
   },
   {
-    path: 'restriction',
+    path: 'restriction/create',
     component: PasswordRestrictionComponent,
   },
   {
