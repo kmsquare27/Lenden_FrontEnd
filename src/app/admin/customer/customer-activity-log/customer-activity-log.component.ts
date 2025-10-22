@@ -207,15 +207,12 @@ export class CustomerActivityLogComponent {
 
   protected onFilter(op: OverlayPanel, event: Event) {
     if (this.queryModel.fromDate && this.queryModel.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
+      // Format dates without timezone conversion
+      const fromDate = new Date(this.queryModel.fromDate);
+      const toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
+      this.queryModel.fromDate = format(fromDate, 'yyyy-MM-dd');
+      this.queryModel.toDate = format(toDate, 'yyyy-MM-dd');
     }
 
     if (

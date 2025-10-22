@@ -168,14 +168,14 @@ export class SMSHistoryComponent implements OnInit {
         this.queryModel.transactionFeatureCode;
     }
     if (this.queryModel.fromDate) {
-      filterParams.fromDate = new Date(this.queryModel.fromDate)
-        .toISOString()
-        .split('T')[0];
+      // Format date without timezone conversion
+      const date = new Date(this.queryModel.fromDate);
+      filterParams.fromDate = format(date, 'yyyy-MM-dd');
     }
     if (this.queryModel.toDate) {
-      filterParams.toDate = new Date(this.queryModel.toDate)
-        .toISOString()
-        .split('T')[0];
+      // Format date without timezone conversion
+      const date = new Date(this.queryModel.toDate);
+      filterParams.toDate = format(date, 'yyyy-MM-dd');
     }
 
     this.notificationTemplateService.getSMSHistory(filterParams).subscribe({
