@@ -110,11 +110,11 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage - 1;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.subTypeList = [...res.body.data.data];
           this.isLoading = false;
+          this.queryModel.pageNumber = res.data.currentPage - 1;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.subTypeList = [...res.data.data];
         },
         error: (err: any) => {
           this.isLoading = false;

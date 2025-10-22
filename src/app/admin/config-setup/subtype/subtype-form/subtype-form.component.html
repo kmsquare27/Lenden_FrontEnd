@@ -1,28 +1,22 @@
 <div class="p-4">
-  <div class="mb-4">
-    <h4 class="text-lg font-semibold mb-0">
-      {{ isEditMode ? 'Edit Sub Type' : 'Create New Sub Type' }}
-    </h4>
-  </div>
-
   <form [formGroup]="subTypeForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
     <div class="field">
       <label for="subTypeName" class="block text-sm font-medium mb-2">
         Sub Type Name <span class="text-red-500">*</span>
       </label>
-      <input pInputText id="subTypeName" formControlName="subTypeName"
+      <input pInputText id="subtypeName" formControlName="subtypeName"
         placeholder="Enter sub type name" class="w-full"
-        [class.ng-invalid]="subTypeForm.get('subTypeName')?.invalid && subTypeForm.get('subTypeName')?.touched" />
-      <small class="p-error block mt-1" *ngIf="getFieldError('subTypeName')">
-        {{ getFieldError('subTypeName') }}
+        [class.ng-invalid]="subTypeForm.get('subtypeName')?.invalid && subTypeForm.get('subtypeName')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('subtypeName')">
+        {{ getFieldError('subtypeName') }}
       </small>
     </div>
 
     <div class="field" *ngIf="isEditMode">
-      <label for="subTypeCode" class="block text-sm font-medium mb-2">
+      <label for="subtypeCode" class="block text-sm font-medium mb-2">
         Sub Type Code
       </label>
-      <input pInputText id="subTypeCode" formControlName="subTypeCode"
+      <input pInputText id="subtypeCode" formControlName="subtypeCode"
         placeholder="Enter sub type code" class="w-full" />
     </div>
 

@@ -52,8 +52,8 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
 
   private createForm(): FormGroup {
     return this.fb.group({
-      subTypeName: ['', [Validators.required, Validators.maxLength(100)]],
-      subTypeCode: [''],
+      subtypeName: ['', [Validators.required, Validators.maxLength(100)]],
+      subtypeCode: [''],
     });
   }
 
@@ -65,7 +65,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
       let operation;
       if (this.isEditMode) {
         const updatedSubType = {
-          subTypeName: this.subTypeForm.value.subTypeName,
+          subtypeName: this.subTypeForm.value.subtypeName,
         };
 
         const remarksDetails = this.tempRequestService.compareChanges(
@@ -78,7 +78,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
       } else {
         const remarksDetails = 'New data has been created';
         const displayData = JSON.stringify({
-          subTypeName: formData.subTypeName,
+          subtypeName: formData.subtypeName,
         });
 
         operation = this.subTypeService.makeRequestCreateType(formData, displayData, remarksDetails);
@@ -136,8 +136,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
   private getFieldLabel(fieldName: string): string {
     const labels: { [key: string]: string } = {
       subTypeName: 'Sub Type Name',
-      subTypeCode: 'Sub Type Code',
-      description: 'Description',
+      subTypeCode: 'Sub Type Code'
     };
     return labels[fieldName] || fieldName;
   }
