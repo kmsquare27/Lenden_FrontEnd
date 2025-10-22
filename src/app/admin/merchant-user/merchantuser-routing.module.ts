@@ -7,7 +7,7 @@ import { MerchantDetailsComponent } from './merchant-details/merchant-details.co
 import { MerchantMenuPermissionComponent } from './merchant-menu-permission/merchant-menu-permission.component';
 
 const routes: Routes = [
-  { path: 'list', component: MerchantListComponent },
+  { path: '', component: MerchantListComponent },
   { path: 'create', component: MerchantFormComponent },
   { path: 'edit/:id', component: MerchantFormComponent },
   { path: 'details/:id', component: MerchantDetailsComponent },

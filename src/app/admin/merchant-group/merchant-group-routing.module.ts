@@ -5,7 +5,7 @@ import { MerchantGroupFormComponent } from './merchant-group-form/merchant-group
 
 const routes: Routes = [
   {
-    path: 'list',
+    path: '',
     component: MerchantGroupListComponent,
   },
   {

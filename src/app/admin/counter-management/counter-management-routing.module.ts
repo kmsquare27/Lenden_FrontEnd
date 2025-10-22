@@ -7,7 +7,7 @@ import { CounterDetailsComponent } from './counter-details/counter-details.compo
 import { PendingCounterListComponent } from './pending-counter-list/pending-counter-list.component';
 
 const routes: Routes = [
-  { path: 'list', component: CounterManagementComponent },
+  { path: '', component: CounterManagementComponent },
   { path: 'create', component: CounterFormComponent },
   { path: 'edit/:userName', component: CounterFormComponent },
   { path: 'details/:userName', component: CounterDetailsComponent },
