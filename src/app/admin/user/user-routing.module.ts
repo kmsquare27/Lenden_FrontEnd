@@ -17,6 +17,10 @@ const routes: Routes = [
   {
     path: 'activity-log/list',
     component: CustomerActivityLogComponent,
+    data: {
+      breadcrumb: 'User Activity Log',
+      breadcrumbParent: 'System Settings',
+    },
   },
   {
     path: 'create',

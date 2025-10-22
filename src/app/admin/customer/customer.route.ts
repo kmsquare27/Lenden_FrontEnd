@@ -100,14 +100,6 @@ export const CUSTOMER_ROUTES = [
     component: CustomerFeedbackListComponent,
   },
   {
-    path: 'activity-log/list',
-    component: CustomerActivityLogComponent,
-    data: {
-      breadcrumb: 'User Activity Log',
-      breadcrumbParent: 'System Settings',
-    },
-  },
-  {
     path: 'details/:mobile',
     component: CustomerDetailsComponent,
   },
