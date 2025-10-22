@@ -6,12 +6,17 @@ import { UserDetailsComponent } from './user-details/user-details.component';
 import { UserProfileComponent } from '../account/user-profile/user-profile.component';
 import { UserRoleFormComponent } from './user-role-form/user-role-form.component';
 import { DevicelistComponent } from './devicelist/devicelist.component';
+import { CustomerActivityLogComponent } from '../customer/customer-activity-log/customer-activity-log.component';
 
 const routes: Routes = [
   {
-    path: '',
+    path: 'list',
     component: UserManagementComponent,
     data: { breadcrumb: 'Admin User Management' },
+  },
+  {
+    path: 'activity-log/list',
+    component: CustomerActivityLogComponent,
   },
   {
     path: 'create',
