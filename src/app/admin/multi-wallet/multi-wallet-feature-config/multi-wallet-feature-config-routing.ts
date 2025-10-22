@@ -7,7 +7,6 @@ export const MULTI_WALLET_FEATURE_CONFIG_ROUTES = [
   {
     path: 'feature-config',
     component: MultiWalletFeatureConfigListComponent,
-    data: { breadcrumb: 'Feature Config' },
   },
   {
     path: 'feature-config/create',

@@ -6,8 +6,7 @@ import { TopupHeadtitleFormComponent } from './topup-headtitle-form/topup-headti
 const routes: Routes = [
   {
     path: 'all',
-    component: TopupHeadtitleListComponent,
-    data: { breadcrumb: 'Bundle Configuration' },
+    component: TopupHeadtitleListComponent
   },
   // {
   //   path: ':operatorType',
@@ -15,16 +14,17 @@ const routes: Routes = [
   // },
   {
     path: 'create',
-    component: TopupHeadtitleFormComponent,
+    component: TopupHeadtitleFormComponent
   },
   {
     path: ':operatorType/edit/:id',
-    component: TopupHeadtitleFormComponent,
-  },
+    component: TopupHeadtitleFormComponent
+  }
+  
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
+  exports: [RouterModule]
 })
-export class TopupHeadtitleRoutingModule {}
+export class TopupHeadtitleRoutingModule { }

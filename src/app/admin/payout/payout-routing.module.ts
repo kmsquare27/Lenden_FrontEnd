@@ -39,17 +39,14 @@ const routes: Routes = [
   {
     path: 'pending',
     component: PayoutPendingListComponent,
-    data: { breadcrumb: 'Pending Merchant Refund Request' },
   },
   {
     path: 'create-merchant-payout-request',
     component: CreatePayoutRequestComponent,
-    data: { breadcrumb: 'Create Merchant Refund' },
   },
   {
     path: 'merchant-all-payout-request',
     component: PayoutAllRequestListComponent,
-    data: { breadcrumb: 'Merchant All Refund Request' },
   },
   {
     path: 'details',

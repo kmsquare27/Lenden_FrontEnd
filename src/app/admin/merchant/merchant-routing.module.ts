@@ -39,10 +39,6 @@ const routes: Routes | any = [
   {
     path: 'pending-profile-update',
     component: MerchantProfileMakerCheckerComponent,
-    data: {
-      breadcrumb: 'Profile Update Request',
-      breadcrumbParent: 'Developer Settings',
-    },
   },
   {
     path: 'activity-log',
@@ -55,7 +51,6 @@ const routes: Routes | any = [
   {
     path: 'registration',
     component: MerchantRegistrationComponent,
-    data: { breadcrumb: 'Merchant Onboarding' },
   },
   {
     path: 'edit/:mobile',
@@ -64,12 +59,10 @@ const routes: Routes | any = [
   {
     path: 'pending',
     component: PendingMerchantComponent,
-    data: { breadcrumb: 'Pending Merchants' },
   },
   {
     path: 'all',
     component: AllMerchantComponent,
-    data: { breadcrumb: 'All Merchant' },
   },
   // {
   //   path: 'approved',
@@ -85,7 +78,6 @@ const routes: Routes | any = [
       {
         path: '',
         component: PgwListComponent,
-        data: { breadcrumb: 'E-com Gateway' },
       },
       {
         path: 'create',

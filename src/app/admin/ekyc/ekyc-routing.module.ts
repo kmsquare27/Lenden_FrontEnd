@@ -8,7 +8,6 @@ const routes: Routes = [
   {
     path: 'all-ekyc',
     component: AllEkycComponent,
-    data: { breadcrumb: 'All Ekyc list' },
   },
   {
     path: 'score-config',
@@ -17,7 +16,6 @@ const routes: Routes = [
   {
     path: 'score-list',
     component: ScoreListComponent,
-    data: { breadcrumb: 'Score Config' },
   },
 ];
 

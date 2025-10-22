@@ -9,28 +9,14 @@ import { MenudetailsComponent } from './menudetails/menudetails.component';
 
 const routes: Routes = [
   { path: 'add', component: AddMenuComponent },
-  {
-    path: 'add/sub-menu',
-    component: SubMenuAddComponent,
-    data: {
-      breadcrumb: 'Add Sub-menu',
-      breadcrumbParent: 'Developer Settings',
-    },
-  },
+  { path: 'add/sub-menu', component: SubMenuAddComponent },
   { path: 'add/api-permission', component: ApiPermissionAddComponent },
   {
     path: '',
     redirectTo: 'menu-list',
     pathMatch: 'full',
   },
-  {
-    path: 'menu-list',
-    component: MenuListComponent,
-    data: {
-      breadcrumb: 'Menu/Submenu Manage',
-      breadcrumbParent: 'Developer Settings',
-    },
-  },
+  { path: 'menu-list', component: MenuListComponent },
   { path: 'details/:id', component: MenudetailsComponent },
 ];
 

@@ -4,22 +4,20 @@ import { SliderBannerListComponent } from './slider-banner-list/slider-banner-li
 import { SliderBannerDetailsComponent } from './slider-banner-details/slider-banner-details.component';
 import { SliderBannerFormComponent } from './slider-banner-form/slider-banner-form.component';
 
+
 const routes: Routes = [
-  {
-    path: '',
-    component: SliderBannerListComponent,
-    data: { breadcrumb: 'Slider Banner' },
-  },
-  { path: 'create', component: SliderBannerFormComponent },
-  { path: 'edit/:id', component: SliderBannerFormComponent },
-  { path: 'details/:id', component: SliderBannerDetailsComponent },
-  //   // { path: 'history', component:TicketHistoryComponent},
-  //   { path: 'partner', component:PartnerConfiguratonComponent},
-  //   { path: 'partner/create', component:PartnerFormComponent},
+  { path: '', component: SliderBannerListComponent },
+  { path: 'create', component:SliderBannerFormComponent},
+  { path: 'edit/:id', component: SliderBannerFormComponent},
+  { path: 'details/:id', component:SliderBannerDetailsComponent},
+//   // { path: 'history', component:TicketHistoryComponent},
+//   { path: 'partner', component:PartnerConfiguratonComponent},
+//   { path: 'partner/create', component:PartnerFormComponent},
+  
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
+  exports: [RouterModule]
 })
-export class SliderRoutingModule {}
+export class SliderRoutingModule { }

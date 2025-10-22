@@ -7,26 +7,11 @@ import { DSRRegistrationComponent } from './dsr-registration/dsr-registration.co
 import { PendingDsrListComponent } from './pending-dsr-list/pending-dsr-list.component';
 
 const routes: Routes = [
-  {
-    path: 'all',
-    component: AllDsrListComponent,
-    data: { breadcrumb: 'All DSO' },
-  },
-  {
-    path: 'pending',
-    component: PendingDsrListComponent,
-    data: { breadcrumb: 'Pending DSO list' },
-  },
+  { path: 'all', component: AllDsrListComponent },
+  { path: 'pending', component: PendingDsrListComponent },
   // { path: 'approved', component: ApprovedDsrListComponent },
-  {
-    path: 'registration',
-    component: DSRRegistrationComponent,
-    data: { breadcrumb: 'DSO Onboarding' },
-  },
-  {
-    path: 'details/:mobile',
-    component: DsrDetailsComponent,
-  },
+  { path: 'registration', component: DSRRegistrationComponent },
+  { path: 'details/:mobile', component: DsrDetailsComponent },
   {
     path: 'edit/:mobile',
     component: DSRRegistrationComponent,
