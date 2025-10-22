@@ -73,11 +73,11 @@ export class TypeListComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage - 1;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.typeList = res.body.data.data || []; // Correctly map the nested data array
           this.isLoading = false;
+          this.queryModel.pageNumber = res.data.currentPage - 1;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.typeList = res.data.data || []; // Correctly map the nested data array
         },
         error: (err: any) => {
           this.isLoading = false;

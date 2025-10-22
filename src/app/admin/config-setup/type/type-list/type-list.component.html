@@ -75,12 +75,12 @@
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
-      <div class="w-full">
+      <div class="flex flex-col w-full">
         <label htmlFor="typeName">Type Name</label>
         <input pInputText placeholder="Type Name" id="typeName" type="text" maxlength="100"
           [(ngModel)]="queryModel.typeName" />
       </div>
-      <div class="w-full">
+      <div class="flex flex-col w-full">
         <label htmlFor="typeCode">Type Code</label>
         <input pInputText placeholder="Type Code" id="typeCode" type="text" maxlength="50"
           [(ngModel)]="queryModel.typeCode" />
