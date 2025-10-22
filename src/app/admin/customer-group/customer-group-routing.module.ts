@@ -6,20 +6,21 @@ import { CustomerGroupFormComponent } from './customer-group-form/customer-group
 const routes: Routes = [
   {
     path: '',
-    component: CustomerGroupListComponent
+    component: CustomerGroupListComponent,
+    data: { breadcrumb: 'Group' },
   },
   {
     path: 'create',
-    component: CustomerGroupFormComponent
+    component: CustomerGroupFormComponent,
   },
   {
     path: 'edit/:groupCode',
-    component: CustomerGroupFormComponent
+    component: CustomerGroupFormComponent,
   },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class CustomerGroupRoutingModule { }
+export class CustomerGroupRoutingModule {}

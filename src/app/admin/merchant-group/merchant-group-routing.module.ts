@@ -6,20 +6,22 @@ import { MerchantGroupFormComponent } from './merchant-group-form/merchant-group
 const routes: Routes = [
   {
     path: '',
-    component: MerchantGroupListComponent
+    component: MerchantGroupListComponent,
+    data: { breadcrumb: 'Merchant Portal User Groups' },
   },
   {
     path: 'create',
-    component: MerchantGroupFormComponent
+    component: MerchantGroupFormComponent,
+    data: { breadcrumb: 'Create Merchant Portal User Group' },
   },
   {
     path: 'edit/:groupCode',
-    component: MerchantGroupFormComponent
+    component: MerchantGroupFormComponent,
   },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class MerchantGroupRoutingModule { }
+export class MerchantGroupRoutingModule {}

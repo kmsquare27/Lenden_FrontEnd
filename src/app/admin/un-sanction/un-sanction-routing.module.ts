@@ -10,6 +10,7 @@ const routes: Routes = [
     component: UnSanctionListComponent,
     data: {
       defaultSort: 'id,' + ASC,
+      breadcrumb: 'UN Sanction',
     },
   },
   {
