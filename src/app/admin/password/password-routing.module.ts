@@ -9,22 +9,18 @@ const routes: Routes = [
   {
     path: 'create',
     component: PasswordPolicyComponent,
-    data: { breadcrumb: 'Password Policy' },
   },
   {
     path: 'list',
     component: PasswordPolicyListComponent,
-    data: { breadcrumb: 'Password Policies' },
   },
   {
     path: 'restriction',
     component: PasswordRestrictionComponent,
-    data: { breadcrumb: 'Password Restriction' },
   },
   {
     path: 'restriction/list',
     component: RestrictedPasswordListComponent,
-    data: { breadcrumb: 'Restricted Passwords' },
   },
 ];
 

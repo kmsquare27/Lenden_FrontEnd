@@ -27,7 +27,6 @@ const routes: Routes = [
   {
     path: 'balance-sheet',
     component: BalanceSheetFormComponent,
-    data: { breadcrumb: 'Balance Sheet' },
   },
   {
     path: 'balance-sheet/list',
@@ -36,7 +35,6 @@ const routes: Routes = [
   {
     path: 'general-ledger',
     component: GeneralLedgerFormComponent,
-    data: { breadcrumb: 'General Ledger' },
   },
   {
     path: 'general-ledger/list',
@@ -45,7 +43,6 @@ const routes: Routes = [
   {
     path: 'income-statement',
     component: IncomeStatementFormComponent,
-    data: { breadcrumb: 'Income Statement' },
   },
   {
     path: 'income-statement/list',
@@ -54,7 +51,6 @@ const routes: Routes = [
   {
     path: 'trail-balance',
     component: TrailBalanceFormComponent,
-    data: { breadcrumb: 'Trial Balance' },
   },
   {
     path: 'trail-balance/list',
@@ -63,7 +59,6 @@ const routes: Routes = [
   {
     path: 'account-statement',
     component: StatementComponent,
-    data: { breadcrumb: 'Account Statement' },
   },
   {
     path: 'emoney-report',
@@ -72,13 +67,8 @@ const routes: Routes = [
   {
     path: 'rit-report',
     component: RitReportComponent,
-    data: { breadcrumb: 'RIT Report' },
   },
-  {
-    path: 'tcs-report',
-    component: TcsReportComponent,
-    data: { breadcrumb: 'Date-Wise TCS Report' },
-  },
+  { path: 'tcs-report', component: TcsReportComponent },
   {
     path: 'date-wise-tcsa-report',
     component: DateWiseTcsaReportFormComponent,
@@ -87,11 +77,7 @@ const routes: Routes = [
     path: 'date-wise-tcsa-report/list',
     component: DateWiseTcsaReportListComponent,
   },
-  {
-    path: 'bank-wise-tcs-report',
-    component: BankWiseTcsreportComponent,
-    data: { breadcrumb: 'Bank-Wise TCS Report' },
-  },
+  { path: 'bank-wise-tcs-report', component: BankWiseTcsreportComponent },
   { path: 'psd-report-A', component: PsdReportSectionAComponent },
   { path: 'psd-report-B', component: PsdReportSectionBComponent },
   {
@@ -105,7 +91,6 @@ const routes: Routes = [
   {
     path: 'statistical-dashboard',
     component: StatisticalDashboardComponent,
-    data: { breadcrumb: 'Statistical Dashboard' },
   },
   {
     path: 'report-download',

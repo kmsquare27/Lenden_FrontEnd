@@ -5,18 +5,17 @@ import { TfaConfigFormComponent } from './tfa-config-form/tfa-config-form.compon
 
 const routes: Routes = [
   {
-    path: '',
-    component: TfaConfigListComponent,
-    data: { breadcrumb: '2FA Configuration' },
+    path: '', 
+    component: TfaConfigListComponent
   },
   {
-    path: 'edit/:code',
-    component: TfaConfigFormComponent,
-  },
+    path: 'edit/:code', 
+    component: TfaConfigFormComponent
+  }
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
+  exports: [RouterModule]
 })
-export class TfaConfigRoutingModule {}
+export class TfaConfigRoutingModule { }

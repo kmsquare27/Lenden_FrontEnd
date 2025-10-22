@@ -5,11 +5,7 @@ import { DisputeDetailsComponent } from './dispute-details/dispute-details.compo
 import { ComplainformComponent } from './complainform/complainform.component';
 
 const routes: Routes = [
-  {
-    path: 'list',
-    component: DisputeListComponent,
-    data: { breadcrumb: 'All Complain' },
-  },
+  { path: 'list', component: DisputeListComponent },
   { path: 'create', component: ComplainformComponent },
   { path: 'dispute-details/:id', component: DisputeDetailsComponent },
 ];

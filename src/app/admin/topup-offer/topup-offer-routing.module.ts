@@ -7,7 +7,6 @@ const routes: Routes = [
   {
     path: 'offer/operator/:operatorType',
     component: TopupOfferListComponent,
-    data: { breadcrumb: null },
   },
   {
     path: 'offer/operator/:operatorType/create',
@@ -26,10 +25,7 @@ const routes: Routes = [
           import('./topup-headtitle/topup-headtitle.module').then(
             (m) => m.TopupHeadtitleModule
           ),
-        data: {
-          breadcrumb: 'Bundle Configuration',
-          breadcrumbParent: 'Recharge Configuration',
-        },
+        data: { breadcrumb: 'Topup' },
       },
       {
         path: 'operator-configuration',
@@ -37,10 +33,7 @@ const routes: Routes = [
           import('./operator-configuration/operator-configuration.module').then(
             (m) => m.OperatorConfigurationModule
           ),
-        data: {
-          breadcrumb: 'Operator Configuration',
-          breadcrumbParent: 'Recharge Configuration',
-        },
+        data: { breadcrumb: 'Topup' },
       },
     ],
   },

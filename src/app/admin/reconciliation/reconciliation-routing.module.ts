@@ -35,7 +35,6 @@ const routes: Routes = [
   {
     path: 'aggregator-transaction',
     component: AggregatorTransactionReportComponent,
-    data: { breadcrumb: 'Aggregator Transaction' },
   },
   {
     path: 'aggregator-transaction-summary',
@@ -48,7 +47,6 @@ const routes: Routes = [
   {
     path: 'settlement',
     component: SettlementComponent,
-    data: { breadcrumb: 'Settlement' },
   },
   {
     path: 'settlement/create',
@@ -58,6 +56,7 @@ const routes: Routes = [
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
+  exports: [RouterModule]
 })
-export class ReconciliationRoutingModule {}
+export class ReconciliationRoutingModule { }
+

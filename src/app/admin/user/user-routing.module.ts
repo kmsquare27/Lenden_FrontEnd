@@ -11,32 +11,33 @@ const routes: Routes = [
   {
     path: '',
     component: UserManagementComponent,
-    data: { breadcrumb: 'Admin User Management' },
+    data: { breadcrumb: 'List' },
   },
   {
     path: 'create',
     component: UserFormComponent,
+    data: { breadcrumb: 'Create' },
   },
   {
     path: 'edit/:id',
     component: UserFormComponent,
+    data: { breadcrumb: 'Edit' },
   },
   {
     path: 'edit/:id/role',
     component: UserRoleFormComponent,
+    data: { breadcrumb: 'Roles' },
   },
   {
     path: 'details/:id',
     component: UserDetailsComponent,
+    data: { breadcrumb: 'Details' },
   },
-  {
-    path: 'device/list',
-    component: DevicelistComponent,
-    data: { breadcrumb: 'Device Control', breadcrumbParent: 'System Settings' },
-  },
+  { path: 'device/list', component: DevicelistComponent },
   {
     path: 'profile',
     component: UserProfileComponent,
+    data: { breadcrumb: 'Profile' },
   },
   { path: '**', redirectTo: '' },
 ];

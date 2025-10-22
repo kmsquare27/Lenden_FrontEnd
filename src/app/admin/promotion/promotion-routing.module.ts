@@ -5,20 +5,18 @@ import { PromotionListComponent } from './promotion-list/promotion-list.componen
 import { BannerFormComponent } from './banner-form/banner-form.component';
 import { BannerDetailsComponent } from './banner-details/banner-details.component';
 
-const routes: Routes = [
-  {
-    path: '',
-    component: PromotionListComponent,
-    data: { breadcrumb: 'Promotional Banner' },
-  },
-  { path: 'create', component: BannerFormComponent },
-  { path: 'edit/:id', component: BannerFormComponent },
-  { path: 'details/:id', component: BannerDetailsComponent },
-];
+const routes:Routes = [
+  {path:'', component: PromotionListComponent},
+  {path:'create', component: BannerFormComponent},
+  {path:'edit/:id', component: BannerFormComponent},
+  {path:'details/:id', component: BannerDetailsComponent},
+]
 
 @NgModule({
   declarations: [],
-  imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule],
+  imports: [
+    RouterModule.forChild(routes)
+  ],
+  exports:[RouterModule]
 })
-export class PromotionRoutingModule {}
+export class PromotionRoutingModule { }

@@ -6,7 +6,6 @@ export const MULTI_WALLET_CHARGE_CONFIG_ROUTES = [
   {
     path: 'charge-config',
     component: MultiWalletChargeConfigListComponent,
-    data: { breadcrumb: 'Charge Config' },
   },
   {
     path: 'charge-config/create',
