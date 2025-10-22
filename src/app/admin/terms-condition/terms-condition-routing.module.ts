@@ -6,20 +6,21 @@ import { TermsConditionListComponent } from './terms-condition-list/terms-condit
 const routes: Routes = [
   {
     path: '',
-    component: TermsConditionListComponent
+    component: TermsConditionListComponent,
+    data: { breadcrumb: 'Terms & Condition' },
   },
   {
     path: 'create',
-    component: TermsConditionFormComponent
+    component: TermsConditionFormComponent,
   },
   {
     path: 'edit/:instructionCode/:userType',
-    component: TermsConditionFormComponent
-  }
+    component: TermsConditionFormComponent,
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class TermsConditionRoutingModule { }
+export class TermsConditionRoutingModule {}

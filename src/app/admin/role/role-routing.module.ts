@@ -10,6 +10,7 @@ const routes: Routes = [
     component: RoleListComponent,
     data: {
       defaultSort: 'id,' + ASC,
+      breadcrumb: 'Role Management',
     },
   },
   {
