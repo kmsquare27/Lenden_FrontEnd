@@ -8,14 +8,18 @@ const routes: Routes = [
   {
     path: '',
     component: MakerCheckerRequestListComponent,
-    data: { breadcrumb: null },
+    data: { breadcrumb: 'Pending Actions' },
   },
   {
     path: 'rejected',
     component: MakerCheckerRejectListComponent,
-    data: { breadcrumb: null },
+    data: { breadcrumb: 'Rejected Actions' },
   },
-  { path: 'approved', component: MakerCheckerApprovedListComponent },
+  {
+    path: 'approved',
+    component: MakerCheckerApprovedListComponent,
+    data: { breadcrumb: 'Approved Actions' },
+  },
 ];
 
 @NgModule({

@@ -11,21 +11,51 @@ const routes: Routes = [
   {
     path: 'merchant',
     component: SettlementMerchantListComponent,
+    data: {
+      breadcrumb: 'Merchant Settlement',
+      breadcrumbParent: 'Transaction Configuration',
+    },
   },
   {
     path: 'merchant/:settlementApprovedStatus',
     component: SettlementMerchantListComponent,
+    data: {
+      breadcrumb: 'Settlement',
+      breadcrumbParent: 'Developer Settings',
+    },
   },
   {
     path: 'aggregator',
     component: SettlementAggregatorListComponent,
+    data: {
+      breadcrumb: 'Aggregator Settlement',
+      breadcrumbParent: 'Transaction Configuration',
+    },
   },
   {
     path: 'refundable',
     component: DisputeTransactionComponent,
+    data: {
+      breadcrumb: 'Disputes Transactions',
+      breadcrumbParent: 'Transaction Configuration',
+    },
   },
-  { path: 'pendingSettlement', component: PendingSettlementComponent },
-  { path: 'dispute-details/:id', component: DisputeDetailsComponent },
+  {
+    path: 'pendingSettlement',
+    component: PendingSettlementComponent,
+    data: {
+      breadcrumb: 'Reverse Transactions',
+      breadcrumbParent: 'Transaction Configuration',
+    },
+  },
+  {
+    path: 'dispute-details/:id',
+    component: DisputeDetailsComponent,
+    data: {
+      breadcrumb: null,
+      breadcrumbParent: 'Transaction Configuration',
+    },
+  },
 ];
 
 @NgModule({
