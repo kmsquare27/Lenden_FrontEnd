@@ -38,6 +38,10 @@ export class CategoryService {
     return this.http.get<any[]>(`${this.resourceUrl}/all?${options}`);
   }
 
+  list(): Observable<any> {
+    return this.http.get<any>(`${this.resourceUrl}/list`);
+  }
+
   // delete(id: number): Observable<any> {
   //   return this.http.delete<any>(`${this.resourceUrl}/${id}`);
   // }

@@ -1,55 +1,32 @@
 <div class="p-4">
-    <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
-        <div class="field">
-            <label for="categoryName" class="block text-sm font-medium mb-2">
-                Category Name <span class="text-red-500">*</span>
-            </label>
-            <input
-                pInputText
-                id="categoryName"
-                formControlName="categoryName"
-                placeholder="Enter category name"
-                class="w-full"
-                [class.ng-invalid]="categoryForm.get('categoryName')?.invalid && categoryForm.get('categoryName')?.touched"
-            />
-            <small
-                class="p-error block mt-1"
-                *ngIf="getFieldError('categoryName')"
-            >
-                {{ getFieldError('categoryName') }}
-            </small>
-        </div>
+  <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+    <div class="field">
+      <label for="categoryName" class="block text-sm font-medium mb-2">
+        Category Name <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="categoryName" formControlName="categoryName"
+        placeholder="Enter category name" class="w-full"
+        [class.ng-invalid]="categoryForm.get('categoryName')?.invalid && categoryForm.get('categoryName')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('categoryName')">
+        {{ getFieldError('categoryName') }}
+      </small>
+    </div>
 
-        <div class="field" *ngIf="isEditMode">
-            <label for="categoryCode" class="block text-sm font-medium mb-2">
-                Category Code
-            </label>
-            <input
-                pInputText
-                id="categoryCode"
-                formControlName="categoryCode"
-                placeholder="Enter category code"
-                class="w-full"
-            />
-        </div>
+    <div class="field" *ngIf="isEditMode">
+      <label for="categoryCode" class="block text-sm font-medium mb-2">
+        Category Code
+      </label>
+      <input pInputText id="categoryCode" formControlName="categoryCode"
+        placeholder="Enter category code" class="w-full" />
+    </div>
 
-        <div class="flex justify-end gap-2 mt-4">
-            <button
-                pButton
-                type="button"
-                label="Cancel"
-                class="p-button-outlined p-button-secondary"
-                (click)="onCancel()"
-                [disabled]="isSubmitting"
-            ></button>
-            <button
-                pButton
-                type="submit"
-                [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
-                class="p-button-primary"
-                [disabled]="categoryForm.invalid || isSubmitting"
-                [loading]="isSubmitting"
-            ></button>
-        </div>
-    </form>
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary"
+        (click)="onCancel()" [disabled]="isSubmitting"></button>
+      <button pButton type="submit"
+        [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
+        class="p-button-primary" [disabled]="categoryForm.invalid || isSubmitting"
+        [loading]="isSubmitting"></button>
+    </div>
+  </form>
 </div>
