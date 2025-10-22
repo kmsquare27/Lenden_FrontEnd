@@ -96,10 +96,6 @@ export const CUSTOMER_ROUTES = [
     component: CustomerFeedbackListComponent,
   },
   {
-    path: 'activity-log/list',
-    component: CustomerActivityLogComponent,
-  },
-  {
     path: 'details/:mobile',
     component: CustomerDetailsComponent,
   },
