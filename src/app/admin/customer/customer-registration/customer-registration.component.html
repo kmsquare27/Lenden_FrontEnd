@@ -273,7 +273,7 @@
               <label for="occupation">Occupation <span class="text-red-400">*</span></label>
 
               <p-dropdown id="occupation" formControlName="occupation"
-                [options]="dropdownOptions.OCCUPATION" optionLabel="value" optionValue="key"
+                [options]="dropdownOptions.OCCUPATION" optionLabel="value" optionValue="key" [filter]="true"
                 placeholder="Select Occupation"></p-dropdown>
               <span *ngIf="
                   basicInfoForm.controls['occupation'].touched &&
@@ -357,7 +357,7 @@
                   Present District <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown [options]="districtOptions" optionLabel="label"
-                  formControlName="presentDistrict" [placeholder]="'Select District'"
+                  formControlName="presentDistrict" [placeholder]="'Select District'" [filter]="true"
                   [showClear]="true" styleClass="w-full" (onChange)="onPresentDistrictChange()"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -380,7 +380,7 @@
                 <label class="block text-gray-700 text-sm font-semibold mb-2">
                   Present Thana <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown [options]="presentThanaOptions" optionLabel="label" optionValue="value"
+                <p-dropdown [options]="presentThanaOptions" optionLabel="label" optionValue="value" [filter]="true"
                   formControlName="presentThana" [placeholder]="'Select Present Thana'"
                   [showClear]="true" styleClass="w-full" (onChange)="onPresentThanaChange()"
                   [ngClass]="{
@@ -402,7 +402,7 @@
                 <label class="block text-gray-700 text-sm font-semibold mb-2">
                   Postal Code <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown [options]="presentPostOfficeOptions" optionLabel="value"
+                <p-dropdown [options]="presentPostOfficeOptions" optionLabel="value" [filter]="true"
                   formControlName="presentPostalcode" [placeholder]="'Select Postal Code'"
                   [showClear]="true" styleClass="w-full" [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -454,7 +454,7 @@
                   Permanent District <span class="text-red-500">*</span>
                 </label>
                 <p-dropdown [options]="districtOptions" optionLabel="label"
-                  formControlName="permanentDistrict" [placeholder]="'Select District'"
+                  formControlName="permanentDistrict" [placeholder]="'Select District'" [filter]="true"
                   [showClear]="true" styleClass="w-full" (onChange)="onPermanentDistrictChange()"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
@@ -477,7 +477,7 @@
                 <label class="block text-gray-700 text-sm font-semibold mb-2">
                   Permanent Thana <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown [options]="permanentThanaOptions" optionLabel="label"
+                <p-dropdown [options]="permanentThanaOptions" optionLabel="label" [filter]="true"
                   optionValue="value" formControlName="permanentThana"
                   [placeholder]="'Select Permanent Thana'" [showClear]="true" styleClass="w-full"
                   (onChange)="onPermanentThanaChange()" [ngClass]="{
@@ -501,7 +501,7 @@
                 <label class="block text-gray-700 text-sm font-semibold mb-2">
                   Postal Code <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown [options]="permanentPostOfficeOptions" optionLabel="value"
+                <p-dropdown [options]="permanentPostOfficeOptions" optionLabel="value" [filter]="true"
                   formControlName="permanentPostalcode" [placeholder]="'Select Postal Code'"
                   [showClear]="true" styleClass="w-full" [ngClass]="{
                     'ng-invalid ng-dirty':
