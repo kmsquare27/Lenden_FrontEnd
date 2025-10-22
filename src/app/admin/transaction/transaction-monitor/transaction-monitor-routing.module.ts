@@ -9,12 +9,18 @@ const routes: Routes = [
   {
     path: 'users/transaction-history',
     component: TransactionListComponent,
-    data: { breadcrumb: 'Transaction History' },
+    data: {
+      breadcrumb: 'Transaction History',
+      breadcrumbParent: 'Transaction Configuration',
+    },
   },
   {
     path: 'dashboard',
     component: TransactionMonitorDashboardComponent,
-    data: { breadcrumb: 'Transaction Dashboard' },
+    data: {
+      breadcrumb: 'Transaction Dashboard',
+      breadcrumbParent: 'Transaction Configuration',
+    },
   },
   {
     path: 'details/:id',
