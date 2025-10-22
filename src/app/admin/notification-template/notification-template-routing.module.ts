@@ -16,6 +16,7 @@ const routes: Routes = [
   {
     path: 'type/:type',
     component: NotificationTemplateListComponent,
+    data: { breadcrumb: 'Instant', breadcrumbParent: 'Developer Settings' },
   },
   {
     path: 'type/:type/create',
@@ -28,6 +29,7 @@ const routes: Routes = [
   {
     path: 'push-notification',
     component: PushNotificationListComponent,
+    data: { breadcrumb: 'Push' },
   },
   {
     path: 'push-notification/create',
@@ -40,6 +42,7 @@ const routes: Routes = [
   {
     path: 'push-configure',
     component: PushNotificationConfigListComponent,
+    data: { breadcrumb: 'Push-Notification Config' },
   },
   {
     path: 'push-configure/create',
@@ -49,10 +52,15 @@ const routes: Routes = [
     path: 'push-configure/edit/:id',
     component: PushNotificationConfigFormComponent,
   },
-  { path: 'SMS-history', component: SMSHistoryComponent },
+  {
+    path: 'SMS-history',
+    component: SMSHistoryComponent,
+    data: { breadcrumb: 'SMS history' },
+  },
   {
     path: 'push-notification/config/list',
     component: NotificationConfigListComponent,
+    data: { breadcrumb: 'Generic Notification Config' },
   },
   {
     path: 'push-notification/config/create',

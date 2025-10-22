@@ -1,10 +1,26 @@
-import { Component, OnInit, OnDestroy, ViewEncapsulation, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ViewEncapsulation,
+  ViewChild,
+  ElementRef,
+  AfterViewInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { CustomerCareService } from '../customer-care.service';
 import { Subject, takeUntil } from 'rxjs';
-import { UserDetailsData, UserDetailsResponse } from './user-details-response.interface';
-import { AccountStatus, KYCStatus, USER_STATUS, UserType } from 'src/app/shared/common/common.constant';
+import {
+  UserDetailsData,
+  UserDetailsResponse,
+} from './user-details-response.interface';
+import {
+  AccountStatus,
+  KYCStatus,
+  USER_STATUS,
+  UserType,
+} from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { format, isAfter } from 'date-fns';
 
@@ -12,7 +28,7 @@ import { format, isAfter } from 'date-fns';
   selector: 'app-user-details',
   templateUrl: './user-details.component.html',
   styleUrls: ['./user-details.component.scss'],
-  encapsulation: ViewEncapsulation.None
+  encapsulation: ViewEncapsulation.None,
 })
 export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('tabContainer') tabContainer!: ElementRef<HTMLDivElement>;
@@ -56,18 +72,35 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     { id: 'kyc-info', title: 'KYC Info', content: 'kyc-info' },
     { id: 'profile-limit', title: 'Profile Limit', content: 'profile-limit' },
     { id: 'device-info', title: 'Device Info', content: 'device-info' },
-    { id: 'transaction-history', title: 'Transaction History', content: 'transaction-history' },
-    { id: 'operator-activity', title: 'Operator Activity', content: 'operator-activity' },
+    {
+      id: 'transaction-history',
+      title: 'Transaction History',
+      content: 'transaction-history',
+    },
+    {
+      id: 'operator-activity',
+      title: 'Operator Activity',
+      content: 'operator-activity',
+    },
     { id: 'complain-info', title: 'Complain Info', content: 'complain-info' },
     // { id: 'tokenization-info', title: 'Tokenization Info', content: 'tokenization-info' },
     { id: 'block-status', title: 'Block Status', content: 'block-status' },
     { id: 'audit-log', title: 'Audit Log', content: 'audit-log' },
-    { id: 'reset-pin-history', title: 'Reset PIN History', content: 'reset-pin-history' },
+    {
+      id: 'reset-pin-history',
+      title: 'Reset PIN History',
+      content: 'reset-pin-history',
+    },
   ];
 
   // Keep the old activeTab for backward compatibility with existing tab components
   get activeTab(): string {
     return this.scrollableTabs[this.activeIndex]?.content || 'details';
+  }
+
+  // Getter for userDetails to maintain compatibility with template
+  get userDetails(): UserDetailsData {
+    return this.userDetailsData;
   }
 
   // Getter for formatted balance button label with fixed width
@@ -79,8 +112,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   get isEligibleToShowBalance(): boolean {
-    return !!(this.userDetailsData?.basicInformation &&
-           this.userDetailsData?.basicInformation?.userLevel === KYCStatus.KYC_APPROVED);
+    return !!(
+      this.userDetailsData?.basicInformation &&
+      this.userDetailsData?.basicInformation?.userLevel ===
+        KYCStatus.KYC_APPROVED
+    );
   }
 
   // Format balance with comma separation and two decimal places using Angular DecimalPipe
@@ -99,13 +135,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   ) {}
 
   ngOnInit(): void {
-    this.route.params
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(params => {
-        this.userId = params['userIdentity'];
-        // this.userType = params['type'];
-        this.loadUserDetails();
-      });
+    this.route.params.pipe(takeUntil(this.unsubscribe$)).subscribe((params) => {
+      this.userId = params['userIdentity'];
+      // this.userType = params['type'];
+      this.loadUserDetails();
+    });
 
     // Initialize the first tab as active
     this.activeIndex = 0;
@@ -128,7 +162,10 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     // Add scroll listener to update scroll buttons on scroll
     if (this.tabContainer) {
       this.scrollListener = () => this.updateScrollButtons();
-      this.tabContainer.nativeElement.addEventListener('scroll', this.scrollListener);
+      this.tabContainer.nativeElement.addEventListener(
+        'scroll',
+        this.scrollListener
+      );
     }
   }
 
@@ -140,7 +177,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     // Clear all scroll-related timeouts
-    this.scrollTimeouts.forEach(timeout => clearTimeout(timeout));
+    this.scrollTimeouts.forEach((timeout) => clearTimeout(timeout));
     this.scrollTimeouts.clear();
 
     // Remove event listeners
@@ -148,7 +185,10 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       window.removeEventListener('resize', this.resizeListener);
     }
     if (this.scrollListener && this.tabContainer) {
-      this.tabContainer.nativeElement.removeEventListener('scroll', this.scrollListener);
+      this.tabContainer.nativeElement.removeEventListener(
+        'scroll',
+        this.scrollListener
+      );
     }
 
     // Clear the cached balance data for this user
@@ -194,15 +234,16 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
   loadUserDetails(): void {
     this.isLoading = true;
-    this.customerCareService.getUserDetails(this.userId)
+    this.customerCareService
+      .getUserDetails(this.userId)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response: UserDetailsResponse) => {
           if (response && response.responseCode === 'S100000') {
-            this.userDetailsData = response.data || {} as UserDetailsData;
+            this.userDetailsData = response.data || ({} as UserDetailsData);
           }
           this.isLoading = false;
-          if (this.userDetailsData.userType !== undefined){
+          if (this.userDetailsData.userType !== undefined) {
             this.userType = UserType[this.userDetailsData.userType] || '';
           }
 
@@ -217,12 +258,12 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
           // Update scroll buttons even on error
           const timeout = setTimeout(() => this.updateScrollButtons(), 100);
           this.scrollTimeouts.add(timeout);
-        }
+        },
       });
   }
 
   setActiveTab(tabId: string): void {
-    const tabIndex = this.scrollableTabs.findIndex(tab => tab.id === tabId);
+    const tabIndex = this.scrollableTabs.findIndex((tab) => tab.id === tabId);
     if (tabIndex >= 0) {
       this.activeIndex = tabIndex;
       this.scrollActiveTabIntoView();
@@ -241,12 +282,19 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   private scrollActiveTabIntoView(): void {
     const timeout = setTimeout(() => {
       const buttons = document.querySelectorAll('button');
-      const activeButton = Array.from(buttons).find(btn =>
-        btn.classList.contains('bg-blue-500') || btn.textContent?.trim() === this.scrollableTabs[this.activeIndex]?.title
+      const activeButton = Array.from(buttons).find(
+        (btn) =>
+          btn.classList.contains('bg-blue-500') ||
+          btn.textContent?.trim() ===
+            this.scrollableTabs[this.activeIndex]?.title
       );
 
       if (activeButton) {
-        activeButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        activeButton.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+          inline: 'center',
+        });
       }
     }, 100);
     this.scrollTimeouts.add(timeout);
@@ -258,7 +306,9 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     if (!this.isEligibleToShowBalance) {
-      this.alertService.showWarningMessage('Balance information is available only for KYC Approved users.');
+      this.alertService.showWarningMessage(
+        'Balance information is available only for KYC Approved users.'
+      );
       return;
     }
 
@@ -273,7 +323,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       this.customerCareService
         .getUserBalance(this.userId)
         .pipe(takeUntil(this.unsubscribe$))
-        .subscribe(response => {
+        .subscribe((response) => {
           if (response && response.responseCode == 'S100000') {
             this.balanceAmount = response.data?.cbsAccountBalance || '0.00';
             // Also store wallet balances for later use
@@ -305,8 +355,12 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   get suspendButtonLabel(): string {
-    if (this.userDetailsData?.basicInformation &&
-      [this.accountStatus.ACCOUNT_CLOSED].includes(this.userDetailsData.basicInformation.accountStatus)) {
+    if (
+      this.userDetailsData?.basicInformation &&
+      [this.accountStatus.ACCOUNT_CLOSED].includes(
+        this.userDetailsData.basicInformation.accountStatus
+      )
+    ) {
       return 'Activate Account';
     }
 
@@ -320,18 +374,22 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.isSubmittingSuspend = true;
 
-    const newStatus = this.userDetailsData?.basicInformation &&
-    this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_CLOSED ?
-    this.accountStatus.ACTIVE : this.accountStatus.ACCOUNT_CLOSED;
+    const newStatus =
+      this.userDetailsData?.basicInformation &&
+      this.userDetailsData.basicInformation.accountStatus ===
+        this.accountStatus.ACCOUNT_CLOSED
+        ? this.accountStatus.ACTIVE
+        : this.accountStatus.ACCOUNT_CLOSED;
 
-    const action = newStatus === this.accountStatus.ACTIVE ? 'ACTIVATE' : 'SUSPEND';
+    const action =
+      newStatus === this.accountStatus.ACTIVE ? 'ACTIVATE' : 'SUSPEND';
     // Prepare data for temp request service
     const data = {
       userIdentity: this.userId,
       accountStatus: newStatus,
       action: action,
       reason: this.suspendReason.trim(),
-      actionDate: new Date().toISOString()
+      actionDate: new Date().toISOString(),
     };
 
     const displayData = JSON.stringify({
@@ -339,28 +397,42 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       accountStatus: newStatus,
       action: action,
       reason: this.suspendReason.trim(),
-      actionDate: new Date().toISOString()
+      actionDate: new Date().toISOString(),
     });
 
-    const remarksDetails = 'User Account ' + (newStatus === this.accountStatus.ACTIVE ? 'Activation' : 'Suspension') + ' | User: ' + this.userId + ' | Reason: ' + this.suspendReason.trim() + ' | Timestamp: ' + new Date().toISOString();
+    const remarksDetails =
+      'User Account ' +
+      (newStatus === this.accountStatus.ACTIVE ? 'Activation' : 'Suspension') +
+      ' | User: ' +
+      this.userId +
+      ' | Reason: ' +
+      this.suspendReason.trim() +
+      ' | Timestamp: ' +
+      new Date().toISOString();
 
-    this.customerCareService.updateUserAccountStatus(this.userId, data, displayData, remarksDetails)
+    this.customerCareService
+      .updateUserAccountStatus(this.userId, data, displayData, remarksDetails)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
           if (response && response.body?.responseCode === 'S100000') {
-            this.alertService.showSuccessMessage(`Account ${action} request submitted successfully`);
+            this.alertService.showSuccessMessage(
+              `Account ${action} request submitted successfully`
+            );
             this.showSuspendDialog = false;
             this.suspendReason = '';
           } else {
-            this.alertService.showResponseAlert(response?.body?.responseCode || 'E000106', response?.body?.responseMessage);
+            this.alertService.showResponseAlert(
+              response?.body?.responseCode || 'E000106',
+              response?.body?.responseMessage
+            );
           }
           this.isSubmittingSuspend = false;
         },
         error: (err) => {
           console.error('Error updating account status:', err);
           this.isSubmittingSuspend = false;
-        }
+        },
       });
   }
 
@@ -370,10 +442,13 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   changeStatus(): void {
-    const notEligibleToChangeStatus = !this.isAccountBlocked() && this.isAccountSuspended();
+    const notEligibleToChangeStatus =
+      !this.isAccountBlocked() && this.isAccountSuspended();
 
     if (notEligibleToChangeStatus) {
-      this.alertService.showWarningMessage('Cannot change status of an account that is suspended. Please activate the account first.');
+      this.alertService.showWarningMessage(
+        'Cannot change status of an account that is suspended. Please activate the account first.'
+      );
       return;
     }
 
@@ -399,13 +474,19 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   isAccountBlocked(): boolean {
-    return !!(this.userDetailsData?.basicInformation &&
-           this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_TEMPORARY_BLOCK);
+    return !!(
+      this.userDetailsData?.basicInformation &&
+      this.userDetailsData.basicInformation.accountStatus ===
+        this.accountStatus.ACCOUNT_TEMPORARY_BLOCK
+    );
   }
 
   isAccountSuspended(): boolean {
-    return !!(this.userDetailsData?.basicInformation &&
-           this.userDetailsData.basicInformation.accountStatus === this.accountStatus.ACCOUNT_CLOSED);
+    return !!(
+      this.userDetailsData?.basicInformation &&
+      this.userDetailsData.basicInformation.accountStatus ===
+        this.accountStatus.ACCOUNT_CLOSED
+    );
   }
 
   onChangeStatusDialogSubmit(): void {
@@ -415,7 +496,9 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     if (!this.isAccountBlocked() && !this.unblockDate) {
-      this.alertService.showErrorMessage('Unlock date is required for blocking account');
+      this.alertService.showErrorMessage(
+        'Unlock date is required for blocking account'
+      );
       return;
     }
 
@@ -433,7 +516,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.isSubmittingChangeStatus = true;
 
     const payload: any = {
-      reason: this.changeStatusReason.trim()
+      reason: this.changeStatusReason.trim(),
     };
 
     // Add unblock date only for blocking
@@ -446,43 +529,64 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
       userIdentity: this.userId,
       reason: this.changeStatusReason.trim(),
       actionDate: new Date().toISOString(),
-      ...(payload.unblockDate && { unblockDate: payload.unblockDate })
+      ...(payload.unblockDate && { unblockDate: payload.unblockDate }),
     };
 
     const displayData = JSON.stringify({
       userIdentity: this.userId,
       action: this.isAccountBlocked() ? 'Unblock User' : 'Block User',
       reason: this.changeStatusReason.trim(),
-      ...(payload.unblockDate && { unblockDate: payload.unblockDate })
+      ...(payload.unblockDate && { unblockDate: payload.unblockDate }),
     });
 
-
-    const remarksDetails = 'User Account ' + (this.isAccountBlocked() ? 'Unblocking' : 'Blocking') + ' | Reason: ' + this.changeStatusReason.trim() + (payload.unblockDate ? ' | Unlock Date: ' + payload.unblockDate : '') + ' | Timestamp: ' + new Date().toISOString();
-
+    const remarksDetails =
+      'User Account ' +
+      (this.isAccountBlocked() ? 'Unblocking' : 'Blocking') +
+      ' | Reason: ' +
+      this.changeStatusReason.trim() +
+      (payload.unblockDate ? ' | Unlock Date: ' + payload.unblockDate : '') +
+      ' | Timestamp: ' +
+      new Date().toISOString();
 
     const apiCall = this.isAccountBlocked()
-      ? this.customerCareService.unblockUser(this.userId, data, displayData, remarksDetails)
-      : this.customerCareService.blockUser(this.userId, data, displayData, remarksDetails);
+      ? this.customerCareService.unblockUser(
+          this.userId,
+          data,
+          displayData,
+          remarksDetails
+        )
+      : this.customerCareService.blockUser(
+          this.userId,
+          data,
+          displayData,
+          remarksDetails
+        );
 
-    apiCall.pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (response) => {
-          if (response && response.body.responseCode === 'S100000') {
-            const actionText = this.isAccountBlocked() ? 'unblocking' : 'blocking';
-            this.alertService.showSuccessMessage(`Account ${actionText} request submitted successfully`);
-            this.showChangeStatusDialog = false;
-            this.changeStatusReason = '';
-            this.unblockDate = null;
-          } else {
-            this.alertService.showResponseAlert(response?.body.responseCode || 'E000106', response?.body.responseMessage);
-          }
-          this.isSubmittingChangeStatus = false;
-        },
-        error: (err) => {
-          console.error('Error updating account status:', err);
-          this.isSubmittingChangeStatus = false;
+    apiCall.pipe(takeUntil(this.unsubscribe$)).subscribe({
+      next: (response) => {
+        if (response && response.body.responseCode === 'S100000') {
+          const actionText = this.isAccountBlocked()
+            ? 'unblocking'
+            : 'blocking';
+          this.alertService.showSuccessMessage(
+            `Account ${actionText} request submitted successfully`
+          );
+          this.showChangeStatusDialog = false;
+          this.changeStatusReason = '';
+          this.unblockDate = null;
+        } else {
+          this.alertService.showResponseAlert(
+            response?.body.responseCode || 'E000106',
+            response?.body.responseMessage
+          );
         }
-      });
+        this.isSubmittingChangeStatus = false;
+      },
+      error: (err) => {
+        console.error('Error updating account status:', err);
+        this.isSubmittingChangeStatus = false;
+      },
+    });
   }
 
   onChangeStatusDialogCancel(): void {
@@ -493,7 +597,9 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
 
   showWalletBalances(): void {
     if (!this.isEligibleToShowBalance) {
-      this.alertService.showWarningMessage('Wallet balance information is available only for KYC Approved users.');
+      this.alertService.showWarningMessage(
+        'Wallet balance information is available only for KYC Approved users.'
+      );
       return;
     }
 
@@ -506,7 +612,8 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     // Otherwise, fetch the data
     this.showWalletBalancesModal = true;
 
-    this.customerCareService.getUserBalance(this.userId)
+    this.customerCareService
+      .getUserBalance(this.userId)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
@@ -518,7 +625,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
         },
         error: (err) => {
           console.error('Error fetching wallet balances:', err);
-        }
+        },
       });
   }
 
@@ -551,8 +658,8 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.tabContainer) {
       const container = this.tabContainer.nativeElement;
       this.canScrollLeft = container.scrollLeft > 0;
-      this.canScrollRight = container.scrollLeft < (container.scrollWidth - container.clientWidth);
+      this.canScrollRight =
+        container.scrollLeft < container.scrollWidth - container.clientWidth;
     }
   }
-
 }

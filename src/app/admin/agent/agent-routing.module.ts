@@ -7,15 +7,30 @@ import { PendingAgentComponent } from './pending-agent/pending-agent.component';
 import { AllAgentComponent } from './all-agent/all-agent.component';
 
 const routes: Routes = [
-  { path: 'registration', component: AgentRegistrationComponent },
+  {
+    path: 'registration',
+    component: AgentRegistrationComponent,
+    data: { breadcrumb: 'Agent Onboarding' },
+  },
   {
     path: 'details/:mobile/edit',
     component: AgentRegistrationComponent,
   },
-  { path: 'details/:mobile', component: AgentDetailsComponent },
-  { path: 'all', component: AllAgentComponent },
+  {
+    path: 'details/:mobile',
+    component: AgentDetailsComponent,
+  },
+  {
+    path: 'all',
+    component: AllAgentComponent,
+    data: { breadcrumb: 'All Agent' },
+  },
   // { path: 'approved', component: ApprovedAgentComponent },
-  { path: 'pending', component: PendingAgentComponent },
+  {
+    path: 'pending',
+    component: PendingAgentComponent,
+    data: { breadcrumb: 'Pending Agents' },
+  },
 ];
 
 @NgModule({

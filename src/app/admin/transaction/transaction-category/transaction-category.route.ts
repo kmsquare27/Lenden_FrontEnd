@@ -1,6 +1,6 @@
-import { TransactionCategoryFormComponent } from "./transaction-category-form/transaction-category-form.component";
-import { TransactionCategoryListComponent } from "./transaction-category-list/transaction-category-list.component";
-import { ASC } from "src/app/config/navigation.constants";
+import { TransactionCategoryFormComponent } from './transaction-category-form/transaction-category-form.component';
+import { TransactionCategoryListComponent } from './transaction-category-list/transaction-category-list.component';
+import { ASC } from 'src/app/config/navigation.constants';
 
 export const TRANSACTION_CATEGORY_ROUTES = [
   {
@@ -8,6 +8,7 @@ export const TRANSACTION_CATEGORY_ROUTES = [
     component: TransactionCategoryListComponent,
     data: {
       defaultSort: 'code,' + ASC,
+      breadcrumb: null,
     },
   },
   {
@@ -18,4 +19,4 @@ export const TRANSACTION_CATEGORY_ROUTES = [
     path: 'edit/:code',
     component: TransactionCategoryFormComponent,
   },
-]
+];

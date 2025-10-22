@@ -6,20 +6,21 @@ import { AppConfigListComponent } from './app-config-list/app-config-list.compon
 const routes: Routes = [
   {
     path: '',
-    component: AppConfigListComponent
+    component: AppConfigListComponent,
+    data: { breadcrumb: 'App Configuration' },
   },
   {
     path: 'create',
-    component: AppConfigFormComponent
+    component: AppConfigFormComponent,
   },
   {
     path: 'edit/:id',
-    component: AppConfigFormComponent
-  }
+    component: AppConfigFormComponent,
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AppConfigurationRoutingModule { }
+export class AppConfigurationRoutingModule {}

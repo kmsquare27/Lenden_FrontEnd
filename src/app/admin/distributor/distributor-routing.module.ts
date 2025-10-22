@@ -16,15 +16,30 @@ import { PayoutDetailsComponent } from './payout-details/payout-details.componen
 import { FirstLevelEmoneyListComponent } from './first-level-emoney-list/first-level-emoney-list.component';
 
 const routes: Routes = [
-  { path: 'registration', component: DistributorRegistrationComponent },
+  {
+    path: 'registration',
+    component: DistributorRegistrationComponent,
+    data: { breadcrumb: 'Distributor Onboarding' },
+  },
   {
     path: 'edit/:mobile',
     component: DistributorRegistrationComponent,
   },
-  { path: 'details/:mobile', component: DistributorDetailsComponent },
-  { path: 'all', component: AllDistributorComponent },
+  {
+    path: 'details/:mobile',
+    component: DistributorDetailsComponent,
+  },
+  {
+    path: 'all',
+    component: AllDistributorComponent,
+    data: { breadcrumb: 'All Distributor' },
+  },
   // { path: 'approved', component: ApprovedDistributorComponent },
-  { path: 'pending', component: PendingDistributorComponent },
+  {
+    path: 'pending',
+    component: PendingDistributorComponent,
+    data: { breadcrumb: 'Pending Distributors' },
+  },
   {
     path: 'e-money/request',
     component: CreateEMoneyRequestComponent,
@@ -33,29 +48,41 @@ const routes: Routes = [
   {
     path: 'e-money/all-request-list',
     component: EmoneyAllRequestListComponent,
+    data: { breadcrumb: 'Distributor All lifting Requests' },
   },
   {
     path: 'e-money/first-level/request-list',
     component: FirstLevelEmoneyListComponent,
+    data: { breadcrumb: 'Distributor First Level lifting Request' },
   },
   {
     path: 'e-money/request-pending',
     component: DistributorEmoneyRequestPendingListComponent,
-    data: { breadcrumb: null },
+    data: { breadcrumb: 'Distributor Pending lifting Requests' },
   },
   {
     path: 'payout/request',
     component: CreatePayoutRequestComponent,
-    data: { breadcrumb: null },
+    data: {
+      breadcrumb: 'Create Distributor Refund',
+      breadcrumbParent: 'Refund Management',
+    },
   },
   {
     path: 'payout/all-request-list',
     component: PayoutAllRequestListComponent,
+    data: {
+      breadcrumb: 'Distributor All Refund Request',
+      breadcrumbParent: 'Refund Management',
+    },
   },
   {
     path: 'payout/request-pending',
     component: DistributorPayoutRequestPendingListComponent,
-    data: { breadcrumb: null },
+    data: {
+      breadcrumb: 'Pending Distributor Refund request',
+      breadcrumbParent: 'Refund Management',
+    },
   },
   {
     path: 'e-money/details',
