@@ -1,0 +1,81 @@
+.user-list-header {
+  display: flex;
+  align-items: center;
+  padding: 1rem 0;
+  margin-bottom: 1rem;
+
+  &__title {
+    h3 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #333;
+    }
+  }
+
+  &__action {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      
+      i {
+        font-size: 1rem;
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+.card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+}
+
+.alert {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  
+  &.alert-info {
+    background-color: #e0f2fe;
+    border-left: 4px solid #0284c7;
+    color: #0c4a6e;
+    
+    i {
+      color: #0284c7;
+      font-size: 1.25rem;
+    }
+  }
+}
+
+// Responsive styles
+@media (max-width: 768px) {
+  .user-list-header {
+    flex-direction: column;
+    
+    &__title,
+    &__action {
+      width: 100% !important;
+      text-align: center !important;
+      justify-content: center;
+    }
+
+    &__action {
+      margin-top: 1rem;
+    }
+  }
+}

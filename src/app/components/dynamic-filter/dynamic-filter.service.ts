@@ -2,22 +2,17 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { DropdownOption } from './dynamic-filter.interface';
+import { ApplicationConfigService } from '../../core/config/application-config.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DynamicFilterService {
-  private apiUrl = '/api'; // Update this with your actual API base URL
+  constructor(
+    private http: HttpClient,
+    private applicationConfigService: ApplicationConfigService
+  ) {}
 
-  constructor(private http: HttpClient) {}
-
-  /**
-   * Load dependent dropdown options based on parent field selection
-   * @param reportCode - The report code
-   * @param parameterCode - The parameter code for the dependent field
-   * @param filterKey - The parent field key
-   * @param filterValue - The parent field value
-   */
   getDependentOptions(
     reportCode: string,
     parameterCode: string,
@@ -25,14 +20,15 @@ export class DynamicFilterService {
     filterValue: string
   ): Observable<DropdownOption[]> {
     let params = new HttpParams()
-      .set('reportCode', reportCode)
       .set('parameterCode', parameterCode)
-      .set('filterKey', filterKey)
-      .set('filterValue', filterValue);
+      .set('filterKey', filterValue); // filterKey param contains the selected parent value
 
-    // Update this URL to match your actual API endpoint
-    return this.http.get<any>(`${this.apiUrl}/dynamic-report/dependent-options`, { params }).pipe(
-      map(response => {
+    const url = this.applicationConfigService.getEndpointFor(
+      'report/dynamic-report/dependent-dropdown-option'
+    );
+
+    return this.http.get<any>(url, { params }).pipe(
+      map((response) => {
         if (response.responseCode === 'S100000' && response.data) {
           return response.data;
         }

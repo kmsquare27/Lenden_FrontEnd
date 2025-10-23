@@ -13,7 +13,12 @@ import { WalletBalanceDetailsComponent } from './wallet-balance/wallet-balance-d
 import { SharedModule } from 'src/app/shared/shared.module';
 import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge-transaction-history-list/mobile-recharge-transaction-history-list.component';
 import { BillerAccountStatementComponent } from './biller-account-statement/biller-account-statement.component';
+import { DistributorCommissionReportComponent } from './distributor-commission/distributor-commission-report.component';
 import { DatePipe } from '@angular/common';
+import { DynamicTableModule } from 'src/app/components/dynamic-table/dynamic-table.module';
+import { DynamicFilterModule } from 'src/app/components/dynamic-filter/dynamic-filter.module';
+import { RequestDownloadButtonModule } from 'src/app/components/request-download-button/request-download-button.module';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
 
 @NgModule({
   declarations: [
@@ -25,6 +30,7 @@ import { DatePipe } from '@angular/common';
     WalletBalanceDetailsComponent,
     MobileRechargeTransactionHistoryListComponent,
     BillerAccountStatementComponent,
+    DistributorCommissionReportComponent,
   ],
   imports: [
     CommonModule,
@@ -34,6 +40,10 @@ import { DatePipe } from '@angular/common';
     SharedModule,
     ReactiveFormsModule,
     DatePipe,
+    DynamicTableModule,
+    DynamicFilterModule,
+    RequestDownloadButtonModule,
+    OverlayPanelModule,
   ],
 })
 export class ReportModule {}

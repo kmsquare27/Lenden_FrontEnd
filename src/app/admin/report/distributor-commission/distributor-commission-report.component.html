@@ -1,0 +1,45 @@
+<div class="card">
+  <!-- Header Section -->
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>{{ reportTitle }}</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button
+        class="btn btn-outline-primary mx-2"
+        type="button"
+        (click)="toggleFilterPanel($event)"
+      >
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <app-request-download-button
+        [disabled]="false"
+        [loading]="downloadLoading"
+        (downloadRequest)="onDownloadRequest()"
+      ></app-request-download-button>
+    </div>
+  </section>
+
+  <!-- Info Message -->
+  <div class="alert alert-info mt-3">
+    <i class="pi pi-info-circle"></i>
+    Apply filters and click "Request Download" to generate the report. You will be notified when the report is ready.
+  </div>
+</div>
+
+<!-- Filter Overlay Panel -->
+<p-overlayPanel 
+  #filterPanel 
+  [showCloseIcon]="true" 
+  [style]="{ width: '900px' }"
+  [dismissable]="true"
+>
+  <ng-template pTemplate="content">
+    <app-dynamic-filter
+      [parameters]="filterParameters"
+      [reportCode]="reportCode"
+      (filterApplied)="onFilterApplied($event); filterPanel.hide()"
+      (filterReset)="onFilterReset(); filterPanel.hide()"
+    ></app-dynamic-filter>
+  </ng-template>
+</p-overlayPanel>
