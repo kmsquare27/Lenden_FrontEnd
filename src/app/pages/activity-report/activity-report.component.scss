@@ -1,0 +1,147 @@
+// Activity Report Component Styles
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+.container-fluid {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+// Card styling
+.card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+// Header section
+.user-list-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0;
+  }
+
+  .text-sm {
+    font-size: 0.875rem;
+  }
+
+  .text-gray-500 {
+    color: #6b7280;
+  }
+}
+
+// Button enhancements
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  i {
+    font-size: 0.875rem;
+  }
+}
+
+// Active filters section
+.px-4 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.pb-3 {
+  padding-bottom: 1rem;
+}
+
+.gap-2 {
+  gap: 0.5rem;
+}
+
+// Filter badges
+.bg-blue-50 {
+  background-color: #eff6ff;
+}
+
+.text-blue-700 {
+  color: #1d4ed8;
+}
+
+.border-blue-200 {
+  border-color: #bfdbfe;
+}
+
+// Mock data badge
+.bg-yellow-100 {
+  background-color: #fef3c7;
+}
+
+.text-yellow-800 {
+  color: #92400e;
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .user-list-header {
+    flex-direction: column !important;
+
+    .user-list-header__title,
+    .user-list-header__action {
+      width: 100% !important;
+      text-align: left !important;
+      margin-bottom: 1rem;
+    }
+
+    .user-list-header__action {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+
+      .btn {
+        flex: 1;
+        min-width: 100px;
+      }
+    }
+  }
+}
+
+// Loading spinner animation
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pi-spin {
+  animation: spin 1s linear infinite;
+}
+
+// Overlay panel customization
+::ng-deep {
+  .p-overlaypanel {
+    .p-overlaypanel-content {
+      padding: 1.5rem;
+    }
+  }
+}

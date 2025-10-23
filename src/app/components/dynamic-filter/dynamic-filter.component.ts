@@ -1,0 +1,183 @@
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
+import {
+  DynamicParameter,
+  DropdownOption,
+  FilterValues,
+} from './dynamic-filter.interface';
+import { DynamicFilterService } from './dynamic-filter.service';
+
+@Component({
+  selector: 'app-dynamic-filter',
+  templateUrl: './dynamic-filter.component.html',
+  styleUrls: ['./dynamic-filter.component.scss'],
+})
+export class DynamicFilterComponent implements OnInit, OnChanges {
+  @Input() parameters: DynamicParameter[] = [];
+  @Input() reportCode: string = '';
+  @Output() filterApplied = new EventEmitter<FilterValues>();
+  @Output() filterReset = new EventEmitter<void>();
+
+  filterValues: FilterValues = {};
+  visibleParameters: DynamicParameter[] = [];
+  loadingDependencies: { [key: string]: boolean } = {};
+
+  constructor(private dynamicFilterService: DynamicFilterService) {}
+
+  ngOnInit(): void {
+    this.initializeFilters();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['parameters'] && !changes['parameters'].firstChange) {
+      this.initializeFilters();
+    }
+  }
+
+  initializeFilters(): void {
+    // Sort parameters by order and filter visible ones
+    this.visibleParameters = this.parameters
+      .filter(
+        (p) =>
+          p.isVisible &&
+          p.parameterKey !== 'pageNumber' &&
+          p.parameterKey !== 'pageSize'
+      )
+      .sort((a, b) => a.parameterOrder - b.parameterOrder);
+
+    // Initialize filter values
+    this.visibleParameters.forEach((param) => {
+      if (this.filterValues[param.parameterKey] === undefined) {
+        this.filterValues[param.parameterKey] = null;
+      }
+    });
+  }
+
+  onValueChange(param: DynamicParameter, value: any): void {
+    this.filterValues[param.parameterKey] = value;
+
+    // Handle dependencies - clear and reload dependent fields
+    if (param.hasDropdown) {
+      this.handleDependentFields(param);
+    }
+  }
+
+  handleDependentFields(changedParam: DynamicParameter): void {
+    // Find parameters that depend on the changed parameter
+    const dependentParams = this.visibleParameters.filter(
+      (p) =>
+        p.hasDependency &&
+        p.dependencyParameterCode === changedParam.parameterCode
+    );
+
+    dependentParams.forEach((depParam) => {
+      // Clear the dependent field value
+      this.filterValues[depParam.parameterKey] = null;
+
+      // Clear any fields that depend on this dependent field
+      this.handleDependentFields(depParam);
+
+      // Load new options if parent has a value
+      if (this.filterValues[changedParam.parameterKey]) {
+        this.loadDependentOptions(
+          depParam,
+          changedParam.parameterKey,
+          this.filterValues[changedParam.parameterKey]
+        );
+      } else {
+        // Clear options if parent value is cleared
+        depParam.dropdownOptionDtoList = [];
+      }
+    });
+  }
+
+  loadDependentOptions(
+    param: DynamicParameter,
+    filterKey: string,
+    filterValue: string
+  ): void {
+    this.loadingDependencies[param.parameterKey] = true;
+
+    this.dynamicFilterService
+      .getDependentOptions(
+        this.reportCode,
+        param.parameterCode,
+        filterKey,
+        filterValue
+      )
+      .subscribe({
+        next: (options: DropdownOption[]) => {
+          param.dropdownOptionDtoList = options;
+          this.loadingDependencies[param.parameterKey] = false;
+        },
+        error: (err: any) => {
+          console.error('Error loading dependent options:', err);
+          param.dropdownOptionDtoList = [];
+          this.loadingDependencies[param.parameterKey] = false;
+        },
+      });
+  }
+
+  onApply(): void {
+    // Build query params from filter values, excluding null/undefined values
+    const queryParams: FilterValues = {};
+
+    Object.keys(this.filterValues).forEach((key) => {
+      const value = this.filterValues[key];
+      if (value !== null && value !== undefined && value !== '') {
+        queryParams[key] = value;
+      }
+    });
+
+    this.filterApplied.emit(queryParams);
+  }
+
+  onReset(): void {
+    // Clear all filter values
+    this.filterValues = {};
+    this.visibleParameters.forEach((param) => {
+      this.filterValues[param.parameterKey] = null;
+
+      // Clear dependent dropdown options
+      if (param.hasDependency) {
+        param.dropdownOptionDtoList = [];
+      }
+    });
+
+    this.filterReset.emit();
+  }
+
+  isFieldDisabled(param: DynamicParameter): boolean {
+    // Disable dependent fields if parent value is not selected
+    if (param.hasDependency && param.dependencyParameterCode) {
+      const parentParam = this.visibleParameters.find(
+        (p) => p.parameterCode === param.dependencyParameterCode
+      );
+
+      if (parentParam) {
+        const parentValue = this.filterValues[parentParam.parameterKey];
+        return !parentValue || parentValue === '';
+      }
+    }
+
+    return false;
+  }
+
+  getInputType(dataType: string): string {
+    switch (dataType) {
+      case 'Integer':
+        return 'number';
+      case 'Date':
+        return 'date';
+      default:
+        return 'text';
+    }
+  }
+}
