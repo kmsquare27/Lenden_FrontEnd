@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card min-h-screen">
   <!-- Header Section -->
   <section class="user-list-header col-12 d-flex justify-content-space mb-2">
     <div class="user-list-header__title col-6 text-left">
@@ -20,18 +20,25 @@
     </div>
   </section>
 
-  <!-- Info Message -->
-  <div class="alert alert-info mt-3">
-    <i class="pi pi-info-circle"></i>
-    Apply filters and click "Request Download" to generate the report. You will be notified when the report is ready.
-  </div>
+  <!-- Dynamic Table -->
+  <app-dynamic-table
+    [data]="tableData"
+    [totalItems]="totalItems"
+    [currentPage]="currentPage"
+    [pageSize]="pageSize"
+    [loading]="loading"
+    [config]="tableConfig"
+    (pageChange)="onPageChange($event)"
+    (rowClick)="onRowClick($event)"
+  ></app-dynamic-table>
 </div>
 
 <!-- Filter Overlay Panel -->
-<p-overlayPanel 
-  #filterPanel 
-  [showCloseIcon]="true" 
-  [style]="{ width: '900px' }"
+<p-overlayPanel
+  #filterPanel
+  [showCloseIcon]="true"
+  [style]="{ width: '95vw', maxWidth: '700px' }"
+  styleClass="responsive-overlay"
   [dismissable]="true"
 >
   <ng-template pTemplate="content">

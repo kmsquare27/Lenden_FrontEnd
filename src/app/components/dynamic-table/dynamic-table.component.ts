@@ -8,7 +8,6 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import {
-  DynamicTableResponse,
   DynamicTableColumn,
   DynamicTableConfig,
   PaginationEvent,
@@ -107,7 +106,7 @@ export class DynamicTableComponent implements OnInit, OnChanges {
       /^\d{2}\/\d{2}\/\d{4}/, // MM/DD/YYYY
     ];
 
-    return datePatterns.some((pattern) => pattern.test(value)) && !isNaN(Date.parse(value));
+    return datePatterns.some((pattern) => pattern.test(value)) && !Number.isNaN(Date.parse(value));
   }
 
   /**
@@ -125,24 +124,15 @@ export class DynamicTableComponent implements OnInit, OnChanges {
   }
 
   /**
-   * Handle page change
+   * Handle PrimeNG table page change
    */
-  onPageChange(page: number): void {
-    if (page < 1 || page > this.totalPages) return;
+  onPrimeNgPageChange(event: any): void {
+    // PrimeNG pagination event: { first: number, rows: number }
+    const page = Math.floor(event.first / event.rows) + 1;
+    const pageSize = event.rows;
 
     this.currentPage = page;
-    this.pageChange.emit({
-      page: this.currentPage,
-      pageSize: this.pageSize,
-    });
-  }
-
-  /**
-   * Handle page size change
-   */
-  onPageSizeChange(newPageSize: number): void {
-    this.pageSize = newPageSize;
-    this.currentPage = 1; // Reset to first page
+    this.pageSize = pageSize;
     this.calculateTotalPages();
 
     this.pageChange.emit({
@@ -158,55 +148,4 @@ export class DynamicTableComponent implements OnInit, OnChanges {
     this.rowClick.emit(row);
   }
 
-  /**
-   * Get page numbers for pagination
-   */
-  getPageNumbers(): number[] {
-    const pages: number[] = [];
-    const maxPagesToShow = 5;
-    const halfPages = Math.floor(maxPagesToShow / 2);
-
-    let startPage = Math.max(1, this.currentPage - halfPages);
-    let endPage = Math.min(this.totalPages, startPage + maxPagesToShow - 1);
-
-    if (endPage - startPage < maxPagesToShow - 1) {
-      startPage = Math.max(1, endPage - maxPagesToShow + 1);
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-      pages.push(i);
-    }
-
-    return pages;
-  }
-
-  /**
-   * Check if we should show ellipsis at start
-   */
-  showStartEllipsis(): boolean {
-    const pages = this.getPageNumbers();
-    return pages.length > 0 && pages[0] > 1;
-  }
-
-  /**
-   * Check if we should show ellipsis at end
-   */
-  showEndEllipsis(): boolean {
-    const pages = this.getPageNumbers();
-    return pages.length > 0 && pages[pages.length - 1] < this.totalPages;
-  }
-
-  /**
-   * Get start index for current page
-   */
-  getStartIndex(): number {
-    return (this.currentPage - 1) * this.pageSize + 1;
-  }
-
-  /**
-   * Get end index for current page
-   */
-  getEndIndex(): number {
-    return Math.min(this.currentPage * this.pageSize, this.totalItems);
-  }
 }

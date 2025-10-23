@@ -1,27 +1,26 @@
-// Dynamic Filter Component Styles
-// Using Tailwind CSS for styling, minimal custom styles needed
+// Dynamic Filter Component Styles - PrimeNG
 
 :host {
   display: block;
   width: 100%;
 }
 
-// Custom scrollbar for select elements (optional)
-select {
-  &::-webkit-scrollbar {
-    width: 8px;
+:host ::ng-deep {
+  .p-dropdown,
+  .p-calendar,
+  .p-inputtext {
+    width: 100%;
   }
 
-  &::-webkit-scrollbar-track {
-    background: #f1f1f1;
+  .p-calendar .p-inputtext {
+    width: 100%;
   }
 
-  &::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 4px;
+  .text-red-500 {
+    color: #ef4444;
   }
 
-  &::-webkit-scrollbar-thumb:hover {
-    background: #555;
+  .text-muted {
+    color: #6c757d;
   }
 }

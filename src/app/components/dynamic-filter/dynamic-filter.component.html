@@ -1,13 +1,12 @@
-<div class="w-full p-4">
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-    <!-- Dynamic Filter Fields -->
+<div class="p-fluid">
+  <!-- Non-Date Fields in 2 columns -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" *ngIf="nonDateParameters.length > 0">
     <div
-      *ngFor="let param of visibleParameters"
-      class="flex flex-col"
+      *ngFor="let param of nonDateParameters"
     >
       <label
         [for]="param.parameterKey"
-        class="block text-sm font-medium text-gray-700 mb-1"
+        class="block font-medium mb-2"
       >
         {{ param.parameterDisplayName }}
         <span *ngIf="param.isMandatory" class="text-red-500">*</span>
@@ -15,54 +14,45 @@
 
       <!-- Dropdown Field -->
       <ng-container *ngIf="param.hasDropdown">
-        <select
+        <p-dropdown
           [id]="param.parameterKey"
-          [(ngModel)]="filterValues[param.parameterKey]"
+          [ngModel]="filterValues[param.parameterKey]"
           (ngModelChange)="onValueChange(param, $event)"
+          [options]="param.dropdownOptionDtoList"
+          optionLabel="displayText"
+          optionValue="value"
+          [placeholder]="'Select ' + param.parameterDisplayName"
           [disabled]="isFieldDisabled(param) || loadingDependencies[param.parameterKey]"
-          class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+          [showClear]="true"
+          [filter]="param.dropdownOptionDtoList.length > 5"
+          filterBy="displayText"
+          styleClass="w-full"
         >
-          <option [value]="null">Select {{ param.parameterDisplayName }}</option>
-          <option
-            *ngFor="let option of param.dropdownOptionDtoList"
-            [value]="option.value"
-          >
-            {{ option.displayText }}
-          </option>
-        </select>
+        </p-dropdown>
         
         <!-- Loading indicator for dependent fields -->
-        <span
+        <small
           *ngIf="loadingDependencies[param.parameterKey]"
-          class="text-xs text-gray-500 mt-1"
+          class="text-muted mt-1"
         >
-          Loading options...
-        </span>
+          <i class="pi pi-spin pi-spinner"></i> Loading options...
+        </small>
       </ng-container>
 
       <!-- Input Field -->
       <ng-container *ngIf="!param.hasDropdown">
-        <!-- Date Field -->
-        <input
-          *ngIf="param.parameterDataType === 'Date'"
-          [id]="param.parameterKey"
-          type="date"
-          [(ngModel)]="filterValues[param.parameterKey]"
-          (ngModelChange)="onValueChange(param, $event)"
-          [disabled]="isFieldDisabled(param)"
-          class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
-        />
-
         <!-- Number Field -->
         <input
           *ngIf="param.parameterDataType === 'Integer'"
           [id]="param.parameterKey"
-          type="number"
-          [(ngModel)]="filterValues[param.parameterKey]"
+          type="text"
+          pInputText
+          pKeyFilter="pint"
+          [ngModel]="filterValues[param.parameterKey]"
           (ngModelChange)="onValueChange(param, $event)"
           [disabled]="isFieldDisabled(param)"
           [placeholder]="'Enter ' + param.parameterDisplayName"
-          class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+          class="w-full"
         />
 
         <!-- Text Field -->
@@ -70,29 +60,60 @@
           *ngIf="param.parameterDataType === 'String'"
           [id]="param.parameterKey"
           type="text"
-          [(ngModel)]="filterValues[param.parameterKey]"
+          pInputText
+          [ngModel]="filterValues[param.parameterKey]"
           (ngModelChange)="onValueChange(param, $event)"
           [disabled]="isFieldDisabled(param)"
           [placeholder]="'Enter ' + param.parameterDisplayName"
-          class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+          class="w-full"
         />
       </ng-container>
     </div>
   </div>
 
+  <!-- Date Fields in single row -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" *ngIf="dateParameters.length > 0">
+    <div
+      *ngFor="let param of dateParameters"
+    >
+      <label
+        [for]="param.parameterKey"
+        class="block font-medium mb-2"
+      >
+        {{ param.parameterDisplayName }}
+        <span *ngIf="param.isMandatory" class="text-red-500">*</span>
+      </label>
+
+      <!-- Date Field -->
+      <p-calendar
+        [id]="param.parameterKey"
+        [ngModel]="filterValues[param.parameterKey]"
+        (ngModelChange)="onValueChange(param, $event)"
+        [disabled]="isFieldDisabled(param)"
+        [showIcon]="true"
+        [showButtonBar]="true"
+        dateFormat="dd-mm-yy"
+        [placeholder]="'Select ' + param.parameterDisplayName"
+        appendTo="body"
+        styleClass="w-full"
+      >
+      </p-calendar>
+    </div>
+  </div>
+
   <!-- Action Buttons -->
-  <div class="flex justify-end gap-3 mt-6">
+  <div class="flex flex-wrap justify-end mt-4">
     <button
       type="button"
+      class="btn btn-outline-secondary m-1"
       (click)="onReset()"
-      class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
     >
       Reset
     </button>
     <button
       type="button"
+      class="btn btn-outline-primary m-1"
       (click)="onApply()"
-      class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
     >
       Apply
     </button>

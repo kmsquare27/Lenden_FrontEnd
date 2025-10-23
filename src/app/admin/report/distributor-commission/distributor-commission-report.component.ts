@@ -1,11 +1,19 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import {
   DynamicParameter,
   FilterValues,
   DynamicReportResponse,
 } from '../../../components/dynamic-filter/dynamic-filter.interface';
+import {
+  DynamicTableResponse,
+  DynamicTableConfig,
+  PaginationEvent,
+} from '../../../components/dynamic-table/dynamic-table.interface';
 import { GenerateReportService } from '../../../shared/services/generate-report.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+
 
 @Component({
   selector: 'app-distributor-commission-report',
@@ -22,13 +30,30 @@ export class DistributorCommissionReportComponent implements OnInit {
   // Filter configuration
   filterParameters: DynamicParameter[] = [];
   currentFilters: FilterValues = {};
+
+  // Table configuration
+  tableData: any[] = [];
+  totalItems: number = 0;
+  currentPage: number = 1;
+  pageSize: number = 10;
   loading: boolean = false;
   downloadLoading: boolean = false;
 
-  constructor(private generateReportService: GenerateReportService) {}
+  tableConfig: DynamicTableConfig = {
+    showPagination: true,
+    pageSize: 10,
+    pageSizeOptions: [10, 20, 30, 50, 100],
+    enableSorting: false,
+    striped: true,
+    bordered: true,
+    hover: true,
+  };
+
+  constructor(private generateReportService: GenerateReportService, private alertService: AlertService) {}
 
   ngOnInit(): void {
     this.loadReportDefinition();
+    this.loadTableData();
   }
 
   /**
@@ -45,32 +70,96 @@ export class DistributorCommissionReportComponent implements OnInit {
             this.filterParameters = reportDef.dynamicParameterDtoList;
             this.reportTitle = reportDef.reportName || this.reportTitle;
           } else {
-            console.error('No report definition found for:', this.reportCode);
+            this.alertService.showErrorMessage("reportcode not found")
           }
           this.loading = false;
         },
         error: (err) => {
-          console.error('Error loading report definition:', err);
+          this.alertService.showErrorMessage(err);
           this.loading = false;
         },
       });
   }
 
+  /**
+   * Load table data using GET API with current filters and pagination
+   */
+  loadTableData(): void {
+    this.loading = true;
+
+    // Build query params
+    let params = new HttpParams()
+      .set('reportCode', this.reportCode)
+      .set('pageNumber', (this.currentPage - 1).toString())
+      .set('pageSize', this.pageSize.toString());
+
+    // Add filter parameters
+    Object.keys(this.currentFilters).forEach((key) => {
+      const value = this.currentFilters[key];
+      if (value !== null && value !== undefined && value !== '') {
+        params = params.set(key, value.toString());
+      }
+    });
+
+    this.generateReportService.getDynamicPaginationData(params).subscribe({
+      next: (response: DynamicTableResponse) => {
+        if (response.responseCode === 'S100000') {
+          this.tableData = response.data.data || [];
+          this.totalItems = response.data.totalItems || 0;
+          this.currentPage = response.data.currentPage || 1;
+        } else {
+          this.alertService.showErrorMessage(response.responseMessage);
+          this.tableData = [];
+          this.totalItems = 0;
+        }
+        this.loading = false;
+      },
+      error: (err) => {
+        this.alertService.showErrorMessage(err);
+        this.tableData = [];
+        this.totalItems = 0;
+        this.loading = false;
+      },
+    });
+  }
 
   /**
    * Handle filter applied event
    */
   onFilterApplied(filters: FilterValues): void {
-    console.log('Filters applied:', filters);
+    this.alertService.showSuccessMessage("Filters applied successfully");
     this.currentFilters = filters;
+    this.currentPage = 1; // Reset to first page
+    this.loadTableData();
   }
 
   /**
    * Handle filter reset event
    */
   onFilterReset(): void {
-    console.log('Filters reset');
+    this.alertService.showSuccessMessage("Filters reset successfully");
     this.currentFilters = {};
+    this.currentPage = 1;
+    this.tableData = [];
+    this.totalItems = 0;
+  }
+
+  /**
+   * Handle page change event from table
+   */
+  onPageChange(event: PaginationEvent): void {
+    this.alertService.showSuccessMessage("Page changed successfully");
+    this.currentPage = event.page;
+    this.pageSize = event.pageSize;
+    this.loadTableData();
+  }
+
+  /**
+   * Handle row click event
+   */
+  onRowClick(row: any): void {
+    this.alertService.showSuccessMessage("Row clicked successfully");
+    // Add custom navigation or detail view logic here
   }
 
   /**
@@ -87,15 +176,14 @@ export class DistributorCommissionReportComponent implements OnInit {
     this.generateReportService.generateDynamicReport(payload).subscribe({
       next: (response: any) => {
         if (response.responseCode === 'S100000') {
-          alert('Report download request submitted successfully. You will be notified when the report is ready.');
+          this.alertService.showSuccessMessage("Report download request submitted successfully. You will be notified when the report is ready.");
         } else {
-          alert('Failed to request download: ' + response.responseMessage);
+          this.alertService.showErrorMessage("Failed to request download: " + response.responseMessage);
         }
         this.downloadLoading = false;
       },
       error: (err) => {
-        console.error('Error requesting download:', err);
-        alert('Error requesting download. Please try again.');
+        this.alertService.showErrorMessage(err);
         this.downloadLoading = false;
       },
     });

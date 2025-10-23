@@ -27,6 +27,8 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
 
   filterValues: FilterValues = {};
   visibleParameters: DynamicParameter[] = [];
+  nonDateParameters: DynamicParameter[] = [];
+  dateParameters: DynamicParameter[] = [];
   loadingDependencies: { [key: string]: boolean } = {};
 
   constructor(private dynamicFilterService: DynamicFilterService) {}
@@ -51,6 +53,14 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
           p.parameterKey !== 'pageSize'
       )
       .sort((a, b) => a.parameterOrder - b.parameterOrder);
+
+    // Separate date and non-date parameters
+    this.nonDateParameters = this.visibleParameters.filter(
+      (p) => p.parameterDataType !== 'Date'
+    );
+    this.dateParameters = this.visibleParameters.filter(
+      (p) => p.parameterDataType === 'Date'
+    );
 
     // Initialize filter values
     this.visibleParameters.forEach((param) => {
@@ -132,7 +142,15 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
     Object.keys(this.filterValues).forEach((key) => {
       const value = this.filterValues[key];
       if (value !== null && value !== undefined && value !== '') {
-        queryParams[key] = value;
+        // Find the parameter to check if it's a date field
+        const param = this.visibleParameters.find(p => p.parameterKey === key);
+        
+        // Format date values to yyyy-MM-dd
+        if (param && param.parameterDataType === 'Date' && value instanceof Date) {
+          queryParams[key] = this.formatDate(value);
+        } else {
+          queryParams[key] = value;
+        }
       }
     });
 
@@ -179,5 +197,12 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
       default:
         return 'text';
     }
+  }
+
+  formatDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

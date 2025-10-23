@@ -1,43 +1,29 @@
-// Dynamic Table Component Styles
-// Using Tailwind CSS for styling, minimal custom styles needed
+// Dynamic Table Component Styles - PrimeNG
 
 :host {
   display: block;
   width: 100%;
 }
 
-// Custom scrollbar for table container
-.overflow-x-auto {
-  &::-webkit-scrollbar {
-    height: 8px;
+:host ::ng-deep {
+  .cursor-pointer {
+    cursor: pointer;
   }
 
-  &::-webkit-scrollbar-track {
-    background: #f1f1f1;
+  .p-datatable {
+    .p-datatable-tbody > tr {
+      &.cursor-pointer:hover {
+        background-color: var(--surface-hover) !important;
+      }
+    }
   }
 
-  &::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 4px;
+  .text-muted {
+    color: #6c757d;
   }
 
-  &::-webkit-scrollbar-thumb:hover {
-    background: #555;
+  // Empty state icon styling
+  .pi-inbox {
+    color: var(--surface-400);
   }
-}
-
-// Table cell animations
-td {
-  transition: background-color 0.15s ease-in-out;
-}
-
-// Loading spinner animation
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin {
-  animation: spin 1s linear infinite;
 }
