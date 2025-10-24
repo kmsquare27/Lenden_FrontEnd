@@ -1,73 +1,119 @@
-// CSS imports must come first
-@import "@fortawesome/fontawesome-free/css/all.min.css";
-@import "@flaticon/flaticon-uicons/css/all/all.css";
+// PrimeNG v19 with Aura theme (CSS variables based - no SCSS imports needed)
+// PrimeIcons CSS is imported via angular.json
 
-// SCSS imports
-@import "assets/layout/styles/layout/layout.scss";
-// @import "./assets/scss/app-modern.scss";
+// Icon libraries (keeping all for now)
 @import "./assets/scss/icons.scss";
 
-/* Demos */
-@import "./assets/demo/styles/badges.scss";
-@import "./assets/demo/styles/code.scss";
-@import "./assets/demo/styles/flags/flags.css";
-@import "@fontsource/inter/index.css";
+// Custom layout styles
+@import "assets/layout/styles/layout/layout.scss";
 
+// Inter Font for better typography
+// @import "@fontsource/inter/index.css";
+
+// Tailwind CSS
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-size: 14px;
-}
-
-.btn-wrapper {
-  text-align: center;
-  & > * {
-    margin-left: 5px;
+// Bootstrap-like utility classes using Tailwind (for migration compatibility)
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+  
+  .btn-primary {
+    @apply bg-blue-600 text-white border-blue-600 hover:bg-blue-700 focus:ring-blue-500;
+  }
+  
+  .btn-secondary {
+    @apply bg-gray-600 text-white border-gray-600 hover:bg-gray-700 focus:ring-gray-500;
+  }
+  
+  .btn-outline-primary {
+    @apply bg-transparent text-blue-600 border-blue-600 hover:bg-blue-600 hover:text-white focus:ring-blue-500;
+  }
+  
+  .btn-outline-secondary {
+    @apply bg-transparent text-gray-600 border-gray-600 hover:bg-gray-600 hover:text-white focus:ring-gray-500;
+  }
+  
+  .card {
+    @apply bg-white rounded-lg shadow border;
+  }
+  
+  .card-title {
+    @apply text-lg font-semibold mb-4;
+  }
+  
+  .badge {
+    @apply inline-flex items-center px-2 py-1 text-xs font-medium rounded-full;
+  }
+  
+  .badge-primary {
+    @apply bg-blue-100 text-blue-800;
+  }
+  
+  .badge-secondary {
+    @apply bg-gray-100 text-gray-800;
+  }
+  
+  .badge-success {
+    @apply bg-green-100 text-green-800;
+  }
+  
+  .badge-danger {
+    @apply bg-red-100 text-red-800;
+  }
+  
+  .badge-info {
+    @apply bg-blue-100 text-blue-800;
+  }
+  
+  .badge-outline-secondary {
+    @apply bg-transparent text-gray-600 border border-gray-300;
   }
 }
 
+// Essential app-specific styles
+body {
+  font-size: 14px;
+  font-family: var(--font-family);
+  color: var(--text-color);
+  background-color: var(--surface-ground);
+}
+
+// App-specific utility classes
+.btn-wrapper {
+  @apply text-center;
+  & > * {
+    @apply ml-1;
+  }
+}
 
 .confirm-dialog {
   &__accept {
-    background-color: #cd4425 !important;
-    border: none !important;
+    @apply bg-red-600 border-0;
   }
 
   &__reject {
-    background-color: #0b8b49 !important;
-    border: none !important;
+    @apply bg-green-600 border-0;
   }
 }
 
 .form-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  @apply flex flex-col items-center;
 }
 
 .required {
-  color: red;
+  @apply text-red-500;
 }
 
-.text-right {
-  text-align: right !important;
-}
-
-.text-center {
-  text-align: center !important;
-}
-
-.text-left {
-  text-align: left !important;
+// Override PrimeNG components
+.p-breadcrumb {
+  border: none !important;
+  overflow-x: auto;
 }
 
 input[readonly] {
-  background-color: #ebe9e6;
-}
-
-.p-breadcrumb {
-  border: none !important;
-  overflow-x: scroll;
+  @apply bg-gray-100;
 }
