@@ -10,6 +10,8 @@ import { AppLayoutComponent } from "./app.layout.component";
 import { CommonModule } from '@angular/common';
 import { SortPipe } from '../shared/pipes/sort.pipe';
 import { SharedModule } from '../shared/shared.module';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
 
 @NgModule({
     declarations: [
@@ -25,7 +27,9 @@ import { SharedModule } from '../shared/shared.module';
         CommonModule,
         FormsModule,
         RouterModule,
-        SharedModule
+        SharedModule,
+        IconFieldModule,
+        InputIconModule
     ],
     exports: [AppLayoutComponent]
 })

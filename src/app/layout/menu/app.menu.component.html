@@ -1,28 +1,22 @@
 <ul class="layout-menu" [class.search-mode]="layoutService.searchActive">
   <!-- Logo Section -->
-  <div class="py-2 flex flex-col justify-center items-center mt-[-10px]">
+  <!-- <div class="py-2 flex flex-col justify-center items-center mt-[-10px]">
     <img
       src="assets/images/logo/white_logo.svg"
       alt="Logo"
       class="h-[32px] ml-[-62px]"
     />
     <hr class="w-full mt-2" />
-  </div>
+  </div> -->
 
-  <!-- Search Bar -->
-  <div class="search-container">
-    <div class="search-input-wrapper">
-      <input
-        type="text"
-        [(ngModel)]="searchQuery"
+  <p-iconfield>
+    <p-inputicon styleClass="pi pi-search" />
+    <input type="text" pInputText [(ngModel)]="searchQuery"
         (input)="filterMenuItems()"
-        placeholder="Search menu..."
-        pInputText
-        class="search-input"
-      />
-      <i class="pi pi-search search-icon"></i>
-    </div>
-  </div>
+        placeholder="Search menu" 
+        class="p-inputtext-sm"/>
+  </p-iconfield>
+  <hr class="w-full mt-2" />
 
   <!-- Menu Items -->
   <ng-container
