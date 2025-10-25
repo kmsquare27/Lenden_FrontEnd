@@ -11,6 +11,8 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
+import { CalendarModule } from 'primeng/calendar';
+import { StepperModule } from 'primeng/stepper';
 import { UIComponentModule } from '../uicomponent/uicomponent.module';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 
@@ -31,6 +33,8 @@ import { ForgotPasswordComponent } from './forgot-password/forgot-password.compo
     InputTextModule,
     IconFieldModule,
     InputIconModule,
+    CalendarModule,
+    StepperModule,
     UIComponentModule,
     AuthRoutingModule
   ]

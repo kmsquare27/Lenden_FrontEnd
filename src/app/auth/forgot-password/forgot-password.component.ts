@@ -213,14 +213,11 @@ export class ForgotPasswordComponent implements OnInit {
         this.resetRecaptcha();
       },
       error: (error) => {
-        this.alertService.showCommonAlertMessage(
-          error.error.responseMessage,
-          error.error.responseCode
-        );
         this.resetRecaptcha();
       },
     });
   }
+
   startResendTimer() {
     this.canResend = false;
     this.resendTimer = 180;
@@ -234,6 +231,7 @@ export class ForgotPasswordComponent implements OnInit {
       }
     }, 1000);
   }
+  
   verifyOtp() {
     if (this.forgotPasswordForm.get('otp')?.invalid || !this.sessionKeyOTP) {
       return;
