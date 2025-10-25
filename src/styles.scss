@@ -1,14 +1,15 @@
+// SCSS modules must come first (before any @import or other rules)
+@use "assets/layout/styles/layout/layout.scss";
+
 // PrimeNG v19 with Aura theme (CSS variables based - no SCSS imports needed)
 // PrimeIcons CSS is imported via angular.json
 
-// Icon libraries (keeping all for now)
-@import "./assets/scss/icons.scss";
-
-// Custom layout styles
-@import "assets/layout/styles/layout/layout.scss";
+// Icon libraries (CSS imports - no deprecation warnings)
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+@import "@flaticon/flaticon-uicons/css/all/all.css";
 
 // Inter Font for better typography
-// @import "@fontsource/inter/index.css";
+@import "@fontsource/inter/index.css";
 
 // Tailwind CSS
 @tailwind base;

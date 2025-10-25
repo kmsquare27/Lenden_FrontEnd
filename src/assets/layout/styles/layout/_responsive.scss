@@ -1,3 +1,5 @@
+@use './variables';
+
 @media screen and (min-width: 1960px) {
     .layout-main, .landing-wrapper {
         width: 1504px;
@@ -86,14 +88,14 @@
             background-color: var(--maskbg);
         }
 
-        &.layout-mobile-active {
+        &.layout-mobile-sidebar-active {
             .layout-sidebar {
                 transform: translateX(0);
             }
 
             .layout-mask {
                 display: block;
-                animation: fadein $transitionDuration;
+                animation: fadein variables.$transitionDuration;
             }
         }
     }
