@@ -11,25 +11,22 @@ import { SliderBannerFormComponent } from './slider-banner-form/slider-banner-fo
 import { SliderBannerDetailsComponent } from './slider-banner-details/slider-banner-details.component';
 import { NgxEditorModule } from 'ngx-editor';
 
-
 @NgModule({
-    declarations: [
-        SliderBannerListComponent,
-        SliderBannerFormComponent,
-        SliderBannerDetailsComponent
-    ],
-    imports: [
-      CommonModule,
-      UIComponentModule,
-      FormsModule,
-      ImageModule,
-      ReactiveFormsModule,
-      SliderRoutingModule,
-      SharedModule,
-      NgxEditorModule,
-    ],
-    providers: [
-      DatePipe, 
-    ],
-  })
-  export class SliderModule { }
+  declarations: [
+    SliderBannerListComponent,
+    SliderBannerFormComponent,
+    SliderBannerDetailsComponent,
+  ],
+  imports: [
+    CommonModule,
+    UIComponentModule,
+    FormsModule,
+    ImageModule,
+    ReactiveFormsModule,
+    SliderRoutingModule,
+    SharedModule,
+    NgxEditorModule,
+  ],
+  providers: [DatePipe],
+})
+export class SliderModule {}

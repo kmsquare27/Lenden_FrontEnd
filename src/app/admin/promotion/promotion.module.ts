@@ -8,7 +8,7 @@ import { BannerFormComponent } from './banner-form/banner-form.component';
 import { BannerDetailsComponent } from './banner-details/banner-details.component';
 import { ImageModule } from 'primeng/image';
 import { SharedModule } from 'src/app/shared/shared.module';
-import { NgxEditorModule } from 'ngx-editor'; 
+import { NgxEditorModule } from 'ngx-editor';
 import { DatePipe } from '@angular/common';
 
 @NgModule({
@@ -27,8 +27,6 @@ import { DatePipe } from '@angular/common';
     SharedModule,
     NgxEditorModule,
   ],
-  providers: [
-    DatePipe, 
-  ],
+  providers: [DatePipe],
 })
 export class PromotionModule {}
