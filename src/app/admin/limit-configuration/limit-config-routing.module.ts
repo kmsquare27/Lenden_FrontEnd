@@ -9,7 +9,10 @@ const routes: Routes = [
   {
     path: '',
     component: LimitConfigComponent,
-    data: { breadcrumb: 'Limit Configuration' },
+    data: {
+      breadcrumb: 'Limit Configuration',
+      breadcrumbParent: 'Transaction Configuration',
+    },
   },
   {
     path: 'create',

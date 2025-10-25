@@ -66,7 +66,10 @@ export const CUSTOMER_ROUTES = [
   {
     path: '',
     component: CustomerListComponent,
-    data: { breadcrumb: 'User Control' },
+    data: {
+      breadcrumb: 'User Control',
+      breadcrumbParent: 'System Settings',
+    },
   },
   {
     path: 'all',
