@@ -16,7 +16,6 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AppsettingsService } from '../../application-settings/appsettings.service';
-import { ChargeService } from '../../charges-fees/charge.service';
 import {
   ISliderBannerForm,
   linkedFeatureResponse,
@@ -38,7 +37,20 @@ export class SliderBannerFormComponent implements OnInit {
   actionCodeDropDown: any[] = [];
   image: any;
   isEditMode: boolean = false;
-  userTypes: any = [];
+
+  // Single source of truth for user types
+  userTypes = [
+    { label: 'Customer', value: 1 },
+    { label: 'Merchant', value: 2 },
+    { label: 'Agent', value: 3 },
+    { label: 'Distributor', value: 4 },
+    { label: 'DSO', value: 5 },
+    { label: 'Self', value: 6 },
+    { label: 'Admin', value: 7 },
+    { label: 'Personal Retail A/C', value: 8 },
+    { label: 'Unregistered User', value: -1 },
+  ];
+
   queryModel: any;
   maxDate: any = new Date();
   minDate: any = new Date();
@@ -90,7 +102,6 @@ export class SliderBannerFormComponent implements OnInit {
     private router: Router,
     private alertService: AlertService,
     private fileService: FileService,
-    private chargeService: ChargeService,
     private appSettingService: AppsettingsService,
     private commonService: CommonService,
     private tempRequestService: TempRequestService,
@@ -135,7 +146,10 @@ export class SliderBannerFormComponent implements OnInit {
   bannerOrderValidator() {
     return (control: any) => {
       const value = control.value;
-      if (isNaN(value) || value <= 0 || value >= 6) {
+      if (value === null || value === undefined || value === '') {
+        return null; // Let required validator handle empty values
+      }
+      if (isNaN(value) || value <= 0) {
         return { invalidBannerOrder: true };
       }
       return null;
@@ -144,9 +158,6 @@ export class SliderBannerFormComponent implements OnInit {
 
   getDropDowns() {
     forkJoin({
-      userTypeResponse: this.chargeService
-        .getUserTypeDropDown()
-        .pipe(catchError((error) => of(error))),
       scheduleTypeResponse: this.bannerService
         .getScheduleTypeList()
         .pipe(catchError((error) => of(error))),
@@ -155,8 +166,6 @@ export class SliderBannerFormComponent implements OnInit {
         .pipe(catchError((error) => of(error))),
     }).subscribe({
       next: (res: any) => {
-        // this.userTypes = [...res?.userTypeResponse.data, { code: 4, name: 'Both' }];
-        this.userTypes = [...res?.userTypeResponse.data];
         this.schedulingDropdown = res?.scheduleTypeResponse.data;
         this.schedulingDropdown = this.schedulingDropdown.filter(
           (item: any) => item.scheduleTypeCode !== 3
@@ -221,11 +230,11 @@ export class SliderBannerFormComponent implements OnInit {
       bannerTitle: ['', Validators.required],
       bannerImage: ['', Validators.required],
       schedulerType: ['', Validators.required],
-      isActive: [true],
+      isActive: [true, Validators.required],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
       userType: ['', Validators.required],
-      linkedFeatureCode: [''],
+      linkedFeatureCode: ['', Validators.required],
       bannerUrl: [''],
       bannerOrder: ['', [Validators.required, this.bannerOrderValidator()]],
       fileSource: new FormControl(null),
@@ -490,6 +499,18 @@ export class SliderBannerFormComponent implements OnInit {
   }
 
   create() {
+    // Mark all form controls as touched to show validation errors
+    this.markFormGroupTouched(this.bannerForm);
+
+    // Check if form is valid before proceeding
+    if (this.bannerForm.invalid) {
+      this.alertService.showAlertMessage(
+        'Please fill all required fields correctly',
+        'error'
+      );
+      return;
+    }
+
     let payload = { ...this.bannerForm?.value };
 
     this.loadData();
@@ -615,5 +636,16 @@ export class SliderBannerFormComponent implements OnInit {
 
     const formattedTime = this.datePipe.transform(date, 'yyyy-MM-dd HH:mm:ss');
     return formattedTime ?? '';
+  }
+
+  markFormGroupTouched(formGroup: FormGroup) {
+    Object.keys(formGroup.controls).forEach((key) => {
+      const control = formGroup.get(key);
+      control?.markAsTouched();
+
+      if (control instanceof FormGroup) {
+        this.markFormGroupTouched(control);
+      }
+    });
   }
 }
