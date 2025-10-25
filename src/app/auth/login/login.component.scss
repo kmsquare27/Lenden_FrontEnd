@@ -5,29 +5,34 @@
   background-position: center;
   height: 100vh;
   width: 100vw;
-  // Default for larger screens
   background-size: cover;
 
-  // Small screens
-  @media (max-width: 768px) {
-    background-size: auto;
-    background-position: center center;
-    overflow: hidden;
-    &::before {
-      background-color: rgba(0, 24, 69, 0.9);
-    }
+  // Lighter overlay for better visibility
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 24, 69, 0.45);
+    z-index: 1;
   }
 
-  // &::before {
-  //   content: "";
-  //   position: absolute;
-  //   top: 0;
-  //   left: 0;
-  //   right: 0;
-  //   bottom: 0;
-  //   background-color: rgba(0, 24, 69, 0.8);
-  //   z-index: 1;
-  // }
+  // Ensure content is above overlay
+  > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (max-width: 768px) {
+    background-size: cover;
+    background-position: center center;
+    
+    &::before {
+      background-color: rgba(0, 24, 69, 0.4);
+    }
+  }
 }
 
 .login-page-wrapper {
@@ -157,29 +162,3 @@ input::placeholder {
   color: #ff4444;
 }
 
-:host ::ng-deep {
-  .p-inputtext {
-    margin: 0;
-    padding: 0.75rem 2.5rem;
-  }
-}
-
-.login-btn {
-  min-width: 120px;
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
-}
-
-
-.forgot-password-container {
-  margin-top: 0.25rem; 
-  margin-bottom: 0.5rem; 
-}
-
-.flex.justify-end {
-  margin-top: 0.25rem;
-  margin-bottom: 0.5rem;
-}
