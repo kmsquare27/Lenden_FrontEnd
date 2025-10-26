@@ -25,6 +25,24 @@ const routes: Routes = [
       import('./subtype/subtype.module').then((m) => m.SubTypeModule),
     data: { breadcrumb: 'Sub Type' },
   },
+  {
+    path: 'group-assign',
+    loadChildren: () =>
+      import('./group-assign/group-assign.module').then((m) => m.GroupAssignModule),
+    data: { breadcrumb: 'Group Assignment' },
+  },
+  {
+    path: 'default-group-rule',
+    loadChildren: () =>
+      import('./default-group-rule/default-group-rule.module').then((m) => m.DefaultGroupRuleModule),
+    data: { breadcrumb: 'Default Group Rule' },
+  },
+  {
+    path: 'group',
+    loadChildren: () =>
+      import('./group/group.module').then((m) => m.GroupModule),
+    data: { breadcrumb: 'Group' },
+  },
 ];
 
 @NgModule({
