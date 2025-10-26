@@ -1,45 +1,93 @@
 <div class="p-4">
   <form [formGroup]="ruleForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+    <!-- User Type Dropdown -->
     <div class="field">
       <label for="userType" class="block text-sm font-medium mb-2">
         User Type <span class="text-red-500">*</span>
       </label>
-      <input pInputText id="userType" formControlName="userType" placeholder="Enter user type"
-        type="number"
+      <p-dropdown
+        id="userType"
+        formControlName="userType"
+        [options]="userTypeOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select user type"
+        [showClear]="true"
         class="w-full"
-        [class.ng-invalid]="ruleForm.get('userType')?.invalid && ruleForm.get('userType')?.touched" />
+        [ngClass]="{'ng-invalid': ruleForm.get('userType')?.invalid && ruleForm.get('userType')?.touched}">
+      </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('userType')">
         {{ getFieldError('userType') }}
       </small>
     </div>
 
-    <div class="field">
+    <!-- Merchant Category Dropdown (Show only for merchant userType) -->
+    <div class="field" *ngIf="isMerchantUserType()">
       <label for="merchantCategory" class="block text-sm font-medium mb-2">
         Merchant Category
+        <span class="text-red-500">*</span>
       </label>
-      <input pInputText id="merchantCategory" formControlName="merchantCategory" placeholder="Enter merchant category"
-        type="number"
-        class="w-full" />
+      <p-dropdown
+        id="merchantCategory"
+        formControlName="merchantCategory"
+        [options]="merchantCategories"
+        optionLabel="categoryName"
+        optionValue="id"
+        placeholder="Select merchant category"
+        [showClear]="true"
+        class="w-full"
+        [ngClass]="{'ng-invalid': ruleForm.get('merchantCategory')?.invalid && ruleForm.get('merchantCategory')?.touched}">
+      </p-dropdown>
+      <small class="p-error block mt-1" *ngIf="getFieldError('merchantCategory')">
+        {{ getFieldError('merchantCategory') }}
+      </small>
     </div>
 
-    <div class="field">
+    <!-- Merchant Type Dropdown (Show only for merchant userType) -->
+    <div class="field" *ngIf="isMerchantUserType()">
       <label for="merchantTypeId" class="block text-sm font-medium mb-2">
-        Merchant Type ID
+        Merchant Type
+        <span class="text-red-500">*</span>
       </label>
-      <input pInputText id="merchantTypeId" formControlName="merchantTypeId" placeholder="Enter merchant type ID"
-        type="number"
-        class="w-full" />
+      <p-dropdown
+        id="merchantTypeId"
+        formControlName="merchantTypeId"
+        [options]="merchantTypes"
+        optionLabel="typeName"
+        optionValue="id"
+        placeholder="Select merchant type"
+        [showClear]="true"
+        class="w-full"
+        [ngClass]="{'ng-invalid': ruleForm.get('merchantTypeId')?.invalid && ruleForm.get('merchantTypeId')?.touched}">
+      </p-dropdown>
+      <small class="p-error block mt-1" *ngIf="getFieldError('merchantTypeId')">
+        {{ getFieldError('merchantTypeId') }}
+      </small>
     </div>
 
-    <div class="field">
+    <!-- Merchant Subtype Dropdown (Show only for merchant userType) -->
+    <div class="field" *ngIf="isMerchantUserType()">
       <label for="merchantSubtypeId" class="block text-sm font-medium mb-2">
-        Merchant Subtype ID
+        Merchant Subtype
+        <span class="text-red-500">*</span>
       </label>
-      <input pInputText id="merchantSubtypeId" formControlName="merchantSubtypeId" placeholder="Enter merchant subtype ID"
-        type="number"
-        class="w-full" />
+      <p-dropdown
+        id="merchantSubtypeId"
+        formControlName="merchantSubtypeId"
+        [options]="merchantSubtypes"
+        optionLabel="subtypeName"
+        optionValue="id"
+        placeholder="Select merchant subtype"
+        [showClear]="true"
+        class="w-full"
+        [ngClass]="{'ng-invalid': ruleForm.get('merchantSubtypeId')?.invalid && ruleForm.get('merchantSubtypeId')?.touched}">
+      </p-dropdown>
+      <small class="p-error block mt-1" *ngIf="getFieldError('merchantSubtypeId')">
+        {{ getFieldError('merchantSubtypeId') }}
+      </small>
     </div>
 
+    <!-- Specificity -->
     <div class="field">
       <label for="specificity" class="block text-sm font-medium mb-2">
         Specificity <span class="text-red-500">*</span>
@@ -53,6 +101,7 @@
       </small>
     </div>
 
+    <!-- Priority -->
     <div class="field">
       <label for="priority" class="block text-sm font-medium mb-2">
         Priority
@@ -62,13 +111,22 @@
         class="w-full" />
     </div>
 
+    <!-- Group Code Dropdown -->
     <div class="field">
       <label for="groupCode" class="block text-sm font-medium mb-2">
         Group Code <span class="text-red-500">*</span>
       </label>
-      <input pInputText id="groupCode" formControlName="groupCode" placeholder="Enter group code"
+      <p-dropdown
+        id="groupCode"
+        formControlName="groupCode"
+        [options]="groups"
+        optionLabel="groupName"
+        optionValue="groupCode"
+        placeholder="Select group"
+        [showClear]="true"
         class="w-full"
-        [class.ng-invalid]="ruleForm.get('groupCode')?.invalid && ruleForm.get('groupCode')?.touched" />
+        [ngClass]="{'ng-invalid': ruleForm.get('groupCode')?.invalid && ruleForm.get('groupCode')?.touched}">
+      </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('groupCode')">
         {{ getFieldError('groupCode') }}
       </small>

@@ -13,6 +13,10 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 })
 export class DefaultGroupRuleService {
   private resourceUrl: string;
+  private categoryUrl: string;
+  private typeUrl: string;
+  private subtypeUrl: string;
+  private groupUrl: string;
 
   constructor(
     protected http: HttpClient,
@@ -22,6 +26,14 @@ export class DefaultGroupRuleService {
   ) {
     this.resourceUrl =
       this.applicationConfigService.getEndpointFor('charge-and-fee/groupDefaultRule');
+    this.categoryUrl =
+      this.applicationConfigService.getEndpointFor('user/merchant/category');
+    this.typeUrl =
+      this.applicationConfigService.getEndpointFor('user/merchant/type');
+    this.subtypeUrl =
+      this.applicationConfigService.getEndpointFor('user/merchant/subtype');
+    this.groupUrl =
+      this.applicationConfigService.getEndpointFor('charge-and-fee/group');
   }
 
   create(rule: any): Observable<any> {
@@ -47,6 +59,23 @@ export class DefaultGroupRuleService {
 
   delete(id: number): Observable<any> {
     return this.http.delete<any>(`${this.resourceUrl}/details/${id}`);
+  }
+
+  // Dropdown data loading methods
+  getMerchantCategories(): Observable<any> {
+    return this.http.get<any>(`${this.categoryUrl}/list`);
+  }
+
+  getMerchantTypes(): Observable<any> {
+    return this.http.get<any>(`${this.typeUrl}/list`);
+  }
+
+  getMerchantSubtypes(): Observable<any> {
+    return this.http.get<any>(`${this.subtypeUrl}/list`);
+  }
+
+  getGroupsByUserType(userType: number): Observable<any> {
+    return this.http.get<any>(`${this.groupUrl}/userTypeGroupList/${userType}`);
   }
 
   makeRequestCreateRule(data: any, displayData: any, remarksDetails: any): Observable<any> {

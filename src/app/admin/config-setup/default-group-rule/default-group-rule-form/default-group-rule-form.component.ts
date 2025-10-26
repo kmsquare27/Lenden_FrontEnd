@@ -6,6 +6,7 @@ import { DefaultGroupRuleService } from '../default-group-rule.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-default-group-rule-form',
@@ -17,6 +18,13 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
   originalRule: any = null;
   isLoading = false;
   isSubmitting = false;
+
+  // Dropdown options
+  userTypeOptions = USER_TYPE_LIST;
+  merchantCategories: any[] = [];
+  merchantTypes: any[] = [];
+  merchantSubtypes: any[] = [];
+  groups: any[] = [];
 
   unsubscribe$ = new Subject<void>();
 
@@ -32,11 +40,23 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.loadDropdownData();
+
     if (this.config.data?.rule) {
       this.isEditMode = true;
       this.originalRule = this.config.data.rule;
       this.ruleForm.patchValue(this.config.data.rule);
+
+      // If in edit mode and userType is merchant, load merchant-related dropdowns
+      if (this.originalRule.userType === 2) {
+        this.onUserTypeChange();
+      }
     }
+
+    // Listen to userType changes
+    this.ruleForm.get('userType')?.valueChanges
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => this.onUserTypeChange());
   }
 
   ngOnDestroy(): void {
@@ -54,6 +74,97 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       priority: [''],
       groupCode: ['', Validators.required],
     });
+  }
+
+  private loadDropdownData(): void {
+    this.isLoading = true;
+
+    // Load merchant categories
+    this.ruleService.getMerchantCategories()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.merchantCategories = res.body || [];
+        },
+        error: () => {
+          this.alertService.showErrorMessage('Failed to load merchant categories');
+        },
+      });
+
+    // Load merchant types
+    this.ruleService.getMerchantTypes()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.merchantTypes = res.body || [];
+        },
+        error: () => {
+          this.alertService.showErrorMessage('Failed to load merchant types');
+        },
+      });
+
+    // Load merchant subtypes
+    this.ruleService.getMerchantSubtypes()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.merchantSubtypes = res.body || [];
+          this.isLoading = false;
+        },
+        error: () => {
+          this.isLoading = false;
+          this.alertService.showErrorMessage('Failed to load merchant subtypes');
+        },
+      });
+  }
+
+  onUserTypeChange(): void {
+    const userType = this.ruleForm.get('userType')?.value;
+    const merchantCategoryControl = this.ruleForm.get('merchantCategory');
+    const merchantTypeControl = this.ruleForm.get('merchantTypeId');
+    const merchantSubtypeControl = this.ruleForm.get('merchantSubtypeId');
+
+    // Reset merchant-related fields
+    this.ruleForm.patchValue({
+      merchantCategory: '',
+      merchantTypeId: '',
+      merchantSubtypeId: '',
+    });
+
+    if (userType === 2) {
+      // Merchant user type - make merchant fields required
+      merchantCategoryControl?.setValidators([Validators.required]);
+      merchantTypeControl?.setValidators([Validators.required]);
+      merchantSubtypeControl?.setValidators([Validators.required]);
+    } else {
+      // Other user types - make merchant fields optional
+      merchantCategoryControl?.setValidators([]);
+      merchantTypeControl?.setValidators([]);
+      merchantSubtypeControl?.setValidators([]);
+    }
+
+    // Update validity of controls
+    merchantCategoryControl?.updateValueAndValidity();
+    merchantTypeControl?.updateValueAndValidity();
+    merchantSubtypeControl?.updateValueAndValidity();
+
+    if (userType) {
+      // Load groups for selected userType
+      this.ruleService.getGroupsByUserType(userType)
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe({
+          next: (res: any) => {
+            this.groups = res.body || [];
+          },
+          error: () => {
+            this.alertService.showErrorMessage('Failed to load groups');
+          },
+        });
+    }
+  }
+
+  isMerchantUserType(): boolean {
+    return this.ruleForm.get('userType')?.value === 2;
   }
 
   onSubmit(): void {
