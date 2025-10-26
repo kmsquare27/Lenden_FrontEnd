@@ -237,7 +237,6 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       if (this.originalData.ekycData.userLevel === 5) {
         this.basicInfoForm.get('phone')?.enable({emitEvent: false});
         this.basicInfoForm.get('nid')?.enable({emitEvent: false});
-        this.basicInfoForm.get('dob')?.enable({emitEvent: false});
         this.basicInfoForm
           .get('phone')
           ?.valueChanges
@@ -256,7 +255,6 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       } else {
         this.basicInfoForm.get('phone')?.disable();
         this.basicInfoForm.get('nid')?.disable();
-        this.basicInfoForm.get('dob')?.disable();
       }
     }
   }
@@ -1223,12 +1221,12 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       { formKey: 'gender', basicKey: null, ekycKey: 'gender' },
     ];
 
-    // Add read-only fields only if not in edit mode
+    // DOB is always editable in edit mode
+    fieldsToCheck.push({ formKey: 'dob', basicKey: null, ekycKey: 'dob' });
+    
+    // NID is only editable in non-edit mode or for reverted users
     if (!this.isEditMode) {
-      fieldsToCheck.push(
-        { formKey: 'nid', basicKey: null, ekycKey: 'nid' },
-        { formKey: 'dob', basicKey: null, ekycKey: 'dob' }
-      );
+      fieldsToCheck.push({ formKey: 'nid', basicKey: null, ekycKey: 'nid' });
     }
 
     fieldsToCheck.forEach(({ formKey, basicKey, ekycKey }) => {
@@ -1274,6 +1272,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
         }
       }
     });
+    // Check reverted user fields (phone and NID) only if userLevel === 5
     if (this.isEditMode && this.originalData?.ekycData?.userLevel === 5) {
       const cur = this.basicInfoForm.getRawValue();
       const init = this.initialFormValues?.basicInfo || {};
@@ -1287,12 +1286,6 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       if (hasFieldChanged('nid', init.nid, cur.nid)) {
         changes.ekycData = { ...(changes.ekycData || {}) };
         changes.ekycData.nid = normalizeValue(cur.nid);
-      }
-
-      // dob (ekycData) -> yyyy-mm-dd
-      if (hasFieldChanged('dob', init.dob, cur.dob)) {
-        changes.ekycData = { ...(changes.ekycData || {}) };
-        changes.ekycData.dob = moment(cur.dob).format('YYYY-MM-DD');
       }
     }
 
