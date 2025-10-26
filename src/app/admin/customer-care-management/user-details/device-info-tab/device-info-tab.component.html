@@ -12,13 +12,12 @@
   </section>
 
   <!-- Data Table with custom loading and empty states -->
-  <p-table #dataTable
-    [value]="isDataLoading ? [] : deviceList"
-    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
-    [loading]="isDataLoading" [showLoader]="false" [loadingIcon]="''"
-    [paginator]="true" [rows]="queryModel.pageSize" [totalRecords]="totalRecords"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+  <p-table #dataTable [value]="isDataLoading ? [] : deviceList" [lazy]="true"
+    [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" [loading]="isDataLoading"
+    [showLoader]="false" [loadingIcon]="''" [paginator]="true" [rows]="queryModel.pageSize"
+    [totalRecords]="totalRecords" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
+    scrollHeight="flex"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
     class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
 
@@ -30,8 +29,9 @@
         <th>Device Model</th>
         <th>OS Version</th>
         <th>App Version</th>
-        <th>Status</th>
         <th>Last Online</th>
+        <th>Last logged In</th>
+        <th>Blacklisted Status</th>
         <th>Actions</th>
       </tr>
     </ng-template>
@@ -52,15 +52,18 @@
           {{getOsVersion(device?.deviceOS, device?.deviceOsVersion) || '-'}}
         </td>
         <td class='min-w-[120px]'>{{ device?.appVersion || '-' }}</td>
+        <td class="min-w-[140px]">
+          <app-date-time-display [date]="device?.lastOnline"></app-date-time-display>
+        </td>
+        <td class="min-w-[140px]">
+          <app-date-time-display [date]="device?.lastOnline" displayMode="elapsed"></app-date-time-display>
+        </td>
         <td class='min-w-[120px]'>
           <span
             [ngClass]="{'bg-danger': device?.isDeviceBlacklist, 'bg-success': !device?.isDeviceBlacklist}"
             class="px-3 py-1 text-xs font-medium rounded-full inline-block !text-white">
-            {{ device?.isDeviceBlacklist ? 'Blacklisted' : 'Active' }}
+            {{ device?.isDeviceBlacklist ? 'Blacklisted' : 'Not Blacklisted' }}
           </span>
-        </td>
-        <td class="min-w-[140px]">
-          {{device?.lastOnline || '-'}}
         </td>
         <td class='min-w-[100px]'>
           <div class="flex gap-2">
@@ -69,7 +72,6 @@
               class="p-button-sm p-button-rounded p-button-secondary p-button-text p-button-raised"
               (click)="viewDeviceDetails(device)">
             </button>
-            <!-- [label]="device?.isDeviceBlacklist ? 'Unblock' : 'Block'" -->
             <button type="button" pButton [ngClass]="{'p-button-success': device?.isDeviceBlacklist ,
               'p-button-danger': !device?.isDeviceBlacklist }"
               class="p-button-sm p-button-rounded p-button-secondary p-button-text p-button-raised"
@@ -84,7 +86,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -92,13 +94,14 @@
 
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
-      <app-empty-state
-        [isLoading]="false"
-        [isEmpty]="true"
-        emptyIcon="pi pi-mobile"
-        emptyTitle="No Device Information Found"
-        emptyMessage="No device information available for this user.">
-      </app-empty-state>
+      <tr>
+        <td colspan="10">
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-mobile"
+            emptyTitle="No Device Information Found"
+            emptyMessage="No device information available for this user.">
+          </app-empty-state>
+        </td>
+      </tr>
     </ng-template>
   </p-table>
 </div>
@@ -114,8 +117,8 @@
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="deviceType">Device Type</label>
-        <input pInputText placeholder="Device Type" id="deviceType" type="text"
-          maxlength="50" [(ngModel)]="queryModel.deviceType" class="w-full">
+        <input pInputText placeholder="Device Type" id="deviceType" type="text" maxlength="50"
+          [(ngModel)]="queryModel.deviceType" class="w-full">
       </div>
       <div class="w-full">
         <p-dropdown [options]="deviceStatusOptions" [(ngModel)]="queryModel.isBlacklisted"
@@ -153,7 +156,7 @@
         <span
           [ngClass]="{'bg-[#ff5b5b]': selectedDevice.isDeviceBlacklist, 'bg-success': !selectedDevice.isDeviceBlacklist}"
           class="px-3 py-1 text-xs font-medium rounded-full inline-block !text-white">
-          {{ selectedDevice.isDeviceBlacklist ? 'Blacklisted' : 'Active' }}
+          {{ selectedDevice.isDeviceBlacklist ? 'Blacklisted' : 'Not Blacklisted' }}
         </span>
       </div>
     </div>
@@ -206,7 +209,16 @@
 
         <div class="device-info-item">
           <label class="block text-sm font-medium text-gray-500 mb-1">Last Online</label>
-          <p class="text-gray-900">{{ selectedDevice.lastOnline || '-' }}</p>
+          <p class="text-gray-900">
+            <app-date-time-display [date]="selectedDevice?.lastOnline"></app-date-time-display>
+          </p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Last Online Elapsed</label>
+          <p class="text-gray-900">
+            <app-date-time-display [date]="selectedDevice?.lastOnline" displayMode="elapsed"></app-date-time-display>
+          </p>
         </div>
 
         <div class="device-info-item">
