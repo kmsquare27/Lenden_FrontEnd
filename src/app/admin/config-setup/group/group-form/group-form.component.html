@@ -16,10 +16,17 @@
       <label for="userType" class="block text-sm font-medium mb-2">
         User Type <span class="text-red-500">*</span>
       </label>
-      <input pInputText id="userType" formControlName="userType" placeholder="Enter user type"
-        type="number"
+      <p-dropdown
+        id="userType"
+        formControlName="userType"
+        [options]="userTypeOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select user type"
+        [showClear]="true"
         class="w-full"
-        [class.ng-invalid]="groupForm.get('userType')?.invalid && groupForm.get('userType')?.touched" />
+        [ngClass]="{'ng-invalid': groupForm.get('userType')?.invalid && groupForm.get('userType')?.touched}">
+      </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('userType')">
         {{ getFieldError('userType') }}
       </small>
@@ -30,7 +37,7 @@
         Group Code
       </label>
       <input pInputText id="groupCode" formControlName="groupCode" placeholder="Enter group code"
-        class="w-full" />
+        class="w-full" [disabled]="true" />
     </div>
 
     <div class="flex justify-end gap-2 mt-4">

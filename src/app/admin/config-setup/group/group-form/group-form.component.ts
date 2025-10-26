@@ -6,6 +6,7 @@ import { GroupService } from '../group.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-group-form',
@@ -17,6 +18,7 @@ export class GroupFormComponent implements OnInit, OnDestroy {
   originalGroup: any = null;
   isLoading = false;
   isSubmitting = false;
+  userTypeOptions = USER_TYPE_LIST;
 
   unsubscribe$ = new Subject<void>();
 
@@ -36,6 +38,9 @@ export class GroupFormComponent implements OnInit, OnDestroy {
       this.isEditMode = true;
       this.originalGroup = this.config.data.group;
       this.groupForm.patchValue(this.config.data.group);
+
+      // Disable groupCode in edit mode
+      this.groupForm.get('groupCode')?.disable();
     }
   }
 
@@ -55,7 +60,7 @@ export class GroupFormComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     if (this.groupForm.valid && !this.isSubmitting) {
       this.isSubmitting = true;
-      const formData = this.groupForm.value;
+      const formData = this.groupForm.getRawValue();
 
       let operation;
       if (this.isEditMode) {

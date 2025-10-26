@@ -48,7 +48,7 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
 
   private createForm(): FormGroup {
     return this.fb.group({
-      userId: ['', [Validators.required, Validators.maxLength(100)]],
+      userId: ['', [Validators.required, Validators.maxLength(15)]],
       groupCode: ['', Validators.required],
       active: [true],
     });
