@@ -7,11 +7,6 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICustomerActivityLogFilter } from '../customer.model';
 import { CustomerService } from '../customer.service';
-import {
-  ActivityStatusEnum,
-  ActivityTypeEnum,
-} from 'src/app/shared/Entity/customer-activity.enum';
-import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { format } from 'date-fns';
 
 @Component({
@@ -68,8 +63,6 @@ export class CustomerActivityLogComponent {
   minFromDate: any;
   maxToDate: any = new Date();
   minToDate: any;
-  //requestVisible: boolean = false;
-  //responseVisible: boolean = false;
   visible: boolean = false;
   request: any;
   response: any;
@@ -186,20 +179,18 @@ export class CustomerActivityLogComponent {
   }
 
   protected getList() {
-    console.log(this.activityStatusList);
-
-    this.customerService.activityLog(this.queryModel).subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.body.data.currentPage;
-        this.queryModel.pageSize = res.body.data.pageSize;
-        this.totalSize = res.body.data.totalItems;
-        this.activityLogs = [...res.body.data.data];
-        console.log(this.activityLogs);
-      },
-      error: (err: any) => {
-        console.log(err);
-      },
-    });
+    this.customerService.activityLog(this.queryModel)
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.body.data.currentPage;
+          this.queryModel.pageSize = res.body.data.pageSize;
+          this.totalSize = res.body.data.totalItems;
+          this.activityLogs = [...res.body.data.data];
+        },
+        error: (err: any) => {
+          console.log(err);
+        }
+      });
   }
 
   protected loadData(event: LazyLoadEvent) {

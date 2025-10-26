@@ -1,66 +1,263 @@
 <div class="col-12">
-    <div class="card">
-      <div class="card-title">
-        <h3>Slider Banner Details</h3>
+  <div
+    class="card"
+    style="border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07)"
+  >
+    <div
+      class="card-header"
+      style="
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      "
+    >
+      <div style="display: flex; align-items: center">
+        <button
+          pButton
+          pRipple
+          type="button"
+          icon="pi pi-arrow-left"
+          class="p-button-rounded p-button-text"
+          style="
+            color: white;
+            margin-right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+          "
+          pTooltip="Go Back"
+          tooltipPosition="bottom"
+          (click)="goBack()"
+        ></button>
+        <h3 style="margin: 0; font-weight: 600">Slider Banner Details</h3>
       </div>
-      <div class="col-12" *ngIf="details">
-        <div class="p-fluid p-formgrid grid">
-          <!-- <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="firstname">Banner ID</h5>
-            <p>{{ details.id }}</p>
-          </div> -->
-          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="firstname">Banner Title</h5>
-            <p>{{ details.bannerTitle }}</p>
+    </div>
+    <div class="card-body" style="padding: 24px" *ngIf="details">
+      <div class="p-fluid p-formgrid grid">
+        <!-- Banner Title and Image in prominent position -->
+        <div
+          class="field m-3 col-lg-12 col-md-12 col-sm-12"
+          style="text-align: center; margin-bottom: 30px"
+        >
+          <h4 style="color: #333; margin-bottom: 20px; font-weight: 600">
+            {{ details.bannerTitle }}
+          </h4>
+          <div
+            class="banner-image-container"
+            style="position: relative; display: inline-block"
+          >
+            <p-image
+              [src]="details.bannerImage"
+              alt="Banner Image"
+              height="150"
+              width="500"
+              [style.cursor]="
+                details.bannerUrl && details.bannerUrl.trim() !== ''
+                  ? 'pointer'
+                  : 'default'
+              "
+              [style.border-radius]="'12px'"
+              [style.box-shadow]="'0 8px 16px rgba(0, 0, 0, 0.15)'"
+              [style.transition]="'transform 0.2s ease'"
+              (click)="onBannerImageClick(details.bannerUrl)"
+              (mouseenter)="onImageHover($event)"
+              (mouseleave)="onImageLeave($event)"
+              [pTooltip]="
+                details.bannerUrl && details.bannerUrl.trim() !== ''
+                  ? 'Click to visit banner URL'
+                  : 'No URL available'
+              "
+              tooltipPosition="top"
+            >
+            </p-image>
+            <div
+              *ngIf="details.bannerUrl && details.bannerUrl.trim() !== ''"
+              class="banner-overlay"
+              style="
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 6px 10px;
+                border-radius: 6px;
+                font-size: 12px;
+                font-weight: 500;
+              "
+            >
+              <i class="pi pi-external-link" style="margin-right: 4px"></i>
+              Click to visit
+            </div>
           </div>
-          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="firstname">Banner Image</h5>
-            <p-image [src]="details.bannerImage" alt="Banner Image" height="90" width="393" (click)="openImageInNewTab(details.bannerImage)"></p-image>
-          </div>
-          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="firstname">Scheduler Type</h5>
-            <p>{{ details.schedulerType === 1 ? "Now" : "Scheduled" }}</p>
-          </div>
+        </div>
 
-          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="lastname">Start Date</h5>
-            <p>{{ details.startDate }}</p>
-          </div>
-          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="lastname">End Date</h5>
-            <p>{{ details.endDate }}</p>
-          </div>
-          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="lastname">Linked Feature Name</h5>
-            <p>{{ getFeatureName(details.linkedFeatureCode) }}</p>
-          </div>
-          <div *ngIf="details?.bannerUrl != ''" class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="lastname">Banner Url</h5>
-            <p>{{ details.bannerUrl }}</p>
-          </div>
-          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="lastname">Platform Type</h5>
-            <p>
-              {{
-                  details.platformType === 1
-                      ? "Customer"
-                      : details.platformType === 2
-                      ? "Merchant"
-                      : details.platformType === 4
-                      ? "Both"
-                      : "Unknown"
-              }}
-          </p>          </div>
-          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="lastname">Banner Order</h5>
-            <p>{{ details.bannerOrder }}</p>
-          </div>
-          <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-            <h5 htmlFor="email">Is Active</h5>
-            <p>{{ details.isActive ? "Active" : "InActive" }}</p>
-          </div>
-          </div>
+        <!-- Details Grid -->
+        <!-- Details Grid -->
+        <div
+          class="field m-3 col-lg-6 col-md-12 col-sm-12"
+          style="
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+          "
+        >
+          <h5 style="color: #667eea; margin-bottom: 8px; font-weight: 600">
+            Scheduler Type
+          </h5>
+          <p style="margin: 0; font-size: 16px; color: #333">
+            {{ details.schedulerType === 1 ? "Now" : "Scheduled" }}
+          </p>
+        </div>
+
+        <div
+          class="field m-3 col-lg-6 col-md-12 col-sm-12"
+          style="
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+          "
+        >
+          <h5 style="color: #667eea; margin-bottom: 8px; font-weight: 600">
+            Linked Feature
+          </h5>
+          <p style="margin: 0; font-size: 16px; color: #333">
+            {{ getFeatureName(details.linkedFeatureCode) }}
+          </p>
+        </div>
+
+        <div
+          class="field m-3 col-lg-6 col-md-12 col-sm-12"
+          style="
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+          "
+        >
+          <h5 style="color: #28a745; margin-bottom: 8px; font-weight: 600">
+            Start Date
+          </h5>
+          <p style="margin: 0; font-size: 16px; color: #333">
+            {{ details.startDate | date : "medium" }}
+          </p>
+        </div>
+
+        <div
+          class="field m-3 col-lg-6 col-md-12 col-sm-12"
+          style="
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+          "
+        >
+          <h5 style="color: #dc3545; margin-bottom: 8px; font-weight: 600">
+            End Date
+          </h5>
+          <p style="margin: 0; font-size: 16px; color: #333">
+            {{ details.endDate | date : "medium" }}
+          </p>
+        </div>
+
+        <div
+          *ngIf="details?.bannerUrl && details?.bannerUrl.trim() !== ''"
+          class="field m-3 col-lg-12 col-md-12 col-sm-12"
+          style="
+            background: #e7f3ff;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+          "
+        >
+          <h5 style="color: #007bff; margin-bottom: 8px; font-weight: 600">
+            Banner URL
+          </h5>
+          <p
+            style="
+              margin: 0;
+              font-size: 16px;
+              color: #333;
+              word-break: break-all;
+            "
+          >
+            <a
+              [href]="details.bannerUrl"
+              target="_blank"
+              style="color: #007bff; text-decoration: none"
+            >
+              {{ details.bannerUrl }}
+              <i class="pi pi-external-link" style="margin-left: 4px"></i>
+            </a>
+          </p>
+        </div>
+
+        <div
+          class="field m-3 col-lg-6 col-md-12 col-sm-12"
+          style="
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #17a2b8;
+          "
+        >
+          <h5 style="color: #17a2b8; margin-bottom: 8px; font-weight: 600">
+            User Type
+          </h5>
+          <p style="margin: 0; font-size: 16px; color: #333">
+            {{ getUserTypeName(details.userType) }}
+          </p>
+        </div>
+
+        <div
+          class="field m-3 col-lg-6 col-md-12 col-sm-12"
+          style="
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+          "
+        >
+          <h5 style="color: #e6a817; margin-bottom: 8px; font-weight: 600">
+            Banner Order
+          </h5>
+          <p style="margin: 0; font-size: 16px; color: #333">
+            {{ details.bannerOrder }}
+          </p>
+        </div>
+
+        <div
+          class="field m-3 col-lg-6 col-md-12 col-sm-12"
+          style="
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+          "
+        >
+          <h5 style="color: #28a745; margin-bottom: 8px; font-weight: 600">
+            Status
+          </h5>
+          <p style="margin: 0; font-size: 16px">
+            <span
+              [style.background]="details.isActive ? '#d4edda' : '#f8d7da'"
+              [style.color]="details.isActive ? '#155724' : '#721c24'"
+              style="
+                padding: 4px 12px;
+                border-radius: 20px;
+                font-weight: 500;
+                font-size: 14px;
+              "
+            >
+              {{ details.isActive ? "Active" : "Inactive" }}
+            </span>
+          </p>
         </div>
       </div>
     </div>
-  
+  </div>
+</div>

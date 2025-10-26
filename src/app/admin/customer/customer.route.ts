@@ -64,9 +64,12 @@ export const CUSTOMER_RESET_PIN_ROUTES = [
 
 export const CUSTOMER_ROUTES = [
   {
-    path: '',
+    path: 'list',
     component: CustomerListComponent,
-    data: { breadcrumb: 'User Control' },
+    data: {
+      breadcrumb: 'User Control',
+      breadcrumbParent: 'System Settings',
+    },
   },
   {
     path: 'all',
@@ -98,14 +101,6 @@ export const CUSTOMER_ROUTES = [
   {
     path: 'feedback/list',
     component: CustomerFeedbackListComponent,
-  },
-  {
-    path: 'activity-log/list',
-    component: CustomerActivityLogComponent,
-    data: {
-      breadcrumb: 'User Activity Log',
-      breadcrumbParent: 'System Settings',
-    },
   },
   {
     path: 'details/:mobile',

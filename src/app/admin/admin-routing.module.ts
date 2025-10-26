@@ -13,6 +13,11 @@ const routes: Routes = [
     children: [
       {
         path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full',
+      },
+      {
+        path: 'dashboard',
         component: DashboardComponent,
         data: { breadcrumb: 'Dashboard', breadcrumbParent: 'Home' },
       },

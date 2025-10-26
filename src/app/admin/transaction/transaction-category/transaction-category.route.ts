@@ -8,7 +8,8 @@ export const TRANSACTION_CATEGORY_ROUTES = [
     component: TransactionCategoryListComponent,
     data: {
       defaultSort: 'code,' + ASC,
-      breadcrumb: null,
+      breadcrumb: 'Transaction Categories',
+      breadcrumbParent: 'Transaction Configuration',
     },
   },
   {
