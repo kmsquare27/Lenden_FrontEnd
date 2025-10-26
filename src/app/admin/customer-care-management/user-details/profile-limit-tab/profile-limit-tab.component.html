@@ -18,14 +18,9 @@
   </section>
 
   <!-- Data Table -->
-  <p-table
-    [value]="isDataLoading ? [] : currentLimits"
-    [loading]="isDataLoading"
-    [showLoader]="false"
-    [lazy]="true"
-    [lazyLoadOnInit]="false"
-    [paginator]="false" [tableStyle]="{ 'min-width': '50rem' }"
-    [scrollable]="true" scrollHeight="flex"
+  <p-table [value]="isDataLoading ? [] : currentLimits" [loading]="isDataLoading"
+    [showLoader]="false" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="false"
+    [tableStyle]="{ 'min-width': '50rem' }" [scrollable]="true" scrollHeight="flex"
     class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
 
     <ng-template pTemplate="header">
@@ -79,13 +74,15 @@
 
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
-      <app-empty-state
-        [isLoading]="false"
-        [isEmpty]="true"
-        emptyIcon="pi pi-chart-bar"
-        emptyTitle="No Limits Found"
-        [emptyMessage]="'No ' + selectedPeriod + ' transaction limits are available for this user.'">
-      </app-empty-state>
+
+      <tr>
+        <td colspan="8">
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-chart-bar"
+            emptyTitle="No Limits Found"
+            [emptyMessage]="'No ' + selectedPeriod + ' transaction limits are available for this user.'">
+          </app-empty-state>
+        </td>
+      </tr>
     </ng-template>
   </p-table>
 </div>
