@@ -1,0 +1,146 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
+import { Subject, takeUntil } from 'rxjs';
+import { GroupAssignService } from '../group-assign.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+
+@Component({
+  selector: 'app-group-assign-form',
+  templateUrl: './group-assign-form.component.html',
+})
+export class GroupAssignFormComponent implements OnInit, OnDestroy {
+  groupAssignForm: FormGroup;
+  isEditMode = false;
+  originalGroupAssign: any = null;
+  isLoading = false;
+  isSubmitting = false;
+
+  unsubscribe$ = new Subject<void>();
+
+  constructor(
+    private fb: FormBuilder,
+    private ref: DynamicDialogRef,
+    private config: DynamicDialogConfig,
+    private groupAssignService: GroupAssignService,
+    private alertService: AlertService,
+    private tempRequestService: TempRequestService
+  ) {
+    this.groupAssignForm = this.createForm();
+  }
+
+  ngOnInit(): void {
+    if (this.config.data?.groupAssign) {
+      this.isEditMode = true;
+      this.originalGroupAssign = this.config.data.groupAssign;
+      this.groupAssignForm.patchValue(this.config.data.groupAssign);
+      this.groupAssignForm.get('userId')?.disable();
+      this.groupAssignForm.get('userId')?.updateValueAndValidity();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
+  private createForm(): FormGroup {
+    return this.fb.group({
+      userId: ['', [Validators.required, Validators.maxLength(100)]],
+      groupCode: ['', Validators.required],
+      active: [true],
+    });
+  }
+
+  onSubmit(): void {
+    if (this.groupAssignForm.valid && !this.isSubmitting) {
+      this.isSubmitting = true;
+      const formData = this.groupAssignForm.getRawValue();
+
+      let operation;
+      if (this.isEditMode) {
+        const updatedGroupAssign = {
+          id: this.originalGroupAssign.id,
+          groupCode: this.groupAssignForm.value.groupCode,
+          active: this.groupAssignForm.value.active,
+        };
+
+        const remarksDetails = this.tempRequestService.compareChanges(
+          this.originalGroupAssign,
+          updatedGroupAssign
+        );
+
+        const displayData = JSON.stringify(updatedGroupAssign);
+        operation = this.groupAssignService.makeRequestUpdateGroupAssign(formData, displayData, remarksDetails);
+      } else {
+        const remarksDetails = 'New group assignment has been created';
+        const displayData = JSON.stringify({
+          userId: formData.userId,
+          groupCode: formData.groupCode,
+          active: formData.active,
+        });
+
+        operation = this.groupAssignService.makeRequestCreateGroupAssign(formData, displayData, remarksDetails);
+      }
+
+      operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
+        next: (res: any) => {
+          this.isSubmitting = false;
+          if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            const message = this.isEditMode
+              ? 'Group assignment updated successfully'
+              : 'Group assignment created successfully';
+            this.alertService.showSuccessMessage(message);
+            this.ref.close(res);
+            return;
+          }
+
+          if (res && res.body && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showErrorMessage(res.body.responseMessage || 'Operation failed');
+          }
+        },
+        error: (err: any) => {
+          this.isSubmitting = false;
+          this.alertService.showErrorMessage('Failed to save group assignment');
+        },
+      });
+    } else {
+      this.markFormGroupTouched();
+    }
+  }
+
+  onCancel(): void {
+    this.ref.close();
+  }
+
+  private markFormGroupTouched(): void {
+    Object.keys(this.groupAssignForm.controls).forEach((key) => {
+      const control = this.groupAssignForm.get(key);
+      control?.markAsTouched();
+    });
+  }
+
+  getFieldError(fieldName: string): string {
+    const control = this.groupAssignForm.get(fieldName);
+    if (control?.errors && control.touched) {
+      if (control.errors['required']) {
+        return `${this.getFieldLabel(fieldName)} is required`;
+      }
+      if (control.errors['maxlength']) {
+        return `${this.getFieldLabel(fieldName)} exceeds maximum length`;
+      }
+    }
+    return '';
+  }
+
+  private getFieldLabel(fieldName: string): string {
+    const labels: { [key: string]: string } = {
+      userId: 'User ID',
+      groupCode: 'Group Code',
+      active: 'Active',
+    };
+    return labels[fieldName] || fieldName;
+  }
+}
