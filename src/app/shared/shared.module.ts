@@ -13,6 +13,8 @@ import { TruncateCopyDirective } from './directives/truncate-copy.directive';
 import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.component';
 import { DateTimeDisplayComponent } from './components/date-time-display/date-time-display.component';
 import { RemarksDisplayComponent } from './components/remarks-display/remarks-display.component';
+// import { TableSkeletonComponent } from './components/table-skeleton/table-skeleton.component';
+import { EnterSubmitDirective } from './directives/enter-submit.directive';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 
 @NgModule({
@@ -27,6 +29,7 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
     TooltipTextComponent,
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
+    EnterSubmitDirective,
     EmptyStateComponent,
   ],
   imports: [UIComponentModule, CommonModule, BreadcrumbModule],
@@ -38,6 +41,7 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
     SafeHtmlPipePipe,
     CameltoTitleCasePipe,
     TruncateCopyDirective,
+    EnterSubmitDirective,
     TooltipTextComponent,
     DateTimeDisplayComponent,
     RemarksDisplayComponent,

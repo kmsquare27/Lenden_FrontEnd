@@ -40,7 +40,12 @@
             ],
             "allowedCommonJsDependencies": [
               "file-saver",
-              "dompurify"
+              "dompurify",
+              "jszip",
+              "moment",
+              "lottie-web",
+              "crypto-js",
+              "lodash"
             ]
           },
           "configurations": {

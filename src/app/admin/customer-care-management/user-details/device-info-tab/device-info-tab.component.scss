@@ -1,0 +1,17 @@
+/* Device Info Tab Component Styles */
+
+.device-details-modal {
+  .device-info-item {
+    label {
+      font-weight: 500;
+      color: #6b7280;
+      font-size: 0.875rem;
+    }
+
+    p {
+      color: #111827;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+  }
+}

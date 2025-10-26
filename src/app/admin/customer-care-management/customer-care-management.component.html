@@ -1,0 +1,186 @@
+<div class="card flex flex-row gap-1 p-3 rounded-lg" enterSubmit>
+  <div class="flex flex-1 border border-gray-300 rounded mr-6">
+    <p-dropdown [options]="userTypes" optionLabel="label" optionValue="value"
+      placeholder="User type" styleClass="min-w-[180px] border-0 rounded-l"
+      class="border-r border-gray-300" appendTo="body" [(ngModel)]="queryModel.userType">
+    </p-dropdown>
+    <input type="text" pInputText
+      class="p-inputtext-sm outline-none search-input-customer-care flex-1 border-0 rounded-r focus:outline-none"
+      placeholder="Search mobile number" pKeyFilter="int" [ngModel]="queryModel.userIdentity"
+          (ngModelChange)="queryModel.userIdentity = $event" />
+  </div>
+
+  <button type="submit" pButton class="p-button-sm p-button-primary min-w-28 !rounded-lg" label="Search"
+    icon="pi pi-search" (click)="onSearch($event)"></button>
+  <button type="button" pButton class="p-button-sm p-button-primary p-button-outlined min-w-28 !rounded-lg"
+    label="Advance Filter" icon="pi pi-sliders-h" (click)="op.toggle($event)"></button>
+  <!-- <button type="button" pButton *ngIf="hasSearchResults"
+    class="p-button-sm p-button-danger p-button-outlined min-w-28 !rounded-lg"
+    label="Clear All" icon="pi pi-times" (click)="onClearAll()"
+    pTooltip="Clear all search results and cache" tooltipPosition="bottom"></button> -->
+</div>
+
+<!-- Active Filters Display -->
+<div *ngIf="showActiveFilters" class="mb-3">
+  <div class="bg-white shadow-sm rounded-lg py-2 pb-3 px-3">
+    <div class="flex items-start justify-between">
+      <div class="flex-1">
+        <div class="flex items-center mb-2">
+          <i class="pi pi-filter text-primary mr-2 text-sm"></i>
+          <h6 class="text-sm font-semibold text-gray-700 mb-0">Active Filters</h6>
+        </div>
+        <div class="flex flex-wrap gap-2">
+
+          <!-- User Type Filter -->
+          <div *ngIf="queryModel.userType !== null && queryModel.userType !== undefined"
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">User Type:</span>
+            <span class="font-medium text-primary">{{ getUserTypeLabel(queryModel.userType) }}</span>
+          </div>
+
+          <!-- Phone Number Filter -->
+          <div *ngIf="queryModel.userIdentity"
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">Phone:</span>
+            <span class="font-medium text-primary">{{ queryModel.userIdentity }}</span>
+          </div>
+
+          <div *ngIf="appliedAdvanceFilters.businessName"
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">Business Name:</span>
+            <span class="font-medium text-primary">{{ appliedAdvanceFilters.businessName }}</span>
+          </div>
+
+          <!-- KYC Status Filter -->
+          <div *ngIf="appliedAdvanceFilters.userLevel !== null && appliedAdvanceFilters.userLevel !== undefined"
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">KYC Status:</span>
+            <span class="font-medium text-primary">{{ getKYCStatusLabel(appliedAdvanceFilters.userLevel) }}</span>
+          </div>
+
+          <!-- NID Filter -->
+          <div *ngIf="appliedAdvanceFilters.nid"
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">NID:</span>
+            <span class="font-medium text-primary">{{ appliedAdvanceFilters.nid }}</span>
+          </div>
+
+          <!-- Date of Birth Filter -->
+          <div *ngIf="appliedAdvanceFilters.dob"
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">Date of Birth:</span>
+            <span class="font-medium text-primary">{{ appliedAdvanceFilters.dob | date:'dd/MM/yyyy' }}</span>
+          </div>
+
+          <!-- Date Range Filter -->
+          <div *ngIf="appliedAdvanceFilters.fromDate || appliedAdvanceFilters.toDate"
+               class="inline-flex items-center bg-primary-50 text-sm px-2.5 py-1 rounded-full">
+            <span class="font-medium mr-1">Date Range:</span>
+            <span class="font-medium text-primary">
+              {{ appliedAdvanceFilters.fromDate ? (appliedAdvanceFilters.fromDate | date:'dd/MM/yyyy') : 'Start' }}
+              -
+              {{ appliedAdvanceFilters.toDate ? (appliedAdvanceFilters.toDate | date:'dd/MM/yyyy') : 'End' }}
+            </span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Clear Filters Button -->
+      <button type="button"
+              pButton
+              class="p-button-danger p-button-sm p-button-outlined !rounded-lg"
+              icon="pi pi-undo"
+              pTooltip="Reset filters"
+              tooltipPosition="left"
+              (click)="onClearAllFilters()">
+      </button>
+    </div>
+  </div>
+</div>
+
+<app-user-list [pageSize]="queryModel.pageSize" [userList]="userList" [totalSize]="totalSize"
+  (onLoadData)="loadData($event)" (viewDetails)="goToViewDetails($event)"></app-user-list>
+
+<p-menu #menu [model]="userTypes" [popup]="true"></p-menu>
+
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-col">
+        <label htmlFor="userLevel">KYC Status</label>
+        <p-dropdown id="userLevel" styleClass="w-full" [options]="statusOptions" [(ngModel)]="queryModel.userLevel"
+          optionLabel="label" optionValue="value" placeholder="Select Status" [filter]="true">
+        </p-dropdown>
+      </div>
+
+      <div class="flex flex-col">
+        <label>Business Name</label>
+        <input type="text" pInputText class="w-100" name="businessName" maxlength="50" [(ngModel)]="queryModel.businessName" placeholder="Business name" />
+      </div>
+
+      <div class="flex flex-col">
+        <label>NID</label>
+        <input pInputText class="w-100" name="nid" pKeyFilter="int" maxlength="20" [ngModel]="queryModel.nid"
+          (ngModelChange)="queryModel.nid = $event" placeholder="NID" />
+      </div>
+
+      <div class="flex flex-col">
+        <label>Date of Birth</label>
+        <p-calendar [(ngModel)]="queryModel.dob" [showIcon]="true" appendTo="body"
+          dateFormat="dd-mm-yy" [showButtonBar]="true" styleClass="w-full"
+          [maxDate]="maxDobDate" placeholder="Date of birth"></p-calendar>
+      </div>
+
+      <div class="flex gap-2 items-center">
+        <div class="flex flex-col">
+          <label htmlFor="fromDate">From Date</label>
+          <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" appendTo="body"
+            [maxDate]="today" (onSelect)="setMaxToDate()" dateFormat="dd-mm-yy" placeholder="From date">
+            <ng-template pTemplate="footer">
+              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+            </ng-template>
+          </p-calendar>
+        </div>
+        <div class="flex flex-col">
+          <label htmlFor="toDate">To Date</label>
+          <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" appendTo="body"
+            [maxDate]="maxTodate" [minDate]="minTodate" dateFormat="dd-mm-yy" placeholder="To date">
+            <ng-template pTemplate="footer">
+              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+            </ng-template>
+          </p-calendar>
+        </div>
+      </div>
+      <div class="m-1 w-100 flex justify-end items-center">
+        <button pButton
+                class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2"
+                label="Reset"
+                (click)="onResetFilter(op, $event)">
+        </button>
+        <button pButton
+                class="p-button-primary p-button-sm !rounded-lg"
+                label="Apply"
+                (click)="onFilter(op, $event)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<ng-template #calendarFooter>
+  <div class="flex items-center gap-1 border-top p-2">
+    <button type="button" (click)="setDays(0)" pButton pRipple class="p-button-text p-button-sm !rounded-lg">
+      Today
+    </button>
+    <button type="button" (click)="setDays(6)" pButton pRipple class="p-button-text p-button-sm !rounded-lg">
+      Last 7 days
+    </button>
+    <button type="button" (click)="setDays(30)" pButton pRipple class="p-button-text p-button-sm !rounded-lg">
+      Last 30 days
+    </button>
+    <button type="button" (click)="resetCalenders()" pButton pRipple label="Reset"
+      class="p-button-primary p-button-sm !rounded-lg">
+    </button>
+  </div>
+</ng-template>

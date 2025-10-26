@@ -1,0 +1,89 @@
+/* Audit Log Tab Component Styles */
+.activity-details-modal {
+  .activity-info-item {
+    @apply space-y-1;
+
+    label {
+      @apply text-sm font-medium text-gray-500;
+    }
+
+    p, span {
+      @apply text-gray-900;
+    }
+  }
+}
+
+/* Badge Styles */
+.badge-success {
+  @apply bg-green-100 text-green-800;
+}
+
+.badge-warning {
+  @apply bg-yellow-100 text-yellow-800;
+}
+
+.badge-danger {
+  @apply bg-red-100 text-red-800;
+}
+
+.badge-secondary {
+  @apply bg-gray-100 text-gray-800;
+}
+
+/* JSON Code Block Styling */
+pre {
+  font-family: 'Courier New', monospace;
+  line-height: 1.4;
+}
+
+/* Key-Value View Styling */
+.key-value-container {
+  .key-value-row {
+    transition: background-color 0.2s ease-in-out;
+
+    &:hover {
+      @apply bg-gray-50;
+    }
+  }
+
+  .key-column {
+    @apply font-medium text-gray-600 text-xs;
+    word-break: break-word;
+    min-width: 120px;
+  }
+
+  .value-column {
+    @apply text-gray-900 text-xs;
+    word-break: break-word;
+  }
+}
+
+/* Enhanced scrollbar for key-value containers */
+.key-value-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e0 transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #cbd5e0;
+    border-radius: 3px;
+
+    &:hover {
+      background-color: #a0aec0;
+    }
+  }
+}
+
+/* Modal specific styles */
+::ng-deep .activity-details-modal {
+  .p-dialog-content {
+    padding: 1.5rem;
+  }
+}

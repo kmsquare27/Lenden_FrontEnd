@@ -76,7 +76,7 @@ export class ApiPermissionAddComponent implements OnInit {
   }
 
   onMainMenuChange(event: any) {
-    const mainMenuId = event.target.value;
+    const mainMenuId = event.value;
     if (mainMenuId) {
       this.loadMenuLinks(mainMenuId);
       // Reset menuLinkId when main menu changes

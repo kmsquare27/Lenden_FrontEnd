@@ -1,0 +1,73 @@
+<!-- operator-configuration-form.component.html -->
+
+<div class="col-12">
+  <div class="card">
+    <div class="card-title">
+      <h3>{{ isEditMode ? "Edit" : "Create" }} Operator Configuration</h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="operatorConfigurationForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="operatorType"
+              >Operator Type <span class="required">*</span></label
+            >
+            <p-dropdown
+              [options]="operators"
+              [filter]="true"
+              placeholder="Select Operator Type"
+              formControlName="operatorType"
+              optionLabel="name"
+              optionValue="value"
+            ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="gateway">Gateway <span class="required">*</span></label>
+            <p-dropdown
+              [options]="gateways"
+              [filter]="true"
+              placeholder="Select Gateway"
+              formControlName="gateway"
+              optionLabel="name"
+              optionValue="value"
+            ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="isActive">Status <span class="required">*</span></label>
+            <p-dropdown
+              [options]="[
+                { label: 'Active', value: true },
+                { label: 'Inactive', value: false }
+              ]"
+              placeholder="Select Status"
+              formControlName="isActive"
+              optionLabel="label"
+              optionValue="value"
+            ></p-dropdown>
+          </div>
+        </div>
+
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="previousState()"
+          >
+            Cancel
+          </button>
+          <button
+            [disabled]="operatorConfigurationForm.invalid"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="submit()"
+          >
+            {{ isEditMode ? "Update" : "Create" }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

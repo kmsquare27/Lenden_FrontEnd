@@ -1,0 +1,271 @@
+<div class="card p-3 pb-0 mb-0">
+  <section class="flex justify-between items-center mb-2">
+    <div class="text-left text-xl">
+      <h3>Device Information</h3>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2 text-right">
+      <button pButton icon="pi pi-sliders-h" label="Advance Filter"
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button"
+        (click)="op.toggle($event)">
+      </button>
+    </div>
+  </section>
+
+  <!-- Data Table with custom loading and empty states -->
+  <p-table #dataTable
+    [value]="isDataLoading ? [] : deviceList"
+    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
+    [loading]="isDataLoading" [showLoader]="false" [loadingIcon]="''"
+    [paginator]="true" [rows]="queryModel.pageSize" [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Device ID</th>
+        <th>Device Type</th>
+        <th>Device Name</th>
+        <th>Device Model</th>
+        <th>OS Version</th>
+        <th>App Version</th>
+        <th>Status</th>
+        <th>Last Online</th>
+        <th>Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-device let-i="rowIndex">
+      <tr>
+        <td class='min-w-[200px]'>
+          <span [appTruncateCopy]="device?.deviceUniqueId" [truncateLength]="20"></span>
+        </td>
+        <td class='min-w-[150px]'>
+          <span [appTruncateCopy]="device?.deviceType" [truncateLength]="20"></span>
+        </td>
+        <td class='min-w-[150px]'>
+          <app-tooltip-text [text]="device?.deviceName" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class='min-w-[120px]'>{{ device?.deviceModel || '-' }}</td>
+        <td class='min-w-[120px]'>
+          {{getOsVersion(device?.deviceOS, device?.deviceOsVersion) || '-'}}
+        </td>
+        <td class='min-w-[120px]'>{{ device?.appVersion || '-' }}</td>
+        <td class='min-w-[120px]'>
+          <span
+            [ngClass]="{'bg-danger': device?.isDeviceBlacklist, 'bg-success': !device?.isDeviceBlacklist}"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block !text-white">
+            {{ device?.isDeviceBlacklist ? 'Blacklisted' : 'Active' }}
+          </span>
+        </td>
+        <td class="min-w-[140px]">
+          {{device?.lastOnline || '-'}}
+        </td>
+        <td class='min-w-[100px]'>
+          <div class="flex gap-2">
+            <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
+              tooltipPosition="top"
+              class="p-button-sm p-button-rounded p-button-secondary p-button-text p-button-raised"
+              (click)="viewDeviceDetails(device)">
+            </button>
+            <!-- [label]="device?.isDeviceBlacklist ? 'Unblock' : 'Block'" -->
+            <button type="button" pButton [ngClass]="{'p-button-success': device?.isDeviceBlacklist ,
+              'p-button-danger': !device?.isDeviceBlacklist }"
+              class="p-button-sm p-button-rounded p-button-secondary p-button-text p-button-raised"
+              [pTooltip]="device?.isDeviceBlacklist ? 'Unblock' : 'Block'" tooltipPosition="top"
+              [icon]="device?.isDeviceBlacklist ? 'pi pi-check-circle' : 'pi pi-ban'"
+              (click)="openBlockUnblockConfirmation(device)"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <app-empty-state
+        [isLoading]="false"
+        [isEmpty]="true"
+        emptyIcon="pi pi-mobile"
+        emptyTitle="No Device Information Found"
+        emptyMessage="No device information available for this user.">
+      </app-empty-state>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Filter Overlay Panel -->
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="flex flex-col gap-2 w-full">
+      <div class="flex flex-col w-full">
+        <label htmlFor="deviceUniqueId">Device Unique ID</label>
+        <input pInputText placeholder="Device Unique ID" id="deviceUniqueId" type="text"
+          maxlength="50" [(ngModel)]="queryModel.deviceUniqueId" class="w-full">
+      </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="deviceType">Device Type</label>
+        <input pInputText placeholder="Device Type" id="deviceType" type="text"
+          maxlength="50" [(ngModel)]="queryModel.deviceType" class="w-full">
+      </div>
+      <div class="w-full">
+        <p-dropdown [options]="deviceStatusOptions" [(ngModel)]="queryModel.isBlacklisted"
+          placeholder="Select Status" [filter]="true" filterBy="label" optionLabel="label"
+          optionValue="value" styleClass="w-full">
+        </p-dropdown>
+      </div>
+      <div class="flex gap-2 justify-end items-center text-right">
+        <button pButton label="Reset"
+          class="p-button-outlined p-button-secondary p-button-sm !rounded-lg"
+          (click)="onReset(op, $event)">
+        </button>
+        <button pButton label="Apply" class="p-button-primary p-button-sm !rounded-lg"
+          (click)="onFilter(op, $event)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
+
+<!-- Device Details Modal -->
+<p-dialog [(visible)]="isModalVisible" [header]="'Device Details'" [modal]="true" [closable]="true"
+  [draggable]="false" [resizable]="true" [style]="{width: '700px'}" [baseZIndex]="10000"
+  (onHide)="closeModal()">
+
+  <div *ngIf="selectedDevice" class="device-details-modal">
+    <!-- Device Header -->
+    <div class="flex items-center mb-4 pb-4 border-b">
+      <div class="flex-1">
+        <h4 class="text-lg font-semibold text-gray-900">{{ selectedDevice.deviceName || '--' }}
+        </h4>
+        <p class="text-sm text-gray-500">{{ selectedDevice.deviceUniqueId || '--' }}</p>
+      </div>
+      <div>
+        <span
+          [ngClass]="{'bg-[#ff5b5b]': selectedDevice.isDeviceBlacklist, 'bg-success': !selectedDevice.isDeviceBlacklist}"
+          class="px-3 py-1 text-xs font-medium rounded-full inline-block !text-white">
+          {{ selectedDevice.isDeviceBlacklist ? 'Blacklisted' : 'Active' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Device Information Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Device Unique ID</label>
+          <p class="text-gray-900 break-all">{{ selectedDevice.deviceUniqueId || '-' }}</p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Device Type</label>
+          <p class="text-gray-900">{{ selectedDevice.deviceType || '-' }}</p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Device Name</label>
+          <p class="text-gray-900">{{ selectedDevice.deviceName || '-' }}</p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Device Model</label>
+          <p class="text-gray-900">{{ selectedDevice.deviceModel || '-' }}</p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Operating System</label>
+          <p class="text-gray-900">{{ selectedDevice.deviceOS || '-' }}</p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Operating System
+            Version</label>
+          <p class="text-gray-900">{{ selectedDevice.deviceOsVersion || '-' }}</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">App Version</label>
+          <p class="text-gray-900">{{ selectedDevice.appVersion || '-' }}</p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Manufacturer</label>
+          <p class="text-gray-900">{{ selectedDevice.manufacturer || '-' }}</p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Last Online</label>
+          <p class="text-gray-900">{{ selectedDevice.lastOnline || '-' }}</p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Registration Date</label>
+          <p class="text-gray-900">{{ formatDateTime(selectedDevice.createdDate) }}</p>
+        </div>
+
+        <div class="device-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Last Updated</label>
+          <p class="text-gray-900">{{ formatDateTime(selectedDevice.updatedDate) }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end gap-3 mt-6 pt-4 border-t">
+      <button type="button" pButton
+        [ngClass]="{'p-button-success': selectedDevice.isDeviceBlacklist, 'p-button-danger': !selectedDevice.isDeviceBlacklist}"
+        class="p-button-sm !rounded-lg"
+        [label]="selectedDevice.isDeviceBlacklist ? 'Unblock Device' : 'Block Device'"
+        [icon]="selectedDevice.isDeviceBlacklist ? 'pi pi-check-circle' : 'pi pi-ban'"
+        (click)="openBlockUnblockConfirmation(selectedDevice)">
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Block/Unblock Confirmation Dialog -->
+<p-dialog [(visible)]="isConfirmationVisible"
+  [header]="deviceToToggle?.isDeviceBlacklist ? 'Confirm Unblock' : 'Confirm Block'" [modal]="true"
+  [closable]="true" [draggable]="false" [style]="{width: '450px'}" [baseZIndex]="10001">
+
+  <div *ngIf="deviceToToggle" class="confirmation-content">
+    <div class="flex items-start gap-3 mb-2">
+      <i [class]="deviceToToggle.isDeviceBlacklist ? 'pi pi-check-circle text-green-500' : 'pi pi-exclamation-triangle text-red-500'"
+        class="text-2xl"></i>
+      <div>
+        <p class="mb-2">
+          Are you sure you want to {{ deviceToToggle.isDeviceBlacklist ? 'unblock' : 'block' }}
+          this device?
+        </p>
+        <div class="text-sm text-gray-600">
+          <p><strong>Device:</strong> {{ deviceToToggle.deviceName || deviceToToggle.deviceUniqueId
+            }}</p>
+          <p><strong>Model:</strong> {{ deviceToToggle.deviceModel || '-' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <!-- <button type="button" pButton label="Cancel" icon="pi pi-times"
+      class="p-button-text p-button-sm !rounded-lg" (click)="closeConfirmation()"
+      [disabled]="isProcessing">
+    </button> -->
+    <button type="button" pButton [label]="deviceToToggle?.isDeviceBlacklist ? 'Unblock' : 'Block'"
+      [icon]="isProcessing ? 'pi pi-spin pi-spinner' : (deviceToToggle?.isDeviceBlacklist ? 'pi pi-check' : 'pi pi-ban')"
+      [class]="deviceToToggle?.isDeviceBlacklist ? 'p-button-success p-button-sm !rounded-lg' : 'p-button-danger p-button-sm !rounded-lg'"
+      (click)="confirmBlockUnblock()" [disabled]="isProcessing">
+    </button>
+  </ng-template>
+</p-dialog>

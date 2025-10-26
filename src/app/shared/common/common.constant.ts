@@ -1,5 +1,7 @@
 import * as _ from 'lodash';
 import { environment } from 'src/environments/environment';
+
+export const FALLBACK_IMAGE_URL = 'assets/images/placeholder.png'; // Path to your placeholder image
 export const MOBILE_NUM_REGEX = new RegExp(/^01(3|4|5|6|7|8|9)[0-9]{8}$/);
 export const EMAIL_PATTERN = new RegExp(
   /^(?:[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+\.)*[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+@(?:(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!\.)){0,61}[a-zA-Z0-9]?\.)+[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!$)){0,61}[a-zA-Z0-9]?)|(?:\[(?:(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\.){3}(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\]))$/
@@ -212,4 +214,22 @@ export enum KYCStatus {
   KYC_SUBMITTED = 2,
   KYC_APPROVED = 3,
   KYC_REJECTED = 4,
+  KYC_REVERTED = 5,
 }
+
+export enum KycStatusString {
+  KYC_SUBMITTED = 'KYC_SUBMITTED',
+  KYC_APPROVED = 'KYC_APPROVED',
+  KYC_REJECTED = 'KYC_REJECTED',
+  KYC_REVERTED = 'KYC_REVERTED',
+}
+
+export const getUserTypesAsOptions = (filterOut: UserType[] = []) => {
+  return Object.keys(UserType)
+    .filter((key) => isNaN(Number(key)) && key !== 'All')
+    .filter((key) => !filterOut.includes(UserType[key as keyof typeof UserType]))
+    .map((key) => ({
+      label: key.replace('_', ' '),
+      value: UserType[key as keyof typeof UserType],
+    }));
+};

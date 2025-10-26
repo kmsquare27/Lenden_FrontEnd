@@ -1,3 +1,4 @@
+import { CommonService } from 'src/app/shared/services/common.service';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -20,7 +21,8 @@ export class DisputeService {
 
   constructor(
     private http: HttpClient,
-    private applicationService: ApplicationConfigService
+    private applicationService: ApplicationConfigService,
+    private commonService: CommonService
   ) {
     this.disputeListUrl = this.applicationService.getEndpointFor(
       'admin/complains/admin/list'
@@ -44,36 +46,9 @@ export class DisputeService {
   }
 
   getDisputes(queryModel: ComplainFilter): Observable<any> {
-    const params: { [key: string]: string } = {};
-
-    // Add required parameters
-    params['pageNumber'] = String(queryModel.pageNumber);
-    params['pageSize'] = String(queryModel.pageSize);
-    params['sortBy'] = 'id';
-    params['sortOrder'] = 'desc';
-
-    // Add optional parameters if they exist
-    if (queryModel.complainStatus) {
-      params['complainStatus'] = String(queryModel.complainStatus);
-    }
-
-    if (queryModel.fromDate) {
-      params['fromDate'] = String(queryModel.fromDate);
-    }
-    if (queryModel.toDate) {
-      params['toDate'] = String(queryModel.toDate);
-    }
-
-    // Add search parameters
-    if (queryModel.complainRefNo) {
-      params['complainRefNo'] = queryModel.complainRefNo;
-    }
-    if (queryModel.transactionRefNo) {
-      params['transactionRefNo'] = queryModel.transactionRefNo;
-    }
-
-    console.log('Final API Params:', params);
-    return this.http.get(this.disputeListUrl, { params });
+    const params = this.commonService.toQueryString(queryModel);
+    const url = params ? `${this.disputeListUrl}?${params}` : this.disputeListUrl;
+    return this.http.get(url);
   }
 
   fetchAccount(): Observable<AccountResponse> {
