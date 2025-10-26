@@ -70,8 +70,7 @@
           <app-tooltip-text [text]="complain?.createdBy" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[120px]">
-          <span class="text-sm text-gray-600">{{ getElapsedTimeDisplay(complain?.createdDate)
-            }}</span>
+          <app-date-time-display [date]="complain?.createdDate" displayMode="elapsed"></app-date-time-display>
         </td>
         <td class="min-w-[135px]">
           <app-date-time-display [date]="complain?.createdDate"></app-date-time-display>
