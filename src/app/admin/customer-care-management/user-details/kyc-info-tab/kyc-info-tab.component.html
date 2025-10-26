@@ -436,74 +436,175 @@
     <!-- KYC Information Content -->
     <div *ngIf="!isDataLoading && !isViewingTableDetails && !isDetailsLoading">
       <!-- NID Information Section -->
-      <div class="mb-2">
-        <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
-          <h4 class="text-lg font-semibold text-gray-800">NID Information</h4>
-        </div>
+       <div class="flex flex-col sm:flex-row mb-2 gap-3">
+        <div class="flex-1">
+          <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
+            <h4 class="text-lg font-semibold text-gray-800">NID Information</h4>
+          </div>
 
-        <div class="bg-white border border-gray-200 rounded-lg rounded-t-none overflow-hidden">
-          <div class="divide-y divide-gray-100">
-            <!-- KYC Status -->
-            <div class="flex justify-between items-center px-3 py-2">
-              <span class="text-gray-700">KYC Status</span>
-              <span [ngClass]="getKycStatusClass(kycData.ekycData?.userLevel || 0)"
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-                {{ getKycStatusText(kycData.ekycData?.userLevel || 0) }}
-              </span>
-            </div>
+          <div class="bg-white border border-gray-200 rounded-lg rounded-t-none overflow-hidden">
+            <div class="divide-y divide-gray-100">
+              <!-- KYC Status -->
+              <div class="flex justify-between items-center px-3 py-2">
+                <span class="text-gray-700">KYC Status</span>
+                <span [ngClass]="getKycStatusClass(kycData.ekycData?.userLevel || 0)"
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                  {{ getKycStatusText(kycData.ekycData?.userLevel || 0) }}
+                </span>
+              </div>
 
-            <!-- NID Number -->
-            <div class="flex justify-between items-center px-3 py-2">
-              <span class="text-gray-700">NID Number</span>
-              <span class="text-gray-900">{{ kycData.ekycData?.nid }}</span>
-            </div>
+              <!-- NID Number -->
+              <div class="flex justify-between items-center px-3 py-2">
+                <span class="text-gray-700">NID Number</span>
+                <span class="text-gray-900">{{ kycData.ekycData?.nid }}</span>
+              </div>
 
-            <!-- Full Name -->
-            <div class="flex justify-between items-center px-3 py-2">
-              <span class="text-gray-700">Full Name</span>
-              <span class="text-gray-900">
-                {{ kycData.ekycData?.fullName }}
-              </span>
-            </div>
+              <!-- Full Name -->
+              <div class="flex justify-between items-center px-3 py-2">
+                <span class="text-gray-700">Full Name</span>
+                <span class="text-gray-900">
+                  {{ kycData.ekycData?.fullName }}
+                </span>
+              </div>
 
-            <!-- Father's Name -->
-            <div class="flex justify-between items-center px-3 py-2">
-              <span class="text-gray-700">Father's Name</span>
-              <span class="text-gray-900">
-                {{ kycData.ekycData?.fatherName || 'N/A' }}
-              </span>
-            </div>
+              <!-- Father's Name -->
+              <div class="flex justify-between items-center px-3 py-2">
+                <span class="text-gray-700">Father's Name</span>
+                <span class="text-gray-900">
+                  {{ kycData.ekycData?.fatherName || 'N/A' }}
+                </span>
+              </div>
 
-            <!-- Mother's Name -->
-            <div class="flex justify-between items-center px-3 py-2">
-              <span class="text-gray-700">Mother's Name</span>
-              <span class="text-gray-900">
-                {{ kycData.ekycData?.motherName || 'N/A' }}
-              </span>
-            </div>
+              <!-- Mother's Name -->
+              <div class="flex justify-between items-center px-3 py-2">
+                <span class="text-gray-700">Mother's Name</span>
+                <span class="text-gray-900">
+                  {{ kycData.ekycData?.motherName || 'N/A' }}
+                </span>
+              </div>
 
-            <!-- Date of Birth -->
-            <div class="flex justify-between items-center px-3 py-2">
-              <span class="text-gray-700">Date of Birth</span>
-              <span class="text-gray-900">
-                {{ kycData.ekycData?.dob | date : "MMMM d, y" : "Asia/Dhaka" }}
-              </span>
-            </div>
+              <!-- Date of Birth -->
+              <div class="flex justify-between items-center px-3 py-2">
+                <span class="text-gray-700">Date of Birth</span>
+                <span class="text-gray-900">
+                  {{ kycData.ekycData?.dob | date : "MMMM d, y" : "Asia/Dhaka" }}
+                </span>
+              </div>
 
-            <!-- Gender -->
-            <div class="flex justify-between items-center px-3 py-2">
-              <span class="text-gray-700">Gender</span>
-              <span class="text-gray-900">{{ kycData.ekycData?.gender }}</span>
-            </div>
+              <!-- Gender -->
+              <div class="flex justify-between items-center px-3 py-2">
+                <span class="text-gray-700">Gender</span>
+                <span class="text-gray-900">{{ kycData.ekycData?.gender }}</span>
+              </div>
 
-            <!-- Blood Group -->
-            <div class="flex justify-between items-center px-3 py-2">
-              <span class="text-gray-700">Blood Group</span>
-              <span class="text-gray-900">{{ kycData.ekycData?.bloodGroup || 'N/A' }}</span>
+              <!-- Blood Group -->
+              <div class="flex justify-between items-center px-3 py-2">
+                <span class="text-gray-700">Blood Group</span>
+                <span class="text-gray-900">{{ kycData.ekycData?.bloodGroup || 'N/A' }}</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+        <div class="flex flex-col flex-1">
+          <!-- Uploaded Documents Section -->
+          <div class="mb-2">
+            <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
+              <h4 class="text-lg font-semibold text-gray-800">Uploaded Documents</h4>
+            </div>
+
+            <div class="flex gap-6 bg-white border border-gray-200 rounded-lg rounded-t-none p-4">
+              <!-- NID Front -->
+              <div class="text-center">
+                <h5 class="text-sm font-medium text-gray-700 mb-3">NID Front</h5>
+                <div class="border border-gray-200 rounded-lg p-2 mb-3">
+                  <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
+                    <p-image [src]="getNidFrontImageUrl()" (onImageError)="handleImageError($event)"
+                      alt="NID Front" width="250" height="150" class="kyc-images" [preview]="true"
+                      styleClass="!block !object-cover rounded">
+                    </p-image>
+                  </div>
+                  <!-- <ng-template #nidFrontPlaceholder>
+                    <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
+                      <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
+                      <span class="text-sm text-gray-500">No NID Front image found</span>
+                    </div>
+                  </ng-template> -->
+                </div>
+              </div>
+
+              <!-- NID Back -->
+              <div class="text-center">
+                <h5 class="text-sm font-medium text-gray-700 mb-3">NID Back</h5>
+                <div class="border border-gray-200 rounded-lg p-2 mb-3">
+                  <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
+                    <p-image [src]="getNidBackImageUrl()" (onImageError)="handleImageError($event)"
+                      alt="NID Back" width="250" height="150" class="kyc-images" [preview]="true"
+                      styleClass="!block !object-cover rounded">
+                    </p-image>
+                  </div>
+                  <!-- <ng-template #nidBackPlaceholder>
+                    <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
+                      <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
+                      <span class="text-sm text-gray-500">No NID Back image found</span>
+                    </div>
+                  </ng-template> -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Liveness Check & Verifications Section -->
+          <div class="mb-2">
+            <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
+              <h4 class="text-lg font-semibold text-gray-800">Liveness Check & Verifications</h4>
+            </div>
+
+            <div class="flex gap-6 bg-white border border-gray-200 rounded-lg rounded-t-none p-4">
+              <!-- Live Selfie Image -->
+              <div class="text-center">
+                <h5 class="text-sm font-medium text-gray-700 mb-3">Live Selfie</h5>
+                <div class="border border-gray-200 rounded-lg p-2 mb-3">
+                  <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
+                    <p-image [src]="getLiveSelfieImageUrl()" (onImageError)="handleImageError($event)"
+                      alt="Live Selfie" width="250" height="150" class="kyc-images" [preview]="true"
+                      styleClass="!block !object-cover rounded">
+                    </p-image>
+                  </div>
+                  <!-- <ng-template #liveSelfieNotePlaceholder>
+                    <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
+                      <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
+                      <span class="text-sm text-gray-500">No live selfie found</span>
+                    </div>
+                  </ng-template> -->
+                </div>
+              </div>
+
+              <!-- Signature Image -->
+              <div class="text-center">
+                <h5 class="text-sm font-medium text-gray-700 mb-3">Signature</h5>
+                <div class="border border-gray-200 rounded-lg p-2 mb-3">
+                  <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
+                    <p-image [src]="getSignatureImageUrl()" (onImageError)="handleImageError($event)"
+                      alt="Signature" width="250" height="150" class="kyc-images" [preview]="true"
+                      styleClass="!block !object-cover rounded">
+                    </p-image>
+                  </div>
+                  <ng-template #signaturePlaceholder>
+                    <div
+                      class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
+                      <!-- <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
+                      <span class="text-sm text-gray-500">No signature found</span> -->
+                      <!-- <p-image [src]="getSignatureImageUrl()" alt="Signature"  width="250" height="150" class="kyc-images"
+                          [preview]="true" styleClass="!block !object-cover rounded">
+                      </p-image> -->
+                    </div>
+                  </ng-template>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+       </div>
 
       <!-- Address Information Section -->
       <div class="mb-2">
@@ -566,104 +667,6 @@
                     }}</span>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="mb-2">
-        <!-- Uploaded Documents Section -->
-        <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
-          <h4 class="text-lg font-semibold text-gray-800">Uploaded Documents</h4>
-        </div>
-
-        <div class="flex gap-6 bg-white border border-gray-200 rounded-lg rounded-t-none p-4">
-          <!-- NID Front -->
-          <div class="text-center">
-            <h5 class="text-sm font-medium text-gray-700 mb-3">NID Front</h5>
-            <div class="border border-gray-200 rounded-lg p-2 mb-3">
-              <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
-                <p-image [src]="getNidFrontImageUrl()" (onImageError)="handleImageError($event)"
-                  alt="NID Front" width="250" height="150" class="kyc-images" [preview]="true"
-                  styleClass="!block !object-cover rounded">
-                </p-image>
-              </div>
-              <!-- <ng-template #nidFrontPlaceholder>
-                <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
-                  <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
-                  <span class="text-sm text-gray-500">No NID Front image found</span>
-                </div>
-              </ng-template> -->
-            </div>
-          </div>
-
-          <!-- NID Back -->
-          <div class="text-center">
-            <h5 class="text-sm font-medium text-gray-700 mb-3">NID Back</h5>
-            <div class="border border-gray-200 rounded-lg p-2 mb-3">
-              <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
-                <p-image [src]="getNidBackImageUrl()" (onImageError)="handleImageError($event)"
-                  alt="NID Back" width="250" height="150" class="kyc-images" [preview]="true"
-                  styleClass="!block !object-cover rounded">
-                </p-image>
-              </div>
-              <!-- <ng-template #nidBackPlaceholder>
-                <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
-                  <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
-                  <span class="text-sm text-gray-500">No NID Back image found</span>
-                </div>
-              </ng-template> -->
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Liveness Check & Verifications Section -->
-      <div class="mb-2">
-        <div class="bg-[#E7EBF8] p-2 rounded-lg rounded-b-none">
-          <h4 class="text-lg font-semibold text-gray-800">Liveness Check & Verifications</h4>
-        </div>
-
-        <div class="flex gap-6 bg-white border border-gray-200 rounded-lg rounded-t-none p-4">
-          <!-- Live Selfie Image -->
-          <div class="text-center">
-            <h5 class="text-sm font-medium text-gray-700 mb-3">Live Selfie</h5>
-            <div class="border border-gray-200 rounded-lg p-2 mb-3">
-              <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
-                <p-image [src]="getLiveSelfieImageUrl()" (onImageError)="handleImageError($event)"
-                  alt="Live Selfie" width="250" height="150" class="kyc-images" [preview]="true"
-                  styleClass="!block !object-cover rounded">
-                </p-image>
-              </div>
-              <!-- <ng-template #liveSelfieNotePlaceholder>
-                <div class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
-                  <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
-                  <span class="text-sm text-gray-500">No live selfie found</span>
-                </div>
-              </ng-template> -->
-            </div>
-          </div>
-
-          <!-- Signature Image -->
-          <div class="text-center">
-            <h5 class="text-sm font-medium text-gray-700 mb-3">Signature</h5>
-            <div class="border border-gray-200 rounded-lg p-2 mb-3">
-              <div class="!w-[250px] !h-[150px] overflow-hidden rounded">
-                <p-image [src]="getSignatureImageUrl()" (onImageError)="handleImageError($event)"
-                  alt="Signature" width="250" height="150" class="kyc-images" [preview]="true"
-                  styleClass="!block !object-cover rounded">
-                </p-image>
-              </div>
-              <ng-template #signaturePlaceholder>
-                <div
-                  class="flex flex-col items-center justify-center w-[250px] h-[150px] bg-gray-50 rounded">
-                  <!-- <i class="pi pi-eye-slash text-2xl text-gray-400 mb-2"></i>
-                  <span class="text-sm text-gray-500">No signature found</span> -->
-                  <!-- <p-image [src]="getSignatureImageUrl()" alt="Signature"  width="250" height="150" class="kyc-images"
-                      [preview]="true" styleClass="!block !object-cover rounded">
-                  </p-image> -->
-                </div>
-              </ng-template>
             </div>
           </div>
         </div>
