@@ -6,8 +6,8 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { TopupOfferService } from '../topup-offer.service';
 import { ITopupOfferFilter } from '../topup-offer.model';
 import { OperatorTypeEnum } from 'src/app/shared/Entity/operator-type.enum';
-import {catchError, switchMap, tap} from "rxjs/operators";
-import {EMPTY} from "rxjs";
+import { catchError, switchMap, tap } from 'rxjs/operators';
+import { EMPTY } from 'rxjs';
 
 @Component({
   selector: 'app-topup-offer-form',
@@ -37,7 +37,8 @@ export class TopupOfferFormComponent {
   ];
   topupHeadTitleList: any[] = [];
   operatorArray: string[] = [];
-  minDate: string;
+  minDate: Date;
+  maxDate: Date;
 
   constructor(
     private router: Router,
@@ -47,28 +48,31 @@ export class TopupOfferFormComponent {
     private topupOfferService: TopupOfferService,
     private tempRequestService: TempRequestService
   ) {
-    const today = new Date();
-    this.minDate = today.toISOString().slice(0, 16);
+    // Set min date to today
+    this.minDate = new Date();
+
+    // Set max date to 1 year from now
+    this.maxDate = new Date();
+    this.maxDate.setFullYear(this.maxDate.getFullYear() + 1);
   }
 
   ngOnInit(): void {
     this.operator = this.activatedRoute.snapshot.params['operatorType'] || null;
     this.operatorName = this.operatorEnum[this.operator];
+    this.init(); // Initialize form first
     this.getDropDowns();
     const id = this.activatedRoute.snapshot.params['id'] || null;
     if (id !== null) {
       this.getDetails(id);
       this.isEditMode = true;
     }
-    this.init();
   }
 
   init() {
-
     this.topupOfferForm = this.fb.group({
       id: [''],
       amount: ['', [Validators.required, Validators.min(20)]],
-      amountUnit: [''],
+      amountUnit: ['', Validators.required],
       sms: [''],
       smsUnit: [''],
       minute: [''],
@@ -87,7 +91,33 @@ export class TopupOfferFormComponent {
       isActive: [true, Validators.required],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
-      promotionalText: ['']
+      promotionalText: [''],
+    });
+
+    // Set up conditional validation for unit fields
+    this.setupConditionalValidation('sms', 'smsUnit');
+    this.setupConditionalValidation('minute', 'minuteUnit');
+    this.setupConditionalValidation('internetVolume', 'internetVolumeUnit');
+    this.setupConditionalValidation('callrate', 'callrateUnit');
+    this.setupConditionalValidation('otherOffer', 'otherOfferUnit');
+  }
+
+  /**
+   * Set up conditional validation: when value field has data, unit field becomes required
+   */
+  setupConditionalValidation(valueField: string, unitField: string) {
+    this.topupOfferForm.get(valueField)?.valueChanges.subscribe((value: any) => {
+      const unitControl = this.topupOfferForm.get(unitField);
+      
+      if (value && value !== '' && value !== null) {
+        // If value field has data, make unit field required
+        unitControl?.setValidators([Validators.required]);
+      } else {
+        // If value field is empty, remove required validation from unit field
+        unitControl?.clearValidators();
+      }
+      
+      unitControl?.updateValueAndValidity();
     });
   }
 
@@ -97,8 +127,19 @@ export class TopupOfferFormComponent {
         //console.log("My res: " + res);
 
         this.topupOfferDetails = res.body.data;
-        this.topupOfferDetails.startDate = this.topupOfferDetails?.startDate?.slice(0, 16);
-        this.topupOfferDetails.endDate = this.topupOfferDetails?.endDate?.slice(0, 16);
+
+        // Convert string dates to Date objects for PrimeNG Calendar
+        if (this.topupOfferDetails?.startDate) {
+          this.topupOfferDetails.startDate = new Date(
+            this.topupOfferDetails.startDate
+          );
+        }
+        if (this.topupOfferDetails?.endDate) {
+          this.topupOfferDetails.endDate = new Date(
+            this.topupOfferDetails.endDate
+          );
+        }
+
         // console.log("After: " + this.topupOfferDetails);
 
         this.updateForm(this.topupOfferDetails);
@@ -160,15 +201,18 @@ export class TopupOfferFormComponent {
       isActive: this.topupOfferForm?.value.isActive,
       startDate: this.topupOfferForm?.value.startDate,
       endDate: this.topupOfferForm?.value.endDate,
-      promotionalText: this.topupOfferForm?.value?.promotionalText
+      promotionalText: this.topupOfferForm?.value?.promotionalText,
     };
-    console.log("updated data: " + JSON.stringify(this.updatedData));
-
+    console.log('updated data: ' + JSON.stringify(this.updatedData));
   }
 
   onHeadTitleChange(event: any) {
-    const selectedOption = this.topupHeadTitleList.find(option => option.id === event);
-    this.topupOfferForm.get('headTitle').setValue(selectedOption?.nameInPrimaryLanguage);
+    const selectedOption = this.topupHeadTitleList.find(
+      (option) => option.id === event
+    );
+    this.topupOfferForm
+      .get('headTitle')
+      .setValue(selectedOption?.nameInPrimaryLanguage);
   }
 
   /*submit() {
@@ -244,18 +288,23 @@ export class TopupOfferFormComponent {
     }
   }*/
   submit() {
-    if (this.topupOfferForm?.value.startDate && this.topupOfferForm?.value.endDate && this.topupOfferForm?.value.startDate > this.topupOfferForm?.value.endDate) {
+    if (
+      this.topupOfferForm?.value.startDate &&
+      this.topupOfferForm?.value.endDate &&
+      this.topupOfferForm?.value.startDate > this.topupOfferForm?.value.endDate
+    ) {
       this.alertService.showCommonAlertMessage(
-        "Invalid date range! Start date is greater than end date."
+        'Invalid date range! Start date is greater than end date.'
       );
     } else {
       this.loadData();
       this.displayData = JSON.stringify(this.updatedData);
 
-      this.topupOfferService.checkOffer(this.topupOfferForm?.value)
+      this.topupOfferService
+        .checkOffer(this.topupOfferForm?.value)
         .pipe(
           switchMap((res: any) => {
-            console.log("checkOffer response :", res);
+            console.log('checkOffer response :', res);
             if (this.isEditMode) {
               return this.updateOffer();
             } else {
@@ -265,41 +314,52 @@ export class TopupOfferFormComponent {
         )
         .subscribe({
           next: (res: any) => {
-            this.router.navigate(['/admin/topup/offer/operator/', this.operator]);
+            this.router.navigate([
+              '/admin/topup/offer/operator/',
+              this.operator,
+            ]);
           },
           error: (err: any) => {
             this.alertService.showCommonAlertMessage(
               err.error.responseMessage,
               err.error.responseCode
             );
-          }
+          },
         });
     }
   }
   updateOffer() {
-    this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
+    this.remarksDetails = this.tempRequestService.compareChanges(
+      this.previousData,
+      this.updatedData
+    );
     if (this.remarksDetails.startsWith('F')) {
-      return this.topupOfferService.updateOffer(
-        this.topupOfferForm?.value,
-        this.displayData,
-        this.remarksDetails
-      ).pipe(
-        tap((res: any) => {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-          this.router.navigate(['/admin/topup/offer/operator/', this.operator]);
-        }),
-        catchError((err: any) => {
-          // Show error message
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-          throw err;
-        })
-      );
+      return this.topupOfferService
+        .updateOffer(
+          this.topupOfferForm?.value,
+          this.displayData,
+          this.remarksDetails
+        )
+        .pipe(
+          tap((res: any) => {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.router.navigate([
+              '/admin/topup/offer/operator/',
+              this.operator,
+            ]);
+          }),
+          catchError((err: any) => {
+            // Show error message
+            this.alertService.showCommonAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+            throw err;
+          })
+        );
     } else {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
       return EMPTY;
@@ -310,26 +370,28 @@ export class TopupOfferFormComponent {
     // Set remarks details
     this.remarksDetails = 'New data has been created';
     // Create the offer
-    return this.topupOfferService.createOffer(
-      this.topupOfferForm?.value,
-      this.displayData,
-      this.remarksDetails
-    ).pipe(
-      tap((res: any) => {
-        this.alertService.showCommonAlertMessage(
-          res.body.responseMessage,
-          res.body.responseCode
-        );
-        this.router.navigate(['/admin/topup/offer/operator/', this.operator]);
-      }),
-      catchError((err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-        throw err;
-      })
-    );
+    return this.topupOfferService
+      .createOffer(
+        this.topupOfferForm?.value,
+        this.displayData,
+        this.remarksDetails
+      )
+      .pipe(
+        tap((res: any) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          this.router.navigate(['/admin/topup/offer/operator/', this.operator]);
+        }),
+        catchError((err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+          throw err;
+        })
+      );
   }
 
   private getDropDowns() {
@@ -345,8 +407,33 @@ export class TopupOfferFormComponent {
     });
   }
 
+  /**
+   * Get minimum end date based on start date
+   * Returns start date if set, otherwise returns minDate (today)
+   */
+  get minEndDate(): Date {
+    const startDateValue = this.topupOfferForm?.get('startDate')?.value;
+    if (startDateValue) {
+      return new Date(startDateValue);
+    }
+    return this.minDate;
+  }
+
+  /**
+   * Check if end date is before start date
+   * Used for validation display
+   */
+  isEndDateBeforeStartDate(): boolean {
+    const startDate = this.topupOfferForm?.get('startDate')?.value;
+    const endDate = this.topupOfferForm?.get('endDate')?.value;
+
+    if (startDate && endDate) {
+      return new Date(endDate) <= new Date(startDate);
+    }
+    return false;
+  }
+
   previousState(): void {
     window.history.back();
   }
-
 }
