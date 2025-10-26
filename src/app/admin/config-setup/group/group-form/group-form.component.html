@@ -1,0 +1,45 @@
+<div class="p-4">
+  <form [formGroup]="groupForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+    <div class="field">
+      <label for="groupName" class="block text-sm font-medium mb-2">
+        Group Name <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="groupName" formControlName="groupName" placeholder="Enter group name"
+        class="w-full"
+        [class.ng-invalid]="groupForm.get('groupName')?.invalid && groupForm.get('groupName')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('groupName')">
+        {{ getFieldError('groupName') }}
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="userType" class="block text-sm font-medium mb-2">
+        User Type <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="userType" formControlName="userType" placeholder="Enter user type"
+        type="number"
+        class="w-full"
+        [class.ng-invalid]="groupForm.get('userType')?.invalid && groupForm.get('userType')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('userType')">
+        {{ getFieldError('userType') }}
+      </small>
+    </div>
+
+    <div class="field" *ngIf="isEditMode">
+      <label for="groupCode" class="block text-sm font-medium mb-2">
+        Group Code
+      </label>
+      <input pInputText id="groupCode" formControlName="groupCode" placeholder="Enter group code"
+        class="w-full" />
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary"
+        (click)="onCancel()" [disabled]="isSubmitting"></button>
+      <button pButton type="submit"
+        [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
+        class="p-button-primary" [disabled]="groupForm.invalid || isSubmitting"
+        [loading]="isSubmitting"></button>
+    </div>
+  </form>
+</div>
