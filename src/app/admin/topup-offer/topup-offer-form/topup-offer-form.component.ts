@@ -106,19 +106,21 @@ export class TopupOfferFormComponent {
    * Set up conditional validation: when value field has data, unit field becomes required
    */
   setupConditionalValidation(valueField: string, unitField: string) {
-    this.topupOfferForm.get(valueField)?.valueChanges.subscribe((value: any) => {
-      const unitControl = this.topupOfferForm.get(unitField);
-      
-      if (value && value !== '' && value !== null) {
-        // If value field has data, make unit field required
-        unitControl?.setValidators([Validators.required]);
-      } else {
-        // If value field is empty, remove required validation from unit field
-        unitControl?.clearValidators();
-      }
-      
-      unitControl?.updateValueAndValidity();
-    });
+    this.topupOfferForm
+      .get(valueField)
+      ?.valueChanges.subscribe((value: any) => {
+        const unitControl = this.topupOfferForm.get(unitField);
+
+        if (value && value !== '' && value !== null) {
+          // If value field has data, make unit field required
+          unitControl?.setValidators([Validators.required]);
+        } else {
+          // If value field is empty, remove required validation from unit field
+          unitControl?.clearValidators();
+        }
+
+        unitControl?.updateValueAndValidity();
+      });
   }
 
   getDetails(id: any): void {

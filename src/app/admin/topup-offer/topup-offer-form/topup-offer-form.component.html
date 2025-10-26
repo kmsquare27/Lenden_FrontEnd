@@ -299,11 +299,14 @@
               />
               <small
                 *ngIf="
-                  topupOfferForm.get('internetVolumeUnit')?.hasError('required') &&
+                  topupOfferForm
+                    .get('internetVolumeUnit')
+                    ?.hasError('required') &&
                   topupOfferForm.get('internetVolumeUnit')?.touched
                 "
                 class="p-error block"
-                >Internet volume unit is required when internet volume is provided</small
+                >Internet volume unit is required when internet volume is
+                provided</small
               >
             </div>
           </div>
@@ -386,7 +389,8 @@
                   topupOfferForm.get('otherOfferUnit')?.touched
                 "
                 class="p-error block"
-                >Other offer unit is required when other offer is provided</small
+                >Other offer unit is required when other offer is
+                provided</small
               >
             </div>
           </div>
