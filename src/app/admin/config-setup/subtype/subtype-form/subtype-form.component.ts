@@ -6,6 +6,7 @@ import { SubTypeService } from '../subtype.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { TypeService } from '../../type/type.service';
 
 @Component({
   selector: 'app-subtype-form',
@@ -19,6 +20,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
   originalSubType: any = null; // Store the original subtype data
   isLoading = false;
   isSubmitting = false;
+  typesList: any[] = [];
 
   unsubscribe$ = new Subject<void>();
 
@@ -26,6 +28,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private ref: DynamicDialogRef,
     private config: DynamicDialogConfig,
+    private typeService: TypeService,
     private subTypeService: SubTypeService,
     private alertService: AlertService,
     private tempRequestService: TempRequestService
@@ -34,6 +37,9 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Load types list for dropdown
+    this.loadTypesList();
+
     // Check if this is edit mode based on config data
     if (this.config.data?.subType) {
       // If we have the full subtype object, use it directly
@@ -54,7 +60,33 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
     return this.fb.group({
       subtypeName: ['', [Validators.required, Validators.maxLength(100)]],
       subtypeCode: [''],
+      typeId: ['', Validators.required],
     });
+  }
+
+  private loadTypesList(): void {
+    this.isLoading = true;
+    this.typeService
+      .list()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.isLoading = false;
+          if (res && res.data) {
+            this.typesList = res.data;
+
+            if (this.isEditMode) {
+              this.subTypeForm.get('typeId')?.setValue(
+                this.config.data?.subType?.typeId || null
+              );
+            }
+          }
+        },
+        error: (err: any) => {
+          this.isLoading = false;
+          // this.alertService.showErrorMessage('Failed to load types');
+        },
+      });
   }
 
   onSubmit(): void {
@@ -64,9 +96,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
 
       let operation;
       if (this.isEditMode) {
-        const updatedSubType = {
-          subtypeName: this.subTypeForm.value.subtypeName,
-        };
+        const updatedSubType = formData;
 
         const remarksDetails = this.tempRequestService.compareChanges(
           this.originalSubType,
@@ -74,20 +104,30 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
         );
 
         const displayData = JSON.stringify(updatedSubType);
-        operation = this.subTypeService.makeRequestUpdateType(this.subTypeForm.getRawValue(), displayData, remarksDetails);
+        operation = this.subTypeService.makeRequestUpdateType(
+          this.subTypeForm.getRawValue(),
+          displayData,
+          remarksDetails
+        );
       } else {
         const remarksDetails = 'New data has been created';
-        const displayData = JSON.stringify({
-          subtypeName: formData.subtypeName,
-        });
+        const displayData = JSON.stringify(formData);
 
-        operation = this.subTypeService.makeRequestCreateType(formData, displayData, remarksDetails);
+        operation = this.subTypeService.makeRequestCreateType(
+          formData,
+          displayData,
+          remarksDetails
+        );
       }
 
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          if (
+            res &&
+            res.body &&
+            res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
+          ) {
             const message = this.isEditMode
               ? 'Sub type updated successfully'
               : 'Sub type created successfully';
@@ -96,8 +136,14 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
             return;
           }
 
-          if (res && res.body && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showErrorMessage(res.body.responseMessage || 'Operation failed');
+          if (
+            res &&
+            res.body &&
+            res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL
+          ) {
+            this.alertService.showErrorMessage(
+              res.body.responseMessage || 'Operation failed'
+            );
           }
         },
         error: (err: any) => {
@@ -136,7 +182,8 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
   private getFieldLabel(fieldName: string): string {
     const labels: { [key: string]: string } = {
       subTypeName: 'Sub Type Name',
-      subTypeCode: 'Sub Type Code'
+      subTypeCode: 'Sub Type Code',
+      typeId: 'Type',
     };
     return labels[fieldName] || fieldName;
   }
