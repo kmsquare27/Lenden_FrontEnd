@@ -8,7 +8,7 @@ import { PendingCounterListComponent } from './pending-counter-list/pending-coun
 
 const routes: Routes = [
   {
-    path: 'list',
+    path: '',
     component: CounterManagementComponent,
     data: { breadcrumb: 'Counter Management' },
   },

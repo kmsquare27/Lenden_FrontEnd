@@ -8,7 +8,7 @@ import { SuspiciouswalletdetailsComponent } from './suspiciouswalletdetails/susp
 
 const routes: Routes = [
   {
-    path: 'list',
+    path: '',
     component: FraudRuleListComponent,
     data: {
       defaultSort: 'id,' + ASC,

@@ -10,7 +10,7 @@ import { CustomerActivityLogComponent } from '../customer/customer-activity-log/
 
 const routes: Routes = [
   {
-    path: 'list',
+    path: '',
     component: UserManagementComponent,
     data: { breadcrumb: 'Admin User Management' },
   },
