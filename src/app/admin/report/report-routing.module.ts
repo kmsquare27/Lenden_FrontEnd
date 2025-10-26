@@ -9,6 +9,8 @@ import { WalletBalanceDetailsComponent } from './wallet-balance/wallet-balance-d
 import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge-transaction-history-list/mobile-recharge-transaction-history-list.component';
 import { BillerAccountStatementComponent } from './biller-account-statement/biller-account-statement.component';
 import { DistributorCommissionReportComponent } from './distributor-commission/distributor-commission-report.component';
+import { DistributorDetailsBillReportComponent } from './distributor-details-bill-report/distributor-details-bill-report.component';
+import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-report/distributor-wise-agent-report.component';
 
 const routes: Routes = [
   {
@@ -51,6 +53,14 @@ const routes: Routes = [
   {
     path: 'distributor-commission',
     component: DistributorCommissionReportComponent,
+  },
+  {
+    path: 'distributor-details-bill',
+    component: DistributorDetailsBillReportComponent,
+  },
+  {
+    path: 'distributor-wise-agent',
+    component: DistributorWiseAgentReportComponent,
   },
 ];
 

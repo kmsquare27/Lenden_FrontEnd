@@ -26,6 +26,7 @@ export class DistributorCommissionReportComponent implements OnInit {
   // Report configuration
   reportCode: string = 'R-DISTRIBUTOR-COMMISSION-REPORT';
   reportTitle: string = 'Distributor Commission Report';
+  filterRangeInDays: number = 31; // Default, will be set from report definition
 
   // Filter configuration
   filterParameters: DynamicParameter[] = [];
@@ -69,6 +70,7 @@ export class DistributorCommissionReportComponent implements OnInit {
             const reportDef = response.data[0];
             this.filterParameters = reportDef.dynamicParameterDtoList;
             this.reportTitle = reportDef.reportName || this.reportTitle;
+            this.filterRangeInDays = reportDef.filterRangeInDays || 31;
           } else {
             this.alertService.showErrorMessage("reportcode not found")
           }
@@ -166,6 +168,19 @@ export class DistributorCommissionReportComponent implements OnInit {
    * Request download - calls the POST API to generate report
    */
   onDownloadRequest(): void {
+    // Validate date range for download
+    const fromDateStr = this.currentFilters['fromDate'];
+    const toDateStr = this.currentFilters['toDate'];
+    if (fromDateStr && toDateStr) {
+      const fromDate = new Date(fromDateStr);
+      const toDate = new Date(toDateStr);
+      const diffTime = Math.abs(toDate.getTime() - fromDate.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      if (diffDays > this.filterRangeInDays) {
+        this.alertService.showErrorMessage(`You can only download data for a maximum of ${this.filterRangeInDays} days at a time.`);
+        return;
+      }
+    }
     this.downloadLoading = true;
 
     const payload = {

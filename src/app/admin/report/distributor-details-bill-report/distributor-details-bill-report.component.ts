@@ -1,0 +1,190 @@
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { HttpParams } from '@angular/common/http';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import {
+  DynamicParameter,
+  FilterValues,
+  DynamicReportResponse,
+} from '../../../components/dynamic-filter/dynamic-filter.interface';
+import {
+  DynamicTableResponse,
+  DynamicTableConfig,
+  PaginationEvent,
+} from '../../../components/dynamic-table/dynamic-table.interface';
+import { GenerateReportService } from '../../../shared/services/generate-report.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+
+@Component({
+  selector: 'app-distributor-details-bill-report',
+  templateUrl: './distributor-details-bill-report.component.html',
+  styleUrls: ['./distributor-details-bill-report.component.scss'],
+})
+export class DistributorDetailsBillReportComponent implements OnInit {
+  @ViewChild('filterPanel') filterPanel!: OverlayPanel;
+
+  // Report configuration
+  reportCode: string = 'R-DISTRIBUTOR-BILL-DETAILS-REPORT';
+  reportTitle: string = 'Distributor Details Bill Report';
+  filterRangeInDays: number = 31; // Default, will be set from report definition
+
+  // Filter configuration
+  filterParameters: DynamicParameter[] = [];
+  currentFilters: FilterValues = {};
+
+  // Table configuration
+  tableData: any[] = [];
+  totalItems: number = 0;
+  currentPage: number = 1;
+  pageSize: number = 10;
+  loading: boolean = false;
+  downloadLoading: boolean = false;
+
+  tableConfig: DynamicTableConfig = {
+    showPagination: true,
+    pageSize: 10,
+    pageSizeOptions: [10, 20, 30, 50, 100],
+    enableSorting: false,
+    striped: true,
+    bordered: true,
+    hover: true,
+  };
+
+  constructor(private generateReportService: GenerateReportService, private alertService: AlertService) {}
+
+  ngOnInit(): void {
+    this.loadReportDefinition();
+    this.loadTableData();
+  }
+
+  loadReportDefinition(): void {
+    this.loading = true;
+    this.generateReportService
+      .getDynamicReportDefinition(this.reportCode)
+      .subscribe({
+        next: (response: DynamicReportResponse) => {
+          if (response.responseCode === 'S100000' && response.data.length > 0) {
+            const reportDef = response.data[0];
+            this.filterParameters = reportDef.dynamicParameterDtoList;
+            this.reportTitle = reportDef.reportName || this.reportTitle;
+            this.filterRangeInDays = reportDef.filterRangeInDays || 31;
+          } else {
+            this.alertService.showErrorMessage("reportcode not found")
+          }
+          this.loading = false;
+        },
+        error: (err) => {
+          this.alertService.showErrorMessage(err);
+          this.loading = false;
+        },
+      });
+  }
+
+  loadTableData(): void {
+    this.loading = true;
+
+    // Build query params
+    let params = new HttpParams()
+      .set('reportCode', this.reportCode)
+      .set('pageNumber', (this.currentPage - 1).toString())
+      .set('pageSize', this.pageSize.toString());
+
+    // Add filter parameters
+    Object.keys(this.currentFilters).forEach((key) => {
+      const value = this.currentFilters[key];
+      if (value !== null && value !== undefined && value !== '') {
+        params = params.set(key, value.toString());
+      }
+    });
+
+    this.generateReportService.getDynamicPaginationData(params).subscribe({
+      next: (response: DynamicTableResponse) => {
+        if (response.responseCode === 'S100000') {
+          this.tableData = response.data.data || [];
+          this.totalItems = response.data.totalItems || 0;
+          this.currentPage = response.data.currentPage || 1;
+        } else {
+          this.alertService.showErrorMessage(response.responseMessage);
+          this.tableData = [];
+          this.totalItems = 0;
+        }
+        this.loading = false;
+      },
+      error: (err) => {
+        this.alertService.showErrorMessage(err);
+        this.tableData = [];
+        this.totalItems = 0;
+        this.loading = false;
+      },
+    });
+  }
+
+  onFilterApplied(filters: FilterValues): void {
+    this.alertService.showSuccessMessage("Filters applied successfully");
+    this.currentFilters = filters;
+    this.currentPage = 1; // Reset to first page
+    this.loadTableData();
+  }
+
+  onFilterReset(): void {
+    this.alertService.showSuccessMessage("Filters reset successfully");
+    this.currentFilters = {};
+    this.currentPage = 1;
+    this.tableData = [];
+    this.totalItems = 0;
+  }
+
+  onPageChange(event: PaginationEvent): void {
+    this.alertService.showSuccessMessage("Page changed successfully");
+    this.currentPage = event.page;
+    this.pageSize = event.pageSize;
+    this.loadTableData();
+  }
+
+  onRowClick(row: any): void {
+    this.alertService.showSuccessMessage("Row clicked successfully");
+    // Add custom navigation or detail view logic here
+  }
+
+  onDownloadRequest(): void {
+    // Validate date range for download
+    const fromDateStr = this.currentFilters['fromDate'];
+    const toDateStr = this.currentFilters['toDate'];
+    if (fromDateStr && toDateStr) {
+      const fromDate = new Date(fromDateStr);
+      const toDate = new Date(toDateStr);
+      const diffTime = Math.abs(toDate.getTime() - fromDate.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      if (diffDays > this.filterRangeInDays) {
+        this.alertService.showErrorMessage(`You can only download data for a maximum of ${this.filterRangeInDays} days at a time.`);
+        return;
+      }
+    }
+    this.downloadLoading = true;
+
+    const payload = {
+      reportCode: this.reportCode,
+      ...this.currentFilters,
+    };
+
+    this.generateReportService.generateDynamicReport(payload).subscribe({
+      next: (response: any) => {
+        if (response.responseCode === 'S100000') {
+          this.alertService.showSuccessMessage("Report download request submitted successfully. You will be notified when the report is ready.");
+        } else {
+          this.alertService.showErrorMessage("Failed to request download: " + response.responseMessage);
+        }
+        this.downloadLoading = false;
+      },
+      error: (err) => {
+        this.alertService.showErrorMessage(err);
+        this.downloadLoading = false;
+      },
+    });
+  }
+
+  toggleFilterPanel(event: Event): void {
+    if (this.filterPanel) {
+      this.filterPanel.toggle(event);
+    }
+  }
+}

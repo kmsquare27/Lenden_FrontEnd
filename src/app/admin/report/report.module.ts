@@ -19,6 +19,8 @@ import { DynamicTableModule } from 'src/app/components/dynamic-table/dynamic-tab
 import { DynamicFilterModule } from 'src/app/components/dynamic-filter/dynamic-filter.module';
 import { RequestDownloadButtonModule } from 'src/app/components/request-download-button/request-download-button.module';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { DistributorDetailsBillReportComponent } from './distributor-details-bill-report/distributor-details-bill-report.component';
+import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-report/distributor-wise-agent-report.component';
 
 @NgModule({
   declarations: [
@@ -31,6 +33,8 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
     MobileRechargeTransactionHistoryListComponent,
     BillerAccountStatementComponent,
     DistributorCommissionReportComponent,
+    DistributorDetailsBillReportComponent,
+    DistributorWiseAgentReportComponent,
   ],
   imports: [
     CommonModule,

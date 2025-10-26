@@ -1,0 +1,52 @@
+<div class="card min-h-screen">
+  <!-- Header Section -->
+  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="user-list-header__title col-6 text-left">
+      <h3>{{ reportTitle }}</h3>
+    </div>
+    <div class="user-list-header__action col-6 text-right">
+      <button
+        class="btn btn-outline-primary mx-2"
+        type="button"
+        (click)="toggleFilterPanel($event)"
+      >
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <app-request-download-button
+        [disabled]="false"
+        [loading]="downloadLoading"
+        (downloadRequest)="onDownloadRequest()"
+      ></app-request-download-button>
+    </div>
+  </section>
+
+  <!-- Dynamic Table -->
+  <app-dynamic-table
+    [data]="tableData"
+    [totalItems]="totalItems"
+    [currentPage]="currentPage"
+    [pageSize]="pageSize"
+    [loading]="loading"
+    [config]="tableConfig"
+    (pageChange)="onPageChange($event)"
+    (rowClick)="onRowClick($event)"
+  ></app-dynamic-table>
+</div>
+
+<!-- Filter Overlay Panel -->
+<p-overlayPanel
+  #filterPanel
+  [showCloseIcon]="true"
+  [style]="{ width: '95vw', maxWidth: '700px' }"
+  styleClass="responsive-overlay"
+  [dismissable]="true"
+>
+  <ng-template pTemplate="content">
+    <app-dynamic-filter
+      [parameters]="filterParameters"
+      [reportCode]="reportCode"
+      (filterApplied)="onFilterApplied($event); filterPanel.hide()"
+      (filterReset)="onFilterReset(); filterPanel.hide()"
+    ></app-dynamic-filter>
+  </ng-template>
+</p-overlayPanel>
