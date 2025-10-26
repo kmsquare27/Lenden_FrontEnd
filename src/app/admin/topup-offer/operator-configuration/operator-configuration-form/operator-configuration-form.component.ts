@@ -139,8 +139,18 @@ export class OperatorConfigurationFormComponent implements OnInit {
       this.isSubmitting = true;
 
       if (this.isEditMode) {
+        // Prepare displayData for edit mode
+        const displayData = {
+          operatorName: this.getOperatorName(formData.operatorType),
+          gatewayName: this.getGatewayName(formData.gateway),
+          isActive: formData.isActive ? 'Active' : 'Inactive',
+        };
+
+        // Prepare remarksDetails for edit mode
+        const remarksDetails = `Updated operator configuration - Operator: ${displayData.operatorName}, Gateway: ${displayData.gatewayName}, Status: ${displayData.isActive}`;
+
         this.operatorConfigurationService
-          .updateOperatorConfiguration(formData)
+          .updateOperatorConfiguration(formData, displayData, remarksDetails)
           .subscribe({
             next: (res: any) => {
               this.isSubmitting = false;
@@ -161,8 +171,18 @@ export class OperatorConfigurationFormComponent implements OnInit {
             },
           });
       } else {
+        // Prepare displayData for create mode
+        const displayData = {
+          operatorName: this.getOperatorName(formData.operatorType),
+          gatewayName: this.getGatewayName(formData.gateway),
+          isActive: formData.isActive ? 'Active' : 'Inactive',
+        };
+
+        // Prepare remarksDetails for create mode
+        const remarksDetails = `Created new operator configuration - Operator: ${displayData.operatorName}, Gateway: ${displayData.gatewayName}, Status: ${displayData.isActive}`;
+
         this.operatorConfigurationService
-          .createOperatorConfiguration(formData)
+          .createOperatorConfiguration(formData, displayData, remarksDetails)
           .subscribe({
             next: (res: any) => {
               this.isSubmitting = false;
