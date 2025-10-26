@@ -1,0 +1,86 @@
+<div class="p-4">
+  <form [formGroup]="ruleForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+    <div class="field">
+      <label for="userType" class="block text-sm font-medium mb-2">
+        User Type <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="userType" formControlName="userType" placeholder="Enter user type"
+        type="number"
+        class="w-full"
+        [class.ng-invalid]="ruleForm.get('userType')?.invalid && ruleForm.get('userType')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('userType')">
+        {{ getFieldError('userType') }}
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="merchantCategory" class="block text-sm font-medium mb-2">
+        Merchant Category
+      </label>
+      <input pInputText id="merchantCategory" formControlName="merchantCategory" placeholder="Enter merchant category"
+        type="number"
+        class="w-full" />
+    </div>
+
+    <div class="field">
+      <label for="merchantTypeId" class="block text-sm font-medium mb-2">
+        Merchant Type ID
+      </label>
+      <input pInputText id="merchantTypeId" formControlName="merchantTypeId" placeholder="Enter merchant type ID"
+        type="number"
+        class="w-full" />
+    </div>
+
+    <div class="field">
+      <label for="merchantSubtypeId" class="block text-sm font-medium mb-2">
+        Merchant Subtype ID
+      </label>
+      <input pInputText id="merchantSubtypeId" formControlName="merchantSubtypeId" placeholder="Enter merchant subtype ID"
+        type="number"
+        class="w-full" />
+    </div>
+
+    <div class="field">
+      <label for="specificity" class="block text-sm font-medium mb-2">
+        Specificity <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="specificity" formControlName="specificity" placeholder="Enter specificity"
+        type="number"
+        class="w-full"
+        [class.ng-invalid]="ruleForm.get('specificity')?.invalid && ruleForm.get('specificity')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('specificity')">
+        {{ getFieldError('specificity') }}
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="priority" class="block text-sm font-medium mb-2">
+        Priority
+      </label>
+      <input pInputText id="priority" formControlName="priority" placeholder="Enter priority"
+        type="number"
+        class="w-full" />
+    </div>
+
+    <div class="field">
+      <label for="groupCode" class="block text-sm font-medium mb-2">
+        Group Code <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="groupCode" formControlName="groupCode" placeholder="Enter group code"
+        class="w-full"
+        [class.ng-invalid]="ruleForm.get('groupCode')?.invalid && ruleForm.get('groupCode')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('groupCode')">
+        {{ getFieldError('groupCode') }}
+      </small>
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary"
+        (click)="onCancel()" [disabled]="isSubmitting"></button>
+      <button pButton type="submit"
+        [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
+        class="p-button-primary" [disabled]="ruleForm.invalid || isSubmitting"
+        [loading]="isSubmitting"></button>
+    </div>
+  </form>
+</div>
