@@ -18,6 +18,7 @@ import { DatePipe } from '@angular/common';
 import { DynamicTableModule } from 'src/app/components/dynamic-table/dynamic-table.module';
 import { DynamicFilterModule } from 'src/app/components/dynamic-filter/dynamic-filter.module';
 import { RequestDownloadButtonModule } from 'src/app/components/request-download-button/request-download-button.module';
+import { DownloadConfirmationModalModule } from 'src/app/components/download-confirmation-modal/download-confirmation-modal.module';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DistributorDetailsBillReportComponent } from './distributor-details-bill-report/distributor-details-bill-report.component';
 import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-report/distributor-wise-agent-report.component';
@@ -47,6 +48,7 @@ import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-re
     DynamicTableModule,
     DynamicFilterModule,
     RequestDownloadButtonModule,
+    DownloadConfirmationModalModule,
     OverlayPanelModule,
   ],
 })

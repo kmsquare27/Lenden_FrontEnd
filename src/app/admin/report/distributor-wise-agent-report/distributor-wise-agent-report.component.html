@@ -50,3 +50,12 @@
     ></app-dynamic-filter>
   </ng-template>
 </p-overlayPanel>
+
+<!-- Download Confirmation Modal -->
+<app-download-confirmation-modal
+  [(visible)]="showDownloadConfirmModal"
+  [dateRangeText]="downloadDateRangeText"
+  [loading]="downloadLoading"
+  (confirm)="confirmDownload()"
+  (cancel)="cancelDownload()"
+></app-download-confirmation-modal>

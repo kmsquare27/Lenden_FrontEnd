@@ -38,6 +38,8 @@ export class DistributorWiseAgentReportComponent implements OnInit {
   pageSize: number = 10;
   loading: boolean = false;
   downloadLoading: boolean = false;
+  showDownloadConfirmModal: boolean = false;
+  downloadDateRangeText: string = '';
 
   tableConfig: DynamicTableConfig = {
     showPagination: true,
@@ -149,16 +151,34 @@ export class DistributorWiseAgentReportComponent implements OnInit {
     // Validate date range for download
     const fromDateStr = this.currentFilters['fromDate'];
     const toDateStr = this.currentFilters['toDate'];
+    
     if (fromDateStr && toDateStr) {
       const fromDate = new Date(fromDateStr);
       const toDate = new Date(toDateStr);
       const diffTime = Math.abs(toDate.getTime() - fromDate.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      
       if (diffDays > this.filterRangeInDays) {
         this.alertService.showErrorMessage(`You can only download data for a maximum of ${this.filterRangeInDays} days at a time.`);
         return;
       }
+      
+      // Format date range text
+      this.downloadDateRangeText = `${this.formatDate(fromDate)} to ${this.formatDate(toDate)}`;
+    } else if (fromDateStr || toDateStr) {
+      this.alertService.showErrorMessage('Please select both From Date and To Date for download request.');
+      return;
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      this.downloadDateRangeText = this.formatDate(today);
     }
+
+    // Show confirmation modal
+    this.showDownloadConfirmModal = true;
+  }
+
+  confirmDownload(): void {
     this.downloadLoading = true;
 
     const payload = {
@@ -168,6 +188,7 @@ export class DistributorWiseAgentReportComponent implements OnInit {
 
     this.generateReportService.generateDynamicReport(payload).subscribe({
       next: (response: any) => {
+        this.showDownloadConfirmModal = false;
         if (response.responseCode === 'S100000') {
           this.alertService.showSuccessMessage("Report download request submitted successfully. You will be notified when the report is ready.");
         } else {
@@ -176,10 +197,22 @@ export class DistributorWiseAgentReportComponent implements OnInit {
         this.downloadLoading = false;
       },
       error: (err) => {
+        this.showDownloadConfirmModal = false;
         this.alertService.showErrorMessage(err);
         this.downloadLoading = false;
       },
     });
+  }
+
+  cancelDownload(): void {
+    this.showDownloadConfirmModal = false;
+  }
+
+  private formatDate(date: Date): string {
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   toggleFilterPanel(event: Event): void {
