@@ -22,6 +22,7 @@ import { DynamicFilterService } from './dynamic-filter.service';
 export class DynamicFilterComponent implements OnInit, OnChanges {
   @Input() parameters: DynamicParameter[] = [];
   @Input() reportCode: string = '';
+  @Input() initialFilters: FilterValues = {};
   @Output() filterApplied = new EventEmitter<FilterValues>();
   @Output() filterReset = new EventEmitter<void>();
 
@@ -40,6 +41,9 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['parameters'] && !changes['parameters'].firstChange) {
       this.initializeFilters();
+    }
+    if (changes['initialFilters'] && !changes['initialFilters'].firstChange) {
+      this.applyInitialFilters();
     }
   }
 
@@ -68,6 +72,28 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
         this.filterValues[param.parameterKey] = null;
       }
     });
+
+    // Apply initial filters if provided
+    this.applyInitialFilters();
+  }
+
+  applyInitialFilters(): void {
+    if (this.initialFilters && Object.keys(this.initialFilters).length > 0) {
+      Object.keys(this.initialFilters).forEach((key) => {
+        const value = this.initialFilters[key];
+        if (value !== null && value !== undefined && value !== '') {
+          // Find the parameter to check if it's a date field
+          const param = this.visibleParameters.find(p => p.parameterKey === key);
+          
+          // Convert date strings back to Date objects for calendar component
+          if (param && param.parameterDataType === 'Date' && typeof value === 'string') {
+            this.filterValues[key] = this.parseDate(value);
+          } else {
+            this.filterValues[key] = value;
+          }
+        }
+      });
+    }
   }
 
   onValueChange(param: DynamicParameter, value: any): void {
@@ -204,5 +230,20 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
+  }
+
+  parseDate(dateString: string): Date | null {
+    if (!dateString) return null;
+    
+    // Handle yyyy-MM-dd format
+    const parts = dateString.split('-');
+    if (parts.length === 3) {
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1; // Month is 0-indexed
+      const day = parseInt(parts[2], 10);
+      return new Date(year, month, day);
+    }
+    
+    return null;
   }
 }

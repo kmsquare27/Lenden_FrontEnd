@@ -22,6 +22,7 @@ import { DownloadConfirmationModalModule } from 'src/app/components/download-con
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DistributorDetailsBillReportComponent } from './distributor-details-bill-report/distributor-details-bill-report.component';
 import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-report/distributor-wise-agent-report.component';
+import { DescoDetailBillReportComponent } from './desco-detail-bill-report/desco-detail-bill-report.component';
 
 @NgModule({
   declarations: [
@@ -36,6 +37,7 @@ import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-re
     DistributorCommissionReportComponent,
     DistributorDetailsBillReportComponent,
     DistributorWiseAgentReportComponent,
+    DescoDetailBillReportComponent,
   ],
   imports: [
     CommonModule,

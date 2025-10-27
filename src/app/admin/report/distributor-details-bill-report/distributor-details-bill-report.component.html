@@ -45,6 +45,7 @@
     <app-dynamic-filter
       [parameters]="filterParameters"
       [reportCode]="reportCode"
+      [initialFilters]="currentFilters"
       (filterApplied)="onFilterApplied($event); filterPanel.hide()"
       (filterReset)="onFilterReset(); filterPanel.hide()"
     ></app-dynamic-filter>

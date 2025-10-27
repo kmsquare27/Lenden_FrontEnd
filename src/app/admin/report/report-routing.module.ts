@@ -11,6 +11,7 @@ import { BillerAccountStatementComponent } from './biller-account-statement/bill
 import { DistributorCommissionReportComponent } from './distributor-commission/distributor-commission-report.component';
 import { DistributorDetailsBillReportComponent } from './distributor-details-bill-report/distributor-details-bill-report.component';
 import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-report/distributor-wise-agent-report.component';
+import { DescoDetailBillReportComponent } from './desco-detail-bill-report/desco-detail-bill-report.component';
 
 const routes: Routes = [
   {
@@ -61,6 +62,10 @@ const routes: Routes = [
   {
     path: 'distributor-wise-agent',
     component: DistributorWiseAgentReportComponent,
+  },
+  {
+    path: 'desco-detail-bill',
+    component: DescoDetailBillReportComponent,
   },
 ];
 
