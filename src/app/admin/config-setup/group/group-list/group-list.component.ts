@@ -66,6 +66,12 @@ export class GroupListComponent implements OnInit, OnDestroy {
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.groupList = res.data.data || [];
+
+          this.groupList.map((group) => {
+            group.userTypeName = this.commonService.getUserTypeNameById(
+              group.userType
+            );
+          });
         },
         error: (err: any) => {
           this.isLoading = false;

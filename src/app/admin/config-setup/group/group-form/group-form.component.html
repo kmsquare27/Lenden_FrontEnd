@@ -1,5 +1,5 @@
 <div class="p-4">
-  <form [formGroup]="groupForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+  <form [formGroup]="groupForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-3">
     <div class="field">
       <label for="groupName" class="block text-sm font-medium mb-2">
         Group Name <span class="text-red-500">*</span>
@@ -10,6 +10,14 @@
       <small class="p-error block mt-1" *ngIf="getFieldError('groupName')">
         {{ getFieldError('groupName') }}
       </small>
+    </div>
+
+    <div class="field" *ngIf="isEditMode">
+      <label for="groupCode" class="block text-sm font-medium mb-2">
+        Group Code
+      </label>
+      <input pInputText id="groupCode" formControlName="groupCode" placeholder="Enter group code"
+        class="w-full" [disabled]="true" />
     </div>
 
     <div class="field">
@@ -24,20 +32,13 @@
         optionValue="value"
         placeholder="Select user type"
         [showClear]="true"
-        class="w-full"
+        styleClass="w-full"
+        appendTo="body"
         [ngClass]="{'ng-invalid': groupForm.get('userType')?.invalid && groupForm.get('userType')?.touched}">
       </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('userType')">
         {{ getFieldError('userType') }}
       </small>
-    </div>
-
-    <div class="field" *ngIf="isEditMode">
-      <label for="groupCode" class="block text-sm font-medium mb-2">
-        Group Code
-      </label>
-      <input pInputText id="groupCode" formControlName="groupCode" placeholder="Enter group code"
-        class="w-full" [disabled]="true" />
     </div>
 
     <div class="flex justify-end gap-2 mt-4">
