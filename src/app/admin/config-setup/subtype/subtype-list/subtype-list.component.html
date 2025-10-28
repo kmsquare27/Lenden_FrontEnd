@@ -55,7 +55,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -64,7 +64,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="4">
+        <td colspan="5">
           <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
             emptyTitle="No Sub Types Found"
             emptyMessage="There are currently no sub types available. Create your first sub type to get started.">
@@ -89,7 +89,7 @@
         <input pInputText placeholder="Sub Type Code" id="subTypeCode" type="text" maxlength="50"
           [(ngModel)]="queryModel.subTypeCode" />
       </div>
-      
+
       <div class="flex flex-col w-full">
         <label htmlFor="type">Type</label>
         <input pInputText placeholder="Type" id="type" type="text" maxlength="50"
