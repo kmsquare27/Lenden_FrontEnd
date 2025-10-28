@@ -5,29 +5,18 @@
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
       <button pButton icon="pi pi-sliders-h" label="Advance Filter"
-        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button"
+        (click)="op.toggle($event)">
       </button>
     </div>
   </section>
 
-  <!-- Loading Skeleton and Empty State -->
-  <app-table-skeleton
-    [isLoading]="isDataLoading"
-    [isEmpty]="!isDataLoading && (!tokens || tokens.length === 0)"
-    [rows]="10"
-    [columns]="7"
-    emptyIcon="pi pi-key"
-    emptyTitle="No Tokenization Records Found"
-    emptyMessage="No tokenization records available for this user.">
-  </app-table-skeleton>
-
   <!-- Data Table -->
-  <p-table *ngIf="!isDataLoading && tokens && tokens.length > 0"
-    [value]="tokens" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
-    [paginator]="true" [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalRecords" [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+  <p-table [value]="isDataLoading ? [] : tokens" [loading]="isDataLoading" [showLoader]="false"
+    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalRecords"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
+    scrollHeight="flex" class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
 
     <ng-template pTemplate="header">
@@ -45,7 +34,8 @@
     <ng-template pTemplate="body" let-token>
       <tr>
         <td class="min-w-[150px]">
-          <span [appTruncateCopy]="token?.tokenId" [truncateLength]="30" class="font-mono text-sm"></span>
+          <span [appTruncateCopy]="token?.tokenId" [truncateLength]="30"
+            class="font-mono text-sm"></span>
         </td>
         <td class="min-w-[150px]">
           <span [ngClass]="getTokenTypeClass(token?.tokenType)"
@@ -73,6 +63,27 @@
         </td>
       </tr>
     </ng-template>
+
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7">
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-key"
+            emptyTitle="No Tokenization Records Found"
+            emptyMessage="No tokenization records available for this user.">
+          </app-empty-state>
+        </td>
+      </tr>
+    </ng-template>
   </p-table>
 </div>
 
@@ -83,16 +94,16 @@
       <div class="flex flex-col">
         <label>Token Type</label>
         <p-dropdown [options]="tokenTypeOptions" [(ngModel)]="filterOptions.tokenType"
-          placeholder="Select Token Type" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" styleClass="w-full">
+          placeholder="Select Token Type" [filter]="true" filterBy="label" optionLabel="label"
+          optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
 
       <div class="flex flex-col">
         <label>Status</label>
         <p-dropdown [options]="tokenStatusOptions" [(ngModel)]="filterOptions.tokenStatus"
-          placeholder="Select Status" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" styleClass="w-full">
+          placeholder="Select Status" [filter]="true" filterBy="label" optionLabel="label"
+          optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
 
@@ -112,9 +123,11 @@
       </div>
 
       <div class="m-1 w-100 flex justify-end items-center">
-        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onReset(op, $event)">
+        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2"
+          label="Reset" (click)="onReset(op, $event)">
         </button>
-        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
+        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply"
+          (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>

@@ -4,7 +4,11 @@ import { MessageConfigFormComponent } from './message-config-form/message-config
 import { MessageConfigListComponent } from './message-config-list/message-config-list.component';
 
 const routes: Routes = [
-  { path: '', component: MessageConfigListComponent },
+  {
+    path: '',
+    component: MessageConfigListComponent,
+    data: { breadcrumb: 'Message Config' },
+  },
   { path: 'create', component: MessageConfigFormComponent },
   { path: 'edit/:id', component: MessageConfigFormComponent },
 ];

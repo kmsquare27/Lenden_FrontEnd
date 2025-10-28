@@ -6,6 +6,7 @@ const routes: Routes = [
   {
     path: ':userType',
     component: FeedbackListComponent,
+    data: { breadcrumb: "User's Feedback" },
   },
   {
     path: '',

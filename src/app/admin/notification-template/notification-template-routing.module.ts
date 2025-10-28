@@ -8,11 +8,18 @@ import { PushNotificationDetailsComponent } from './push-notification/push-notif
 import { PushNotificationConfigListComponent } from './push-notification/push-notification-config-list/push-notification-config-list.component';
 import { PushNotificationConfigFormComponent } from './push-notification/push-notification-config-form/push-notification-config-form.component';
 import { SMSHistoryComponent } from './sms-history/sms-history.component';
+import { NotificationConfigListComponent } from './notification-config-list/notification-config-list.component';
+import { NotificationConfigComponent } from './notification-config/notification-config.component';
+import { ConfigDetailsComponent } from './config-details/config-details.component';
 
 const routes: Routes = [
   {
     path: 'type/:type',
     component: NotificationTemplateListComponent,
+    data: {
+      breadcrumb: 'SMS template',
+      breadcrumbParent: 'Notifications Management',
+    },
   },
   {
     path: 'type/:type/create',
@@ -25,6 +32,7 @@ const routes: Routes = [
   {
     path: 'push-notification',
     component: PushNotificationListComponent,
+    data: { breadcrumb: 'Push', breadcrumbParent: 'Notifications Management' },
   },
   {
     path: 'push-notification/create',
@@ -37,6 +45,10 @@ const routes: Routes = [
   {
     path: 'push-configure',
     component: PushNotificationConfigListComponent,
+    data: {
+      breadcrumb: 'Push-Notification Config',
+      breadcrumbParent: 'Notifications Management',
+    },
   },
   {
     path: 'push-configure/create',
@@ -46,7 +58,34 @@ const routes: Routes = [
     path: 'push-configure/edit/:id',
     component: PushNotificationConfigFormComponent,
   },
-  { path: 'SMS-history', component: SMSHistoryComponent },
+  {
+    path: 'SMS-history',
+    component: SMSHistoryComponent,
+    data: {
+      breadcrumb: 'SMS history',
+      breadcrumbParent: 'Notifications Management',
+    },
+  },
+  {
+    path: 'push-notification/config/list',
+    component: NotificationConfigListComponent,
+    data: {
+      breadcrumb: 'Generic Notification Config',
+      breadcrumbParent: 'Notifications Management',
+    },
+  },
+  {
+    path: 'push-notification/config/create',
+    component: NotificationConfigComponent,
+  },
+  {
+    path: 'push-notification/config/edit/:id',
+    component: NotificationConfigComponent,
+  },
+  {
+    path: 'push-notification/notification-config/:id/view',
+    component: ConfigDetailsComponent,
+  },
 ];
 
 @NgModule({

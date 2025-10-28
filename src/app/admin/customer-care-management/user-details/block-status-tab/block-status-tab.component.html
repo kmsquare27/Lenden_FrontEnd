@@ -5,19 +5,19 @@
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
       <button pButton icon="pi pi-sliders-h" label="Advance Filter"
-        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button"
+        (click)="op.toggle($event)">
       </button>
     </div>
   </section>
 
   <!-- Data Table with custom loading and empty states -->
-  <p-table #dataTable
-    [value]="isDataLoading ? [] : accountStatusList"
-    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
-    [loading]="isDataLoading" [showLoader]="false" [loadingIcon]="''"
-    [paginator]="true" [rows]="queryModel.pageSize" [totalRecords]="totalRecords"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+  <p-table #dataTable [value]="isDataLoading ? [] : accountStatusList" [lazy]="true"
+    [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" [loading]="isDataLoading"
+    [showLoader]="false" [loadingIcon]="''" [paginator]="true" [rows]="queryModel.pageSize"
+    [totalRecords]="totalRecords" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
+    scrollHeight="flex"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
     class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
 
@@ -60,31 +60,24 @@
       </tr>
     </ng-template>
 
-    <!-- Custom loading template using app-table-skeleton -->
+    <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
-      <tr>
-        <td colspan="7" class="p-0">
-          <app-table-skeleton
-            [isLoading]="true"
-            [isEmpty]="false"
-            [rows]="10"
-            [columns]="7">
-          </app-table-skeleton>
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
     </ng-template>
 
-    <!-- Empty state template using app-table-skeleton -->
+    <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
+
       <tr>
-        <td colspan="7" class="p-0">
-          <app-table-skeleton
-            [isLoading]="false"
-            [isEmpty]="true"
-            emptyIcon="pi pi-history"
+        <td colspan="6">
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-history"
             emptyTitle="No Account Status Records Found"
             emptyMessage="No account status history available for this user.">
-          </app-table-skeleton>
+          </app-empty-state>
         </td>
       </tr>
     </ng-template>
@@ -99,16 +92,16 @@
       <div class="flex flex-col">
         <label>Status Type</label>
         <p-dropdown [options]="statusTypeOptions" [(ngModel)]="queryModel.statusType"
-          placeholder="Select Status Type" [filter]="true" filterBy="label"
-          optionLabel="label" optionValue="value" styleClass="w-full">
+          placeholder="Select Status Type" [filter]="true" filterBy="label" optionLabel="label"
+          optionValue="value" styleClass="w-full">
         </p-dropdown>
       </div>
 
       <div class="flex flex-col">
         <label>Changed By</label>
-        <input pInputText placeholder="Changed By" type="text"
-          maxlength="50" [(ngModel)]="queryModel.changedBy"
-          (ngModelChange)="onFieldChange($event, 'changedBy')" class="w-100">
+        <input pInputText placeholder="Changed By" type="text" maxlength="50"
+          [(ngModel)]="queryModel.changedBy" (ngModelChange)="onFieldChange($event, 'changedBy')"
+          class="w-100">
       </div>
 
       <div class="flex gap-2 items-center">
@@ -127,9 +120,11 @@
       </div>
 
       <div class="m-1 w-100 flex justify-end items-center">
-        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onReset(op, $event)">
+        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2"
+          label="Reset" (click)="onReset(op, $event)">
         </button>
-        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
+        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply"
+          (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>

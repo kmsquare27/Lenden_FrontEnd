@@ -136,7 +136,7 @@ export class SettlementConfigurationListComponent implements OnInit {
   }
 
   protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.queryModel.featureCode) {
+    if (this.queryModel.featureCode || this.queryModel.configurationName) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();

@@ -7,9 +7,10 @@
     [maxDate]="maxFromDate"
     inputId="icon"
     appendTo="body"
-    dateFormat="dd-mm-yy"
     styleClass="w-full"
+    dateFormat="yy-mm-dd"
     (click)="calendarClicked($event)"
+    [placeholder]="placeholder"
   >
     <ng-template pTemplate="footer">
       <div class="border-top p-2">
@@ -49,7 +50,6 @@
           Reset
         </button>
       </div>
-
     </ng-template>
   </p-calendar>
   <!-- <div class="warning-message" *ngIf="!queryModel.fromDate && queryModel.toDate">
@@ -66,10 +66,11 @@
     [maxDate]="maxToDate"
     [minDate]="minToDate"
     inputId="icon"
-    dateFormat="dd-mm-yy"
+    dateFormat="yy-mm-dd"
     appendTo="body"
     styleClass="w-full"
     (click)="calendarClicked($event)"
+    [placeholder]="placeholder"
   >
     <ng-template pTemplate="footer">
       <div class="border-top p-2">

@@ -14,12 +14,14 @@ export class ComplainFilter extends QueryModel {
   constructor(
     pageNumber: number = 0,
     pageSize: number = 10,
+    sortBy: string = 'createdDate',
+    sortOrder: 'asc' | 'desc' = 'desc',
     role?: number | null,
     fromDate?: string | Date | null,
     toDate?: string | Date | null,
     complainStatus?: string | null
   ) {
-    super(pageNumber, pageSize);
+    super(pageNumber, pageSize, sortBy, sortOrder);
     this.role = role;
     this.fromDate = fromDate;
     this.toDate = toDate;

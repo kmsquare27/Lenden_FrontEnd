@@ -1,33 +1,45 @@
 <div class="card">
-    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
-      <div class="limit-list-header__title col-6 text-left">
-        <h3> Slider Banner List </h3>
-      </div>
-      <div class="limit-list-header__action col-6 text-right btn-wrapper">
-        <!-- <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
-            <i class="pi pi-filter"></i> Filter
-        </button> -->
-        <button class="btn btn-primary" [routerLink]="['create']">
-          <i class="uil-plus"></i>
-          Create
-        </button>
-      </div>
-    </section>
+  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
+    <div class="limit-list-header__title col-6 text-left">
+      <h3>Slider Banner List</h3>
+    </div>
+    <div class="limit-list-header__action col-6 text-right btn-wrapper">
+      <button
+        class="btn btn-outline-primary mx-2"
+        type="button"
+        (click)="op.toggle($event)"
+      >
+        <i class="pi pi-filter"></i> Filter
+      </button>
+      <button class="btn btn-primary" [routerLink]="['create']">
+        <i class="uil-plus"></i>
+        Create
+      </button>
+    </div>
+  </section>
 
-    <p-table
-  [lazy]="true" (onLazyLoad)="loadData($event)"
-    [value]="sliderBanners" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+  <p-table
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [value]="sliderBanners"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
     [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
   >
+    >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
         <th>Banner Title</th>
+        <th>Banner Image</th>
         <th>Linked Feature Name</th>
-        <th>Platform</th>
+        <th>User Type</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Scheduling</th>
         <th>Banner Order</th>
         <th>Status</th>
         <th>Action</th>
@@ -35,21 +47,56 @@
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-data>
       <tr>
-        <td>{{i + 1}}</td>
-        <td>{{data.bannerTitle}}</td>
-        <td>{{getFeatureName(data.linkedFeatureCode)}}</td>
-        <td>{{getPlatform(data.platformType)}}</td>
-        <td>{{data.bannerOrder}}</td>
-        <td>{{getStatus(data.isActive)}}</td>
+        <td>{{ i + 1 }}</td>
+        <td>{{ data.bannerTitle }}</td>
+        <td>
+          <img
+            [src]="data.bannerImage"
+            alt="Banner Image"
+            class="banner-image"
+            [style.width]="'80px'"
+            [style.height]="'50px'"
+            [style.object-fit]="'cover'"
+            [style.border-radius]="'4px'"
+            [style.cursor]="
+              data.bannerUrl && data.bannerUrl.trim() !== ''
+                ? 'pointer'
+                : 'default'
+            "
+            [style.opacity]="
+              data.bannerUrl && data.bannerUrl.trim() !== '' ? '1' : '0.7'
+            "
+            (click)="onBannerImageClick(data.bannerUrl)"
+            [pTooltip]="
+              data.bannerUrl && data.bannerUrl.trim() !== ''
+                ? 'Click to visit banner URL'
+                : 'No URL available'
+            "
+            tooltipPosition="top"
+          />
+        </td>
+        <td>{{ getFeatureName(data.linkedFeatureCode) }}</td>
+        <td>{{ getUserType(data.userType) }}</td>
+        <td>{{ formatDate(data.startDate) }}</td>
+        <td>{{ formatDate(data.endDate) }}</td>
+        <td>{{ getSchedulingType(data.schedulerType) }}</td>
+        <td>{{ data.bannerOrder }}</td>
+        <td>{{ getStatus(data.isActive) }}</td>
         <td>
           <div class="btn-wrapper text-left">
-            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top"
-              [routerLink]="['/admin/slider-banner', 'details',data?.id]"
+            <p-button
+              icon="pi pi-eye"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details"
+              tooltipPosition="top"
+              [routerLink]="['/admin/slider-banner', 'details', data?.id]"
             ></p-button>
-            <p-button icon="fa-regular fa-pen-to-square" styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-              pTooltip="Edit" tooltipPosition="top"
-              [routerLink]="['/admin/slider-banner', 'edit',data?.id]"
+            <p-button
+              icon="fa-regular fa-pen-to-square"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
+              pTooltip="Edit"
+              tooltipPosition="top"
+              [routerLink]="['/admin/slider-banner', 'edit', data?.id]"
             ></p-button>
           </div>
         </td>
@@ -57,34 +104,111 @@
     </ng-template>
   </p-table>
 </div>
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-    <ng-template pTemplate>
-      <div class="col-12 form-container">
-        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="eventDetailsName">Event Name</label>
-            <p-dropdown [options]="allInventotyList" [(ngModel)]="queryModel.eventDetailsCode" placeholder="Select Event Name"
-              [showClear]="true" optionLabel="eventDetailsName" optionValue="eventDetailsCode"></p-dropdown>
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="transactionFeatureCode">Event Type</label>
-            <p-dropdown [options]="eventTypes" optionLabel="eventTypeName" optionValue="eventTypeCode" [(ngModel)]="queryModel.eventTypeCode" placeholder="Select Event Type"
-              [showClear]="true" ></p-dropdown>
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="eventPartner">Event Partner</label>
-            <p-dropdown [options]="eventPartners" [(ngModel)]="queryModel.eventPartner" placeholder="Select Event Partner"
-              [showClear]="true" optionLabel="label" optionValue="value"></p-dropdown>
-          </div> -->
-          <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-              Reset
-            </button>
-            <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-              Apply
-            </button>
-          </div>
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '600px' }">
+  <ng-template pTemplate>
+    <div class="col-12 form-container">
+      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+        <!-- Banner Title Filter -->
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="bannerTitle">Banner Title</label>
+          <input
+            pInputText
+            id="bannerTitle"
+            type="text"
+            [(ngModel)]="queryModel.bannerTitle"
+            placeholder="Enter banner title"
+          />
+        </div>
+
+        <!-- Status Filter -->
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="isActive">Status</label>
+          <p-dropdown
+            [options]="status"
+            [(ngModel)]="queryModel.isActive"
+            placeholder="Select Status"
+            [showClear]="true"
+            [filter]="true"
+            filterPlaceholder="Search status"
+            optionLabel="name"
+            optionValue="value"
+          >
+          </p-dropdown>
+        </div>
+
+        <!-- User Type Filter -->
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="userType">User Type</label>
+          <p-dropdown
+            [options]="userTypes"
+            [(ngModel)]="queryModel.userType"
+            placeholder="Select User Type"
+            [showClear]="true"
+            [filter]="true"
+            filterPlaceholder="Search user type"
+            optionLabel="name"
+            optionValue="value"
+          >
+          </p-dropdown>
+        </div>
+
+        <!-- Linked Feature Filter -->
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="linkedFeatureCode">Linked Feature</label>
+          <p-dropdown
+            [options]="storeLinkedFeatureName"
+            [(ngModel)]="queryModel.linkedFeatureCode"
+            placeholder="Select Linked Feature"
+            [showClear]="true"
+            [filter]="true"
+            filterPlaceholder="Search linked feature"
+            optionLabel="featureName"
+            optionValue="featureCode"
+          >
+          </p-dropdown>
+        </div>
+
+        <!-- Start Date Filter -->
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="fromDate">From Date</label>
+          <p-calendar
+            [(ngModel)]="queryModel.fromDate"
+            placeholder="Select from date"
+            [showButtonBar]="true"
+            dateFormat="yy-mm-dd"
+            [showTime]="false"
+          >
+          </p-calendar>
+        </div>
+
+        <!-- End Date Filter -->
+        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <label for="toDate">To Date</label>
+          <p-calendar
+            [(ngModel)]="queryModel.toDate"
+            placeholder="Select to date"
+            [showButtonBar]="true"
+            dateFormat="yy-mm-dd"
+            [showTime]="false"
+          >
+          </p-calendar>
+        </div>
+
+        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="onReset(op, $event)"
+          >
+            Reset
+          </button>
+          <button
+            class="btn btn-outline-primary m-1"
+            (click)="onFilter(op, $event)"
+          >
+            Apply
+          </button>
         </div>
       </div>
-    </ng-template>
-  </p-overlayPanel>
+    </div>
+  </ng-template>
+</p-overlayPanel>

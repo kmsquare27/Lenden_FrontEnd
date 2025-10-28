@@ -1,19 +1,19 @@
-import {JournalListComponent} from "./journal-list/journal-list.component";
-import {JournalFormComponent} from "./journal-form/journal-form.component";
-import { JournalDetailsComponent } from './journal-details/journal-details.component'
+import { JournalListComponent } from './journal-list/journal-list.component';
+import { JournalFormComponent } from './journal-form/journal-form.component';
+import { JournalDetailsComponent } from './journal-details/journal-details.component';
 
 export const JOURNAL_ROUTES = [
   {
     path: '',
-    component: JournalListComponent
+    component: JournalListComponent,
+    data: { breadcrumb: 'Journal Entries' },
   },
   {
     path: 'create',
-    component: JournalFormComponent
+    component: JournalFormComponent,
   },
   {
     path: ':transactionId',
-    component: JournalDetailsComponent
+    component: JournalDetailsComponent,
   },
-
-]
+];

@@ -17,22 +17,10 @@
     </div>
   </section>
 
-  <!-- Loading Skeleton and Empty State -->
-  <app-table-skeleton
-    [isLoading]="isDataLoading"
-    [isEmpty]="!isDataLoading && (!currentLimits || currentLimits.length === 0)"
-    [rows]="10"
-    [columns]="8"
-    emptyIcon="pi pi-chart-bar"
-    emptyTitle="No Limits Found"
-    [emptyMessage]="'No ' + selectedPeriod + ' transaction limits are available for this user.'">
-  </app-table-skeleton>
-
   <!-- Data Table -->
-  <p-table *ngIf="!isDataLoading && currentLimits && currentLimits.length > 0"
-    [value]="currentLimits" [lazy]="true" [lazyLoadOnInit]="false"
-    [paginator]="false" [tableStyle]="{ 'min-width': '50rem' }"
-    [scrollable]="true" scrollHeight="flex"
+  <p-table [value]="isDataLoading ? [] : currentLimits" [loading]="isDataLoading"
+    [showLoader]="false" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="false"
+    [tableStyle]="{ 'min-width': '50rem' }" [scrollable]="true" scrollHeight="flex"
     class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
 
     <ng-template pTemplate="header">
@@ -58,19 +46,41 @@
           {{ formatNumberWithFourDecimals(getAmountLimit(limit)) }}
         </td>
         <td class="text-right min-w-[120px]">
-          {{ formatNumberWithFourDecimals(getUsageCount(limit)) }}
+          {{ getUsageCount(limit) }}
         </td>
         <td class="text-right min-w-[120px]">
           {{ formatNumberWithFourDecimals(getUsageAmount(limit)) }}
         </td>
         <td class="text-right min-w-[120px]">
-          {{ formatNumberWithFourDecimals(getRemainingAmount(getTransactionLimit(limit), getUsageCount(limit))) }}
+          {{ getRemainingAmount(getTransactionLimit(limit), getUsageCount(limit)) }}
         </td>
         <td class="text-right min-w-[120px]">
-          {{ formatNumberWithFourDecimals(getRemainingAmount(getAmountLimit(limit), getUsageAmount(limit))) }}
+          {{ getRemainingAmount(getAmountLimit(limit), getUsageAmount(limit)) }}
         </td>
         <td class="text-right min-w-[120px]">
           {{ formatNumberWithFourDecimals(getPerTransactionLimit(limit)) }}
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+
+      <tr>
+        <td colspan="8">
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-chart-bar"
+            emptyTitle="No Limits Found"
+            [emptyMessage]="'No ' + selectedPeriod + ' transaction limits are available for this user.'">
+          </app-empty-state>
         </td>
       </tr>
     </ng-template>

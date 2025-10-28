@@ -5,11 +5,30 @@ import { AllPraComponent } from './all-pra/all-pra.component';
 import { PendingListComponent } from './pending-list/pending-list.component';
 // import { ApprovedListComponent } from './approved-list/approved-list.component';
 const routes: Routes = [
-  { path: '', component: AllPraComponent },
-  { path: 'pra-onboarding', component: OnboardingComponent },
-  { path: 'all', component: AllPraComponent },
-  { path: 'pending-list', component: PendingListComponent },
-  { path: 'edit/:mobile', component: OnboardingComponent },
+  {
+    path: '',
+    component: AllPraComponent,
+    data: { breadcrumb: 'All PRA' },
+  },
+  {
+    path: 'pra-onboarding',
+    component: OnboardingComponent,
+    data: { breadcrumb: 'PRA Onboarding' },
+  },
+  {
+    path: 'all',
+    component: AllPraComponent,
+    data: { breadcrumb: 'All PRA' },
+  },
+  {
+    path: 'pending-list',
+    component: PendingListComponent,
+    data: { breadcrumb: 'Pending PRAs' },
+  },
+  {
+    path: 'edit/:mobile',
+    component: OnboardingComponent,
+  },
   // { path: 'approved-list', component: ApprovedListComponent },
 ];
 
