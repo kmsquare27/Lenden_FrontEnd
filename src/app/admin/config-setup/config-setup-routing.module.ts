@@ -9,21 +9,21 @@ const routes: Routes = [
     data: { breadcrumb: 'Config Setup' },
   },
   {
-    path: 'category',
+    path: 'merchant-category',
     loadChildren: () =>
       import('./category/category.module').then((m) => m.CategoryModule),
-    data: { breadcrumb: 'Category' },
+    data: { breadcrumb: 'Merchant Category' },
   },
   {
-    path: 'type',
+    path: 'merchant-type',
     loadChildren: () => import('./type/type.module').then((m) => m.TypeModule),
-    data: { breadcrumb: 'Type' },
+    data: { breadcrumb: 'Merchant Type' },
   },
   {
-    path: 'subtype',
+    path: 'merchant-subtype',
     loadChildren: () =>
       import('./subtype/subtype.module').then((m) => m.SubTypeModule),
-    data: { breadcrumb: 'Sub Type' },
+    data: { breadcrumb: 'Merchant Sub Type' },
   },
   {
     path: 'group-assign',

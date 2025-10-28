@@ -13,6 +13,7 @@ export interface ISubType {
 export class ISubTypeFilter extends QueryModel {
   subTypeName?: string;
   subTypeCode?: string;
+  type?:string;
   isActive?: boolean;
   fromDate?: Date;
   toDate?: Date;

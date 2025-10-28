@@ -24,6 +24,7 @@
         <th>SL</th>
         <th>Sub Type Name</th>
         <th>Sub Type Code</th>
+        <th>Type</th>
         <th class="text-center">Action</th>
       </tr>
     </ng-template>
@@ -35,6 +36,9 @@
         </td>
         <td class="min-w-[120px]">
           <span [appTruncateCopy]="subType?.subTypeCode" [truncateLength]="20"></span>
+        </td>
+        <td class="min-w-[120px]">
+          <span [appTruncateCopy]="subType?.type" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[150px]">
           <div class="flex justify-center items-center gap-2">
@@ -84,6 +88,12 @@
         <label htmlFor="subTypeCode">Sub Type Code</label>
         <input pInputText placeholder="Sub Type Code" id="subTypeCode" type="text" maxlength="50"
           [(ngModel)]="queryModel.subTypeCode" />
+      </div>
+      
+      <div class="flex flex-col w-full">
+        <label htmlFor="type">Type</label>
+        <input pInputText placeholder="Type" id="type" type="text" maxlength="50"
+          [(ngModel)]="queryModel.type" />
       </div>
 
       <div class="flex gap-2 justify-end items-center text-right">

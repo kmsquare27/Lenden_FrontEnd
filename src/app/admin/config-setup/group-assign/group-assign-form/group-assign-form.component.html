@@ -1,5 +1,5 @@
-<div class="p-4">
-  <form [formGroup]="groupAssignForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+<div class="p-2">
+  <form [formGroup]="groupAssignForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
     <div class="field">
       <label for="userId" class="block text-sm font-medium mb-2">
         User ID <span class="text-red-500">*</span>
@@ -24,7 +24,7 @@
       </small>
     </div>
 
-    <div class="field flex items-center gap-3">
+    <div class="field flex items-center gap-2">
       <p-checkbox formControlName="active" [binary]="true" inputId="active"></p-checkbox>
       <label for="active" class="block text-sm font-medium">
         Active
