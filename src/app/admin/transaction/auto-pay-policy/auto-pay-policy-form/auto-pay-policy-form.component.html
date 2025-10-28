@@ -1,0 +1,176 @@
+<div class="col-12">
+  <div class="card" *ngIf="editForm">
+    <div class="card-title">
+      <h3>{{ isEditMode ? "Edit" : "Create" }} Auto Pay Policy</h3>
+    </div>
+    <div class="col-12">
+      <form [formGroup]="editForm" class="form-container">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
+        >
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionCategoryCode"
+              >Transaction Category Code
+              <span class="text-danger">*</span></label
+            >
+            <p-dropdown
+              id="transactionCategoryCode"
+              formControlName="transactionCategoryCode"
+              [options]="transactionCategories"
+              optionLabel="transactionCategoryName"
+              optionValue="transactionCategoryCode"
+              placeholder="Select Category"
+              [filter]="true"
+              filterBy="transactionCategoryName,transactionCategoryCode"
+              [showClear]="true"
+            ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionFeatureCode"
+              >Transaction Feature Code
+              <span class="text-danger">*</span></label
+            >
+            <p-dropdown
+              id="transactionFeatureCode"
+              formControlName="transactionFeatureCode"
+              [options]="transactionFeatures"
+              optionValue="transactionFeatureCode"
+              placeholder="Select Feature"
+              [filter]="true"
+              filterBy="transactionFeatureName,transactionFeatureCode,transactionFeatureDescription"
+              [showClear]="true"
+              [disabled]="!editForm.get('transactionCategoryCode')?.value"
+            >
+              <ng-template let-feature pTemplate="selectedItem">
+                <div *ngIf="feature">
+                  <span
+                    >{{ feature.transactionFeatureName }} -
+                    {{ feature.transactionFeatureDescription }}</span
+                  >
+                </div>
+              </ng-template>
+              <ng-template let-feature pTemplate="item">
+                <div>
+                  <div class="font-weight-bold">
+                    {{ feature.transactionFeatureName }}
+                  </div>
+                  <small class="text-muted">{{
+                    feature.transactionFeatureDescription
+                  }}</small>
+                </div>
+              </ng-template>
+            </p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="transactionFeatureName"
+              >Transaction Feature Name
+              <span class="text-danger">*</span></label
+            >
+            <input
+              pInputText
+              id="transactionFeatureName"
+              type="text"
+              formControlName="transactionFeatureName"
+              [placeholder]="
+                selectedFeature
+                  ? selectedFeature.transactionFeatureName +
+                    ' - ' +
+                    selectedFeature.transactionFeatureDescription
+                  : 'Select a feature first'
+              "
+              readonly
+            />
+            <small class="text-muted d-block mt-1" *ngIf="selectedFeature">
+              {{ selectedFeature.transactionFeatureDescription }}
+            </small>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isAutoPayEnabled"
+              >Is Auto Pay Enabled <span class="text-danger">*</span></label
+            >
+            <p-dropdown
+              id="isAutoPayEnabled"
+              formControlName="isAutoPayEnabled"
+              [options]="[
+                { label: 'Yes', value: true },
+                { label: 'No', value: false }
+              ]"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Yes or No"
+              [showClear]="false"
+            ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="maxUsersAllowedToAutoPay"
+              >Max Users Allowed To Auto Pay
+              <span class="text-danger">*</span></label
+            >
+            <input
+              pInputText
+              id="maxUsersAllowedToAutoPay"
+              placeholder="Enter maximum users"
+              type="number"
+              min="0"
+              formControlName="maxUsersAllowedToAutoPay"
+            />
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="isLowBalanceNotificationEnabled"
+              >Is Low Balance Notification Enabled
+              <span class="text-danger">*</span></label
+            >
+            <p-dropdown
+              id="isLowBalanceNotificationEnabled"
+              formControlName="isLowBalanceNotificationEnabled"
+              [options]="[
+                { label: 'Yes', value: true },
+                { label: 'No', value: false }
+              ]"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Select Yes or No"
+              [showClear]="false"
+            ></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="notifyBeforeMinutes"
+              >Notify Before Minutes <span class="text-danger">*</span></label
+            >
+            <input
+              pInputText
+              id="notifyBeforeMinutes"
+              placeholder="Enter notify before minutes"
+              type="number"
+              min="0"
+              formControlName="notifyBeforeMinutes"
+            />
+          </div>
+        </div>
+
+        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+          <button
+            class="btn btn-outline-secondary m-1"
+            (click)="previousState()"
+          >
+            Cancel
+          </button>
+          <button
+            [disabled]="editForm.invalid || isSaving"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="submit()"
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

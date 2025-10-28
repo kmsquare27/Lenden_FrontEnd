@@ -1,0 +1,107 @@
+<section *ngIf="filterForm">
+  <form [formGroup]="filterForm" class="form-container">
+    <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+      <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+        <label htmlFor="transactionCategoryCode"
+          >Transaction Category Code</label
+        >
+        <p-dropdown
+          id="transactionCategoryCode"
+          formControlName="transactionCategoryCode"
+          [options]="transactionCategories"
+          optionLabel="transactionCategoryName"
+          optionValue="transactionCategoryCode"
+          placeholder="Select Category"
+          [filter]="true"
+          filterBy="transactionCategoryName,transactionCategoryCode"
+          [showClear]="true"
+        ></p-dropdown>
+      </div>
+
+      <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+        <label htmlFor="transactionFeatureCode">Transaction Feature Code</label>
+        <p-dropdown
+          id="transactionFeatureCode"
+          formControlName="transactionFeatureCode"
+          [options]="transactionFeatures"
+          optionValue="transactionFeatureCode"
+          placeholder="Select Feature"
+          [filter]="true"
+          filterBy="transactionFeatureName,transactionFeatureCode,transactionFeatureDescription"
+          [showClear]="true"
+          [disabled]="!filterForm.get('transactionCategoryCode')?.value"
+        >
+          <ng-template let-feature pTemplate="selectedItem">
+            <div *ngIf="feature">
+              <span>{{ feature.transactionFeatureCode }}</span>
+            </div>
+          </ng-template>
+          <ng-template let-feature pTemplate="item">
+            <div>
+              <div class="font-weight-bold">
+                {{ feature.transactionFeatureName }}
+              </div>
+              <small class="text-muted">{{
+                feature.transactionFeatureDescription
+              }}</small>
+            </div>
+          </ng-template>
+        </p-dropdown>
+      </div>
+
+      <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+        <label htmlFor="transactionFeatureName">Transaction Feature Name</label>
+        <input
+          pInputText
+          id="transactionFeatureName"
+          type="text"
+          formControlName="transactionFeatureName"
+        />
+      </div>
+
+      <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+        <p-checkbox
+          formControlName="isActive"
+          inputId="isActive"
+          [binary]="true"
+        ></p-checkbox>
+        <label for="isActive" class="mx-2">Is Active</label>
+      </div>
+
+      <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+        <div class="row">
+          <div class="col">
+            <label htmlFor="fromDate">From</label>
+            <p-calendar
+              appendTo="body"
+              dataType="string"
+              formControlName="fromDate"
+              [showButtonBar]="true"
+              inputId="fromDate"
+            ></p-calendar>
+          </div>
+          <div class="col">
+            <label htmlFor="toDate">To</label>
+            <p-calendar
+              appendTo="body"
+              dataType="string"
+              formControlName="toDate"
+              [showButtonBar]="true"
+              inputId="toDate"
+            ></p-calendar>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-12 col-md-12 col-sm-12 d-flex justify-content-end">
+      <button
+        class="btn btn-outline-primary m-1"
+        type="button"
+        (click)="onSubmit()"
+      >
+        Apply
+      </button>
+    </div>
+  </form>
+</section>
