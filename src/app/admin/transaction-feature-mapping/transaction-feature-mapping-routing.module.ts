@@ -12,6 +12,10 @@ const routes: Routes = [
   {
     path: 'list',
     component: TransactionFeatureMappingListComponent,
+    data: {
+      breadcrumb: 'Transaction Feature Mapping LIst',
+      breadcrumbParent: 'Transaction Configuration',
+    },
   },
   {
     path: 'create',

@@ -9,6 +9,8 @@ export const TRANSACTION_FEATURE_ROUTES = [
     component: TransactionFeatureListComponent,
     data: {
       defaultSort: 'id,' + ASC,
+      breadcrumb: 'Transaction Features',
+      breadcrumbParent: 'Transaction Configuration',
     },
   },
   {
@@ -19,4 +21,4 @@ export const TRANSACTION_FEATURE_ROUTES = [
     path: 'edit/:code',
     component: TransactionFeatureFormComponent,
   },
-]
+];

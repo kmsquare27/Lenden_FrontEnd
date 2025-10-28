@@ -5,6 +5,10 @@ export const TRANSACTION_AMOUNT_CHARGE_SLAB_ROUTES = [
   {
     path: '',
     component: TransactionAmountChargeSlabListComponent,
+    data: {
+      breadcrumb: 'Amount Charge Slab',
+      breadcrumbParent: 'Transaction Configuration',
+    },
   },
   {
     path: 'create',
