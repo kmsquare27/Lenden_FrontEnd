@@ -6,7 +6,7 @@ import { DefaultGroupRuleService } from '../default-group-rule.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { USER_TYPE_LIST, UserType } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-default-group-rule-form',
@@ -18,6 +18,7 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
   originalRule: any = null;
   isLoading = false;
   isSubmitting = false;
+  isMerchant = false;
 
   // Dropdown options
   userTypeOptions = USER_TYPE_LIST;
@@ -40,16 +41,14 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.loadDropdownData();
-
     if (this.config.data?.rule) {
       this.isEditMode = true;
       this.originalRule = this.config.data.rule;
       this.ruleForm.patchValue(this.config.data.rule);
 
       // If in edit mode and userType is merchant, load merchant-related dropdowns
-      if (this.originalRule.userType === 2) {
-        this.onUserTypeChange();
+      if (this.originalRule.userType === UserType.MERCHANT) {
+        this.loadMerchantDropdowns();
       }
     }
 
@@ -57,6 +56,15 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
     this.ruleForm.get('userType')?.valueChanges
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => this.onUserTypeChange());
+
+    // Listen to merchantType changes to load subtypes
+    this.ruleForm.get('merchantTypeId')?.valueChanges
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((typeId) => {
+        if (typeId) {
+          this.loadMerchantSubtypes(typeId);
+        }
+      });
   }
 
   ngOnDestroy(): void {
@@ -70,13 +78,13 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       merchantCategory: [''],
       merchantTypeId: [''],
       merchantSubtypeId: [''],
-      specificity: ['', Validators.required],
+      specificity: [''],
       priority: [''],
       groupCode: ['', Validators.required],
     });
   }
 
-  private loadDropdownData(): void {
+  private loadMerchantDropdowns(): void {
     this.isLoading = true;
 
     // Load merchant categories
@@ -84,10 +92,10 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.merchantCategories = res.body || [];
+          this.merchantCategories = res.data || [];
         },
         error: () => {
-          this.alertService.showErrorMessage('Failed to load merchant categories');
+          // this.alertService.showErrorMessage('Failed to load merchant categories');
         },
       });
 
@@ -96,24 +104,28 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.merchantTypes = res.body || [];
+          this.merchantTypes = res.data || [];
+          this.isLoading = false;
         },
         error: () => {
-          this.alertService.showErrorMessage('Failed to load merchant types');
+          this.isLoading = false;
+          // this.alertService.showErrorMessage('Failed to load merchant types');
         },
       });
+  }
 
-    // Load merchant subtypes
+  private loadMerchantSubtypes(typeId: number): void {
+    // This method can be expanded if backend supports filtering by type
+    // For now, it loads all subtypes
+    // TODO: Implement backend endpoint to filter subtypes by typeId
     this.ruleService.getMerchantSubtypes()
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.merchantSubtypes = res.body || [];
-          this.isLoading = false;
+          this.merchantSubtypes = res.data || [];
         },
         error: () => {
-          this.isLoading = false;
-          this.alertService.showErrorMessage('Failed to load merchant subtypes');
+          // this.alertService.showErrorMessage('Failed to load merchant subtypes');
         },
       });
   }
@@ -131,12 +143,17 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       merchantSubtypeId: '',
     });
 
-    if (userType === 2) {
+    if (+userType === UserType.MERCHANT) {
       // Merchant user type - make merchant fields required
       merchantCategoryControl?.setValidators([Validators.required]);
       merchantTypeControl?.setValidators([Validators.required]);
       merchantSubtypeControl?.setValidators([Validators.required]);
+      this.isMerchant = true;
+      
+      // Load merchant dropdowns only when merchant is selected
+      this.loadMerchantDropdowns();
     } else {
+      this.isMerchant = false;
       // Other user types - make merchant fields optional
       merchantCategoryControl?.setValidators([]);
       merchantTypeControl?.setValidators([]);
@@ -154,17 +171,13 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe({
           next: (res: any) => {
-            this.groups = res.body || [];
+            this.groups = res.data || [];
           },
           error: () => {
-            this.alertService.showErrorMessage('Failed to load groups');
+            // this.alertService.showErrorMessage('Failed to load groups');
           },
         });
     }
-  }
-
-  isMerchantUserType(): boolean {
-    return this.ruleForm.get('userType')?.value === 2;
   }
 
   onSubmit(): void {
@@ -196,7 +209,7 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          if (res && res.data && res.data.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             const message = this.isEditMode
               ? 'Default group rule updated successfully'
               : 'Default group rule created successfully';
@@ -205,8 +218,8 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
             return;
           }
 
-          if (res && res.body && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showErrorMessage(res.body.responseMessage || 'Operation failed');
+          if (res && res.data && res.data.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showErrorMessage(res.data.responseMessage || 'Operation failed');
           }
         },
         error: (err: any) => {
@@ -248,7 +261,7 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       merchantSubtypeId: 'Merchant Subtype ID',
       specificity: 'Specificity',
       priority: 'Priority',
-      groupCode: 'Group Code',
+      groupCode: 'Group',
     };
     return labels[fieldName] || fieldName;
   }

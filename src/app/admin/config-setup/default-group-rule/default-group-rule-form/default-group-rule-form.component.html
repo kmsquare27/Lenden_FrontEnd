@@ -1,5 +1,5 @@
-<div class="p-4">
-  <form [formGroup]="ruleForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+<div class="p-2">
+  <form [formGroup]="ruleForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
     <!-- User Type Dropdown -->
     <div class="field">
       <label for="userType" class="block text-sm font-medium mb-2">
@@ -13,7 +13,8 @@
         optionValue="value"
         placeholder="Select user type"
         [showClear]="true"
-        class="w-full"
+        styleClass="w-full"
+        appendTo="body"
         [ngClass]="{'ng-invalid': ruleForm.get('userType')?.invalid && ruleForm.get('userType')?.touched}">
       </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('userType')">
@@ -22,20 +23,21 @@
     </div>
 
     <!-- Merchant Category Dropdown (Show only for merchant userType) -->
-    <div class="field" *ngIf="isMerchantUserType()">
+    <div class="field" *ngIf="isMerchant">
       <label for="merchantCategory" class="block text-sm font-medium mb-2">
         Merchant Category
         <span class="text-red-500">*</span>
       </label>
       <p-dropdown
         id="merchantCategory"
+        appendTo="body"
         formControlName="merchantCategory"
         [options]="merchantCategories"
         optionLabel="categoryName"
         optionValue="id"
         placeholder="Select merchant category"
         [showClear]="true"
-        class="w-full"
+        styleClass="w-full"
         [ngClass]="{'ng-invalid': ruleForm.get('merchantCategory')?.invalid && ruleForm.get('merchantCategory')?.touched}">
       </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('merchantCategory')">
@@ -44,20 +46,21 @@
     </div>
 
     <!-- Merchant Type Dropdown (Show only for merchant userType) -->
-    <div class="field" *ngIf="isMerchantUserType()">
+    <div class="field" *ngIf="isMerchant">
       <label for="merchantTypeId" class="block text-sm font-medium mb-2">
         Merchant Type
         <span class="text-red-500">*</span>
       </label>
       <p-dropdown
         id="merchantTypeId"
+        appendTo="body"
         formControlName="merchantTypeId"
         [options]="merchantTypes"
         optionLabel="typeName"
         optionValue="id"
         placeholder="Select merchant type"
         [showClear]="true"
-        class="w-full"
+        styleClass="w-full"
         [ngClass]="{'ng-invalid': ruleForm.get('merchantTypeId')?.invalid && ruleForm.get('merchantTypeId')?.touched}">
       </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('merchantTypeId')">
@@ -66,24 +69,47 @@
     </div>
 
     <!-- Merchant Subtype Dropdown (Show only for merchant userType) -->
-    <div class="field" *ngIf="isMerchantUserType()">
+    <div class="field" *ngIf="isMerchant">
       <label for="merchantSubtypeId" class="block text-sm font-medium mb-2">
         Merchant Subtype
         <span class="text-red-500">*</span>
       </label>
       <p-dropdown
         id="merchantSubtypeId"
+        appendTo="body"
         formControlName="merchantSubtypeId"
         [options]="merchantSubtypes"
         optionLabel="subtypeName"
         optionValue="id"
         placeholder="Select merchant subtype"
         [showClear]="true"
-        class="w-full"
+        styleClass="w-full"
         [ngClass]="{'ng-invalid': ruleForm.get('merchantSubtypeId')?.invalid && ruleForm.get('merchantSubtypeId')?.touched}">
       </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('merchantSubtypeId')">
         {{ getFieldError('merchantSubtypeId') }}
+      </small>
+    </div>
+
+    <!-- Group Code Dropdown -->
+    <div class="field">
+      <label for="groupCode" class="block text-sm font-medium mb-2">
+        Group <span class="text-red-500">*</span>
+      </label>
+      <p-dropdown
+        id="groupCode"
+        appendTo="body"
+        formControlName="groupCode"
+        [options]="groups"
+        optionLabel="groupName"
+        optionValue="groupCode"
+        placeholder="Select group"
+        [showClear]="true"
+        styleClass="w-full"
+        [ngClass]="{'ng-invalid': ruleForm.get('groupCode')?.invalid && ruleForm.get('groupCode')?.touched}">
+      </p-dropdown>
+      <small class="p-error block mt-1" *ngIf="getFieldError('groupCode')">
+        {{ getFieldError('groupCode') }}
       </small>
     </div>
 
@@ -109,27 +135,6 @@
       <input pInputText id="priority" formControlName="priority" placeholder="Enter priority"
         type="number"
         class="w-full" />
-    </div>
-
-    <!-- Group Code Dropdown -->
-    <div class="field">
-      <label for="groupCode" class="block text-sm font-medium mb-2">
-        Group Code <span class="text-red-500">*</span>
-      </label>
-      <p-dropdown
-        id="groupCode"
-        formControlName="groupCode"
-        [options]="groups"
-        optionLabel="groupName"
-        optionValue="groupCode"
-        placeholder="Select group"
-        [showClear]="true"
-        class="w-full"
-        [ngClass]="{'ng-invalid': ruleForm.get('groupCode')?.invalid && ruleForm.get('groupCode')?.touched}">
-      </p-dropdown>
-      <small class="p-error block mt-1" *ngIf="getFieldError('groupCode')">
-        {{ getFieldError('groupCode') }}
-      </small>
     </div>
 
     <div class="flex justify-end gap-2 mt-4">
