@@ -35,7 +35,7 @@
           </td>
           <td class="min-w-[150px]">{{ user.nid || '--' }}</td>
           <td class="min-w-[120px]">
-            <app-date-time-display [date]="user.dob" [showTime]="false"></app-date-time-display>
+            <app-date-time-display [date]="user.dob" displayMode="date-only"></app-date-time-display>
           </td>
           <td class="min-w-[120px]">
             <span [ngClass]="getKycStatusClasses(user.userLevel)"

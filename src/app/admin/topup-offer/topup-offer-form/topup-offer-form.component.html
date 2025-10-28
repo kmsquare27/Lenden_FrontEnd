@@ -1,35 +1,66 @@
 <div class="col-12">
   <div class="card">
     <div class="card-title">
-      <h3>{{ isEditMode ? "Edit" : "Create" }} Topup Offer - {{operatorName | titlecase}}</h3>
+      <h3>
+        {{ isEditMode ? "Edit" : "Create" }} Topup Offer -
+        {{ operatorName | titlecase }}
+      </h3>
     </div>
     <div class="col-12">
       <form [formGroup]="topupOfferForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+        <div
+          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-8 col-md-12 col-sm-12"
+        >
           <!-- Display dropdown for selecting Head Title if not in edit mode -->
-        
-          <div *ngIf="!isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="headTitle">Head Title <span class="required">*</span></label>
+          <div
+            *ngIf="!isEditMode"
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
+            <label htmlFor="headTitle"
+              >Head Title <span class="required">*</span></label
+            >
             <p-dropdown
               [options]="topupHeadTitleList"
               [filter]="true"
-              placeholder="Select Head Title"
+              placeholder="Please select a head title..."
               formControlName="headTitleId"
               optionLabel="nameInPrimaryLanguage"
               optionValue="id"
               (ngModelChange)="onHeadTitleChange($event)"
+              [showClear]="true"
+              styleClass="w-full"
             ></p-dropdown>
+            <small
+              *ngIf="
+                topupOfferForm.get('headTitleId')?.invalid &&
+                topupOfferForm.get('headTitleId')?.touched
+              "
+              class="p-error block"
+              >Head title is required</small
+            >
           </div>
-          
+
           <!-- Display input field for Head Title if in edit mode -->
-          <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="headTitle">Head Title <span class="required">*</span></label>
-            <input pInputText id="headTitle" type="text" formControlName="headTitle" [readOnly]="isEditMode" />
+          <div
+            *ngIf="isEditMode"
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
+            <label htmlFor="headTitle"
+              >Head Title <span class="required">*</span></label
+            >
+            <input
+              pInputText
+              id="headTitle"
+              type="text"
+              placeholder="Head title (read-only)"
+              formControlName="headTitle"
+              [readOnly]="isEditMode"
+            />
           </div>
           <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <ng-container *ngIf="isEditMode; else dropdownTemplate2"> -->
-              <!-- <input pInputText id="operatorType" type="text" formControlName="operatorType" [readOnly]="isEditMode" /> -->
-            <!-- </ng-container>
+          <!-- <input pInputText id="operatorType" type="text" formControlName="operatorType" [readOnly]="isEditMode" /> -->
+          <!-- </ng-container>
             <ng-template #dropdownTemplate2>
               <label htmlFor="operatorType">Operator Type <span class="required">*</span></label>
               <p-dropdown
@@ -42,114 +73,447 @@
               ></p-dropdown>
             </ng-template>
           </div> -->
-          
+
           <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="operatorType">Operator Type <span class="required">*</span></label>
             <input pInputText id="operatorType" type="number" formControlName="operatorType" [readOnly]="isEditMode" />
           </div> -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="amount">Amount <span class="required">*</span></label>
-            <input pInputText id="amount" type="number" min="20" formControlName="amount"/>
-            <div *ngIf="topupOfferForm.get('amount').hasError('min') && topupOfferForm.get('amount').touched">
-              <span style="color: red;">Amount must be at least 20!</span>
+          <!-- Amount and Amount Unit - Side by Side -->
+          <div class="form-row d-flex w-100 m-1">
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pr-2">
+              <label htmlFor="amount"
+                >Amount <span class="required">*</span></label
+              >
+              <input
+                pInputText
+                id="amount"
+                type="number"
+                min="20"
+                placeholder="Enter amount (minimum 20)"
+                formControlName="amount"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('amount')?.hasError('required') &&
+                  topupOfferForm.get('amount')?.touched
+                "
+                class="p-error block"
+                >Amount is required</small
+              >
+              <small
+                *ngIf="
+                  topupOfferForm.get('amount')?.hasError('min') &&
+                  topupOfferForm.get('amount')?.touched
+                "
+                class="p-error block"
+                >Amount must be at least 20</small
+              >
+            </div>
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pl-2">
+              <label htmlFor="amountUnit"
+                >Amount Unit <span class="required">*</span></label
+              >
+              <input
+                pInputText
+                id="amountUnit"
+                type="text"
+                placeholder="e.g., BDT, USD, etc."
+                formControlName="amountUnit"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('amountUnit')?.hasError('required') &&
+                  topupOfferForm.get('amountUnit')?.touched
+                "
+                class="p-error block"
+                >Amount unit is required</small
+              >
             </div>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="amountUnit">Amount Unit </label>
-            <input pInputText id="amountUnit" type="text" formControlName="amountUnit" />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="validity">Validity <span class="required">*</span></label>
-            <input pInputText id="validity" type="number" min="0" formControlName="validity" />
-            <div *ngIf="topupOfferForm.get('validity').hasError('min') && topupOfferForm.get('validity').touched">
-              <span style="color: red;">Negative Input!</span>
+
+          <!-- Validity and Validity Unit - Side by Side -->
+          <div class="form-row d-flex w-100 m-1">
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pr-2">
+              <label htmlFor="validity"
+                >Validity <span class="required">*</span></label
+              >
+              <input
+                pInputText
+                id="validity"
+                type="number"
+                min="0"
+                placeholder="Enter validity period"
+                formControlName="validity"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('validity')?.hasError('required') &&
+                  topupOfferForm.get('validity')?.touched
+                "
+                class="p-error block"
+                >Validity is required</small
+              >
+              <small
+                *ngIf="
+                  topupOfferForm.get('validity')?.hasError('min') &&
+                  topupOfferForm.get('validity')?.touched
+                "
+                class="p-error block"
+                >Validity cannot be negative</small
+              >
+            </div>
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pl-2">
+              <label htmlFor="validityUnit"
+                >Validity Unit <span class="required">*</span></label
+              >
+              <input
+                pInputText
+                id="validityUnit"
+                type="text"
+                placeholder="e.g., days, weeks, months"
+                formControlName="validityUnit"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('validityUnit')?.hasError('required') &&
+                  topupOfferForm.get('validityUnit')?.touched
+                "
+                class="p-error block"
+                >Validity unit is required</small
+              >
             </div>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="validityUnit">Validity Unit <span class="required">*</span></label>
-            <input pInputText id="validityUnit" type="text" formControlName="validityUnit" />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="minute">Minute </label>
-            <input pInputText id="minute" type="number" min="0" formControlName="minute" />
-            <div *ngIf="topupOfferForm.get('minute').hasError('min') && topupOfferForm.get('minute').touched">
-              <span style="color: red;">Negative Input!</span>
+
+          <!-- Minute and Minute Unit - Side by Side -->
+          <div class="form-row d-flex w-100 m-1">
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pr-2">
+              <label htmlFor="minute">Minute</label>
+              <input
+                pInputText
+                id="minute"
+                type="number"
+                min="0"
+                placeholder="Enter talk time minutes"
+                formControlName="minute"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('minute')?.hasError('min') &&
+                  topupOfferForm.get('minute')?.touched
+                "
+                class="p-error block"
+                >Minutes cannot be negative</small
+              >
+            </div>
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pl-2">
+              <label htmlFor="minuteUnit">Minute Unit</label>
+              <input
+                pInputText
+                id="minuteUnit"
+                type="text"
+                placeholder="e.g., minutes, hours"
+                formControlName="minuteUnit"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('minuteUnit')?.hasError('required') &&
+                  topupOfferForm.get('minuteUnit')?.touched
+                "
+                class="p-error block"
+                >Minute unit is required when minute is provided</small
+              >
             </div>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="minuteUnit">Minute Unit </label>
-            <input pInputText id="minuteUnit" type="text" formControlName="minuteUnit" />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="sms">SMS </label>
-            <input pInputText id="sms" type="number" min="0" formControlName="sms" />
-            <div *ngIf="topupOfferForm.get('sms').hasError('min') && topupOfferForm.get('sms').touched">
-              <span style="color: red;">Negative Input!</span>
+
+          <!-- SMS and SMS Unit - Side by Side -->
+          <div class="form-row d-flex w-100 m-1">
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pr-2">
+              <label htmlFor="sms">SMS</label>
+              <input
+                pInputText
+                id="sms"
+                type="number"
+                min="0"
+                placeholder="Enter SMS count"
+                formControlName="sms"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('sms')?.hasError('min') &&
+                  topupOfferForm.get('sms')?.touched
+                "
+                class="p-error block"
+                >SMS count cannot be negative</small
+              >
+            </div>
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pl-2">
+              <label htmlFor="smsUnit">SMS Unit</label>
+              <input
+                pInputText
+                id="smsUnit"
+                type="text"
+                placeholder="e.g., SMS, messages"
+                formControlName="smsUnit"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('smsUnit')?.hasError('required') &&
+                  topupOfferForm.get('smsUnit')?.touched
+                "
+                class="p-error block"
+                >SMS unit is required when SMS is provided</small
+              >
             </div>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="smsUnit">SMS Unit </label>
-            <input pInputText id="smsUnit" type="text" formControlName="smsUnit" />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="internetVolume">Internet </label>
-            <input pInputText id="internetVolume" type="number" min="0" step="0.1" formControlName="internetVolume" />
-            <div *ngIf="topupOfferForm.get('internetVolume').hasError('min') && topupOfferForm.get('internetVolume').touched">
-              <span style="color: red;">Negative Input!</span>
+
+          <!-- Internet Volume and Internet Volume Unit - Side by Side -->
+          <div class="form-row d-flex w-100 m-1">
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pr-2">
+              <label htmlFor="internetVolume">Internet Volume</label>
+              <input
+                pInputText
+                id="internetVolume"
+                type="number"
+                min="0"
+                step="0.1"
+                placeholder="Enter data volume"
+                formControlName="internetVolume"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('internetVolume')?.hasError('min') &&
+                  topupOfferForm.get('internetVolume')?.touched
+                "
+                class="p-error block"
+                >Internet volume cannot be negative</small
+              >
+            </div>
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pl-2">
+              <label htmlFor="internetVolumeUnit">Internet Volume Unit</label>
+              <input
+                pInputText
+                id="internetVolumeUnit"
+                type="text"
+                placeholder="e.g., MB, GB, TB"
+                formControlName="internetVolumeUnit"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm
+                    .get('internetVolumeUnit')
+                    ?.hasError('required') &&
+                  topupOfferForm.get('internetVolumeUnit')?.touched
+                "
+                class="p-error block"
+                >Internet volume unit is required when internet volume is
+                provided</small
+              >
             </div>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="internetVolumeUnit">Internet Volume Unit </label>
-            <input pInputText id="internetVolumeUnit" type="text" formControlName="internetVolumeUnit" />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="callrate">Call Rate </label>
-            <input pInputText id="callrate" type="number" min="0" formControlName="callrate" />
-            <div *ngIf="topupOfferForm.get('callrate').hasError('min') && topupOfferForm.get('callrate').touched">
-              <span style="color: red;">Negative Input!</span>
+
+          <!-- Call Rate and Call Rate Unit - Side by Side -->
+          <div class="form-row d-flex w-100 m-1">
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pr-2">
+              <label htmlFor="callrate">Call Rate</label>
+              <input
+                pInputText
+                id="callrate"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="Enter call rate per minute"
+                formControlName="callrate"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('callrate')?.hasError('min') &&
+                  topupOfferForm.get('callrate')?.touched
+                "
+                class="p-error block"
+                >Call rate cannot be negative</small
+              >
+            </div>
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pl-2">
+              <label htmlFor="callrateUnit">Call Rate Unit</label>
+              <input
+                pInputText
+                id="callrateUnit"
+                type="text"
+                placeholder="e.g., per minute, per second"
+                formControlName="callrateUnit"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('callrateUnit')?.hasError('required') &&
+                  topupOfferForm.get('callrateUnit')?.touched
+                "
+                class="p-error block"
+                >Call rate unit is required when call rate is provided</small
+              >
             </div>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="callrateUnit">Call Rate Unit </label>
-            <input pInputText id="callrateUnit" type="text" formControlName="callrateUnit" />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="otherOffer">Other Offer </label>
-            <input pInputText id="otherOffer" type="number" min="0" formControlName="otherOffer" />
-            <div *ngIf="topupOfferForm.get('otherOffer').hasError('min') && topupOfferForm.get('otherOffer').touched">
-              <span style="color: red;">Negative Input!</span>
+
+          <!-- Other Offer and Other Offer Unit - Side by Side -->
+          <div class="form-row d-flex w-100 m-1">
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pr-2">
+              <label htmlFor="otherOffer">Other Offer</label>
+              <input
+                pInputText
+                id="otherOffer"
+                type="number"
+                min="0"
+                placeholder="Enter other offer value"
+                formControlName="otherOffer"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('otherOffer')?.hasError('min') &&
+                  topupOfferForm.get('otherOffer')?.touched
+                "
+                class="p-error block"
+                >Other offer value cannot be negative</small
+              >
+            </div>
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pl-2">
+              <label htmlFor="otherOfferUnit">Other Offer Unit</label>
+              <input
+                pInputText
+                id="otherOfferUnit"
+                type="text"
+                placeholder="e.g., points, credits"
+                formControlName="otherOfferUnit"
+              />
+              <small
+                *ngIf="
+                  topupOfferForm.get('otherOfferUnit')?.hasError('required') &&
+                  topupOfferForm.get('otherOfferUnit')?.touched
+                "
+                class="p-error block"
+                >Other offer unit is required when other offer is
+                provided</small
+              >
             </div>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="otherOfferUnit">Other Offer Unit </label>
-            <input pInputText id="otherOfferUnit" type="text" formControlName="otherOfferUnit" />
-          </div>
-          <div *ngIf="false" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+
+          <!-- Promotional Text - Full Width (Hidden) -->
+          <div
+            *ngIf="false"
+            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
             <label htmlFor="promotionalText">Promotional Text</label>
-            <input pInputText id="promotionalText" type="text" formControlName="promotionalText" />
+            <input
+              pInputText
+              id="promotionalText"
+              type="text"
+              placeholder="Enter promotional text"
+              formControlName="promotionalText"
+            />
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="startDate">Start Date<span class="required"> *</span></label>
-            <input pInputText id="startDate" type="datetime-local" [min]="minDate" formControlName="startDate" />
+
+          <!-- Start Date & Time and End Date & Time - Side by Side -->
+          <div class="form-row d-flex w-100 m-1">
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pr-2">
+              <label htmlFor="startDate"
+                >Start Date & Time <span class="required">*</span></label
+              >
+              <p-calendar
+                id="startDate"
+                formControlName="startDate"
+                [showTime]="true"
+                [showSeconds]="false"
+                [minDate]="minDate"
+                [maxDate]="maxDate"
+                dateFormat="yy-mm-dd"
+                timeFormat="HH:mm"
+                placeholder="Select start date and time"
+                [showIcon]="true"
+                iconDisplay="input"
+                styleClass="w-full"
+                [readonlyInput]="false"
+                [disabled]="false"
+              >
+              </p-calendar>
+              <small
+                *ngIf="
+                  topupOfferForm.get('startDate')?.hasError('required') &&
+                  topupOfferForm.get('startDate')?.touched
+                "
+                class="p-error block"
+                >Start date is required</small
+              >
+            </div>
+            <div class="form-group col-lg-6 col-md-6 col-sm-12 pl-2">
+              <label htmlFor="endDate"
+                >End Date & Time <span class="required">*</span></label
+              >
+              <p-calendar
+                id="endDate"
+                formControlName="endDate"
+                [showTime]="true"
+                [showSeconds]="false"
+                [maxDate]="maxDate"
+                dateFormat="yy-mm-dd"
+                timeFormat="HH:mm"
+                placeholder="Select end date and time"
+                [showIcon]="true"
+                iconDisplay="input"
+                styleClass="w-full"
+                [readonlyInput]="false"
+                [disabled]="false"
+              >
+              </p-calendar>
+              <small
+                *ngIf="
+                  topupOfferForm.get('endDate')?.hasError('required') &&
+                  topupOfferForm.get('endDate')?.touched
+                "
+                class="p-error block"
+                >End date is required</small
+              >
+              <small *ngIf="isEndDateBeforeStartDate()" class="p-error block"
+                >End date must be after start date</small
+              >
+            </div>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="endDate">End Date<span class="required"> *</span></label>
-            <input pInputText id="endDate" type="datetime-local" [min]="minDate" formControlName="endDate" />
-          </div>
-          <div *ngIf="isEditMode" class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox inputId="isActive" formControlName="isActive" [binary]="true"></p-checkbox>
+          <div
+            *ngIf="isEditMode"
+            class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          >
+            <p-checkbox
+              inputId="isActive"
+              formControlName="isActive"
+              [binary]="true"
+            ></p-checkbox>
             <label for="isActive" class="mx-2">Is Active</label>
           </div>
         </div>
 
         <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button class="btn btn-outline-secondary m-1" (click)="previousState()">
-            Cancel
+          <button
+            class="btn btn-outline-secondary m-1"
+            type="button"
+            (click)="previousState()"
+          >
+            <i class="pi pi-arrow-left mr-1"></i>Cancel
           </button>
-          <button [disabled]="topupOfferForm.invalid" class="btn btn-primary m-1" type="button" (click)="submit()">
-            Submit
+          <button
+            [disabled]="topupOfferForm.invalid || isSaving"
+            class="btn btn-primary m-1"
+            type="button"
+            (click)="submit()"
+          >
+            <i class="pi pi-check mr-1" *ngIf="!isSaving"></i>
+            <i class="pi pi-spin pi-spinner mr-1" *ngIf="isSaving"></i>
+            {{
+              isSaving
+                ? "Saving..."
+                : isEditMode
+                ? "Update Offer"
+                : "Create Offer"
+            }}
           </button>
         </div>
       </form>
     </div>
   </div>
+</div>

@@ -15,8 +15,8 @@ class DeviceFilter extends QueryModel {
   isBlacklisted?: boolean | null = null;
   deviceUniqueId?: string | null = null;
 
-  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
-    super(pageNo, size);
+  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE, sortBy: string = 'lastOnline', sortOrder: string = 'desc') {
+    super(pageNo, size, sortBy, sortOrder);
   }
 }
 
@@ -41,7 +41,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   queryModel: DeviceFilter = new DeviceFilter();
 
   deviceStatusOptions = [
-    { label: 'Active', value: false },
+    { label: 'Not Blacklisted', value: false },
     { label: 'Blacklisted', value: true }
   ];
 

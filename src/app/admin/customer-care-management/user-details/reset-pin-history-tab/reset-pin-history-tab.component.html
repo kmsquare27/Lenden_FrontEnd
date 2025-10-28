@@ -4,24 +4,24 @@
       <h3>PIN Reset History</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button type="button" pButton class="p-button-sm p-button-danger !rounded-lg" label="Reset PIN"
-        icon="pi pi-refresh" [loading]="isResettingPin" [disabled]="isResettingPin"
-        (click)="resetUserPin()">
+      <button type="button" pButton class="p-button-sm p-button-danger !rounded-lg"
+        label="Reset PIN" icon="pi pi-refresh" [loading]="isResettingPin"
+        [disabled]="isResettingPin" (click)="resetUserPin()">
       </button>
       <button pButton icon="pi pi-sliders-h" label="Advance Filter"
-        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button" (click)="op.toggle($event)">
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button"
+        (click)="op.toggle($event)">
       </button>
     </div>
   </section>
 
   <!-- Data Table with custom loading and empty states -->
-  <p-table #dataTable
-    [value]="isDataLoading ? [] : pinResetHistory"
-    [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
-    [loading]="isDataLoading" [showLoader]="false" [loadingIcon]="''"
-    [paginator]="true" [rows]="queryModel.pageSize" [totalRecords]="totalRecords"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+  <p-table #dataTable [value]="isDataLoading ? [] : pinResetHistory" [lazy]="true"
+    [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" [loading]="isDataLoading"
+    [showLoader]="false" [loadingIcon]="''" [paginator]="true" [rows]="queryModel.pageSize"
+    [totalRecords]="totalRecords" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
+    scrollHeight="flex"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
     class="md:h-[calc(100vh-200px)] h-[calc(100vh-100px)]">
 
@@ -70,13 +70,15 @@
 
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
-      <app-empty-state
-        [isLoading]="false"
-        [isEmpty]="true"
-        emptyIcon="pi pi-lock"
-        emptyTitle="No PIN Reset History"
-        emptyMessage="No PIN reset records found for this user.">
-      </app-empty-state>
+
+      <tr>
+        <td colspan="4">
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-lock"
+            emptyTitle="No PIN Reset History"
+            emptyMessage="No PIN reset records found for this user.">
+          </app-empty-state>
+        </td>
+      </tr>
     </ng-template>
   </p-table>
 </div>
@@ -87,21 +89,23 @@
     <div class="flex flex-col gap-2">
       <div class="flex flex-col">
         <label>First Name</label>
-        <input pInputText placeholder="Enter First Name" type="text"
-          maxlength="50" [(ngModel)]="queryModel.firstName" class="w-100">
+        <input pInputText placeholder="Enter First Name" type="text" maxlength="50"
+          [(ngModel)]="queryModel.firstName" class="w-100">
       </div>
 
 
       <div class="flex flex-col">
         <label>PIN Changed By</label>
-        <input pInputText placeholder="PIN Changed By" type="text"
-          maxlength="50" [(ngModel)]="queryModel.passwordChangeBy" class="w-100">
+        <input pInputText placeholder="PIN Changed By" type="text" maxlength="50"
+          [(ngModel)]="queryModel.passwordChangeBy" class="w-100">
       </div>
 
       <div class="m-1 w-100 flex justify-end items-center">
-        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2" label="Reset" (click)="onReset(op, $event)">
+        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2"
+          label="Reset" (click)="onReset(op, $event)">
         </button>
-        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply" (click)="onFilter(op, $event)">
+        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply"
+          (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>
@@ -109,8 +113,6 @@
 </p-overlayPanel>
 
 <!-- Confirmation Dialog -->
-<p-confirmDialog
-  [style]="{ width: '450px' }"
-  [baseZIndex]="10000"
+<p-confirmDialog [style]="{ width: '450px' }" [baseZIndex]="10000"
   rejectButtonStyleClass="p-button-text">
 </p-confirmDialog>
