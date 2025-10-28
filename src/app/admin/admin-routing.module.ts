@@ -467,7 +467,7 @@ const routes: Routes = [
           ).then((m) => m.CustomerCareManagementModule),
         data: {
           breadcrumb: 'Customer Care Management',
-          breadcrumbParent: 'Home',
+          breadcrumbParent: 'Customer Support',
         },
       },
       {
