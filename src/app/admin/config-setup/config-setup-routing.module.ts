@@ -43,6 +43,12 @@ const routes: Routes = [
       import('./group/group.module').then((m) => m.GroupModule),
     data: { breadcrumb: 'Group' },
   },
+  {
+    path: 'group-feature-permission',
+    loadChildren: () =>
+      import('./group-permission/group-permission.module').then((m) => m.GroupPermissionModule),
+    data: { breadcrumb: 'Group Feature Permission' },
+  },
 ];
 
 @NgModule({
