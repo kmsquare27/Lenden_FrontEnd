@@ -1,13 +1,13 @@
 <div class="layout-topbar">
   <a class="layout-topbar-logo py-2" [routerLink]="[homeRoute]">
-    <img src="../../assets/images/logo/lendenLogo.svg" class="w-[120px]"/>
+    <img src="../../assets/images/logo/lendenLogo.svg" class="w-[120px]" />
   </a>
 
   <button #menubutton class="p-link layout-menu-button layout-topbar-button" (click)="layoutService.onMenuToggle()">
     <i class="pi pi-bars"></i>
   </button>
 
-  <!-- <app-breadcrumb></app-breadcrumb> -->
+  <app-breadcrumb></app-breadcrumb>
 
   <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button"
     (click)="layoutService.showProfileSidebar()">

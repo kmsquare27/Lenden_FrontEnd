@@ -12,6 +12,9 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { DevicelistComponent } from './devicelist/devicelist.component';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { FileUploadModule } from 'primeng/fileupload';
+import { CustomerActivityLogComponent } from '../customer/customer-activity-log/customer-activity-log.component';
+import { DialogModule } from 'primeng/dialog';
+
 @NgModule({
   declarations: [
     UserManagementComponent,
@@ -19,6 +22,7 @@ import { FileUploadModule } from 'primeng/fileupload';
     UserDetailsComponent,
     UserRoleFormComponent,
     DevicelistComponent,
+    CustomerActivityLogComponent
   ],
   imports: [
     CommonModule,
@@ -29,6 +33,7 @@ import { FileUploadModule } from 'primeng/fileupload';
     SharedModule,
     InputTextareaModule,
     FileUploadModule,
+    DialogModule,
   ],
   providers: [ConfirmationService],
 })

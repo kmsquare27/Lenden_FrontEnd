@@ -8,7 +8,7 @@ import { Table } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { environment } from 'src/environments/environment';
 import { QueryModel } from 'src/app/shared/common/query.model';
-import { format } from 'date-fns';
+import { format, formatDistance } from 'date-fns';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -334,36 +334,8 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Elapsed time display (following dispute list logic)
+  // Elapsed time display (using date-fns)
   getElapsedTimeDisplay(createdDate: string | Date): string {
-    const created = new Date(createdDate);
-    const now = new Date();
-    const diffInMs = now.getTime() - created.getTime();
-    const diffInSeconds = Math.floor(diffInMs / 1000);
-    const diffInMinutes = Math.floor(diffInSeconds / 60);
-    const diffInHours = Math.floor(diffInMinutes / 60);
-    const diffInDays = Math.floor(diffInHours / 24);
-    const remainingHours = diffInHours % 24;
-    const remainingMinutes = diffInMinutes % 60;
-
-    const parts = [];
-
-    if (diffInDays > 0) {
-      parts.push(`${diffInDays} day${diffInDays !== 1 ? 's' : ''}`);
-    }
-
-    if (remainingHours > 0) {
-      parts.push(`${remainingHours} hr${remainingHours !== 1 ? 's' : ''}`);
-    }
-
-    if (remainingMinutes > 0 || (diffInDays === 0 && diffInHours === 0)) {
-      parts.push(`${remainingMinutes} min${remainingMinutes !== 1 ? 's' : ''}`);
-    }
-
-    if (diffInSeconds < 60) {
-      return 'Just now';
-    }
-
-    return parts.join(' ');
+    return formatDistance(new Date(createdDate), new Date(), { addSuffix: true });
   }
 }

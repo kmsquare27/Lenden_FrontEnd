@@ -66,14 +66,20 @@ export const CUSTOMER_ROUTES = [
   {
     path: '',
     component: CustomerListComponent,
+    data: {
+      breadcrumb: 'User Control',
+      breadcrumbParent: 'System Settings',
+    },
   },
   {
     path: 'all',
     component: AllCustomerComponent,
+    data: { breadcrumb: 'All Customers' },
   },
   {
     path: 'pending',
     component: PendingCustomerComponent,
+    data: { breadcrumb: 'Pending Customers' },
   },
   // {
   //   path: 'approved',
@@ -86,6 +92,7 @@ export const CUSTOMER_ROUTES = [
   {
     path: 'registration',
     component: CustomerRegistrationComponent,
+    data: { breadcrumb: 'Customer Onboarding' },
   },
   {
     path: 'edit/:mobile',
@@ -94,10 +101,6 @@ export const CUSTOMER_ROUTES = [
   {
     path: 'feedback/list',
     component: CustomerFeedbackListComponent,
-  },
-  {
-    path: 'activity-log/list',
-    component: CustomerActivityLogComponent,
   },
   {
     path: 'details/:mobile',

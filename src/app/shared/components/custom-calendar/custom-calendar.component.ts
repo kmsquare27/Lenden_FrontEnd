@@ -17,6 +17,7 @@ import { Calendar } from 'primeng/calendar';
 export class CustomCalendarComponent {
   @Input() queryModel: any;
   @Input() calendarType: any;
+  @Input() placeholder: string = 'Select date';
   maxFromDate: any = new Date();
   minFromDate: any;
   maxToDate: any = new Date();

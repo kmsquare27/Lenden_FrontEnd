@@ -10,7 +10,6 @@ import { StepsModule } from 'primeng/steps';
 import { TableModule } from 'primeng/table';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { CustomerActivityLogComponent } from './customer-activity-log/customer-activity-log.component';
 import { CustomerDetailsComponent } from './customer-details/customer-details.component';
 import { CustomerFeedbackListComponent } from './customer-feedback-list/customer-feedback-list.component';
 import { CustomerFilterComponent } from './customer-filter/customer-filter.component';
@@ -50,7 +49,6 @@ import { CustomerDetailsComponent as CustomerAccessDetailsComponent } from './cu
     CustomerPinResetStepThreeComponent,
     CustomerStatusFormComponent,
     CustomerFeedbackListComponent,
-    CustomerActivityLogComponent,
     CustomerFormComponent,
     CustomerOnboardComponent,
     CustomerOnboardStepOneComponent,

@@ -1,0 +1,53 @@
+:host ::ng-deep {
+  .p-breadcrumb {
+    pointer-events: none !important;
+    
+    &-list {
+      pointer-events: none !important;
+    }
+    
+    &-item {
+      pointer-events: none !important;
+      
+      &:hover {
+        background: none !important;
+        color: inherit !important;
+        cursor: default !important;
+      }
+      
+      .p-breadcrumb-link {
+        pointer-events: none !important;
+        cursor: default !important;
+        
+        &:hover {
+          background: none !important;
+          color: inherit !important;
+          text-decoration: none !important;
+        }
+        
+        &:focus {
+          outline: none !important;
+          box-shadow: none !important;
+        }
+      }
+    }
+    
+    &-separator {
+      pointer-events: none !important;
+    }
+  }
+}
+
+// Hide breadcrumb on mobile devices
+@media (max-width: 768px) {
+  :host {
+    display: none !important;
+  }
+}
+
+// Hide breadcrumb on small tablets
+@media (max-width: 1024px) and (min-width: 769px) {
+  :host {
+    display: none !important;
+  }
+}
