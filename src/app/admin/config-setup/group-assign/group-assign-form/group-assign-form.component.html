@@ -4,9 +4,17 @@
       <label for="userId" class="block text-sm font-medium mb-2">
         User ID <span class="text-red-500">*</span>
       </label>
-      <input pInputText id="userId" formControlName="userId" placeholder="Enter user ID"
+      <p-dropdown
+        id="userId"
+        [options]="users"
+        optionLabel="label"
+        optionValue="value"
+        formControlName="userId"
+        placeholder="Select user"
         class="w-full"
-        [class.ng-invalid]="groupAssignForm.get('userId')?.invalid && groupAssignForm.get('userId')?.touched" />
+        [disabled]="isEditMode"
+        (onChange)="onUserChange($event.value)">
+      </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('userId')">
         {{ getFieldError('userId') }}
       </small>
@@ -16,9 +24,15 @@
       <label for="groupCode" class="block text-sm font-medium mb-2">
         Group Code <span class="text-red-500">*</span>
       </label>
-      <input pInputText id="groupCode" formControlName="groupCode" placeholder="Enter group code"
-        class="w-full"
-        [class.ng-invalid]="groupAssignForm.get('groupCode')?.invalid && groupAssignForm.get('groupCode')?.touched" />
+      <p-dropdown
+        id="groupCode"
+        [options]="groups"
+        optionLabel="label"
+        optionValue="value"
+        formControlName="groupCode"
+        placeholder="Select group"
+        class="w-full">
+      </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('groupCode')">
         {{ getFieldError('groupCode') }}
       </small>

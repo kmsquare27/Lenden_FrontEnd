@@ -45,6 +45,23 @@ export class GroupAssignService {
     return this.http.get<any>(`${this.resourceUrl}/list`);
   }
 
+  /**
+   * Get users who are not in any group assignment filtered by user type
+   * Endpoint: /api/v1/charge-and-fee/groupAssign/usersNotInGroupAssignment/{userType}
+   */
+  getUsersNotInGroupAssignment(userType: string): Observable<any> {
+    return this.http.get<any>(`${this.resourceUrl}/usersNotInGroupAssignment/${userType}`);
+  }
+
+  /**
+   * Get group list by user id
+   * Endpoint: /api/v1/groupListUserId/{userId}
+   * Note: This endpoint is outside the charge-and-fee/groupAssign base, call absolute path.
+   */
+  getGroupListByUserId(userId: string): Observable<any> {
+    return this.http.get<any>(`/api/v1/groupListUserId/${userId}`);
+  }
+
   delete(id: number): Observable<any> {
     return this.http.delete<any>(`${this.resourceUrl}/details/${id}`);
   }

@@ -18,6 +18,9 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
   isLoading = false;
   isSubmitting = false;
 
+  users: Array<{ label: string; value: any }> = [];
+  groups: Array<{ label: string; value: any }> = [];
+
   unsubscribe$ = new Subject<void>();
 
   constructor(
@@ -32,13 +35,22 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Set edit mode first so disabled state is applied
     if (this.config.data?.groupAssign) {
       this.isEditMode = true;
       this.originalGroupAssign = this.config.data.groupAssign;
+    }
+
+    // Patch form values and disable userId if in edit mode
+    if (this.isEditMode) {
       this.groupAssignForm.patchValue(this.config.data.groupAssign);
       this.groupAssignForm.get('userId')?.disable();
       this.groupAssignForm.get('userId')?.updateValueAndValidity();
     }
+
+    // Determine userType: try to read from dialog data, otherwise default to 'MERCHANT'
+    const userType = this.config.data?.userType ?? 'MERCHANT';
+    this.loadUsers(userType);
   }
 
   ngOnDestroy(): void {
@@ -52,6 +64,57 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
       groupCode: ['', Validators.required],
       active: [true],
     });
+  }
+
+  private loadUsers(userType: string): void {
+    this.groupAssignService
+      .getUsersNotInGroupAssignment(userType)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          const list = res?.data ?? res ?? [];
+          this.users = (list || []).map((u: any) => ({
+            label: u.fullName || u.name || u.userId || u.username || `${u.userId}`,
+            value: u.userId ?? u.id ?? u.username,
+          }));
+
+          // If editing existing record, load groups for that user
+          if (this.isEditMode && this.originalGroupAssign?.userId) {
+            this.loadGroups(this.originalGroupAssign.userId);
+          }
+        },
+        error: (err: any) => {
+          // this.alertService.showErrorMessage('Failed to load users for assignment');
+        },
+      });
+  }
+
+  loadGroups(userId: any): void {
+    if (!userId) {
+      this.groups = [];
+      return;
+    }
+    this.groupAssignService
+      .getGroupListByUserId(userId)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          const list = res?.data ?? res ?? [];
+          this.groups = (list || []).map((g: any) => ({
+            label: g.groupName || g.groupCode || g.name || `${g.groupCode}`,
+            value: g.groupCode ?? g.id ?? g.code,
+          }));
+        },
+        error: (err: any) => {
+          // this.alertService.showErrorMessage('Failed to load groups for selected user');
+        },
+      });
+  }
+
+  onUserChange(userId: any): void {
+    // When user selection changes, load the corresponding groups
+    this.groupAssignForm.patchValue({ groupCode: '' });
+    this.loadGroups(userId);
   }
 
   onSubmit(): void {
