@@ -42,6 +42,11 @@ export class SMSHistoryComponent implements OnInit {
   downloadDateRangeText: string = '';
   reportDefinition: any = null;
 
+  // Resend SMS
+  showResendConfirmModal: boolean = false;
+  selectedSmsForResend: ISMSHistory | null = null;
+  resendLoading: boolean = false;
+
   constructor(
     private notificationTemplateService: NotificationTemplateService,
     private alertService: AlertService,
@@ -176,6 +181,9 @@ export class SMSHistoryComponent implements OnInit {
       // Format date without timezone conversion
       const date = new Date(this.queryModel.toDate);
       filterParams.toDate = format(date, 'yyyy-MM-dd');
+    }
+    if (this.queryModel.transactionRefNo) {
+      filterParams.transactionRefNo = this.queryModel.transactionRefNo;
     }
 
     this.notificationTemplateService.getSMSHistory(filterParams).subscribe({
@@ -325,5 +333,60 @@ export class SMSHistoryComponent implements OnInit {
       type: 'application/xlsx',
     });
     saveAs(file);
+  }
+
+  onResendClick(sms: ISMSHistory) {
+    this.selectedSmsForResend = sms;
+    // Only show confirmation if status is not FAILED
+    if (sms.status !== 'FAILED') {
+      this.showResendConfirmModal = true;
+    } else {
+      // Directly resend if status is FAILED
+      this.confirmResend();
+    }
+  }
+
+  confirmResend() {
+    if (!this.selectedSmsForResend) return;
+
+    this.resendLoading = true;
+    const requestId = this.selectedSmsForResend.requestId;
+
+    this.notificationTemplateService.resendSMS(requestId).subscribe({
+      next: (res: any) => {
+        this.resendLoading = false;
+        this.showResendConfirmModal = false;
+        if (res?.responseCode === 'S100000') {
+          this.alertService.showSuccessMessage(
+            res.responseMessage || 'SMS resent successfully'
+          );
+          // Reload the table to reflect any changes
+          this.loadSMSHistory();
+        } else {
+          this.alertService.showErrorMessage(
+            res?.responseMessage || 'Failed to resend SMS'
+          );
+        }
+        this.selectedSmsForResend = null;
+      },
+      error: (err: any) => {
+        this.resendLoading = false;
+        this.showResendConfirmModal = false;
+        this.selectedSmsForResend = null;
+        if (err.error) {
+          this.alertService.showResponseAlert(
+            err.error.responseCode,
+            err.error.responseMessage
+          );
+        } else {
+          this.alertService.showErrorMessage('Failed to resend SMS');
+        }
+      },
+    });
+  }
+
+  cancelResend() {
+    this.showResendConfirmModal = false;
+    this.selectedSmsForResend = null;
   }
 }
