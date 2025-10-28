@@ -23,6 +23,9 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DistributorDetailsBillReportComponent } from './distributor-details-bill-report/distributor-details-bill-report.component';
 import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-report/distributor-wise-agent-report.component';
 import { DescoDetailBillReportComponent } from './desco-detail-bill-report/desco-detail-bill-report.component';
+import { NescoDetailBillReportComponent } from './nesco-detail-bill-report/nesco-detail-bill-report.component';
+import { DpdcDetailBillReportComponent } from './dpdc-detail-bill-report/dpdc-detail-bill-report.component';
+import { BPDBDetailBillRportComponent } from './bpdb-detail-bill-rport/bpdb-detail-bill-rport.component';
 
 @NgModule({
   declarations: [
@@ -38,6 +41,9 @@ import { DescoDetailBillReportComponent } from './desco-detail-bill-report/desco
     DistributorDetailsBillReportComponent,
     DistributorWiseAgentReportComponent,
     DescoDetailBillReportComponent,
+    NescoDetailBillReportComponent,
+    DpdcDetailBillReportComponent,
+    BPDBDetailBillRportComponent,
   ],
   imports: [
     CommonModule,

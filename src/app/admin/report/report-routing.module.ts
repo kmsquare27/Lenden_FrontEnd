@@ -12,7 +12,9 @@ import { DistributorCommissionReportComponent } from './distributor-commission/d
 import { DistributorDetailsBillReportComponent } from './distributor-details-bill-report/distributor-details-bill-report.component';
 import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-report/distributor-wise-agent-report.component';
 import { DescoDetailBillReportComponent } from './desco-detail-bill-report/desco-detail-bill-report.component';
-
+import { NescoDetailBillReportComponent } from './nesco-detail-bill-report/nesco-detail-bill-report.component';
+import { DpdcDetailBillReportComponent } from './dpdc-detail-bill-report/dpdc-detail-bill-report.component';
+import { BPDBDetailBillRportComponent } from './bpdb-detail-bill-rport/bpdb-detail-bill-rport.component'; 
 const routes: Routes = [
   {
     path: 'balance/:userType',
@@ -67,6 +69,16 @@ const routes: Routes = [
     path: 'desco-detail-bill',
     component: DescoDetailBillReportComponent,
   },
+  {
+    path: 'nesco-detail-bill',
+    component: NescoDetailBillReportComponent,
+  },
+  {path:'dpdc-detail-bill',
+  component:DpdcDetailBillReportComponent
+  },
+  {path:'bpdb-detail-bill',
+  component:BPDBDetailBillRportComponent
+  }
 ];
 
 @NgModule({
