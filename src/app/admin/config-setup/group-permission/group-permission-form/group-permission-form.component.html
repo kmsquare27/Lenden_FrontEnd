@@ -1,0 +1,102 @@
+<div class="p-2">
+  <form [formGroup]="permissionForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+    <!-- Group and User Type Selection (Read-only in Edit Mode) -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="field">
+        <label for="groupCode" class="block text-sm font-medium mb-2">
+          Group <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown
+          id="groupCode"
+          [options]="groups"
+          optionLabel="label"
+          optionValue="value"
+          formControlName="group"
+          placeholder="Select group"
+          class="w-full"
+          [disabled]="isEditMode"
+          (onChange)="onGroupChange($event.value)">
+        </p-dropdown>
+        <small class="p-error block mt-1" *ngIf="getFieldError('group')">
+          {{ getFieldError('group') }}
+        </small>
+      </div>
+
+      <div class="field">
+        <label for="userType" class="block text-sm font-medium mb-2">
+          User Type <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown
+          id="userType"
+          [options]="userTypes"
+          optionLabel="label"
+          optionValue="value"
+          formControlName="userType"
+          placeholder="Select user type"
+          class="w-full"
+          [disabled]="isEditMode"
+          (onChange)="onUserTypeChange($event.value)">
+        </p-dropdown>
+        <small class="p-error block mt-1" *ngIf="getFieldError('userType')">
+          {{ getFieldError('userType') }}
+        </small>
+      </div>
+    </div>
+
+    <!-- Features Permission Matrix -->
+    <div class="field">
+      <label class="block text-sm font-medium mb-2">
+        Feature Permissions
+      </label>
+
+      <div class="bg-gray-50 rounded-lg overflow-hidden border border-gray-200" *ngIf="features && features.length > 0">
+        <!-- Header Row -->
+        <div class="grid grid-cols-12 gap-0 bg-gray-100 border-b border-gray-200 sticky top-0">
+          <div class="col-span-3 p-3 font-semibold text-sm text-gray-700">Feature Name</div>
+          <div class="col-span-2 p-3 font-semibold text-sm text-gray-700">Code</div>
+          <div class="col-span-5 p-3 font-semibold text-sm text-gray-700">Description</div>
+          <div class="col-span-2 p-3 font-semibold text-sm text-gray-700 text-center">Allowed</div>
+        </div>
+
+        <!-- Feature Rows -->
+        <div *ngFor="let feature of features; let i = index"
+          class="grid grid-cols-12 gap-0 border-b border-gray-100 hover:bg-blue-50 transition-colors"
+          [formGroup]="getFeatureFormGroup(i)">
+
+          <div class="col-span-3 p-3 text-sm text-gray-800 flex items-center">
+            {{ feature.transactionFeatureName }}
+          </div>
+
+          <div class="col-span-2 p-3 text-xs text-gray-600 flex items-center font-mono">
+            {{ feature.transactionFeatureCode }}
+          </div>
+
+          <div class="col-span-5 p-3 text-xs text-gray-600 flex items-center">
+            {{ feature.transactionFeatureDescription }}
+          </div>
+
+          <div class="col-span-2 p-3 flex items-center justify-center">
+            <p-checkbox
+              [formControl]="getFeatureAllowedControl(i)"
+              [binary]="true">
+            </p-checkbox>
+          </div>
+        </div>
+      </div>
+
+      <p *ngIf="!features || features.length === 0" class="text-gray-500 italic text-sm p-3">
+        No features available. Please select a group and user type.
+      </p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary"
+        (click)="onCancel()" [disabled]="isSubmitting"></button>
+      <button pButton type="submit"
+        [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
+        class="p-button-primary" [disabled]="permissionForm.invalid || isSubmitting"
+        [loading]="isSubmitting"></button>
+    </div>
+  </form>
+</div>
