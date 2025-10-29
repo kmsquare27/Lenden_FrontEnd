@@ -4,6 +4,7 @@
   REGISTRY_PASSWORD: $LEN_DEN_CONTAINERD_PASSWORD
   PROJECT_SONAR_TOKEN: $LEN_DEN_SONAR_TOKEN
   PROJECT_SONAR_HOST_URL: $LEN_DEN_SONAR_HOST_URL
+  DISCORD_WEBHOOK_LENDEN_URL: $DISCORD_WEBHOOK_LENDEN_URL
 
 .len-den-dr: &len-den-dr
   IMAGE_REGISTRY: $LEN_DEN_DR_REGISTRY
@@ -11,6 +12,7 @@
   REGISTRY_PASSWORD: $LEN_DEN_DR_CONTAINERD_PASSWORD
   PROJECT_SONAR_TOKEN: $LEN_DEN_DR_SONAR_TOKEN
   PROJECT_SONAR_HOST_URL: $LEN_DEN_DR_SONAR_HOST_URL
+  DISCORD_WEBHOOK_LENDEN_URL: $DISCORD_WEBHOOK_LENDEN_URL
 
 variables:
   HELM_NAME: len-den
@@ -57,6 +59,13 @@ variables:
     - echo "Deploying to ${APP_ENV} (${HELM_KUBECONTEXT})"
     - helm upgrade --install ${HELM_NAME} ${HELM_REPO_URL}/chart-${APP_ENV} --set images.${HELM_IMAGE_KEY}=${APP_ENV}-${CI_COMMIT_SHA} --reuse-values -n ${HELM_NAMESPACE} --username $REGISTRY_USERNAME --password $REGISTRY_PASSWORD
     - kubectl --context ${HELM_KUBECONTEXT} --namespace ${HELM_NAMESPACE} rollout status deploy ${HELM_IMAGE_KEY} -w
+
+.notify_template: &notify_template
+  stage: notify
+  tags:
+    - len-den-prod-builder
+  script:
+    - /bin/sh notify.sh
 
 # ================================================================= #
 # Jobs using rules for dynamic tags and environment. (dev)          #
@@ -226,3 +235,30 @@ len-den-prod-deploy:
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/prod"'
   when: manual
+
+#######################################################################
+######                           Notify                            ####
+#######################################################################
+notify_success:
+  <<: *notify_template
+  variables:
+    TITLE: "✅ Pipeline Success"
+    DESCRIPTION_SUFFIX: "completed successfully"
+    COLOR: "65280"
+  needs:
+    - len-den-prod-deploy
+  when: on_success
+  only:
+    - lenden/prod
+
+notify_failure:
+  <<: *notify_template
+  variables:
+    TITLE: "❌ Pipeline Failed"
+    DESCRIPTION_SUFFIX: "failed"
+    COLOR: "16711680"
+  needs:
+    - len-den-prod-deploy
+  when: on_failure
+  only:
+    - lenden/prod
