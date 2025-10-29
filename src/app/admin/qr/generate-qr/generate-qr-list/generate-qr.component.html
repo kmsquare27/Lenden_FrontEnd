@@ -1,0 +1,148 @@
+<div class="col-12">
+  <div class="card bg-white rounded-lg shadow-lg p-6">
+    <div class="card-title border-b pb-4 mb-6">
+      <h3 class="text-2xl font-semibold text-gray-800">
+        Generate Personal QR Code
+      </h3>
+    </div>
+    <div class="card-body">
+      <form
+        [formGroup]="qrForm"
+        class="space-y-6"
+        (ngSubmit)="onSingleQRSubmit()"
+      >
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="form-group">
+            <label
+              for="userIdentity"
+              class="text-sm font-medium text-gray-700 block mb-2"
+            >
+              User Identity <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <input
+                type="text"
+                id="userIdentity"
+                formControlName="userIdentity"
+                class="form-control w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                [ngClass]="{
+                  'border-red-500': isFieldInvalid('userIdentity')
+                }"
+                placeholder="Enter 11-digit user identity"
+              />
+              <div
+                *ngIf="isFieldInvalid('userIdentity')"
+                class="text-red-500 text-sm mt-1"
+              >
+                <div *ngIf="qrForm.get('userIdentity')?.errors?.['required']">
+                  User Identity is required
+                </div>
+                <div *ngIf="qrForm.get('userIdentity')?.errors?.['pattern']">
+                  Must be exactly 11 digits
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-center mt-8">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="qrForm.invalid"
+          >
+            <i class="fas fa-qrcode mr-2"></i>
+            <span>Generate QR Code</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="card bg-white rounded-lg shadow-lg p-6 mb-8">
+    <div
+      class="card-title flex justify-between items-center border-b pb-4 mb-6"
+    >
+      <h3 class="text-2xl font-semibold text-gray-800">
+        Generate Personal QR Codes
+      </h3>
+      <div class="flex space-x-4">
+        <button
+          class="btn btn-primary text-white"
+          (click)="exportGenerateQRCode()"
+        >
+          <i class="fas fa-file-download mr-2"></i>
+          <span>Download Template</span>
+        </button>
+        <button class="btn btn-success" (click)="fileInput.click()">
+          <i class="fas fa-upload mr-2"></i>
+          <span>Bulk Upload</span>
+        </button>
+        <input
+          #fileInput
+          type="file"
+          (change)="onBulkUpload($event)"
+          accept=".xlsx,.xls"
+          class="hidden"
+        />
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end space-x-4 mb-6" *ngIf="qrDataList.length > 0">
+      <button class="btn btn-warning" (click)="downloadPaymentCards()">
+        <i class="fas fa-credit-card"></i>
+        <span>Download Photo Card</span>
+      </button>
+      <button class="btn btn-info" (click)="downloadBulkQRCode()">
+        <i class="fas fa-qrcode"></i>
+        <span>Download Bulk QR</span>
+      </button>
+    </div>
+
+    <!-- Simplified PrimeNG Table -->
+    <p-table
+      [value]="qrDataList"
+      [paginator]="true"
+      [rows]="10"
+      styleClass="p-datatable-striped"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-left">User Identity</th>
+          <th class="text-center">User Type</th>
+          <th class="text-center">QR Code</th>
+          <th class="text-center">Card Image</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-qrData>
+        <tr>
+          <td>{{ qrData.wallet }}</td>
+          <td class="text-center">{{ getUserTypeLabel(qrData.userType) }}</td>
+          <td class="text-center">
+            <button
+              *ngIf="qrData.qrImage"
+              class="btn btn-sm btn-primary"
+              (click)="downloadQRCode(qrData)"
+            >
+              <i class="fas fa-download"></i>
+            </button>
+          </td>
+          <td class="text-center">
+            <button
+              *ngIf="qrData.qrImageBase64"
+              class="btn btn-sm btn-secondary"
+              (click)="downloadPaymentCard(qrData)"
+            >
+              <i class="fas fa-download"></i>
+            </button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="3" class="text-center">No QR codes available</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

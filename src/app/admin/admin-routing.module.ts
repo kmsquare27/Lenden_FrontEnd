@@ -545,6 +545,14 @@ const routes: Routes = [
         data: { breadcrumb: null, breadcrumbParent: 'Bangla QR' },
       },
       {
+        path: 'generate-qr',
+        loadChildren: () =>
+          import('./qr/generate-qr/generate-qr.module').then(
+            (m) => m.GenerateQrModule
+          ),
+        data: { breadcrumb: null, breadcrumbParent: 'Generate QR' },
+      },
+      {
         path: 'bangla-qr-charge-fee-config',
         loadChildren: () =>
           import(
