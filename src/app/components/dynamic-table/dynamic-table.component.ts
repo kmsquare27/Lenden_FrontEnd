@@ -7,16 +7,19 @@ import {
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import {
   DynamicTableColumn,
   DynamicTableConfig,
   PaginationEvent,
 } from './dynamic-table.interface';
+import { JsonViewerModalComponent } from '../json-viewer-modal/json-viewer-modal.component';
 
 @Component({
   selector: 'app-dynamic-table',
   templateUrl: './dynamic-table.component.html',
   styleUrls: ['./dynamic-table.component.scss'],
+  providers: [DialogService],
 })
 export class DynamicTableComponent implements OnInit, OnChanges {
   @Input() data: any[] = [];
@@ -40,6 +43,9 @@ export class DynamicTableComponent implements OnInit, OnChanges {
   columns: DynamicTableColumn[] = [];
   displayedData: any[] = [];
   totalPages: number = 0;
+  ref: DynamicDialogRef | undefined;
+
+  constructor(private dialogService: DialogService) {}
 
   ngOnInit(): void {
     this.initializeTable();
@@ -79,8 +85,13 @@ export class DynamicTableComponent implements OnInit, OnChanges {
   /**
    * Detect column type based on value
    */
-  detectColumnType(value: any): 'text' | 'date' | 'number' | 'badge' {
+  detectColumnType(value: any): 'text' | 'date' | 'number' | 'badge' | 'json' {
     if (value === null || value === undefined) return 'text';
+
+    // Check if it's a JSON string or object
+    if (this.isJsonValue(value)) {
+      return 'json';
+    }
 
     // Check if it's a date string
     if (typeof value === 'string' && this.isDateString(value)) {
@@ -146,6 +157,49 @@ export class DynamicTableComponent implements OnInit, OnChanges {
    */
   onRowClick(row: any): void {
     this.rowClick.emit(row);
+  }
+
+  /**
+   * Check if value is JSON (object or valid JSON string)
+   */
+  isJsonValue(value: any): boolean {
+    // If it's already an object (but not Date or Array), it's JSON
+    if (typeof value === 'object' && value !== null && !(value instanceof Date) && !Array.isArray(value)) {
+      return true;
+    }
+
+    // If it's a string, try to parse it as JSON
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || 
+          (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          return typeof parsed === 'object' && parsed !== null;
+        } catch (e) {
+          return false;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  /**
+   * Open JSON viewer modal
+   */
+  openJsonModal(content: any, columnName: string): void {
+    this.ref = this.dialogService.open(JsonViewerModalComponent, {
+      data: {
+        content: content,
+        columnName: columnName,
+      },
+      header: columnName,
+      width: '600px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: true,
+    });
   }
 
 }

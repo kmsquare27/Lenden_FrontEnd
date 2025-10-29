@@ -44,6 +44,20 @@
           {{ getCellValue(row, column) | number }}
         </ng-container>
 
+        <!-- JSON Column -->
+        <ng-container *ngIf="column.type === 'json'">
+          <div class="text-center">
+            <p-button
+              icon="pi pi-eye"
+              *ngIf="getCellValue(row, column); else noJsonData"
+              styleClass="p-button-rounded p-button-text"
+              pTooltip="View Details"
+              (onClick)="openJsonModal(getCellValue(row, column), column.header)"
+            ></p-button>
+            <ng-template #noJsonData>-</ng-template>
+          </div>
+        </ng-container>
+
         <!-- Text Column (default) -->
         <ng-container *ngIf="column.type === 'text'">
           {{ getCellValue(row, column) }}

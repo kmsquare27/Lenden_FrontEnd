@@ -15,7 +15,7 @@ export interface DynamicTableData<T = any> {
 export interface DynamicTableColumn {
   key: string;
   header: string;
-  type?: 'text' | 'date' | 'number' | 'badge';
+  type?: 'text' | 'date' | 'number' | 'badge' | 'json';
   format?: string;
   width?: string;
 }
