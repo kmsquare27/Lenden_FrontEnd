@@ -1,5 +1,25 @@
 <div class="p-2">
   <form [formGroup]="groupAssignForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
+    <!-- User Type Dropdown -->
+    <div class="field">
+      <label for="userType" class="block text-sm font-medium mb-2">
+        User Type <span class="text-red-500">*</span>
+      </label>
+      <p-dropdown
+        id="userType"
+        [options]="userTypes"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="selectedUserType"
+        (onChange)="onUserTypeChange($event.value)"
+        placeholder="Select user type"
+        styleClass="w-full"
+        appendTo="body"
+        [filter]="true"
+        [disabled]="isEditMode">
+      </p-dropdown>
+    </div>
+
     <div class="field">
       <label for="userId" class="block text-sm font-medium mb-2">
         User ID <span class="text-red-500">*</span>
@@ -11,7 +31,9 @@
         optionValue="value"
         formControlName="userId"
         placeholder="Select user"
-        class="w-full"
+        styleClass="w-full"
+        appendTo="body"
+        [filter]="true"
         [disabled]="isEditMode"
         (onChange)="onUserChange($event.value)">
       </p-dropdown>
@@ -22,16 +44,18 @@
 
     <div class="field">
       <label for="groupCode" class="block text-sm font-medium mb-2">
-        Group Code <span class="text-red-500">*</span>
+        Group <span class="text-red-500">*</span>
       </label>
       <p-dropdown
         id="groupCode"
         [options]="groups"
         optionLabel="label"
         optionValue="value"
+        appendTo="body"
         formControlName="groupCode"
         placeholder="Select group"
-        class="w-full">
+        styleClass="w-full"
+        [filter]="true">
       </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('groupCode')">
         {{ getFieldError('groupCode') }}

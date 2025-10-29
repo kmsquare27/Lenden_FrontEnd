@@ -3,9 +3,11 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { GroupAssignService } from '../group-assign.service';
+import { DefaultGroupRuleService } from '../../default-group-rule/default-group-rule.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-group-assign-form',
@@ -17,7 +19,9 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
   originalGroupAssign: any = null;
   isLoading = false;
   isSubmitting = false;
+  selectedUserType: any = null;
 
+  userTypes: Array<{ label: string; value: any }> = [];
   users: Array<{ label: string; value: any }> = [];
   groups: Array<{ label: string; value: any }> = [];
 
@@ -28,6 +32,7 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
     private ref: DynamicDialogRef,
     private config: DynamicDialogConfig,
     private groupAssignService: GroupAssignService,
+    private defaultGroupRuleService: DefaultGroupRuleService,
     private alertService: AlertService,
     private tempRequestService: TempRequestService
   ) {
@@ -35,6 +40,12 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Load user types dropdown from USER_TYPE_LIST
+    this.userTypes = USER_TYPE_LIST.map((u: any) => ({
+      label: u.label,
+      value: Number(u.value),
+    }));
+
     // Set edit mode first so disabled state is applied
     if (this.config.data?.groupAssign) {
       this.isEditMode = true;
@@ -46,11 +57,11 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
       this.groupAssignForm.patchValue(this.config.data.groupAssign);
       this.groupAssignForm.get('userId')?.disable();
       this.groupAssignForm.get('userId')?.updateValueAndValidity();
+      // Set the selected user type for editing
+      this.selectedUserType = this.config.data?.groupAssign?.userType;
+      // Load users for the existing user type
+      this.onUserTypeChange(this.selectedUserType);
     }
-
-    // Determine userType: try to read from dialog data, otherwise default to 'MERCHANT'
-    const userType = this.config.data?.userType ?? 'MERCHANT';
-    this.loadUsers(userType);
   }
 
   ngOnDestroy(): void {
@@ -74,8 +85,8 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           const list = res?.data ?? res ?? [];
           this.users = (list || []).map((u: any) => ({
-            label: u.fullName || u.name || u.userId || u.username || `${u.userId}`,
-            value: u.userId ?? u.id ?? u.username,
+            label: `${u.userIdentity} (${u.userTypeName})`,
+            value: u.userIdentity,
           }));
 
           // If editing existing record, load groups for that user
@@ -89,13 +100,13 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
       });
   }
 
-  loadGroups(userId: any): void {
-    if (!userId) {
+  loadGroups(userType: any): void {
+    if (!userType) {
       this.groups = [];
       return;
     }
-    this.groupAssignService
-      .getGroupListByUserId(userId)
+    this.defaultGroupRuleService
+      .getGroupsByUserType(userType)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
@@ -106,15 +117,26 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
           }));
         },
         error: (err: any) => {
-          // this.alertService.showErrorMessage('Failed to load groups for selected user');
+          // this.alertService.showErrorMessage('Failed to load groups for selected user type');
         },
       });
   }
 
+  onUserTypeChange(userType: any): void {
+    // Clear users and groups when user type changes
+    this.users = [];
+    this.groups = [];
+    this.groupAssignForm.patchValue({ userId: '', groupCode: '' });
+
+    if (userType) {
+      this.loadUsers(userType);
+      this.loadGroups(userType);
+    }
+  }
+
   onUserChange(userId: any): void {
-    // When user selection changes, load the corresponding groups
+    // When user selection changes, clear the group selection
     this.groupAssignForm.patchValue({ groupCode: '' });
-    this.loadGroups(userId);
   }
 
   onSubmit(): void {
@@ -200,8 +222,9 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
 
   private getFieldLabel(fieldName: string): string {
     const labels: { [key: string]: string } = {
-      userId: 'User ID',
-      groupCode: 'Group Code',
+      userType: 'User Type',
+      userId: 'User Identity',
+      groupCode: 'Group',
       active: 'Active',
     };
     return labels[fieldName] || fieldName;
