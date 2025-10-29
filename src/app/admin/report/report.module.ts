@@ -26,6 +26,7 @@ import { DescoDetailBillReportComponent } from './desco-detail-bill-report/desco
 import { NescoDetailBillReportComponent } from './nesco-detail-bill-report/nesco-detail-bill-report.component';
 import { DpdcDetailBillReportComponent } from './dpdc-detail-bill-report/dpdc-detail-bill-report.component';
 import { BPDBDetailBillRportComponent } from './bpdb-detail-bill-rport/bpdb-detail-bill-rport.component';
+import { NLIDetailsBillReportComponent } from './nli-details-bill-report/nli-details-bill-report.component';
 
 @NgModule({
   declarations: [
@@ -44,6 +45,7 @@ import { BPDBDetailBillRportComponent } from './bpdb-detail-bill-rport/bpdb-deta
     NescoDetailBillReportComponent,
     DpdcDetailBillReportComponent,
     BPDBDetailBillRportComponent,
+    NLIDetailsBillReportComponent,
   ],
   imports: [
     CommonModule,
