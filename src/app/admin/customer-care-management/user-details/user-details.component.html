@@ -52,8 +52,8 @@
           }" class="p-button-outlined !rounded-lg"
           [label]="suspendButtonLabel" [disabled]="isLoading || !userDetailsData || !userDetailsData.basicInformation?.accountStatus"
           (click)="suspendAccount()"></button>
-        <button pButton type="button" class="p-button-outlined p-button-help !rounded-lg" label="Change Status"
-          [disabled]="isLoading" (click)="changeStatus()"></button>
+        <!-- <button pButton type="button" class="p-button-outlined p-button-help !rounded-lg" label="Change Status"
+          [disabled]="isLoading" (click)="changeStatus()"></button> -->
         <!-- <button pButton type="button" class="p-button-outlined p-button-secondary button-custom !rounded-lg"
           label="Change Account Type" [disabled]="isLoading" (click)="changeAccountType()"></button> -->
       </div>
