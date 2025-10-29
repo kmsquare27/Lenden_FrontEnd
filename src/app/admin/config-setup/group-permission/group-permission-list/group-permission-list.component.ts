@@ -1,16 +1,15 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { IGroupPermissionFilter } from '../group-permission.model';
 import { GroupPermissionService } from '../group-permission.service';
-import { GroupPermissionFormComponent } from '../group-permission-form/group-permission-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
-const ITEMS_PER_PAGE = 100;
+const ITEMS_PER_PAGE = 10;
 
 @Component({
   selector: 'app-group-permission-list',
@@ -27,44 +26,27 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
   userTypeFilterOptions: Array<{ label: string; value: number }> = [];
 
   unsubscribe$ = new Subject<void>();
-  ref: DynamicDialogRef | undefined;
 
   constructor(
     public router: Router,
+    private route: ActivatedRoute,
     private alertService: AlertService,
     private commonService: CommonService,
     private groupPermissionService: GroupPermissionService,
-    private dialogService: DialogService,
     private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
-    this.loadUserTypeOptions();
+    this.userTypeFilterOptions = USER_TYPE_LIST.map((u: any) => ({
+      label: u.label,
+      value: Number(u.value),
+    }));
     this.getList();
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
-
-    if (this.ref) {
-      this.ref.close();
-    }
-  }
-
-  private loadUserTypeOptions(): void {
-    this.groupPermissionService
-      .getUserTypeList()
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (res: any) => {
-          const list = res?.data ?? res ?? [];
-          this.userTypeFilterOptions = (list || []).map((u: any) => ({
-            label: u.name || u.label || `${u.value}`,
-            value: u.value ?? u.id,
-          }));
-        },
-      });
   }
 
   protected getList(): void {
@@ -80,15 +62,8 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
           this.isLoading = false;
           this.queryModel.pageNumber = res.data?.currentPage - 1 || 0;
           this.queryModel.pageSize = res.data?.pageSize || ITEMS_PER_PAGE;
-          this.totalSize = res.data?.totalItems || res.length || 0;
-          this.permissionList = res.data?.data || res || [];
-
-          // Map user type names
-          this.permissionList.map((permission) => {
-            permission.userTypeName = this.commonService.getUserTypeNameById(
-              permission.userType
-            );
-          });
+          this.totalSize = res.data?.totalItems || 0;
+          this.permissionList = res.data?.data || [];
         },
         error: (err: any) => {
           this.isLoading = false;
@@ -131,39 +106,7 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
     });
   }
 
-  openCreateDialog(): void {
-    this.ref = this.dialogService.open(GroupPermissionFormComponent, {
-      header: 'Create Group Permissions',
-      width: '900px',
-      contentStyle: { overflow: 'auto' },
-      baseZIndex: 10000,
-      maximizable: false,
-      data: {}
-    });
-
-    this.ref.onClose.subscribe((result: any) => {
-      if (result) {
-        this.getList();
-      }
-    });
-  }
-
-  openEditDialog(permission: any): void {
-    this.ref = this.dialogService.open(GroupPermissionFormComponent, {
-      header: `Edit Permissions - ${permission.group}`,
-      width: '900px',
-      contentStyle: { overflow: 'auto' },
-      baseZIndex: 10000,
-      maximizable: false,
-      data: {
-        permission
-      }
-    });
-
-    this.ref.onClose.subscribe((result: any) => {
-      if (result) {
-        this.getList();
-      }
-    });
+  openEditPage(permission: any): void {
+    this.router.navigate(['./edit', permission.groupCode, permission.userType], { relativeTo: this.route });
   }
 }

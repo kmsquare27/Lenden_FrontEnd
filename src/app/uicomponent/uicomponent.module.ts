@@ -98,7 +98,7 @@ import { TagModule } from 'primeng/tag';
     AnimateModule,
     SkeletonModule,
     DialogModule,
-    TagModule
+    TagModule,
   ]
 })
 export class UIComponentModule { }

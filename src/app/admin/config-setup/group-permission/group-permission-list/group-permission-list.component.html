@@ -22,38 +22,35 @@
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
+        <th>Group Name</th>
         <th>Group Code</th>
         <th>User Type</th>
-        <th>Total Features</th>
-        <th>Allowed Features</th>
-        <th>Created Date</th>
+        <th>Permission Status</th>
         <th class="text-center">Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-permission>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td class="min-w-[120px]">
-          <span [appTruncateCopy]="permission?.group" [truncateLength]="20"></span>
+        <td class="min-w-[150px]">
+          <span [appTruncateCopy]="permission?.groupName" [truncateLength]="25"></span>
         </td>
-        <td class="min-w-[100px]">{{ permission?.userTypeName || permission?.userType }}</td>
+        <td class="min-w-[100px]">
+          <span class="text-blue-600 font-semibold">{{ permission?.groupCode }}</span>
+        </td>
+        <td class="min-w-[100px]">{{ permission?.userType }}</td>
         <td class="min-w-[120px]">
-          <span class="inline-flex items-center justify-center px-2 py-1 text-xs font-semibold leading-none text-white bg-blue-600 rounded-full">
-            {{ permission.features?.length || 0 }}
+          <span [ngClass]="permission.hasPermission ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+            class="inline-flex items-center justify-center px-3 py-1 text-xs font-semibold rounded-full">
+            {{ permission.hasPermission ? 'Allowed' : 'Denied' }}
           </span>
         </td>
-        <td class="min-w-[120px]">
-          <span class="inline-flex items-center justify-center px-2 py-1 text-xs font-semibold leading-none text-white bg-green-600 rounded-full">
-            <!-- {{ (permission.features | filter:true)?.length || 0 }} -->
-          </span>
-        </td>
-        <td class="min-w-[130px]">{{ permission.createdDate | date: 'short' }}</td>
         <td class="min-w-[150px]">
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit Permission"
               tooltipPosition="top"
               class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
-              (click)="openEditDialog(permission)"></button>
+              (click)="openEditPage(permission)"></button>
             <button pButton pRipple type="button" icon="pi pi-trash" pTooltip="Delete"
               tooltipPosition="top"
               class="p-button-rounded p-button-danger p-button-text p-button-raised leading-[0]"

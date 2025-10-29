@@ -3,15 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { TableModule } from 'primeng/table';
-import { DropdownModule } from 'primeng/dropdown';
-import { CheckboxModule } from 'primeng/checkbox';
-import { ButtonModule } from 'primeng/button';
-import { TooltipModule } from 'primeng/tooltip';
-import { InputTextModule } from 'primeng/inputtext';
-import { SkeletonModule } from 'primeng/skeleton';
-import { OverlayPanelModule } from 'primeng/overlaypanel';
-import { RippleModule } from 'primeng/ripple';
 import { DialogService } from 'primeng/dynamicdialog';
 import { ConfirmationService } from 'primeng/api';
 import { GroupPermissionRoutingModule } from './group-permission-routing.module';
@@ -28,15 +19,6 @@ import { SharedModule } from 'src/app/shared/shared.module';
     ReactiveFormsModule,
     DynamicDialogModule,
     ConfirmDialogModule,
-    TableModule,
-    DropdownModule,
-    CheckboxModule,
-    ButtonModule,
-    TooltipModule,
-    InputTextModule,
-    SkeletonModule,
-    OverlayPanelModule,
-    RippleModule,
     UIComponentModule,
     SharedModule,
     GroupPermissionRoutingModule,

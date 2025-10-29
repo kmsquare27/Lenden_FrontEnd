@@ -1,12 +1,13 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, FormControl, Validators } from '@angular/forms';
-import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { GroupPermissionService } from '../group-permission.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { ITransactionFeature, IGroupPermissionMatrix } from '../group-permission.model';
+import { UserType, USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-group-permission-form',
@@ -17,6 +18,7 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
   isEditMode = false;
   isLoading = false;
   isSubmitting = false;
+  searchTerm = '';
 
   groups: Array<{ label: string; value: string }> = [];
   userTypes: Array<{ label: string; value: number }> = [];
@@ -27,8 +29,8 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
 
   constructor(
     private fb: FormBuilder,
-    private ref: DynamicDialogRef,
-    private config: DynamicDialogConfig,
+    private route: ActivatedRoute,
+    private router: Router,
     private groupPermissionService: GroupPermissionService,
     private alertService: AlertService,
     private tempRequestService: TempRequestService
@@ -37,20 +39,26 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Set edit mode first
-    if (this.config.data?.permission) {
-      this.isEditMode = true;
-      this.originalPermission = this.config.data.permission;
-    }
+    // Check if editing from route parameters
+    this.route.params.pipe(takeUntil(this.unsubscribe$)).subscribe((params) => {
+      if (params['group'] && params['userType']) {
+        this.isEditMode = true;
+        // Store group and userType for later use
+        this.permissionForm.patchValue({
+          group: params['group'],
+          userType: Number(params['userType']),
+        });
+        // Disable fields in edit mode
+        this.permissionForm.get('group')?.disable();
+        this.permissionForm.get('userType')?.disable();
+        // Load existing permission data
+        this.loadExistingPermission(params['group'], params['userType']);
+      }
+    });
 
     // Load dropdown data
     this.loadGroups();
     this.loadUserTypes();
-
-    // If editing, populate form with existing data
-    if (this.isEditMode && this.originalPermission) {
-      this.populateFormWithExistingData();
-    }
   }
 
   ngOnDestroy(): void {
@@ -60,8 +68,8 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
 
   private createForm(): FormGroup {
     return this.fb.group({
-      group: [{ value: '', disabled: this.isEditMode }, Validators.required],
-      userType: [{ value: '', disabled: this.isEditMode }, Validators.required],
+      group: [{ value: '', disabled: this.isEditMode }],
+      userType: [{ value: '', disabled: this.isEditMode }],
       features: this.fb.array([]),
     });
   }
@@ -85,38 +93,31 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
   }
 
   private loadUserTypes(): void {
+    // Use USER_TYPE_LIST from common constants
+    this.userTypes = USER_TYPE_LIST.map((u: any) => ({
+      label: u.label,
+      value: Number(u.value),
+    }));
+  }
+
+  private loadExistingPermission(groupCode: string, userType: string): void {
+    this.isLoading = true;
     this.groupPermissionService
-      .getUserTypeList()
+      .getMatrixByGroupCode(groupCode)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          const list = res?.data ?? res ?? [];
-          this.userTypes = (list || []).map((u: any) => ({
-            label: u.name || u.label || `${u.value}`,
-            value: u.value ?? u.id,
-          }));
+          this.isLoading = false;
+          const matrix = res?.data ?? res;
+          this.originalPermission = matrix;
+          this.features = matrix?.features ?? [];
+          this.populateFeaturesFormArray(this.features);
         },
         error: (err: any) => {
-          this.alertService.showErrorMessage('Failed to load user types');
+          this.isLoading = false;
+          this.alertService.showErrorMessage('Failed to load existing permission data');
         },
       });
-  }
-
-  private populateFormWithExistingData(): void {
-    if (!this.originalPermission) return;
-
-    this.permissionForm.patchValue({
-      group: this.originalPermission.group,
-      userType: this.originalPermission.userType,
-    });
-
-    // Disable fields in edit mode
-    this.permissionForm.get('group')?.disable();
-    this.permissionForm.get('userType')?.disable();
-
-    // Load features for edit mode
-    this.features = this.originalPermission.features || [];
-    this.populateFeaturesFormArray(this.features);
   }
 
   onGroupChange(groupCode: string): void {
@@ -238,7 +239,7 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
                 ? 'Group permissions updated successfully'
                 : 'Group permissions created successfully';
               this.alertService.showSuccessMessage(message);
-              this.ref.close(res);
+              this.router.navigate(['/admin/config-setup/group-permission']);
               return;
             }
 
@@ -257,7 +258,7 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
   }
 
   onCancel(): void {
-    this.ref.close();
+    this.router.navigate(['/admin/config-setup/group-permission']);
   }
 
   private markFormGroupTouched(): void {
@@ -283,5 +284,15 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
       userType: 'User Type',
     };
     return labels[fieldName] || fieldName;
+  }
+
+  get filteredFeatures(): ITransactionFeature[] {
+    return this.features.filter(f =>
+      f.transactionFeatureName.toLowerCase().includes(this.searchTerm.toLowerCase())
+    );
+  }
+
+  getActualFeatureIndex(feature: ITransactionFeature): number {
+    return this.features.findIndex(f => f.transactionFeatureCode === feature.transactionFeatureCode);
   }
 }
