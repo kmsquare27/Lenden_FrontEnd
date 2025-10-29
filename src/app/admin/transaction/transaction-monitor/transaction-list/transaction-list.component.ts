@@ -70,7 +70,7 @@ export class TransactionListComponent implements OnInit {
       .getDynamicReportDefinition('R-USER-TRANSACTION-HISTORY')
       .subscribe({
         next: (res: any) => {
-          console.log('Dynamic Report Response for R-USER-TRANSACTION-HISTORY:', res);
+          // console.log('Dynamic Report Response for R-USER-TRANSACTION-HISTORY:', res);
           const defs = Array.isArray(res?.data) ? res.data : [];
           const def = defs.find(
             (d: any) => d.reportCode === 'R-USER-TRANSACTION-HISTORY'
@@ -80,8 +80,8 @@ export class TransactionListComponent implements OnInit {
             if (def.filterRangeInDays) {
               this.filterRangeInDays = def.filterRangeInDays;
             }
-            console.log('Report Definition:', this.reportDefinition);
-            console.log('Filter Range In Days:', this.filterRangeInDays);
+            // console.log('Report Definition:', this.reportDefinition);
+            // console.log('Filter Range In Days:', this.filterRangeInDays);
           }
         },
         error: (err: any) => {

@@ -117,6 +117,7 @@
           <th>Charge</th>
           <th>Grand Total</th>
           <th>Charge Bearer</th>
+          <th>Trnx. Type <small class="text-muted">(Sender)</small></th>
           <!-- <th>Dynamic Details</th>  -->
           <!-- <th>Remarks</th> -->
           <th>Date</th>
@@ -145,6 +146,19 @@
             {{ formatNumberWithFourDecimals(transactionInfo.grandTotal) }}
           </td>
           <td>{{ transactionInfo.chargeBearer }}</td>
+          <td>
+            <div class="flex flex-col gap-1">
+              <span *ngIf="+transactionInfo.transactionInOutType === 1" class="inline-flex items-center px-2 py-1 text-xs font-semibold leading-none text-white bg-green-600 rounded-full w-fit">
+                Inward
+              </span>
+              <span *ngIf="+transactionInfo.transactionInOutType === 2" class="inline-flex items-center px-2 py-1 text-xs font-semibold leading-none text-white bg-red-600 rounded-full w-fit">
+                Outward
+              </span>
+              <small class="text-muted" *ngIf="transactionInfo.parentTransactionRefNo">
+                {{ transactionInfo.parentTransactionRefNo }}
+              </small>
+            </div>
+          </td>
           <!-- <td>
             {{transactionInfo.dynamicDetails | slice: 0:20}}
             <span *ngIf="transactionInfo?.dynamicDetails?.length > 20">...</span>
