@@ -225,3 +225,4 @@ len-den-prod-deploy:
     APP_ENV: prod
   rules:
     - if: '$CI_COMMIT_BRANCH == "lenden/prod"'
+  when: manual
