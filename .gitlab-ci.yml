@@ -10,6 +10,7 @@ workflow:
   - if: $CI_COMMIT_BRANCH == "lenden/dev"
   - if: $CI_COMMIT_BRANCH == "lenden/alpha"
   - if: $CI_COMMIT_BRANCH == "lenden/prod"
+  - if: $CI_COMMIT_BRANCH == "mycash/dev"
 
 stages:
 - build
@@ -22,3 +23,4 @@ stages:
 include:
   - local: 'pipelines/telecash.yml'
   - local: "pipelines/prime.yml"
+  - local: "pipelines/mycash.yml"
