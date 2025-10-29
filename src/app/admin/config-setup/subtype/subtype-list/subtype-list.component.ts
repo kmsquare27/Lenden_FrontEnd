@@ -9,6 +9,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { SubTypeFormComponent } from '../subtype-form/subtype-form.component';
+import { TypeService } from '../../type/type.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -20,6 +21,7 @@ const ITEMS_PER_PAGE = 10;
 export class SubTypeListComponent implements OnInit, OnDestroy {
   queryModel: ISubTypeFilter = new ISubTypeFilter(0, ITEMS_PER_PAGE);
   subTypeList: any[] = [];
+  typesList: any[] = [];
   isLoading = false;
   predicate = 'id';
   ascending = true;
@@ -44,11 +46,13 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
     private alertService: AlertService,
     private commonService: CommonService,
     private subTypeService: SubTypeService,
+    private typeService: TypeService,
     private dialogService: DialogService,
     private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
+    this.loadTypesList();
     this.getList();
   }
 
@@ -97,6 +101,21 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
     });
   }
 
+  private loadTypesList(): void {
+    this.typeService
+      .list()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          if (res && res.data) {
+            this.typesList = res.data;
+          }
+        },
+        error: (err: any) => {
+          // Error handled silently
+        },
+      });
+  }
 
   protected getList() {
     this.isLoading = true;
@@ -131,8 +150,9 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
 
   protected onFilter(op: OverlayPanel, event: Event) {
     if (
-      this.queryModel.subTypeName ||
-      this.queryModel.subTypeCode
+      this.queryModel.subtypeName ||
+      this.queryModel.subtypeCode ||
+      this.queryModel.typeId
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;

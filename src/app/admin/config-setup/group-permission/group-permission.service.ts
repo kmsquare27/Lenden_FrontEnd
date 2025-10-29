@@ -80,4 +80,21 @@ export class GroupPermissionService {
     const metaResourceUrl = this.applicationConfigService.getEndpointFor('meta/dropdown');
     return this.http.get<any>(`${metaResourceUrl}?key=USER_TYPE`);
   }
+
+  /**
+   * GET /api/v1/charge-and-fee/groupPermission/getGroupFeature
+   * Get features for a specific group and user type
+   */
+  getGroupFeature(userType: number, groupCode: string): Observable<any> {
+    return this.http.get<any>(`${this.resourceUrl}/getGroupFeature?userType=${userType}&groupCode=${groupCode}`);
+  }
+
+  /**
+   * GET /api/v1/charge-and-fee/group/groupReceiver
+   * Get receiver groups for a specific user type and group code
+   */
+  getGroupReceiver(userType: number, groupCode: string): Observable<any> {
+    const groupResourceUrl = this.applicationConfigService.getEndpointFor('charge-and-fee/group');
+    return this.http.get<any>(`${groupResourceUrl}/groupReceiver?userType=${userType}&groupCode=${groupCode}`);
+  }
 }

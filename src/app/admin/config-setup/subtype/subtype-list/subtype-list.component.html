@@ -32,13 +32,13 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td class="min-w-[150px]">
-          <app-tooltip-text [text]="subType?.subTypeName" [maxLength]="28"></app-tooltip-text>
+          <app-tooltip-text [text]="subType?.subtypeName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[120px]">
-          <span [appTruncateCopy]="subType?.subTypeCode" [truncateLength]="20"></span>
+          <span [appTruncateCopy]="subType?.subtypeCode" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[120px]">
-          <span [appTruncateCopy]="subType?.type" [truncateLength]="20"></span>
+          <span [appTruncateCopy]="subType?.typeName" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[150px]">
           <div class="flex justify-center items-center gap-2">
@@ -80,20 +80,21 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
       <div class="flex flex-col w-full">
-        <label htmlFor="subTypeName">Sub Type Name</label>
-        <input pInputText placeholder="Sub Type Name" id="subTypeName" type="text" maxlength="100"
-          [(ngModel)]="queryModel.subTypeName" />
+        <label htmlFor="subtypeName">Sub Type Name</label>
+        <input pInputText placeholder="Sub Type Name" id="subtypeName" type="text" maxlength="100"
+          [(ngModel)]="queryModel.subtypeName" />
       </div>
       <div class="flex flex-col w-full">
-        <label htmlFor="subTypeCode">Sub Type Code</label>
-        <input pInputText placeholder="Sub Type Code" id="subTypeCode" type="text" maxlength="50"
-          [(ngModel)]="queryModel.subTypeCode" />
+        <label htmlFor="subtypeCode">Sub Type Code</label>
+        <input pInputText placeholder="Sub Type Code" id="subtypeCode" type="text" maxlength="50"
+          [(ngModel)]="queryModel.subtypeCode" />
       </div>
 
       <div class="flex flex-col w-full">
-        <label htmlFor="type">Type</label>
-        <input pInputText placeholder="Type" id="type" type="text" maxlength="50"
-          [(ngModel)]="queryModel.type" />
+        <label htmlFor="typeId">Type</label>
+        <p-dropdown id="typeId" [options]="typesList" optionLabel="typeName" optionValue="id"
+          placeholder="Select Type" styleClass="w-full" [(ngModel)]="queryModel.typeId" [showClear]="true">
+        </p-dropdown>
       </div>
 
       <div class="flex gap-2 justify-end items-center text-right">

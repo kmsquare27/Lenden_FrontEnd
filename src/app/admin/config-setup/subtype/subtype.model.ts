@@ -2,8 +2,8 @@ import { QueryModel } from 'src/app/shared/common/query.model';
 
 export interface ISubType {
   id?: number;
-  subTypeName?: string;
-  subTypeCode?: string;
+  subtypeName?: string;
+  subtypeCode?: string;
   description?: string;
   isActive?: boolean;
   createdDate?: Date;
@@ -11,9 +11,9 @@ export interface ISubType {
 }
 
 export class ISubTypeFilter extends QueryModel {
-  subTypeName?: string;
-  subTypeCode?: string;
-  type?:string;
+  subtypeName?: string;
+  subtypeCode?: string;
+  typeId?: number;
   isActive?: boolean;
   fromDate?: Date;
   toDate?: Date;
