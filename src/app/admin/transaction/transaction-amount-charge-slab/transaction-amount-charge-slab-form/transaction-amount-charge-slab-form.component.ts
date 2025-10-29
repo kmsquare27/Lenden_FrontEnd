@@ -7,6 +7,9 @@ import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
 import { MultiWalletService } from 'src/app/admin/multi-wallet/multi-wallet.service';
 import { IMappedResponseList } from 'src/app/admin/multi-wallet/multi-wallet-charge-config/multi-wallet-charge-config.model';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { DefaultGroupRuleService } from 'src/app/admin/config-setup/default-group-rule/default-group-rule.service';
+import { GroupPermissionService } from 'src/app/admin/config-setup/group-permission/group-permission.service';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 //interface for form structure
 interface WalletFormGroup extends FormGroup {
@@ -158,6 +161,15 @@ export class TransactionAmountChargeSlabFormComponent {
   private previousSlabMode: boolean | null = null;
   private initialNoSlabIds: number[] = [];
 
+  // New properties for cascading dropdowns
+  userTypes: any[] = [];
+  senderGroups: any[] = [];
+  features: any[] = [];
+  receiverGroups: any[] = [];
+  selectedUserType: any = null;
+  selectedSenderGroup: any = null;
+  selectedReceiverGroup: any = null;
+
   get filteredFeatureCodeOptions(): any[] {
     if (this.isEditMode && this.selectedFeatureCode) {
       const options = this.featureCodeOptions || [];
@@ -229,7 +241,9 @@ export class TransactionAmountChargeSlabFormComponent {
     private chargeService: ChargeService,
     private transactionAmountChargeSlabService: TransactionAmountChargeSlabService,
     private multiWalletService: MultiWalletService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private defaultGroupRuleService: DefaultGroupRuleService,
+    private groupPermissionService: GroupPermissionService
   ) {
     this.chargeForm = this.fb.group({
       transactionFeatureCode: ['', Validators.required],
@@ -276,6 +290,12 @@ export class TransactionAmountChargeSlabFormComponent {
         this.loadChargeSelectors();
       }
     });
+
+    // Initialize user types from constant
+    this.userTypes = USER_TYPE_LIST.map((u: any) => ({
+      label: u.label,
+      value: Number(u.value)
+    }));
   }
 
   loadFeatureCodeOptions(forceAll: boolean = false, patchData: any = null) {
@@ -301,10 +321,10 @@ export class TransactionAmountChargeSlabFormComponent {
       },
       error: (error) => {
         this.featureCodeOptions = [];
-        this.alertService.showCommonAlertMessage(
-          error.error?.responseMessage || 'Error loading feature codes',
-          'error'
-        );
+        // this.alertService.showCommonAlertMessage(
+        //   error.error?.responseMessage || 'Error loading feature codes',
+        //   'error'
+        // );
       },
     });
   }
@@ -328,7 +348,62 @@ export class TransactionAmountChargeSlabFormComponent {
       },
       error: (error) => {
         this.chargeSelectors = [];
-        this.alertService.showErrorMessage(error);
+        // this.alertService.showErrorMessage(error);
+      },
+    });
+  }
+
+  // Cascade dropdown handlers
+  onUserTypeChange(userType: any): void {
+    this.senderGroups = [];
+    this.features = [];
+    this.receiverGroups = [];
+    this.selectedUserType = userType;
+    if (userType) {
+      this.loadSenderGroups(userType);
+    }
+  }
+
+  loadSenderGroups(userType: number): void {
+    this.defaultGroupRuleService.getGroupsByUserType(userType).subscribe({
+      next: (response: any) => {
+        this.senderGroups = response.data || [];
+      },
+      error: (error) => {
+        this.senderGroups = [];
+        // this.alertService.showErrorMessage(error);
+      },
+    });
+  }
+
+  onSenderGroupChange(groupCode: any): void {
+    this.selectedSenderGroup = groupCode;
+    if (this.selectedUserType && groupCode) {
+      this.loadFeatures(this.selectedUserType, groupCode);
+      this.loadReceiverGroups(this.selectedUserType, groupCode);
+    }
+  }
+
+  loadFeatures(userType: number, groupCode: string): void {
+    this.groupPermissionService.getGroupFeature(userType, groupCode).subscribe({
+      next: (response: any) => {
+        this.features = response.data || [];
+      },
+      error: (error) => {
+        this.features = [];
+        // this.alertService.showErrorMessage(error);
+      },
+    });
+  }
+
+  loadReceiverGroups(userType: number, groupCode: string): void {
+    this.groupPermissionService.getGroupReceiver(userType, groupCode).subscribe({
+      next: (response: any) => {
+        this.receiverGroups = response.data || [];
+      },
+      error: (error) => {
+        this.receiverGroups = [];
+        // this.alertService.showErrorMessage(error);
       },
     });
   }
@@ -482,48 +557,41 @@ export class TransactionAmountChargeSlabFormComponent {
 
   onFeatureChange() {
     this.isLoading = true;
-    this.selectedFeature = this.filteredFeatureCodeOptions.find(
-      (f) => f.transactionFeatureCode === this.selectedFeatureCode
-    );
+    // this.selectedFeature = this.filteredFeatureCodeOptions.find(
+    //   (f) => f.transactionFeatureCode === this.selectedFeatureCode
+    // );
     this.walletChargeForms.clear();
     this.syncToggle = false; // Reset sync toggle
     this.chargeForm.patchValue({
       chargeSlabDeleteList: [],
     });
 
-    if (this.selectedFeature) {
+    if (this.selectedFeatureCode) {
       this.chargeForm.patchValue({
-        transactionFeatureCode: this.selectedFeature.transactionFeatureCode,
+        transactionFeatureCode: this.selectedFeatureCode,
       });
 
-      if (typeof this.selectedFeature.userType === 'number') {
-        this.multiWalletService
-          .getWalletListForSlab({ userType: this.selectedFeature.userType })
-          .subscribe({
-            next: (response: any) => {
-              this.walletList = response?.data || [];
-              this.initializeWalletForms();
-              this.showApplyToAll = this.walletList.length > 1;
-              this.isLoading = false;
-              this.cdr.detectChanges();
-            },
-            error: (error: any) => {
-              this.walletList = [];
-              this.walletChargeForms.clear();
-              this.alertService.showCommonAlertMessage(
-                error.error?.responseMessage || 'Error loading wallet list',
-                'error'
-              );
-              this.isLoading = false;
-              this.cdr.detectChanges();
-            },
-          });
-      } else {
-        this.walletList = [];
-        this.walletChargeForms.clear();
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      }
+      this.multiWalletService
+        .getWalletListForSlab({ userType: this.selectedUserType })
+        .subscribe({
+          next: (response: any) => {
+            this.walletList = response?.data || [];
+            this.initializeWalletForms();
+            this.showApplyToAll = this.walletList.length > 1;
+            this.isLoading = false;
+            this.cdr.detectChanges();
+          },
+          error: (error: any) => {
+            this.walletList = [];
+            this.walletChargeForms.clear();
+            this.alertService.showCommonAlertMessage(
+              error.error?.responseMessage || 'Error loading wallet list',
+              'error'
+            );
+            this.isLoading = false;
+            this.cdr.detectChanges();
+          },
+        });
     } else {
       this.walletList = [];
       this.walletChargeForms.clear();
@@ -881,6 +949,8 @@ export class TransactionAmountChargeSlabFormComponent {
     const payload = {
       transactionFeatureCode: formValue.transactionFeatureCode,
       hasNoSlab: formValue.hasNoSlab,
+      senderGroupCode: this.selectedSenderGroup,
+      receiverGroupCode: this.selectedReceiverGroup || null,
       walletChargeSlabRequestList: formValue.walletChargeSlabRequestList.map(
         (wallet: any, index: number) => {
           if (this.isSlabMode) {
