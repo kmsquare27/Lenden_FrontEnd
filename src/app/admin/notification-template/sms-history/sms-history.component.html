@@ -44,7 +44,7 @@
             <th>Provider</th>
             <th>Status</th>
             <th>Triggered By</th>
-            <th>Parent Request ID</th>
+            <th>Transaction Reference</th>
             <th>Request Time</th>
             <th>Delivery Time</th>
             <th>Actions</th>
@@ -67,7 +67,7 @@
               </span>
             </td>
             <td>{{ sms.triggeredBy || "-" }}</td>
-            <td>{{ sms.parentRequestId || "-" }}</td>
+            <td>{{ sms.transactionReferenceNo || "-" }}</td>
             <td>
               {{ sms.requestTime | date : "MMM d, y" : "Asia/Dhaka" }}
               <small class="text-muted d-block">
@@ -88,9 +88,9 @@
         label="Resend"
         class="p-button-sm p-button-outlined p-button-primary"
         (click)="onResendClick(sms)"
-        [disabled]="resendLoading"
+        [disabled]="resendLoading || !sms.transactionFeatureCode"
         [loading]="resendLoading"
-        pTooltip="Resend SMS"
+        [pTooltip]="!sms.transactionFeatureCode ? 'Cannot resend: This OTP SMS' : 'Resend SMS'"
         tooltipPosition="left"
       ></button>
     </td>
