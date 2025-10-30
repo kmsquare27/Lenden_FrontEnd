@@ -59,20 +59,22 @@ export class LimitConfigFormComponent implements OnInit {
   }
 
   private getLimitConfigDetails(id: any) {
-  this.limitService.getLimintconfigDetails(id).subscribe({
-    next: (res: any) => {
-      this.limitConfigDetails = { ...res.data };
-      // First get the transaction features for the category
-      if(this.limitConfigDetails?.transactionCategoryCode){
-        this.getTransactionFeaturesByCategory(this.limitConfigDetails?.transactionCategoryCode);
-      }
-      
-      // Then initialize the form after features are loaded
-      this.initiateForm();
-    },
-    error: (err: any) => {},
-  });
-}
+    this.limitService.getLimintconfigDetails(id).subscribe({
+      next: (res: any) => {
+        this.limitConfigDetails = { ...res.data };
+        // First get the transaction features for the category
+        if (this.limitConfigDetails?.transactionCategoryCode) {
+          this.getTransactionFeaturesByCategory(
+            this.limitConfigDetails?.transactionCategoryCode
+          );
+        }
+
+        // Then initialize the form after features are loaded
+        this.initiateForm();
+      },
+      error: (err: any) => {},
+    });
+  }
 
   private getDropDowns(): Promise<any> {
     return new Promise((resolve, reject) => {
