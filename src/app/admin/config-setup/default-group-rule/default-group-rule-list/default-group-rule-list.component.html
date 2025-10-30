@@ -23,6 +23,8 @@
       <tr>
         <th>SL</th>
         <th>User Type</th>
+        <th>Category</th>
+        <th>Group Name</th>
         <th>Group Code</th>
         <th>Specificity</th>
         <th>Priority</th>
@@ -32,7 +34,11 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-rule>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td class="min-w-[100px]">{{ rule?.userType }}</td>
+        <td class="min-w-[120px]">{{ rule?.userTypeName || '--' }}</td>
+        <td class="min-w-[120px]">{{ rule?.categoryName || '--' }}</td>
+        <td class="min-w-[150px]">
+          <span [appTruncateCopy]="rule?.groupName" [truncateLength]="30"></span>
+        </td>
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="rule?.groupCode" [truncateLength]="20"></span>
         </td>
@@ -56,7 +62,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -65,7 +71,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="6">
+        <td colspan="8">
           <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
             emptyTitle="No Default Group Rules Found"
             emptyMessage="There are currently no default group rules available. Create your first rule to get started.">
