@@ -161,14 +161,6 @@ export class DistributorCommissionReportComponent implements OnInit {
   }
 
   /**
-   * Handle row click event
-   */
-  onRowClick(row: any): void {
-    this.alertService.showSuccessMessage('Row clicked successfully');
-    // Add custom navigation or detail view logic here
-  }
-
-  /**
    * Request download - shows confirmation modal first
    */
   onDownloadRequest(): void {
@@ -276,10 +268,7 @@ export class DistributorCommissionReportComponent implements OnInit {
    * Format date to dd-MM-yyyy
    */
   private formatDate(date: Date): string {
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}-${month}-${year}`;
+    return this.formatDateForApi(date);
   }
 
   private formatDateForApi(date: Date): string {

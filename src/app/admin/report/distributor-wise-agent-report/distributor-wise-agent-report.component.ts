@@ -145,11 +145,6 @@ export class DistributorWiseAgentReportComponent implements OnInit {
     this.loadTableData();
   }
 
-  onRowClick(row: any): void {
-    this.alertService.showSuccessMessage('Row clicked successfully');
-    // Add custom navigation or detail view logic here
-  }
-
   onDownloadRequest(): void {
     // Validate date range for download
     const fromDateStr = this.currentFilters['fromDate'];
@@ -246,10 +241,7 @@ export class DistributorWiseAgentReportComponent implements OnInit {
   }
 
   private formatDate(date: Date): string {
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}-${month}-${year}`;
+    return this.formatDateForApi(date);
   }
 
   private formatDateForApi(date: Date): string {
