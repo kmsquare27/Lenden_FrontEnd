@@ -2,8 +2,13 @@ import { QueryModel } from 'src/app/shared/common/query.model';
 
 export interface ISMSHistory {
   requestId: string;
+  aggregatorId: string | null;
+  triggeredBy: string | null;
+  parentRequestId: string | null;
   transactionCategoryCode: string | null;
+  transactionCategoryName: string | null;
   transactionFeatureCode: string | null;
+  transactionFeatureName: string | null;
   recipientPhoneNumber: string;
   requestTime: string;
   deliveryTime: string;
@@ -12,6 +17,7 @@ export interface ISMSHistory {
   provider: string;
   content: string;
   status: string;
+  providerStatus: string | null;
 }
 
 export interface ISMSHistoryResponse {
@@ -37,4 +43,5 @@ export class SMSHistoryFilter {
   transactionFeatureCode: string | null = null;
   recipientPhoneNumber: string | null = null;
   smsStatus: string | null = null;
+  transactionRefNo: string | null = null;
 }
