@@ -51,7 +51,10 @@ export class DistributorWiseAgentReportComponent implements OnInit {
     hover: true,
   };
 
-  constructor(private generateReportService: GenerateReportService, private alertService: AlertService) {}
+  constructor(
+    private generateReportService: GenerateReportService,
+    private alertService: AlertService
+  ) {}
 
   ngOnInit(): void {
     this.loadReportDefinition();
@@ -70,7 +73,7 @@ export class DistributorWiseAgentReportComponent implements OnInit {
             this.reportTitle = reportDef.reportName || this.reportTitle;
             this.filterRangeInDays = reportDef.filterRangeInDays || 31;
           } else {
-            this.alertService.showErrorMessage("reportcode not found")
+            this.alertService.showErrorMessage('reportcode not found');
           }
           this.loading = false;
         },
@@ -121,14 +124,14 @@ export class DistributorWiseAgentReportComponent implements OnInit {
   }
 
   onFilterApplied(filters: FilterValues): void {
-    this.alertService.showSuccessMessage("Filters applied successfully");
+    this.alertService.showSuccessMessage('Filters applied successfully');
     this.currentFilters = filters;
     this.currentPage = 1; // Reset to first page
     this.loadTableData();
   }
 
   onFilterReset(): void {
-    this.alertService.showSuccessMessage("Filters reset successfully");
+    this.alertService.showSuccessMessage('Filters reset successfully');
     this.currentFilters = {};
     this.currentPage = 1;
     this.tableData = [];
@@ -136,14 +139,14 @@ export class DistributorWiseAgentReportComponent implements OnInit {
   }
 
   onPageChange(event: PaginationEvent): void {
-    this.alertService.showSuccessMessage("Page changed successfully");
+    this.alertService.showSuccessMessage('Page changed successfully');
     this.currentPage = event.page;
     this.pageSize = event.pageSize;
     this.loadTableData();
   }
 
   onRowClick(row: any): void {
-    this.alertService.showSuccessMessage("Row clicked successfully");
+    this.alertService.showSuccessMessage('Row clicked successfully');
     // Add custom navigation or detail view logic here
   }
 
@@ -151,22 +154,28 @@ export class DistributorWiseAgentReportComponent implements OnInit {
     // Validate date range for download
     const fromDateStr = this.currentFilters['fromDate'];
     const toDateStr = this.currentFilters['toDate'];
-    
+
     if (fromDateStr && toDateStr) {
       const fromDate = new Date(fromDateStr);
       const toDate = new Date(toDateStr);
       const diffTime = Math.abs(toDate.getTime() - fromDate.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-      
+
       if (diffDays > this.filterRangeInDays) {
-        this.alertService.showErrorMessage(`You can only download data for a maximum of ${this.filterRangeInDays} days at a time.`);
+        this.alertService.showErrorMessage(
+          `You can only download data for a maximum of ${this.filterRangeInDays} days at a time.`
+        );
         return;
       }
-      
+
       // Format date range text
-      this.downloadDateRangeText = `${this.formatDate(fromDate)} to ${this.formatDate(toDate)}`;
+      this.downloadDateRangeText = `${this.formatDate(
+        fromDate
+      )} to ${this.formatDate(toDate)}`;
     } else if (fromDateStr || toDateStr) {
-      this.alertService.showErrorMessage('Please select both From Date and To Date for download request.');
+      this.alertService.showErrorMessage(
+        'Please select both From Date and To Date for download request.'
+      );
       return;
     } else {
       // Default to today if no date is selected
@@ -190,9 +199,13 @@ export class DistributorWiseAgentReportComponent implements OnInit {
       next: (response: any) => {
         this.showDownloadConfirmModal = false;
         if (response.responseCode === 'S100000') {
-          this.alertService.showSuccessMessage("Report download request submitted successfully. You will be notified when the report is ready.");
+          this.alertService.showSuccessMessage(
+            'Report download request submitted successfully. You will be notified when the report is ready.'
+          );
         } else {
-          this.alertService.showErrorMessage("Failed to request download: " + response.responseMessage);
+          this.alertService.showErrorMessage(
+            'Failed to request download: ' + response.responseMessage
+          );
         }
         this.downloadLoading = false;
       },

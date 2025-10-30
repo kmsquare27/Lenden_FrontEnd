@@ -14,7 +14,6 @@ import {
 import { GenerateReportService } from '../../../shared/services/generate-report.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
-
 @Component({
   selector: 'app-distributor-commission-report',
   templateUrl: './distributor-commission-report.component.html',
@@ -52,7 +51,10 @@ export class DistributorCommissionReportComponent implements OnInit {
     hover: true,
   };
 
-  constructor(private generateReportService: GenerateReportService, private alertService: AlertService) {}
+  constructor(
+    private generateReportService: GenerateReportService,
+    private alertService: AlertService
+  ) {}
 
   ngOnInit(): void {
     this.loadReportDefinition();
@@ -74,7 +76,7 @@ export class DistributorCommissionReportComponent implements OnInit {
             this.reportTitle = reportDef.reportName || this.reportTitle;
             this.filterRangeInDays = reportDef.filterRangeInDays || 31;
           } else {
-            this.alertService.showErrorMessage("reportcode not found")
+            this.alertService.showErrorMessage('reportcode not found');
           }
           this.loading = false;
         },
@@ -131,7 +133,7 @@ export class DistributorCommissionReportComponent implements OnInit {
    * Handle filter applied event
    */
   onFilterApplied(filters: FilterValues): void {
-    this.alertService.showSuccessMessage("Filters applied successfully");
+    this.alertService.showSuccessMessage('Filters applied successfully');
     this.currentFilters = filters;
     this.currentPage = 1; // Reset to first page
     this.loadTableData();
@@ -141,7 +143,7 @@ export class DistributorCommissionReportComponent implements OnInit {
    * Handle filter reset event
    */
   onFilterReset(): void {
-    this.alertService.showSuccessMessage("Filters reset successfully");
+    this.alertService.showSuccessMessage('Filters reset successfully');
     this.currentFilters = {};
     this.currentPage = 1;
     this.tableData = [];
@@ -152,7 +154,7 @@ export class DistributorCommissionReportComponent implements OnInit {
    * Handle page change event from table
    */
   onPageChange(event: PaginationEvent): void {
-    this.alertService.showSuccessMessage("Page changed successfully");
+    this.alertService.showSuccessMessage('Page changed successfully');
     this.currentPage = event.page;
     this.pageSize = event.pageSize;
     this.loadTableData();
@@ -162,7 +164,7 @@ export class DistributorCommissionReportComponent implements OnInit {
    * Handle row click event
    */
   onRowClick(row: any): void {
-    this.alertService.showSuccessMessage("Row clicked successfully");
+    this.alertService.showSuccessMessage('Row clicked successfully');
     // Add custom navigation or detail view logic here
   }
 
@@ -173,22 +175,28 @@ export class DistributorCommissionReportComponent implements OnInit {
     // Validate date range for download
     const fromDateStr = this.currentFilters['fromDate'];
     const toDateStr = this.currentFilters['toDate'];
-    
+
     if (fromDateStr && toDateStr) {
       const fromDate = new Date(fromDateStr);
       const toDate = new Date(toDateStr);
       const diffTime = Math.abs(toDate.getTime() - fromDate.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-      
+
       if (diffDays > this.filterRangeInDays) {
-        this.alertService.showErrorMessage(`You can only download data for a maximum of ${this.filterRangeInDays} days at a time.`);
+        this.alertService.showErrorMessage(
+          `You can only download data for a maximum of ${this.filterRangeInDays} days at a time.`
+        );
         return;
       }
-      
+
       // Format date range text
-      this.downloadDateRangeText = `${this.formatDate(fromDate)} to ${this.formatDate(toDate)}`;
+      this.downloadDateRangeText = `${this.formatDate(
+        fromDate
+      )} to ${this.formatDate(toDate)}`;
     } else if (fromDateStr || toDateStr) {
-      this.alertService.showErrorMessage('Please select both From Date and To Date for download request.');
+      this.alertService.showErrorMessage(
+        'Please select both From Date and To Date for download request.'
+      );
       return;
     } else {
       // Default to today if no date is selected
@@ -206,18 +214,47 @@ export class DistributorCommissionReportComponent implements OnInit {
   confirmDownload(): void {
     this.downloadLoading = true;
 
-    const payload = {
+    const payload: any = {
       reportCode: this.reportCode,
-      ...this.currentFilters,
     };
+
+    // Always include fromDate/toDate in payload, defaulting to today if missing
+    const fromDateStr = this.currentFilters['fromDate'];
+    const toDateStr = this.currentFilters['toDate'];
+
+    if (fromDateStr && toDateStr) {
+      const fromDate = new Date(fromDateStr);
+      const toDate = new Date(toDateStr);
+      payload.fromDate = this.formatDateForApi(fromDate);
+      payload.toDate = this.formatDateForApi(toDate);
+    } else {
+      const today = new Date();
+      payload.fromDate = this.formatDateForApi(today);
+      payload.toDate = this.formatDateForApi(today);
+    }
+
+    // Include other filters except date fields
+    Object.keys(this.currentFilters).forEach((key) => {
+      if (key !== 'fromDate' && key !== 'toDate') {
+        const value =
+          this.currentFilters[key as keyof typeof this.currentFilters];
+        if (value !== undefined && value !== null && value !== '') {
+          payload[key] = value;
+        }
+      }
+    });
 
     this.generateReportService.generateDynamicReport(payload).subscribe({
       next: (response: any) => {
         this.showDownloadConfirmModal = false;
         if (response.responseCode === 'S100000') {
-          this.alertService.showSuccessMessage("Report download request submitted successfully. You will be notified when the report is ready.");
+          this.alertService.showSuccessMessage(
+            'Report download request submitted successfully. You will be notified when the report is ready.'
+          );
         } else {
-          this.alertService.showErrorMessage("Failed to request download: " + response.responseMessage);
+          this.alertService.showErrorMessage(
+            'Failed to request download: ' + response.responseMessage
+          );
         }
         this.downloadLoading = false;
       },
@@ -244,6 +281,13 @@ export class DistributorCommissionReportComponent implements OnInit {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const year = date.getFullYear();
     return `${day}-${month}-${year}`;
+  }
+
+  private formatDateForApi(date: Date): string {
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${year}-${month}-${day}`; // yyyy-MM-dd
   }
 
   /**
