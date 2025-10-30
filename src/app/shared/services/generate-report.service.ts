@@ -25,4 +25,11 @@ export class GenerateReportService {
     );
     return this.http.post<any>(url, payload);
   }
+
+  getDynamicPaginationData(params: any): Observable<any> {
+    const url = this.applicationConfigService.getEndpointFor(
+      'report/dynamic-pagination/data'
+    );
+    return this.http.get<any>(url, { params });
+  }
 }
