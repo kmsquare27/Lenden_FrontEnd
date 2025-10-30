@@ -36,9 +36,9 @@ import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerDetailsService } from '../customer-details/customer-details.service';
 import { CustomerService } from '../customer.service';
-import { CategoryService } from '../../config-setup/category/category.service';
-import { TypeService } from '../../config-setup/type/type.service';
-import { SubTypeService } from '../../config-setup/subtype/subtype.service';
+// import { CategoryService } from '../../config-setup/category/category.service';
+// import { TypeService } from '../../config-setup/type/type.service';
+// import { SubTypeService } from '../../config-setup/subtype/subtype.service';
 interface DropdownOption {
   label: string;
   value: string;
@@ -151,9 +151,9 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     private commonService: CommonService,
     private route: ActivatedRoute,
     private customerDetails: CustomerDetailsService,
-    private categoryService: CategoryService,
-    private typeService: TypeService,
-    private subTypeService: SubTypeService
+    // private categoryService: CategoryService,
+    // private typeService: TypeService,
+    // private subTypeService: SubTypeService
   ) {}
 
   ngOnInit(): void {
@@ -183,9 +183,9 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
-      category: ['', Validators.required],
-      type: ['', Validators.required],
-      subType: ['', Validators.required],
+      // category: ['', Validators.required],
+      // type: ['', Validators.required],
+      // subType: ['', Validators.required],
       // sourceOfIncome: ['', Validators.required],
       nid: [
         '',
@@ -232,24 +232,24 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
           return of({ data: [] }); // Return empty array on error
         })
       ),
-      categories: this.categoryService.list().pipe(
-        catchError((error) => {
-          console.error('Failed to load categories:', error);
-          return of({ body: { data: [] } }); // Return empty array on error
-        })
-      ),
-      types: this.typeService.list().pipe(
-        catchError((error) => {
-          console.error('Failed to load types:', error);
-          return of({ body: { data: [] } }); // Return empty array on error
-        })
-      ),
-      subTypes: this.subTypeService.list().pipe(
-        catchError((error) => {
-          console.error('Failed to load sub types:', error);
-          return of({ body: { data: [] } }); // Return empty array on error
-        })
-      ),
+      // categories: this.categoryService.list().pipe(
+      //   catchError((error) => {
+      //     console.error('Failed to load categories:', error);
+      //     return of({ body: { data: [] } }); // Return empty array on error
+      //   })
+      // ),
+      // types: this.typeService.list().pipe(
+      //   catchError((error) => {
+      //     console.error('Failed to load types:', error);
+      //     return of({ body: { data: [] } }); // Return empty array on error
+      //   })
+      // ),
+      // subTypes: this.subTypeService.list().pipe(
+      //   catchError((error) => {
+      //     console.error('Failed to load sub types:', error);
+      //     return of({ body: { data: [] } }); // Return empty array on error
+      //   })
+      // ),
       ...Object.keys(this.dropdownOptions).reduce((acc, type) => {
         acc[type] = this.dropdownservice.getDropdownData(type).pipe(
           catchError((error) => {
@@ -276,32 +276,32 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
             this.districtOptions = [];
           }
 
-          // Process categories
-          if (results.categories?.data) {
-            this.categoryOptions = results.categories.data.map((category: any) => ({
-              label: category.categoryName,
-              value: category.categoryCode,
-              ...category
-            }));
-          }
+          // // Process categories
+          // if (results.categories?.data) {
+          //   this.categoryOptions = results.categories.data.map((category: any) => ({
+          //     label: category.categoryName,
+          //     value: category.categoryCode,
+          //     ...category
+          //   }));
+          // }
 
-          // Process types
-          if (results.types?.data) {
-            this.typeOptions = results.types.data.map((type: any) => ({
-              label: type.typeName,
-              value: type.typeCode,
-              ...type
-            }));
-          }
+          // // Process types
+          // if (results.types?.data) {
+          //   this.typeOptions = results.types.data.map((type: any) => ({
+          //     label: type.typeName,
+          //     value: type.typeCode,
+          //     ...type
+          //   }));
+          // }
 
-          // Process sub types
-          if (results.subTypes?.data) {
-            this.subTypeOptions = results.subTypes.data.map((subType: any) => ({
-              label: subType.subtypeName,
-              value: subType.subtypeCode,
-              ...subType
-            }));
-          }
+          // // Process sub types
+          // if (results.subTypes?.data) {
+          //   this.subTypeOptions = results.subTypes.data.map((subType: any) => ({
+          //     label: subType.subtypeName,
+          //     value: subType.subtypeCode,
+          //     ...subType
+          //   }));
+          // }
 
           // Process other dropdown options (GENDER, OCCUPATION, etc.)
           Object.keys(this.dropdownOptions).forEach((type) => {

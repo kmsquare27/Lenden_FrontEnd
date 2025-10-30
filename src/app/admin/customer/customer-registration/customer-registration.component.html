@@ -125,13 +125,13 @@
     <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
       <div *ngIf="currentStep === 0" [formGroup]="basicInfoForm" class="flex flex-col gap-8 ml-4">
         <div class="card p-4">
-          <div class="grid grid-cols-2 gap-4">
-            <div class="flex flex-col">
-              <label for="userType" class="font-bold text-lg">User Type</label>
-              <input id="userType" type="text" [value]="'Customer'"
-                class="p-1 border rounded w-full cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-400"
-                readonly />
-            </div>
+          <div class="flex flex-col">
+            <label for="userType" class="font-bold text-lg">User Type</label>
+            <input id="userType" type="text" [value]="'Customer'"
+              class="p-1 border rounded w-full cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-400"
+              readonly />
+          </div>
+          <!-- <div class="grid grid-cols-2 gap-4">
 
             <div>
               <label for="category">Category <span class="text-red-400">*</span></label>
@@ -162,7 +162,7 @@
                   basicInfoForm.controls['subType'].hasError('required')
                 " class="text-red-500 text-sm">Please select a Sub Type</span>
             </div>
-          </div>
+          </div> -->
         </div>
 
         <div class="p-4 bg-white border rounded shadow-lg">
