@@ -18,6 +18,7 @@ import {
 import { FeedbackDetailsComponent } from '../feedback-details/feedback-details.component';
 
 export class IFeedbackFilter extends QueryModel {
+  userIdentity?: string | null;
   fromDate?: any | null;
   toDate?: any | null;
   rating?: any | null;
@@ -149,7 +150,8 @@ export class FeedbackListComponent {
     if (
       (this.queryModel.fromDate && this.queryModel.toDate) ||
       this.queryModel.rating ||
-      this.queryModel.userType
+      this.queryModel.userType ||
+      this.queryModel.userIdentity
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
