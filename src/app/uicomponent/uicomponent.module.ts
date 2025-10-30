@@ -33,6 +33,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { MessagesModule } from 'primeng/messages';
+import { DividerModule } from 'primeng/divider';
 
 @NgModule({
   declarations: [],
@@ -67,7 +68,8 @@ import { MessagesModule } from 'primeng/messages';
     SkeletonModule,
     DialogModule,
     TagModule,
-    MessagesModule
+    MessagesModule,
+    DividerModule
   ],
   exports: [
     InputTextModule,
@@ -101,7 +103,8 @@ import { MessagesModule } from 'primeng/messages';
     SkeletonModule,
     DialogModule,
     TagModule,
-    MessagesModule
+    MessagesModule,
+    DividerModule
   ]
 })
 export class UIComponentModule { }
