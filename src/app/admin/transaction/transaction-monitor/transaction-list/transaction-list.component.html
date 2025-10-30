@@ -148,15 +148,14 @@
           <td>{{ transactionInfo.chargeBearer }}</td>
           <td>
             <div class="flex flex-col gap-1">
-              <span *ngIf="+transactionInfo.transactionInOutType === 1" class="inline-flex items-center px-2 py-1 text-xs font-semibold leading-none text-white bg-green-600 rounded-full w-fit">
-                Inward
+              <span *ngIf="transactionInfo.isReversed === true"
+                class="inline-flex items-center px-2 py-1 text-xs font-semibold leading-none text-white bg-orange-600 rounded-full w-fit">
+                Reversed
               </span>
-              <span *ngIf="+transactionInfo.transactionInOutType === 2" class="inline-flex items-center px-2 py-1 text-xs font-semibold leading-none text-white bg-red-600 rounded-full w-fit">
-                Outward
+              <span *ngIf="transactionInfo.isReversed === false"
+                class="inline-flex items-center px-2 py-1 text-xs font-semibold leading-none text-white bg-green-600 rounded-full w-fit">
+                Success
               </span>
-              <small class="text-muted" *ngIf="transactionInfo.parentTransactionRefNo">
-                {{ transactionInfo.parentTransactionRefNo }}
-              </small>
             </div>
           </td>
           <!-- <td>
