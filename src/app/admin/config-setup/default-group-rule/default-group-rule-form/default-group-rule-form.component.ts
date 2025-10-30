@@ -7,6 +7,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { USER_TYPE_LIST, UserType } from 'src/app/shared/common/common.constant';
+import { SubTypeService } from '../../subtype/subtype.service';
 
 @Component({
   selector: 'app-default-group-rule-form',
@@ -34,6 +35,7 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
     private ref: DynamicDialogRef,
     private config: DynamicDialogConfig,
     private ruleService: DefaultGroupRuleService,
+    private subtypeService: SubTypeService,
     private alertService: AlertService,
     private tempRequestService: TempRequestService
   ) {
@@ -78,8 +80,8 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       merchantCategory: [''],
       merchantTypeId: [''],
       merchantSubtypeId: [''],
-      specificity: [''],
-      priority: [''],
+      // specificity: [''],
+      // priority: [''],
       groupCode: ['', Validators.required],
     });
   }
@@ -115,10 +117,7 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
   }
 
   private loadMerchantSubtypes(typeId: number): void {
-    // This method can be expanded if backend supports filtering by type
-    // For now, it loads all subtypes
-    // TODO: Implement backend endpoint to filter subtypes by typeId
-    this.ruleService.getMerchantSubtypes()
+    this.subtypeService.listByTypeId(typeId)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
@@ -149,7 +148,7 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       merchantTypeControl?.setValidators([Validators.required]);
       merchantSubtypeControl?.setValidators([Validators.required]);
       this.isMerchant = true;
-      
+
       // Load merchant dropdowns only when merchant is selected
       this.loadMerchantDropdowns();
     } else {
@@ -259,8 +258,8 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       merchantCategory: 'Merchant Category',
       merchantTypeId: 'Merchant Type ID',
       merchantSubtypeId: 'Merchant Subtype ID',
-      specificity: 'Specificity',
-      priority: 'Priority',
+      // specificity: 'Specificity',
+      // priority: 'Priority',
       groupCode: 'Group',
     };
     return labels[fieldName] || fieldName;
