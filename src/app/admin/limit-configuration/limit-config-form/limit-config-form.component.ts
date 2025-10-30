@@ -132,6 +132,42 @@ export class LimitConfigFormComponent implements OnInit {
     });
   }
 
+  onFeatureCodeChange(featureCode: any) {
+    if (featureCode) {
+      this.getGroupsByFeatureCode(featureCode);
+    } else {
+      this.groupDropDown = [];
+      this.limitConfigForm?.get('groupCode')?.disable();
+    }
+  }
+
+  getGroupsByFeatureCode(featureCode: any) {
+    this.chargeService.getGroupByFeatureCode(featureCode).subscribe({
+      next: (res: any) => {
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.groupDropDown = [...res?.data];
+          this.limitConfigForm?.get('groupCode')?.enable();
+          this.limitConfigForm?.get('groupCode')?.reset();
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+          this.groupDropDown = [];
+          this.limitConfigForm?.get('groupCode')?.disable();
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+        this.groupDropDown = [];
+        this.limitConfigForm?.get('groupCode')?.disable();
+      },
+    });
+  }
+
   initiateForm() {
     this.limitConfigForm = new FormGroup({
       id: new FormControl(this.limitConfigDetails?.id ?? null),
@@ -189,9 +225,13 @@ export class LimitConfigFormComponent implements OnInit {
       ),
       // rateValueSystem: new FormControl(this.limitConfigDetails?.rateValueSystem ?? null, Validators.required),
       // userType: new FormControl(this.limitConfigDetails?.userType ?? 0, [Validators.required]),
-      groupCode: new FormControl(this.limitConfigDetails?.groupCode ?? 0, [
-        Validators.required,
-      ]),
+      groupCode: new FormControl(
+        {
+          value: this.limitConfigDetails?.groupCode ?? 0,
+          disabled: !this.limitConfigDetails?.transactionFeatureCode,
+        },
+        [Validators.required]
+      ),
     });
   }
 
