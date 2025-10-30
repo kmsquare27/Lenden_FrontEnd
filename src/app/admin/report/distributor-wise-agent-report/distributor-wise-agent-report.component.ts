@@ -190,10 +190,34 @@ export class DistributorWiseAgentReportComponent implements OnInit {
   confirmDownload(): void {
     this.downloadLoading = true;
 
-    const payload = {
+    const payload: any = {
       reportCode: this.reportCode,
-      ...this.currentFilters,
     };
+
+    // Always include fromDate/toDate in payload, defaulting to today if missing
+    const fromDateStr = this.currentFilters['fromDate'];
+    const toDateStr = this.currentFilters['toDate'];
+
+    if (fromDateStr && toDateStr) {
+      const fromDate = new Date(fromDateStr);
+      const toDate = new Date(toDateStr);
+      payload.fromDate = this.formatDateForApi(fromDate);
+      payload.toDate = this.formatDateForApi(toDate);
+    } else {
+      const today = new Date();
+      payload.fromDate = this.formatDateForApi(today);
+      payload.toDate = this.formatDateForApi(today);
+    }
+
+    // Include other filters except date fields
+    Object.keys(this.currentFilters).forEach((key) => {
+      if (key !== 'fromDate' && key !== 'toDate') {
+        const value = (this.currentFilters as any)[key];
+        if (value !== undefined && value !== null && value !== '') {
+          payload[key] = value;
+        }
+      }
+    });
 
     this.generateReportService.generateDynamicReport(payload).subscribe({
       next: (response: any) => {
@@ -226,6 +250,13 @@ export class DistributorWiseAgentReportComponent implements OnInit {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const year = date.getFullYear();
     return `${day}-${month}-${year}`;
+  }
+
+  private formatDateForApi(date: Date): string {
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${year}-${month}-${day}`; // yyyy-MM-dd
   }
 
   toggleFilterPanel(event: Event): void {

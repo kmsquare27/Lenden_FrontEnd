@@ -212,8 +212,7 @@ export class NLIDetailsBillReportComponent implements OnInit {
     // Include other filters except date fields
     Object.keys(this.currentFilters).forEach((key) => {
       if (key !== 'fromDate' && key !== 'toDate') {
-        const value =
-          this.currentFilters[key as keyof typeof this.currentFilters];
+        const value = (this.currentFilters as any)[key];
         if (value !== undefined && value !== null && value !== '') {
           payload[key] = value;
         }
