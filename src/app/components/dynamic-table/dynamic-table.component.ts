@@ -74,12 +74,29 @@ export class DynamicTableComponent implements OnInit, OnChanges {
   extractColumns(): void {
     if (this.data.length === 0) return;
 
-    const firstItem = this.data[0];
-    this.columns = Object.keys(firstItem).map((key) => ({
-      key: key,
-      header: key, // Will be formatted by the pipe in template
-      type: this.detectColumnType(firstItem[key]),
-    }));
+    const keys = Object.keys(this.data[0]);
+    this.columns = keys.map((key) => {
+      let isJson = false;
+      let type: 'text' | 'date' | 'number' | 'badge' | 'json' = 'text';
+
+      for (const row of this.data) {
+        const value = row[key];
+        if (this.detectColumnType(value) === 'json') {
+          isJson = true;
+          break;
+        }
+        // Optionally, set the first non-empty type as fallback type
+        if (type === 'text' && typeof value === 'number') type = 'number';
+        else if (type === 'text' && this.detectColumnType(value) === 'date')
+          type = 'date';
+      }
+
+      return {
+        key,
+        header: key,
+        type: isJson ? 'json' : type,
+      };
+    });
   }
 
   /**
@@ -117,7 +134,10 @@ export class DynamicTableComponent implements OnInit, OnChanges {
       /^\d{2}\/\d{2}\/\d{4}/, // MM/DD/YYYY
     ];
 
-    return datePatterns.some((pattern) => pattern.test(value)) && !Number.isNaN(Date.parse(value));
+    return (
+      datePatterns.some((pattern) => pattern.test(value)) &&
+      !Number.isNaN(Date.parse(value))
+    );
   }
 
   /**
@@ -164,15 +184,22 @@ export class DynamicTableComponent implements OnInit, OnChanges {
    */
   isJsonValue(value: any): boolean {
     // If it's already an object (but not Date or Array), it's JSON
-    if (typeof value === 'object' && value !== null && !(value instanceof Date) && !Array.isArray(value)) {
+    if (
+      typeof value === 'object' &&
+      value !== null &&
+      !(value instanceof Date) &&
+      !Array.isArray(value)
+    ) {
       return true;
     }
 
     // If it's a string, try to parse it as JSON
     if (typeof value === 'string') {
       const trimmed = value.trim();
-      if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || 
-          (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
+      if (
+        (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+        (trimmed.startsWith('[') && trimmed.endsWith(']'))
+      ) {
         try {
           const parsed = JSON.parse(trimmed);
           return typeof parsed === 'object' && parsed !== null;
@@ -201,5 +228,4 @@ export class DynamicTableComponent implements OnInit, OnChanges {
       maximizable: true,
     });
   }
-
 }
