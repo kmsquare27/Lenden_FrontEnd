@@ -262,6 +262,14 @@ const routes: Routes = [
         data: { breadcrumb: null, breadcrumbParent: 'Merchant Portal Config' },
       },
       {
+        path: 'config-setup',
+        loadChildren: () =>
+          import('./config-setup/config-setup.module').then(
+            (m) => m.ConfigSetupModule
+          ),
+        data: { breadcrumb: 'Config Setup' },
+      },
+      {
         path: 'rate-card',
         loadChildren: () =>
           import('./rate-card/rate-card.module').then((m) => m.RateCardModule),

@@ -1,0 +1,32 @@
+<div class="p-4">
+  <form [formGroup]="typeForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-4">
+    <div class="field">
+      <label for="typeName" class="block text-sm font-medium mb-2">
+        Type Name <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="typeName" formControlName="typeName" placeholder="Enter type name"
+        class="w-full"
+        [class.ng-invalid]="typeForm.get('typeName')?.invalid && typeForm.get('typeName')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('typeName')">
+        {{ getFieldError('typeName') }}
+      </small>
+    </div>
+
+    <div class="field" *ngIf="isEditMode">
+      <label for="typeCode" class="block text-sm font-medium mb-2">
+        Type Code
+      </label>
+      <input pInputText id="typeCode" formControlName="typeCode" placeholder="Enter type code"
+        class="w-full" />
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary"
+        (click)="onCancel()" [disabled]="isSubmitting"></button>
+      <button pButton type="submit"
+        [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
+        class="p-button-primary" [disabled]="typeForm.invalid || isSubmitting"
+        [loading]="isSubmitting"></button>
+    </div>
+  </form>
+</div>

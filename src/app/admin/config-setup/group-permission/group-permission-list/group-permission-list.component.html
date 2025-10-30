@@ -1,0 +1,111 @@
+<div class="card p-3 pb-0 mb-0">
+  <section class="user-list-header flex justify-between items-center mb-2">
+    <div class="user-list-header__title text-left text-xl">
+      <h3>Group Feature Permission</h3>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2 text-right">
+      <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm"
+        type="button" (click)="op.toggle($event)"></button>
+      <!-- <button pButton icon="pi pi-plus" label="Create Permission" class="p-button-primary p-button-sm"
+        (click)="openCreateDialog()"></button> -->
+    </div>
+  </section>
+
+  <!-- Data Table -->
+  <p-table [value]="isLoading ? [] : permissionList" [lazy]="true" [lazyLoadOnInit]="false"
+    [loading]="isLoading" [showLoader]="false" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Group Name</th>
+        <th>Group Code</th>
+        <th>User Type</th>
+        <th>Permission Status</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-permission>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td class="min-w-[150px]">
+          <span [appTruncateCopy]="permission?.groupName" [truncateLength]="25"></span>
+        </td>
+        <td class="min-w-[100px]">
+          <span class="text-blue-600 font-semibold">{{ permission?.groupCode }}</span>
+        </td>
+        <td class="min-w-[100px]">{{ permission?.userType }}</td>
+        <td class="min-w-[120px]">
+          <span [ngClass]="permission.hasPermission ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+            class="inline-flex items-center justify-center px-3 py-1 text-xs font-semibold rounded-full">
+            {{ permission.hasPermission ? 'Allowed' : 'Denied' }}
+          </span>
+        </td>
+        <td class="min-w-[150px]">
+          <div class="flex justify-center items-center gap-2">
+            <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit Permission"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
+              (click)="openEditPage(permission)"></button>
+            <button pButton pRipple type="button" icon="pi pi-trash" pTooltip="Delete"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-danger p-button-text p-button-raised leading-[0]"
+              (click)="deletePermission(permission)"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="7">
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
+            emptyTitle="No Permissions Found"
+            emptyMessage="There are currently no group permissions configured. Create your first group permission to get started.">
+          </app-empty-state>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Filter Overlay Panel -->
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="flex flex-col gap-2 w-full">
+      <div class="flex flex-col w-full">
+        <label htmlFor="filterGroup">Group Code</label>
+        <input pInputText placeholder="Group Code" id="filterGroup" type="text" maxlength="50"
+          [(ngModel)]="queryModel.group" />
+      </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="filterUserType">User Type</label>
+        <p-dropdown id="filterUserType" [options]="userTypeFilterOptions" placeholder="Select User Type"
+          [(ngModel)]="queryModel.userType" optionLabel="label" optionValue="value" [showClear]="true">
+        </p-dropdown>
+      </div>
+      <div class="flex gap-2 justify-end items-center text-right">
+        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
+          (click)="onReset(op, $event)">
+        </button>
+        <button pButton label="Apply" class="p-button-primary p-button-sm"
+          (click)="onFilter(op, $event)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>

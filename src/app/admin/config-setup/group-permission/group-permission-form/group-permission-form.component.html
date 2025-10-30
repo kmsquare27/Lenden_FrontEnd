@@ -1,0 +1,110 @@
+<p-card styleClass="rounded-2xl p-2">
+  <div class="flex flex-col gap-6">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+      <h2 class="text-xl font-semibold text-gray-800">
+        {{ isEditMode ? 'Edit Group Feature Permissions' : 'Create Group Feature Permissions' }}
+      </h2>
+      <button pButton label="Save Changes" icon="pi pi-save"
+        class="p-button-primary !rounded-lg" (click)="onSubmit()"
+        [disabled]="permissionForm.invalid || isSubmitting" [loading]="isSubmitting"></button>
+    </div>
+
+    <!-- Group & User Type -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" [formGroup]="permissionForm">
+      <div>
+        <label class="font-medium text-gray-700 block mb-2">
+          Group <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown [options]="groups" optionLabel="label" optionValue="value"
+          formControlName="group" placeholder="Select Group" styleClass="w-full"
+          [disabled]="isEditMode" (onChange)="onGroupChange($event.value)">
+        </p-dropdown>
+        <small class="p-error block mt-1" *ngIf="getFieldError('group')">
+          {{ getFieldError('group') }}
+        </small>
+      </div>
+
+      <div>
+        <label class="font-medium text-gray-700 block mb-2">
+          User Type <span class="text-red-500">*</span>
+        </label>
+        <p-dropdown [options]="userTypes" optionLabel="label" optionValue="value"
+          formControlName="userType" placeholder="Select User Type" styleClass="w-full"
+          [disabled]="isEditMode" (onChange)="onUserTypeChange($event.value)">
+        </p-dropdown>
+        <small class="p-error block mt-1" *ngIf="getFieldError('userType')">
+          {{ getFieldError('userType') }}
+        </small>
+      </div>
+    </div>
+
+    <!-- Loading state -->
+     <ng-container  *ngIf="isLoading">
+       <div class="flex justify-between items-center mb-4">
+         <p-skeleton width="50%" height="2rem" styleClass="mb-2"></p-skeleton>
+         <p-skeleton width="25%" height="2rem" styleClass="mb-2"></p-skeleton>
+       </div>
+       <div class="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+
+         <p-skeleton width="100%" height="5rem" *ngFor="let i of [1,2,3,4]"
+           styleClass="mb-2"></p-skeleton>
+         <p-skeleton width="100%" height="5rem" *ngFor="let i of [1,2,3,4]"
+         styleClass="mb-2"></p-skeleton>
+       </div>
+     </ng-container>
+
+    <!-- Feature List -->
+    <div *ngIf="!isLoading && features && features.length > 0" class="mt-2">
+      <div class="flex justify-between items-center mb-4">
+        <p class="text-gray-600">Toggle features below to enable or disable them for this group.</p>
+        <input pInputText type="text" [(ngModel)]="searchTerm" placeholder="Search feature..." class="w-56">
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" [formGroup]="permissionForm">
+        <div *ngFor="let feature of filteredFeatures; let filteredIndex = index"
+          class="border border-gray-200 rounded-lg p-4 flex justify-between items-center hover:shadow-sm transition"
+          [formGroup]="getFeatureFormGroup(getActualFeatureIndex(feature))">
+          <div class="flex-1">
+            <app-tooltip-text [text]="feature.transactionFeatureName" [maxLength]="20"></app-tooltip-text>
+            <!-- <span class="text-sm font-medium text-gray-800 block">{{ feature.transactionFeatureName }}</span> -->
+            <small class="text-gray-500" *ngIf="feature.transactionFeatureDescription">
+              <!-- {{ feature.transactionFeatureDescription }} -->
+              <app-tooltip-text [text]="feature.transactionFeatureDescription" [maxLength]="25"></app-tooltip-text>
+            </small>
+          </div>
+          <p-inputSwitch [formControl]="getFeatureAllowedControl(getActualFeatureIndex(feature))" class="ml-4">
+          </p-inputSwitch>
+        </div>
+      </div>
+
+      <div *ngIf="filteredFeatures.length === 0 && searchTerm" class="text-center py-6 text-gray-500">
+        <i class="pi pi-search text-xl mb-2 block"></i>
+        <p class="text-sm">No features match your search: "{{ searchTerm }}"</p>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!isLoading && (!features || features.length === 0)"
+      class="text-center py-10 text-gray-500">
+      <i class="pi pi-inbox text-2xl mb-3 block"></i>
+      <p class="text-sm">No features found for the selected group.</p>
+      <p class="text-xs text-gray-400 mt-1">Please select a group and user type to view available
+        features.</p>
+    </div>
+
+  </div>
+</p-card>
+
+<!-- Sticky Save/Reset Bar -->
+<div
+  class="sticky bottom-0 bg-white border-t p-2 flex justify-end gap-3 rounded-b-2xl shadow-md">
+  <button pButton label="Cancel" icon="pi pi-times" class="p-button-outlined p-button-secondary !rounded-lg"
+    (click)="onCancel()" [disabled]="isSubmitting"></button>
+  <button pButton label="Save Changes" icon="pi pi-check" class="p-button-primary !rounded-lg"
+    (click)="onSubmit()" [disabled]="permissionForm.invalid || isSubmitting"
+    [loading]="isSubmitting"></button>
+</div>
+
+<p-toast></p-toast>
