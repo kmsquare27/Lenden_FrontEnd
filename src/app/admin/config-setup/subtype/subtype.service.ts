@@ -72,6 +72,10 @@ export class SubTypeService {
     return this.http.get<any>(`${this.resourceUrl}/list`);
   }
 
+  listByTypeId(typeId: any): Observable<any> {
+    return this.http.get<any>(`${this.resourceUrl}/subtypeListBasedOnType/${typeId}`);
+  }
+
   delete(id: number): Observable<any> {
     return this.http.delete<any>(`${this.resourceUrl}/${id}`);
   }
