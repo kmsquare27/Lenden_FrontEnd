@@ -11,7 +11,7 @@
         class="space-y-6"
         (ngSubmit)="onSingleQRSubmit()"
       >
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <div class="form-group">
             <label
               for="userIdentity"
@@ -24,7 +24,7 @@
                 type="text"
                 id="userIdentity"
                 formControlName="userIdentity"
-                class="form-control w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                class="form-control w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all h-10"
                 [ngClass]="{
                   'border-red-500': isFieldInvalid('userIdentity')
                 }"
@@ -32,7 +32,7 @@
               />
               <div
                 *ngIf="isFieldInvalid('userIdentity')"
-                class="text-red-500 text-sm mt-1"
+                class="absolute top-full left-0 text-red-500 text-sm mt-1 bg-white shadow-sm border border-red-200 rounded px-2 py-1 z-10 whitespace-nowrap"
               >
                 <div *ngIf="qrForm.get('userIdentity')?.errors?.['required']">
                   User Identity is required
@@ -43,17 +43,17 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="flex justify-center mt-8">
-          <button
-            type="submit"
-            class="btn btn-primary"
-            [disabled]="qrForm.invalid"
-          >
-            <i class="fas fa-qrcode mr-2"></i>
-            <span>Generate QR Code</span>
-          </button>
+          <div class="form-group">
+            <button
+              type="submit"
+              class="btn btn-primary w-auto px-6 h-10 rounded-lg"
+              [disabled]="qrForm.invalid"
+            >
+              <i class="fas fa-qrcode mr-2"></i>
+              <span>Generate</span>
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -67,13 +67,13 @@
       </h3>
       <div class="flex space-x-4">
         <button
-          class="btn btn-primary text-white"
+          class="btn btn-primary text-white rounded-lg"
           (click)="exportGenerateQRCode()"
         >
           <i class="fas fa-file-download mr-2"></i>
           <span>Download Template</span>
         </button>
-        <button class="btn btn-success" (click)="fileInput.click()">
+        <button class="btn btn-success rounded-lg" (click)="fileInput.click()">
           <i class="fas fa-upload mr-2"></i>
           <span>Bulk Upload</span>
         </button>
@@ -89,12 +89,12 @@
 
     <!-- Action Buttons -->
     <div class="flex justify-end space-x-4 mb-6" *ngIf="qrDataList.length > 0">
-      <button class="btn btn-warning" (click)="downloadPaymentCards()">
-        <i class="fas fa-credit-card"></i>
+      <button class="btn btn-warning rounded-lg" (click)="downloadPaymentCards()">
+        <i class="fas fa-credit-card mr-2"></i>
         <span>Download Photo Card</span>
       </button>
-      <button class="btn btn-info" (click)="downloadBulkQRCode()">
-        <i class="fas fa-qrcode"></i>
+      <button class="btn btn-info rounded-lg" (click)="downloadBulkQRCode()">
+        <i class="fas fa-qrcode mr-2"></i>
         <span>Download Bulk QR</span>
       </button>
     </div>
