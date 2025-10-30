@@ -107,6 +107,15 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
   }
 
   openEditPage(permission: any): void {
-    this.router.navigate(['./edit', permission.groupCode, permission.userType], { relativeTo: this.route });
+    // Remap string userType to numeric value
+    const userTypeValue = this.mapUserTypeToNumeric(permission.userType);
+    this.router.navigate(['./edit', permission.groupCode, userTypeValue], { relativeTo: this.route });
+  }
+
+  private mapUserTypeToNumeric(userTypeString: string): number {
+    const userType = USER_TYPE_LIST.find(
+      (u: any) => u.label.toLowerCase() === userTypeString?.toLowerCase()
+    );
+    return userType ? Number(userType.value) : 0;
   }
 }

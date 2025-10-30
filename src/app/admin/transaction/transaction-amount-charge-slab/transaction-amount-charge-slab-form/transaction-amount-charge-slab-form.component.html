@@ -1,5 +1,14 @@
 <div class="card">
   <h1 class="text-lg text-gray-600">{{ formTitle }}</h1>
+
+  <!-- Hint Section at Top -->
+  <div class="bg-blue-50 border-l-4 mt-4 border-l-blue-600 p-3 rounded mb-4">
+    <p class="text-sm text-blue-800 flex items-center">
+      <i class="pi pi-arrow-right text-blue-600 mr-2 text-xs"></i>
+      <span><strong>Selection Order:</strong> User Type → Sender Group → Feature</span>
+    </p>
+  </div>
+
   <!-- <div class="form-group mt-3">
     <label for="featureCode">Feature <span class="text-danger">*</span></label>
     <p-dropdown
@@ -25,7 +34,7 @@
   </div> -->
 
   <!-- Cascading Dropdowns Section -->
-  <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     <!-- User Type Dropdown -->
     <div class="form-group">
       <label for="userType">User Type <span class="text-danger">*</span></label>
@@ -41,7 +50,7 @@
       <p-dropdown id="senderGroup" [options]="senderGroups" [filter]="true"
         placeholder="Select sender group" optionLabel="groupName" optionValue="groupCode"
         [(ngModel)]="selectedSenderGroup" (onChange)="onSenderGroupChange($event.value)"
-        styleClass="w-full">
+        [disabled]="!selectedUserType" styleClass="w-full">
       </p-dropdown>
     </div>
 
@@ -50,7 +59,8 @@
       <label for="feature">Feature <span class="text-danger">*</span></label>
       <p-dropdown id="feature" [options]="features" [filter]="true" placeholder="Select feature"
         optionLabel="transactionFeatureName" optionValue="transactionFeatureCode"
-        [(ngModel)]="selectedFeatureCode" (ngModelChange)="onFeatureChange()" styleClass="w-full">
+        [(ngModel)]="selectedFeatureCode" (ngModelChange)="onFeatureChange()"
+        [disabled]="!selectedSenderGroup" styleClass="w-full">
       </p-dropdown>
     </div>
 
