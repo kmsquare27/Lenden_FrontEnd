@@ -42,6 +42,17 @@
       <div class="col-12 form-container">
         <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
           <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <label htmlFor="userIdentity" class="block mb-2">User Identity</label>
+            <input
+              type="text"
+              pInputText
+              id="userIdentity"
+              placeholder="Enter User Identity"
+              [(ngModel)]="queryModel.userIdentity"
+              class="w-full"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
             <div class="grid grid-cols-2 gap-4">
               <div class="col">
                 <label htmlFor="fromDate" class="block mb-2">From Date</label>

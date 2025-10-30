@@ -206,11 +206,12 @@ export class DisputeListComponent implements OnInit, OnDestroy {
 
   onFilter(op: any, event: any): void {
     // Check if any filter values are present
+    const hasUserIdentity = this.queryModel.userIdentity?.trim();
     const hasFromDate = this.queryModel.fromDate;
     const hasToDate = this.queryModel.toDate;
     const hasStatus = this.selectedStatus;
 
-    if (!hasFromDate && !hasToDate && !hasStatus) {
+    if (!hasUserIdentity && !hasFromDate && !hasToDate && !hasStatus) {
       this.alertService.showErrorMessage('Please select at least one filter criteria before applying.');
       return;
     }
@@ -234,16 +235,18 @@ export class DisputeListComponent implements OnInit, OnDestroy {
 
   onReset(op: any, event: any): void {
     // Check if any values are present to reset
+    const hasUserIdentity = this.queryModel.userIdentity?.trim();
     const hasFromDate = this.queryModel.fromDate;
     const hasToDate = this.queryModel.toDate;
     const hasStatus = this.selectedStatus;
     const hasSearch = this.searchQuery?.trim();
 
-    if (!hasFromDate && !hasToDate && !hasStatus && !hasSearch) {
+    if (!hasUserIdentity && !hasFromDate && !hasToDate && !hasStatus && !hasSearch) {
       return;
     }
 
     // Reset queryModel properties
+    this.queryModel.userIdentity = null;
     this.queryModel.fromDate = null;
     this.queryModel.toDate = null;
     this.queryModel.complainStatus = null;
