@@ -18,7 +18,7 @@ import moment from 'moment';
 import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
-import { lastValueFrom, merge, Subject } from 'rxjs';
+import { lastValueFrom, merge, Subject, of, forkJoin } from 'rxjs';
 import {
   debounceTime,
   distinctUntilChanged,
@@ -26,6 +26,7 @@ import {
   take,
   takeUntil,
   tap,
+  catchError,
 } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import {
@@ -42,6 +43,9 @@ import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { MerchantDetailsService } from '../merchant-details/merchant-details.service';
 import { MerchantService } from '../merchant.service';
+import { CategoryService } from '../../config-setup/category/category.service';
+import { TypeService } from '../../config-setup/type/type.service';
+import { SubTypeService } from '../../config-setup/subtype/subtype.service';
 
 interface DropdownOption {
   label: string;
@@ -96,6 +100,14 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   presentPostOfficeOptions: { label: string; value: string }[] = [];
   permanentPostOfficeOptions: { label: string; value: string }[] = [];
   businessThanaOptions: { label: string; value: string }[] = [];
+  // Category, Type, SubType dropdown options
+  categoryOptions: any[] = [];
+  typeOptions: any[] = [];
+  subTypeOptions: any[] = [];
+  // Branch and Counter dropdown options
+  headOfficeOptions: any[] = [];
+  branchOfficeOptions: any[] = [];
+  selectedCategoryCode: string = '';
   dropdownOptions: any = {
     GENDER: [],
     OCCUPATION: [],
@@ -148,31 +160,35 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     private router: Router,
     private commonService: CommonService,
     private activatedRoute: ActivatedRoute,
-    private merchantDetailsService: MerchantDetailsService
+    private merchantDetailsService: MerchantDetailsService,
+    private categoryService: CategoryService,
+    private typeService: TypeService,
+    private subTypeService: SubTypeService
   ) {}
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     this.initializeForms();
-    await this.loadInitialData();
+    this.loadInitialData();
 
     const mobile = this.activatedRoute.snapshot.params['mobile'];
     if (mobile) {
       this.isEditMode = true;
-      await this.loadMerchantData(mobile);
+      this.loadMerchantData(mobile);
     }
   }
-  private setAttachmentValidators(required: boolean): void {
-    const attachmentControls = this.attachmentInfoForm.controls;
-    Object.keys(attachmentControls).forEach((controlName) => {
-      const control = attachmentControls[controlName];
-      if (required) {
-        control.setValidators(Validators.required);
-      } else {
-        control.clearValidators();
-      }
-      control.updateValueAndValidity();
-    });
-  }
+
+  // private setAttachmentValidators(required: boolean): void {
+  //   const attachmentControls = this.attachmentInfoForm.controls;
+  //   Object.keys(attachmentControls).forEach((controlName) => {
+  //     const control = attachmentControls[controlName];
+  //     if (required) {
+  //       control.setValidators(Validators.required);
+  //     } else {
+  //       control.clearValidators();
+  //     }
+  //     control.updateValueAndValidity();
+  //   });
+  // }
 
   private initializeForms(): void {
     this.basicInfoForm = this.fb.group({
@@ -182,6 +198,11 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
+      category: ['', Validators.required],
+      type: ['', Validators.required],
+      subType: ['', Validators.required],
+      headOffice: [''],
+      branchOffice: [''],
       nid: [
         '',
         [
@@ -304,43 +325,129 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     });
   }
 
-  private async loadInitialData(): Promise<void> {
-    try {
-      const districtPromise = this.loadDistricts();
-      const divisionPromise = this.loadDivisions();
-      const bankListPromise = this.loadBankList();
-      const dropdownTypes = Object.keys(this.dropdownOptions);
-      const dropdownPromises = dropdownTypes.map((type) =>
-        this.fetchDropdownOptions(type)
-      );
-
-      await Promise.all([
-        districtPromise,
-        divisionPromise,
-        bankListPromise,
-        ...dropdownPromises,
-      ]);
-    } catch (error) {
-      this.alertService.showErrorMessage('Failed to load initial data');
-    }
+  private loadInitialData(): void {
+    // Load all initial data in parallel using forkJoin
+    this.loadAllDataParallel();
   }
 
-  fetchDropdownOptions(dropdownType: string): void {
-    this.dropdownservice.getDropdownData(dropdownType).subscribe(
-      (response: any) => {
-        if (response?.data) {
-          this.dropdownOptions[dropdownType] = response.data.map(
-            (item: any) => ({
-              label: item.value,
-              value: item.key,
-            })
-          );
+  private loadAllDataParallel(): void {
+    const dataRequests = {
+      districts: this.addressService.getDistricts().pipe(
+        catchError((error) => {
+          console.error('Failed to load districts:', error);
+          return of({ data: [] }); // Return empty array on error
+        })
+      ),
+      divisions: this.addressService.getDivisions().pipe(
+        catchError((error) => {
+          console.error('Failed to load divisions:', error);
+          return of({ data: [] }); // Return empty array on error
+        })
+      ),
+      bankList: this.dropdownservice.getBankList().pipe(
+        catchError((error) => {
+          console.error('Failed to load bank list:', error);
+          return of({ data: [] }); // Return empty array on error
+        })
+      ),
+      categories: this.categoryService.list().pipe(
+        catchError((error) => {
+          console.error('Failed to load categories:', error);
+          return of({ body: { data: [] } }); // Return empty array on error
+        })
+      ),
+      types: this.typeService.list().pipe(
+        catchError((error) => {
+          console.error('Failed to load types:', error);
+          return of({ body: { data: [] } }); // Return empty array on error
+        })
+      ),
+      ...Object.keys(this.dropdownOptions).reduce((acc, type) => {
+        acc[type] = this.dropdownservice.getDropdownData(type).pipe(
+          catchError((error) => {
+            console.error(`Failed to load ${type}:`, error);
+            return of({ data: [] }); // Return empty array on error
+          })
+        );
+        return acc;
+      }, {} as any)
+    };
+
+    forkJoin(dataRequests)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (results: any) => {
+          // Process districts
+          if (Array.isArray(results.districts?.data)) {
+            this.districtOptions = results.districts.data.map((district: any) => ({
+              label: district.district,
+              value: district.district,
+            }));
+          } else {
+            console.warn('Districts data format is not as expected:', results.districts);
+            this.districtOptions = [];
+          }
+
+          // Process divisions
+          if (Array.isArray(results.divisions?.data)) {
+            this.divisionOptions = results.divisions.data.map((division: any) => ({
+              label: division.division,
+              value: division.division,
+            }));
+          } else {
+            console.warn('Divisions data format is not as expected:', results.divisions);
+            this.divisionOptions = [];
+          }
+
+          // Process bank list
+          if (Array.isArray(results.bankList?.data)) {
+            this.bankList = results.bankList.data.map((bank: any) => ({
+              label: bank.bankName,
+              value: bank.bankName,
+            }));
+          } else {
+            console.warn('Bank list data format is not as expected:', results.bankList);
+            this.bankList = [];
+          }
+
+          // Process categories
+          if (results.categories?.data) {
+            this.categoryOptions = results.categories.data.map((category: any) => ({
+              label: category.categoryName,
+              value: category.id,
+              ...category
+            }));
+          }
+
+          // Process types
+          if (results.types?.data) {
+            this.typeOptions = results.types.data.map((type: any) => ({
+              label: type.typeName,
+              value: type.id,
+              ...type
+            }));
+          }
+
+          // Process other dropdown options (GENDER, OCCUPATION, BUSINESS_TYPE)
+          Object.keys(this.dropdownOptions).forEach((type) => {
+            if (results[type]?.data) {
+              this.dropdownOptions[type] = results[type].data.map(
+                (item: any) => ({
+                  label: item.value,
+                  value: item.key,
+                })
+              );
+            }
+          });
+        },
+        error: (error) => {
+          console.error('Error loading initial data:', error);
+          // this.alertService.showWarningMessage(
+          //   'Some initial data failed to load',
+          //   'ERROR'
+          // );
         }
-      },
-      (error) => {
-        this.alertService.showErrorMessage('Failed to load Dropdown data');
-      }
-    );
+      });
   }
 
   private loadMerchantData(mobile: string): void {
@@ -494,6 +601,11 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       fullName: merchantData.ekycData?.fullName || '',
       occupation: occupationOption?.value || null,
       gender: genderOption || null,
+      category: merchantData.userDetails?.category || null,
+      type: merchantData.userDetails?.type || null,
+      subType: merchantData.userDetails?.subType || null,
+      headOffice: merchantData.userDetails?.headOffice || null,
+      branchOffice: merchantData.userDetails?.branchOffice || null,
       nid: merchantData.ekycData?.nid || '',
       email: merchantData.basicInformation?.email || '',
       dob: merchantData.ekycData?.dob
@@ -919,45 +1031,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
-  loadDistricts() {
-    this.addressService.getDistricts().subscribe(
-      (response: any) => {
-        const districts = response.data;
-        if (Array.isArray(districts)) {
-          this.districtOptions = districts.map((districtObj) => ({
-            label: districtObj.district,
-            value: districtObj.district,
-          }));
-        } else {
-          this.alertService.showAlertMessage('Districts not loaded', 'ERROR');
-        }
-      },
-      (error) => {
-        this.alertService.showAlertMessage('Error fetching districts', 'ERROR');
-      }
-    );
-  }
 
-  loadDivisions(): void {
-    this.addressService.getDivisions().subscribe(
-      (response: any) => {
-        if (
-          response.responseCode === 'S100000' &&
-          Array.isArray(response.data)
-        ) {
-          this.divisionOptions = response.data.map(
-            (divisionObj: { division: string }) => ({
-              label: divisionObj.division,
-              value: divisionObj.division,
-            })
-          );
-        }
-      },
-      (error) => {
-        this.alertService.showErrorMessage(error);
-      }
-    );
-  }
 
   onPresentDistrictChange() {
     const district = this.basicInfoForm.get('presentDistrict')?.value;
@@ -1074,6 +1148,125 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
+  onTypeChange(typeId: any): void {
+    if (!typeId) {
+      this.subTypeOptions = [];
+      this.basicInfoForm.get('subType')?.reset();
+      return;
+    }
+
+    this.subTypeService.listByTypeId(typeId).subscribe({
+      next: (response: any) => {
+        if (response?.data && Array.isArray(response.data)) {
+          this.subTypeOptions = response.data.map((subType: any) => ({
+            label: subType.subtypeName,
+            value: subType.id,
+            ...subType
+          }));
+        } else {
+          this.subTypeOptions = [];
+        }
+        // Reset subType selection when type changes
+        this.basicInfoForm.get('subType')?.reset();
+      },
+      error: (error: any) => {
+        console.error('Failed to load subtypes:', error);
+        // this.alertService.showErrorMessage('Failed to load subtypes');
+        this.subTypeOptions = [];
+      }
+    });
+  }
+
+  onCategoryChange(categoryId: any): void {
+    if (!categoryId) {
+      this.headOfficeOptions = [];
+      this.branchOfficeOptions = [];
+      this.basicInfoForm.get('headOffice')?.reset();
+      this.basicInfoForm.get('branchOffice')?.reset();
+      this.selectedCategoryCode = '';
+      return;
+    }
+
+    // Find the selected category to get its code
+    const selectedCategory = this.categoryOptions.find(c => c.value === categoryId);
+    this.selectedCategoryCode = selectedCategory?.categoryCode || '';
+
+    // Load head office list if category code is BRANCH_OFFICE
+    if (this.selectedCategoryCode === 'BRANCH_OFFICE') {
+      this.merchantService.getMerchantHeadOffice().subscribe({
+        next: (response: any) => {
+          if (response?.data && Array.isArray(response.data)) {
+            this.headOfficeOptions = response.data.map((office: any) => ({
+              label: office.officeNameEn || office.name || office.officeName,
+              value: office.id || office.officeId,
+              ...office
+            }));
+          } else {
+            this.headOfficeOptions = [];
+          }
+          this.basicInfoForm.get('headOffice')?.reset();
+        },
+        error: (error: any) => {
+          console.error('Failed to load head offices:', error);
+          this.alertService.showErrorMessage('Failed to load head offices');
+          this.headOfficeOptions = [];
+        }
+      });
+      this.branchOfficeOptions = [];
+      this.basicInfoForm.get('branchOffice')?.reset();
+    }
+    // Load both head office and branch office if category code is COUNTER
+    else if (this.selectedCategoryCode === 'COUNTER') {
+      // Load head offices
+      this.merchantService.getMerchantHeadOffice().subscribe({
+        next: (response: any) => {
+          if (response?.data && Array.isArray(response.data)) {
+            this.headOfficeOptions = response.data.map((office: any) => ({
+              label: office.officeNameEn || office.name || office.officeName,
+              value: office.id || office.officeId,
+              ...office
+            }));
+          } else {
+            this.headOfficeOptions = [];
+          }
+          this.basicInfoForm.get('headOffice')?.reset();
+        },
+        error: (error: any) => {
+          console.error('Failed to load head offices:', error);
+          this.alertService.showErrorMessage('Failed to load head offices');
+          this.headOfficeOptions = [];
+        }
+      });
+
+      // Load branch offices
+      this.merchantService.getMerchantHeadBranchOffice().subscribe({
+        next: (response: any) => {
+          if (response?.data && Array.isArray(response.data)) {
+            this.branchOfficeOptions = response.data.map((branch: any) => ({
+              label: branch.branchNameEn || branch.name || branch.branchName,
+              value: branch.id || branch.branchId,
+              ...branch
+            }));
+          } else {
+            this.branchOfficeOptions = [];
+          }
+          this.basicInfoForm.get('branchOffice')?.reset();
+        },
+        error: (error: any) => {
+          console.error('Failed to load branch offices:', error);
+          this.alertService.showErrorMessage('Failed to load branch offices');
+          this.branchOfficeOptions = [];
+        }
+      });
+    } else {
+      // Reset both if category code is neither BRANCH_OFFICE nor COUNTER
+      this.headOfficeOptions = [];
+      this.branchOfficeOptions = [];
+      this.basicInfoForm.get('headOffice')?.reset();
+      this.basicInfoForm.get('branchOffice')?.reset();
+    }
+  }
+
   onBusinessDistrictChange() {
     const district = this.businessInfoForm.get('businessDistrict')?.value;
     if (district) {
@@ -1092,30 +1285,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         }
       );
     }
-  }
-
-  loadBankList(): void {
-    this.dropdownservice.getBankList().subscribe({
-      next: (response: any) => {
-        if (response.responseCode === 'S100000') {
-          this.bankList = response.data.map((bank: any) => ({
-            label: bank.bankName,
-            value: bank.bankName,
-          }));
-        } else {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load banks',
-            'ERROR'
-          );
-        }
-      },
-      error: (error) => {
-        this.alertService.showCommonAlertMessage(
-          'Failed to load banks',
-          'ERROR'
-        );
-      },
-    });
   }
 
   private trackFormChanges(): void {
@@ -1568,6 +1737,19 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       organizationName: formValue.businessInfo.businessName || null,
       businessName: formValue.businessInfo.businessName || null,
       typeOfBusiness: formValue.businessInfo.businessType || null,
+      category: formValue.basicInfo.category || null,
+      type: formValue.basicInfo.type || null,
+      subType: formValue.basicInfo.subType || null,
+      merchantCategory: formValue.basicInfo.category || null,
+      merchantTypeId: formValue.basicInfo.type || null,
+      merchantSubtypeId: formValue.basicInfo.subType || null,
+      merchantParentId: this.selectedCategoryCode === 'BRANCH_OFFICE'
+        ? (formValue.basicInfo.headOffice || null)
+        : this.selectedCategoryCode === 'COUNTER'
+        ? (formValue.basicInfo.branchOffice || null)
+        : null,
+      headOffice: formValue.basicInfo.headOffice || null,
+      branchOffice: formValue.basicInfo.branchOffice || null,
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,
