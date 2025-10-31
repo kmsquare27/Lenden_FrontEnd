@@ -1,1 +1,11 @@
- <app-menu></app-menu>
+<p-iconfield>
+  <p-inputicon styleClass="pi pi-search" />
+  <input type="text" pInputText [(ngModel)]="searchQuery" (input)="filterMenuItems()"
+    placeholder="Search menu" class="p-inputtext-sm w-full" />
+  <!-- <button *ngIf="searchQuery" type="button" pButton icon="pi pi-times" 
+    (click)="clearSearch()" class="p-button-rounded p-button-text p-button-sm"></button> -->
+</p-iconfield>
+<hr class="w-full my-2 h-[1px] bg-secondary shadow-[1px_1px_10px_1px_rgba(255,255,255,0.4)] backdrop-blur-[36px]" />
+<div class="!h-[calc(100%-3rem)] !overflow-y-auto custom-sidebar-container pl-4">
+    <app-menu [filteredMenuItems]="filteredMenuItems"></app-menu>
+</div>
