@@ -6,7 +6,7 @@
   width: 268px;
   height: 100vh;
   z-index: 999;
-  overflow-y: auto;
+  // overflow-y: auto;
   user-select: none;
   top: 0rem;
   left: 0rem;
@@ -18,28 +18,28 @@
     0px 1px 4px rgba(0, 0, 0, 0.08);
   background: #00215b;
 
-  /* width */
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
+  // /* width */
+  // &::-webkit-scrollbar {
+  //   width: 6px;
+  // }
 
-  /* Track */
-  &::-webkit-scrollbar-track {
-    background: transparent;
-    border-radius: 10px;
-  }
+  // /* Track */
+  // &::-webkit-scrollbar-track {
+  //   background: transparent;
+  //   border-radius: 10px;
+  // }
 
-  /* Handle */
-  &::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
+  // /* Handle */
+  // &::-webkit-scrollbar-thumb {
+  //   background: rgba(255, 255, 255, 0.2);
+  //   border-radius: 10px;
 
-    &:hover {
-      background: rgba(255, 255, 255, 0.3);
-    }
-  }
+  //   &:hover {
+  //     background: rgba(255, 255, 255, 0.3);
+  //   }
+  // }
 
-  scroll-behavior: smooth;
+  // scroll-behavior: smooth;
 }
 
 .layout-menu {
