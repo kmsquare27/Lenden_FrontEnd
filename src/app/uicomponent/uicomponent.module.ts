@@ -34,6 +34,10 @@ import { DialogModule } from 'primeng/dialog';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { AvatarModule } from 'primeng/avatar';
+import { OverlayBadgeModule } from 'primeng/overlaybadge';
 
 @NgModule({
   declarations: [],
@@ -71,6 +75,10 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
     SkeletonModule,
     TagModule,
     BreadcrumbModule,
+    IconFieldModule,
+    InputIconModule,
+    AvatarModule,
+    OverlayBadgeModule
   ],
   exports: [
     InputTextModule,
@@ -106,6 +114,10 @@ import { BreadcrumbModule } from 'primeng/breadcrumb';
     SkeletonModule,
     TagModule,
     BreadcrumbModule,
+    IconFieldModule,
+    InputIconModule,
+    AvatarModule,
+    OverlayBadgeModule
   ]
 })
 export class UIComponentModule { }

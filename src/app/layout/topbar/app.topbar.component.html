@@ -1,29 +1,44 @@
-<div class="layout-topbar bg-white/80 backdrop-blur-[8px] flex align-items-center">
-  <a class="layout-topbar-logo py-2" [routerLink]="[homeRoute]">
-    <img src="../../assets/images/logo/Telecash_logo_small.svg" />
-  </a>
-
-  <button #menubutton class="p-link layout-menu-button layout-topbar-button" (click)="layoutService.onMenuToggle()">
-    <i class="pi pi-bars"></i>
-  </button>
+<div class="layout-topbar bg-white/80 backdrop-blur-[8px] flex items-center">
+  <!-- <button  pButton icon="pi pi-bars"
+    styleClass="p-button-text p-button-rounded"
+    (click)="layoutService.onMenuToggle()">
+  </button> -->
+  <div class="flex items-center gap-2 ml-5">
+    <p-button #menubutton icon="pi pi-bars" [rounded]="true" [text]="true" size="small"
+      (onClick)="layoutService.onMenuToggle()" />
+    <a class="layout-topbar-logo py-1" [routerLink]="[homeRoute]">
+      <img src="../../assets/images/logo/Telecash_logo_small.svg" class="w-auto !h-[3.4rem]" />
+    </a>
+  </div>
 
   <!-- <app-breadcrumb></app-breadcrumb> -->
-
-  <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button"
+  <p-button #topbarmenubutton icon="pi pi-ellipsis-v" class="layout-topbar-menu-button layout-topbar-button" [rounded]="true" [text]="true" size="small"
+    (onClick)="layoutService.showProfileSidebar()" />
+  <!-- <button #topbarmenubutton [rounded]="true" [text]="true" size="small"
     (click)="layoutService.showProfileSidebar()">
     <i class="pi pi-ellipsis-v"></i>
-  </button>
+  </button> -->
 
-  <div #topbarmenu class="layout-topbar-menu" [ngClass]="{
+  <div #topbarmenu class="layout-topbar-menu flex items-center mr-5" [ngClass]="{
       'layout-topbar-menu-mobile-active':
         layoutService.state.profileSidebarVisible
     }">
-    <p-button [label]="user?.username || 'Profile'" routerLink="/admin/account/me"
+    <!-- <p-button [label]="user?.username || 'Profile'" routerLink="/admin/account/me"
       pTooltip="View Profile & Change Password" tooltipPosition="bottom"
-      styleClass="p-button-rounded p-button-raised p-button-text p-button-info p-button-sm"></p-button>
-    <p-button class="p-link layout-topbar-button" pTooltip="Logout" tooltipPosition="bottom" (click)="logout()">
-      <i class="pi pi-power-off"></i>
-      <span>Logout</span>
-    </p-button>
+      severity="info" [text]="true" [raised]="true" size="small"></p-button> -->
+    <button (click)="menu.toggle($event)" pRipple class="relative overflow-hidden w-full border-0 bg-transparent flex gap-2 items-center p-2 pl-4 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-none cursor-pointer transition-colors duration-200">
+      <p-overlay-badge [severity]="user?.active ? 'success' : 'danger'" class="mr-2" size="small">
+        <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png" shape="circle" />
+      </p-overlay-badge>
+      <span class="inline-flex flex-col text-[0.8rem] mr-2">
+          <span class="font-bold">{{user?.fullName || 'Profile'}}</span>
+          <span class="text-sm">{{user?.phoneNo || '-'}}</span>
+      </span>
+      <i class="pi pi-chevron-down ml-auto !text-[12px]"></i>
+    </button>
+    <p-menu #menu [popup]="true" [model]="items"></p-menu>
+    <!-- <p-button severity="info" icon="pi pi-power-off" pTooltip="Logout"
+      tooltipPosition="bottom" [rounded]="true" [text]="true" size="small" (click)="logout()">
+    </p-button> -->
   </div>
 </div>
