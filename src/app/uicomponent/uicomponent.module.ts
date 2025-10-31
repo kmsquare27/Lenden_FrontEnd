@@ -38,6 +38,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { AvatarModule } from 'primeng/avatar';
 import { OverlayBadgeModule } from 'primeng/overlaybadge';
+import { PopoverModule } from 'primeng/popover';
 
 @NgModule({
   declarations: [],
@@ -78,7 +79,8 @@ import { OverlayBadgeModule } from 'primeng/overlaybadge';
     IconFieldModule,
     InputIconModule,
     AvatarModule,
-    OverlayBadgeModule
+    OverlayBadgeModule,
+    PopoverModule,
   ],
   exports: [
     InputTextModule,
@@ -117,7 +119,8 @@ import { OverlayBadgeModule } from 'primeng/overlaybadge';
     IconFieldModule,
     InputIconModule,
     AvatarModule,
-    OverlayBadgeModule
+    OverlayBadgeModule,
+    PopoverModule,
   ]
 })
 export class UIComponentModule { }

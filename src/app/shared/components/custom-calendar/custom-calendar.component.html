@@ -7,9 +7,9 @@
     [maxDate]="maxFromDate"
     inputId="icon"
     appendTo="body"
-    dateFormat="yy-mm-dd"
     (click)="calendarClicked($event)"
-  >
+    >
+    <!-- dateFormat="yy-mm-dd" -->
     <ng-template pTemplate="footer">
       <div class="border-top p-2">
         <button
@@ -65,10 +65,10 @@
     [maxDate]="maxToDate"
     [minDate]="minToDate"
     inputId="icon"
-    dateFormat="yy-mm-dd"
     appendTo="body"
     (click)="calendarClicked($event)"
-  >
+    >
+    <!-- dateFormat="yy-mm-dd" -->
     <ng-template pTemplate="footer">
       <div class="border-top p-2">
         <button

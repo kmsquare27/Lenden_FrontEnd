@@ -21,9 +21,7 @@ import { AppComponent } from './app.component';
 import { CoreModule } from './core/core.module';
 import { SharedModule } from 'src/app/shared/shared.module';
 
-import { providePrimeNG } from 'primeng/config';
 import { ToastModule } from 'primeng/toast';
-import Aura from '@primeng/themes/aura';
 
 import { ErrorInterceptor } from './core/interceptors/error.interceptor';
 import { JwtInterceptor } from './core/interceptors/jwt.interceptor';
@@ -31,6 +29,15 @@ import { LoadingInterceptor } from './core/interceptors/loading.interceptor';
 import { NoCacheInterceptor } from './core/interceptors/no-cache.interceptor';
 import { RefreshTokenInterceptor } from './core/interceptors/refresh-token.interceptor';
 import { GlobalErrorHandler } from './core/util/global-error-handler';
+
+// PrimeNG imports
+import { providePrimeNG } from 'primeng/config';
+import { MessageService } from 'primeng/api';
+import { DialogService } from 'primeng/dynamicdialog';
+import Aura from '@primeng/themes/aura';
+import { localeEn } from './shared/locale/en';
+
+
 
 @NgModule({
   declarations: [AppComponent],
@@ -66,9 +73,10 @@ import { GlobalErrorHandler } from './core/util/global-error-handler';
       withLocalStorage(),
       withSessionStorage()
     ),
+    // PrimeNG providers
     providePrimeNG({
       theme: {
-        preset: Aura, // Start with default Aura, then customize via API
+        preset: Aura,
         options: {
           prefix: 'p',
           darkModeSelector: '.app-dark',
@@ -76,8 +84,21 @@ import { GlobalErrorHandler } from './core/util/global-error-handler';
         },
       },
       ripple: true,
-      inputStyle: 'outlined'
+      inputStyle: 'outlined',
+      translation: localeEn,
+      zIndex: {
+        modal: 1100,
+        overlay: 1000,
+        menu: 1000,
+        tooltip: 1200,
+      },
+      overlayOptions: {
+        autoZIndex: true,
+        appendTo: 'body',
+      },
     }),
+    MessageService,
+    DialogService,
   ],
 })
 export class AppModule {}
