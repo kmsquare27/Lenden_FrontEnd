@@ -15,7 +15,6 @@ import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { saveAs } from 'file-saver';
-import { Table } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { format } from 'date-fns';
@@ -52,7 +51,7 @@ export class DisputeListComponent implements OnInit, OnDestroy {
   filteredDisputes: any[] = [];
   showButton = false;
   userRoleId: number | null = null;
-  selectedStatus: any = null;
+  selectedStatus: { name: string; value: string } | null = null;
 
   searchType = 'complainRefNo';
   searchTypeOptions = [
@@ -65,8 +64,6 @@ export class DisputeListComponent implements OnInit, OnDestroy {
     { name: 'Resolved', value: 'Resolved' },
   ];
   private searchSubject = new Subject<{ query: string; type: string }>();
-
-  @ViewChild('dt') dt!: Table;
 
   unsubscribe$ = new Subject<void>();
 
@@ -154,12 +151,24 @@ export class DisputeListComponent implements OnInit, OnDestroy {
 
     // Format dates for API if they exist
     if (apiQuery.fromDate) {
-      const fromDate = new Date(apiQuery.fromDate);
-      apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
+      try {
+        const fromDate = new Date(apiQuery.fromDate);
+        if (!isNaN(fromDate.getTime())) {
+          apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
+        }
+      } catch (error) {
+        console.error('Error formatting fromDate:', error);
+      }
     }
     if (apiQuery.toDate) {
-      const toDate = new Date(apiQuery.toDate);
-      apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
+      try {
+        const toDate = new Date(apiQuery.toDate);
+        if (!isNaN(toDate.getTime())) {
+          apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
+        }
+      } catch (error) {
+        console.error('Error formatting toDate:', error);
+      }
     }
 
     this.disputeService
@@ -206,17 +215,18 @@ export class DisputeListComponent implements OnInit, OnDestroy {
 
   onFilter(op: any, event: any): void {
     // Check if any filter values are present
+    const hasUserIdentity = this.queryModel.userIdentity?.trim();
     const hasFromDate = this.queryModel.fromDate;
     const hasToDate = this.queryModel.toDate;
     const hasStatus = this.selectedStatus;
 
-    if (!hasFromDate && !hasToDate && !hasStatus) {
+    if (!hasUserIdentity && !hasFromDate && !hasToDate && !hasStatus) {
       this.alertService.showErrorMessage('Please select at least one filter criteria before applying.');
       return;
     }
 
     // Map selected status to queryModel
-    if (this.selectedStatus) {
+    if (this.selectedStatus && this.selectedStatus.name) {
       const statusMap: { [key: string]: string } = {
         Initiated: '0',
         Pending: '1',
@@ -234,16 +244,18 @@ export class DisputeListComponent implements OnInit, OnDestroy {
 
   onReset(op: any, event: any): void {
     // Check if any values are present to reset
+    const hasUserIdentity = this.queryModel.userIdentity?.trim();
     const hasFromDate = this.queryModel.fromDate;
     const hasToDate = this.queryModel.toDate;
     const hasStatus = this.selectedStatus;
     const hasSearch = this.searchQuery?.trim();
 
-    if (!hasFromDate && !hasToDate && !hasStatus && !hasSearch) {
+    if (!hasUserIdentity && !hasFromDate && !hasToDate && !hasStatus && !hasSearch) {
       return;
     }
 
     // Reset queryModel properties
+    this.queryModel.userIdentity = null;
     this.queryModel.fromDate = null;
     this.queryModel.toDate = null;
     this.queryModel.complainStatus = null;
@@ -301,12 +313,24 @@ export class DisputeListComponent implements OnInit, OnDestroy {
 
     // Format dates for export if they exist (using date-fns format like e-money components)
     if (params.fromDate) {
-      const fromDate = new Date(params.fromDate);
-      params.fromDate = format(fromDate, 'yyyy-MM-dd');
+      try {
+        const fromDate = new Date(params.fromDate);
+        if (!isNaN(fromDate.getTime())) {
+          params.fromDate = format(fromDate, 'yyyy-MM-dd');
+        }
+      } catch (error) {
+        console.error('Error formatting fromDate:', error);
+      }
     }
     if (params.toDate) {
-      const toDate = new Date(params.toDate);
-      params.toDate = format(toDate, 'yyyy-MM-dd');
+      try {
+        const toDate = new Date(params.toDate);
+        if (!isNaN(toDate.getTime())) {
+          params.toDate = format(toDate, 'yyyy-MM-dd');
+        }
+      } catch (error) {
+        console.error('Error formatting toDate:', error);
+      }
     }
 
     // Filter out empty/null fields
