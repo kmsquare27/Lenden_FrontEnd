@@ -17,7 +17,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
-import { CalendarModule } from 'primeng/calendar';
+import { DatePickerModule } from 'primeng/datepicker';
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { PasswordModule } from 'primeng/password';
 import { ChipModule } from 'primeng/chip';
@@ -59,7 +59,7 @@ import { PopoverModule } from 'primeng/popover';
     ToastModule,
     MultiSelectModule,
     OverlayPanelModule,
-    CalendarModule,
+    DatePickerModule,
     ToggleButtonModule,
     PasswordModule,
     ChipModule,
@@ -97,7 +97,7 @@ import { PopoverModule } from 'primeng/popover';
     ConfirmDialogModule,
     MultiSelectModule,
     OverlayPanelModule,
-    CalendarModule,
+    DatePickerModule,
     ToastModule,
     MultiSelectModule,
     ToggleButtonModule,

@@ -1,18 +1,16 @@
 <div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
+  <section class="flex justify-between mb-2">
+    <div class="text-xl">
       <h3>All Rejected Actions</h3>
     </div>
-    <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
-        <i class="pi pi-filter"></i> Filter
-      </button>
-    </div>
+    <p-button label="Filter" icon="pi pi-filter" [outlined]="true"
+      (onClick)="op.toggle($event)"></p-button>
   </section>
 
   <p-table [value]="requestList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
@@ -37,9 +35,9 @@
           {{ request.remarks | slice: 0:20}}
           <span *ngIf="request.remarks.length > 20">...</span>
           <span>
-            <button *ngIf="request.remarks.length > 20" pButton pRipple type="button" icon="pi pi-arrow-up-right"
-              class="p-button-rounded p-button-secondary p-button-text"
-              (click)="show(request?.remarksDetails)"></button>
+            <p-button *ngIf="request.remarks.length > 20" icon="pi pi-arrow-up-right"
+              [rounded]="true" [text]="true" severity="secondary"
+              (onClick)="show(request?.remarksDetails)"></p-button>
           </span>
           <p-toast></p-toast>
         </td>
@@ -51,18 +49,11 @@
         </td>
         <td>
           <div class="btn-wrapper">
-            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top" (click)="showDetails(request)"></p-button>
+            <p-button icon="pi pi-eye" [rounded]="true" [text]="true" [raised]="true"
+              severity="secondary" pTooltip="View Details" tooltipPosition="top"
+              (onClick)="showDetails(request)"></p-button>
           </div>
         </td>
-
-        <!-- <td>
-          <div class="btn-wrapper">
-            <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details" tooltipPosition="top"
-              class="p-button-rounded p-button-secondary p-button-text" (click)="showDetails(request)"></button>
-
-          </div>
-        </td> -->
       </tr>
     </ng-template>
     <ng-template pTemplate="paginatorleft"> </ng-template>
@@ -74,65 +65,62 @@
 </div>
 
 <p-popover #op [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="featureCode">Feature Name</label>
-          <input pInputText placeholder="Feature Name" id="featureCode" type="text" [(ngModel)]="queryModel.featureCode"
-            (ngModelChange)="queryModel.featureCode = $event.trim()" />
-        </div>
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="createdBy">Created By</label>
-          <input pInputText placeholder="Created By" id="createdBy" type="text" [(ngModel)]="queryModel.createdBy"
-            (ngModelChange)="queryModel.createdBy = $event.trim()" />
-        </div>
-        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-          <div class="row">
-            <div class="col">
-              <label htmlFor="username">From Date</label>
-              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
+  <ng-template pTemplate="content">
+    <div class="p-fluid p-formgrid grid gap-4 p-3">
+      <div class="flex flex-col">
+        <label htmlFor="featureCode">Feature Name</label>
+        <input pInputText placeholder="Feature Name" id="featureCode" type="text" pSize="small"
+          [(ngModel)]="queryModel.featureCode"
+          (ngModelChange)="queryModel.featureCode = $event.trim()" />
+      </div>
+      <div class="flex flex-col">
+        <label htmlFor="createdBy">Created By</label>
+        <input pInputText placeholder="Created By" id="createdBy" type="text" pSize="small"
+          [(ngModel)]="queryModel.createdBy"
+          (ngModelChange)="queryModel.createdBy = $event.trim()" />
+      </div>
 
-              <!-- <p-calendar
-                appendTo="body"
-                dataType="string"
-                [(ngModel)]="queryModel.fromDate"
-                [maxDate]="maxFromDate"
-                (onSelect)="setMinMaxDate()"
-                dateFormat="yy-mm-dd"
-                [showButtonBar]="true"
-                inputId="icon"
-              ></p-calendar> -->
-            </div>
-            <div class="col">
-              <label htmlFor="username">To Date</label>
-              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
-
-              <!-- <p-calendar
-                appendTo="body"
-                dataType="string"
-                [(ngModel)]="queryModel.toDate"
-                [minDate]="minToDate"
-                [maxDate]="maxToDate"
-                (onSelect)="setMinMaxDate()"
-                dateFormat="yy-mm-dd"
-                [showButtonBar]="true"
-                inputId="icon"
-              ></p-calendar> -->
-            </div>
-          </div>
+      <div class="flex gap-2 items-center w-full">
+        <div class="flex flex-col">
+          <label htmlFor="fromDate">From Date</label>
+          <p-datepicker [showIcon]="true" [iconDisplay]="'input'" size="small"
+            [(ngModel)]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
+            <ng-template pTemplate="footer">
+              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+            </ng-template>
+          </p-datepicker>
         </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-            Reset
-          </button>
-          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
+        <div class="flex flex-col">
+          <label htmlFor="toDate">To Date</label>
+          <p-datepicker [showIcon]="true" [iconDisplay]="'input'" size="small"
+            [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate" [minDate]="minToDate">
+            <ng-template pTemplate="footer">
+              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+            </ng-template>
+          </p-datepicker>
         </div>
+      </div>
+      <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
+        <p-button label="Reset" [outlined]="true" severity="secondary" size="small"
+          (onClick)="onReset(op, $event)"></p-button>
+        <p-button label="Apply" severity="primary" styleClass="ml-2" size="small"
+          (onClick)="onFilter(op, $event)"></p-button>
       </div>
     </div>
   </ng-template>
 </p-popover>
 
 <!-- <p-confirmDialog></p-confirmDialog> -->
+
+<ng-template #calendarFooter>
+  <div class="border-top p-2 flex flex-wrap gap-2 items-center">
+    <p-button label="Today" [outlined]="true" size="small"
+      (onClick)="setDays(0)"></p-button>
+    <p-button label="Last 7 days" [outlined]="true" size="small"
+      (onClick)="setDays(6)"></p-button>
+    <p-button label="Last 30 days" [outlined]="true" size="small"
+      (onClick)="setDays(31)"></p-button>
+    <p-button label="Clear" [text]="true" severity="danger" size="small"
+      (onClick)="resetCalenders()"></p-button>
+  </div>
+</ng-template>

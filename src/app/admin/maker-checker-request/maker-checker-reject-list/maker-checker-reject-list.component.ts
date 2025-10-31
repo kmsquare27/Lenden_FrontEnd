@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
+import { ConfirmationService } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
@@ -15,13 +16,14 @@ import {
 import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-details/maker-checker-request-details.component';
 import { RemarksDetailsComponent } from '../remarks-details/remarks-details.component';
 import { Popover } from 'primeng/popover';
+import { addDays, isAfter } from 'date-fns';
 
 @Component({
-    selector: 'app-maker-checker-reject-list',
-    templateUrl: './maker-checker-reject-list.component.html',
-    styleUrls: ['./maker-checker-reject-list.component.scss'],
-    providers: [DynamicDialogRef],
-    standalone: false
+  selector: 'app-maker-checker-reject-list',
+  templateUrl: './maker-checker-reject-list.component.html',
+  styleUrls: ['./maker-checker-reject-list.component.scss'],
+  providers: [DynamicDialogRef],
+  standalone: false,
 })
 export class MakerCheckerRejectListComponent {
   queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(
@@ -78,6 +80,39 @@ export class MakerCheckerRejectListComponent {
         this.alertService.showErrorMessage(err);
       },
     });
+  }
+
+  setMaxToDate(event?: any) {
+    const value = this.queryModel.fromDate;
+    if (event) {
+      this.queryModel.toDate = null;
+    }
+
+    if (!value) {
+      return;
+    }
+
+    if (isAfter(value, new Date())) {
+      this.queryModel.toDate = new Date();
+    }
+
+    this.maxToDate = new Date();
+    this.minToDate = new Date(value);
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.maxToDate = new Date();
+    this.minToDate = new Date();
+  }
+
+  setDays(dayCount: number) {
+    const today = new Date();
+    const startDate = addDays(today, -dayCount);
+    this.queryModel.fromDate = startDate;
+    this.queryModel.toDate = today;
+    this.setMaxToDate();
   }
 
   protected loadData(event: TableLazyLoadEvent) {
@@ -146,15 +181,18 @@ export class MakerCheckerRejectListComponent {
 
     const isMobile = window.innerWidth <= 768; // Common mobile breakpoint
 
-    this.ref = this.dynamicDialogService.open(MakerCheckerRequestDetailsComponent, {
-      data: {
-        ...details,
-        fromShowDetails: true,
-      },
-      header: details.featureCode,
-      // width: isMobile ? '70%' : '40%',
-      // Global defaults (closable, dismissableMask, maximizable) applied automatically
-    });
+    this.ref = this.dynamicDialogService.open(
+      MakerCheckerRequestDetailsComponent,
+      {
+        data: {
+          ...details,
+          fromShowDetails: true,
+        },
+        header: details.featureCode,
+        // width: isMobile ? '70%' : '40%',
+        // Global defaults (closable, dismissableMask, maximizable) applied automatically
+      }
+    );
   }
 
   convertTo12HourFormat(dateTimeString: string): string {

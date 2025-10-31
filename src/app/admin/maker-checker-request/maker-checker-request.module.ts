@@ -3,7 +3,6 @@ import { CommonModule, DatePipe } from '@angular/common';
 
 import { MakerCheckerRequestRoutingModule } from './maker-checker-request-routing.module';
 import { MakerCheckerRequestListComponent } from './maker-checker-request-list/maker-checker-request-list.component';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
@@ -26,7 +25,6 @@ import { RemarksDetailsComponent } from './remarks-details/remarks-details.compo
         CommonModule,
         ReactiveFormsModule,
         FormsModule,
-        UIComponentModule,
         MakerCheckerRequestRoutingModule,
         SharedModule
     ]
