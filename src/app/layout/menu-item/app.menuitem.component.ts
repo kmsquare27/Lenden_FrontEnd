@@ -23,127 +23,50 @@ import { MenuService } from '../menu/app.menu.service';
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: '[app-menuitem]',
-  styles: [`
-    .active-route-bg.active-route {
-      background-color: rgba(166, 213, 250, 0.15) !important;
-      color: #e3f2fd !important;
-      font-weight: 500 !important;
-      border-left: 3px solid rgba(166, 213, 250, 0.6);
-      box-shadow: 0 1px 3px rgba(166, 213, 250, 0.1);
-    }
+  styles: [
+    `
+      .active-route-bg.active-route {
+        background-color: rgba(166, 213, 250, 0.15) !important;
+        color: #e3f2fd !important;
+        font-weight: 500 !important;
+        border-left: 3px solid rgba(166, 213, 250, 0.6);
+        box-shadow: 0 1px 3px rgba(166, 213, 250, 0.1);
+      }
 
-    .active-route-bg.active-route .layout-menuitem-icon {
-      color: #e3f2fd !important;
-    }
+      .active-route-bg.active-route .layout-menuitem-icon {
+        color: #e3f2fd !important;
+      }
 
-    .active-route-bg.active-route .layout-menuitem-text {
-      color: #e3f2fd !important;
-    }
-  `],
-  template: `
-    <ng-container>
-      <!-- Root Menu Item with Toggle -->
-      <div
-        *ngIf="root && item.visible !== false"
-        class="flex items-center justify-between px-6 py-2 select-none cursor-pointer transition-colors duration-200 text-white hover:text-white hover:bg-[#2674ce4f] rounded-[12px] -ml-4 border-2 border-transparent"
-        [ngClass]="{ '!border-[#A6D5FA]': isRootActiveWithoutActiveSubmenu }"
-        (click)="toggleRootSubMenu($event)"
-      >
-        <div class="flex items-center">
-          <i [ngClass]="item.icon" class="mr-3 text-sm"></i>
-          <span class="font-medium">{{ item.menuName }}</span>
-        </div>
-
-        <!-- Arrow Icon -->
-        <i
-          *ngIf="item.subMenus && item.subMenus.length > 0"
-          class="pi transition-all duration-300 ease-in-out"
-          [ngClass]="{
-            'pi-chevron-right': !active,
-            'pi-chevron-down': active
-          }"
-        ></i>
-      </div>
-
-      <!-- Non-root Menu Item (Submenu items) -->
-      <a
-        *ngIf="!root"
-        (click)="itemClick($event)"
-        [ngClass]="item.class"
-        [routerLink]="!item.subMenus ? (item.menuUrl || item.routerLink) : null"
-        [routerLinkActive]="!item.subMenus ? 'active-route' : ''"
-        [routerLinkActiveOptions]="{
-          paths: 'subset',
-          queryParams: 'ignored',
-          matrixParams: 'ignored',
-          fragment: 'ignored'
-        }"
-        [fragment]="item.fragment"
-        [queryParamsHandling]="item.queryParamsHandling"
-        [preserveFragment]="item.preserveFragment"
-        [skipLocationChange]="item.skipLocationChange"
-        [replaceUrl]="item.replaceUrl"
-        [state]="item.state"
-        [queryParams]="item.queryParams"
-        [attr.target]="item.target"
-        class="flex items-center mb-1 px-6 py-2 text-white hover:text-white hover:bg-[#2674ce4f] transition-all duration-200 cursor-pointer ml-4 rounded-[8px] mx-2 active-route-bg"
-        tabindex="0"
-        pRipple
-      >
-        <i [ngClass]="item.icon" class="layout-menuitem-icon mr-3 text-sm"></i>
-        <span class="layout-menuitem-text text-[14px]">{{
-          item.menuName
-        }}</span>
-        <i
-          class="pi pi-fw pi-chevron-down layout-submenu-toggler ml-auto text-xs"
-          *ngIf="
-            item.subMenus && item.subMenus !== null && item.subMenus.length > 0
-          "
-        ></i>
-      </a>
-
-      <!-- Submenu Container -->
-      <ul
-        *ngIf="item.subMenus && item.visible !== false"
-        [@children]="submenuAnimation"
-        class="overflow-hidden"
-      >
-        <ng-template
-          ngFor
-          let-child
-          let-i="index"
-          [ngForOf]="item.subMenus | sort : 'position'"
-        >
-          <li
-            app-menuitem
-            [item]="child"
-            [index]="i"
-            [parentKey]="key"
-            [class]="child.badgeClass"
-            [root]="false"
-          ></li>
-        </ng-template>
-      </ul>
-    </ng-container>
-  `,
-    animations: [
-        trigger('children', [
-            state('collapsed', style({
-                height: '0px',
-                opacity: 0,
-                overflow: 'hidden',
-            })),
-            state('expanded', style({
-                height: '*',
-                opacity: 1,
-                overflow: 'visible',
-            })),
-            transition('collapsed <=> expanded', [
-                animate('300ms cubic-bezier(0.4, 0.0, 0.2, 1)'),
-            ]),
-        ]),
-    ],
-    standalone: false
+      .active-route-bg.active-route .layout-menuitem-text {
+        color: #e3f2fd !important;
+      }
+    `,
+  ],
+  templateUrl: './app.menuitem.component.html',
+  animations: [
+    trigger('children', [
+      state(
+        'collapsed',
+        style({
+          height: '0px',
+          opacity: 0,
+          overflow: 'hidden',
+        })
+      ),
+      state(
+        'expanded',
+        style({
+          height: '*',
+          opacity: 1,
+          overflow: 'visible',
+        })
+      ),
+      transition('collapsed <=> expanded', [
+        animate('300ms cubic-bezier(0.4, 0.0, 0.2, 1)'),
+      ]),
+    ]),
+  ],
+  standalone: false,
 })
 export class AppMenuitemComponent implements OnInit, OnDestroy {
   @Input() item: any;
@@ -275,7 +198,9 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
     const currentUrl = this.router.url;
     return this.item.subMenus.some((submenu: any) => {
-      const routeToCheck = submenu.routerLink ? submenu.routerLink[0] : submenu.menuUrl;
+      const routeToCheck = submenu.routerLink
+        ? submenu.routerLink[0]
+        : submenu.menuUrl;
       if (routeToCheck) {
         // Simple URL matching to avoid performance issues
         return currentUrl.startsWith(routeToCheck);
@@ -283,8 +208,6 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       return false;
     });
   }
-
-
 
   private triggerScrollToActive(): void {
     // Cancel any pending scroll animation
@@ -314,7 +237,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
         activeElement.scrollIntoView({
           behavior: 'smooth',
-          block: 'center'
+          block: 'center',
         });
         this.hasScrolled = true;
       } else {
@@ -324,7 +247,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
           if (retryElement && !this.isElementInViewport(retryElement)) {
             retryElement.scrollIntoView({
               behavior: 'smooth',
-              block: 'center'
+              block: 'center',
             });
             this.hasScrolled = true;
           }
@@ -344,8 +267,10 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       return (
         rect.top >= 0 &&
         rect.left >= 0 &&
-        rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
-        rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+        rect.bottom <=
+          (window.innerHeight || document.documentElement.clientHeight) &&
+        rect.right <=
+          (window.innerWidth || document.documentElement.clientWidth)
       );
     }
 
@@ -360,7 +285,8 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
   }
 
   private isCurrentRoute(element: HTMLAnchorElement): boolean {
-    const href = element.getAttribute('href') || element.getAttribute('routerLink');
+    const href =
+      element.getAttribute('href') || element.getAttribute('routerLink');
     if (!href) return false;
 
     const currentPath = this.router.url;
@@ -420,12 +346,6 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       ? 'expanded'
       : 'collapsed';
   }
-
-
-
-
-
-
 
   // Public method to trigger scroll from external components
   public scrollToActive(): void {
