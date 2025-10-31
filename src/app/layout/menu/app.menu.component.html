@@ -9,31 +9,13 @@
     <hr class="w-full mt-2" />
   </div> -->
 
-  <p-iconfield>
-    <p-inputicon styleClass="pi pi-search" />
-    <input type="text" pInputText [(ngModel)]="searchQuery"
-        (input)="filterMenuItems()"
-        placeholder="Search menu" 
-        class="p-inputtext-sm"/>
-  </p-iconfield>
-  <hr class="w-full mt-2" />
-
   <!-- Menu Items -->
-  <ng-container
-    *ngFor="let item of filteredMenuItems || userMenuModel || []; let i = index"
-    class="text-[14px]"
-  >
-    <li
-      app-menuitem
-      *ngIf="!item.separator"
-      [item]="item"
-      [index]="i"
-      [root]="true"
-      [ngClass]="{
+  <ng-container *ngFor="let item of filteredMenuItems || userMenuModel || []; let i = index"
+    class="text-sm">
+    <li app-menuitem class="mb-1" *ngIf="!item.separator" [item]="item" [index]="i" [root]="true" [ngClass]="{
         'search-highlight': layoutService.searchActive && item.isSearchResult
-      }"
-    >
-      <i class="{{ item.icon }}"></i>
+      }">
+      <i class="{{ item.icon }} !text-xs leading-none"></i>
     </li>
     <li *ngIf="item.separator" class="menu-separator"></li>
   </ng-container>
