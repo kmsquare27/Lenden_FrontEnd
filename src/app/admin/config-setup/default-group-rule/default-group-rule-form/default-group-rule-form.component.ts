@@ -22,7 +22,7 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
   isMerchant = false;
 
   // Dropdown options
-  userTypeOptions = USER_TYPE_LIST;
+  userTypeOptions: any[] = [];
   merchantCategories: any[] = [];
   merchantTypes: any[] = [];
   merchantSubtypes: any[] = [];
@@ -43,13 +43,34 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.userTypeOptions = USER_TYPE_LIST.map((u: any) => ({
+      label: u.label,
+      value: Number(u.value),
+    }));
+
     if (this.config.data?.rule) {
       this.isEditMode = true;
       this.originalRule = this.config.data.rule;
       this.ruleForm.patchValue(this.config.data.rule);
 
+      if (this.config.data?.rule?.userType) {
+        // Load groups for selected userType
+        this.ruleService.getGroupsByUserType(this.config.data.rule.userType)
+          .pipe(takeUntil(this.unsubscribe$))
+          .subscribe({
+            next: (res: any) => {
+              this.groups = res.data || [];
+              this.ruleForm.get('groupCode')?.patchValue(this.config.data.rule.groupCode);
+            },
+            error: () => {
+              // this.alertService.showErrorMessage('Failed to load groups');
+            },
+          });
+      }
+
       // If in edit mode and userType is merchant, load merchant-related dropdowns
       if (this.originalRule.userType === UserType.MERCHANT) {
+        this.isMerchant = true;
         this.loadMerchantDropdowns();
       }
     }
@@ -95,6 +116,9 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.merchantCategories = res.data || [];
+          if (this.isEditMode) {
+            this.ruleForm.get('merchantCategory')?.setValue(this.originalRule.merchantCategory || '');
+          }
         },
         error: () => {
           // this.alertService.showErrorMessage('Failed to load merchant categories');
@@ -107,6 +131,9 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.merchantTypes = res.data || [];
+          if (this.isEditMode) {
+            this.ruleForm.get('merchantTypeId')?.setValue(this.originalRule.merchantTypeId || '');
+          }
           this.isLoading = false;
         },
         error: () => {
@@ -122,6 +149,9 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.merchantSubtypes = res.data || [];
+          if (this.isEditMode) {
+            this.ruleForm.get('merchantSubtypeId')?.setValue(this.originalRule.merchantSubtypeId || '');
+          }
         },
         error: () => {
           // this.alertService.showErrorMessage('Failed to load merchant subtypes');
