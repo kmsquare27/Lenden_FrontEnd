@@ -15,8 +15,7 @@
         placeholder="Select user type"
         styleClass="w-full"
         appendTo="body"
-        [filter]="true"
-        [disabled]="isEditMode">
+        [filter]="true">
       </p-dropdown>
     </div>
 
@@ -34,7 +33,6 @@
         styleClass="w-full"
         appendTo="body"
         [filter]="true"
-        [disabled]="isEditMode"
         (onChange)="onUserChange($event.value)">
       </p-dropdown>
       <small class="p-error block mt-1" *ngIf="getFieldError('userId')">

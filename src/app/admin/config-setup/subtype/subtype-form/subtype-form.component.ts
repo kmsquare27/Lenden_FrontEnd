@@ -46,8 +46,8 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
       this.isEditMode = true;
       this.originalSubType = this.config.data.subType;
       this.subTypeForm.patchValue(this.config.data.subType);
-      this.subTypeForm.get('subTypeCode')?.disable();
-      this.subTypeForm.get('subTypeCode')?.updateValueAndValidity();
+      this.subTypeForm.get('subtypeCode')?.disable();
+      this.subTypeForm.get('subtypeCode')?.updateValueAndValidity();
     }
   }
 
@@ -181,8 +181,8 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
 
   private getFieldLabel(fieldName: string): string {
     const labels: { [key: string]: string } = {
-      subTypeName: 'Sub Type Name',
-      subTypeCode: 'Sub Type Code',
+      subtypeName: 'Sub Type Name',
+      subtypeCode: 'Sub Type Code',
       typeId: 'Type',
     };
     return labels[fieldName] || fieldName;

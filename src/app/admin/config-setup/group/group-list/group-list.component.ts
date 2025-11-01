@@ -9,6 +9,7 @@ import { GroupService } from '../group.service';
 import { GroupFormComponent } from '../group-form/group-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -25,6 +26,7 @@ export class GroupListComponent implements OnInit, OnDestroy {
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
   totalSize = 0;
+  userTypeOptions = USER_TYPE_LIST;
 
   unsubscribe$ = new Subject<void>();
   ref: DynamicDialogRef | undefined;

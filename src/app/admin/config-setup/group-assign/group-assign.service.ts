@@ -58,9 +58,9 @@ export class GroupAssignService {
    * Endpoint: /api/v1/groupListUserId/{userId}
    * Note: This endpoint is outside the charge-and-fee/groupAssign base, call absolute path.
    */
-  getGroupListByUserId(userId: string): Observable<any> {
-    return this.http.get<any>(`/api/v1/groupListUserId/${userId}`);
-  }
+  // getGroupListByUserId(userId: string): Observable<any> {
+  //   return this.http.get<any>(`/api/v1/groupListUserId/${userId}`);
+  // }
 
   delete(id: number): Observable<any> {
     return this.http.delete<any>(`${this.resourceUrl}/details/${id}`);

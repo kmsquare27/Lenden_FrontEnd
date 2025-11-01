@@ -74,4 +74,17 @@ export class TypeService {
     }
     return this.tempRequestService.makeRequest(payload);
   }
+
+  makeRequestDeleteType(id: number, data: any, displayData: any, remarksDetails: any): Observable<any> {
+      const payload = {
+        data,
+        displayData,
+        remarksDetails,
+        url: `/api/v1/user/merchant/type/${id}`,
+        actionType: ActionTypeEnum.DELETE,
+        featureCode: FeatureCodeEnum.DELETE_MERCHANT_TYPE,
+        remarks: 'Merchant type delete request.'
+      }
+      return this.tempRequestService.makeRequest(payload);
+    }
 }

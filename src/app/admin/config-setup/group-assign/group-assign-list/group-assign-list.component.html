@@ -32,20 +32,20 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td class="min-w-[150px]">
-          <app-tooltip-text [text]="assignment?.userId" [maxLength]="28"></app-tooltip-text>
+          <span [appTruncateCopy]="assignment?.userId" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="assignment?.groupCode" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[100px]">
-          <p-tag [value]="assignment?.active ? 'Active' : 'Inactive'"
+          <p-tag [value]="assignment?.active ? 'Active' : 'Inactive'" [rounded]="true"
             [severity]="assignment?.active ? 'success' : 'danger'"></p-tag>
         </td>
         <td class="min-w-[150px]">
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit"
               tooltipPosition="top"
-              class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
+              class="p-button-rounded p-button-secondary p-button-text p-button-raised leading-[0]"
               (click)="openEditDialog(assignment)"></button>
             <button pButton pRipple type="button" icon="pi pi-trash" pTooltip="Delete"
               tooltipPosition="top"
@@ -95,7 +95,7 @@
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="active">Status</label>
-        <p-dropdown id="active" [(ngModel)]="queryModel.active" [options]="statusOptions"
+        <p-dropdown id="active" [(ngModel)]="queryModel.active" [options]="statusOptions" styleClass="w-full"
           optionLabel="name" optionValue="value" placeholder="Select status" [showClear]="true">
         </p-dropdown>
       </div>
@@ -110,3 +110,5 @@
     </div>
   </ng-template>
 </p-overlayPanel>
+
+<p-confirmDialog></p-confirmDialog>

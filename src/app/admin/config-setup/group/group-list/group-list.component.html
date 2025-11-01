@@ -42,11 +42,11 @@
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit Group"
               tooltipPosition="top"
-              class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
+              class="p-button-rounded p-button-secondary p-button-sm p-button-text p-button-raised leading-[0]"
               (click)="openEditDialog(group)"></button>
             <button pButton pRipple type="button" icon="pi pi-trash" pTooltip="Delete"
               tooltipPosition="top"
-              class="p-button-rounded p-button-danger p-button-text p-button-raised leading-[0]"
+              class="p-button-rounded p-button-danger p-button-sm p-button-text p-button-raised leading-[0]"
               (click)="deleteGroup(group)"></button>
           </div>
         </td>
@@ -91,9 +91,19 @@
           [(ngModel)]="queryModel.groupName" />
       </div>
       <div class="flex flex-col w-full">
-        <label htmlFor="userType">User Type</label>
-        <input pInputText placeholder="User Type" id="userType" type="number"
-          [(ngModel)]="queryModel.userType" />
+        <label for="userType">
+          User Type
+        </label>
+        <p-dropdown
+          id="userType"
+          [(ngModel)]="queryModel.userType"
+          [options]="userTypeOptions"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select user type"
+          [showClear]="true"
+          styleClass="w-full"
+          appendTo="body"></p-dropdown>
       </div>
       <div class="flex gap-2 justify-end items-center text-right">
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
