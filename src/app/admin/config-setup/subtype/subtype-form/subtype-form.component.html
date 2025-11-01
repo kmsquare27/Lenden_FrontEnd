@@ -1,7 +1,7 @@
 <div class="p-2">
   <form [formGroup]="subTypeForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
     <div class="field">
-      <label for="typeId" class="block text-sm font-medium mb-2">
+      <label for="typeId" class="block text-sm font-semibold mb-2">
         Type <span class="text-red-500">*</span>
       </label>
       <p-dropdown
@@ -23,7 +23,7 @@
     </div>
 
     <div class="field">
-      <label for="subTypeName" class="block text-sm font-medium mb-2">
+      <label for="subTypeName" class="block text-sm font-semibold mb-2">
         Sub Type Name <span class="text-red-500">*</span>
       </label>
       <input pInputText id="subtypeName" formControlName="subtypeName"
@@ -35,7 +35,7 @@
     </div>
 
     <div class="field" *ngIf="isEditMode">
-      <label for="subtypeCode" class="block text-sm font-medium mb-2">
+      <label for="subtypeCode" class="block text-sm font-semibold mb-2">
         Sub Type Code
       </label>
       <input pInputText id="subtypeCode" formControlName="subtypeCode"

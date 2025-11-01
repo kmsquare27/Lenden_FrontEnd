@@ -2,7 +2,7 @@
   <form [formGroup]="groupAssignForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
     <!-- User Type Dropdown -->
     <div class="field">
-      <label for="userType" class="block text-sm font-medium mb-2">
+      <label for="userType" class="block text-sm font-semibold mb-2">
         User Type <span class="text-red-500">*</span>
       </label>
       <p-dropdown
@@ -20,7 +20,7 @@
     </div>
 
     <div class="field">
-      <label for="userId" class="block text-sm font-medium mb-2">
+      <label for="userId" class="block text-sm font-semibold mb-2">
         User ID <span class="text-red-500">*</span>
       </label>
       <p-dropdown
@@ -41,7 +41,7 @@
     </div>
 
     <div class="field">
-      <label for="groupCode" class="block text-sm font-medium mb-2">
+      <label for="groupCode" class="block text-sm font-semibold mb-2">
         Group <span class="text-red-500">*</span>
       </label>
       <p-dropdown
@@ -62,7 +62,7 @@
 
     <div class="field flex items-center gap-2">
       <p-checkbox formControlName="active" [binary]="true" inputId="active"></p-checkbox>
-      <label for="active" class="block text-sm font-medium">
+      <label for="active" class="block text-sm font-semibold">
         Active
       </label>
     </div>

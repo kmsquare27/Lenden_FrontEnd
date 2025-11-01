@@ -1,7 +1,7 @@
 <div class="p-2">
   <form [formGroup]="typeForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
     <div class="field">
-      <label for="typeName" class="block text-sm font-medium mb-2">
+      <label for="typeName" class="block text-sm font-semibold mb-2">
         Type Name <span class="text-red-500">*</span>
       </label>
       <input pInputText id="typeName" formControlName="typeName" placeholder="Enter type name"
@@ -13,7 +13,7 @@
     </div>
 
     <div class="field" *ngIf="isEditMode">
-      <label for="typeCode" class="block text-sm font-medium mb-2">
+      <label for="typeCode" class="block text-sm font-semibold mb-2">
         Type Code
       </label>
       <input pInputText id="typeCode" formControlName="typeCode" placeholder="Enter type code"

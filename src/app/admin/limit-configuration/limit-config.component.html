@@ -14,8 +14,9 @@
     </div>
   </section>
   <p-table [value]="limitList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [showCurrentPageReport]="true"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
         <th scope="col">SL</th>
@@ -51,14 +52,17 @@
         <td>{{ limit.userTypeName }}</td>
 
         <td class="text-center">
-          <div class="btn-wrapper">
-            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top"
+          <span pTooltip="View Details" tooltipPosition="top">
+            <p-button icon="pi pi-eye"
+              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised p-button-sm"
               [routerLink]="['./', 'details', limit.transactionConfigCode]"></p-button>
+          </span>
+
+          <span pTooltip="Edit" tooltipPosition="top">
             <p-button icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
-              tooltipPosition="top" [routerLink]="['./', 'edit', limit.transactionConfigCode]"></p-button>
-          </div>
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised p-button-sm"
+              [routerLink]="['./', 'edit', limit.transactionConfigCode]"></p-button>
+          </span>
         </td>
       </tr>
     </ng-template>
@@ -72,13 +76,14 @@
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="categoryCode">Transaction Title</label>
           <input pInputText placeholder="Filter by Transaction Title" id="categoryCode" type="text"
-            [(ngModel)]="queryModel.transactionTitle" (ngModelChange)="queryModel.transactionTitle = $event.trim()" />
+            [(ngModel)]="queryModel.transactionTitle"
+            (ngModelChange)="queryModel.transactionTitle = $event.trim()" />
         </div>
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="categoryCode">Category Code</label>
-          <input pInputText placeholder="Filter by Transaction Category Code" id="categoryCode" type="text"
-            [(ngModel)]="queryModel.transactionCategoryCode"
+          <input pInputText placeholder="Filter by Transaction Category Code" id="categoryCode"
+            type="text" [(ngModel)]="queryModel.transactionCategoryCode"
             (ngModelChange)="queryModel.transactionCategoryCode = $event.trim()" />
         </div>
 
@@ -96,15 +101,15 @@
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="categoryCode">Transaction Feature Code</label>
-          <input pInputText placeholder="Filter by Transaction Feature Code" id="categoryCode" type="text"
-            [(ngModel)]="queryModel.transactionFeatureCode"
+          <input pInputText placeholder="Filter by Transaction Feature Code" id="categoryCode"
+            type="text" [(ngModel)]="queryModel.transactionFeatureCode"
             (ngModelChange)="queryModel.transactionFeatureCode = $event.trim()" />
         </div>
 
         <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
           <label htmlFor="categoryCode">Transaction Configuration Code</label>
-          <input pInputText placeholder="Filter by Transaction Configuration Code" id="categoryCode" type="text"
-            [(ngModel)]="queryModel.transactionConfigCode"
+          <input pInputText placeholder="Filter by Transaction Configuration Code" id="categoryCode"
+            type="text" [(ngModel)]="queryModel.transactionConfigCode"
             (ngModelChange)="queryModel.transactionConfigCode = $event.trim()" />
         </div>
         <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
