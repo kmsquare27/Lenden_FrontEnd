@@ -365,7 +365,10 @@ const routes: Routes = [
       {
         path: 'transaction-monitor-dashboard',
         component: TransactionMonitorDashboardComponent,
-        data: { breadcrumb: 'Transaction Dashboard' },
+        data: {
+          breadcrumb: 'Transaction Dashboard',
+          breadcrumbParent: 'Transaction Configuration',
+        },
       },
       {
         path: 'promotion-banner',
