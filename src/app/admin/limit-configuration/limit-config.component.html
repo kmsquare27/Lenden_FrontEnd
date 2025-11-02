@@ -1,68 +1,82 @@
-<div class="card">
-  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="limit-list-header__title col-6 text-left">
+<div class="card p-3 pb-0 mb-0">
+  <section class="flex justify-between items-center mb-2">
+    <div class="text-left text-xl">
       <h3>Transaction Limit Configuration List</h3>
     </div>
-    <div class="limit-list-header__action col-6 text-right btn-wrapper">
-      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
-        <i class="pi pi-filter"></i> Filter
+    <div class="flex flex-col sm:flex-row gap-2 text-right">
+      <button pButton class="p-button-outlined p-button-sm" icon="pi pi-filter" label="Filter" type="button" (click)="op.toggle($event)">
       </button>
 
-      <button class="btn btn-primary" [routerLink]="['./create']">
-        <i class="uil-plus"></i> Create
+      <button pButton class="p-button-primary p-button-sm" icon="pi pi-plus" label="Create" [routerLink]="['./create']">
       </button>
     </div>
   </section>
-  <p-table [value]="limitList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
+
+  <!-- Data Table -->
+  <p-table [value]="isLoading ? [] : limitList" [lazy]="true" [lazyLoadOnInit]="false"
+    [loading]="isLoading" [showLoader]="false" (onLazyLoad)="loadData($event)" [paginator]="true"
     [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize" [showCurrentPageReport]="true"
+    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
       <tr>
-        <th scope="col">SL</th>
-        <th scope="col">Transaction Title</th>
-        <!-- <th scope="col">Configuration Code</th>
-        <th scope="col">Category Code</th>
-        <th scope="col">Feature Code</th>
-        <th scope="col">Group Code</th> -->
-        <th class='text-center' scope="col">Daily Limit</th>
-        <th class='text-center' scope="col">Mssthly Limit</th>
-        <th scope="col">UserType</th>
-        <th scope="col" class="text-center">Action</th>
+        <th>SL</th>
+        <th>Transaction Title</th>
+        <th class='text-center'>Daily Limit</th>
+        <th class='text-center'>Monthly Limit</th>
+        <th>UserType</th>
+        <th class="text-center">Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-limit>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td>{{ limit.transactionTitle }}</td>
-        <!-- <td>{{ limit.transactionConfigCode }}</td>
-        <td>
-          {{ limit.transactionCategoryName || limit.transactionCategoryCode }}
+        <td class="min-w-[200px]">
+          <app-tooltip-text [text]="limit?.transactionTitle" [maxLength]="35"></app-tooltip-text>
         </td>
-        <td>
-          {{ limit.transactionFeatureName || limit.transactionFeatureCode }}
-        </td>
-        <td>{{ limit.groupCode }}</td> -->
-        <td class='text-right'>
+        <td class='text-right min-w-[150px]'>
           {{ formatNumberWithFourDecimals(limit.dailyTransactionAmountLimit) }}
         </td>
-        <td class='text-right'>
+        <td class='text-right min-w-[150px]'>
           {{ formatNumberWithFourDecimals(limit.monthlyTransactionAmountLimit) }}
         </td>
-        <td>{{ limit.userTypeName }}</td>
+        <td class="min-w-[120px]">
+          <app-tooltip-text [text]="limit?.userTypeName" [maxLength]="20"></app-tooltip-text>
+        </td>
 
-        <td class="text-center">
-          <span pTooltip="View Details" tooltipPosition="top">
-            <p-button icon="pi pi-eye"
-              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised p-button-sm"
-              [routerLink]="['./', 'details', limit.transactionConfigCode]"></p-button>
-          </span>
+        <td class="min-w-[150px]">
+          <div class="flex justify-center items-center gap-2">
+            <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details" tooltipPosition="top"
+            class="p-button-rounded p-button-sm p-button-secondary p-button-text p-button-raised leading-[0]"
+            (click)="openDetailsDialog(limit)"></button>
 
-          <span pTooltip="Edit" tooltipPosition="top">
-            <p-button icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised p-button-sm"
-              [routerLink]="['./', 'edit', limit.transactionConfigCode]"></p-button>
-          </span>
+            <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit" tooltipPosition="top"
+            class="p-button-rounded p-button-sm p-button-secondary p-button-text p-button-raised leading-[0]"
+            [routerLink]="['./', 'edit', limit.transactionConfigCode]"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6">
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
+            emptyTitle="No Limit Configurations Found"
+            emptyMessage="There are currently no limit configurations available. Create your first configuration to get started.">
+          </app-empty-state>
         </td>
       </tr>
     </ng-template>
@@ -71,55 +85,38 @@
 
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="categoryCode">Transaction Title</label>
-          <input pInputText placeholder="Filter by Transaction Title" id="categoryCode" type="text"
-            [(ngModel)]="queryModel.transactionTitle"
-            (ngModelChange)="queryModel.transactionTitle = $event.trim()" />
-        </div>
+    <div class="flex flex-col gap-2 w-full">
+      <div class="flex flex-col w-full">
+        <label htmlFor="transactionTitle">Transaction Title</label>
+        <input pInputText placeholder="Filter by Transaction Title" id="transactionTitle" type="text" maxlength="100"
+          [(ngModel)]="queryModel.transactionTitle" class="p-inputtext-sm" />
+      </div>
 
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="categoryCode">Category Code</label>
-          <input pInputText placeholder="Filter by Transaction Category Code" id="categoryCode"
-            type="text" [(ngModel)]="queryModel.transactionCategoryCode"
-            (ngModelChange)="queryModel.transactionCategoryCode = $event.trim()" />
-        </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="categoryCode">Category Code</label>
+        <input pInputText placeholder="Filter by Category Code" id="categoryCode" type="text" maxlength="50"
+          [(ngModel)]="queryModel.transactionCategoryCode" class="p-inputtext-sm" />
+      </div>
 
-        <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="groupCode">Group Code</label>
-          <input
-            pInputText
-            placeholder="Filter by Group Code"
-            id="groupCode"
-            type="text"
-            [(ngModel)]="queryModel.groupCode"
-            (ngModelChange)="queryModel.groupCode = $event.trim()"
-          />
-        </div> -->
+      <div class="flex flex-col w-full">
+        <label htmlFor="featureCode">Transaction Feature Code</label>
+        <input pInputText placeholder="Filter by Feature Code" id="featureCode" type="text" maxlength="50"
+          [(ngModel)]="queryModel.transactionFeatureCode" class="p-inputtext-sm" />
+      </div>
 
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="categoryCode">Transaction Feature Code</label>
-          <input pInputText placeholder="Filter by Transaction Feature Code" id="categoryCode"
-            type="text" [(ngModel)]="queryModel.transactionFeatureCode"
-            (ngModelChange)="queryModel.transactionFeatureCode = $event.trim()" />
-        </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="configCode">Transaction Configuration Code</label>
+        <input pInputText placeholder="Filter by Configuration Code" id="configCode" type="text" maxlength="50"
+          [(ngModel)]="queryModel.transactionConfigCode" class="p-inputtext-sm" />
+      </div>
 
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="categoryCode">Transaction Configuration Code</label>
-          <input pInputText placeholder="Filter by Transaction Configuration Code" id="categoryCode"
-            type="text" [(ngModel)]="queryModel.transactionConfigCode"
-            (ngModelChange)="queryModel.transactionConfigCode = $event.trim()" />
-        </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-            Reset
-          </button>
-          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
-        </div>
+      <div class="flex gap-2 justify-end items-center text-right">
+        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
+          (click)="onReset(op, $event)">
+        </button>
+        <button pButton label="Apply" class="p-button-primary p-button-sm"
+          (click)="onFilter(op, $event)">
+        </button>
       </div>
     </div>
   </ng-template>
