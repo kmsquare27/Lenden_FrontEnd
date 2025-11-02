@@ -287,9 +287,29 @@ export class MerchantService {
     return this.tempRequestService.makeRequest(payload);
   }
 
-  getMerchantDetails(id: any) {
+  getMerchantBasicDetails() {
+    return this.http.get(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/list/details/basic?userType=' + UserType.MERCHANT
+      )}`,
+      {
+        observe: 'response',
+      }
+    );
+  }
+
+  getMerchantHeadOffice(): Observable<any> {
     const api = this.applicationConfigService.getEndpointFor(
-      `${this.resourceUrl}/details/id/${id}`,
+      'user/merchant-head-office',
+      '/api/',
+      'v1/'
+    );
+    return this.http.get(api);
+  }
+
+  getMerchantHeadBranchOffice(): Observable<any> {
+    const api = this.applicationConfigService.getEndpointFor(
+      'user/merchant-head-branch-office',
       '/api/',
       'v1/'
     );

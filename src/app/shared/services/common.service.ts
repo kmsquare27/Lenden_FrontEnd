@@ -9,6 +9,7 @@ import { AlertService } from './alert.service';
 import { FALLBACK_IMAGE_URL, IMAGE_BASE_URL } from '../common/common.constant';
 import * as saveAs from 'file-saver';
 import { startOfDay, endOfDay, formatISO } from 'date-fns';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 @Injectable({
   providedIn: 'root',
@@ -164,7 +165,8 @@ export class CommonService {
   }
 
   getUserList(query: any): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor(`user/kyc-list/all`);
+    const api =
+      this.applicationConfigService.getEndpointFor(`user/kyc-list/all`);
     let url = `${api}?${this.toQueryString(query)}`;
     return this.http.get<any>(url);
   }
@@ -188,10 +190,16 @@ export class CommonService {
    * @param fallbackName - Fallback filename if none found in headers
    * @param mimeType - Optional MIME type override
    */
-  downloadFromResponse(response: HttpResponse<Blob>, fallbackName?: string, mimeType?: string): void {
+  downloadFromResponse(
+    response: HttpResponse<Blob>,
+    fallbackName?: string,
+    mimeType?: string
+  ): void {
     if (response.body) {
       const fileInfo = this.extractFileInfoFromResponse(response, fallbackName);
-      const blob = mimeType ? new Blob([response.body], { type: mimeType }) : response.body;
+      const blob = mimeType
+        ? new Blob([response.body], { type: mimeType })
+        : response.body;
       saveAs(blob, fileInfo.fileName);
     }
   }
@@ -211,7 +219,11 @@ export class CommonService {
    * @param fileName - The filename for the download
    * @param mimeType - The MIME type (default: 'text/plain')
    */
-  downloadFromText(content: string, fileName: string, mimeType: string = 'text/plain'): void {
+  downloadFromText(
+    content: string,
+    fileName: string,
+    mimeType: string = 'text/plain'
+  ): void {
     const blob = new Blob([content], { type: mimeType });
     saveAs(blob, fileName);
   }
@@ -223,7 +235,7 @@ export class CommonService {
    */
   downloadExcelFile(blob: Blob, fileName: string): void {
     const file = new File([blob], fileName + '.xlsx', {
-      type: 'application/vnd.ms-excel'
+      type: 'application/vnd.ms-excel',
     });
     saveAs(file);
   }
@@ -249,14 +261,19 @@ export class CommonService {
    * @param fallbackName - Fallback filename if none found
    * @returns Object with fileName and extension
    */
-  private extractFileInfoFromResponse(response: HttpResponse<Blob>, fallbackName?: string): { fileName: string; extension: string } {
+  private extractFileInfoFromResponse(
+    response: HttpResponse<Blob>,
+    fallbackName?: string
+  ): { fileName: string; extension: string } {
     let fileName = fallbackName || 'download';
     let extension = 'FILE';
 
     // Try to get filename from Content-Disposition header
     const contentDisposition = response.headers.get('Content-Disposition');
     if (contentDisposition) {
-      const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(contentDisposition);
+      const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(
+        contentDisposition
+      );
       if (matches && matches[1]) {
         fileName = matches[1].replace(/['"]/g, '');
       }
@@ -315,14 +332,18 @@ export class CommonService {
         default:
           return formatISO(formattedDate); // Returns full "2025-09-23T00:00:00.000Z"
       }
-        } catch (error) {
+    } catch (error) {
       console.log('Error formatting date to ISO:', error);
       return '';
-        }
-      }
+    }
+  }
 
-      getFallbackImageUrl(): string {
-        return FALLBACK_IMAGE_URL; // Path to your placeholder image
-      }
+  getFallbackImageUrl(): string {
+    return FALLBACK_IMAGE_URL; // Path to your placeholder image
+  }
 
+  getUserTypeNameById(userTypeId: string): string {
+    const userType = USER_TYPE_LIST.find((ut) => ut.value === userTypeId);
+    return userType ? userType.label : '--';
+  }
 }

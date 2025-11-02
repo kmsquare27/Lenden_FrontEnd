@@ -19,10 +19,6 @@ import { BulkBanglaQrCodeService } from '../bulk-bangla-qr-code.service';
 })
 export class BulkQrListComponent implements OnInit {
   qrDataList: QrData[] = [];
-  singleQRData = {
-    merchantNumber: '',
-    amount: null as number | null,
-  };
   qrForm!: FormGroup;
 
   constructor(

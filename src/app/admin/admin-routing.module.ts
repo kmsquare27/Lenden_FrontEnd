@@ -262,6 +262,14 @@ const routes: Routes = [
         data: { breadcrumb: null, breadcrumbParent: 'Merchant Portal Config' },
       },
       {
+        path: 'config-setup',
+        loadChildren: () =>
+          import('./config-setup/config-setup.module').then(
+            (m) => m.ConfigSetupModule
+          ),
+        data: { breadcrumb: 'Config Setup' },
+      },
+      {
         path: 'rate-card',
         loadChildren: () =>
           import('./rate-card/rate-card.module').then((m) => m.RateCardModule),
@@ -467,7 +475,7 @@ const routes: Routes = [
           ).then((m) => m.CustomerCareManagementModule),
         data: {
           breadcrumb: 'Customer Care Management',
-          breadcrumbParent: 'Home',
+          breadcrumbParent: 'Customer Support',
         },
       },
       {
@@ -543,6 +551,14 @@ const routes: Routes = [
             './bangla-qr/bulk-bangla-qr-code/bulk-bangla-qr-code.module'
           ).then((m) => m.BulkBanglaQrCodeModule),
         data: { breadcrumb: null, breadcrumbParent: 'Bangla QR' },
+      },
+      {
+        path: 'generate-qr',
+        loadChildren: () =>
+          import('./qr/generate-qr/generate-qr.module').then(
+            (m) => m.GenerateQrModule
+          ),
+        data: { breadcrumb: null, breadcrumbParent: 'Generate QR' },
       },
       {
         path: 'bangla-qr-charge-fee-config',

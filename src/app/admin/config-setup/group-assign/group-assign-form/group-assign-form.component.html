@@ -1,0 +1,79 @@
+<div class="p-2">
+  <form [formGroup]="groupAssignForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
+    <!-- User Type Dropdown -->
+    <div class="field">
+      <label for="userType" class="block text-sm font-semibold mb-2">
+        User Type <span class="text-red-500">*</span>
+      </label>
+      <p-dropdown
+        id="userType"
+        [options]="userTypes"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="selectedUserType"
+        (onChange)="onUserTypeChange($event.value)"
+        placeholder="Select user type"
+        styleClass="w-full"
+        appendTo="body"
+        [filter]="true">
+      </p-dropdown>
+    </div>
+
+    <div class="field">
+      <label for="userId" class="block text-sm font-semibold mb-2">
+        User ID <span class="text-red-500">*</span>
+      </label>
+      <p-dropdown
+        id="userId"
+        [options]="users"
+        optionLabel="label"
+        optionValue="value"
+        formControlName="userId"
+        placeholder="Select user"
+        styleClass="w-full"
+        appendTo="body"
+        [filter]="true"
+        (onChange)="onUserChange($event.value)">
+      </p-dropdown>
+      <small class="p-error block mt-1" *ngIf="getFieldError('userId')">
+        {{ getFieldError('userId') }}
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="groupCode" class="block text-sm font-semibold mb-2">
+        Group <span class="text-red-500">*</span>
+      </label>
+      <p-dropdown
+        id="groupCode"
+        [options]="groups"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        formControlName="groupCode"
+        placeholder="Select group"
+        styleClass="w-full"
+        [filter]="true">
+      </p-dropdown>
+      <small class="p-error block mt-1" *ngIf="getFieldError('groupCode')">
+        {{ getFieldError('groupCode') }}
+      </small>
+    </div>
+
+    <div class="field flex items-center gap-2">
+      <p-checkbox formControlName="active" [binary]="true" inputId="active"></p-checkbox>
+      <label for="active" class="block text-sm font-semibold">
+        Active
+      </label>
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary"
+        (click)="onCancel()" [disabled]="isSubmitting"></button>
+      <button pButton type="submit"
+        [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
+        class="p-button-primary" [disabled]="groupAssignForm.invalid || isSubmitting"
+        [loading]="isSubmitting"></button>
+    </div>
+  </form>
+</div>

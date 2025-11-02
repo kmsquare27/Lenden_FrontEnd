@@ -1,0 +1,160 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
+import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { Subject, takeUntil } from 'rxjs';
+import { IDefaultGroupRuleFilter } from '../default-group-rule.model';
+import { DefaultGroupRuleService } from '../default-group-rule.service';
+import { DefaultGroupRuleFormComponent } from '../default-group-rule-form/default-group-rule-form.component';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+const ITEMS_PER_PAGE = 100;
+
+@Component({
+  selector: 'app-default-group-rule-list',
+  templateUrl: './default-group-rule-list.component.html',
+})
+export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
+  queryModel: IDefaultGroupRuleFilter = new IDefaultGroupRuleFilter(0, ITEMS_PER_PAGE);
+  ruleList: any[] = [];
+  isLoading = false;
+  predicate = 'id';
+  ascending = true;
+  itemsPerPage = ITEMS_PER_PAGE;
+  totalItems = 0;
+  totalSize = 0;
+
+  unsubscribe$ = new Subject<void>();
+  ref: DynamicDialogRef | undefined;
+
+  constructor(
+    public router: Router,
+    private alertService: AlertService,
+    private commonService: CommonService,
+    private ruleService: DefaultGroupRuleService,
+    private dialogService: DialogService,
+    private confirmationService: ConfirmationService
+  ) {}
+
+  ngOnInit(): void {
+    this.getList();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+
+    if (this.ref) {
+      this.ref.close();
+    }
+  }
+
+  protected getList() {
+    this.isLoading = true;
+
+    const apiQuery = { ...this.queryModel };
+
+    this.ruleService
+      .query(apiQuery)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.isLoading = false;
+          this.queryModel.pageNumber = res.data.currentPage - 1;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.ruleList = res.data.data || [];
+        },
+        error: (err: any) => {
+          this.isLoading = false;
+          this.alertService.showErrorMessage('Failed to load default group rules');
+        },
+      });
+  }
+
+  protected loadData(event: LazyLoadEvent) {
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+    this.getList();
+  }
+
+  protected onFilter(op: OverlayPanel, event: Event) {
+    if (
+      this.queryModel.userType ||
+      this.queryModel.groupCode ||
+      this.queryModel.merchantTypeId
+    ) {
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = ITEMS_PER_PAGE;
+      this.getList();
+      op.hide();
+    }
+  }
+
+  protected onReset(op: OverlayPanel, event: Event) {
+    this.queryModel = new IDefaultGroupRuleFilter(0, ITEMS_PER_PAGE);
+    this.getList();
+    op.hide();
+  }
+
+  deleteRule(rule: any) {
+    this.confirmationService.confirm({
+      message: `Are you sure you want to delete this default group rule?`,
+      header: 'Delete Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.ruleService
+          .delete(rule.id)
+          .pipe(takeUntil(this.unsubscribe$))
+          .subscribe({
+            next: (res: any) => {
+              this.alertService.showSuccessMessage('Default group rule deleted successfully');
+              this.getList();
+            },
+            error: (err: any) => {
+              this.alertService.showErrorMessage('Failed to delete default group rule');
+            },
+          });
+      }
+    });
+  }
+
+  openCreateDialog() {
+    this.ref = this.dialogService.open(DefaultGroupRuleFormComponent, {
+      header: 'Create New Default Group Rule',
+      width: '600px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: false,
+      data: {}
+    });
+
+    this.ref.onClose.subscribe((result: any) => {
+      if (result) {
+        this.getList();
+      }
+    });
+  }
+
+  openEditDialog(rule: any) {
+    this.ref = this.dialogService.open(DefaultGroupRuleFormComponent, {
+      header: 'Edit Default Group Rule',
+      width: '600px',
+      contentStyle: { overflow: 'auto' },
+      baseZIndex: 10000,
+      maximizable: false,
+      data: {
+        rule
+      }
+    });
+
+    this.ref.onClose.subscribe((result: any) => {
+      if (result) {
+        this.getList();
+      }
+    });
+  }
+}

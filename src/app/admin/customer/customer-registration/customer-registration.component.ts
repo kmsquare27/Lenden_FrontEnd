@@ -12,7 +12,7 @@ import moment from 'moment';
 import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
-import { lastValueFrom, merge, Subject } from 'rxjs';
+import { lastValueFrom, merge, Subject, forkJoin, of } from 'rxjs';
 import {
   debounceTime,
   distinctUntilChanged,
@@ -20,6 +20,7 @@ import {
   take,
   takeUntil,
   tap,
+  catchError,
 } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import {
@@ -35,6 +36,9 @@ import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerDetailsService } from '../customer-details/customer-details.service';
 import { CustomerService } from '../customer.service';
+// import { CategoryService } from '../../config-setup/category/category.service';
+// import { TypeService } from '../../config-setup/type/type.service';
+// import { SubTypeService } from '../../config-setup/subtype/subtype.service';
 interface DropdownOption {
   label: string;
   value: string;
@@ -91,6 +95,12 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   permanentThanaOptions: DropdownOption[] = [];
   presentPostOfficeOptions: DropdownOption[] = [];
   permanentPostOfficeOptions: DropdownOption[] = [];
+
+  // Category, Type, SubType dropdown options
+  categoryOptions: any[] = [];
+  typeOptions: any[] = [];
+  subTypeOptions: any[] = [];
+
   dropdownOptions: any = {
     GENDER: [],
     OCCUPATION: [],
@@ -140,7 +150,10 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     private router: Router,
     private commonService: CommonService,
     private route: ActivatedRoute,
-    private customerDetails: CustomerDetailsService
+    private customerDetails: CustomerDetailsService,
+    // private categoryService: CategoryService,
+    // private typeService: TypeService,
+    // private subTypeService: SubTypeService
   ) {}
 
   ngOnInit(): void {
@@ -170,6 +183,9 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
+      // category: ['', Validators.required],
+      // type: ['', Validators.required],
+      // subType: ['', Validators.required],
       // sourceOfIncome: ['', Validators.required],
       nid: [
         '',
@@ -204,10 +220,104 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private loadInitialData(): void {
-    this.loadDistricts();
-    Object.keys(this.dropdownOptions).forEach((type) =>
-      this.fetchDropdownOptions(type)
-    );
+    // Load all initial data in parallel using forkJoin
+    this.loadAllDataParallel();
+  }
+
+  private loadAllDataParallel(): void {
+    const dataRequests = {
+      districts: this.addressService.getDistricts().pipe(
+        catchError((error) => {
+          console.error('Failed to load districts:', error);
+          return of({ data: [] }); // Return empty array on error
+        })
+      ),
+      // categories: this.categoryService.list().pipe(
+      //   catchError((error) => {
+      //     console.error('Failed to load categories:', error);
+      //     return of({ body: { data: [] } }); // Return empty array on error
+      //   })
+      // ),
+      // types: this.typeService.list().pipe(
+      //   catchError((error) => {
+      //     console.error('Failed to load types:', error);
+      //     return of({ body: { data: [] } }); // Return empty array on error
+      //   })
+      // ),
+      // subTypes: this.subTypeService.list().pipe(
+      //   catchError((error) => {
+      //     console.error('Failed to load sub types:', error);
+      //     return of({ body: { data: [] } }); // Return empty array on error
+      //   })
+      // ),
+      ...Object.keys(this.dropdownOptions).reduce((acc, type) => {
+        acc[type] = this.dropdownservice.getDropdownData(type).pipe(
+          catchError((error) => {
+            console.error(`Failed to load ${type}:`, error);
+            return of({ data: [] }); // Return empty array on error
+          })
+        );
+        return acc;
+      }, {} as any)
+    };
+
+    forkJoin(dataRequests)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (results: any) => {
+          // Process districts
+          if (Array.isArray(results.districts?.data)) {
+            this.districtOptions = results.districts.data.map((district: District) => ({
+              label: district.district,
+              value: district.district,
+            }));
+          } else {
+            console.warn('Districts data format is not as expected:', results.districts);
+            this.districtOptions = [];
+          }
+
+          // // Process categories
+          // if (results.categories?.data) {
+          //   this.categoryOptions = results.categories.data.map((category: any) => ({
+          //     label: category.categoryName,
+          //     value: category.categoryCode,
+          //     ...category
+          //   }));
+          // }
+
+          // // Process types
+          // if (results.types?.data) {
+          //   this.typeOptions = results.types.data.map((type: any) => ({
+          //     label: type.typeName,
+          //     value: type.typeCode,
+          //     ...type
+          //   }));
+          // }
+
+          // // Process sub types
+          // if (results.subTypes?.data) {
+          //   this.subTypeOptions = results.subTypes.data.map((subType: any) => ({
+          //     label: subType.subtypeName,
+          //     value: subType.subtypeCode,
+          //     ...subType
+          //   }));
+          // }
+
+          // Process other dropdown options (GENDER, OCCUPATION, etc.)
+          Object.keys(this.dropdownOptions).forEach((type) => {
+            if (results[type]?.data) {
+              this.dropdownOptions[type] = results[type].data;
+            }
+          });
+        },
+        error: (error) => {
+          console.error('Error loading initial data:', error);
+          // this.alertService.showWarningMessage(
+          //   'Some initial data failed to load',
+          //   'ERROR'
+          // );
+        }
+      });
   }
 
   private loadCustomerData(mobile: string): void {
@@ -496,29 +606,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
-  loadDistricts(): void {
-    this.addressService.getDistricts().subscribe({
-      next: (response: any) => {
-        if (Array.isArray(response?.data)) {
-          this.districtOptions = response.data.map((district: District) => ({
-            label: district.district,
-            value: district.district,
-          }));
-        } else {
-          this.alertService.showWarningMessage(
-            'Failed to load districts',
-            'ERROR'
-          );
-        }
-      },
-      error: (error) => {
-        this.alertService.showWarningMessage(
-          'Failed to load districts',
-          'ERROR'
-        );
-      },
-    });
-  }
+
 
   onPresentDistrictChange(): void {
     const district = this.basicInfoForm.get('presentDistrict')?.value;
@@ -546,22 +634,6 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     if (!thana) return;
 
     this.loadPostOffices('permanent', thana);
-  }
-
-  fetchDropdownOptions(dropdownType: string): void {
-    this.dropdownservice.getDropdownData(dropdownType).subscribe({
-      next: (response: any) => {
-        if (response?.data) {
-          this.dropdownOptions[dropdownType] = response.data;
-        }
-      },
-      error: (error) => {
-        this.alertService.showWarningMessage(
-          `Failed to load ${dropdownType.toLowerCase()} options`,
-          'ERROR'
-        );
-      },
-    });
   }
 
   onAttachmentFileChange(event: any, fieldName: string): void {
