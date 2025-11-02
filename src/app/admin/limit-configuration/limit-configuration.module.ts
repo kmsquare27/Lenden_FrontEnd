@@ -6,6 +6,8 @@ import { LimitConfigDetailsComponent } from './limit-config-details/limit-config
 import { LimitConfigRoutingModule } from './limit-config-routing.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DialogService } from 'primeng/dynamicdialog';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 
 
@@ -20,7 +22,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     LimitConfigRoutingModule,
     UIComponentModule,
     ReactiveFormsModule,
-    FormsModule
-  ]
+    FormsModule,
+    SharedModule
+  ],
+  providers: [DialogService]
 })
 export class LimitConfigurationModule { }

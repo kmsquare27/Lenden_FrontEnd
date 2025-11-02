@@ -9,7 +9,7 @@ const routes:Routes = [
   {path:'', component: LimitConfigComponent},
   {path:'create', component: LimitConfigFormComponent},
   {path:'edit/:id', component: LimitConfigFormComponent},
-  {path:'details/:id', component: LimitConfigDetailsComponent},
+  // {path:'details/:id', component: LimitConfigDetailsComponent},
 ]
 
 
