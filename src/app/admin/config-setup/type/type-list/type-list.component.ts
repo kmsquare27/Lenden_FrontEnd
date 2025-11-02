@@ -10,6 +10,7 @@ import { TypeFormComponent } from '../type-form/type-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { format, addDays } from 'date-fns';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -113,20 +114,27 @@ export class TypeListComponent implements OnInit, OnDestroy {
   }
 
   deleteType(type: any) {
+    const displayData = JSON.stringify(type);
+    const remarksDetails = `Type Name: ${type.typeName}`;
     this.confirmationService.confirm({
       message: `Are you sure you want to delete type "${type.typeName}"?`,
       header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
+      icon: 'pi pi-exclamation-triangle text-danger',
+      acceptButtonStyleClass: 'p-button-danger p-button-sm',
+      rejectButtonStyleClass: 'p-button-outlined p-button-secondary p-button-sm',
       accept: () => {
-        // Use id if available, otherwise use typeCode as identifier
-        const identifier = type.id || type.typeCode;
+        const identifier = type.id;
         this.typeService
-          .delete(identifier)
+          .makeRequestDeleteType(identifier, null, displayData, remarksDetails)
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
-              this.alertService.showSuccessMessage('Type deleted successfully');
-              this.getList();
+              if (res && res.body && res.body.responseCode  === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+                this.alertService.showSuccessMessage('Type deleted successfully');
+                this.getList();
+              } else {
+                this.alertService.showErrorMessage(res.body.responseMessage || 'Failed to delete type');
+              }
             },
             error: (err: any) => {
               this.alertService.showErrorMessage('Failed to delete type');

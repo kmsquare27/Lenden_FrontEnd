@@ -2,7 +2,7 @@
   <form [formGroup]="ruleForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
     <!-- User Type Dropdown -->
     <div class="field">
-      <label for="userType" class="block text-sm font-medium mb-2">
+      <label for="userType" class="block text-sm font-semibold mb-2">
         User Type <span class="text-red-500">*</span>
       </label>
       <p-dropdown
@@ -24,7 +24,7 @@
 
     <!-- Merchant Category Dropdown (Show only for merchant userType) -->
     <div class="field" *ngIf="isMerchant">
-      <label for="merchantCategory" class="block text-sm font-medium mb-2">
+      <label for="merchantCategory" class="block text-sm font-semibold mb-2">
         Merchant Category
         <span class="text-red-500">*</span>
       </label>
@@ -47,7 +47,7 @@
 
     <!-- Merchant Type Dropdown (Show only for merchant userType) -->
     <div class="field" *ngIf="isMerchant">
-      <label for="merchantTypeId" class="block text-sm font-medium mb-2">
+      <label for="merchantTypeId" class="block text-sm font-semibold mb-2">
         Merchant Type
         <span class="text-red-500">*</span>
       </label>
@@ -70,7 +70,7 @@
 
     <!-- Merchant Subtype Dropdown (Show only for merchant userType) -->
     <div class="field" *ngIf="isMerchant">
-      <label for="merchantSubtypeId" class="block text-sm font-medium mb-2">
+      <label for="merchantSubtypeId" class="block text-sm font-semibold mb-2">
         Merchant Subtype
         <span class="text-red-500">*</span>
       </label>
@@ -93,7 +93,7 @@
 
     <!-- Group Code Dropdown -->
     <div class="field">
-      <label for="groupCode" class="block text-sm font-medium mb-2">
+      <label for="groupCode" class="block text-sm font-semibold mb-2">
         Group <span class="text-red-500">*</span>
       </label>
       <p-dropdown
@@ -115,7 +115,7 @@
 
     <!-- Specificity
     <div class="field">
-      <label for="specificity" class="block text-sm font-medium mb-2">
+      <label for="specificity" class="block text-sm font-semibold mb-2">
         Specificity <span class="text-red-500">*</span>
       </label>
       <input pInputText id="specificity" formControlName="specificity" placeholder="Enter specificity"
@@ -129,7 +129,7 @@
 
     Priority
     <div class="field">
-      <label for="priority" class="block text-sm font-medium mb-2">
+      <label for="priority" class="block text-sm font-semibold mb-2">
         Priority
       </label>
       <input pInputText id="priority" formControlName="priority" placeholder="Enter priority"

@@ -54,18 +54,22 @@ export class TransactionAmountChargeSlabListComponent {
 
   ngOnInit(): void {
     this.getConfigSelectors();
+    this.getList();
   }
 
   protected getList() {
+    this.isLoading = true;
     this.transactionAmountChargeSlabService.query(this.queryModel).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.data.currentPage;
         this.queryModel.pageSize = res.data.pageSize;
         this.totalSize = res.data.totalItems;
         this.transactionAmountChargeSlabs = [...res.data.data];
+        this.isLoading = false;
       },
       error: (err: any) => {
         this.alertService.showErrorMessage(err);
+        this.isLoading = false;
       },
     });
   }
@@ -108,5 +112,12 @@ export class TransactionAmountChargeSlabListComponent {
 
     this.getList();
     op.hide();
+  }
+
+  protected hasActiveFilters(): boolean {
+    return !!(
+      this.queryModel.transactionFeatureCode ||
+      this.queryModel.userType
+    );
   }
 }

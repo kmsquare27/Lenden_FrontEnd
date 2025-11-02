@@ -1,7 +1,7 @@
 <div class="p-2">
   <form [formGroup]="groupForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
     <div class="field">
-      <label for="groupName" class="block text-sm font-medium mb-2">
+      <label for="groupName" class="block text-sm font-semibold mb-2">
         Group Name <span class="text-red-500">*</span>
       </label>
       <input pInputText id="groupName" formControlName="groupName" placeholder="Enter group name"
@@ -13,7 +13,7 @@
     </div>
 
     <div class="field" *ngIf="isEditMode">
-      <label for="groupCode" class="block text-sm font-medium mb-2">
+      <label for="groupCode" class="block text-sm font-semibold mb-2">
         Group Code
       </label>
       <input pInputText id="groupCode" formControlName="groupCode" placeholder="Enter group code"
@@ -21,7 +21,7 @@
     </div>
 
     <div class="field">
-      <label for="userType" class="block text-sm font-medium mb-2">
+      <label for="userType" class="block text-sm font-semibold mb-2">
         User Type <span class="text-red-500">*</span>
       </label>
       <p-dropdown

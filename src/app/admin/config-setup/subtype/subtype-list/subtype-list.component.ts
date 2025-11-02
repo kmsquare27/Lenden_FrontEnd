@@ -168,4 +168,12 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
     op.hide();
   }
 
+  protected hasActiveFilters(): boolean {
+    return !!(
+      this.queryModel.subtypeName ||
+      this.queryModel.subtypeCode ||
+      this.queryModel.typeId
+    );
+  }
+
 }

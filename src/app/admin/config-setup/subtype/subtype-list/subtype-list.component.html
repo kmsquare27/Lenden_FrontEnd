@@ -44,9 +44,8 @@
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit Sub Type"
               tooltipPosition="top"
-              class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
+              class="p-button-rounded p-button-sm p-button-secondary p-button-text p-button-raised leading-[0]"
               (click)="openEditDialog(subType)"></button>
-
           </div>
         </td>
       </tr>
@@ -82,17 +81,17 @@
       <div class="flex flex-col w-full">
         <label htmlFor="subtypeName">Sub Type Name</label>
         <input pInputText placeholder="Sub Type Name" id="subtypeName" type="text" maxlength="100"
-          [(ngModel)]="queryModel.subtypeName" />
+          [(ngModel)]="queryModel.subtypeName" class="p-inputtext-sm" />
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="subtypeCode">Sub Type Code</label>
         <input pInputText placeholder="Sub Type Code" id="subtypeCode" type="text" maxlength="50"
-          [(ngModel)]="queryModel.subtypeCode" />
+          [(ngModel)]="queryModel.subtypeCode" class="p-inputtext-sm" />
       </div>
 
       <div class="flex flex-col w-full">
         <label htmlFor="typeId">Type</label>
-        <p-dropdown id="typeId" [options]="typesList" optionLabel="typeName" optionValue="id"
+        <p-dropdown id="typeId" [options]="typesList" optionLabel="typeName" optionValue="id" styleClass="w-full p-dropdown-sm"
           placeholder="Select Type" styleClass="w-full" [(ngModel)]="queryModel.typeId" [showClear]="true">
         </p-dropdown>
       </div>

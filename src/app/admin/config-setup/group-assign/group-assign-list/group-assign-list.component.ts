@@ -9,6 +9,7 @@ import { GroupAssignService } from '../group-assign.service';
 import { GroupAssignFormComponent } from '../group-assign-form/group-assign-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -109,15 +110,21 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
     this.confirmationService.confirm({
       message: `Are you sure you want to delete this group assignment?`,
       header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
+      icon: 'pi pi-exclamation-triangle text-danger',
+      acceptButtonStyleClass: 'p-button-danger p-button-sm',
+      rejectButtonStyleClass: 'p-button-outlined p-button-secondary p-button-sm',
       accept: () => {
         this.groupAssignService
           .delete(groupAssign.id)
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
-              this.alertService.showSuccessMessage('Group assignment deleted successfully');
-              this.getList();
+              if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+                this.alertService.showSuccessMessage('Group assignment deleted successfully');
+                this.getList();
+              } else {
+                this.alertService.showErrorMessage(res.body.responseMessage || 'Failed to delete group assignment');
+              }
             },
             error: (err: any) => {
               this.alertService.showErrorMessage('Failed to delete group assignment');
@@ -145,6 +152,8 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
   }
 
   openEditDialog(groupAssign: any) {
+    console.log(groupAssign);
+
     this.ref = this.dialogService.open(GroupAssignFormComponent, {
       header: 'Edit Group Assignment',
       width: '600px',

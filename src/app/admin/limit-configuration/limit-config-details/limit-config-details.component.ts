@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { LimitConfigModel } from '../limit-config.model';
-import { LimitConfigService } from '../limit-config.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
@@ -12,23 +11,32 @@ import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.const
 export class LimitConfigDetailsComponent implements OnInit{
   limitDetails : LimitConfigModel | null = null;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-  constructor(private activatedRoute : ActivatedRoute, private route: Router, private limitConfigService: LimitConfigService) {}
+  isLoading: boolean = false;
+
+  constructor(
+    public ref: DynamicDialogRef,
+    public config: DynamicDialogConfig
+  ) {}
 
   ngOnInit(): void {
-    const id = this.activatedRoute?.snapshot?.params['id']
-    if (id) {
-      this.getLimitDetails(id);
+    if (this.config?.data?.limitDetails) {
+      this.limitDetails = this.config?.data?.limitDetails;
     }
   }
 
-  getLimitDetails(id:string) {
-     this.limitConfigService.getLimintconfigDetails(id).subscribe({
-      next: (res:any) => {
-        this.limitDetails = res.data;
-      },
-      error: (err:any) => {
 
-      }
-     })
+  formatDateTime(date: any): string {
+    if (!date) return '-';
+    return new Date(date).toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  closeDialog() {
+    this.ref.close();
   }
 }
