@@ -1,61 +1,116 @@
-<div class="col-12">
-  <div class="card" *ngIf="limitDetails">
-    <div class="card-title">
-      <h3>Limit Configuration Details</h3>
+<div *ngIf="limitDetails" >
+  <!-- Header -->
+  <div class="flex items-center mb-4 pb-2 border-b">
+    <div class="flex-1">
+      <h4 class="text-lg font-semibold text-gray-900">{{ limitDetails.transactionTitle || '--' }}</h4>
+      <p class="text-sm text-gray-500">{{ limitDetails.transactionConfigCode || '--' }}</p>
     </div>
-    <div class="col-12">
-      <div class="p-fluid p-formgrid grid">
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="firstname">Transaction Title</h5>
-          <p>{{ limitDetails.transactionTitle }}</p>
-        </div>
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="lastname">Transaction Category Code</h5>
-          <p>{{ limitDetails.transactionCategoryCode }}</p>
-        </div>
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="username">Transaction Configuration Code</h5>
-          <p>{{ limitDetails.transactionConfigCode }}</p>
-        </div>
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="email">Transaction Feature Code</h5>
-          <p>{{ limitDetails.transactionFeatureCode }}</p>
-        </div>
-        
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="email">Group Code</h5>
-          <p>{{ limitDetails.groupCode }}</p>
-        </div>
+  </div>
 
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="role">Cool Down Period</h5>
-          <p>{{ limitDetails.coolDownPeriodInMinute + "min" }}</p>
+  <!-- Information Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-2">
+    <div class="space-y-4">
+      <div class="device-info-item">
+        <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Title</label>
+        <p class="text-gray-900">{{ limitDetails.transactionTitle || '-' }}</p>
+      </div>
+
+      <div class="device-info-item">
+        <label class="block text-sm font-medium text-gray-500 mb-1">Group Code</label>
+        <p class="text-gray-900">{{ limitDetails.groupCode || '-' }}</p>
+      </div>
+
+      <div class="device-info-item">
+        <label class="block text-sm font-medium text-gray-500 mb-1">Cool Down Period</label>
+        <p class="text-gray-900">{{ limitDetails.coolDownPeriodInMinute ? limitDetails.coolDownPeriodInMinute + ' min' : '-' }}</p>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      <div class="device-info-item">
+        <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Category Code</label>
+        <p class="text-gray-900">{{ limitDetails.transactionCategoryCode || '-' }}</p>
+      </div>
+
+      <div class="device-info-item">
+        <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Configuration Code</label>
+        <p class="text-gray-900">{{ limitDetails.transactionConfigCode || '-' }}</p>
+      </div>
+
+      <div class="device-info-item">
+        <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Feature Code</label>
+        <p class="text-gray-900">{{ limitDetails.transactionFeatureCode || '-' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Limit Information Grid - Enhanced Visibility -->
+  <div class="mt-6 px-2">
+    <h5 class="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
+      <i class="pi pi-chart-line text-primary"></i>
+      Transaction Limits
+    </h5>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Daily Limits Card -->
+      <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4 shadow-sm">
+        <h6 class="text-sm font-semibold text-blue-900 mb-3 flex items-center gap-2">
+          <i class="pi pi-calendar text-blue-600"></i>
+          Daily Limits
+        </h6>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-blue-700 mb-1">Amount Limit</label>
+            <p class="text-lg font-bold text-blue-900">{{ formatNumberWithFourDecimals(limitDetails.dailyTransactionAmountLimit) }}</p>
+          </div>
+          <div class="border-t border-blue-200 pt-2">
+            <label class="block text-xs font-medium text-blue-700 mb-1">Count Limit</label>
+            <p class="text-lg font-bold text-blue-900">{{ limitDetails.dailyTransactionCountLimit }}</p>
+          </div>
         </div>
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="isActive">Daily Transaction Amount Limit</h5>
-          <p>{{ formatNumberWithFourDecimals(limitDetails.dailyTransactionAmountLimit) }}</p>
+      </div>
+
+      <!-- Monthly Limits Card -->
+      <div class="bg-purple-50 border-l-4 border-purple-500 rounded-lg p-4 shadow-sm">
+        <h6 class="text-sm font-semibold text-purple-900 mb-3 flex items-center gap-2">
+          <i class="pi pi-calendar-plus text-purple-600"></i>
+          Monthly Limits
+        </h6>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-purple-700 mb-1">Amount Limit</label>
+            <p class="text-lg font-bold text-purple-900">{{ formatNumberWithFourDecimals(limitDetails.monthlyTransactionAmountLimit) }}</p>
+          </div>
+          <div class="border-t border-purple-200 pt-2">
+            <label class="block text-xs font-medium text-purple-700 mb-1">Count Limit</label>
+            <p class="text-lg font-bold text-purple-900">{{ limitDetails.monthlyTransactionCountLimit }}</p>
+          </div>
         </div>
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="isActive">Daily Transaction Count Limit</h5>
-          <p>{{ formatNumberWithFourDecimals(limitDetails.dailyTransactionCountLimit) }}</p>
-        </div>
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="isActive">Monthly Transaction Amount Limit</h5>
-          <p>{{ formatNumberWithFourDecimals(limitDetails.monthlyTransactionAmountLimit) }}</p>
-        </div>
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="isActive">Monthly Transaction Count Limit</h5>
-          <p>{{ formatNumberWithFourDecimals(limitDetails.monthlyTransactionCountLimit) }}</p>
-        </div>
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="isActive">Per Transaction Maximum Limit</h5>
-          <p>{{ formatNumberWithFourDecimals(limitDetails.perTransactionMaximumLimit) }}</p>
-        </div>
-        <div class="field m-3 col-lg-6 col-md-12 col-sm-12">
-          <h5 htmlFor="isActive">Per Transaction Minimum Limit</h5>
-          <p>{{ formatNumberWithFourDecimals(limitDetails.perTransactionMinimumLimit) }}</p>
+      </div>
+
+      <!-- Per Transaction Limits Card -->
+      <div class="bg-green-50 border-l-4 border-green-500 rounded-lg p-4 shadow-sm md:col-span-2">
+        <h6 class="text-sm font-semibold text-green-900 mb-3 flex items-center gap-2">
+          <i class="pi pi-dollar text-green-600"></i>
+          Per Transaction Limits
+        </h6>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-green-700 mb-1">Minimum Limit</label>
+            <p class="text-lg font-bold text-green-900">{{ formatNumberWithFourDecimals(limitDetails.perTransactionMinimumLimit) }}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-green-700 mb-1">Maximum Limit</label>
+            <p class="text-lg font-bold text-green-900">{{ formatNumberWithFourDecimals(limitDetails.perTransactionMaximumLimit) }}</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
+
 </div>
+
+<div *ngIf="!limitDetails" class="text-center py-8">
+  <p class="text-gray-500">No details available</p>
+</div>
+
