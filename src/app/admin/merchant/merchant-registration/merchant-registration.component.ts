@@ -169,12 +169,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initializeForms();
     this.loadInitialData();
-
-    const mobile = this.activatedRoute.snapshot.params['mobile'];
-    if (mobile) {
-      this.isEditMode = true;
-      this.loadMerchantData(mobile);
-    }
   }
 
   // private setAttachmentValidators(required: boolean): void {
@@ -439,6 +433,12 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
               );
             }
           });
+
+          const mobile = this.activatedRoute.snapshot.params['mobile'];
+          if (mobile) {
+            this.isEditMode = true;
+            this.loadMerchantData(mobile);
+          }
         },
         error: (error) => {
           console.error('Error loading initial data:', error);
@@ -588,6 +588,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         opt.label === merchantData.basicInformation?.occupation ||
         opt.value === merchantData.basicInformation?.occupation
     );
+
     const businessTypeOption = this.dropdownOptions.BUSINESS_TYPE.find(
       (opt: DropdownOption) =>
         opt.label === merchantData.userDetails?.typeOfBusiness ||
@@ -601,9 +602,9 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       fullName: merchantData.ekycData?.fullName || '',
       occupation: occupationOption?.value || null,
       gender: genderOption || null,
-      category: merchantData.userDetails?.category || null,
-      type: merchantData.userDetails?.type || null,
-      subType: merchantData.userDetails?.subType || null,
+      category: merchantData.userDetails?.merchantCategory || null,
+      type: merchantData.userDetails?.merchantTypeId || null,
+      subType: merchantData.userDetails?.merchantSubtypeId || null,
       headOffice: merchantData.userDetails?.headOffice || null,
       branchOffice: merchantData.userDetails?.branchOffice || null,
       nid: merchantData.ekycData?.nid || '',
@@ -620,18 +621,23 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         label: merchantData.ekycData.presentDistrict,
         value: merchantData.ekycData.presentDistrict,
       };
+
       this.basicInfoForm.patchValue({
         presentDistrict: presentDistrictValue,
       });
+
       await this.loadThanas('present', presentDistrictValue.value);
+
       if (merchantData.ekycData?.presentThana) {
         this.basicInfoForm.patchValue({
           presentThana: merchantData.ekycData.presentThana,
         });
+
         await this.loadPostOffices(
           'present',
           merchantData.ekycData.presentThana
         );
+
         if (merchantData.ekycData?.presentPostalCode) {
           const matchingPostalOption = this.presentPostOfficeOptions.find(
             (option) => option.value === merchantData.ekycData.presentPostalCode
@@ -650,14 +656,17 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         label: merchantData.ekycData.permanentDistrict,
         value: merchantData.ekycData.permanentDistrict,
       };
+
       this.basicInfoForm.patchValue({
         permanentDistrict: permanentDistrictValue,
       });
+
       await this.loadThanas('permanent', permanentDistrictValue.value);
       if (merchantData.ekycData?.permanentThana) {
         this.basicInfoForm.patchValue({
           permanentThana: merchantData.ekycData.permanentThana,
         });
+
         await this.loadPostOffices(
           'permanent',
           merchantData.ekycData.permanentThana
@@ -750,21 +759,25 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         merchantData.ekycData.nidFrontImageData
       );
     }
+
     if (merchantData.ekycData?.nidBackImageData) {
       this.imagePreview['nidBack'] = this.getImageUrl(
         merchantData.ekycData.nidBackImageData
       );
     }
+
     if (merchantData.userDetails?.tradeLicenseAttachment) {
       this.imagePreview['tradeLicense'] = this.getImageUrl(
         merchantData.userDetails.tradeLicenseAttachment
       );
     }
+
     if (merchantData.ekycData?.liveSelfieImageData) {
       this.imagePreview['picture'] = this.getImageUrl(
         merchantData.ekycData.liveSelfieImageData
       );
     }
+
     if (merchantData.ekycData?.signatureImageData) {
       this.imagePreview['signature'] = this.getImageUrl(
         merchantData.ekycData.signatureImageData
@@ -1030,8 +1043,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       });
     }
   }
-
-
 
   onPresentDistrictChange() {
     const district = this.basicInfoForm.get('presentDistrict')?.value;
@@ -1306,7 +1317,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         .subscribe(() => {
           this.checkForChanges();
         });
-    } else {
     }
   }
 
@@ -1323,6 +1333,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     );
     this.hasChanges = Object.keys(changedProperties).length > 0;
   }
+
   private getChangedFields(originalData: any, currentData: any): any {
     const changes: any = {};
 
@@ -1716,6 +1727,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     return changes;
   }
+
   prepareRequestPayload(): any {
     const formValue = this.registrationForm.value;
 
@@ -1737,9 +1749,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       organizationName: formValue.businessInfo.businessName || null,
       businessName: formValue.businessInfo.businessName || null,
       typeOfBusiness: formValue.businessInfo.businessType || null,
-      category: formValue.basicInfo.category || null,
-      type: formValue.basicInfo.type || null,
-      subType: formValue.basicInfo.subType || null,
       merchantCategory: formValue.basicInfo.category || null,
       merchantTypeId: formValue.basicInfo.type || null,
       merchantSubtypeId: formValue.basicInfo.subType || null,

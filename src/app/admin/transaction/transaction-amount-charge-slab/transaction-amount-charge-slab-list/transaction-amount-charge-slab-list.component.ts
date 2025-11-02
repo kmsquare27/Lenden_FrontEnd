@@ -13,6 +13,7 @@ import {
 import { TransactionAmountChargeSlabService } from '../transaction-amount-charge-slab.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { UserType } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-transaction-amount-charge-slab-list',
@@ -61,11 +62,16 @@ export class TransactionAmountChargeSlabListComponent {
     this.isLoading = true;
     this.transactionAmountChargeSlabService.query(this.queryModel).subscribe({
       next: (res: any) => {
-        this.queryModel.pageNumber = res.data.currentPage;
-        this.queryModel.pageSize = res.data.pageSize;
-        this.totalSize = res.data.totalItems;
-        this.transactionAmountChargeSlabs = [...res.data.data];
         this.isLoading = false;
+        if (res && res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.transactionAmountChargeSlabs = [...res.data.data];
+        }
+        else {
+          this.alertService.showErrorMessage(res?.responseMessage || 'Failed to load transaction amount charge slabs.')
+        }
       },
       error: (err: any) => {
         this.alertService.showErrorMessage(err);

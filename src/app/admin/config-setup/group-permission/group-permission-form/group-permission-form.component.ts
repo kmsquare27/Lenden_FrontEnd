@@ -239,7 +239,7 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
                 ? 'Group permissions updated successfully'
                 : 'Group permissions created successfully';
               this.alertService.showSuccessMessage(message);
-              this.router.navigate(['/admin/config-setup/group-permission']);
+              this.router.navigate(['/admin/config-setup/group-feature-permission']);
               return;
             }
 

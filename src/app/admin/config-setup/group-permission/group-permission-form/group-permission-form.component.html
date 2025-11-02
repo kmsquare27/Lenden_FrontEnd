@@ -62,9 +62,9 @@
         <input pInputText type="text" [(ngModel)]="searchTerm" placeholder="Search feature..." class="w-56">
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" [formGroup]="permissionForm">
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4" [formGroup]="permissionForm">
         <div *ngFor="let feature of filteredFeatures; let filteredIndex = index"
-          class="border border-gray-200 rounded-lg p-4 flex justify-between items-center hover:shadow-sm transition"
+          class="border border-gray-200 rounded-lg p-2 flex justify-between items-center hover:shadow-sm transition"
           [formGroup]="getFeatureFormGroup(getActualFeatureIndex(feature))">
           <div class="flex-1">
             <app-tooltip-text [text]="feature.transactionFeatureName" [maxLength]="20"></app-tooltip-text>
