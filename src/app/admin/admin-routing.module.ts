@@ -5,6 +5,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { AdminHomeComponent } from './admin-home.component';
 import { ServerErrorComponent } from '../core/server-error/server-error.component';
 import { NotFoundComponent } from '../core/not-found/not-found.component';
+import { TransactionMonitorDashboardComponent } from './transaction/transaction-monitor/transaction-monitor-dashboard/transaction-monitor-dashboard.component';
 
 const routes: Routes = [
   {
@@ -360,6 +361,11 @@ const routes: Routes = [
           breadcrumb: null,
           breadcrumbParent: 'Transaction Configuration',
         },
+      },
+      {
+        path: 'transaction-monitor-dashboard',
+        component: TransactionMonitorDashboardComponent,
+        data: { breadcrumb: 'Transaction Dashboard' },
       },
       {
         path: 'promotion-banner',
