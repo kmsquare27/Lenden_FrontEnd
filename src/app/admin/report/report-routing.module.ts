@@ -16,6 +16,7 @@ import { NescoDetailBillReportComponent } from './nesco-detail-bill-report/nesco
 import { DpdcDetailBillReportComponent } from './dpdc-detail-bill-report/dpdc-detail-bill-report.component';
 import { BPDBDetailBillRportComponent } from './bpdb-detail-bill-rport/bpdb-detail-bill-rport.component'; 
 import { NLIDetailsBillReportComponent } from './nli-details-bill-report/nli-details-bill-report.component';
+import { DynamicBillReportComponent } from './dynamic-bill-report/dynamic-bill-report.component';
 const routes: Routes = [
   {
     path: 'balance/:userType',
@@ -83,6 +84,22 @@ const routes: Routes = [
   {
     path: 'nli-detail-bill',
     component: NLIDetailsBillReportComponent,
+  },
+  {
+    path: 'pran-detail-bill',
+    component: DynamicBillReportComponent,
+    data: { 
+      reportCode: 'R-PRAN-BILL-DETAILS-REPORT',
+      reportTitle: 'PRAN Bill Details Report'
+    }
+  },
+  {
+    path: 'catv-detail-bill',
+    component: DynamicBillReportComponent,
+    data: { 
+      reportCode: 'R-CATV-BILL-DETAILS-REPORT',
+      reportTitle: 'CATV Bill Details Report'
+    }
   }
 ];
 
