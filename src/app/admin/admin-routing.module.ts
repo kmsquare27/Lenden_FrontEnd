@@ -8,6 +8,7 @@ import { ServerErrorComponent } from '../core/server-error/server-error.componen
 import { CustomerCareManagmentModule } from './customer-care-managment/customer-care-managment.module';
 import { Breadcrumb } from 'primeng/breadcrumb';
 import { NotFoundComponent } from '../core/not-found/not-found.component';
+import { TransactionMonitorDashboardComponent } from './transaction/transaction-monitor/transaction-monitor-dashboard/transaction-monitor-dashboard.component';
 
 const routes: Routes = [
   {
@@ -333,6 +334,11 @@ const routes: Routes = [
             './transaction/transaction-monitor/transaction-monitor.module'
           ).then((m) => m.TransactionMonitorModule),
         data: { breadcrumb: 'Customer Transaction' },
+      },
+      {
+        path: 'transaction-monitor-dashboard',
+        component: TransactionMonitorDashboardComponent,
+        data: { breadcrumb: 'Transaction Dashboard' },
       },
       {
         path: 'promotion-banner',

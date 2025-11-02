@@ -7,14 +7,9 @@ import { TransactionDetailsComponent } from './transaction-details/transaction-d
 
 const routes: Routes = [
   {
-    path: 'users/transaction-history',
+    path: '',
     component: TransactionListComponent,
     data: { breadcrumb: 'History' },
-  },
-  {
-    path: 'dashboard',
-    component: TransactionMonitorDashboardComponent,
-    data: { breadcrumb: 'Dashboard' },
   },
   {
     path: 'details/:id',
