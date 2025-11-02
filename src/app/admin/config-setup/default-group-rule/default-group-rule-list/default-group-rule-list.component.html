@@ -23,9 +23,10 @@
       <tr>
         <th>SL</th>
         <th>User Type</th>
-        <th>Category</th>
+        <!-- <th>Category</th>-->
         <th>Group Name</th>
         <th>Group Code</th>
+        <th>Logic Flow</th>
         <th>Specificity</th>
         <th>Priority</th>
         <th class="text-center">Action</th>
@@ -35,12 +36,15 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td class="min-w-[120px]">{{ rule?.userTypeName || '--' }}</td>
-        <td class="min-w-[120px]">{{ rule?.categoryName || '--' }}</td>
+        <!-- <td class="min-w-[120px]">{{ rule?.categoryName || '--' }}</td> -->
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="rule?.groupName" [truncateLength]="30"></span>
         </td>
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="rule?.groupCode" [truncateLength]="20"></span>
+        </td>
+        <td class="min-w-[100px]">
+          <app-tooltip-text [text]="rule?.logicFlow"></app-tooltip-text>
         </td>
         <td class="min-w-[100px]">{{ rule?.specificity }}</td>
         <td class="min-w-[100px]">{{ rule?.priority }}</td>
