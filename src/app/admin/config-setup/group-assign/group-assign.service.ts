@@ -91,4 +91,17 @@ export class GroupAssignService {
     }
     return this.tempRequestService.makeRequest(payload);
   }
+
+  makeRequestDeleteGroupAssign(id: number, data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/charge-and-fee/groupAssign/details/${id}`,
+      actionType: ActionTypeEnum.DELETE,
+      featureCode: FeatureCodeEnum.DELETE_GROUP_ASSIGNMENT,
+      remarks: 'Group assignment delete request.'
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
 }

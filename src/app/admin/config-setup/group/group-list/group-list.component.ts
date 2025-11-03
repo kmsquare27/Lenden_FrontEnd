@@ -111,6 +111,8 @@ export class GroupListComponent implements OnInit, OnDestroy {
   }
 
   deleteGroup(group: any) {
+    const displayData = JSON.stringify(group);
+    const remarksDetails = `Group Name: ${group.groupName}`;
     this.confirmationService.confirm({
       message: `Are you sure you want to delete group "${group.groupName}"?`,
       header: 'Delete Confirmation',
@@ -118,13 +120,14 @@ export class GroupListComponent implements OnInit, OnDestroy {
       acceptButtonStyleClass: 'p-button-danger p-button-sm',
       rejectButtonStyleClass: 'p-button-outlined p-button-secondary p-button-sm',
       accept: () => {
+        const identifier = group.id;
         this.groupService
-          .delete(group.id)
+          .makeRequestDeleteGroup(identifier, null, displayData, remarksDetails)
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
               if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-                this.alertService.showSuccessMessage('Group deleted successfully');
+                this.alertService.showSuccessMessage('Group delete request submitted successfully');
                 this.getList();
               } else {
                 this.alertService.showErrorMessage(res.body.responseMessage || 'Failed to delete group');

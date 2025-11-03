@@ -102,6 +102,8 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
   }
 
   deleteRule(rule: any) {
+    const displayData = JSON.stringify(rule);
+    const remarksDetails = `User Type: ${rule.userType}, Group: ${rule.groupName || rule.groupCode}`;
     this.confirmationService.confirm({
       message: `Are you sure you want to delete this default group rule?`,
       header: 'Delete Confirmation',
@@ -109,13 +111,14 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
       acceptButtonStyleClass: 'p-button-danger p-button-sm',
       rejectButtonStyleClass: 'p-button-outlined p-button-secondary p-button-sm',
       accept: () => {
+        const identifier = rule.id;
         this.ruleService
-          .delete(rule.id)
+          .makeRequestDeleteRule(identifier, null, displayData, remarksDetails)
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
               if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-                this.alertService.showSuccessMessage('Default group rule deleted successfully');
+                this.alertService.showSuccessMessage('Default group rule delete request submitted successfully');
                 this.getList();
               } else {
                 this.alertService.showErrorMessage(res.body.responseMessage || 'Failed to delete default group rule');
