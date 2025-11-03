@@ -32,7 +32,7 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td class="min-w-[120px]">
-          <span [appTruncateCopy]="group?.groupCode" [truncateLength]="20"></span>
+          <span class="font-semibold" [appTruncateCopy]="group?.groupCode" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="group?.groupName" [maxLength]="28"></app-tooltip-text>

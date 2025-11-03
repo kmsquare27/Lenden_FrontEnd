@@ -13,6 +13,7 @@ export interface IGroupPermission {
   groupName?: string;
   userType: number;
   userTypeName?: string;
+  hasPermission?: boolean;
   features?: ITransactionFeature[];
   createdDate?: Date;
   updatedDate?: Date;
@@ -25,8 +26,10 @@ export interface IGroupPermissionMatrix {
 }
 
 export class IGroupPermissionFilter extends QueryModel {
-  group?: string;
+  groupName?: string;
+  groupCode?: string;
   userType?: number;
+  hasPermission?: boolean;
   fromDate?: Date;
   toDate?: Date;
 }

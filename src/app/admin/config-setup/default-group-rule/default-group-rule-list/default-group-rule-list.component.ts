@@ -10,6 +10,7 @@ import { DefaultGroupRuleFormComponent } from '../default-group-rule-form/defaul
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -26,6 +27,7 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
   totalSize = 0;
+  userTypeFilterOptions: Array<{ label: string; value: number }> = [];
 
   unsubscribe$ = new Subject<void>();
   ref: DynamicDialogRef | undefined;
@@ -40,6 +42,11 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.userTypeFilterOptions = USER_TYPE_LIST.map((u: any) => ({
+      label: u.label,
+      value: Number(u.value),
+    }));
+
     this.getList();
   }
 
@@ -86,7 +93,9 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
     if (
       this.queryModel.userType ||
       this.queryModel.groupCode ||
-      this.queryModel.merchantTypeId
+      this.queryModel.groupName ||
+      (this.queryModel.specificity || this.queryModel.specificity == 0) ||
+      (this.queryModel.priority || this.queryModel.priority == 0)
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;

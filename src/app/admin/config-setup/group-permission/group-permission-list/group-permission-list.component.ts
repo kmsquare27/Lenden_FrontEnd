@@ -22,6 +22,10 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
   totalSize = 0;
+  statusOptions = [
+    { name: 'Allowed', value: true },
+    { name: 'Denied', value: false },
+  ];
 
   userTypeFilterOptions: Array<{ label: string; value: number }> = [];
 
@@ -80,7 +84,7 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.queryModel.group || this.queryModel.userType) {
+    if (this.queryModel.groupName || this.queryModel.groupCode || this.queryModel.userType || this.queryModel.hasPermission !== undefined) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
