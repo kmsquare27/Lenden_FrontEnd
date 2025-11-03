@@ -73,7 +73,7 @@ export class GroupAssignService {
       remarksDetails,
       url: `/api/v1/charge-and-fee/groupAssign/save`,
       actionType: ActionTypeEnum.POST,
-      featureCode: FeatureCodeEnum.ADD_GROUP,
+      featureCode: FeatureCodeEnum.CREATE_GROUP_ASSIGNMENT,
       remarks: 'New group assignment creation.'
     }
     return this.tempRequestService.makeRequest(payload);
@@ -86,7 +86,7 @@ export class GroupAssignService {
       remarksDetails,
       url: `/api/v1/charge-and-fee/groupAssign/update`,
       actionType: ActionTypeEnum.POST,
-      featureCode: FeatureCodeEnum.EDIT_GROUP,
+      featureCode: FeatureCodeEnum.UPDATE_GROUP_ASSIGNMENT,
       remarks: 'Group assignment update.'
     }
     return this.tempRequestService.makeRequest(payload);

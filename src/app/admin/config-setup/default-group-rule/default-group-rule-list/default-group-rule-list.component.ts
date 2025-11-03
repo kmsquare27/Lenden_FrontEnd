@@ -9,6 +9,7 @@ import { DefaultGroupRuleService } from '../default-group-rule.service';
 import { DefaultGroupRuleFormComponent } from '../default-group-rule-form/default-group-rule-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -104,15 +105,21 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
     this.confirmationService.confirm({
       message: `Are you sure you want to delete this default group rule?`,
       header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
+      icon: 'pi pi-exclamation-triangle text-danger',
+      acceptButtonStyleClass: 'p-button-danger p-button-sm',
+      rejectButtonStyleClass: 'p-button-outlined p-button-secondary p-button-sm',
       accept: () => {
         this.ruleService
           .delete(rule.id)
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
-              this.alertService.showSuccessMessage('Default group rule deleted successfully');
-              this.getList();
+              if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+                this.alertService.showSuccessMessage('Default group rule deleted successfully');
+                this.getList();
+              } else {
+                this.alertService.showErrorMessage(res.body.responseMessage || 'Failed to delete default group rule');
+              }
             },
             error: (err: any) => {
               this.alertService.showErrorMessage('Failed to delete default group rule');

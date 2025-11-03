@@ -152,8 +152,6 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
   }
 
   openEditDialog(groupAssign: any) {
-    console.log(groupAssign);
-
     this.ref = this.dialogService.open(GroupAssignFormComponent, {
       header: 'Edit Group Assignment',
       width: '600px',
