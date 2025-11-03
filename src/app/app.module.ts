@@ -33,7 +33,6 @@ import { GlobalErrorHandler } from './core/util/global-error-handler';
 // PrimeNG imports
 import { providePrimeNG } from 'primeng/config';
 import { MessageService } from 'primeng/api';
-import { DialogService } from 'primeng/dynamicdialog';
 import Aura from '@primeng/themes/aura';
 import { localeEn } from './shared/locale/en';
 
@@ -92,13 +91,9 @@ import { localeEn } from './shared/locale/en';
         menu: 1000,
         tooltip: 1200,
       },
-      overlayOptions: {
-        autoZIndex: true,
-        appendTo: 'body',
-      },
     }),
     MessageService,
-    DialogService,
   ],
 })
 export class AppModule {}
+

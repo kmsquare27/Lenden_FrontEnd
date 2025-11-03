@@ -9,7 +9,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
     selector: 'app-maker-checker-request-details',
     templateUrl: './maker-checker-request-details.component.html',
     styleUrls: ['./maker-checker-request-details.component.scss'],
-    standalone: false
+    standalone: false,
 })
 export class MakerCheckerRequestDetailsComponent {
   requestDetails: any;
@@ -31,29 +31,10 @@ export class MakerCheckerRequestDetailsComponent {
     private tempRequestService: TempRequestService
   ) {}
 
-  // ngOnInit() {
-  //   this.requestDetails = this.dialogConfig.data;
-  //   this.payload = JSON.parse(this.requestDetails?.displayData);
-  //   if (this.dialogConfig.data?.fromShowDetails) {
-  //     this.hideButtons = true;
-  //   }
-
-  //   if (this.payload && Array.isArray(this.payload)) {
-  //     for (const item of this.payload) {
-  //       if (item.menuResponses && Array.isArray(item.menuResponses)) {
-  //         this.payload = this.flattenArray(this.payload);
-  //       }
-  //     }
-  //   }
-
-  //   this.dataKeys = Object.keys(this.payload);
-  //   if (this.payload[0].name && this.payload[0].amount && this.payload[0].type)
-  //     this.monthend_process = true;
-  // }
-
   ngOnInit() {
     this.requestDetails = this.dialogConfig.data;
-
+    console.log(this.dialogConfig.data);
+    
     // Parse the displayData which contains our payload
     // this.payload = JSON.parse(this.requestDetails?.displayData);
 

@@ -2,13 +2,11 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { TableLazyLoadEvent } from 'primeng/table';
-import { DynamicDialogRef } from 'primeng/dynamicdialog';
-import { OverlayPanel } from 'primeng/overlaypanel';
+import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { DynamicDialogService } from 'src/app/shared/services/dynamic-dialog.service';
 import {
   IMakerCheckerRequest,
   IMakerCheckerRequestFilter,
@@ -17,12 +15,12 @@ import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-de
 import { RemarksDetailsComponent } from '../remarks-details/remarks-details.component';
 import { Popover } from 'primeng/popover';
 import { addDays, isAfter } from 'date-fns';
+import { DynamicDialogService } from 'src/app/shared/services/dynamic-dialog.service';
 
 @Component({
   selector: 'app-maker-checker-reject-list',
   templateUrl: './maker-checker-reject-list.component.html',
   styleUrls: ['./maker-checker-reject-list.component.scss'],
-  providers: [DynamicDialogRef],
   standalone: false,
 })
 export class MakerCheckerRejectListComponent {

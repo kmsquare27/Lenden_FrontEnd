@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { DialogService, DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 
 /**
  * Wrapper service for PrimeNG DynamicDialog with guaranteed global defaults
@@ -14,6 +14,7 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
  * - maximizable: true (maximize/minimize button)
  * - breakpoints: { '960px': '75vw', '640px': '90vw' } (responsive)
  * - styleClass: 'custom-dynamic-dialog' (custom styling)
+ * - appendTo: 'body' (ensures dialog is appended to body)
  * 
  * Usage:
  * constructor(private dynamicDialogService: DynamicDialogService) {}
@@ -34,11 +35,12 @@ export class DynamicDialogService {
    * Global defaults for all dynamic dialogs
    * These are explicitly merged to ensure they always apply
    */
-  private readonly GLOBAL_DEFAULTS = {
+  private readonly GLOBAL_DEFAULTS: Partial<DynamicDialogConfig> = {
     closable: true,
     dismissableMask: true,
     modal: true,
     maximizable: true,
+    appendTo: 'body',
     breakpoints: { '960px': '75vw', '640px': '90vw' },
     styleClass: 'custom-dynamic-dialog',
   };
@@ -57,13 +59,13 @@ export class DynamicDialogService {
    *   width: '60%'
    * });
    */
-  open<T = any>(component: any, options: any = {}): DynamicDialogRef<T> {
+  open<T = any>(component: any, options: Partial<DynamicDialogConfig> = {}): DynamicDialogRef<T> {
     // ✅ Explicitly merge global defaults with provided options
     // User-provided options take precedence over global defaults
-    const mergedOptions = {
+    const mergedOptions: DynamicDialogConfig = {
       ...this.GLOBAL_DEFAULTS,
       ...options,
-    };
+    } as DynamicDialogConfig;
 
     return this.dialogService.open(component, mergedOptions);
   }
