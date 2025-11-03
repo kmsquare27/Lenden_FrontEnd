@@ -126,4 +126,14 @@ export class TransactionAmountChargeSlabListComponent {
       this.queryModel.userType
     );
   }
+
+  navigateToEdit(amountChargeSlab: any): void {
+    this.router.navigate(['./edit', amountChargeSlab.transactionFeatureCode], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        senderGroupCode: amountChargeSlab.senderGroupCode,
+        receiverGroupCode: amountChargeSlab.receiverGroupCode
+      }
+    });
+  }
 }

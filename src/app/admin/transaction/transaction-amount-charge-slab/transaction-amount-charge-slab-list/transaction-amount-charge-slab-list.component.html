@@ -45,7 +45,7 @@
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit" tooltipPosition="top"
               class="p-button-rounded p-button-sm p-button-secondary p-button-text p-button-raised leading-[0]"
-              [routerLink]="['./edit', amountChargeSlab.transactionFeatureCode]"></button>
+              (click)="navigateToEdit(amountChargeSlab)"></button>
           </div>
         </td>
       </tr>

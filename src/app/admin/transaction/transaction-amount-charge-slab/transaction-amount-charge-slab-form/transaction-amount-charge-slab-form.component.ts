@@ -254,6 +254,11 @@ export class TransactionAmountChargeSlabFormComponent {
     this.activatedRoute.paramMap.pipe(
       switchMap((params) => {
         const transactionFeatureCode = params.get('transactionFeatureCode');
+        const senderGroup = this.activatedRoute.snapshot.queryParams['senderGroupCode'] || null;
+        let receiverGroup = this.activatedRoute.snapshot.queryParams['receiverGroupCode'] || null;
+        if (receiverGroup && receiverGroup.toLowerCase() == 'default') {
+          receiverGroup = '';
+        }
 
         if (transactionFeatureCode) {
           this.isEditMode = true;
@@ -262,7 +267,11 @@ export class TransactionAmountChargeSlabFormComponent {
           return this.loadFeatureCodeOptionsAsync(true).pipe(
             tap(() => this.loadChargeSelectors()),
             switchMap(() =>
-              this.transactionAmountChargeSlabService.getByTransactionFeatureCode(transactionFeatureCode)
+              this.transactionAmountChargeSlabService.getDetailsByTransactionFeatureCode({
+                transactionFeatureCode,
+                senderGroup,
+                receiverGroup
+              })
             ),
             tap((response: any) => {
               const data = response.data?.data || response.data;

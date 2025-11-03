@@ -101,4 +101,14 @@ export class TransactionAmountChargeSlabService {
       )}`
     );
   }
+
+  getDetailsByTransactionFeatureCode(filter: any): Observable<any> {
+    return this.http.get<any>(
+      `${this.resourceUrl}/details?transactionFeatureCode=${encodeURIComponent(
+        filter.transactionFeatureCode
+      )}&senderGroup=${encodeURIComponent(
+        filter.senderGroup
+      )}&receiverGroup=${encodeURIComponent(filter.receiverGroup)}`
+    );
+  }
 }
