@@ -23,6 +23,7 @@
       <tr>
         <th>SL</th>
         <th>User ID</th>
+        <th>User Type</th>
         <th>Group Code</th>
         <th>Status</th>
         <th class="text-center">Action</th>
@@ -33,6 +34,9 @@
         <td>{{ i + 1 }}</td>
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="assignment?.userId" [truncateLength]="20"></span>
+        </td>
+        <td class="min-w-[150px]">
+          <span>{{ assignment?.userType ? userTypes[assignment?.userType] : '--' }}</span>
         </td>
         <td class="min-w-[150px]">
           <span class="font-semibold" [appTruncateCopy]="assignment?.groupCode" [truncateLength]="20"></span>
@@ -59,7 +63,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>

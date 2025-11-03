@@ -10,6 +10,7 @@ import { GroupAssignFormComponent } from '../group-assign-form/group-assign-form
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { UserType } from 'src/app/shared/common/common.constant';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -31,6 +32,8 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
     { name: 'Active', value: true },
     { name: 'Inactive', value: false },
   ];
+
+  userTypes = UserType;
 
   unsubscribe$ = new Subject<void>();
   ref: DynamicDialogRef | undefined;

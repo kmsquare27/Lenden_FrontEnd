@@ -44,6 +44,12 @@ export class TransactionAmountChargeSlabListComponent {
     { userTypeCode: UserType.RETAIL_MERCHANT, userTypeName: 'Retail Merchant' },
   ];
 
+  // Cascading filter data
+  featuresByUserType: any[] = [];
+  groupsByFeature: any[] = [];
+  selectedUserType: number | null = null;
+  selectedFeatureCode: string | null = null;
+
   constructor(
     public router: Router,
     protected activatedRoute: ActivatedRoute,
@@ -105,9 +111,10 @@ export class TransactionAmountChargeSlabListComponent {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.transactionFeatureCode || this.queryModel.userType) {
+    if (this.queryModel.transactionFeatureCode || this.queryModel.userType || this.queryModel.senderGroup) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
+      this.queryModel.userType = this.selectedUserType;
       this.getList();
       op.hide();
     }
@@ -115,6 +122,10 @@ export class TransactionAmountChargeSlabListComponent {
 
   protected onReset(op: OverlayPanel, event: Event) {
     this.queryModel = new ITransactionAmountChargeSlabFilter(0, 10);
+    this.selectedUserType = null;
+    this.selectedFeatureCode = null;
+    this.featuresByUserType = [];
+    this.groupsByFeature = [];
 
     this.getList();
     op.hide();
@@ -123,7 +134,68 @@ export class TransactionAmountChargeSlabListComponent {
   protected hasActiveFilters(): boolean {
     return !!(
       this.queryModel.transactionFeatureCode ||
-      this.queryModel.userType
+      this.queryModel.userType ||
+      this.queryModel.senderGroup
     );
+  }
+
+  // Cascading filter handlers
+  onUserTypeFilterChange(userType: number | null): void {
+    this.selectedUserType = userType;
+    this.featuresByUserType = [];
+    this.groupsByFeature = [];
+    this.selectedFeatureCode = null;
+    this.queryModel.transactionFeatureCode = null;
+
+    if (userType) {
+      this.loadFeaturesByUserType(userType);
+    }
+  }
+
+  onFeatureFilterChange(featureCode: string | null): void {
+    this.selectedFeatureCode = featureCode;
+    this.groupsByFeature = [];
+    this.queryModel.transactionFeatureCode = featureCode;
+
+    if (featureCode) {
+      this.loadGroupsByFeatureCode(featureCode);
+    }
+  }
+
+  private loadFeaturesByUserType(userType: number): void {
+    this.chargeService.getFeaturesByUserType(userType).subscribe({
+      next: (res: any) => {
+        this.featuresByUserType = (res.data.featureListResponses || []).map((feature: any) => ({
+          ...feature,
+          displayName: `${feature.transactionFeatureName} (${feature.transactionFeatureCode})`
+        }));
+      },
+      error: (err: any) => {
+        this.featuresByUserType = [];
+        this.alertService.showErrorMessage('Failed to load features');
+      },
+    });
+  }
+
+  private loadGroupsByFeatureCode(featureCode: string): void {
+    this.chargeService.getGroupByFeatureCode(featureCode).subscribe({
+      next: (res: any) => {
+        this.groupsByFeature = res.data || [];
+      },
+      error: (err: any) => {
+        this.groupsByFeature = [];
+        this.alertService.showErrorMessage('Failed to load groups');
+      },
+    });
+  }
+
+  navigateToEdit(amountChargeSlab: any): void {
+    this.router.navigate(['./edit', amountChargeSlab.transactionFeatureCode], {
+      relativeTo: this.activatedRoute,
+      queryParams: {
+        senderGroupCode: amountChargeSlab.senderGroupCode,
+        receiverGroupCode: amountChargeSlab.receiverGroupCode
+      }
+    });
   }
 }

@@ -1,7 +1,7 @@
 <div class="p-2">
   <form [formGroup]="groupAssignForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
     <!-- User Type Dropdown -->
-    <div class="field">
+    <div class="field" *ngIf="!isEditMode">
       <label for="userType" class="block text-sm font-semibold mb-2">
         User Type <span class="text-red-500">*</span>
       </label>
@@ -11,7 +11,7 @@
         optionLabel="label"
         optionValue="value"
         [(ngModel)]="selectedUserType"
-        (onChange)="onUserTypeChange($event.value)"
+        (onChange)="onUserTypeChange()"
         placeholder="Select user type"
         styleClass="w-full"
         appendTo="body"
