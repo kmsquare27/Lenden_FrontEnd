@@ -35,7 +35,7 @@
           <span [appTruncateCopy]="assignment?.userId" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[150px]">
-          <span [appTruncateCopy]="assignment?.groupCode" [truncateLength]="20"></span>
+          <span class="font-semibold" [appTruncateCopy]="assignment?.groupCode" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[100px]">
           <p-tag [value]="assignment?.active ? 'Active' : 'Inactive'" [rounded]="true"

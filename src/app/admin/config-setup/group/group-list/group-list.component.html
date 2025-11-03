@@ -32,12 +32,12 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td class="min-w-[120px]">
-          <span [appTruncateCopy]="group?.groupCode" [truncateLength]="20"></span>
+          <span class="font-semibold" [appTruncateCopy]="group?.groupCode" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="group?.groupName" [maxLength]="28"></app-tooltip-text>
         </td>
-        <td class="min-w-[100px]">{{ group?.userTypeName }}</td>
+        <td class="min-w-[100px]">{{ userTypes[group?.userType] }}</td>
         <td class="min-w-[150px]">
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit Group"
@@ -116,3 +116,5 @@
     </div>
   </ng-template>
 </p-overlayPanel>
+
+<p-confirmDialog></p-confirmDialog>

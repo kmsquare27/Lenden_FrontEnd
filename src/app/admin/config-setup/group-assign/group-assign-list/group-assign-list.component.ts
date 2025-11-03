@@ -107,6 +107,8 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
   }
 
   deleteGroupAssign(groupAssign: any) {
+    const displayData = JSON.stringify(groupAssign);
+    const remarksDetails = `User ID: ${groupAssign.userId}, Group: ${groupAssign.groupName || groupAssign.groupCode}`;
     this.confirmationService.confirm({
       message: `Are you sure you want to delete this group assignment?`,
       header: 'Delete Confirmation',
@@ -114,13 +116,14 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
       acceptButtonStyleClass: 'p-button-danger p-button-sm',
       rejectButtonStyleClass: 'p-button-outlined p-button-secondary p-button-sm',
       accept: () => {
+        const identifier = groupAssign.id;
         this.groupAssignService
-          .delete(groupAssign.id)
+          .makeRequestDeleteGroupAssign(identifier, null, displayData, remarksDetails)
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
               if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-                this.alertService.showSuccessMessage('Group assignment deleted successfully');
+                this.alertService.showSuccessMessage('Group assignment delete request submitted successfully');
                 this.getList();
               } else {
                 this.alertService.showErrorMessage(res.body.responseMessage || 'Failed to delete group assignment');
@@ -152,8 +155,6 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
   }
 
   openEditDialog(groupAssign: any) {
-    console.log(groupAssign);
-
     this.ref = this.dialogService.open(GroupAssignFormComponent, {
       header: 'Edit Group Assignment',
       width: '600px',

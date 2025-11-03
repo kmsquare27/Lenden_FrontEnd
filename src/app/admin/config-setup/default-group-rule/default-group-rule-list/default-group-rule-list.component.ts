@@ -9,6 +9,8 @@ import { DefaultGroupRuleService } from '../default-group-rule.service';
 import { DefaultGroupRuleFormComponent } from '../default-group-rule-form/default-group-rule-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -25,6 +27,7 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
   totalSize = 0;
+  userTypeFilterOptions: Array<{ label: string; value: number }> = [];
 
   unsubscribe$ = new Subject<void>();
   ref: DynamicDialogRef | undefined;
@@ -39,6 +42,11 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.userTypeFilterOptions = USER_TYPE_LIST.map((u: any) => ({
+      label: u.label,
+      value: Number(u.value),
+    }));
+
     this.getList();
   }
 
@@ -85,7 +93,9 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
     if (
       this.queryModel.userType ||
       this.queryModel.groupCode ||
-      this.queryModel.merchantTypeId
+      this.queryModel.groupName ||
+      (this.queryModel.specificity || this.queryModel.specificity == 0) ||
+      (this.queryModel.priority || this.queryModel.priority == 0)
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
@@ -101,18 +111,27 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
   }
 
   deleteRule(rule: any) {
+    const displayData = JSON.stringify(rule);
+    const remarksDetails = `User Type: ${rule.userType}, Group: ${rule.groupName || rule.groupCode}`;
     this.confirmationService.confirm({
       message: `Are you sure you want to delete this default group rule?`,
       header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
+      icon: 'pi pi-exclamation-triangle text-danger',
+      acceptButtonStyleClass: 'p-button-danger p-button-sm',
+      rejectButtonStyleClass: 'p-button-outlined p-button-secondary p-button-sm',
       accept: () => {
+        const identifier = rule.id;
         this.ruleService
-          .delete(rule.id)
+          .makeRequestDeleteRule(identifier, null, displayData, remarksDetails)
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
-              this.alertService.showSuccessMessage('Default group rule deleted successfully');
-              this.getList();
+              if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+                this.alertService.showSuccessMessage('Default group rule delete request submitted successfully');
+                this.getList();
+              } else {
+                this.alertService.showErrorMessage(res.body.responseMessage || 'Failed to delete default group rule');
+              }
             },
             error: (err: any) => {
               this.alertService.showErrorMessage('Failed to delete default group rule');
