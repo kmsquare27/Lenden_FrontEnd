@@ -93,9 +93,9 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
     if (
       this.queryModel.userType ||
       this.queryModel.groupCode ||
-      this.queryModel.groupName ||
-      (this.queryModel.specificity || this.queryModel.specificity == 0) ||
-      (this.queryModel.priority || this.queryModel.priority == 0)
+      this.queryModel.groupName
+      // (this.queryModel.specificity || this.queryModel.specificity == 0) ||
+      // (this.queryModel.priority || this.queryModel.priority == 0)
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;

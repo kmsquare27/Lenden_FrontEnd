@@ -619,8 +619,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       category: merchantData.userDetails?.merchantCategory || null,
       type: merchantData.userDetails?.merchantTypeId || null,
       subType: merchantData.userDetails?.merchantSubtypeId || null,
-      headOffice: merchantData.userDetails?.headOffice || null,
-      branchOffice: merchantData.userDetails?.branchOffice || null,
+      // headOffice and branchOffice will be set in loadCategoryRelatedData after options are loaded
       nid: merchantData.ekycData?.nid || '',
       email: merchantData.basicInformation?.email || '',
       dob: merchantData.ekycData?.dob
@@ -975,6 +974,23 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
               value: office.id || office.officeId,
               ...office,
             }));
+
+            // Patch headOffice value after options are loaded
+            if (merchantData.userDetails?.merchantParentId) {
+              // Ensure the value matches the format in options (could be string or number)
+              const parentId = merchantData.userDetails.merchantParentId;
+              const matchingOption = this.headOfficeOptions.find(
+                opt => opt.value == parentId || opt.value === parentId
+              );
+
+              if (matchingOption) {
+                this.basicInfoForm.patchValue({
+                  headOffice: matchingOption.value,
+                });
+              } else {
+                console.warn('Head office not found in options:', parentId);
+              }
+            }
           } else {
             this.headOfficeOptions = [];
           }
@@ -1017,6 +1033,23 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
                 value: branch.id || branch.branchId,
                 ...branch,
               }));
+
+              // Patch branchOffice value after options are loaded
+              if (merchantData.userDetails?.merchantParentId) {
+                // Ensure the value matches the format in options (could be string or number)
+                const parentId = merchantData.userDetails.merchantParentId;
+                const matchingOption = this.branchOfficeOptions.find(
+                  opt => opt.value == parentId || opt.value === parentId
+                );
+
+                if (matchingOption) {
+                  this.basicInfoForm.patchValue({
+                    branchOffice: matchingOption.value,
+                  });
+                } else {
+                  console.warn('Branch office not found in options:', parentId);
+                }
+              }
             } else {
               this.branchOfficeOptions = [];
             }
@@ -1738,6 +1771,20 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           currentData.ekycData.permanentPostalCode;
       }
 
+      // Category, Type, SubType, HeadOffice, BranchOffice Changes
+      if (formChanges.basicInfo.category) {
+        userDetailsChanges.merchantCategory = currentData.userDetails.merchantCategory;
+      }
+      if (formChanges.basicInfo.type) {
+        userDetailsChanges.merchantTypeId = currentData.userDetails.merchantTypeId;
+      }
+      if (formChanges.basicInfo.subType) {
+        userDetailsChanges.merchantSubtypeId = currentData.userDetails.merchantSubtypeId;
+      }
+      if (formChanges.basicInfo.merchantParentId) {
+        userDetailsChanges.merchantParentId = currentData.userDetails.merchantParentId;
+      }
+
       // Business Info Changes
       if (formChanges.businessInfo.businessName) {
         userDetailsChanges.businessName = currentData.userDetails.businessName;
@@ -1941,8 +1988,6 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           : this.selectedCategoryCode === 'COUNTER'
           ? formValue.basicInfo.branchOffice || null
           : null,
-      headOffice: formValue.basicInfo.headOffice || null,
-      branchOffice: formValue.basicInfo.branchOffice || null,
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,
