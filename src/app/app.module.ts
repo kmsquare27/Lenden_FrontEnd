@@ -35,6 +35,7 @@ import { providePrimeNG } from 'primeng/config';
 import { MessageService } from 'primeng/api';
 import Aura from '@primeng/themes/aura';
 import { localeEn } from './shared/locale/en';
+import AuraCustomPreset from './layout/config/custom-aura-theme-preset.config';
 
 
 
@@ -75,7 +76,7 @@ import { localeEn } from './shared/locale/en';
     // PrimeNG providers
     providePrimeNG({
       theme: {
-        preset: Aura,
+        preset: AuraCustomPreset,
         options: {
           prefix: 'p',
           darkModeSelector: '.app-dark',

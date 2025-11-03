@@ -6,7 +6,6 @@ import {
   ViewChild,
 } from '@angular/core';
 import lottie from 'lottie-web';
-import { ThemeCustomizationService } from './core/services/theme-customization.service';
 
 @Component({
     selector: 'app-root',
@@ -20,19 +19,11 @@ export class AppComponent implements OnInit, AfterViewInit {
   @ViewChild('lottieContainer', { static: false }) lottieContainer!: ElementRef;
   private lottieAnimation: any = null;
 
-  constructor(private themeService: ThemeCustomizationService) {}
-
-  async setCustomTheme(): Promise<void> {
-    try {
-      await this.themeService.updateBrandColor('blue'); // Set brand color to blue
-      console.log('Custom theme applied successfully');
-    } catch (error) {
-      console.error('Failed to apply custom theme:', error);
-    }
-  }
+  constructor() {}
 
   ngOnInit(): void {
-    this.setCustomTheme();
+    // Custom Aura theme preset (#44355B primary) is applied via providePrimeNG in app.module.ts
+    console.log('Application initialized with custom Aura theme preset');
   }
 
   ngAfterViewInit(): void {
