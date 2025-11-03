@@ -18,7 +18,7 @@ export class GroupFormComponent implements OnInit, OnDestroy {
   originalGroup: any = null;
   isLoading = false;
   isSubmitting = false;
-  userTypeOptions = USER_TYPE_LIST;
+  userTypeOptions: { label: string; value: number }[] = [];
 
   unsubscribe$ = new Subject<void>();
 
@@ -34,6 +34,11 @@ export class GroupFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.userTypeOptions = USER_TYPE_LIST.map((item) => ({
+      label: item.label,
+      value: Number(item.value),
+    }));
+
     if (this.config.data?.group) {
       this.isEditMode = true;
       this.originalGroup = this.config.data.group;
