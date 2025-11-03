@@ -1,5 +1,16 @@
 <div *ngIf="calendarType == 'from'; else toCalendar">
-  <p-calendar
+  <p-datepicker 
+    #primeCalendar
+  [(ngModel)]="queryModel.fromDate" 
+  [maxDate]="maxFromDate" 
+  (onSelect)="setMinMaxDate()" 
+    (click)="calendarClicked($event)">
+    <ng-template #date let-date>
+        <strong *ngIf="date.day > 10 && date.day < 15; else elseBlock" style="text-decoration: line-through">{{ date.day }}</strong>
+        <ng-template #elseBlock>{{ date.day }}</ng-template>
+    </ng-template>
+</p-datepicker>
+  <p-datepicker
     #primeCalendar
     dataType="string"
     [(ngModel)]="queryModel.fromDate"
@@ -9,55 +20,14 @@
     appendTo="body"
     (click)="calendarClicked($event)"
     >
-    <!-- dateFormat="yy-mm-dd" -->
-    <ng-template pTemplate="footer">
-      <div class="border-top p-2">
-        <button
-          type="button"
-          (click)="setDay()"
-          class="p-ripple p-element p-button-text p-button p-component inline-block"
-        >
-          Today
-        </button>
-        <button
-          type="button"
-          (click)="setDays(6)"
-          class="p-ripple p-element p-button-text p-button p-component inline-block"
-        >
-          Last 7 days
-        </button>
-        <button
-          type="button"
-          (click)="setDays(14)"
-          class="p-ripple p-element p-button-text p-button p-component inline-block"
-        >
-          Last 15 days
-        </button>
-        <button
-          type="button"
-          (click)="setDays(29)"
-          class="p-ripple p-element p-button-text p-button p-component inline-block"
-        >
-          Last 30 days
-        </button>
-        <button
-          type="button"
-          (click)="reset()"
-          class="btn btn-md btn-primary inline-block"
-        >
-          Reset
-        </button>
-      </div>
-
-    </ng-template>
-  </p-calendar>
+  </p-datepicker>
   <!-- <div class="warning-message" *ngIf="!queryModel.fromDate && queryModel.toDate">
     From Date is required when To Date is selected.
   </div> -->
 </div>
 
 <ng-template #toCalendar>
-  <p-calendar
+  <p-datepicker
     #primeCalendar
     dataType="string"
     [(ngModel)]="queryModel.toDate"
@@ -104,7 +74,7 @@
         </button>
       </div>
     </ng-template>
-  </p-calendar>
+  </p-datepicker>
   <!-- <div class="warning-message" *ngIf="queryModel.fromDate && !queryModel.toDate">
     To Date is required when From Date is selected.
   </div> -->

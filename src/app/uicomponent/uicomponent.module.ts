@@ -39,6 +39,8 @@ import { InputIconModule } from 'primeng/inputicon';
 import { AvatarModule } from 'primeng/avatar';
 import { OverlayBadgeModule } from 'primeng/overlaybadge';
 import { PopoverModule } from 'primeng/popover';
+import { CalendarModule } from 'primeng/calendar';
+import { DynamicDialogModule } from 'primeng/dynamicdialog';
 
 @NgModule({
   declarations: [],
@@ -60,6 +62,7 @@ import { PopoverModule } from 'primeng/popover';
     MultiSelectModule,
     OverlayPanelModule,
     DatePickerModule,
+    CalendarModule,
     ToggleButtonModule,
     PasswordModule,
     ChipModule,
@@ -72,6 +75,7 @@ import { PopoverModule } from 'primeng/popover';
     PaginatorModule,
     FileUploadModule,
     DialogModule,
+    DynamicDialogModule,
     TextareaModule,
     SkeletonModule,
     TagModule,
@@ -98,6 +102,7 @@ import { PopoverModule } from 'primeng/popover';
     MultiSelectModule,
     OverlayPanelModule,
     DatePickerModule,
+    CalendarModule,
     ToastModule,
     MultiSelectModule,
     ToggleButtonModule,
@@ -112,6 +117,7 @@ import { PopoverModule } from 'primeng/popover';
     PaginatorModule,
     FileUploadModule,
     DialogModule,
+    DynamicDialogModule,
     TextareaModule,
     SkeletonModule,
     TagModule,

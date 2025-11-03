@@ -42,6 +42,7 @@ export class DynamicDialogService {
     maximizable: true,
     appendTo: 'body',
     breakpoints: { '960px': '75vw', '640px': '90vw' },
+    width: '50%',
     styleClass: 'custom-dynamic-dialog',
   };
 
