@@ -1,68 +1,54 @@
-<div class="col-12">
-  <div class="card" *ngIf="editForm">
-    <div class="card-title">
-      <h3>{{ isEditMode ? "Edit" : "Create" }} UN Sanctioned User</h3>
+<div class="p-2">
+  <form [formGroup]="editForm" (ngSubmit)="saveFormData()" class="grid grid-cols-1 gap-2">
+    <div class="field" *ngIf="unSanction?.name">
+      <label for="name" class="block text-sm font-semibold mb-2">
+        Name
+      </label>
+      <input pInputText id="name" type="text" formControlName="name" class="w-full" />
     </div>
-    <div class="col-12">
-      <form [formGroup]="editForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="nid">NID Number</label>
-            <input pInputText id="nid" type="text" placeholder="Enter NID Number" formControlName="nid" />
-            <small
-              *ngIf="editForm.hasError('atLeastOneRequired') && (editForm.get('nid')?.touched || editForm.get('phoneNumber')?.touched)"
-              class="p-error">
-              Either NID Number or Mobile Number is required
-            </small>
-          </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="phoneNumber">Mobile Number</label>
-            <input pInputText id="phoneNumber" type="text" placeholder="Enter Phone Number"
-              formControlName="phoneNumber" />
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex">
-            <div class="w-50 me-2">
-              <label for="unscrStartDate">UNSCR Start Date</label>
-              <p-calendar formControlName="unscrStartDate" [showButtonBar]="true" [hideOnDateTimeSelect]="true"
-                [touchUI]="false" [showIcon]="true" class="custom-calendar"></p-calendar>
-            </div>
-
-            <div class="w-50">
-              <label for="unscrEndDate">UNSCR End Date</label>
-              <p-calendar formControlName="unscrEndDate" [showButtonBar]="true" [hideOnDateTimeSelect]="true"
-                [touchUI]="false" [showIcon]="true" class="custom-calendar"></p-calendar>
-            </div>
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label>Status <span class="text-danger">*</span></label>
-            <div class="d-flex align-items-center">
-              <p-radioButton name="status" [value]="true" formControlName="status"
-                inputId="activeStatus"></p-radioButton>
-              <label for="activeStatus" class="ms-2">Apply Sanction</label>
-
-              <p-radioButton name="status" [value]="false" formControlName="status" inputId="inactiveStatus"
-                class="ms-3"></p-radioButton>
-              <label for="inactiveStatus" class="ms-2">Revoke Sanction</label>
-            </div>
-            <small *ngIf="editForm.get('status')?.invalid && editForm.get('status')?.touched" class="p-error">
-              Status is required
-            </small>
-          </div>
-
-          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-            <button class="btn btn-outline-secondary m-1" (click)="previousState()">
-              Cancel
-            </button>
-            <button [disabled]="!isFormValidForSubmission() || isSaving" class="btn btn-primary m-1" type="button"
-              (click)="saveFormData()">
-              Submit
-            </button>
-          </div>
-        </div>
-      </form>
+    <div class="field">
+      <label for="nid" class="block text-sm font-semibold mb-2">
+        NID Number <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="nid" type="text" placeholder="Enter NID Number" formControlName="nid" class="w-full"
+        [class.ng-invalid]="editForm.get('nid')?.invalid && editForm.get('nid')?.touched && editForm.get('nid')?.value" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('nid')">
+        {{ getFieldError('nid') }}
+      </small>
     </div>
-  </div>
+
+    <div class="field">
+      <label for="phoneNumber" class="block text-sm font-semibold mb-2">
+        Mobile Number <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="phoneNumber" type="text" placeholder="Enter Phone Number" formControlName="phoneNumber"
+        class="w-full"
+        [class.ng-invalid]="editForm.get('phoneNumber')?.invalid && editForm.get('phoneNumber')?.touched && editForm.get('phoneNumber')?.value" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('phoneNumber')">
+        {{ getFieldError('phoneNumber') }}
+      </small>
+    </div>
+
+    <div class="field">
+      <label class="block text-sm font-semibold mb-2">
+        Action <span class="text-red-500">*</span>
+      </label>
+      <div class="flex align-items-center">
+        <p-checkbox formControlName="status" inputId="revokeStatus" [binary]="true"></p-checkbox>
+        <label for="revokeStatus" class="ml-2">Revoke Sanction</label>
+      </div>
+      <small class="p-error block mt-1"
+        *ngIf="(editForm.get('status')?.value === null || editForm.get('status')?.value === undefined) && editForm.get('status')?.touched">
+        Action is required. Please select Revoke Sanction.
+      </small>
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary"
+        (click)="previousState()" [disabled]="isSaving"></button>
+      <button pButton type="submit" [label]="isSaving ? 'Saving...' : 'Submit'" class="p-button-primary"
+        [disabled]="!canSubmit() || isSaving" [loading]="isSaving"></button>
+    </div>
+  </form>
 </div>

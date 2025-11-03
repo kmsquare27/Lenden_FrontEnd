@@ -50,6 +50,12 @@ const routes: Routes = [
       import('./group-permission/group-permission.module').then((m) => m.GroupPermissionModule),
     data: { breadcrumb: 'Group Feature Permission' },
   },
+  {
+    path: 'sanction-screening-config',
+    loadChildren: () =>
+      import('./sanction-screening-config/sanction-screening-config.module').then((m) => m.SanctionScreeningConfigModule),
+    data: { breadcrumb: 'Sanction Screening Config' },
+  },
 ];
 
 @NgModule({
