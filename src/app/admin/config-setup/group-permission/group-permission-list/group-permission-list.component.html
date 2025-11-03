@@ -85,7 +85,7 @@
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
-      <div class="flex flex-col w-full">
+      <!-- <div class="flex flex-col w-full">
         <label htmlFor="filterGroupName">Group Name</label>
         <input pInputText placeholder="Group Name" id="filterGroupName" type="text" maxlength="50"
           [(ngModel)]="queryModel.groupName" />
@@ -94,6 +94,13 @@
         <label htmlFor="filterGroupCode">Group Code</label>
         <input pInputText placeholder="Group Code" id="filterGroupCode" type="text" maxlength="50"
           [(ngModel)]="queryModel.groupCode" />
+      </div> -->
+      <div class="flex flex-col w-full">
+        <label htmlFor="filterGroup">Group</label>
+        <p-dropdown id="filterGroup" [options]="groupFilterOptions" placeholder="Select Group"
+          styleClass="w-full"
+          [(ngModel)]="queryModel.groupCode" optionLabel="groupName" optionValue="groupCode" [showClear]="true">
+        </p-dropdown>
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="filterUserType">User Type</label>
@@ -102,12 +109,12 @@
           [(ngModel)]="queryModel.userType" optionLabel="label" optionValue="value" [showClear]="true">
         </p-dropdown>
       </div>
-      <div class="flex flex-col w-full">
+      <!-- <div class="flex flex-col w-full">
         <label htmlFor="permissionStatus">Permission Status</label>
         <p-dropdown id="permissionStatus" [(ngModel)]="queryModel.hasPermission" [options]="statusOptions" styleClass="w-full"
           optionLabel="name" optionValue="value" placeholder="Select status" [showClear]="true">
         </p-dropdown>
-      </div>
+      </div> -->
       <div class="flex gap-2 justify-end items-center text-right">
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="onReset(op, $event)">
