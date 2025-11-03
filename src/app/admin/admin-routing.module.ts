@@ -268,7 +268,10 @@ const routes: Routes = [
           import('./config-setup/config-setup.module').then(
             (m) => m.ConfigSetupModule
           ),
-        data: { breadcrumb: 'Config Setup' },
+        data: {
+          breadcrumb: null,
+          breadcrumbParent: 'Configuration Setup',
+        },
       },
       {
         path: 'rate-card',
