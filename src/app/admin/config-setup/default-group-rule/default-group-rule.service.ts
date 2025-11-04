@@ -103,4 +103,17 @@ export class DefaultGroupRuleService {
     }
     return this.tempRequestService.makeRequest(payload);
   }
+
+  makeRequestDeleteRule(id: number, data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/charge-and-fee/groupDefaultRule/details/${id}`,
+      actionType: ActionTypeEnum.DELETE,
+      featureCode: FeatureCodeEnum.DELETE_DEFAULT_GROUP_RULE,
+      remarks: 'Default group rule delete request.'
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
 }

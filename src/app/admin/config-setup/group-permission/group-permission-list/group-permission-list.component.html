@@ -25,7 +25,7 @@
         <th>Group Name</th>
         <th>Group Code</th>
         <th>User Type</th>
-        <th>Permission Status</th>
+        <th class="text-center">Permission Status</th>
         <th class="text-center">Action</th>
       </tr>
     </ng-template>
@@ -36,14 +36,12 @@
           <span [appTruncateCopy]="permission?.groupName" [truncateLength]="25"></span>
         </td>
         <td class="min-w-[100px]">
-          <span class="text-blue-600 font-semibold">{{ permission?.groupCode }}</span>
+          <span class="font-semibold" [appTruncateCopy]="permission?.groupCode" [truncateLength]="25"></span>
         </td>
         <td class="min-w-[100px]">{{ permission?.userType }}</td>
-        <td class="min-w-[120px]">
-          <span [ngClass]="permission.hasPermission ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
-            class="inline-flex items-center justify-center px-3 py-1 text-xs font-semibold rounded-full">
-            {{ permission.hasPermission ? 'Allowed' : 'Denied' }}
-          </span>
+        <td class="min-w-[120px] text-center">
+          <p-tag [value]="permission?.hasPermission ? 'Allowed' : 'Denied'" [rounded]="true"
+            [severity]="permission?.hasPermission ? 'success' : 'danger'"></p-tag>
         </td>
         <td class="min-w-[150px]">
           <div class="flex justify-center items-center gap-2">
@@ -63,7 +61,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -87,17 +85,36 @@
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
+      <!-- <div class="flex flex-col w-full">
+        <label htmlFor="filterGroupName">Group Name</label>
+        <input pInputText placeholder="Group Name" id="filterGroupName" type="text" maxlength="50"
+          [(ngModel)]="queryModel.groupName" />
+      </div>
       <div class="flex flex-col w-full">
-        <label htmlFor="filterGroup">Group Code</label>
-        <input pInputText placeholder="Group Code" id="filterGroup" type="text" maxlength="50"
-          [(ngModel)]="queryModel.group" />
+        <label htmlFor="filterGroupCode">Group Code</label>
+        <input pInputText placeholder="Group Code" id="filterGroupCode" type="text" maxlength="50"
+          [(ngModel)]="queryModel.groupCode" />
+      </div> -->
+      <div class="flex flex-col w-full">
+        <label htmlFor="filterGroup">Group</label>
+        <p-dropdown id="filterGroup" [options]="groupFilterOptions" placeholder="Select Group"
+          styleClass="w-full"
+          [(ngModel)]="queryModel.groupCode" optionLabel="groupName" optionValue="groupCode" [showClear]="true">
+        </p-dropdown>
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="filterUserType">User Type</label>
         <p-dropdown id="filterUserType" [options]="userTypeFilterOptions" placeholder="Select User Type"
+          styleClass="w-full"
           [(ngModel)]="queryModel.userType" optionLabel="label" optionValue="value" [showClear]="true">
         </p-dropdown>
       </div>
+      <!-- <div class="flex flex-col w-full">
+        <label htmlFor="permissionStatus">Permission Status</label>
+        <p-dropdown id="permissionStatus" [(ngModel)]="queryModel.hasPermission" [options]="statusOptions" styleClass="w-full"
+          optionLabel="name" optionValue="value" placeholder="Select status" [showClear]="true">
+        </p-dropdown>
+      </div> -->
       <div class="flex gap-2 justify-end items-center text-right">
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="onReset(op, $event)">

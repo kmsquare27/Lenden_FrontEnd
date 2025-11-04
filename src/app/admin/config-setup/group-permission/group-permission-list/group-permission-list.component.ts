@@ -8,6 +8,8 @@ import { GroupPermissionService } from '../group-permission.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { GroupService } from '../../group/group.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -22,8 +24,13 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
   itemsPerPage = ITEMS_PER_PAGE;
   totalItems = 0;
   totalSize = 0;
+  statusOptions = [
+    { name: 'Allowed', value: true },
+    { name: 'Denied', value: false },
+  ];
 
   userTypeFilterOptions: Array<{ label: string; value: number }> = [];
+  groupFilterOptions: Array<{ label: string; value: string }> = [];
 
   unsubscribe$ = new Subject<void>();
 
@@ -33,6 +40,7 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
     private alertService: AlertService,
     private commonService: CommonService,
     private groupPermissionService: GroupPermissionService,
+    private groupService: GroupService,
     private confirmationService: ConfirmationService
   ) {}
 
@@ -41,6 +49,7 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
       label: u.label,
       value: Number(u.value),
     }));
+    this.getGroupList();
     this.getList();
   }
 
@@ -48,6 +57,25 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
   }
+
+  protected getGroupList(): void {
+    this.groupService
+      .list()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          if (res && res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.groupFilterOptions = res.data || [];
+          } else {
+            this.alertService.showErrorMessage('Failed to load groups');
+          }
+        },
+        error: (err: any) => {
+          console.error(err);
+        },
+      });
+  }
+
 
   protected getList(): void {
     this.isLoading = true;
@@ -80,7 +108,9 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.queryModel.group || this.queryModel.userType) {
+    // if (this.queryModel.groupName || this.queryModel.groupCode || this.queryModel.userType || this.queryModel.hasPermission !== undefined) {
+
+    if (this.queryModel.groupCode || this.queryModel.userType) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();

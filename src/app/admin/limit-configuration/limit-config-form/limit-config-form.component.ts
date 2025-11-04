@@ -94,11 +94,34 @@ export class LimitConfigFormComponent implements OnInit {
         // userType: this.chargeService.getUserTypeDropDown().pipe(catchError(error => of(error)))
       }).subscribe({
         next: (res: any) => {
-          this.transactionCategoryCodeList = [...res.categoryCode.data];
-          this.transactionFeatureCodeList = [...res.featureCode.data];
-          this.chargeDeductionList = [...res.chargeDeduction.data];
-          this.groupDropDown = [...res?.groups.data];
-          // this.userTypeDropDown = [...res?.userType.data];
+          // Check and assign categoryCode
+          if (res.categoryCode?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.transactionCategoryCodeList = [...res.categoryCode.data];
+          } else {
+            this.transactionCategoryCodeList = [];
+          }
+
+          // Check and assign featureCode
+          if (res.featureCode?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.transactionFeatureCodeList = [...res.featureCode.data];
+          } else {
+            this.transactionFeatureCodeList = [];
+          }
+
+          // Check and assign chargeDeduction
+          if (res.chargeDeduction?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.chargeDeductionList = [...res.chargeDeduction.data];
+          } else {
+            this.chargeDeductionList = [];
+          }
+
+          // Check and assign groups
+          if (res.groups?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.groupDropDown = [...res?.groups.data];
+          } else {
+            this.groupDropDown = [];
+          }
+
           resolve(true);
         },
         error: (err: any) => {

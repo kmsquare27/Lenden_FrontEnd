@@ -87,4 +87,28 @@ export class UnSanctionService {
       )}/${mobileNo}`
     );
   }
+
+  downloadBulkUpdateTemplate(): Observable<HttpResponse<Blob>> {
+    return this.http.get(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/un-sanction/sanction-screening/bulk-update-template'
+      )}`,
+      {
+        observe: 'response',
+        responseType: 'blob',
+      }
+    );
+  }
+
+  uploadBulkUpdate(file: File, status: boolean): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post(
+      `${this.applicationConfigService.getEndpointFor(
+        'user/un-sanction/sanction-screening/bulk-update'
+      )}?status=${status}`,
+      formData
+    );
+  }
 }

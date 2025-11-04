@@ -74,4 +74,17 @@ export class GroupService {
     }
     return this.tempRequestService.makeRequest(payload);
   }
+
+  makeRequestDeleteGroup(id: number, data: any, displayData: any, remarksDetails: any): Observable<any> {
+    const payload = {
+      data,
+      displayData,
+      remarksDetails,
+      url: `/api/v1/charge-and-fee/group/details/${id}`,
+      actionType: ActionTypeEnum.DELETE,
+      featureCode: FeatureCodeEnum.DELETE_GROUP,
+      remarks: 'Group delete request.'
+    }
+    return this.tempRequestService.makeRequest(payload);
+  }
 }

@@ -54,13 +54,13 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
 
     // Patch form values and disable userId if in edit mode
     if (this.isEditMode) {
-      this.groupAssignForm.patchValue(this.config.data.groupAssign);
       this.groupAssignForm.get('userId')?.disable();
       this.groupAssignForm.get('userId')?.updateValueAndValidity();
-      // Set the selected user type for editing
-      this.selectedUserType = this.config.data?.groupAssign?.userType;
-      // Load users for the existing user type
-      this.onUserTypeChange(this.selectedUserType);
+
+      this.selectedUserType = +this.config.data?.groupAssign?.userType;
+
+      this.onUserTypeChange();
+      this.groupAssignForm.patchValue(this.config.data.groupAssign);
     }
   }
 
@@ -78,6 +78,22 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
   }
 
   private loadUsers(userType: string): void {
+    if (this.isEditMode) {
+      this.users = [
+        {
+          label: `${this.config.data.groupAssign.userId} (${
+            this.userTypes.find(
+              (ut) => ut.value === this.config.data.groupAssign.userType
+            )?.label || 'N/A'
+          })`,
+          value: this.config.data.groupAssign.userId,
+        },
+      ];
+
+      this.groupAssignForm.get('userType')?.setValue(this.selectedUserType);
+      return;
+    }
+
     this.groupAssignService
       .getUsersNotInGroupAssignment(userType)
       .pipe(takeUntil(this.unsubscribe$))
@@ -88,11 +104,6 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
             label: `${u.userIdentity} (${u.userTypeName})`,
             value: u.userIdentity,
           }));
-
-          // If editing existing record, load groups for that user
-          if (this.isEditMode && this.originalGroupAssign?.userId) {
-            this.loadGroups(this.originalGroupAssign.userId);
-          }
         },
         error: (err: any) => {
           // this.alertService.showErrorMessage('Failed to load users for assignment');
@@ -101,10 +112,6 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
   }
 
   loadGroups(userType: any): void {
-    if (!userType) {
-      this.groups = [];
-      return;
-    }
     this.defaultGroupRuleService
       .getGroupsByUserType(userType)
       .pipe(takeUntil(this.unsubscribe$))
@@ -115,6 +122,7 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
             label: g.groupName || g.groupCode || g.name || `${g.groupCode}`,
             value: g.groupCode ?? g.id ?? g.code,
           }));
+          this.groupAssignForm.patchValue(this.config.data.groupAssign);
         },
         error: (err: any) => {
           // this.alertService.showErrorMessage('Failed to load groups for selected user type');
@@ -122,20 +130,19 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
       });
   }
 
-  onUserTypeChange(userType: any): void {
+  onUserTypeChange(): void {
     // Clear users and groups when user type changes
     this.users = [];
     this.groups = [];
     this.groupAssignForm.patchValue({ userId: '', groupCode: '' });
 
-    if (userType) {
-      this.loadUsers(userType);
-      this.loadGroups(userType);
+    if (this.selectedUserType) {
+      this.loadUsers(this.selectedUserType);
+      this.loadGroups(this.selectedUserType);
     }
   }
 
   onUserChange(userId: any): void {
-    // When user selection changes, clear the group selection
     this.groupAssignForm.patchValue({ groupCode: '' });
   }
 
@@ -158,7 +165,11 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
         );
 
         const displayData = JSON.stringify(updatedGroupAssign);
-        operation = this.groupAssignService.makeRequestUpdateGroupAssign(formData, displayData, remarksDetails);
+        operation = this.groupAssignService.makeRequestUpdateGroupAssign(
+          updatedGroupAssign,
+          displayData,
+          remarksDetails
+        );
       } else {
         const remarksDetails = 'New group assignment has been created';
         const displayData = JSON.stringify({
@@ -167,13 +178,21 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
           active: formData.active,
         });
 
-        operation = this.groupAssignService.makeRequestCreateGroupAssign(formData, displayData, remarksDetails);
+        operation = this.groupAssignService.makeRequestCreateGroupAssign(
+          formData,
+          displayData,
+          remarksDetails
+        );
       }
 
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          if (
+            res &&
+            res.body &&
+            res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
+          ) {
             const message = this.isEditMode
               ? 'Group assignment updated successfully'
               : 'Group assignment created successfully';
@@ -182,8 +201,14 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
             return;
           }
 
-          if (res && res.body && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showErrorMessage(res.body.responseMessage || 'Operation failed');
+          if (
+            res &&
+            res.body &&
+            res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL
+          ) {
+            this.alertService.showErrorMessage(
+              res.body.responseMessage || 'Operation failed'
+            );
           }
         },
         error: (err: any) => {

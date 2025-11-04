@@ -24,7 +24,10 @@
       <tr>
         <th>SL</th>
         <th>Feature Name</th>
+        <th>Feature Code</th>
         <th>Feature Description</th>
+        <th>Sender Group</th>
+        <th>Receiver Group</th>
         <th>User Type</th>
         <th class="text-center">Action</th>
       </tr>
@@ -36,7 +39,16 @@
           <app-tooltip-text [text]="amountChargeSlab?.transactionFeatureName" [maxLength]="35"></app-tooltip-text>
         </td>
         <td class="min-w-[250px]">
+          <app-tooltip-text [text]="amountChargeSlab?.transactionFeatureCode" [maxLength]="45"></app-tooltip-text>
+        </td>
+        <td class="min-w-[250px]">
           <app-tooltip-text [text]="amountChargeSlab?.transactionFeatureDescription" [maxLength]="45"></app-tooltip-text>
+        </td>
+        <td class="min-w-[250px]">
+          <app-tooltip-text [text]="amountChargeSlab?.senderGroupCode" [maxLength]="45"></app-tooltip-text>
+        </td>
+        <td class="min-w-[250px]">
+          <app-tooltip-text [text]="amountChargeSlab?.receiverGroupCode" [maxLength]="45"></app-tooltip-text>
         </td>
         <td class="min-w-[120px]">
           <app-tooltip-text [text]="amountChargeSlab?.userTypeName" [maxLength]="20"></app-tooltip-text>
@@ -45,7 +57,7 @@
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit" tooltipPosition="top"
               class="p-button-rounded p-button-sm p-button-secondary p-button-text p-button-raised leading-[0]"
-              [routerLink]="['./edit', amountChargeSlab.transactionFeatureCode]"></button>
+              (click)="navigateToEdit(amountChargeSlab)"></button>
           </div>
         </td>
       </tr>
@@ -54,7 +66,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -78,18 +90,31 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
       <div class="flex flex-col w-full">
-        <label htmlFor="featureName">Feature Name</label>
-        <p-dropdown id="featureName" [options]="configSelectors" placeholder="Select Feature"
-          optionLabel="displayName" optionValue="transactionFeatureCode" styleClass="w-full p-dropdown-sm"
-          [(ngModel)]="queryModel.transactionFeatureCode" [filter]="true" [showClear]="true">
+        <label htmlFor="userTypeFilter">User Type</label>
+        <p-dropdown id="userTypeFilter" [options]="userTypeOptions" placeholder="Select User Type"
+          optionLabel="userTypeName" optionValue="userTypeCode" styleClass="w-full p-dropdown-sm"
+          [(ngModel)]="selectedUserType" [filter]="true" [showClear]="true" appendTo="body"
+          (onChange)="onUserTypeFilterChange($event.value)">
         </p-dropdown>
       </div>
 
       <div class="flex flex-col w-full">
-        <label htmlFor="userType">User Type</label>
-        <p-dropdown id="userType" [options]="userTypeOptions" placeholder="Select User Type"
-          optionLabel="userTypeName" optionValue="userTypeCode" styleClass="w-full p-dropdown-sm"
-          [(ngModel)]="queryModel.userType" [filter]="true" [showClear]="true">
+        <label htmlFor="featureFilter">Feature</label>
+        <p-dropdown id="featureFilter" [options]="featuresByUserType" placeholder="Select Feature"
+          optionLabel="displayName" optionValue="transactionFeatureCode" appendTo="body"
+          styleClass="w-full p-dropdown-sm"
+          [(ngModel)]="selectedFeatureCode" [filter]="true" [showClear]="true"
+          [disabled]="!selectedUserType"
+          (onChange)="onFeatureFilterChange($event.value)">
+        </p-dropdown>
+      </div>
+
+      <div class="flex flex-col w-full">
+        <label htmlFor="groupFilter">Group</label>
+        <p-dropdown id="groupFilter" [options]="groupsByFeature" placeholder="Select Group"
+          optionLabel="groupName" optionValue="groupCode" styleClass="w-full p-dropdown-sm" appendTo="body"
+          [(ngModel)]="queryModel.senderGroup" [filter]="true" [showClear]="true"
+          [disabled]="!selectedFeatureCode">
         </p-dropdown>
       </div>
 

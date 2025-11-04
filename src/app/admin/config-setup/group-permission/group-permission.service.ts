@@ -52,15 +52,15 @@ export class GroupPermissionService {
   /**
    * Make request for creating/updating group permissions (with maker-checker flow)
    */
-  makeRequestSaveGroupPermission(data: any, displayData: any, remarksDetails: any, isEdit: boolean = false): Observable<any> {
+  makeRequestSaveGroupPermission(data: any, displayData: any, remarksDetails: any): Observable<any> {
     const payload = {
       data,
       displayData,
       remarksDetails,
       url: `/api/v1/charge-and-fee/groupPermission/save`,
       actionType: ActionTypeEnum.POST,
-      featureCode: isEdit ? FeatureCodeEnum.EDIT_GROUP : FeatureCodeEnum.ADD_GROUP,
-      remarks: isEdit ? 'Group permission update.' : 'New group permission creation.'
+      featureCode: FeatureCodeEnum.UPDATE_GROUP_FEATURE_PERMISSIONS,
+      remarks: 'Group permission update.'
     };
     return this.tempRequestService.makeRequest(payload);
   }

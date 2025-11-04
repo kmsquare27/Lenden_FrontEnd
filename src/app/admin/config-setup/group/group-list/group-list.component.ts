@@ -9,7 +9,8 @@ import { GroupService } from '../group.service';
 import { GroupFormComponent } from '../group-form/group-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { USER_TYPE_LIST, UserType } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -27,6 +28,7 @@ export class GroupListComponent implements OnInit, OnDestroy {
   totalItems = 0;
   totalSize = 0;
   userTypeOptions = USER_TYPE_LIST;
+  userTypes = UserType;
 
   unsubscribe$ = new Subject<void>();
   ref: DynamicDialogRef | undefined;
@@ -109,18 +111,27 @@ export class GroupListComponent implements OnInit, OnDestroy {
   }
 
   deleteGroup(group: any) {
+    const displayData = JSON.stringify(group);
+    const remarksDetails = `Group Name: ${group.groupName}`;
     this.confirmationService.confirm({
       message: `Are you sure you want to delete group "${group.groupName}"?`,
       header: 'Delete Confirmation',
-      icon: 'pi pi-exclamation-triangle',
+      icon: 'pi pi-exclamation-triangle text-danger',
+      acceptButtonStyleClass: 'p-button-danger p-button-sm',
+      rejectButtonStyleClass: 'p-button-outlined p-button-secondary p-button-sm',
       accept: () => {
+        const identifier = group.id;
         this.groupService
-          .delete(group.id)
+          .makeRequestDeleteGroup(identifier, null, displayData, remarksDetails)
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
-              this.alertService.showSuccessMessage('Group deleted successfully');
-              this.getList();
+              if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+                this.alertService.showSuccessMessage('Group delete request submitted successfully');
+                this.getList();
+              } else {
+                this.alertService.showErrorMessage(res.body.responseMessage || 'Failed to delete group');
+              }
             },
             error: (err: any) => {
               this.alertService.showErrorMessage('Failed to delete group');

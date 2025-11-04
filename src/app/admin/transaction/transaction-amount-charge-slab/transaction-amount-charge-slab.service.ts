@@ -33,7 +33,7 @@ export class TransactionAmountChargeSlabService {
       data,
       displayData,
       remarksDetails,
-      url: `${this.requestUrl}/batch-update`,
+      url: `${this.requestUrl}/batch-update-group`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.ADD_TRANSACTION_AMOUNT_CHARGE_SLAB,
       remarks: FeatureCodeEnum.ADD_TRANSACTION_AMOUNT_CHARGE_SLAB,
@@ -46,7 +46,7 @@ export class TransactionAmountChargeSlabService {
       data,
       displayData,
       remarksDetails,
-      url: `${this.requestUrl}/batch-update`,
+      url: `${this.requestUrl}/batch-update-group`,
       actionType: ActionTypeEnum.POST,
       featureCode: FeatureCodeEnum.EDIT_TRANSACTION_AMOUNT_CHARGE_SLAB,
       remarks: FeatureCodeEnum.EDIT_TRANSACTION_AMOUNT_CHARGE_SLAB,
@@ -99,6 +99,16 @@ export class TransactionAmountChargeSlabService {
       `${this.resourceUrl}/all?transactionFeatureCode=${encodeURIComponent(
         code
       )}`
+    );
+  }
+
+  getDetailsByTransactionFeatureCode(filter: any): Observable<any> {
+    return this.http.get<any>(
+      `${this.resourceUrl}/details?transactionFeatureCode=${encodeURIComponent(
+        filter.transactionFeatureCode
+      )}&senderGroup=${encodeURIComponent(
+        filter.senderGroup
+      )}&receiverGroup=${encodeURIComponent(filter.receiverGroup)}`
     );
   }
 }

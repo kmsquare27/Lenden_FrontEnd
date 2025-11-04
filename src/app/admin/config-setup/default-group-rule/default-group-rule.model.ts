@@ -8,6 +8,7 @@ export interface IDefaultGroupRule {
   merchantSubtypeId?: number;
   specificity?: number;
   priority?: number;
+  groupName?: string;
   groupCode?: string;
   createdDate?: Date;
   updatedDate?: Date;
@@ -18,7 +19,10 @@ export class IDefaultGroupRuleFilter extends QueryModel {
   merchantCategory?: number;
   merchantTypeId?: number;
   merchantSubtypeId?: number;
+  groupName?: string;
   groupCode?: string;
+  specificity?: number;
+  priority?: number;
   fromDate?: Date;
   toDate?: Date;
 }

@@ -23,11 +23,12 @@
       <tr>
         <th>SL</th>
         <th>User Type</th>
-        <th>Category</th>
+        <!-- <th>Category</th>-->
         <th>Group Name</th>
         <th>Group Code</th>
-        <th>Specificity</th>
-        <th>Priority</th>
+        <th>Logic Flow</th>
+        <!-- <th>Specificity</th>
+        <th>Priority</th> -->
         <th class="text-center">Action</th>
       </tr>
     </ng-template>
@@ -35,15 +36,18 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td class="min-w-[120px]">{{ rule?.userTypeName || '--' }}</td>
-        <td class="min-w-[120px]">{{ rule?.categoryName || '--' }}</td>
+        <!-- <td class="min-w-[120px]">{{ rule?.categoryName || '--' }}</td> -->
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="rule?.groupName" [truncateLength]="30"></span>
         </td>
         <td class="min-w-[150px]">
-          <span [appTruncateCopy]="rule?.groupCode" [truncateLength]="20"></span>
+          <span class="font-semibold" [appTruncateCopy]="rule?.groupCode" [truncateLength]="20"></span>
         </td>
-        <td class="min-w-[100px]">{{ rule?.specificity }}</td>
-        <td class="min-w-[100px]">{{ rule?.priority }}</td>
+        <td class="min-w-[200px]">
+          <app-tooltip-text [text]="rule?.logicFlow" [maxLength]="40"></app-tooltip-text>
+        </td>
+        <!-- <td class="min-w-[100px]">{{ rule?.specificity }}</td>
+        <td class="min-w-[100px]">{{ rule?.priority }}</td> -->
         <td class="min-w-[150px]">
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit"
@@ -87,20 +91,33 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
       <div class="flex flex-col w-full">
-        <label htmlFor="userType">User Type</label>
-        <input pInputText placeholder="User Type" id="userType" type="number"
-          [(ngModel)]="queryModel.userType" />
+        <label htmlFor="filterGroupName">Group Name</label>
+        <input pInputText placeholder="Group Name" id="filterGroupName" type="text" maxlength="50"
+          [(ngModel)]="queryModel.groupName" />
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="groupCode">Group Code</label>
-        <input pInputText placeholder="Group Code" id="groupCode" type="text" maxlength="50"
+        <input pInputText placeholder="Group Code" id="filterGroupCode" type="text" maxlength="50"
           [(ngModel)]="queryModel.groupCode" />
       </div>
       <div class="flex flex-col w-full">
-        <label htmlFor="merchantTypeId">Merchant Type ID</label>
-        <input pInputText placeholder="Merchant Type ID" id="merchantTypeId" type="number"
-          [(ngModel)]="queryModel.merchantTypeId" />
+        <label htmlFor="filterUserType">User Type</label>
+        <p-dropdown id="filterUserType" [options]="userTypeFilterOptions" placeholder="Select User Type"
+          styleClass="w-full"
+          [(ngModel)]="queryModel.userType" optionLabel="label" optionValue="value" [showClear]="true">
+        </p-dropdown>
       </div>
+
+      <!-- <div class="flex flex-col w-full">
+        <label htmlFor="filterSpecificity">Specificity</label>
+        <input pInputText placeholder="Specificity" id="filterSpecificity" type="text" maxlength="50"
+          [(ngModel)]="queryModel.specificity" />
+      </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="filterPriority">Priority</label>
+        <input pInputText placeholder="Priority" id="filterPriority" type="text" maxlength="50"
+          [(ngModel)]="queryModel.priority" />
+      </div> -->
       <div class="flex gap-2 justify-end items-center text-right">
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="onReset(op, $event)">
@@ -112,3 +129,5 @@
     </div>
   </ng-template>
 </p-overlayPanel>
+
+<p-confirmDialog></p-confirmDialog>

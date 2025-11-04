@@ -223,23 +223,30 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
         features: features,
       };
 
-      const displayData = JSON.stringify(payload);
-      const remarksDetails = this.isEditMode
-        ? this.tempRequestService.compareChanges(this.originalPermission, payload)
-        : 'New group permission created';
+      // Create display data with concatenated feature strings
+      const featuresDisplayString = features.map((f: any) =>
+        `Name: ${f.transactionFeatureName}, Code: ${f.transactionFeatureCode}, Allowed: ${f.allowed ? 'Yes' : 'No'}`
+      ).join(' | ');
+
+      const payloadDisplayData = {
+        group: formValue.group,
+        userType: formValue.userType,
+        features: featuresDisplayString,
+      };
+
+      const displayData = JSON.stringify(payloadDisplayData);
+      const remarksDetails = JSON.stringify(featuresDisplayString);
 
       this.groupPermissionService
-        .makeRequestSaveGroupPermission(payload, displayData, remarksDetails, this.isEditMode)
+        .makeRequestSaveGroupPermission(payload, displayData, remarksDetails)
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe({
           next: (res: any) => {
             this.isSubmitting = false;
             if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-              const message = this.isEditMode
-                ? 'Group permissions updated successfully'
-                : 'Group permissions created successfully';
+              const message = 'Group permissions updated successfully';
               this.alertService.showSuccessMessage(message);
-              this.router.navigate(['/admin/config-setup/group-permission']);
+              this.router.navigate(['/admin/config-setup/group-feature-permission']);
               return;
             }
 

@@ -5,6 +5,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { AdminHomeComponent } from './admin-home.component';
 import { ServerErrorComponent } from '../core/server-error/server-error.component';
 import { NotFoundComponent } from '../core/not-found/not-found.component';
+import { TransactionMonitorDashboardComponent } from './transaction/transaction-monitor/transaction-monitor-dashboard/transaction-monitor-dashboard.component';
 
 const routes: Routes = [
   {
@@ -267,7 +268,10 @@ const routes: Routes = [
           import('./config-setup/config-setup.module').then(
             (m) => m.ConfigSetupModule
           ),
-        data: { breadcrumb: 'Config Setup' },
+        data: {
+          breadcrumb: null,
+          breadcrumbParent: 'Configuration Setup',
+        },
       },
       {
         path: 'rate-card',
@@ -358,6 +362,14 @@ const routes: Routes = [
           ).then((m) => m.TransactionMonitorModule),
         data: {
           breadcrumb: null,
+          breadcrumbParent: 'Transaction Configuration',
+        },
+      },
+      {
+        path: 'transaction-monitor-dashboard',
+        component: TransactionMonitorDashboardComponent,
+        data: {
+          breadcrumb: 'Transaction Dashboard',
           breadcrumbParent: 'Transaction Configuration',
         },
       },
