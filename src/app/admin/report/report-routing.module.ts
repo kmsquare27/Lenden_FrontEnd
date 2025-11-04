@@ -146,11 +146,11 @@ const routes: Routes = [
     },
   },
   {
-    path: 'nploy-plc-detail-bill',
+    path: 'npoly-detail-bill',
     component: DynamicBillReportComponent,
     data: {
-      reportCode: 'R-NPLOY-PLC-BILL-DETAILS-REPORT',
-      reportTitle: 'Nploy PLC Bill Details Report',
+      reportCode: 'R-NPOLY-BILL-DETAILS-REPORT',
+      reportTitle: 'Npoly Bill Details Report',
     },
   },
   {
