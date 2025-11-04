@@ -139,6 +139,8 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
         return 'badge-warning';
       case 'ACCOUNT PERMANENTLY BLOCKED':
         return 'badge-danger';
+      case 'ACCOUNT SUSPENDED':
+        return 'badge-danger';
       default:
         return 'badge-secondary';
     }
