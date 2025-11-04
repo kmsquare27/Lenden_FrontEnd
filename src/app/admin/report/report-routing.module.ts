@@ -14,7 +14,7 @@ import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-re
 import { DescoDetailBillReportComponent } from './desco-detail-bill-report/desco-detail-bill-report.component';
 import { NescoDetailBillReportComponent } from './nesco-detail-bill-report/nesco-detail-bill-report.component';
 import { DpdcDetailBillReportComponent } from './dpdc-detail-bill-report/dpdc-detail-bill-report.component';
-import { BPDBDetailBillRportComponent } from './bpdb-detail-bill-rport/bpdb-detail-bill-rport.component'; 
+import { BPDBDetailBillRportComponent } from './bpdb-detail-bill-rport/bpdb-detail-bill-rport.component';
 import { NLIDetailsBillReportComponent } from './nli-details-bill-report/nli-details-bill-report.component';
 import { DynamicBillReportComponent } from './dynamic-bill-report/dynamic-bill-report.component';
 const routes: Routes = [
@@ -75,12 +75,8 @@ const routes: Routes = [
     path: 'nesco-detail-bill',
     component: NescoDetailBillReportComponent,
   },
-  {path:'dpdc-detail-bill',
-  component:DpdcDetailBillReportComponent
-  },
-  {path:'bpdb-detail-bill',
-  component:BPDBDetailBillRportComponent
-  },
+  { path: 'dpdc-detail-bill', component: DpdcDetailBillReportComponent },
+  { path: 'bpdb-detail-bill', component: BPDBDetailBillRportComponent },
   {
     path: 'nli-detail-bill',
     component: NLIDetailsBillReportComponent,
@@ -88,19 +84,83 @@ const routes: Routes = [
   {
     path: 'pran-detail-bill',
     component: DynamicBillReportComponent,
-    data: { 
+    data: {
       reportCode: 'R-PRAN-BILL-DETAILS-REPORT',
-      reportTitle: 'PRAN Bill Details Report'
-    }
+      reportTitle: 'PRAN Bill Details Report',
+    },
   },
   {
     path: 'catv-detail-bill',
     component: DynamicBillReportComponent,
-    data: { 
+    data: {
       reportCode: 'R-CATV-BILL-DETAILS-REPORT',
-      reportTitle: 'CATV Bill Details Report'
-    }
-  }
+      reportTitle: 'CATV Bill Details Report',
+    },
+  },
+  {
+    path: 'breb-detail-bill',
+    component: DynamicBillReportComponent,
+    data: {
+      reportCode: 'R-BREB-BILL-DETAILS-REPORT',
+      reportTitle: 'BREB Bill Details Report',
+    },
+  },
+  {
+    path: 'bgdcl-detail-bill',
+    component: DynamicBillReportComponent,
+    data: {
+      reportCode: 'R-BGDCL-BILL-DETAILS-REPORT',
+      reportTitle: 'BGDCL Bill Details Report',
+    },
+  },
+  {
+    path: 'ncc-detail-bill',
+    component: DynamicBillReportComponent,
+    data: {
+      reportCode: 'R-NCC-BILL-DETAILS-REPORT',
+      reportTitle: 'NCC Bill Details Report',
+    },
+  },
+  {
+    path: 'dhaka-wasa-detail-bill',
+    component: DynamicBillReportComponent,
+    data: {
+      reportCode: 'R-DHAKA-WASA-BILL-DETAILS-REPORT',
+      reportTitle: 'Dhaka Wasa Bill Details Report',
+    },
+  },
+  {
+    path: 'chapai-wasa-detail-bill',
+    component: DynamicBillReportComponent,
+    data: {
+      reportCode: 'R-CHAPAI-WASA-BILL-DETAILS-REPORT',
+      reportTitle: 'Chapai Wasa Bill Details Report',
+    },
+  },
+  {
+    path: 'sohojpath-detail-bill',
+    component: DynamicBillReportComponent,
+    data: {
+      reportCode: 'R-SOHOJPATH-BILL-DETAILS-REPORT',
+      reportTitle: 'Sohojpath Bill Details Report',
+    },
+  },
+  {
+    path: 'nploy-plc-detail-bill',
+    component: DynamicBillReportComponent,
+    data: {
+      reportCode: 'R-NPLOY-PLC-BILL-DETAILS-REPORT',
+      reportTitle: 'Nploy PLC Bill Details Report',
+    },
+  },
+  {
+    path: 'sonali-e-seba-detail-bill',
+    component: DynamicBillReportComponent,
+    data: {
+      reportCode: 'R-SONALI-E-SEBA-BILL-DETAILS-REPORT',
+      reportTitle: 'Sonali E Seba Bill Details Report',
+    },
+  },
 ];
 
 @NgModule({
