@@ -23,16 +23,16 @@
 
     <ng-template pTemplate="header">
       <tr>
-        <th>Device ID</th>
-        <th>Device Type</th>
-        <th>Device Name</th>
-        <th>Device Model</th>
-        <th>OS Version</th>
-        <th>App Version</th>
-        <th>Last Online</th>
-        <th>Last logged In</th>
-        <th>Blacklisted Status</th>
-        <th>Actions</th>
+        <th class='min-w-[150px]'>Device ID</th>
+        <th class='min-w-[150px]'>Device Type</th>
+        <th class='min-w-[150px]'>Device Name</th>
+        <th class='min-w-[150px]'>Device Model</th>
+        <th class='min-w-[150px]'>OS Version</th>
+        <th class='min-w-[150px]'>App Version</th>
+        <th class='min-w-[150px]'>Last Online</th>
+        <th class='min-w-[150px]'>Last logged In</th>
+        <th class='min-w-[150px]'>Blacklisted Status</th>
+        <th class='min-w-[100px]'>Actions</th>
       </tr>
     </ng-template>
 
@@ -58,7 +58,7 @@
         <td class="min-w-[140px]">
           <app-date-time-display [date]="device?.lastOnline" displayMode="elapsed"></app-date-time-display>
         </td>
-        <td class='min-w-[120px]'>
+        <td class='min-w-[150px]'>
           <span
             [ngClass]="{'bg-danger': device?.isDeviceBlacklist, 'bg-success': !device?.isDeviceBlacklist}"
             class="px-3 py-1 text-xs font-medium rounded-full inline-block !text-white">

@@ -61,7 +61,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     { id: 'complain-info', title: 'Complain Info', content: 'complain-info' },
     // { id: 'tokenization-info', title: 'Tokenization Info', content: 'tokenization-info' },
     { id: 'block-status', title: 'Block Status', content: 'block-status' },
-    { id: 'audit-log', title: 'Audit Log', content: 'audit-log' },
+    // { id: 'audit-log', title: 'Audit Log', content: 'audit-log' },
     { id: 'reset-pin-history', title: 'Reset PIN History', content: 'reset-pin-history' },
   ];
 
@@ -325,13 +325,14 @@ export class UserDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
     this.accountStatus.ACTIVE : this.accountStatus.ACCOUNT_CLOSED;
 
     const action = newStatus === this.accountStatus.ACTIVE ? 'ACTIVATE' : 'SUSPEND';
+
     // Prepare data for temp request service
     const data = {
-      userIdentity: this.userId,
       accountStatus: newStatus,
-      action: action,
       reason: this.suspendReason.trim(),
-      actionDate: new Date().toISOString()
+      // userIdentity: this.userId,
+      // action: action,
+      // actionDate: new Date().toISOString()
     };
 
     const displayData = JSON.stringify({
