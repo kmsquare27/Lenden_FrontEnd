@@ -164,7 +164,7 @@
           <td colspan="9" class="text-center p-4">
             {{
             dsrList.length === 0
-            ? "Use the filter to load DSR data"
+            ? "Use the filter to load DSO data"
             : "No matching records found"
             }}
           </td>
@@ -175,7 +175,7 @@
 </div>
 
 <!-- Updated Status Dialog -->
-<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }" header="DSR KYC Status"
+<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }" header="DSO KYC Status"
   [modal]="true" [draggable]="false" [resizable]="false" styleClass="kyc-status-dialog"
   [breakpoints]="{ '960px': '75vw', '640px': '90vw' }" [closeOnEscape]="true" [dismissableMask]="true">
   <div class="p-fluid">

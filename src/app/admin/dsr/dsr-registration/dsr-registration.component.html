@@ -4,7 +4,7 @@
   <!-- Left side with title and subtitle -->
   <div class="flex flex-col space-y-2">
     <h1 class="text-2xl font-bold text-gray-800">
-      {{ isEditMode ? "Edit DSR" : "DSR Registration" }}
+      {{ isEditMode ? "Edit DSO" : "DSO Registration" }}
     </h1>
     <div class="flex items-center space-x-2 text-gray-600">
       <i
@@ -14,8 +14,8 @@
       <span class="text-md">
         {{
           isEditMode
-            ? "Edit DSR Information"
-            : "Account Creation – DSR Registration"
+            ? "Edit DSO Information"
+            : "Account Creation – DSO Registration"
         }}
       </span>
     </div>
@@ -262,7 +262,7 @@
                 formControlName="userType"
                 class="w-full bg-gray-100 cursor-not-allowed"
               >
-                <option value="DSR">DSR</option>
+                <option value="DSR">DSO</option>
               </select>
             </div>
             <!-- Distributor Wallet No -->
