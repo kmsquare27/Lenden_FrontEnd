@@ -11,6 +11,7 @@ import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  getUserTypeLabel,
   UserType,
 } from 'src/app/shared/common/common.constant';
 import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
@@ -60,6 +61,7 @@ export class EmoneyRequestListComponent implements OnInit {
   showDownloadConfirmModal: boolean = false;
   downloadDateRangeText: string = '';
   unsubscribe$ = new Subject<void>();
+  getUserTypeLabel = getUserTypeLabel;
   constructor(
     public router: Router,
     public dialogService: DialogService,

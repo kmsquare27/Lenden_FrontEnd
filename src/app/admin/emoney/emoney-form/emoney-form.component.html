@@ -2,7 +2,7 @@
   <div class="card">
     <div class="card-title">
       <h3 class="text-3xl font-semibold text-gray-800 mb-4">
-       Merchant E-Money Request Details
+       {{ getUserTypeLabel(emoneyDetails?.userType) }} E-Money Request Details
       </h3>
     </div>
 
@@ -118,6 +118,80 @@
             </div>
           </div>
 
+          
+          <!-- Approval Information -->
+          <div class="bg-gray-50 p-6 rounded-lg"
+          *ngIf="emoneyDetails?.firstLevelApprovedBy || emoneyDetails?.firstLevelActionDate || emoneyDetails?.firstLevelComments || emoneyDetails?.secondLevelApprovedBy || emoneyDetails?.secondLevelActionDate || emoneyDetails?.secondLevelComments">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">
+              Approval Information
+            </h4>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- First Level Approval -->
+              <div class="space-y-4"
+                *ngIf="emoneyDetails?.firstLevelApprovedBy || emoneyDetails?.firstLevelActionDate || emoneyDetails?.firstLevelComments">
+                <h5 class="text-md font-semibold text-gray-700 mb-3">First Level Approval</h5>
+          
+                <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.firstLevelApprovedBy">
+                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved By</span>
+                  <span class="text-base text-gray-900">{{
+                    emoneyDetails?.firstLevelApprovedBy
+                    }}</span>
+                </div>
+          
+                <div class="flex flex-col space-y-2" *ngIf="  emoneyDetails?.firstLevelActionDate">
+                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action Date</span>
+                  <div class="flex flex-col items-start">
+                    <span class="text-base text-gray-900">{{
+                      emoneyDetails?.firstLevelActionDate | date : 'MMM d, y' : 'Asia/Dhaka'
+                      }}</span>
+                    <small class="text-muted d-block">{{
+                      emoneyDetails?.firstLevelActionDate | date : 'h:mm a' : 'Asia/Dhaka'
+                      }}</small>
+                  </div>
+                </div>
+          
+                <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.firstLevelComments">
+                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Comments</span>
+                  <span class="text-base text-gray-900">{{
+                    emoneyDetails?.firstLevelComments
+                    }}</span>
+                </div>
+              </div>
+          
+              <!-- Second Level Approval -->
+              <div class="space-y-4"
+                *ngIf="emoneyDetails?.secondLevelApprovedBy || emoneyDetails?.secondLevelActionDate || emoneyDetails?.secondLevelComments">
+                <h5 class="text-md font-semibold text-gray-700 mb-3">Second Level Approval</h5>
+          
+                <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.secondLevelApprovedBy">
+                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved By</span>
+                  <span class="text-base text-gray-900">{{
+                    emoneyDetails?.secondLevelApprovedBy
+                    }}</span>
+                </div>
+          
+                <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.secondLevelActionDate">
+                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action Date</span>
+                  <div class="flex flex-col items-start">
+                    <span class="text-base text-gray-900">{{
+                      emoneyDetails?.secondLevelActionDate | date : 'MMM d, y' : 'Asia/Dhaka'
+                      }}</span>
+                    <small class="text-muted d-block">{{
+                      emoneyDetails?.secondLevelActionDate | date : 'h:mm a' : 'Asia/Dhaka'
+                      }}</small>
+                  </div>
+                </div>
+          
+                <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.secondLevelComments">
+                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Comments</span>
+                  <span class="text-base text-gray-900">{{
+                    emoneyDetails?.secondLevelComments
+                    }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Additional Information -->
           <div class="bg-gray-50 p-6 rounded-lg">
             <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Additional Information
@@ -128,7 +202,7 @@
                   <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Remarks</span>
                   <span class="text-base text-gray-900">{{ emoneyDetails?.remarks || 'No remarks provided' }}</span>
                 </div>
-
+          
                 <div class="flex flex-col space-y-2">
                   <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Purpose</span>
                   <span class="text-base text-gray-900">
@@ -137,19 +211,19 @@
                     </span>
                   </span>
                 </div>
-
+          
                 <div class="flex flex-col space-y-2">
                   <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Request ID</span>
                   <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.requestId || 'N/A' }}</span>
                 </div>
               </div>
-
+          
               <div class="space-y-4">
                 <div class="flex flex-col space-y-2">
                   <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Created By</span>
                   <span class="text-base text-gray-900">{{ emoneyDetails?.createdBy || 'N/A' }}</span>
                 </div>
-
+          
                 <div class="flex flex-col space-y-2">
                   <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">User Name</span>
                   <span class="text-base text-gray-900">{{ emoneyDetails?.userName || 'N/A' }}</span>
@@ -207,8 +281,79 @@
           <button class="btn btn-outline-secondary m-1 px-8" (click)="goBack()">
             Back
           </button>
+          <button
+            *ngIf="showStatusUpdateAction"
+            pButton
+            pRipple
+            type="button"
+            icon="fi fi-rs-memo-circle-check"
+            label="Approve or Reject"
+            class="p-button-warning m-1 px-8"
+            (click)="updateRequestStatus()"
+          ></button>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<!-- Status Update Dialog -->
+<p-dialog
+  [(visible)]="displayDialog"
+  [style]="{ width: '90vw', maxWidth: '550px' }"
+  header="Request Status Update"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="kyc-status-dialog"
+  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
+  [closeOnEscape]="true"
+  [dismissableMask]="true"
+>
+  <div class="p-fluid">
+    <div class="request-info mb-2 border-round surface-ground">
+      <div class="grid">
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Transaction Ref</label>
+          <span>{{ emoneyDetails?.tnxRefNo }}</span>
+        </div>
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Amount</label>
+          <span>{{ emoneyDetails?.amount }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="remarks" class="font-medium required-field">Remarks</label>
+      <textarea
+        id="remarks"
+        pInputTextarea
+        [(ngModel)]="remarks"
+        rows="4"
+        [autoResize]="false"
+        placeholder="Please enter your remarks here..."
+        class="w-full"
+      ></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-between gap-2">
+      <button
+        pButton
+        label="Reject"
+        class="p-button-danger"
+        (click)="onReject()"
+        [disabled]="!remarks.trim()"
+      ></button>
+      <button
+        pButton
+        label="Approve"
+        class="p-button-success"
+        (click)="onApprove()"
+        [disabled]="!remarks.trim()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>
