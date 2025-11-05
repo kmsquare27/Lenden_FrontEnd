@@ -207,22 +207,10 @@
                 " class="text-red-500 text-sm">Please select a Sub Type</span>
             </div>
 
-            <div *ngIf="selectedCategoryCode === 'BRANCH_OFFICE'">
-              <label for="headOffice">Head Office</label>
-              <p-dropdown id="headOffice" formControlName="headOffice" [filter]="true" [showClear]="true" [options]="headOfficeOptions"
-                optionLabel="label" optionValue="value" placeholder="Select Head Office"></p-dropdown>
-            </div>
-
-            <div *ngIf="selectedCategoryCode === 'COUNTER'">
-              <label for="headOffice">Head Office</label>
-              <p-dropdown id="headOffice" formControlName="headOffice" [filter]="true" [showClear]="true" [options]="headOfficeOptions"
-                optionLabel="label" optionValue="value" placeholder="Select Head Office"></p-dropdown>
-            </div>
-
-            <div *ngIf="selectedCategoryCode === 'COUNTER'">
-              <label for="branchOffice">Branch Office</label>
-              <p-dropdown id="branchOffice" formControlName="branchOffice" [filter]="true" [showClear]="true" [options]="branchOfficeOptions"
-                optionLabel="label" optionValue="value" placeholder="Select Branch Office"></p-dropdown>
+            <div *ngIf="selectedCategoryCode === 'BRANCH_OFFICE' || selectedCategoryCode === 'COUNTER'">
+              <label for="merchantParentId">Merchant Parent <span class="text-red-400">*</span></label>
+              <p-dropdown id="merchantParentId" formControlName="merchantParentId" [filter]="true" [showClear]="true" [options]="parentOfficeOptions"
+                optionLabel="label" optionValue="value" placeholder="Select Parent Office"></p-dropdown>
             </div>
           </div>
         </div>
