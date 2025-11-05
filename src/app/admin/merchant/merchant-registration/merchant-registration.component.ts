@@ -107,8 +107,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   typeOptions: any[] = [];
   subTypeOptions: any[] = [];
   // Branch and Counter dropdown options
-  headOfficeOptions: any[] = [];
-  branchOfficeOptions: any[] = [];
+  parentOfficeOptions: any[] = [];
   selectedCategoryCode: string = '';
   dropdownOptions: any = {
     GENDER: [],
@@ -197,8 +196,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       category: ['', Validators.required],
       type: ['', Validators.required],
       subType: ['', Validators.required],
-      headOffice: [''],
-      branchOffice: [''],
+      merchantParentId: [''],
       nid: [
         '',
         [
@@ -966,10 +964,14 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Load head office list if category code is BRANCH_OFFICE
     if (this.selectedCategoryCode === 'BRANCH_OFFICE') {
+      // Set merchantParentId as required
+      this.basicInfoForm.get('merchantParentId')?.setValidators([Validators.required]);
+      this.basicInfoForm.get('merchantParentId')?.updateValueAndValidity();
+
       return this.merchantService.getMerchantHeadOffice().pipe(
         tap((response: any) => {
           if (response?.data && Array.isArray(response.data)) {
-            this.headOfficeOptions = response.data.map((office: any) => ({
+            this.parentOfficeOptions = response.data.map((office: any) => ({
               label: office.officeNameEn || office.name || office.officeName,
               value: office.id || office.officeId,
               ...office,
@@ -979,7 +981,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
             if (merchantData.userDetails?.merchantParentId) {
               // Ensure the value matches the format in options (could be string or number)
               const parentId = merchantData.userDetails.merchantParentId;
-              const matchingOption = this.headOfficeOptions.find(
+              const matchingOption = this.parentOfficeOptions.find(
                 opt => opt.value == parentId || opt.value === parentId
               );
 
@@ -992,43 +994,29 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
               }
             }
           } else {
-            this.headOfficeOptions = [];
+            this.parentOfficeOptions = [];
           }
         }),
         catchError((error) => {
           console.error('Error loading head offices:', error);
-          this.headOfficeOptions = [];
+          this.parentOfficeOptions = [];
           return of(null);
         })
       );
     }
+
     // Load both head office and branch office if category code is COUNTER
     else if (this.selectedCategoryCode === 'COUNTER') {
-      const headOffice$ = this.merchantService.getMerchantHeadOffice().pipe(
-        tap((response: any) => {
-          if (response?.data && Array.isArray(response.data)) {
-            this.headOfficeOptions = response.data.map((office: any) => ({
-              label: office.officeNameEn || office.name || office.officeName,
-              value: office.id || office.officeId,
-              ...office,
-            }));
-          } else {
-            this.headOfficeOptions = [];
-          }
-        }),
-        catchError((error) => {
-          console.error('Error loading head offices:', error);
-          this.headOfficeOptions = [];
-          return of(null);
-        })
-      );
+      // Set merchantParentId as required
+      this.basicInfoForm.get('merchantParentId')?.setValidators([Validators.required]);
+      this.basicInfoForm.get('merchantParentId')?.updateValueAndValidity();
 
-      const branchOffice$ = this.merchantService
+      const headAndBranchOffice$ = this.merchantService
         .getMerchantHeadBranchOffice()
         .pipe(
           tap((response: any) => {
             if (response?.data && Array.isArray(response.data)) {
-              this.branchOfficeOptions = response.data.map((branch: any) => ({
+              this.parentOfficeOptions = response.data.map((branch: any) => ({
                 label: branch.branchNameEn || branch.name || branch.branchName,
                 value: branch.id || branch.branchId,
                 ...branch,
@@ -1038,7 +1026,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
               if (merchantData.userDetails?.merchantParentId) {
                 // Ensure the value matches the format in options (could be string or number)
                 const parentId = merchantData.userDetails.merchantParentId;
-                const matchingOption = this.branchOfficeOptions.find(
+                const matchingOption = this.parentOfficeOptions.find(
                   opt => opt.value == parentId || opt.value === parentId
                 );
 
@@ -1051,23 +1039,25 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
                 }
               }
             } else {
-              this.branchOfficeOptions = [];
+              this.parentOfficeOptions = [];
             }
           }),
           catchError((error) => {
             console.error('Error loading branch offices:', error);
-            this.branchOfficeOptions = [];
+            this.parentOfficeOptions = [];
             return of(null);
           })
         );
 
       return forkJoin({
-        headOffice: headOffice$,
-        branchOffice: branchOffice$,
+        // headOffice: headOffice$,
+        headAndBranchOffice: headAndBranchOffice$,
       });
     }
 
-    // No category-related data to load
+    // No category-related data to load - clear validators for other categories
+    this.basicInfoForm.get('merchantParentId')?.clearValidators();
+    this.basicInfoForm.get('merchantParentId')?.updateValueAndValidity();
     return of(null);
   }
 
@@ -1400,11 +1390,12 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
   onCategoryChange(categoryId: any): void {
     if (!categoryId) {
-      this.headOfficeOptions = [];
-      this.branchOfficeOptions = [];
+      this.parentOfficeOptions = [];
       this.basicInfoForm.get('headOffice')?.reset();
-      this.basicInfoForm.get('branchOffice')?.reset();
       this.selectedCategoryCode = '';
+      // Clear validator when no category is selected
+      this.basicInfoForm.get('merchantParentId')?.clearValidators();
+      this.basicInfoForm.get('merchantParentId')?.updateValueAndValidity();
       return;
     }
 
@@ -1416,77 +1407,65 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Load head office list if category code is BRANCH_OFFICE
     if (this.selectedCategoryCode === 'BRANCH_OFFICE') {
+      // Set merchantParentId as required
+      this.basicInfoForm.get('merchantParentId')?.setValidators([Validators.required]);
+      this.basicInfoForm.get('merchantParentId')?.updateValueAndValidity();
+
       this.merchantService.getMerchantHeadOffice().subscribe({
         next: (response: any) => {
           if (response?.data && Array.isArray(response.data)) {
-            this.headOfficeOptions = response.data.map((office: any) => ({
+            this.parentOfficeOptions = response.data.map((office: any) => ({
               label: office.officeNameEn || office.name || office.officeName,
               value: office.id || office.officeId,
               ...office,
             }));
           } else {
-            this.headOfficeOptions = [];
+            this.parentOfficeOptions = [];
           }
           this.basicInfoForm.get('headOffice')?.reset();
         },
         error: (error: any) => {
           console.error('Failed to load head offices:', error);
           this.alertService.showErrorMessage('Failed to load head offices');
-          this.headOfficeOptions = [];
+          this.parentOfficeOptions = [];
         },
       });
-      this.branchOfficeOptions = [];
       this.basicInfoForm.get('branchOffice')?.reset();
     }
     // Load both head office and branch office if category code is COUNTER
     else if (this.selectedCategoryCode === 'COUNTER') {
-      // Load head offices
-      this.merchantService.getMerchantHeadOffice().subscribe({
-        next: (response: any) => {
-          if (response?.data && Array.isArray(response.data)) {
-            this.headOfficeOptions = response.data.map((office: any) => ({
-              label: office.officeNameEn || office.name || office.officeName,
-              value: office.id || office.officeId,
-              ...office,
-            }));
-          } else {
-            this.headOfficeOptions = [];
-          }
-          this.basicInfoForm.get('headOffice')?.reset();
-        },
-        error: (error: any) => {
-          console.error('Failed to load head offices:', error);
-          this.alertService.showErrorMessage('Failed to load head offices');
-          this.headOfficeOptions = [];
-        },
-      });
+      // Set merchantParentId as required
+      this.basicInfoForm.get('merchantParentId')?.setValidators([Validators.required]);
+      this.basicInfoForm.get('merchantParentId')?.updateValueAndValidity();
 
       // Load branch offices
       this.merchantService.getMerchantHeadBranchOffice().subscribe({
         next: (response: any) => {
           if (response?.data && Array.isArray(response.data)) {
-            this.branchOfficeOptions = response.data.map((branch: any) => ({
+            this.parentOfficeOptions = response.data.map((branch: any) => ({
               label: branch.branchNameEn || branch.name || branch.branchName,
               value: branch.id || branch.branchId,
               ...branch,
             }));
           } else {
-            this.branchOfficeOptions = [];
+            this.parentOfficeOptions = [];
           }
           this.basicInfoForm.get('branchOffice')?.reset();
         },
         error: (error: any) => {
           console.error('Failed to load branch offices:', error);
           this.alertService.showErrorMessage('Failed to load branch offices');
-          this.branchOfficeOptions = [];
+          this.parentOfficeOptions = [];
         },
       });
     } else {
       // Reset both if category code is neither BRANCH_OFFICE nor COUNTER
-      this.headOfficeOptions = [];
-      this.branchOfficeOptions = [];
+      this.parentOfficeOptions = [];
       this.basicInfoForm.get('headOffice')?.reset();
       this.basicInfoForm.get('branchOffice')?.reset();
+      // Clear validator for other categories
+      this.basicInfoForm.get('merchantParentId')?.clearValidators();
+      this.basicInfoForm.get('merchantParentId')?.updateValueAndValidity();
     }
   }
 
@@ -1982,12 +1961,12 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       merchantCategory: formValue.basicInfo.category || null,
       merchantTypeId: formValue.basicInfo.type || null,
       merchantSubtypeId: formValue.basicInfo.subType || null,
-      merchantParentId:
-        this.selectedCategoryCode === 'BRANCH_OFFICE'
-          ? formValue.basicInfo.headOffice || null
-          : this.selectedCategoryCode === 'COUNTER'
-          ? formValue.basicInfo.branchOffice || null
-          : null,
+      merchantParentId: formValue.basicInfo.merchantParentId || null,
+        // this.selectedCategoryCode === 'BRANCH_OFFICE'
+        //   ? formValue.basicInfo.headOffice || null
+        //   : this.selectedCategoryCode === 'COUNTER'
+        //   ? formValue.basicInfo.branchOffice || null
+        //   : null,
       businessDivision: formValue.businessInfo.businessDivision?.value || null,
       businessDistrict: formValue.businessInfo.businessDistrict?.value || null,
       businessThana: formValue.businessInfo.businessThana?.value || null,
