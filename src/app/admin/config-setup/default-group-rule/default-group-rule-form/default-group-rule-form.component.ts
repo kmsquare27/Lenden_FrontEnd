@@ -174,9 +174,9 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
 
     if (+userType === UserType.MERCHANT) {
       // Merchant user type - make merchant fields required
-      merchantCategoryControl?.setValidators([Validators.required]);
-      merchantTypeControl?.setValidators([Validators.required]);
-      merchantSubtypeControl?.setValidators([Validators.required]);
+      // merchantCategoryControl?.setValidators([Validators.required]);
+      // merchantTypeControl?.setValidators([Validators.required]);
+      // merchantSubtypeControl?.setValidators([Validators.required]);
       this.isMerchant = true;
 
       // Load merchant dropdowns only when merchant is selected
@@ -184,15 +184,15 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
     } else {
       this.isMerchant = false;
       // Other user types - make merchant fields optional
-      merchantCategoryControl?.setValidators([]);
-      merchantTypeControl?.setValidators([]);
-      merchantSubtypeControl?.setValidators([]);
+      // merchantCategoryControl?.setValidators([]);
+      // merchantTypeControl?.setValidators([]);
+      // merchantSubtypeControl?.setValidators([]);
     }
 
     // Update validity of controls
-    merchantCategoryControl?.updateValueAndValidity();
-    merchantTypeControl?.updateValueAndValidity();
-    merchantSubtypeControl?.updateValueAndValidity();
+    // merchantCategoryControl?.updateValueAndValidity();
+    // merchantTypeControl?.updateValueAndValidity();
+    // merchantSubtypeControl?.updateValueAndValidity();
 
     if (userType) {
       // Load groups for selected userType
