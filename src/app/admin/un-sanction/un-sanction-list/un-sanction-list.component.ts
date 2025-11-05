@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
   IUNSanctionedUser,
   IUNSanctionedUserFilter,
@@ -6,24 +6,38 @@ import {
 import { CommonService } from 'src/app/shared/services/common.service';
 import { UnSanctionService } from '../un-sanction.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { LazyLoadEvent } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { HttpResponse } from '@angular/common/http';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-un-sanction-list',
   templateUrl: './un-sanction-list.component.html',
   styleUrls: ['./un-sanction-list.component.scss'],
 })
-export class UnSanctionListComponent implements OnInit {
+export class UnSanctionListComponent implements OnInit, OnDestroy {
   unSanctions: IUNSanctionedUser[] | any[] = [];
   queryModel: IUNSanctionedUserFilter = new IUNSanctionedUserFilter(0, 10);
 
   totalSize = 0;
+  isLoading = false;
 
-  maxFromDate: any = new Date();
-  minFromDate: any;
-  maxToDate: any = new Date();
-  minToDate: any;
+  unsubscribe$ = new Subject<void>();
+
+  displaySanctionResponseDialog = false;
+  selectedSanctionResponse: any = null;
+  isRawView: boolean = false;
+
+  nidError: string = '';
+  phoneError: string = '';
+
+  displayBulkUploadDialog = false;
+  selectedFile: File | null = null;
+  isUploading = false;
+
+  displayBulkUploadResultDialog = false;
+  bulkUploadResults: any = null;
 
   constructor(
     protected commonService: CommonService,
@@ -31,43 +45,87 @@ export class UnSanctionListComponent implements OnInit {
     private alertService: AlertService
   ) {}
 
-  ngOnInit() {
-    // Set current month's start and end dates
-    const today = new Date();
-    const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-    const lastDayOfMonth = new Date(
-      today.getFullYear(),
-      today.getMonth() + 1,
-      0
-    );
-
-    // Format dates as YYYY-MM-DD
-    this.queryModel.fromDate = this.formatDate(firstDayOfMonth);
-    this.queryModel.toDate = this.formatDate(lastDayOfMonth);
-
-    // Load initial data
+  ngOnInit(): void {
     this.getList();
   }
 
-  private formatDate(date: Date): string {
-    const year = date.getFullYear();
-    const month = ('0' + (date.getMonth() + 1)).slice(-2);
-    const day = ('0' + date.getDate()).slice(-2);
-    return `${year}-${month}-${day}`;
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
+  protected onNidChange(value: string) {
+    const trimmedValue = value?.trim() || '';
+    this.queryModel.nid = trimmedValue;
+
+    if (!trimmedValue) {
+      this.nidError = '';
+      return;
+    }
+
+    // Check if contains only numbers
+    if (!/^[0-9]+$/.test(trimmedValue)) {
+      this.nidError = 'NID must contain only numbers';
+      return;
+    }
+
+    // Check if length is valid (10, 13, or 17 digits)
+    if (![10, 13, 17].includes(trimmedValue.length)) {
+      this.nidError = 'NID must be 10, 13, or 17 digits';
+      return;
+    }
+
+    this.nidError = '';
+  }
+
+  protected onPhoneChange(value: string) {
+    const trimmedValue = value?.trim() || '';
+    this.queryModel.phoneNumber = trimmedValue;
+
+    if (!trimmedValue) {
+      this.phoneError = '';
+      return;
+    }
+
+    // Check if it's exactly 11 digits
+    if (!/^[0-9]{11}$/.test(trimmedValue)) {
+      this.phoneError = 'Mobile number must be 11 digits';
+      return;
+    }
+
+    this.phoneError = '';
+  }
+
+  protected hasValidationErrors(): boolean {
+    return !!(this.nidError || this.phoneError) || !this.hasFilterInput();
+  }
+
+  protected hasFilterInput(): boolean {
+    return !!(
+      this.queryModel.nid?.trim() ||
+      this.queryModel.phoneNumber?.trim() ||
+      (this.queryModel.status !== null && this.queryModel.status !== undefined)
+    );
   }
 
   protected getList() {
-    this.unSanctionService.query(this.queryModel).subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.data.currentPage;
-        this.queryModel.pageSize = res.data.pageSize;
-        this.totalSize = res.data.totalItems;
-        this.unSanctions = [...res.data.data];
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(err);
-      },
-    });
+    this.isLoading = true;
+    this.unSanctionService
+      .query(this.queryModel)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.isLoading = false;
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.unSanctions = [...res.data.data];
+        },
+        error: (err: any) => {
+          this.isLoading = false;
+          this.alertService.showErrorMessage(err);
+        },
+      });
   }
 
   protected loadData(event: LazyLoadEvent) {
@@ -78,24 +136,7 @@ export class UnSanctionListComponent implements OnInit {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
-    }
-
-    if (
-      this.queryModel.nid ||
-      this.queryModel.phoneNumber ||
-      this.queryModel.status ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
+    if (!this.hasValidationErrors()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
@@ -104,10 +145,132 @@ export class UnSanctionListComponent implements OnInit {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
-    this.maxFromDate = new Date();
-    this.maxToDate = new Date();
     this.queryModel = new IUNSanctionedUserFilter(0, 10);
+    this.nidError = '';
+    this.phoneError = '';
     this.getList();
     op.hide();
+  }
+
+  protected viewSanctionResponse(unSanction: IUNSanctionedUser) {
+    if (!unSanction.sanctionScreeningResponse) return;
+
+    this.selectedSanctionResponse = unSanction.sanctionScreeningResponse;
+    this.isRawView = false;
+    this.displaySanctionResponseDialog = true;
+  }
+
+  protected closeSanctionResponseDialog() {
+    this.displaySanctionResponseDialog = false;
+    this.selectedSanctionResponse = null;
+    this.isRawView = false;
+  }
+
+  protected toggleView() {
+    this.isRawView = !this.isRawView;
+  }
+
+  protected getSanctionData(): any[] {
+    if (this.selectedSanctionResponse && this.selectedSanctionResponse.data) {
+      return this.selectedSanctionResponse.data;
+    }
+    return [];
+  }
+
+  protected downloadBulkUpdateTemplate() {
+    this.unSanctionService
+      .downloadBulkUpdateTemplate()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response: HttpResponse<Blob>) => {
+          this.commonService.downloadFromResponse(
+            response,
+            'bulk_un_sanction_upload_template.xlsx',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          );
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(err);
+        },
+      });
+  }
+
+  protected openBulkUploadDialog() {
+    this.selectedFile = null;
+    this.displayBulkUploadDialog = true;
+  }
+
+  protected onFileSelect(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      // Validate file type
+      const allowedTypes = [
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-excel',
+      ];
+      if (!allowedTypes.includes(file.type)) {
+        this.alertService.showErrorMessage(
+          'Please select a valid Excel file (.xlsx or .xls)'
+        );
+        return;
+      }
+      this.selectedFile = file;
+    }
+  }
+
+  protected uploadBulkUpdate() {
+    if (!this.selectedFile) {
+      this.alertService.showErrorMessage('Please select a file to upload');
+      return;
+    }
+
+    this.isUploading = true;
+    this.unSanctionService
+      .uploadBulkUpdate(this.selectedFile, false)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (response: any) => {
+          this.isUploading = false;
+          this.displayBulkUploadDialog = false;
+          this.selectedFile = null;
+
+          // Check if responseCode starts with 'S'
+          if (response?.responseCode?.startsWith('S')) {
+            // Show success message
+            this.alertService.showSuccessMessage(
+              response.responseMessage || 'Bulk upload completed successfully'
+            );
+
+            // Show detailed results if available
+            if (response.data) {
+              this.bulkUploadResults = response.data;
+              this.displayBulkUploadResultDialog = true;
+            }
+
+            // Refresh the list - reset to first page
+            this.queryModel.pageNumber = 0;
+            this.getList();
+          } else {
+            // Show error message if responseCode doesn't start with 'S'
+            this.alertService.showErrorMessage(
+              response.responseMessage || 'Bulk upload failed'
+            );
+          }
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(err);
+          this.isUploading = false;
+        },
+      });
+  }
+
+  protected closeBulkUploadDialog() {
+    this.displayBulkUploadDialog = false;
+    this.selectedFile = null;
+  }
+
+  protected closeBulkUploadResultDialog() {
+    this.displayBulkUploadResultDialog = false;
+    this.bulkUploadResults = null;
   }
 }

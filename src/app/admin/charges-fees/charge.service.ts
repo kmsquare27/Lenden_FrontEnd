@@ -112,4 +112,18 @@ export class ChargeService {
     );
     return this.http.get<ICharge>(api);
   }
+
+  getGroupByFeatureCode(featureCode: any): Observable<any> {
+    const api = this.configService.getEndpointFor(
+      `${this.url}/group/featureCodeGroupList/${featureCode}`
+    );
+    return this.http.get<any>(api);
+  }
+
+  getFeaturesByUserType(userType: any): Observable<any> {
+    const api = this.configService.getEndpointFor(
+      `${this.url}/transaction-feature/list?userType=${userType}`
+    );
+    return this.http.get<any>(api);
+  }
 }

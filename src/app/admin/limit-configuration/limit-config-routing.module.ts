@@ -22,10 +22,10 @@ const routes: Routes = [
     path: 'edit/:id',
     component: LimitConfigFormComponent,
   },
-  {
-    path: 'details/:id',
-    component: LimitConfigDetailsComponent,
-  },
+  // {
+  //   path: 'details/:id',
+  //   component: LimitConfigDetailsComponent,
+  // },
 ];
 
 @NgModule({

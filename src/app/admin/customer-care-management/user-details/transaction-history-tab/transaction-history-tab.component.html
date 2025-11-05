@@ -27,48 +27,52 @@
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
-        <th>Transaction Reference</th>
-        <th>Journal Entry Reference</th>
-        <th>Feature</th>
-        <th>Sender</th>
-        <th>Sender Account</th>
-        <th>Receiver</th>
-        <th>Receiver Account</th>
-        <th>Status</th>
-        <th class="text-center">Amount</th>
-        <th class="text-center">Charge</th>
-        <th class="text-center">Grand Total</th>
-        <th>Charge Bearer</th>
-        <th>Date</th>
-        <th>Action</th>
+        <th class='min-w-[150px]'>Date</th>
+        <th class='min-w-[250px]'>Trx ID</th>
+        <!-- <th class='min-w-[200px]'>Journal Entry Reference</th> -->
+        <th class='min-w-[150px]'>Feature</th>
+        <!-- <th class='min-w-[150px]'>Sender</th> -->
+        <th class='min-w-[150px]'>Sender Account</th>
+        <!-- <th class='min-w-[150px]'>Receiver</th> -->
+        <th class='min-w-[150px]'>Receiver Account</th>
+        <th class='min-w-[150px]'>Status</th>
+        <th class="text-center min-w-[150px]">Trx Amount</th>
+        <th class="text-center min-w-[150px]">Charge</th>
+        <th class="text-center min-w-[150px]">Grand Total</th>
+        <th class='min-w-[150px]'>Charge Bearer</th>
+        <th class='min-w-[100px]'>Action</th>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="body" let-transaction let-i="rowIndex">
       <tr>
         <td>{{ i + 1 }}</td>
-        <td class="min-w-[150px]">
+        <td class="min-w-[135px]">
+          <app-date-time-display
+            [date]="transaction?.transactionDate || transaction?.transactionDateStr"></app-date-time-display>
+        </td>
+        <td class="min-w-[250px]">
           <span [appTruncateCopy]="transaction?.transactionRef" [truncateLength]="30"></span>
         </td>
-        <td>{{ transaction?.journalEntryRef || '--' }}</td>
+        <!-- <td>{{ transaction?.journalEntryRef || '--' }}</td> -->
         <td class="min-w-[150px]">
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-medium">
             {{ transaction?.transactionFeatureName || '--' }}
           </span>
         </td>
-        <td class="min-w-[150px]">
+        <!-- <td class="min-w-[150px]">
           <div class="text-sm">
             <div>{{ transaction?.senderName || '--' }}</div>
           </div>
-        </td>
+        </td> -->
         <td class="min-w-[150px]">
           <div class="text-sm">
             <div>{{ transaction?.fromWalletAccount || '--' }}</div>
           </div>
         </td>
-        <td class="min-w-[150px]">
+        <!-- <td class="min-w-[150px]">
           <div class="text-sm">{{ transaction?.receiverName || '--' }}</div>
-        </td>
+        </td> -->
         <td class="min-w-[150px]">
           <div class="text-sm">{{ transaction?.toWalletAccount || '--' }}</div>
         </td>
@@ -88,10 +92,6 @@
           <span class="font-semibold">{{ transaction?.grandTotal | number:'1.2-4' }}</span>
         </td>
         <td>{{ transaction?.chargeBearer || '--' }}</td>
-        <td class="min-w-[135px]">
-          <app-date-time-display
-            [date]="transaction?.transactionDate || transaction?.transactionDateStr"></app-date-time-display>
-        </td>
         <td class="min-w-[80px]">
           <p-button icon="pi pi-eye"
             styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
@@ -104,7 +104,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -113,7 +113,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="13">
+        <td colspan="12">
           <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-history"
             emptyTitle="No Transactions Found"
             emptyMessage="No transaction history available for this user.">
@@ -208,7 +208,7 @@
         </div>
       </div>
 
-      <div class="m-1 w-100 flex justify-end items-center">
+      <div class="m-1 w-100 flex justify-end items-center gap-2">
         <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2"
           label="Reset" (click)="onReset(op, $event)">
         </button>
@@ -308,6 +308,11 @@
       </div>
 
       <div class="space-y-4">
+        <div class="transaction-info-item">
+          <label class="block text-sm font-medium text-gray-500 mb-1">Journal Entry Reference</label>
+          <p class="text-gray-900 break-all">#{{ selectedTransaction.journalEntryRef || '--' }}</p>
+        </div>
+
         <div class="transaction-info-item">
           <label class="block text-sm font-medium text-gray-500 mb-1">Transaction Type</label>
           <p class="text-gray-900">{{ selectedTransaction.transactionType || '--' }}</p>

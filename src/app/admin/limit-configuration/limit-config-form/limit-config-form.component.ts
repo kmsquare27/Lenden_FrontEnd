@@ -59,20 +59,22 @@ export class LimitConfigFormComponent implements OnInit {
   }
 
   private getLimitConfigDetails(id: any) {
-  this.limitService.getLimintconfigDetails(id).subscribe({
-    next: (res: any) => {
-      this.limitConfigDetails = { ...res.data };
-      // First get the transaction features for the category
-      if(this.limitConfigDetails?.transactionCategoryCode){
-        this.getTransactionFeaturesByCategory(this.limitConfigDetails?.transactionCategoryCode);
-      }
-      
-      // Then initialize the form after features are loaded
-      this.initiateForm();
-    },
-    error: (err: any) => {},
-  });
-}
+    this.limitService.getLimintconfigDetails(id).subscribe({
+      next: (res: any) => {
+        this.limitConfigDetails = { ...res.data };
+        // First get the transaction features for the category
+        if (this.limitConfigDetails?.transactionCategoryCode) {
+          this.getTransactionFeaturesByCategory(
+            this.limitConfigDetails?.transactionCategoryCode
+          );
+        }
+
+        // Then initialize the form after features are loaded
+        this.initiateForm();
+      },
+      error: (err: any) => {},
+    });
+  }
 
   private getDropDowns(): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -92,11 +94,34 @@ export class LimitConfigFormComponent implements OnInit {
         // userType: this.chargeService.getUserTypeDropDown().pipe(catchError(error => of(error)))
       }).subscribe({
         next: (res: any) => {
-          this.transactionCategoryCodeList = [...res.categoryCode.data];
-          this.transactionFeatureCodeList = [...res.featureCode.data];
-          this.chargeDeductionList = [...res.chargeDeduction.data];
-          this.groupDropDown = [...res?.groups.data];
-          // this.userTypeDropDown = [...res?.userType.data];
+          // Check and assign categoryCode
+          if (res.categoryCode?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.transactionCategoryCodeList = [...res.categoryCode.data];
+          } else {
+            this.transactionCategoryCodeList = [];
+          }
+
+          // Check and assign featureCode
+          if (res.featureCode?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.transactionFeatureCodeList = [...res.featureCode.data];
+          } else {
+            this.transactionFeatureCodeList = [];
+          }
+
+          // Check and assign chargeDeduction
+          if (res.chargeDeduction?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.chargeDeductionList = [...res.chargeDeduction.data];
+          } else {
+            this.chargeDeductionList = [];
+          }
+
+          // Check and assign groups
+          if (res.groups?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.groupDropDown = [...res?.groups.data];
+          } else {
+            this.groupDropDown = [];
+          }
+
           resolve(true);
         },
         error: (err: any) => {
@@ -126,6 +151,42 @@ export class LimitConfigFormComponent implements OnInit {
           err.error.responseMessage,
           err.error.responseCode
         );
+      },
+    });
+  }
+
+  onFeatureCodeChange(featureCode: any) {
+    if (featureCode) {
+      this.getGroupsByFeatureCode(featureCode);
+    } else {
+      this.groupDropDown = [];
+      this.limitConfigForm?.get('groupCode')?.disable();
+    }
+  }
+
+  getGroupsByFeatureCode(featureCode: any) {
+    this.chargeService.getGroupByFeatureCode(featureCode).subscribe({
+      next: (res: any) => {
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.groupDropDown = [...res?.data];
+          this.limitConfigForm?.get('groupCode')?.enable();
+          this.limitConfigForm?.get('groupCode')?.reset();
+        } else {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            res.responseCode
+          );
+          this.groupDropDown = [];
+          this.limitConfigForm?.get('groupCode')?.disable();
+        }
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(
+          err.error.responseMessage,
+          err.error.responseCode
+        );
+        this.groupDropDown = [];
+        this.limitConfigForm?.get('groupCode')?.disable();
       },
     });
   }
@@ -187,9 +248,13 @@ export class LimitConfigFormComponent implements OnInit {
       ),
       // rateValueSystem: new FormControl(this.limitConfigDetails?.rateValueSystem ?? null, Validators.required),
       // userType: new FormControl(this.limitConfigDetails?.userType ?? 0, [Validators.required]),
-      groupCode: new FormControl(this.limitConfigDetails?.groupCode ?? 0, [
-        Validators.required,
-      ]),
+      groupCode: new FormControl(
+        {
+          value: this.limitConfigDetails?.groupCode ?? 0,
+          disabled: !this.limitConfigDetails?.transactionFeatureCode,
+        },
+        [Validators.required]
+      ),
     });
   }
 

@@ -1,0 +1,97 @@
+<div class="p-2">
+  <form [formGroup]="configForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
+    <div class="field" *ngIf="!isEditMode">
+      <label for="version" class="block text-sm font-semibold mb-2">
+        Version
+      </label>
+      <input pInputText id="version" formControlName="version" placeholder="Enter version (e.g., v1, v2.0.0)"
+        class="w-full"
+        [class.ng-invalid]="configForm.get('version')?.invalid && configForm.get('version')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('version')">
+        {{ getFieldError('version') }}
+      </small>
+    </div>
+
+    <div class="field" *ngIf="isEditMode">
+      <label for="version" class="block text-sm font-semibold mb-2">
+        Version
+      </label>
+      <input pInputText id="version" formControlName="version" placeholder="Version"
+        class="w-full" [readonly]="true" />
+    </div>
+
+    <div class="field">
+      <label for="apiKey" class="block text-sm font-semibold mb-2">
+        API Key <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="apiKey" formControlName="apiKey" placeholder="Enter API key"
+        class="w-full"
+        [class.ng-invalid]="configForm.get('apiKey')?.invalid && configForm.get('apiKey')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('apiKey')">
+        {{ getFieldError('apiKey') }}
+      </small>
+    </div>
+
+    <div class="field" *ngIf="!isEditMode">
+      <label for="sourceApplication" class="block text-sm font-semibold mb-2">
+        Source Application
+      </label>
+      <input pInputText id="sourceApplication" formControlName="sourceApplication"
+        placeholder="Enter source application (e.g., LENDEN, DOTPAY_MOBILE)"
+        class="w-full"
+        [class.ng-invalid]="configForm.get('sourceApplication')?.invalid && configForm.get('sourceApplication')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('sourceApplication')">
+        {{ getFieldError('sourceApplication') }}
+      </small>
+    </div>
+
+    <div class="field" *ngIf="!isEditMode">
+      <label for="defaultNationality" class="block text-sm font-semibold mb-2">
+        Default Nationality
+      </label>
+      <input pInputText id="defaultNationality" formControlName="defaultNationality"
+        placeholder="Enter default nationality (e.g., Bangladesh, India)"
+        class="w-full"
+        [class.ng-invalid]="configForm.get('defaultNationality')?.invalid && configForm.get('defaultNationality')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('defaultNationality')">
+        {{ getFieldError('defaultNationality') }}
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="defaultMatchingPct" class="block text-sm font-semibold mb-2">
+        Default Matching Percentage
+      </label>
+      <p-inputNumber id="defaultMatchingPct" formControlName="defaultMatchingPct"
+        [min]="0" [max]="100" [showButtons]="true" [useGrouping]="false"
+        placeholder="Enter matching percentage (0-100)"
+        class="w-full"
+        [class.ng-invalid]="configForm.get('defaultMatchingPct')?.invalid && configForm.get('defaultMatchingPct')?.touched">
+      </p-inputNumber>
+      <small class="p-error block mt-1" *ngIf="getFieldError('defaultMatchingPct')">
+        {{ getFieldError('defaultMatchingPct') }}
+      </small>
+    </div>
+
+    <div class="field" *ngIf="!isEditMode">
+      <label for="description" class="block text-sm font-semibold mb-2">
+        Description
+      </label>
+      <textarea pInputTextarea id="description" formControlName="description"
+        placeholder="Enter description (optional)" rows="3" class="w-full"
+        [maxlength]="500"></textarea>
+      <small class="p-error block mt-1" *ngIf="getFieldError('description')">
+        {{ getFieldError('description') }}
+      </small>
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary"
+        (click)="onCancel()" [disabled]="isSubmitting"></button>
+      <button pButton type="submit"
+        [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
+        class="p-button-primary" [disabled]="configForm.get('apiKey')?.invalid || isSubmitting"
+        [loading]="isSubmitting"></button>
+    </div>
+  </form>
+</div>
