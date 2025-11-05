@@ -4,8 +4,7 @@ import Aura from '@primeng/themes/aura';
 import { palette } from '@primeng/themes';
 
 // Generate color palettes from primary color
-const primaryPalette = palette('#44355B');  // Deep Purple
-const secondaryPalette = palette('#ECA72C'); // Warm Amber (complements purple)
+const primaryPalette = palette('#3A82F6');
 
 // Custom preset extending Aura with specific customizations
 const AuraCustomPreset = definePreset(Aura, {
@@ -19,48 +18,35 @@ const AuraCustomPreset = definePreset(Aura, {
       xl: '12px',
     },
     // Custom primary and secondary color palettes
-    purple: {
+    blue: {
       50: primaryPalette[50],
       100: primaryPalette[100],
       200: primaryPalette[200],
       300: primaryPalette[300],
       400: primaryPalette[400],
-      500: primaryPalette[500],   // #44355B base
+      500: primaryPalette[500],   // #3A82F6 base
       600: primaryPalette[600],
       700: primaryPalette[700],
       800: primaryPalette[800],
       900: primaryPalette[900],
       950: primaryPalette[950],
     },
-    amber: {
-      50: secondaryPalette[50],
-      100: secondaryPalette[100],
-      200: secondaryPalette[200],
-      300: secondaryPalette[300],
-      400: secondaryPalette[400],
-      500: secondaryPalette[500],  // #ECA72C base
-      600: secondaryPalette[600],
-      700: secondaryPalette[700],
-      800: secondaryPalette[800],
-      900: secondaryPalette[900],
-      950: secondaryPalette[950],
-    },
   },
 
   semantic: {
-    // Set primary colors to custom purple palette
+    // Set primary colors to custom #3A82F6 palette
     primary: {
-      50: '{purple.50}',
-      100: '{purple.100}',
-      200: '{purple.200}',
-      300: '{purple.300}',
-      400: '{purple.400}',
-      500: '{purple.500}',
-      600: '{purple.600}',
-      700: '{purple.700}',
-      800: '{purple.800}',
-      900: '{purple.900}',
-      950: '{purple.950}',
+      50: '{blue.50}',
+      100: '{blue.100}',
+      200: '{blue.200}',
+      300: '{blue.300}',
+      400: '{blue.400}',
+      500: '{blue.500}',
+      600: '{blue.600}',
+      700: '{blue.700}',
+      800: '{blue.800}',
+      900: '{blue.900}',
+      950: '{blue.950}',
     },
     
     // Color scheme for light and dark modes
@@ -68,12 +54,12 @@ const AuraCustomPreset = definePreset(Aura, {
       light: {
         primary: {
           color: '{primary.600}',
-          contrastColor: '#ffffff',
+          contrastColor: '{surface.0}',
           hoverColor: '{primary.700}',
           activeColor: '{primary.800}',
         },
         surface: {
-          0: '#ffffff',
+          0: '#FFFFFF',
           50: '{zinc.50}',
           100: '{zinc.100}',
           200: '{zinc.200}',
@@ -102,7 +88,7 @@ const AuraCustomPreset = definePreset(Aura, {
           activeColor: '{primary.200}',
         },
         surface: {
-          0: '#ffffff',
+          0: '{surface.0}',
           50: '{slate.50}',
           100: '{slate.100}',
           200: '{slate.200}',
@@ -141,26 +127,9 @@ const AuraCustomPreset = definePreset(Aura, {
             borderColor: 'transparent',
             hoverBorderColor: 'transparent',
             activeBorderColor: 'transparent',
-            color: '#ffffff',
-            hoverColor: '#ffffff',
-            activeColor: '#ffffff',
-            focusRing: {
-              width: '0',
-              style: 'none',
-              color: 'transparent',
-              offset: '0',
-            },
-          },
-          secondary: {
-            background: '{amber.500}',
-            hoverBackground: '{amber.600}',
-            activeBackground: '{amber.700}',
-            borderColor: 'transparent',
-            hoverBorderColor: 'transparent',
-            activeBorderColor: 'transparent',
-            color: '#ffffff',
-            hoverColor: '#ffffff',
-            activeColor: '#ffffff',
+            color: '{surface.0}',
+            hoverColor: '{surface.0}',
+            activeColor: '{surface.0}',
             focusRing: {
               width: '0',
               style: 'none',
@@ -196,39 +165,26 @@ const AuraCustomPreset = definePreset(Aura, {
               offset: '0',
             },
           },
-          secondary: {
-            background: '{amber.400}',
-            hoverBackground: '{amber.300}',
-            activeBackground: '{amber.200}',
-            borderColor: 'transparent',
-            hoverBorderColor: 'transparent',
-            activeBorderColor: 'transparent',
-            color: '{surface.900}',
-            hoverColor: '{surface.900}',
-            activeColor: '{surface.900}',
-            focusRing: {
-              width: '0',
-              style: 'none',
-              color: 'transparent',
-              offset: '0',
-            },
-          },
         },
       },
     },
 
     // === DataTable Customization - Custom header styling ===
     datatable: {
+      shape: {
+        borderRadius: '{border.radius.md}'
+      },
       headerCell: {
-        background: '{primary.600}',
-        borderColor: '{primary.700}',
-        color: '#ffffff',
-        hoverBackground: '{primary.700}',
-        selectedBackground: '{primary.700}',
-        hoverColor: '#ffffff',
-        selectedColor: '#ffffff',
+        background: '{surface.50}',
+        borderColor: '{surface.100}',
+        // color: '{surface.0}',
+        hoverBackground: '{primary.100}',
+        selectedBackground: '{primary.100}',
+        hoverColor: '{surface.0}',
+        selectedColor: '{surface.0}',
         gap: '0.5rem',
         padding: '1rem 1rem',
+        borderRadius: '{border.radius.md}',
         focusRing: {
           width: '0',
           style: 'none',
@@ -238,18 +194,18 @@ const AuraCustomPreset = definePreset(Aura, {
       },
       bodyCell: {
         borderColor: '{surface.200}',
-        padding: '1rem 1rem',
+        padding: '0.5rem 0.5rem',
       },
       colorScheme: {
         light: {
           headerCell: {
-            background: '{primary.600}',
-            borderColor: '{primary.700}',
-            color: '#ffffff',
-            hoverBackground: '{primary.700}',
-            selectedBackground: '{primary.700}',
-            hoverColor: '#ffffff',
-            selectedColor: '#ffffff',
+            background: '{surface.50}',
+            borderColor: '{surface.100}',
+            // color: '{surface.0}',
+            hoverBackground: '{primary.100}',
+            selectedBackground: '{primary.100}',
+            hoverColor: '{surface.0}',
+            selectedColor: '{surface.0}',
           },
           bodyCell: {
             background: '{surface.0}',
