@@ -30,7 +30,7 @@
         <th class='min-w-[150px]'>OS Version</th>
         <th class='min-w-[150px]'>App Version</th>
         <th class='min-w-[150px]'>Last Online</th>
-        <th class='min-w-[150px]'>Last logged In</th>
+        <th class='min-w-[150px]'>Device Status</th>
         <th class='min-w-[150px]'>Blacklisted Status</th>
         <th class='min-w-[100px]'>Actions</th>
       </tr>
@@ -56,7 +56,11 @@
           <app-date-time-display [date]="device?.lastOnline"></app-date-time-display>
         </td>
         <td class="min-w-[140px]">
-          <app-date-time-display [date]="device?.lastOnline" displayMode="elapsed"></app-date-time-display>
+          <span
+            [ngClass]="{'bg-danger': device?.deviceStatus != 'Active', 'bg-success': device?.deviceStatus == 'Active'}"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block !text-white">
+            {{ device?.deviceStatus  }}
+          </span>
         </td>
         <td class='min-w-[150px]'>
           <span
