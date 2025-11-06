@@ -1,15 +1,15 @@
 import { Location } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
   getUserTypeLabel,
 } from 'src/app/shared/common/common.constant';
-import { EmoneyService } from '../../emoney/emoney.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { Subject, takeUntil } from 'rxjs';
+import { EmoneyService } from '../../emoney/emoney.service';
 
 @Component({
   selector: 'app-e-money-details',
@@ -31,7 +31,7 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
     private location: Location,
     private emoneyService: EmoneyService,
     private alertService: AlertService
-  ) {}
+  ) { }
 
   ngOnInit() {
     const navigation = this.router.getCurrentNavigation();
@@ -94,11 +94,8 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
               res.body.responseCode
             );
             this.displayDialog = false;
-            this.remarks = '';
-            // Update the selected request status locally
-            if (this.selectedRequest) {
-              this.selectedRequest.status = 4;
-            }
+            // Navigate back to previous page on success
+            this.goBack();
           },
           error: (err) => {
             this.alertService.showCommonAlertMessage(
@@ -127,11 +124,8 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
               res.body.responseCode
             );
             this.displayDialog = false;
-            this.remarks = '';
-            // Update the selected request status locally
-            if (this.selectedRequest) {
-              this.selectedRequest.status = 5;
-            }
+            // Navigate back to previous page on success
+            this.goBack();
           },
           error: (err) => {
             this.alertService.showCommonAlertMessage(

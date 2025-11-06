@@ -1,14 +1,14 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
 import { Location } from '@angular/common';
-import { EmoneyService } from '../emoney.service';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   getUserTypeLabel,
 } from '../../../shared/common/common.constant';
-import { Subject, takeUntil } from 'rxjs';
+import { EmoneyService } from '../emoney.service';
 
 @Component({
   selector: 'app-emoney-form',
@@ -30,7 +30,7 @@ export class EmoneyFormComponent implements OnInit, OnDestroy {
     private location: Location,
     private alertService: AlertService,
     private emoneyService: EmoneyService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // Read showStatusUpdateAction from route state
@@ -111,11 +111,8 @@ export class EmoneyFormComponent implements OnInit, OnDestroy {
               res.body.responseCode
             );
             this.displayDialog = false;
-            this.remarks = '';
-            // Refresh the details to get updated status
-            if (this.reqId) {
-              this.getDetails(this.reqId);
-            }
+            // Navigate back to previous page on success
+            this.goBack();
           },
           error: (err) => {
             this.alertService.showCommonAlertMessage(
@@ -144,11 +141,8 @@ export class EmoneyFormComponent implements OnInit, OnDestroy {
               res.body.responseCode
             );
             this.displayDialog = false;
-            this.remarks = '';
-            // Refresh the details to get updated status
-            if (this.reqId) {
-              this.getDetails(this.reqId);
-            }
+            // Navigate back to previous page on success
+            this.goBack();
           },
           error: (err) => {
             this.alertService.showCommonAlertMessage(
