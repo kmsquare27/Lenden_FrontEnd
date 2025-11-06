@@ -59,6 +59,7 @@ export class ReusableDataTableComponent implements OnInit {
       statePersistence: false,
       export: true,
       import: false,
+      filter: false,
       create: false,
       stripedRows: true,
       gridLines: false,
@@ -74,6 +75,7 @@ export class ReusableDataTableComponent implements OnInit {
       create: 'Create',
       export: 'Export',
       import: 'Import',
+      filter: 'Filter',
       search: 'Search...'
     },
     styling: {
@@ -188,10 +190,20 @@ export class ReusableDataTableComponent implements OnInit {
   /**
    * Handle export button click
    */
-  onExport(): void {
-    this.table?.exportCSV();
+  onExport(event?: any): void {
     this.tableEvent.emit({
-      type: 'export'
+      type: 'export',
+      event
+    });
+  }
+
+  /**
+   * Handle filter button click
+   */
+  onFilter(event?: any): void {
+    this.tableEvent.emit({
+      type: 'filter',
+      event
     });
   }
 

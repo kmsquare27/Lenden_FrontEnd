@@ -35,6 +35,8 @@ export interface DataTableConfig {
     import?: boolean;
     /** Enable create button (default: false) */
     create?: boolean;
+  /** Show Filter button in toolbar (default: false) */
+  filter?: boolean;
     /** Enable striped rows (default: true) */
     stripedRows?: boolean;
     /** Show grid lines (default: false) */
@@ -63,6 +65,7 @@ export interface DataTableConfig {
     create?: string;
     export?: string;
     import?: string;
+    filter?: string;
     search?: string;
   };
   
@@ -195,7 +198,7 @@ export interface DataTableLazyLoadEvent {
 }
 
 export interface DataTableEvent<T = any> {
-  type: 'create' | 'export' | 'import' | 'action' | 'rowClick' | 'rowSelect' | 'lazyLoad';
+  type: 'create' | 'export' | 'import' | 'filter' | 'action' | 'rowClick' | 'rowSelect' | 'lazyLoad';
   action?: string;
   data?: T | T[];
   event?: any;

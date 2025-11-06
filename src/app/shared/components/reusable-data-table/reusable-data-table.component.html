@@ -4,6 +4,16 @@
     <!-- Left side buttons -->
     <div class="flex gap-2 flex-wrap">
       <p-button 
+        *ngIf="config.features?.filter" 
+        [label]="config.labels?.filter || 'Filter'" 
+        icon="pi pi-filter" 
+        (onClick)="onFilter($event)"
+        severity="secondary"
+        [outlined]="true"
+        size="small">
+      </p-button>
+      
+      <p-button 
         *ngIf="config.features?.create" 
         [label]="config.labels?.create" 
         icon="pi pi-plus" 
@@ -26,7 +36,7 @@
         *ngIf="config.features?.export" 
         [label]="config.labels?.export" 
         icon="pi pi-download" 
-        (onClick)="onExport()"
+        (onClick)="onExport($event)"
         severity="secondary"
         [outlined]="true"
         size="small">
