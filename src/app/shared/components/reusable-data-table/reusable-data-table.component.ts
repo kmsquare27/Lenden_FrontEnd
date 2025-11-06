@@ -1,0 +1,386 @@
+import { Component, Input, Output, EventEmitter, ViewChild, OnInit, TemplateRef } from '@angular/core';
+import { Table } from 'primeng/table';
+import { 
+  DataTableConfig, 
+  DataTableColumn, 
+  DataTableAction,
+  DataTableEvent,
+  DataTableLazyLoadEvent 
+} from '../../models/data-table-config.model';
+
+@Component({
+  selector: 'app-reusable-data-table',
+  templateUrl: './reusable-data-table.component.html',
+  styleUrls: ['./reusable-data-table.component.scss'],
+  standalone: false
+})
+export class ReusableDataTableComponent implements OnInit {
+  @ViewChild('dt') table!: Table;
+
+  /** Table configuration */
+  @Input() config!: DataTableConfig;
+
+  /** Table data */
+  @Input() data: any[] = [];
+
+  /** Total records (for lazy loading) */
+  @Input() totalRecords: number = 0;
+
+  /** Loading state */
+  @Input() loading: boolean = false;
+
+  /** Selected rows */
+  @Input() selection: any[] | any = [];
+  @Output() selectionChange = new EventEmitter<any[] | any>();
+
+  /** Custom templates for columns (passed from parent) */
+  @Input() customTemplates: { [key: string]: TemplateRef<any> } = {};
+
+  /** Event emitter for all table events */
+  @Output() tableEvent = new EventEmitter<DataTableEvent>();
+
+  // Internal state
+  visibleColumns: DataTableColumn[] = [];
+  allColumns: DataTableColumn[] = [];
+  globalFilterValue: string = '';
+  first: number = 0;
+
+  // Default configuration values
+  private defaultConfig: Partial<DataTableConfig> = {
+    features: {
+      pagination: true,
+      globalSearch: true,
+      rowSelection: false,
+      selectionMode: 'multiple',
+      clickableRows: false,
+      columnReorder: true,
+      columnResize: true,
+      columnToggle: true,
+      statePersistence: false,
+      export: true,
+      import: false,
+      create: false,
+      stripedRows: true,
+      gridLines: false,
+      rowHover: true,
+    },
+    pagination: {
+      rows: 10,
+      rowsPerPageOptions: [10, 20, 30, 50, 100],
+      showCurrentPageReport: true,
+      currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries'
+    },
+    labels: {
+      create: 'Create',
+      export: 'Export',
+      import: 'Import',
+      search: 'Search...'
+    },
+    styling: {
+      height: 'calc(100vh - 250px)',
+      size: null,
+      tableClass: 'h-[calc(100vh - 125px)]',
+      wrapperClass: ''
+    },
+    dataKey: 'id',
+    emptyMessage: 'No records found.'
+  };
+
+  ngOnInit(): void {
+    this.initializeConfiguration();
+    this.initializeColumns();
+  }
+
+  /**
+   * Merge user config with defaults
+   */
+  private initializeConfiguration(): void {
+    this.config = {
+      ...this.defaultConfig,
+      ...this.config,
+      features: { ...this.defaultConfig.features, ...this.config.features },
+      pagination: { ...this.defaultConfig.pagination, ...this.config.pagination },
+      labels: { ...this.defaultConfig.labels, ...this.config.labels },
+      styling: { ...this.defaultConfig.styling, ...this.config.styling }
+    };
+
+    // Set global filter fields if not provided
+    if (!this.config.globalFilterFields) {
+      this.config.globalFilterFields = this.config.columns
+        .filter(col => col.filterable !== false)
+        .map(col => col.field);
+    }
+  }
+
+  /**
+   * Initialize columns with default values
+   */
+  private initializeColumns(): void {
+    this.allColumns = this.config.columns.map(col => ({
+      sortable: true,
+      filterable: true,
+      filterType: 'text',
+      showFilterMenu: false,
+      freezable: true,
+      frozen: false,
+      alignFrozen: 'left',
+      dataType: 'text',
+      visible: true,
+      toggleDisabled: false,
+      ...col
+    }));
+
+    this.updateVisibleColumns();
+  }
+
+  /**
+   * Update visible columns based on toggle state
+   */
+  updateVisibleColumns(): void {
+    this.visibleColumns = this.allColumns.filter(col => col.visible !== false);
+  }
+
+  /**
+   * Handle global search
+   */
+  onGlobalFilter(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.globalFilterValue = value;
+    this.table?.filterGlobal(value, 'contains');
+  }
+
+  /**
+   * Clear all filters
+   */
+  clearFilters(): void {
+    this.globalFilterValue = '';
+    this.table?.clear();
+  }
+
+  /**
+   * Handle lazy load event
+   */
+  onLazyLoad(event: any): void {
+    const lazyEvent: DataTableLazyLoadEvent = {
+      first: event.first,
+      rows: event.rows,
+      sortField: event.sortField,
+      sortOrder: event.sortOrder,
+      filters: event.filters,
+      globalFilter: event.globalFilter
+    };
+
+    this.tableEvent.emit({
+      type: 'lazyLoad',
+      event: lazyEvent
+    });
+  }
+
+  /**
+   * Handle create button click
+   */
+  onCreate(): void {
+    this.tableEvent.emit({
+      type: 'create'
+    });
+  }
+
+  /**
+   * Handle export button click
+   */
+  onExport(): void {
+    this.table?.exportCSV();
+    this.tableEvent.emit({
+      type: 'export'
+    });
+  }
+
+  /**
+   * Handle import button click
+   */
+  onImport(): void {
+    this.tableEvent.emit({
+      type: 'import'
+    });
+  }
+
+  /**
+   * Handle action button click
+   */
+  onAction(action: DataTableAction, rowData: any): void {
+    this.tableEvent.emit({
+      type: 'action',
+      action: action.id,
+      data: rowData
+    });
+  }
+
+  /**
+   * Handle row click
+   */
+  onRowClick(rowData: any): void {
+    if (this.config.features?.clickableRows) {
+      this.tableEvent.emit({
+        type: 'rowClick',
+        data: rowData
+      });
+    }
+  }
+
+  /**
+   * Handle selection change
+   */
+  onSelectionChange(value: any): void {
+    this.selection = value;
+    this.selectionChange.emit(value);
+    this.tableEvent.emit({
+      type: 'rowSelect',
+      data: value
+    });
+  }
+
+  /**
+   * Check if action should be visible
+   */
+  isActionVisible(action: DataTableAction, rowData: any): boolean {
+    if (action.visible) {
+      return action.visible(rowData);
+    }
+    return true;
+  }
+
+  /**
+   * Check if action should be disabled
+   */
+  isActionDisabled(action: DataTableAction, rowData: any): boolean {
+    if (action.disabled) {
+      return action.disabled(rowData);
+    }
+    return false;
+  }
+
+  /**
+   * Get formatted cell value based on data type
+   */
+  getFormattedValue(rowData: any, column: DataTableColumn): any {
+    const value = rowData[column.field];
+
+    if (value === null || value === undefined) {
+      return '-';
+    }
+
+    switch (column.dataType) {
+      case 'currency':
+        return this.formatCurrency(value, column.currencyCode || 'BDT');
+      case 'date':
+        return this.formatDate(value, column.dateFormat || 'MMM d, y');
+      case 'boolean':
+        return value ? 'Yes' : 'No';
+      case 'number':
+        return this.formatNumber(value);
+      default:
+        return value;
+    }
+  }
+
+  /**
+   * Get badge severity for badge type columns
+   */
+  getBadgeSeverity(rowData: any, column: DataTableColumn): string {
+    const value = rowData[column.field];
+    if (column.badgeSeverityMap && column.badgeSeverityMap[value]) {
+      return column.badgeSeverityMap[value];
+    }
+    return 'secondary';
+  }
+
+  /**
+   * Format currency value
+   */
+  private formatCurrency(value: number, currency: string): string {
+    const symbol = currency === 'BDT' ? '৳' : currency === 'USD' ? '$' : currency;
+    return `${symbol} ${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  /**
+   * Format date value
+   */
+  private formatDate(value: string | Date, format: string): string {
+    // Simple date formatting - in production, use a proper date library
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return value.toString();
+    
+    // Basic format support
+    if (format === 'MMM d, y') {
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } else if (format === 'MM/dd/yyyy') {
+      return date.toLocaleDateString('en-US');
+    } else if (format === 'yyyy-MM-dd') {
+      return date.toISOString().split('T')[0];
+    }
+    
+    return date.toLocaleDateString();
+  }
+
+  /**
+   * Format number value
+   */
+  private formatNumber(value: number): string {
+    return value.toLocaleString('en-US');
+  }
+
+  /**
+   * Toggle column frozen state
+   */
+  toggleColumnFreeze(column: DataTableColumn): void {
+    column.frozen = !column.frozen;
+  }
+
+  /**
+   * Get custom template for column
+   */
+  getCustomTemplate(column: DataTableColumn): TemplateRef<any> | null {
+    if (column.templateRef && this.customTemplates[column.templateRef]) {
+      return this.customTemplates[column.templateRef];
+    }
+    return null;
+  }
+
+  /**
+   * Check if column has custom template
+   */
+  hasCustomTemplate(column: DataTableColumn): boolean {
+    return !!(column.templateRef && this.customTemplates[column.templateRef]);
+  }
+
+  /**
+   * Get table wrapper height
+   */
+  getTableHeight(): string {
+    return this.config.styling?.height || 'calc(100vh - 250px)';
+  }
+
+  /**
+   * Get row cursor style
+   */
+  getRowCursor(): string {
+    return this.config.features?.clickableRows ? 'pointer' : 'default';
+  }
+
+  /**
+   * Get selection mode for checkbox
+   */
+  getSelectionMode(): 'single' | 'multiple' | undefined {
+    if (!this.config.features?.rowSelection) {
+      return undefined;
+    }
+    return this.config.features?.selectionMode || 'multiple';
+  }
+
+  /**
+   * Check if filter row should be displayed
+   */
+  hasFilterRow(): boolean {
+    return this.visibleColumns.some((col: DataTableColumn) => col.filterable && !col.showFilterMenu);
+  }
+}

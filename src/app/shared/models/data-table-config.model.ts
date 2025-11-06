@@ -1,0 +1,202 @@
+/**
+ * Configuration model for reusable data table component
+ */
+
+export interface DataTableConfig {
+  /** Unique identifier for the table (used for state management) */
+  tableId: string;
+  
+  /** Column configurations */
+  columns: DataTableColumn[];
+  
+  /** Enable/disable features */
+  features?: {
+    /** Enable pagination (default: true) */
+    pagination?: boolean;
+    /** Enable global search (default: true) */
+    globalSearch?: boolean;
+    /** Enable row selection (default: false) */
+    rowSelection?: boolean;
+    /** Selection mode: 'single' | 'multiple' (default: 'multiple') */
+    selectionMode?: 'single' | 'multiple';
+    /** Enable clickable rows (default: false) */
+    clickableRows?: boolean;
+    /** Enable column reordering (default: true) */
+    columnReorder?: boolean;
+    /** Enable column resizing (default: true) */
+    columnResize?: boolean;
+    /** Enable column toggle (default: true) */
+    columnToggle?: boolean;
+    /** Enable state persistence (default: false) */
+    statePersistence?: boolean;
+    /** Enable export (default: true) */
+    export?: boolean;
+    /** Enable import (default: false) */
+    import?: boolean;
+    /** Enable create button (default: false) */
+    create?: boolean;
+    /** Enable striped rows (default: true) */
+    stripedRows?: boolean;
+    /** Show grid lines (default: false) */
+    gridLines?: boolean;
+    /** Enable row hover (default: true) */
+    rowHover?: boolean;
+  };
+  
+  /** Pagination configuration */
+  pagination?: {
+    /** Rows per page (default: 10) */
+    rows?: number;
+    /** Rows per page options (default: [10, 20, 30, 50, 100]) */
+    rowsPerPageOptions?: number[];
+    /** Show current page report (default: true) */
+    showCurrentPageReport?: boolean;
+    /** Current page report template */
+    currentPageReportTemplate?: string;
+  };
+  
+  /** Action buttons configuration */
+  actions?: DataTableAction[];
+  
+  /** Toolbar button labels */
+  labels?: {
+    create?: string;
+    export?: string;
+    import?: string;
+    search?: string;
+  };
+  
+  /** Table styling */
+  styling?: {
+    /** Table wrapper height (default: 'calc(100vh - 250px)') */
+    height?: string;
+    /** Table size: 'small' | 'large' | null (default: null) */
+    size?: 'small' | 'large' | null;
+    /** Additional table classes */
+    tableClass?: string;
+    /** Additional wrapper classes */
+    wrapperClass?: string;
+  };
+  
+  /** Data key field for row identification */
+  dataKey?: string;
+  
+  /** Enable lazy loading */
+  lazy?: boolean;
+  
+  /** Global filter fields */
+  globalFilterFields?: string[];
+  
+  /** Empty message */
+  emptyMessage?: string;
+}
+
+export interface DataTableColumn {
+  /** Field name to bind data */
+  field: string;
+  
+  /** Header label */
+  header: string;
+  
+  /** Enable sorting (default: true) */
+  sortable?: boolean;
+  
+  /** Enable filtering (default: true) */
+  filterable?: boolean;
+  
+  /** Filter type: 'text' | 'numeric' | 'date' | 'boolean' | 'custom' */
+  filterType?: 'text' | 'numeric' | 'date' | 'boolean' | 'custom';
+  
+  /** Filter match mode */
+  filterMatchMode?: string;
+  
+  /** Show filter menu (default: false for basic filter, true for advanced) */
+  showFilterMenu?: boolean;
+  
+  /** Column width (e.g., '200px', '20%') */
+  width?: string;
+  
+  /** Minimum width */
+  minWidth?: string;
+  
+  /** Enable column freezing */
+  freezable?: boolean;
+  
+  /** Frozen state (default: false) */
+  frozen?: boolean;
+  
+  /** Align frozen column: 'left' | 'right' (default: 'left') */
+  alignFrozen?: 'left' | 'right';
+  
+  /** Header CSS classes (Tailwind supported) */
+  headerClass?: string;
+  
+  /** Body cell CSS classes (Tailwind supported) */
+  bodyClass?: string;
+  
+  /** Data type for formatting: 'text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom' */
+  dataType?: 'text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom';
+  
+  /** Currency code for currency type (default: 'BDT') */
+  currencyCode?: string;
+  
+  /** Date format for date type (default: 'MMM d, y') */
+  dateFormat?: string;
+  
+  /** Badge severity mapping for badge type */
+  badgeSeverityMap?: { [key: string]: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' };
+  
+  /** Custom template reference name */
+  templateRef?: string;
+  
+  /** Show/hide column (for column toggle) */
+  visible?: boolean;
+  
+  /** Disable column toggle for this column */
+  toggleDisabled?: boolean;
+}
+
+export interface DataTableAction {
+  /** Action identifier */
+  id: string;
+  
+  /** Action label/tooltip */
+  label: string;
+  
+  /** Icon class (PrimeIcons or custom) */
+  icon: string;
+  
+  /** Button severity */
+  severity?: 'primary' | 'secondary' | 'success' | 'info' | 'warn' | 'danger' | 'help' | 'contrast';
+  
+  /** Button style variant */
+  variant?: 'text' | 'outlined' | 'raised';
+  
+  /** Show action as text or icon button (default: icon) */
+  showLabel?: boolean;
+  
+  /** Conditional visibility function */
+  visible?: (rowData: any) => boolean;
+  
+  /** Conditional disabled state function */
+  disabled?: (rowData: any) => boolean;
+  
+  /** Custom CSS classes */
+  class?: string;
+}
+
+export interface DataTableLazyLoadEvent {
+  first: number;
+  rows: number;
+  sortField?: string;
+  sortOrder?: number;
+  filters?: any;
+  globalFilter?: any;
+}
+
+export interface DataTableEvent<T = any> {
+  type: 'create' | 'export' | 'import' | 'action' | 'rowClick' | 'rowSelect' | 'lazyLoad';
+  action?: string;
+  data?: T | T[];
+  event?: any;
+}
