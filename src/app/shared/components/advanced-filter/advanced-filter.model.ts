@@ -1,0 +1,38 @@
+export type AdvancedFilterType =
+  | 'text'
+  | 'number'
+  | 'boolean'
+  | 'select'
+  | 'multiselect'
+  | 'date'
+  | 'dateRange'
+  | 'rangeNumber';
+
+export interface AdvancedFilterFieldOption {
+  label: string;
+  value: any;
+}
+
+export interface AdvancedFilterField {
+  key: string;
+  label: string;
+  type: AdvancedFilterType;
+  placeholder?: string;
+  /** For select/multiselect */
+  options?: AdvancedFilterFieldOption[];
+  /** For select/multiselect when options array items have different keys */
+  optionLabel?: string;
+  optionValue?: string;
+  /** For date/dateRange */
+  minDate?: Date | string;
+  maxDate?: Date | string;
+  /** For dateRange map to from/to keys in outgoing payload */
+  rangeKeys?: { from: string; to: string };
+  /** For rangeNumber map to min/max keys */
+  numberRangeKeys?: { min: string; max: string };
+}
+
+export interface AdvancedFilterApplyEvent {
+  /** Flattened filters payload matching provided keys/rangeKeys */
+  filters: Record<string, any>;
+}

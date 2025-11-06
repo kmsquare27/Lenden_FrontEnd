@@ -15,6 +15,8 @@ import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.com
 import { DateTimeDisplayComponent } from './components/date-time-display/date-time-display.component';
 import { RemarksDisplayComponent } from './components/remarks-display/remarks-display.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
+import { ReusableDataTableComponent } from './components/reusable-data-table/reusable-data-table.component';
+import { AdvancedFilterComponent } from './components/advanced-filter/advanced-filter.component';
 
 @NgModule({
   declarations: [
@@ -29,6 +31,8 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
     EmptyStateComponent,
+    ReusableDataTableComponent,
+    AdvancedFilterComponent,
   ],
   imports: [UIComponentModule, CommonModule, BreadcrumbModule, FormsModule],
   exports: [
@@ -43,6 +47,8 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
     EmptyStateComponent,
+    ReusableDataTableComponent,
+    AdvancedFilterComponent,
     UIComponentModule
   ],
   providers: [MessageService],

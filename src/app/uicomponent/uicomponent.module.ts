@@ -41,6 +41,9 @@ import { OverlayBadgeModule } from 'primeng/overlaybadge';
 import { PopoverModule } from 'primeng/popover';
 import { CalendarModule } from 'primeng/calendar';
 import { DynamicDialogModule } from 'primeng/dynamicdialog';
+import { PanelModule } from 'primeng/panel';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { InputSwitchModule as PInputSwitchModule } from 'primeng/inputswitch';
 
 @NgModule({
   declarations: [],
@@ -76,6 +79,9 @@ import { DynamicDialogModule } from 'primeng/dynamicdialog';
     FileUploadModule,
     DialogModule,
     DynamicDialogModule,
+  PanelModule,
+  InputNumberModule,
+  PInputSwitchModule,
     TextareaModule,
     SkeletonModule,
     TagModule,
@@ -118,6 +124,9 @@ import { DynamicDialogModule } from 'primeng/dynamicdialog';
     FileUploadModule,
     DialogModule,
     DynamicDialogModule,
+  PanelModule,
+  InputNumberModule,
+  PInputSwitchModule,
     TextareaModule,
     SkeletonModule,
     TagModule,
