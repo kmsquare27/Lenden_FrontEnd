@@ -1,9 +1,9 @@
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { TableLazyLoadEvent } from 'primeng/table';
+import { AdvancedFilterField, AdvancedFilterApplyEvent } from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
 import { catchError, forkJoin, of } from 'rxjs';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -11,6 +11,7 @@ import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { CbsReportService } from '../../cbs-report/cbs-report.service';
 import { JournalExport, JournalFilter } from '../journal.model';
 import { JournalService } from '../journal.service';
+import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 
 @Component({
     selector: 'app-journal-list',
@@ -19,23 +20,25 @@ import { JournalService } from '../journal.service';
     standalone: false
 })
 export class JournalListComponent {
-  @ViewChild('dataTable') dataTable: any;
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
+  @ViewChild('exportOp') exportOp!: OverlayPanel;
+  tableConfig!: DataTableConfig;
   queryModel: JournalFilter = new JournalFilter(0, 10);
   params: JournalExport = new JournalExport();
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   journalList: any[] = [];
-  exportList: any[] = [];
+  totalSize = 0;
+  loading = false;
 
   glAccountList: any[] = [];
 
-  itemsPerPage = ITEMS_PER_PAGE;
-  totalSize = 0;
-
   maxToDate: any = new Date();
-
   reportedDate: any;
   reportDate: any;
+  // Advanced filter state
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
 
   constructor(
     public router: Router,
@@ -46,8 +49,112 @@ export class JournalListComponent {
   ) {}
 
   ngOnInit(): void {
+    this.initializeTableConfig();
     this.getDropDowns();
     this.getJournalList();
+  }
+
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'journal-entries-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          sortable: false,
+          filterable: false
+        },
+        {
+          field: 'transactionId',
+          header: 'Settlement Id',
+          minWidth: '150px',
+          sortable: true,
+          filterable: false
+        },
+        {
+          field: 'createdDateTime',
+          header: 'Transaction Date',
+          minWidth: '180px',
+          dataType: 'date',
+          dateFormat: 'MMM d, y',
+          sortable: true,
+          filterable: false
+        },
+        {
+          field: 'glAccountCode',
+          header: 'GL Account Code',
+          minWidth: '150px',
+          sortable: true,
+          filterable: false
+        },
+        {
+          field: 'glAccountName',
+          header: 'GL Account Name',
+          minWidth: '200px',
+          sortable: true,
+          filterable: false
+        },
+        {
+          field: 'glAccountTypeValue',
+          header: 'GL Account Type',
+          minWidth: '150px',
+          sortable: true,
+          filterable: false
+        },
+        {
+          field: 'debitAmount',
+          header: 'Debit',
+          width: '150px',
+          dataType: 'number',
+          sortable: true,
+          filterable: false
+        },
+        {
+          field: 'creditAmount',
+          header: 'Credit',
+          width: '150px',
+          dataType: 'number',
+          sortable: true,
+          filterable: false
+        }
+      ],
+      features: {
+        pagination: true,
+        globalSearch: false,
+        rowSelection: false,
+        clickableRows: true,
+        columnReorder: false,
+        columnResize: false,
+        columnToggle: false,
+        statePersistence: false,
+        export: true,
+        filter: true,
+        create: true,
+        stripedRows: false,
+        gridLines: false,
+        rowHover: true
+      },
+      pagination: {
+        rows: 10,
+        rowsPerPageOptions: [10, 20, 30, 50, 100],
+        showCurrentPageReport: true,
+        currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries'
+      },
+      actions: [
+        {
+          id: 'view',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false
+        }
+      ],
+      dataKey: 'id',
+      lazy: true,
+      emptyMessage: 'No journal entries found.'
+    };
   }
 
   private getDropDowns() {
@@ -61,65 +168,107 @@ export class JournalListComponent {
   }
 
   protected getJournalList() {
+    this.loading = true;
     this.journalService.getJournalEntries(this.queryModel).subscribe({
       next: (res: any) => {
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
-          this.journalList = [...res.data.data];
+          // Add row index and transform data
+          this.journalList = res.data.data.map((item: any, index: number) => ({
+            ...item,
+            rowIndex: (this.queryModel.pageNumber * this.queryModel.pageSize) + index + 1,
+            debitAmount: item.glAccountType === 'DR' ? item.amount : 0,
+            creditAmount: item.glAccountType === 'CR' ? item.amount : 0,
+            glAccountTypeValue: item.glAccountType === 'DR' ? 'Debit' : 'Credit'
+          }));
         } else {
           this.alertService.showAlertMessage(
             res.responseCode,
             res.responseMessage
           );
         }
+        this.loading = false;
       },
       error: (err: any) => {
         this.alertService.showErrorMessage(err);
+        this.loading = false;
       },
     });
   }
 
-  protected loadData(event: TableLazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad':
+        const lazyEvent = event.event as DataTableLazyLoadEvent;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.getJournalList();
+        break;
+      
+      case 'create':
+        this.router.navigate(['/admin/journal/create']);
+        break;
+
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+      
+      case 'export':
+        // Open export overlay panel
+        this.exportOp?.toggle(event.event);
+        break;
+      
+      case 'action':
+        if (event.action === 'view') {
+          this.router.navigate(['/admin/journal', event.data.transactionId]);
+        }
+        break;
+      
+      case 'rowClick':
+        this.router.navigate(['/admin/journal', event.data.transactionId]);
+        break;
+    }
+  }
+
+  // Advanced filter toggle
+  toggleAdvancedFilter(event: any) {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        { key: 'glAccountId', label: 'GL Account', type: 'select', options: this.glAccountList.map(acc => ({ label: acc.name, value: acc.id })) },
+        { key: 'transactionId', label: 'Settlement Id', type: 'text', placeholder: 'Enter Settlement Id' },
+        { key: 'reportDateRange', label: 'Report Date Range', type: 'dateRange', rangeKeys: { from: 'fromDate', to: 'toDate' } }
+      ];
+      this.initialFilterValues = {
+        glAccountId: this.queryModel.glAccountId || null,
+        transactionId: this.queryModel.transactionId || null,
+        reportDateRange: this.queryModel.fromDate && this.queryModel.toDate ? [this.queryModel.fromDate, this.queryModel.toDate] : null
+      };
+    }
+    this.advancedFilter?.toggle(event);
+  }
+
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent) {
+    const f = event.filters;
+    const current = this.queryModel;
+    this.queryModel = new JournalFilter(current.pageNumber, current.pageSize);
+    this.queryModel.glAccountId = f['glAccountId'] ?? null;
+    this.queryModel.transactionId = f['transactionId'] ?? null;
+    this.queryModel.fromDate = f['fromDate'] ?? null;
+    this.queryModel.toDate = f['toDate'] ?? null;
+    this.queryModel.pageNumber = 0;
     this.getJournalList();
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.reportDate) {
-      const dateStr = this.commonService
-        .getUTCDate(this.reportDate)
-        .toISOString()
-        .split('T')[0];
-
-      this.queryModel.fromDate = dateStr;
-      this.queryModel.toDate = dateStr;
-    } else {
-      this.queryModel.fromDate = null;
-      this.queryModel.toDate = null;
-    }
-
-    // Check if at least one filter is applied
-    if (
-      this.queryModel.glAccountId ||
-      this.queryModel.transactionId ||
-      this.reportDate
-    ) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.getJournalList();
-      op.hide();
-    }
-  }
-
-  protected onReset(op: OverlayPanel, event: Event) {
+  onAdvancedFilterReset() {
     this.queryModel = new JournalFilter(0, 10);
-    this.reportDate = null;
     this.getJournalList();
-    op.hide();
+  }
+
+  onAdvancedFilterCancel() {
+    // Just close the popover, no action needed
   }
 
   exportJournalReport(op?: OverlayPanel) {
