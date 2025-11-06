@@ -235,4 +235,11 @@ export class NotificationTemplateService {
     );
     return this.http.get(`${resourceUrl}?reportCode=${reportCode}`);
   }
+
+  resendSMS(requestId: string): Observable<any> {
+    const resourceUrl = this.applicationConfigService.getEndpointFor(
+      `notification/sms-history-report/resend?requestId=${requestId}`
+    );
+    return this.http.post(resourceUrl, {});
+  }
 }
