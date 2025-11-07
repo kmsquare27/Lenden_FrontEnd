@@ -25,6 +25,8 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
   remarks: string = '';
   unsubscribe$ = new Subject<void>();
   getUserTypeLabel = getUserTypeLabel;
+  level: string | null = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -34,6 +36,13 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit() {
+    // Capture query parameter 'level'
+    this.route.queryParams
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((params) => {
+        this.level = params['level'] || null;
+      });
+
     const navigation = this.router.getCurrentNavigation();
     const state = navigation?.extras?.state as {
       selectedRequest: any;
@@ -47,6 +56,56 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
       this.showStatusUpdateAction =
         history.state.showStatusUpdateAction || false;
     }
+  }
+
+  /**
+   * Get the appropriate service method based on level
+   * @returns Observable for the status update API call
+   */
+  private getStatusUpdateMethod(payload: any) {
+    if (this.level === '1') {
+      return this.emoneyService.updateFirstLevelEmoneyStatus(payload);
+    } else if (this.level === '2') {
+      return this.emoneyService.updateStatus(payload);
+    } else {
+      // Default to first level if level is not specified
+      return this.emoneyService.updateFirstLevelEmoneyStatus(payload);
+    }
+  }
+
+  /**
+   * Common method to handle status update API call
+   * @param status - Status code (4 for approve, 5 for reject)
+   */
+  private handleStatusUpdate(status: number): void {
+    if (!this.remarks?.trim()) {
+      return;
+    }
+
+    const payload = {
+      id: this.selectedRequest.id,
+      status,
+      comments: this.remarks,
+    };
+
+    this.getStatusUpdateMethod(payload)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          this.displayDialog = false;
+          this.goBack();
+        },
+        error: (err) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
   }
 
   ngOnDestroy(): void {
@@ -77,63 +136,11 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
     this.displayDialog = true;
   }
 
-  onApprove() {
-    if (this.remarks?.trim()) {
-      const payload = {
-        id: this.selectedRequest.id,
-        status: 4,
-        comments: this.remarks,
-      };
-      this.emoneyService
-        .updateFirstLevelEmoneyStatus(payload)
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe({
-          next: (res) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.displayDialog = false;
-            // Navigate back to previous page on success
-            this.goBack();
-          },
-          error: (err) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
-    }
+  onApprove(): void {
+    this.handleStatusUpdate(4);
   }
 
-  onReject() {
-    if (this.remarks?.trim()) {
-      const payload = {
-        id: this.selectedRequest.id,
-        status: 5,
-        comments: this.remarks,
-      };
-      this.emoneyService
-        .updateFirstLevelEmoneyStatus(payload)
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe({
-          next: (res) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.displayDialog = false;
-            // Navigate back to previous page on success
-            this.goBack();
-          },
-          error: (err) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
-    }
+  onReject(): void {
+    this.handleStatusUpdate(5);
   }
 }
