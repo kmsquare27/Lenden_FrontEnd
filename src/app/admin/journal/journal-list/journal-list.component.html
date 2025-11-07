@@ -1,44 +1,24 @@
-<div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-4">
-    <div class="user-list-header__title col-6 text-left">
-      <h3>Journal Entry</h3>
+<p-card>
+  <section #header class="flex justify-between mb-4">
+    <div>
+      <h4>Journal Entry</h4>
     </div>
-    <!-- <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
-        <i class="pi pi-filter"></i> Filter
-      </button>
-      <button class="btn btn-primary" [routerLink]="['create']">
-        <i class="uil-plus"></i>
-        Create
-      </button>
-      <button class="btn btn-primary m-1" (click)="exportOp.toggle($event)">
-        Export
-      </button>
-    </div> -->
   </section>
 
-  <!-- Advanced Filter Popover -->
-  <app-advanced-filter #advancedFilter
-    [title]="'Filter Journal Entries'"
-    [fields]="advancedFilterFields"
-    [initialValues]="initialFilterValues"
-    (apply)="onAdvancedFilterApply($event)"
-    (reset)="onAdvancedFilterReset()"
-    (cancel)="onAdvancedFilterCancel()"></app-advanced-filter>
-
   <!-- Reusable Data Table -->
-  <app-reusable-data-table
-    [config]="tableConfig"
-    [data]="journalList"
-    [totalRecords]="totalSize"
-    [loading]="loading"
-    (tableEvent)="handleTableEvent($event)">
+  <app-reusable-data-table [config]="tableConfig" [data]="journalList" [totalRecords]="totalSize"
+    [loading]="loading" (tableEvent)="handleTableEvent($event)">
   </app-reusable-data-table>
-</div>
+</p-card>
 
+<!-- Advanced Filter Popover -->
+<app-advanced-filter #advancedFilter [title]="'Filter Journal Entries'"
+  [fields]="advancedFilterFields" [initialValues]="initialFilterValues"
+  (apply)="onAdvancedFilterApply($event)" (reset)="onAdvancedFilterReset()"
+  (cancel)="onAdvancedFilterCancel()"></app-advanced-filter>
 <!-- Advanced filter overlay removed (replaced by component) -->
 
-<p-overlayPanel #exportOp [showCloseIcon]="false" [style]="{ width: '450px' }">
+<!-- <p-overlayPanel #exportOp [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="col-12 form-container">
       <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
@@ -69,4 +49,4 @@
       </div>
     </div>
   </ng-template>
-</p-overlayPanel>
+</p-overlayPanel> -->
