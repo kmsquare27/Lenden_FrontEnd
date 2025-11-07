@@ -6,9 +6,9 @@
   PROJECT_SONAR_HOST_URL: $MY_CASH_SONAR_HOST_URL
 
 variables:
-  HELM_NAME: len-den
+  HELM_NAME: mycash
   HELM_IMAGE_KEY: admin-frontend
-  HELM_REPO_URL: oci://$IMAGE_REGISTRY/len-den-helm
+  HELM_REPO_URL: oci://$IMAGE_REGISTRY/mycash-helm
   HELM_NAMESPACE: $APP_ENV
 
 .build-template:
@@ -58,51 +58,51 @@ variables:
 mycash-dev-build:
   extends: .build-template
   tags:
-    - len-den-stage-builder
+    - mycash-stage-builder
   variables:
     <<: *mycash
-    APP_ENV: dotpay
+    APP_ENV: dev
   rules:
     - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
 
 mycash-dev-push:
   extends: .push-template
   tags:
-    - len-den-stage-builder
+    - mycash-stage-builder
   variables:
     <<: *mycash
-    APP_ENV: dotpay
+    APP_ENV: dev
   rules:
     - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
 
 mycash-dev-scan:
   extends: .scan-template
   tags:
-    - len-den-stage-builder
+    - mycash-stage-builder
   variables:
     <<: *mycash
-    APP_ENV: dotpay
+    APP_ENV: dev
   rules:
     - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
 
 mycash-dev-clean-scan:
   extends: .clean-template
   tags:
-    - len-den-stage-builder
+    - mycash-stage-builder
   variables:
     <<: *mycash
-    APP_ENV: dotpay
+    APP_ENV: dev
   rules:
     - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
 
 mycash-dev-deploy:
   extends: .deploy-template
   tags:
-    - len-den-stage-builder
+    - mycash-stage-builder
   variables:
     <<: *mycash
-    APP_ENV: dotpay
-    HELM_KUBECONTEXT: len-den-stage
+    APP_ENV: dev
+    HELM_KUBECONTEXT: mycash-stage
   rules:
     - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
 
