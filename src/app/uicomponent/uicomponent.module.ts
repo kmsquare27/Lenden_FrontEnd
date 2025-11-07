@@ -44,6 +44,7 @@ import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { PanelModule } from 'primeng/panel';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputSwitchModule as PInputSwitchModule } from 'primeng/inputswitch';
+import { FluidModule } from 'primeng/fluid';
 
 @NgModule({
   declarations: [],
@@ -91,6 +92,7 @@ import { InputSwitchModule as PInputSwitchModule } from 'primeng/inputswitch';
     AvatarModule,
     OverlayBadgeModule,
     PopoverModule,
+    FluidModule
   ],
   exports: [
     InputTextModule,
@@ -136,6 +138,7 @@ import { InputSwitchModule as PInputSwitchModule } from 'primeng/inputswitch';
     AvatarModule,
     OverlayBadgeModule,
     PopoverModule,
+    FluidModule
   ]
 })
 export class UIComponentModule { }
