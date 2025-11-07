@@ -30,6 +30,12 @@ export interface AdvancedFilterField {
   rangeKeys?: { from: string; to: string };
   /** For rangeNumber map to min/max keys */
   numberRangeKeys?: { min: string; max: string };
+  /** Max input length (text only) */
+  maxLength?: number;
+  /** Simple validation hint: 'number' | 'alphanumeric' */
+  validation?: 'number' | 'alphanumeric';
+  /** Explicit PrimeNG KeyFilter token override (e.g., 'int','num','alphanum') */
+  keyFilter?: string;
 }
 
 export interface AdvancedFilterApplyEvent {

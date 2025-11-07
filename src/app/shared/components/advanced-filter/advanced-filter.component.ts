@@ -21,6 +21,8 @@ export class AdvancedFilterComponent {
   @Input() showActions: boolean = true;
   /** Two column layout breakpoint */
   @Input() twoColumn: boolean = true;
+  /** Popover width (e.g., '24rem', '400px') */
+  @Input() width: string = '24rem';
 
   /** Emit when user applies filters */
   @Output() apply = new EventEmitter<AdvancedFilterApplyEvent>();
@@ -37,26 +39,28 @@ export class AdvancedFilterComponent {
   }
 
   onApply() {
-    const payload: Record<string, any> = {};
+    const raw: Record<string, any> = {};
     for (const field of this.fields) {
       if (field.type === 'dateRange' && field.rangeKeys) {
         const range = this.model[field.key];
-        if (range && Array.isArray(range) && range.length === 2) {
-          payload[field.rangeKeys.from] = range[0];
-          payload[field.rangeKeys.to] = range[1];
+        if (range && Array.isArray(range) && range.length === 2 && range[0] && range[1]) {
+          raw[field.rangeKeys.from] = range[0];
+          raw[field.rangeKeys.to] = range[1];
         }
         continue;
       }
       if (field.type === 'rangeNumber' && field.numberRangeKeys) {
         const range = this.model[field.key];
-        if (range && typeof range === 'object') {
-          payload[field.numberRangeKeys.min] = range.min;
-          payload[field.numberRangeKeys.max] = range.max;
+        if (range && typeof range === 'object' && (range.min !== undefined || range.max !== undefined)) {
+          if (range.min !== undefined) raw[field.numberRangeKeys.min] = range.min;
+          if (range.max !== undefined) raw[field.numberRangeKeys.max] = range.max;
         }
         continue;
       }
-      payload[field.key] = this.model[field.key];
+      raw[field.key] = this.model[field.key];
     }
+
+    const payload = this.sanitizePayload(raw);
     this.apply.emit({ filters: payload });
     this.popover?.hide();
   }
@@ -64,6 +68,7 @@ export class AdvancedFilterComponent {
   onReset() {
     this.model = {};
     this.reset.emit();
+    this.popover?.hide();
   }
 
   onCancel() {
@@ -88,5 +93,59 @@ export class AdvancedFilterComponent {
     const current = this.model[field.key] || {};
     const updated = { ...current, [key]: val };
     this.model[field.key] = updated;
+  }
+
+  /** Remove empty entries from payload */
+  private sanitizePayload(payload: Record<string, any>): Record<string, any> {
+    const clean: Record<string, any> = {};
+    Object.keys(payload).forEach(k => {
+      const v = payload[k];
+      const isEmptyString = typeof v === 'string' && v.trim() === '';
+      const isNullish = v === null || v === undefined;
+      const isEmptyArray = Array.isArray(v) && v.length === 0;
+      const isEmptyObject = typeof v === 'object' && !Array.isArray(v) && v !== null && Object.keys(v).length === 0;
+      if (!(isNullish || isEmptyString || isEmptyArray || isEmptyObject)) {
+        clean[k] = v;
+      }
+    });
+    return clean;
+  }
+
+  /** PrimeNG KeyFilter token based on field meta */
+  getKeyFilter(field: AdvancedFilterField): string | undefined {
+    const anyField: any = field as any;
+    // allow explicit keyFilter override
+    if (anyField.keyFilter) return anyField.keyFilter;
+    // basic mapping by custom hint props
+    if (anyField.validation === 'number' || anyField.numeric === true) return 'num';
+    if (anyField.validation === 'alphanumeric' || anyField.alphanumeric === true) return 'alphanum';
+    return undefined;
+  }
+
+  /** Max length helper if provided in field meta */
+  getMaxLength(field: AdvancedFilterField): number | null {
+    const anyField: any = field as any;
+    return anyField.maxLength ?? anyField.maxlength ?? null;
+  }
+
+  /** Input mode helper for mobile keyboards */
+  getInputMode(field: AdvancedFilterField): string | null {
+    const anyField: any = field as any;
+    if (anyField.validation === 'number' || anyField.numeric === true) return 'decimal';
+    if (anyField.validation === 'alphanumeric' || anyField.alphanumeric === true) return 'text';
+    return null;
+  }
+
+  /** Pattern helper for simple HTML validation */
+  getPattern(field: AdvancedFilterField): string | null {
+    const anyField: any = field as any;
+    if (anyField.validation === 'alphanumeric' || anyField.alphanumeric === true) return '^[a-zA-Z0-9]*$';
+    return null;
+  }
+
+  /** Whether there is any active (non-empty) filter value */
+  get hasFilters(): boolean {
+    const cleaned = this.sanitizePayload(this.model);
+    return Object.keys(cleaned).length > 0;
   }
 }
