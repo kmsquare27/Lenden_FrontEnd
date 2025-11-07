@@ -80,7 +80,10 @@ import AuraCustomPreset from './layout/config/custom-aura-theme-preset.config';
         options: {
           prefix: 'p',
           darkModeSelector: '.app-dark',
-          cssLayer: false,
+          cssLayer: {
+            name: 'primeng',
+            order: 'tailwind-base, primeng, tailwind-utilities'
+          },
         },
       },
       ripple: true,
