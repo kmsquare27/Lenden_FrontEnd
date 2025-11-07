@@ -1,27 +1,28 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { addDays, differenceInDays, format, isAfter } from 'date-fns';
 import { LazyLoadEvent } from 'primeng/api';
-import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { IEmoneyRequestFilter } from '../emoney.model';
-import { EmoneyService } from '../emoney.service';
+import { Subject, takeUntil } from 'rxjs';
 import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  getUserTypeLabel,
   UserType,
 } from 'src/app/shared/common/common.constant';
-import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
-import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 import {
   DocumentDownloadService,
   DownloadRequest,
 } from 'src/app/shared/services/document-download.service';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
-import { format, differenceInDays, isAfter, addDays } from 'date-fns';
-import { Subject, takeUntil } from 'rxjs';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
+import { IEmoneyRequestFilter } from '../emoney.model';
+import { EmoneyService } from '../emoney.service';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -71,7 +72,7 @@ export class EmoneyRequestPendingListComponent {
     private emoneyService: EmoneyService,
     private generateReportService: GenerateReportService,
     protected documentDownloadService: DocumentDownloadService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getBankList();
@@ -140,7 +141,7 @@ export class EmoneyRequestPendingListComponent {
             }
           }
         },
-        error: (err: any) => {},
+        error: (err: any) => { },
       });
   }
 
@@ -319,6 +320,8 @@ export class EmoneyRequestPendingListComponent {
     const key = String(value);
     return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
   }
+
+  getUserTypeLabel = getUserTypeLabel;
 
   protected downloadAllDocuments(request: any): void {
     if (!request?.uploadedDocumentList?.length) {

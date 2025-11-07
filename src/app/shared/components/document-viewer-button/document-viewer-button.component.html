@@ -1,0 +1,27 @@
+<ng-container *ngIf="hasDocuments(); else noDocuments">
+  <button
+    pButton
+    pRipple
+    type="button"
+    [icon]="isDownloading() ? 'pi pi-spin pi-spinner' : 'pi pi-file-export'"
+    [label]="getButtonText()"
+    [pTooltip]="getTooltipText()"
+    tooltipPosition="top"
+    class="p-button-rounded p-button-secondary p-button-text"
+    (click)="openViewer()"
+    [disabled]="isDownloading()">
+  </button>
+  
+  <app-document-viewer
+    [(visible)]="showViewer"
+    [documents]="documents"
+    [referenceId]="referenceId"
+    [entityName]="entityName"
+    [title]="title">
+  </app-document-viewer>
+</ng-container>
+
+<ng-template #noDocuments>
+  <span class="text-muted">--</span>
+</ng-template>
+

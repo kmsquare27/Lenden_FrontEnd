@@ -9,6 +9,7 @@ import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  getUserTypeLabel,
 } from 'src/app/shared/common/common.constant';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
@@ -321,6 +322,8 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnD
     const key = String(value);
     return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
   }
+
+  getUserTypeLabel = getUserTypeLabel;
 
   /**
    * Download documents using the reusable service

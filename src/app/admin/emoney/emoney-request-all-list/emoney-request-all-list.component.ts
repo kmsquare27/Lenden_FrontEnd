@@ -8,6 +8,7 @@ import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  getUserTypeLabel,
   UserType,
 } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -56,6 +57,7 @@ export class EmoneyRequestAllListComponent implements OnInit, OnDestroy {
   minToDate: any = new Date();
   emoneyStatus = EMONEY_STATUS;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  getUserTypeLabel = getUserTypeLabel;
   reportDefinition: any = null;
   filterRangeInDays: number = 31;
   showDownloadConfirmModal: boolean = false;

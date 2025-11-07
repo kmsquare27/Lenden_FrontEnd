@@ -1,26 +1,28 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { addDays, differenceInDays, format, isAfter } from 'date-fns';
 import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Subject, takeUntil } from 'rxjs';
 import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  getUserTypeLabel,
   UserType,
 } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import {
+  DocumentDownloadService,
+  DownloadRequest,
+} from 'src/app/shared/services/document-download.service';
+import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
-import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
-import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
-import { saveAs } from 'file-saver';
-import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
-import { format, differenceInDays, isAfter, addDays } from 'date-fns';
-import { Subject, takeUntil } from 'rxjs';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -55,6 +57,7 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
   minToDate: Date = new Date();
   emoneyStatus = EMONEY_STATUS;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  getUserTypeLabel = getUserTypeLabel;
   reportDefinition: any = null;
   filterRangeInDays: number = 31;
   showDownloadConfirmModal: boolean = false;
@@ -70,7 +73,7 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
     private emoneyService: EmoneyService,
     public documentDownloadService: DocumentDownloadService,
     private generateReportService: GenerateReportService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getBankList();
@@ -106,7 +109,7 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
             }
           }
         },
-        error: (err: any) => {},
+        error: (err: any) => { },
       });
   }
 
@@ -124,7 +127,10 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(to, 'dd-MM-yyyy')}`;
+      this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(
+        to,
+        'dd-MM-yyyy'
+      )}`;
     } else if (this.queryModel.fromDate || this.queryModel.toDate) {
       // If only one date is selected, show error
       this.alertService.showErrorMessage(
@@ -174,29 +180,30 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
       payload.toDate = format(today, 'yyyy-MM-dd');
     }
 
-    this.generateReportService.generateDynamicReport(payload)
+    this.generateReportService
+      .generateDynamicReport(payload)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
-      next: (res) => {
-        this.showDownloadConfirmModal = false;
-        if (res?.responseCode === 'S100000') {
-          this.alertService.showSuccessMessage(
-            res.responseMessage || 'Report generation requested successfully'
-          );
-        } else {
+        next: (res) => {
+          this.showDownloadConfirmModal = false;
+          if (res?.responseCode === 'S100000') {
+            this.alertService.showSuccessMessage(
+              res.responseMessage || 'Report generation requested successfully'
+            );
+          } else {
+            this.alertService.showErrorMessage(
+              res?.responseMessage || 'Failed to request report generation'
+            );
+          }
+        },
+        error: (err) => {
+          this.showDownloadConfirmModal = false;
+          console.error('Generate Report Error:', err);
           this.alertService.showErrorMessage(
-            res?.responseMessage || 'Failed to request report generation'
+            'Error requesting report generation'
           );
-        }
-      },
-      error: (err) => {
-        this.showDownloadConfirmModal = false;
-        console.error('Generate Report Error:', err);
-        this.alertService.showErrorMessage(
-          'Error requesting report generation'
-        );
-      },
-    });
+        },
+      });
   }
 
   cancelDownload() {
@@ -257,20 +264,21 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
       apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
     }
 
-    this.emoneyService.queryAll(apiQuery)
+    this.emoneyService
+      .queryAll(apiQuery)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.body.data.currentPage;
-        this.queryModel.pageSize = res.body.data.pageSize;
-        this.totalSize = res.body.data.totalItems;
-        this.requestList = [...res.body.data.data];
-        this.isLoading = false;
-      },
-      error: (err: any) => {
-        this.isLoading = false;
-      },
-    });
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.body.data.currentPage;
+          this.queryModel.pageSize = res.body.data.pageSize;
+          this.totalSize = res.body.data.totalItems;
+          this.requestList = [...res.body.data.data];
+          this.isLoading = false;
+        },
+        error: (err: any) => {
+          this.isLoading = false;
+        },
+      });
   }
 
   protected loadData(event: LazyLoadEvent) {
@@ -324,23 +332,24 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
       documents: request.uploadedDocumentList.map((doc: any) => ({
         path: doc.path,
         type: doc.type,
-        fileName: doc.fileName
+        fileName: doc.fileName,
       })),
       referenceId: request.tnxRefNo,
-      entityName: 'documents'
+      entityName: 'documents',
     };
 
-    this.documentDownloadService.downloadDocuments(downloadRequest)
+    this.documentDownloadService
+      .downloadDocuments(downloadRequest)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
-      next: () => {
-        // Download completed successfully - service handles success messages
-      },
-      error: (error) => {
-        // Download failed - service handles error messages, but we can add additional logging
-        console.error('Document download failed:', error);
-      }
-    });
+        next: () => {
+          // Download completed successfully - service handles success messages
+        },
+        error: (error) => {
+          // Download failed - service handles error messages, but we can add additional logging
+          console.error('Document download failed:', error);
+        },
+      });
   }
 
   /**
@@ -349,7 +358,10 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
   protected getDocumentCountText(request: any): string {
     const count = request?.uploadedDocumentList?.length || 0;
     const downloadId = request?.tnxRefNo || '';
-    return this.documentDownloadService.getDownloadButtonText(count, downloadId);
+    return this.documentDownloadService.getDownloadButtonText(
+      count,
+      downloadId
+    );
   }
 
   /**
@@ -387,21 +399,23 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
   }
 
   getBankList() {
-    this.emoneyService.bankList()
-    .pipe(takeUntil(this.unsubscribe$)).subscribe({
-      next: (res) => {
-        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.bankList = res.body.data.map((bank: any) => ({
-            label: bank.bankName,
-            value: bank.bankName,
-          }));
-        } else {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load banks',
-            'ERROR'
-          );
-        }
-      },
-    });
+    this.emoneyService
+      .bankList()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.bankList = res.body.data.map((bank: any) => ({
+              label: bank.bankName,
+              value: bank.bankName,
+            }));
+          } else {
+            this.alertService.showCommonAlertMessage(
+              'Failed to load banks',
+              'ERROR'
+            );
+          }
+        },
+      });
   }
 }
