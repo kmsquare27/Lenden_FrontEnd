@@ -22,6 +22,7 @@ export class LoginComponent implements OnInit {
   authenticationError = false;
 
   showPassword = false;
+  loading = false;
 
   loginForm = new FormGroup({
     userIdentity: new FormControl('', {
@@ -95,8 +96,10 @@ export class LoginComponent implements OnInit {
   login(): void {
     const loginData = this.loginForm.getRawValue();
     loginData.password = this.encryptionService.encrypt(loginData.password);
+    this.loading = true;
     this.authService.login(loginData).subscribe({
       next: () => {
+        this.loading = false;
         this.authenticationError = false;
 
         const username = this.loginForm.get('userIdentity')?.value;
@@ -115,7 +118,10 @@ export class LoginComponent implements OnInit {
           this.getAssignedMenus();
         }
       },
-      error: () => (this.authenticationError = true),
+      error: () => {
+        this.authenticationError = true;
+        this.loading = false;
+      },
     });
   }
 
