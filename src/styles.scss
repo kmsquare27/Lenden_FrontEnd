@@ -1,29 +1,26 @@
 // SCSS modules must come first (before any @import or other rules)
 @use "assets/layout/styles/layout/layout.scss";
 
-// CSS Layers for proper specificity control (Tailwind v3)
+// CSS Layers for proper specificity control (Tailwind v3 + PrimeNG v19)
+// Official integration pattern from: https://v19.primeng.org/tailwind
 @layer tailwind-base, primeng, tailwind-utilities;
 
 @layer tailwind-base {
-  @import "tailwindcss/base";
+  @tailwind base;
 }
 
 @layer tailwind-utilities {
-  @import "tailwindcss/components";
-  @import "tailwindcss/utilities";
+  @tailwind components;
+  @tailwind utilities;
 }
 
 // PrimeNG v19 with Aura theme (CSS variables based - no SCSS imports needed)
 // Theme is configured via providePrimeNG() in app.module.ts
 // All PrimeNG CSS variables are available as --p-* custom properties
-// PrimeIcons CSS is imported via angular.json
+// PrimeIcons, FontAwesome, and Flaticon are imported via angular.json
 
-// Icon libraries (CSS imports - no deprecation warnings)
-@import "@fortawesome/fontawesome-free/css/all.min.css";
-@import "@flaticon/flaticon-uicons/css/all/all.css";
-
-// DM Sans Font for better typography
-@import "@fontsource/dm-sans/index.css";
+// DM Sans font import
+@import url("@fontsource/dm-sans/index.css");
 
 // Bootstrap-like utility classes using Tailwind (for migration compatibility)
 @layer components {
