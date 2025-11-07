@@ -79,9 +79,9 @@ export class ReusableDataTableComponent implements OnInit {
       search: 'Search...'
     },
     styling: {
-      height: 'calc(100vh - 250px)',
+      height: 'h-[calc(100vh-100px)]',
       size: null,
-      tableClass: 'h-[calc(100vh - 125px)]',
+      tableClass: '"md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]',
       wrapperClass: ''
     },
     dataKey: 'id',

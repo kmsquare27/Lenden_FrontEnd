@@ -106,11 +106,12 @@
   <div class="table-container" [style.height]="getTableHeight()">
     <p-table
       #dt
-      [value]="data"
+      [value]="loading ? [] : data"
       [columns]="visibleColumns"
       [dataKey]="config.dataKey"
       [lazy]="config.lazy || false"
       [loading]="loading"
+      [showLoader]="false"
       [paginator]="config.features?.pagination"
       [rows]="config.pagination?.rows"
       [totalRecords]="config.lazy ? totalRecords : data.length"
@@ -325,16 +326,16 @@
       </ng-template>
 
       <!-- Loading Template -->
-      <ng-template #loadingbody let-columns="columns">
-        <tr>
+      <ng-template #loadingbody>
+        <tr *ngFor="let row of [].constructor(config.pagination?.rows || 10)">
           <td *ngIf="config.features?.rowSelection">
-            <p-skeleton />
+            <p-skeleton height="2rem"></p-skeleton>
           </td>
-          <td *ngFor="let col of columns">
-            <p-skeleton />
+          <td *ngFor="let col of visibleColumns">
+            <p-skeleton height="2rem"></p-skeleton>
           </td>
           <td *ngIf="config.actions && config.actions.length > 0">
-            <p-skeleton />
+            <p-skeleton height="2rem"></p-skeleton>
           </td>
         </tr>
       </ng-template>
