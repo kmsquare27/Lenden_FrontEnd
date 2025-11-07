@@ -35,8 +35,8 @@ export interface DataTableConfig {
     import?: boolean;
     /** Enable create button (default: false) */
     create?: boolean;
-  /** Show Filter button in toolbar (default: false) */
-  filter?: boolean;
+    /** Show Filter button in toolbar (default: false) */
+    filter?: boolean;
     /** Enable striped rows (default: true) */
     stripedRows?: boolean;
     /** Show grid lines (default: false) */
@@ -55,6 +55,8 @@ export interface DataTableConfig {
     showCurrentPageReport?: boolean;
     /** Current page report template */
     currentPageReportTemplate?: string;
+    /** pagination without total and page number*/
+    cursorPagination?: boolean;
   };
   
   /** Action buttons configuration */
@@ -79,6 +81,8 @@ export interface DataTableConfig {
     tableClass?: string;
     /** Additional wrapper classes */
     wrapperClass?: string;
+    /** Responsive layout behavior for p-table */
+    responsiveLayout?: 'scroll' | 'stack';
   };
   
   /** Data key field for row identification */
@@ -148,6 +152,11 @@ export interface DataTableColumn {
   
   /** Badge severity mapping for badge type */
   badgeSeverityMap?: { [key: string]: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' };
+
+  badgeIconMap?: { [key: string]: string };
+
+  /** Badge rounded style (default: false) */
+  badgeRounded?: boolean;
   
   /** Custom template reference name */
   templateRef?: string;

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, TemplateRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, OnInit, TemplateRef, ViewEncapsulation } from '@angular/core';
 import { Table } from 'primeng/table';
 import { 
   DataTableConfig, 
@@ -12,6 +12,7 @@ import {
   selector: 'app-reusable-data-table',
   templateUrl: './reusable-data-table.component.html',
   styleUrls: ['./reusable-data-table.component.scss'],
+  encapsulation: ViewEncapsulation.None,
   standalone: false
 })
 export class ReusableDataTableComponent implements OnInit {
@@ -69,6 +70,7 @@ export class ReusableDataTableComponent implements OnInit {
       rows: 10,
       rowsPerPageOptions: [10, 20, 30, 50, 100],
       showCurrentPageReport: true,
+      cursorPagination: false,
       currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries'
     },
     labels: {
@@ -82,7 +84,9 @@ export class ReusableDataTableComponent implements OnInit {
       height: 'h-[calc(100vh-100px)]',
       size: null,
       tableClass: '"md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]',
-      wrapperClass: ''
+      wrapperClass: '',
+      // Default responsive layout for p-table
+      responsiveLayout: 'scroll'
     },
     dataKey: 'id',
     emptyMessage: 'No records found.'
@@ -91,6 +95,52 @@ export class ReusableDataTableComponent implements OnInit {
   ngOnInit(): void {
     this.initializeConfiguration();
     this.initializeColumns();
+  }
+
+  /** Whether table has any data rows */
+  get isEmptyState(): boolean {
+    if (this.loading) return false; // keep headers during loading
+    return (!this.data || this.data.length === 0) && (!this.config.lazy || this.totalRecords === 0);
+  }
+
+  /** Calculate colspan for empty message row */
+  get emptyColspan(): number {
+    return this.visibleColumns.length + 
+           (this.config.features?.rowSelection ? 1 : 0) + 
+           (this.config.actions?.length || 0);
+  }
+
+  /** Get table selection mode */
+  get selectionMode(): 'single' | 'multiple' | undefined {
+    if (!this.config.features?.rowSelection) {
+      return undefined;
+    }
+    return this.config.features?.selectionMode || 'multiple';
+  }
+
+  /** Check if multiple selection is enabled */
+  get isMultipleSelection(): boolean {
+    return this.selectionMode === 'multiple';
+  }
+
+  /** Check if single selection is enabled */
+  get isSingleSelection(): boolean {
+    return this.selectionMode === 'single';
+  }
+
+  /** Get cursor style for rows */
+  get rowCursor(): string {
+    return this.config.features?.clickableRows ? 'pointer' : 'default';
+  }
+
+  /** Check if any filter row should be displayed */
+  get hasFilterRow(): boolean {
+    return this.visibleColumns.some((col: DataTableColumn) => col.filterable && !col.showFilterMenu);
+  }
+
+  /** Check if pagination should be shown */
+  get showPagination(): boolean {
+    return !!(this.config.features?.pagination && !this.isEmptyState);
   }
 
   /**
@@ -119,7 +169,7 @@ export class ReusableDataTableComponent implements OnInit {
    */
   private initializeColumns(): void {
     this.allColumns = this.config.columns.map(col => ({
-      sortable: true,
+      sortable: false,
       filterable: true,
       filterType: 'text',
       showFilterMenu: false,
@@ -305,6 +355,14 @@ export class ReusableDataTableComponent implements OnInit {
     }
     return 'secondary';
   }
+    
+  getBadgeIcon(rowData: any, col: DataTableColumn): string | undefined {
+    if (col.badgeIconMap) {
+      const value = rowData[col.field];
+      return col.badgeIconMap[value];
+    }
+    return undefined;
+  }
 
   /**
    * Format currency value
@@ -381,18 +439,9 @@ export class ReusableDataTableComponent implements OnInit {
 
   /**
    * Get selection mode for checkbox
+   * @deprecated Use selectionMode getter instead
    */
   getSelectionMode(): 'single' | 'multiple' | undefined {
-    if (!this.config.features?.rowSelection) {
-      return undefined;
-    }
-    return this.config.features?.selectionMode || 'multiple';
-  }
-
-  /**
-   * Check if filter row should be displayed
-   */
-  hasFilterRow(): boolean {
-    return this.visibleColumns.some((col: DataTableColumn) => col.filterable && !col.showFilterMenu);
+    return this.selectionMode;
   }
 }

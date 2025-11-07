@@ -112,7 +112,7 @@
       [lazy]="config.lazy || false"
       [loading]="loading"
       [showLoader]="false"
-      [paginator]="config.features?.pagination"
+      [paginator]="showPagination"
       [rows]="config.pagination?.rows"
       [totalRecords]="config.lazy ? totalRecords : data.length"
       [rowsPerPageOptions]="config.pagination?.rowsPerPageOptions"
@@ -129,20 +129,21 @@
       [(selection)]="selection"
       (selectionChange)="onSelectionChange($event)"
       (onLazyLoad)="onLazyLoad($event)"
+      [lazyLoadOnInit]="false"
       [(first)]="first"
       [stateKey]="config.features?.statePersistence ? config.tableId : undefined"
       stateStorage="local"
       [tableStyle]="{ 'min-width': '100%' }"
       [size]="config.styling?.size || undefined"
       styleClass="{{config.styling?.tableClass}}"
-      responsiveLayout="scroll">
+  [responsiveLayout]="config.styling?.responsiveLayout || 'scroll'">
 
       <!-- Header Template -->
       <ng-template #header let-columns>
-        <tr>
+        <tr *ngIf="!isEmptyState">
           <!-- Selection Column -->
           <th 
-            *ngIf="config.features?.rowSelection && getSelectionMode() === 'multiple'" 
+            *ngIf="config.features?.rowSelection && isMultipleSelection" 
             style="width: 3rem;"
             class="text-center">
             <p-tableHeaderCheckbox />
@@ -184,17 +185,16 @@
 
           <!-- Actions Column -->
           <th 
-            *ngIf="config.actions && config.actions.length > 0" 
-            style="width: 8rem; min-width: 8rem;"
-            class="text-center whitespace-nowrap">
+            *ngIf="config.actions && config.actions.length > 0"
+            class="text-center whitespace-nowrap min-w-20">
             Actions
           </th>
         </tr>
 
         <!-- Filter Row (for non-menu filters) -->
-        <tr *ngIf="hasFilterRow()">
+        <tr *ngIf="!isEmptyState && hasFilterRow">
           <!-- Selection Column Spacer -->
-          <th *ngIf="config.features?.rowSelection && getSelectionMode() === 'multiple'"></th>
+          <th *ngIf="config.features?.rowSelection && isMultipleSelection"></th>
 
           <!-- Filter Inputs -->
           <th *ngFor="let col of columns">
@@ -237,18 +237,18 @@
           [pSelectableRow]="rowData"
           [pSelectableRowIndex]="rowIndex"
           (click)="onRowClick(rowData)"
-          [ngStyle]="{ 'cursor': getRowCursor() }"
+          [ngStyle]="{ 'cursor': rowCursor }"
           class="table-row">
           
           <!-- Selection Column -->
           <td 
-            *ngIf="config.features?.rowSelection && getSelectionMode() === 'multiple'" 
+            *ngIf="config.features?.rowSelection && isMultipleSelection" 
             class="text-center">
             <p-tableCheckbox [value]="rowData" />
           </td>
 
           <td 
-            *ngIf="config.features?.rowSelection && getSelectionMode() === 'single'" 
+            *ngIf="config.features?.rowSelection && isSingleSelection" 
             class="text-center">
             <p-tableRadioButton [value]="rowData" />
           </td>
@@ -270,6 +270,8 @@
             <p-tag 
               *ngIf="!hasCustomTemplate(col) && col.dataType === 'badge'"
               [value]="rowData[col.field]"
+              [icon]="getBadgeIcon(rowData, col)"
+              [rounded]="col.badgeRounded"
               [severity]="getBadgeSeverity(rowData, col)">
             </p-tag>
 
@@ -314,9 +316,9 @@
 
       <!-- Empty Message Template -->
       <ng-template #emptymessage>
-        <tr>
-          <td [attr.colspan]="visibleColumns.length + (config.features?.rowSelection ? 1 : 0) + (config.actions?.length ? 1 : 0)">
-            <div class="flex flex-col items-center justify-center py-8 text-gray-500">
+        <tr class="p-datatable-emptymessage">
+          <td [attr.colspan]="emptyColspan" class="!p-0">
+            <div class="flex flex-col items-center justify-center text-gray-500 h-full py-8">
               <i class="pi pi-inbox text-6xl mb-3 opacity-30"></i>
               <p class="text-lg font-medium">{{ config.emptyMessage || 'No records found.' }}</p>
               <p class="text-sm opacity-70 mt-1">Try adjusting your search or filter criteria</p>
