@@ -17,6 +17,7 @@ import { RemarksDisplayComponent } from './components/remarks-display/remarks-di
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 import { ReusableDataTableComponent } from './components/reusable-data-table/reusable-data-table.component';
 import { AdvancedFilterComponent } from './components/advanced-filter/advanced-filter.component';
+import { RequiredLabelDirective } from './directives/required-label.directive';
 
 @NgModule({
   declarations: [
@@ -27,6 +28,7 @@ import { AdvancedFilterComponent } from './components/advanced-filter/advanced-f
     SafeHtmlPipePipe,
     CameltoTitleCasePipe,
     TruncateCopyDirective,
+    RequiredLabelDirective,
     TooltipTextComponent,
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
@@ -43,6 +45,7 @@ import { AdvancedFilterComponent } from './components/advanced-filter/advanced-f
     SafeHtmlPipePipe,
     CameltoTitleCasePipe,
     TruncateCopyDirective,
+    RequiredLabelDirective,
     TooltipTextComponent,
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
