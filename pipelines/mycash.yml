@@ -1,15 +1,16 @@
+.mycash-helm: &mycash-helm
+  HELM_NAME: mycash
+  HELM_IMAGE_KEY: admin-frontend
+  HELM_REPO_URL: oci://$IMAGE_REGISTRY/mycash-helm
+  HELM_NAMESPACE: $APP_ENV
+
 .mycash: &mycash
+  <<: *mycash-helm
   IMAGE_REGISTRY: $MY_CASH_REGISTRY
   REGISTRY_USERNAME: $MY_CASH_CONTAINERD_USERNAME
   REGISTRY_PASSWORD: $MY_CASH_CONTAINERD_PASSWORD
   PROJECT_SONAR_TOKEN: $MY_CASH_SONAR_TOKEN
   PROJECT_SONAR_HOST_URL: $MY_CASH_SONAR_HOST_URL
-
-variables:
-  HELM_NAME: mycash
-  HELM_IMAGE_KEY: admin-frontend
-  HELM_REPO_URL: oci://$IMAGE_REGISTRY/mycash-helm
-  HELM_NAMESPACE: $APP_ENV
 
 .build-template:
   stage: build
