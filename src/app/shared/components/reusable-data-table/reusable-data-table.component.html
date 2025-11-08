@@ -237,11 +237,13 @@
         <ng-template #emptymessage>
           <tr class="p-datatable-emptymessage">
             <td [attr.colspan]="emptyColspan" class="!p-0">
-              <div class="flex flex-col items-center justify-center text-gray-500 h-full py-8">
-                <i class="pi pi-inbox text-6xl mb-3 opacity-30"></i>
-                <p class="text-lg font-medium">{{ config.emptyMessage || 'No records found.' }}</p>
-                <p class="text-sm opacity-70 mt-1">Try adjusting your search or filter criteria</p>
-              </div>
+              <app-empty-state
+                [isLoading]="loading"
+                [isEmpty]="isEmptyState"
+                [emptyIcon]="config.emptyState?.icon || 'pi pi-inbox'"
+                [emptyTitle]="config.emptyState?.title || config.emptyMessage || 'No records found.'"
+                [emptyMessage]="config.emptyState?.message || 'Try adjusting your search or filter criteria'">
+              </app-empty-state>
             </td>
           </tr>
         </ng-template>

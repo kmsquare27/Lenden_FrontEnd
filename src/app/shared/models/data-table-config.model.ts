@@ -84,6 +84,18 @@ export interface DataTableConfig {
     /** Responsive layout behavior for p-table */
     responsiveLayout?: 'scroll' | 'stack';
   };
+
+  /** Card wrapper configuration */
+  card?: {
+    /** Enable card wrapper (default: false) */
+    enabled?: boolean;
+    /** Card title */
+    title?: string;
+    /** Card subtitle */
+    subtitle?: string;
+    /** Custom card header template name */
+    headerTemplate?: string;
+  };
   
   /** Data key field for row identification */
   dataKey?: string;
@@ -96,6 +108,16 @@ export interface DataTableConfig {
   
   /** Empty message */
   emptyMessage?: string;
+
+  /** Optional empty state configuration */
+  emptyState?: {
+    /** Icon class for the empty state (e.g., 'pi pi-inbox') */
+    icon?: string;
+    /** Title text for the empty state */
+    title?: string;
+    /** Description message under the title */
+    message?: string;
+  };
 }
 
 export interface DataTableColumn {
