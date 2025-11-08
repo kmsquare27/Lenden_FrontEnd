@@ -8,7 +8,7 @@ import { AlertService } from './alert.service';
 import { IMAGE_BASE_URL } from '../common/common.constant';
 import { TableLazyLoadEvent } from 'primeng/table';
 import saveAs from 'file-saver';
-import { startOfDay, endOfDay, formatISO } from 'date-fns';
+import { startOfDay, endOfDay, formatISO, format } from 'date-fns';
 
 @Injectable({
   providedIn: 'root',
@@ -170,10 +170,7 @@ export class CommonService {
   formatDate(date: Date): string {
     if (!date) return '';
     const d = new Date(date);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return format(d, 'yyyy-MM-dd');
   }
 
   /**

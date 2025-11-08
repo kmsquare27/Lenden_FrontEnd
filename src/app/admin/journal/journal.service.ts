@@ -49,10 +49,9 @@ export class JournalService {
     const resourceUrl = this.applicationConfigService.getEndpointFor(`core/admin/journal-entry/${id}`);
     return this.http.get<any>(`${resourceUrl}`, { observe: 'response' });
   }
+  
   exportJournalEntries(query:any) {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get(`${this.resourceUrl}/all/export?${options}`);
   }
-
-
 }

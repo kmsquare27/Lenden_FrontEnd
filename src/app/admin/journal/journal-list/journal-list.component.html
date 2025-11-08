@@ -1,15 +1,42 @@
-<p-card>
-  <section #header class="flex justify-between mb-4">
-    <div>
-      <h4>Journal Entry</h4>
+<!-- Export Dialog -->
+<p-dialog [(visible)]="exportDialogVisible" [modal]="true" [style]="{width: '480px'}"
+  header="Export Journal Entries" [closable]="true" (onHide)="onExportDialogHide()">
+  <div class="flex flex-col gap-4">
+    <p-fluid>
+      <div class="grid gap-4">
+        <div>
+          <label class="font-medium mb-2 block" requiredLabel>Date Range</label>
+          <p-datepicker [(ngModel)]="exportDateRange" selectionMode="range" [maxDate]="maxToDate"
+            [showButtonBar]="true" appendTo="body" [iconDisplay]="'input'" [showIcon]="true" placeholder="Select date range" />
+          <p class="mt-2 text-sm text-surface-600">Choose a start and end date to export entries.</p>
+        </div>
+        <div>
+          <label class="font-medium mb-2 block">GL Account (Optional)</label>
+          <p-select [options]="glAccountList" optionLabel="name" optionValue="id" size="small"
+            placeholder="Select GL Account" [filter]="true" [(ngModel)]="exportFilters.glAccountId"
+            [showClear]="true" />
+        </div>
+        <div>
+          <label class="font-medium mb-2 block">Settlement Id (Optional)</label>
+          <input pInputText placeholder="Enter Settlement Id"
+            [(ngModel)]="exportFilters.transactionId" />
+        </div>
+      </div>
+    </p-fluid>
+    <div class="flex justify-end gap-2 mt-2">
+      <p-button label="Reset" icon="pi pi-refresh" (onClick)="resetExportFilters()" [text]="true"
+        severity="secondary" size="small"></p-button>
+      <p-button label="Export" icon="pi pi-download" (onClick)="confirmExport()"
+        [disabled]="!exportDateRange || exportDateRange.length !== 2" severity="primary"
+        size="small"></p-button>
     </div>
-  </section>
+  </div>
+</p-dialog>
 
-  <!-- Reusable Data Table -->
-  <app-reusable-data-table [config]="tableConfig" [data]="journalList" [totalRecords]="totalSize"
-    [loading]="loading" (tableEvent)="handleTableEvent($event)">
-  </app-reusable-data-table>
-</p-card>
+<!-- Reusable Data Table -->
+<app-reusable-data-table [config]="tableConfig" [data]="journalList" [totalRecords]="totalSize"
+  [loading]="loading" (tableEvent)="handleTableEvent($event)">
+</app-reusable-data-table>
 
 <!-- Advanced Filter Popover -->
 <app-advanced-filter #advancedFilter [title]="'Filter Journal Entries'"
@@ -17,36 +44,3 @@
   (apply)="onAdvancedFilterApply($event)" (reset)="onAdvancedFilterReset()"
   (cancel)="onAdvancedFilterCancel()"></app-advanced-filter>
 <!-- Advanced filter overlay removed (replaced by component) -->
-
-<!-- <p-overlayPanel #exportOp [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="glAccountId">GL Account Name</label>
-          <p-dropdown [options]="glAccountList" placeholder="Filter by GL Account Name" optionLabel="name"
-            optionValue="id" [filter]="true" filterBy="name" [(ngModel)]="params.glAccountId"
-            [showClear]="true"></p-dropdown>
-        </div>
-        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label for="exportTransactionId">Settlement Id</label>
-          <input pInputText placeholder="Filter by Transaction Id" id="exportTransactionId" type="text"
-            [(ngModel)]="params.transactionId" />
-        </div>
-        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="reportedDate">Report Date <span class="text-danger">*</span></label>
-          <p-calendar [(ngModel)]="reportedDate" [showButtonBar]="true" inputId="reportedDate"
-            [maxDate]="maxToDate"></p-calendar>
-        </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onExportReset(exportOp, $event)">
-            Reset
-          </button>
-          <button class="btn btn-primary m-1" [disabled]="!reportedDate" (click)="exportJournalReport(exportOp)">
-            Send Report Via Email
-          </button>
-        </div>
-      </div>
-    </div>
-  </ng-template>
-</p-overlayPanel> -->

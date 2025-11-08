@@ -1,9 +1,9 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AdvancedFilterField, AdvancedFilterApplyEvent } from 'src/app/shared/components/advanced-filter/advanced-filter.model';
 import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
-import { catchError, forkJoin, of } from 'rxjs';
+import { catchError, forkJoin, of, Subject, takeUntil } from 'rxjs';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -19,7 +19,7 @@ import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app
     styleUrls: ['./journal-list.component.scss'],
     standalone: false
 })
-export class JournalListComponent {
+export class JournalListComponent implements OnInit, OnDestroy{
   @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
   @ViewChild('exportOp') exportOp!: OverlayPanel;
   tableConfig!: DataTableConfig;
@@ -30,6 +30,9 @@ export class JournalListComponent {
   journalList: any[] = [];
   totalSize = 0;
   loading = false;
+  exportDialogVisible = false;
+  exportDateRange: Date[] | null = null;
+  exportFilters: { glAccountId?: any; transactionId?: string | null } = {};
 
   glAccountList: any[] = [];
 
@@ -39,6 +42,7 @@ export class JournalListComponent {
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
+  $unsubscribe = new Subject<void>();
 
   constructor(
     public router: Router,
@@ -52,6 +56,11 @@ export class JournalListComponent {
     this.initializeTableConfig();
     this.getDropDowns();
     this.getJournalList();
+  }
+
+  ngOnDestroy(): void {
+    this.$unsubscribe.next();
+    this.$unsubscribe.complete();
   }
 
   private initializeTableConfig(): void {
@@ -153,7 +162,11 @@ export class JournalListComponent {
       ],
       dataKey: 'id',
       lazy: true,
-      emptyMessage: 'No journal entries found.'
+      emptyMessage: 'No journal entries found.',
+      card: {
+        enabled: true,
+        title: 'Journal Entry'
+      }
     };
   }
 
@@ -161,7 +174,7 @@ export class JournalListComponent {
     forkJoin({
       glAccount: this.cbsReportService
         .getAllGlAccounts()
-        .pipe(catchError((error) => of(error))),
+        .pipe(catchError((error) => of(error)), takeUntil(this.$unsubscribe)),
     }).subscribe((res: any) => {
       this.glAccountList = [...res.glAccount.data];
     });
@@ -169,7 +182,9 @@ export class JournalListComponent {
 
   protected getJournalList() {
     this.loading = true;
-    this.journalService.getJournalEntries(this.queryModel).subscribe({
+    this.journalService.getJournalEntries(this.queryModel)
+    .pipe(takeUntil(this.$unsubscribe))
+    .subscribe({
       next: (res: any) => {
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.queryModel.pageNumber = res.data.currentPage;
@@ -217,8 +232,7 @@ export class JournalListComponent {
         break;
       
       case 'export':
-        // Open export overlay panel
-        this.exportOp?.toggle(event.event);
+        this.openExportDialog();
         break;
       
       case 'action':
@@ -231,6 +245,62 @@ export class JournalListComponent {
         this.router.navigate(['/admin/journal', event.data.transactionId]);
         break;
     }
+  }
+
+  // Export dialog handlers
+  openExportDialog() {
+    this.exportDialogVisible = true;
+  }
+
+  onExportDialogHide() {
+    // Optionally reset transient state if needed
+  }
+
+  resetExportFilters() {
+    this.exportDateRange = null;
+    this.exportFilters = {};
+  }
+
+  confirmExport() {
+    if (!this.exportDateRange || this.exportDateRange.length !== 2) {
+      this.alertService.showCommonAlertMessage('Date range is required', 'VALIDATION');
+      return;
+    }
+
+    const [start, end] = this.exportDateRange;
+    const fromDate = this.commonService.formatDate(start);
+    const toDate = this.commonService.formatDate(end);
+
+    const payload: any = {
+      fromDate,
+      toDate,
+      glAccountId: this.exportFilters.glAccountId || null,
+      transactionId: this.exportFilters.transactionId || null
+    };
+
+    this.loading = true;
+    this.journalService.exportJournalEntries(payload)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (res: any) => {
+          try {
+            const blob = res instanceof Blob ? res : new Blob([res], { type: 'application/octet-stream' });
+            this.commonService.downloadFromBlob(blob, `journal-entries-${fromDate}_to_${toDate}.xlsx`);
+            this.alertService.showCommonAlertMessage('Export successful', 'SUCCESS');
+          } catch (e) {
+            this.alertService.showCommonAlertMessage('Failed to process export', 'ERROR');
+          }
+          this.loading = false;
+          this.exportDialogVisible = false;
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err?.error?.responseMessage || 'Export failed',
+            err?.error?.responseCode || 'ERROR'
+          );
+          this.loading = false;
+        }
+      });
   }
 
   // Advanced filter toggle
