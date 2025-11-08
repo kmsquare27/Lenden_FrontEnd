@@ -9,6 +9,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { RippleModule } from 'primeng/ripple';
 import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -57,6 +58,7 @@ import { FluidModule } from 'primeng/fluid';
     InputSwitchModule,
     RippleModule,
     DropdownModule,
+    SelectModule,
     SelectButtonModule,
     ButtonModule,
     CheckboxModule,
@@ -102,6 +104,7 @@ import { FluidModule } from 'primeng/fluid';
     InputSwitchModule,
     RippleModule,
     DropdownModule,
+    SelectModule,
     SelectButtonModule,
     ButtonModule,
     CheckboxModule,
