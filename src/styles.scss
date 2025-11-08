@@ -111,9 +111,9 @@ body {
   @apply flex flex-col items-center;
 }
 
-.required {
-  @apply text-red-500;
-}
+// .required {
+//   @apply text-red-500;
+// }
 
 // Override PrimeNG components
 .p-breadcrumb {
@@ -123,4 +123,9 @@ body {
 
 input[readonly] {
   @apply bg-surface-100;
+}
+
+label.required::after {
+  content: " *";
+  @apply text-red-500;
 }
