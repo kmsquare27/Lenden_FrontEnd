@@ -22,7 +22,7 @@ export class AdvancedFilterComponent {
   /** Two column layout breakpoint */
   @Input() twoColumn: boolean = true;
   /** Popover width (e.g., '24rem', '400px') */
-  @Input() width: string = '24rem';
+  @Input() cssClass: string = 'w-50';
 
   /** Emit when user applies filters */
   @Output() apply = new EventEmitter<AdvancedFilterApplyEvent>();
