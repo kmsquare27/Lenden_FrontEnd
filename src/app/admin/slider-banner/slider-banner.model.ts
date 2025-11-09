@@ -9,6 +9,7 @@ export class ISliderBanner extends QueryModel {
   isActive?: boolean;
   userType?: number;
   linkedFeatureCode?: string;
+  bgColorCode?: string;
 }
 
 export class ISliderBannerForm {
@@ -23,6 +24,7 @@ export class ISliderBannerForm {
   isActive?: boolean | any;
   bannerUrl?: string | any;
   linkedFeatureCode?: string | any;
+  bgColorCode?: string | any;
 }
 
 export interface linkedFeatureResponse {
