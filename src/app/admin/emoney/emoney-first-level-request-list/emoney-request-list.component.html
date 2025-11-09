@@ -169,17 +169,18 @@
       <div class="flex gap-2 items-center w-full">
         <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [showIcon]="true" appendTo="body" dateFormat="dd-mm-yy" [(ngModel)]="queryModel.fromDate"
-            (onSelect)="setMaxToDate($event)">
-            <ng-template pTemplate="footer" styleClass="w-full">
-              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
-            </ng-template>
-          </p-calendar>
+            <p-calendar [showIcon]="true" appendTo="body" dateFormat="dd-mm-yy" [(ngModel)]="queryModel.fromDate"
+              [maxDate]="maxFromDate" (onSelect)="validateFromDate()">
+              <ng-template pTemplate="footer" styleClass="w-full">
+                <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+              </ng-template>
+            </p-calendar>
         </div>
         <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
           <p-calendar [showIcon]="true" appendTo="body" styleClass="w-full" dateFormat="dd-mm-yy"
-            [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate" [minDate]="minToDate">
+            [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate" [minDate]="minToDate"
+            (onSelect)="validateToDate()">
             <ng-template pTemplate="footer">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>
