@@ -116,7 +116,7 @@
           </th>
 
           <!-- Data Columns -->
-          <th *ngFor="let col of columns" [pSortableColumn]="col.sortable ? col.field : null"
+          <th *ngFor="let col of columns; trackBy: trackByColumnField" [pSortableColumn]="col.sortable ? col.field : null"
             [ngStyle]="{ 'width': col.width, 'min-width': col.minWidth }"
             [ngClass]="col.headerClass" class="table-header-cell whitespace-nowrap">
             <div class="flex items-center gap-2">
@@ -152,7 +152,7 @@
           <th *ngIf="config.features?.rowSelection && isMultipleSelection"></th>
 
           <!-- Filter Inputs -->
-          <th *ngFor="let col of columns">
+          <th *ngFor="let col of columns; trackBy: trackByColumnField">
             <p-columnFilter *ngIf="col.filterable && !col.showFilterMenu" [type]="col.filterType"
               [field]="col.field" display="row" [matchMode]="col.filterMatchMode || 'contains'">
               <ng-template #filter let-value let-filter="filterCallback">
@@ -186,60 +186,83 @@
             <p-tableRadioButton [value]="rowData" />
           </td>
 
-            <!-- Data Columns -->
-            <td *ngFor="let col of columns" [ngClass]="col.bodyClass" class="table-body-cell">
+          <!-- Data Columns -->
+          <td *ngFor="let col of columns; trackBy: trackByColumnField" [ngClass]="col.bodyClass" class="table-body-cell">
 
-              <!-- Custom Template -->
-              <ng-container *ngIf="hasCustomTemplate(col)">
-                <ng-container
-                  *ngTemplateOutlet="getCustomTemplate(col); context: { $implicit: rowData, field: col.field, column: col }">
-                </ng-container>
+            <!-- Custom Template -->
+            <ng-container *ngIf="hasCustomTemplate(col)">
+              <ng-container
+                *ngTemplateOutlet="getCustomTemplate(col); context: { $implicit: rowData, field: col.field, column: col }">
+              </ng-container>
+            </ng-container>
+
+            <!-- Truncate + Copy -->
+            <ng-container *ngIf="!hasCustomTemplate(col) && col.truncate && col.copyable">
+              <span [appTruncateCopy]="rowData[col.field]" 
+                    [truncateLength]="col.truncateLength || 30"
+                    (click)="$event.stopPropagation()">
+              </span>
+            </ng-container>
+
+            <!-- Truncate Only (with tooltip) -->
+            <ng-container *ngIf="!hasCustomTemplate(col) && col.truncate && !col.copyable">
+              <app-tooltip-text [text]="rowData[col.field]" 
+                                [maxLength]="col.truncateLength || 30"
+                                [tooltipPosition]="col.tooltipPosition || 'top'">
+              </app-tooltip-text>
+            </ng-container>
+
+            <!-- Copy Only (no truncation) -->
+            <ng-container *ngIf="!hasCustomTemplate(col) && !col.truncate && col.copyable">
+              <span [appTruncateCopy]="rowData[col.field]" 
+                    [truncateLength]="999999"
+                    (click)="$event.stopPropagation()">
+              </span>
+            </ng-container>
+
+            <!-- Badge Type -->
+            <p-tag *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'badge'"
+              [value]="rowData[col.field]" [icon]="getBadgeIcon(rowData, col)"
+              [rounded]="col.badgeRounded" [severity]="getBadgeSeverity(rowData, col)">
+            </p-tag>
+
+            <!-- Boolean Type -->
+            <i *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'boolean'"
+              [class]="rowData[col.field] ? 'pi pi-check-circle text-green-500' : 'pi pi-times-circle text-red-500'">
+            </i>
+
+              <!-- Date/Time Types -->
+              <ng-container *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'date'">
+                <app-date-time-display
+                  [date]="rowData[col.field]"
+                  [dateFormat]="col.dateFormat || 'MMM d, y'"
+                  [timeFormat]="col.timeFormat || 'h:mm a'"
+                  [timezone]="col.timezone || 'Asia/Dhaka'"
+                  [displayMode]="col.dateDisplayMode || 'date-time'">
+                </app-date-time-display>
               </ng-container>
 
-              <!-- Truncate + Copy -->
-              <ng-container *ngIf="!hasCustomTemplate(col) && col.truncate && col.copyable">
-                <span [appTruncateCopy]="rowData[col.field]" 
-                      [truncateLength]="col.truncateLength || 30"
-                      (click)="$event.stopPropagation()">
-                </span>
+              <!-- Long Text (Remarks) Type -->
+              <ng-container *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'long-text'">
+                <app-remarks-display
+                  [remarks]="rowData[col.field]"
+                  [icon]="col.remarksIcon"
+                  [buttonClass]="col.remarksButtonClass"
+                  [panelClass]="col.remarksPanelClass"
+                  [emptyText]="col.remarksEmptyText || '--'">
+                </app-remarks-display>
               </ng-container>
-
-              <!-- Truncate Only (with tooltip) -->
-              <ng-container *ngIf="!hasCustomTemplate(col) && col.truncate && !col.copyable">
-                <app-tooltip-text [text]="rowData[col.field]" 
-                                  [maxLength]="col.truncateLength || 30"
-                                  [tooltipPosition]="col.tooltipPosition || 'top'">
-                </app-tooltip-text>
-              </ng-container>
-
-              <!-- Copy Only (no truncation) -->
-              <ng-container *ngIf="!hasCustomTemplate(col) && !col.truncate && col.copyable">
-                <span [appTruncateCopy]="rowData[col.field]" 
-                      [truncateLength]="999999"
-                      (click)="$event.stopPropagation()">
-                </span>
-              </ng-container>
-
-              <!-- Badge Type -->
-              <p-tag *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'badge'"
-                [value]="rowData[col.field]" [icon]="getBadgeIcon(rowData, col)"
-                [rounded]="col.badgeRounded" [severity]="getBadgeSeverity(rowData, col)">
-              </p-tag>
-
-              <!-- Boolean Type -->
-              <i *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'boolean'"
-                [class]="rowData[col.field] ? 'pi pi-check-circle text-green-500' : 'pi pi-times-circle text-red-500'">
-              </i>
 
               <!-- Default/Other Types -->
               <span
-                *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType !== 'badge' && col.dataType !== 'boolean'">
+                *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType !== 'badge' && col.dataType !== 'boolean' && col.dataType !== 'date' && col.dataType !== 'long-text'">
                 {{ getFormattedValue(rowData, col) }}
               </span>
-            </td>          <!-- Actions Column -->
+            </td>
+            <!-- Actions Column -->
           <td *ngIf="config.actions && config.actions.length > 0" class="text-center">
             <div class="flex items-center justify-center gap-1">
-              <ng-container *ngFor="let action of config.actions">
+              <ng-container *ngFor="let action of config.actions; trackBy: trackByActionId">
                 <p-button *ngIf="isActionVisible(action, rowData)" [icon]="action.icon"
                   [label]="action.showLabel ? action.label : undefined"
                   [severity]="action.severity || 'secondary'"
@@ -272,11 +295,11 @@
 
       <!-- Loading Template -->
       <ng-template #loadingbody>
-        <tr *ngFor="let row of [].constructor(config.pagination?.rows || 10)">
+        <tr *ngFor="let row of [].constructor(config.pagination?.rows || 10); trackBy: trackByIndex">
           <td *ngIf="config.features?.rowSelection">
             <p-skeleton height="2rem"></p-skeleton>
           </td>
-          <td *ngFor="let col of visibleColumns">
+          <td *ngFor="let col of visibleColumns; trackBy: trackByColumnField">
             <p-skeleton height="2rem"></p-skeleton>
           </td>
           <td *ngIf="config.actions && config.actions.length > 0">

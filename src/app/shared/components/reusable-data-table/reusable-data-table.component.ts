@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, TemplateRef, ViewEncapsulation } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, OnInit, TemplateRef, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { Table } from 'primeng/table';
 import { 
   DataTableConfig, 
@@ -13,6 +13,7 @@ import {
   templateUrl: './reusable-data-table.component.html',
   styleUrls: ['./reusable-data-table.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false
 })
 export class ReusableDataTableComponent implements OnInit {
@@ -45,6 +46,20 @@ export class ReusableDataTableComponent implements OnInit {
   allColumns: DataTableColumn[] = [];
   globalFilterValue: string = '';
   first: number = 0;
+
+  // Memoized computed values
+  private _badgeSeverityCache = new Map<string, string>();
+  private _badgeIconCache = new Map<string, string | undefined>();
+  private _formattedValueCache = new Map<string, any>();
+
+  /**
+   * Clear all memoization caches
+   */
+  private clearCaches(): void {
+    this._badgeSeverityCache.clear();
+    this._badgeIconCache.clear();
+    this._formattedValueCache.clear();
+  }
 
   // Default configuration values
   private defaultConfig: Partial<DataTableConfig> = {
@@ -213,6 +228,9 @@ export class ReusableDataTableComponent implements OnInit {
    * Handle lazy load event
    */
   onLazyLoad(event: any): void {
+    // Clear caches on data reload
+    this.clearCaches();
+
     const lazyEvent: DataTableLazyLoadEvent = {
       first: event.first,
       rows: event.rows,
@@ -322,7 +340,7 @@ export class ReusableDataTableComponent implements OnInit {
   }
 
   /**
-   * Get formatted cell value based on data type
+   * Get formatted cell value based on data type with memoization
    */
   getFormattedValue(rowData: any, column: DataTableColumn): any {
     const value = rowData[column.field];
@@ -331,37 +349,99 @@ export class ReusableDataTableComponent implements OnInit {
       return '-';
     }
 
+    // For cacheable values (primitives with dataType formatting)
+    if (column.dataType && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')) {
+      const cacheKey = `${column.field}_${value}_${column.dataType}`;
+      
+      // Check cache first
+      if (this._formattedValueCache.has(cacheKey)) {
+        return this._formattedValueCache.get(cacheKey);
+      }
+
+      // Compute formatted value
+      let formattedValue: any;
+      switch (column.dataType) {
+        case 'currency':
+          formattedValue = typeof value === 'number' ? this.formatCurrency(value, column.currencyCode || 'BDT') : value;
+          break;
+        case 'date':
+          formattedValue = this.formatDate(value as string | Date, column.dateFormat || 'MMM d, y');
+          break;
+        case 'boolean':
+          formattedValue = value ? 'Yes' : 'No';
+          break;
+        case 'number':
+          formattedValue = typeof value === 'number' ? this.formatNumber(value) : value;
+          break;
+        default:
+          formattedValue = value;
+      }
+
+      // Cache and return
+      this._formattedValueCache.set(cacheKey, formattedValue);
+      return formattedValue;
+    }
+
+    // For non-cacheable values, compute directly
     switch (column.dataType) {
       case 'currency':
-        return this.formatCurrency(value, column.currencyCode || 'BDT');
+        return typeof value === 'number' ? this.formatCurrency(value, column.currencyCode || 'BDT') : value;
       case 'date':
-        return this.formatDate(value, column.dateFormat || 'MMM d, y');
+  return this.formatDate(value as string | Date, column.dateFormat || 'MMM d, y');
       case 'boolean':
         return value ? 'Yes' : 'No';
       case 'number':
-        return this.formatNumber(value);
+        return typeof value === 'number' ? this.formatNumber(value) : value;
       default:
         return value;
     }
   }
 
   /**
-   * Get badge severity for badge type columns
+   * Get badge severity for badge type columns with memoization
    */
   getBadgeSeverity(rowData: any, column: DataTableColumn): string {
     const value = rowData[column.field];
-    if (column.badgeSeverityMap && column.badgeSeverityMap[value]) {
-      return column.badgeSeverityMap[value];
+    
+    if (!column.badgeSeverityMap) {
+      return 'secondary';
     }
-    return 'secondary';
+
+    const cacheKey = `${column.field}_${value}_severity`;
+    
+    // Check cache first
+    if (this._badgeSeverityCache.has(cacheKey)) {
+      return this._badgeSeverityCache.get(cacheKey)!;
+    }
+
+    // Compute and cache
+    const severity = column.badgeSeverityMap[value] || 'secondary';
+    this._badgeSeverityCache.set(cacheKey, severity);
+    
+    return severity;
   }
     
+  /**
+   * Get badge icon for badge type columns with memoization
+   */
   getBadgeIcon(rowData: any, col: DataTableColumn): string | undefined {
-    if (col.badgeIconMap) {
-      const value = rowData[col.field];
-      return col.badgeIconMap[value];
+    if (!col.badgeIconMap) {
+      return undefined;
     }
-    return undefined;
+
+    const value = rowData[col.field];
+    const cacheKey = `${col.field}_${value}_icon`;
+    
+    // Check cache first
+    if (this._badgeIconCache.has(cacheKey)) {
+      return this._badgeIconCache.get(cacheKey);
+    }
+
+    // Compute and cache
+    const icon = col.badgeIconMap[value];
+    this._badgeIconCache.set(cacheKey, icon);
+    
+    return icon;
   }
 
   /**
@@ -443,5 +523,33 @@ export class ReusableDataTableComponent implements OnInit {
    */
   getSelectionMode(): 'single' | 'multiple' | undefined {
     return this.selectionMode;
+  }
+
+  /**
+   * TrackBy function for data rows - improves performance by tracking row identity
+   */
+  trackByDataKey(index: number, item: any): any {
+    return this.config.dataKey ? item[this.config.dataKey] : index;
+  }
+
+  /**
+   * TrackBy function for columns - prevents unnecessary column re-renders
+   */
+  trackByColumnField(index: number, column: DataTableColumn): string {
+    return column.field;
+  }
+
+  /**
+   * TrackBy function for actions - prevents unnecessary action button re-renders
+   */
+  trackByActionId(index: number, action: DataTableAction): string {
+    return action.id;
+  }
+
+  /**
+   * TrackBy function for skeleton rows during loading
+   */
+  trackByIndex(index: number): number {
+    return index;
   }
 }

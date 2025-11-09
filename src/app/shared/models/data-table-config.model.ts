@@ -163,14 +163,23 @@ export interface DataTableColumn {
   /** Body cell CSS classes (Tailwind supported) */
   bodyClass?: string;
   
-  /** Data type for formatting: 'text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom' */
-  dataType?: 'text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom';
+  /** Data type for formatting: 'text' | 'long-text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom' */
+  dataType?: 'text' | 'long-text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom';
   
   /** Currency code for currency type (default: 'BDT') */
   currencyCode?: string;
   
   /** Date format for date type (default: 'MMM d, y') */
   dateFormat?: string;
+
+  /** Time format for time or datetime display (default: 'h:mm a') */
+  timeFormat?: string;
+
+  /** Timezone for date-time display (default: 'Asia/Dhaka') */
+  timezone?: string;
+
+  /** Display mode override for date-related types: 'date-time' | 'date-only' | 'time-only' | 'elapsed' */
+  dateDisplayMode?: 'date-time' | 'date-only' | 'time-only' | 'elapsed';
   
   /** Badge severity mapping for badge type */
   badgeSeverityMap?: { [key: string]: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' };
@@ -200,6 +209,12 @@ export interface DataTableColumn {
 
   /** Tooltip position when truncated: 'top' | 'bottom' | 'left' | 'right' (default: 'top') */
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right';
+
+  /** Optional config for long-text (remarks) renderer */
+  remarksIcon?: string;
+  remarksButtonClass?: string;
+  remarksPanelClass?: string;
+  remarksEmptyText?: string;
 }
 
 export interface DataTableAction {
