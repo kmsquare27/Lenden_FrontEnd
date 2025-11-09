@@ -1,11 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import * as saveAs from 'file-saver';
-import {
-  DialogService,
-  DynamicDialogRef
-} from 'primeng/dynamicdialog';
-import { catchError, forkJoin, of } from 'rxjs';
-import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
+import { LazyLoadEvent } from 'primeng/api';
 import {
   formatNumberWithFourDecimals,
   TRANSACTION_STATUS,
@@ -15,10 +10,17 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
-import { TransactionFeatureService } from '../../transaction-feature/transaction-feature.service';
-import { DynamicDetailsPopupComponent } from '../transaction-details-popup/transaction-details-popup.component';
-import { CursorPageResponse, ITransaction, TransactionFilter } from '../transaction-monitor.models';
+import { ITransaction, TransactionFilter } from '../transaction-monitor.models';
 import { TransactionService } from '../transaction.service';
+import { catchError, forkJoin, of } from 'rxjs';
+import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
+import { TransactionFeatureService } from '../../transaction-feature/transaction-feature.service';
+import {
+  DynamicDialogModule,
+  DialogService,
+  DynamicDialogRef,
+} from 'primeng/dynamicdialog';
+import { DynamicDetailsPopupComponent } from '../transaction-details-popup/transaction-details-popup.component';
 
 @Component({
   selector: 'app-transaction-list',
@@ -29,6 +31,7 @@ import { TransactionService } from '../transaction.service';
 export class TransactionListComponent implements OnInit {
   ref: DynamicDialogRef | undefined;
   queryModel: TransactionFilter = new TransactionFilter(0, 10);
+  totalSize: number = 0;
   transactionList: ITransaction[] = [];
   dropdownItems: any[] = [...TRANSACTION_STATUS];
   userTypeList: any[] = [...USER_TYPE_LIST];
@@ -44,13 +47,6 @@ export class TransactionListComponent implements OnInit {
   reportDefinition: any = null;
   filterRangeInDays: number = 7;
 
-  // Cursor pagination properties
-  currentCursor: string | null = null;
-  prevCursor: string | null = null;
-  nextCursor: string | null = null;
-  pageSize: number = 50;
-  pageSizeOptions: number[] = [50, 100, 150, 200];
-
   constructor(
     private transactionService: TransactionService,
     private chargeService: ChargeService,
@@ -60,19 +56,13 @@ export class TransactionListComponent implements OnInit {
     public dialogService: DialogService,
     public ref2: DynamicDialogRef,
     private generateReportService: GenerateReportService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getDropDowns();
     this.userTypeList = [...USER_TYPE_LIST];
     this.queryModel.transactionCategoryCode = null;
     this.loadDynamicReportDefinition();
-    // Initialize cursor pagination
-    this.currentCursor = null;
-    this.queryModel.cursor = null;
-    this.queryModel.forward = true;
-    // Load initial transaction data
-    this.getTransactionHistory();
   }
 
   loadDynamicReportDefinition() {
@@ -158,40 +148,15 @@ export class TransactionListComponent implements OnInit {
   getTransactionHistory() {
     if (this.queryModel.transactionCategoryCode === 'All')
       this.queryModel.transactionCategoryCode = '';
-
-    // Set cursor, forward direction, and pageSize
-    this.queryModel.cursor = this.currentCursor || null;
-    this.queryModel.forward = this.queryModel.forward !== undefined ? this.queryModel.forward : true;
-    this.queryModel.pageSize = this.pageSize;
-
     this.transactionService.getTransactionList(this.queryModel).subscribe({
       next: (res: any) => {
         console.log(res);
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          const pageData: CursorPageResponse<ITransaction> = res.data;
-
-          // Handle null or undefined data
-          if (pageData && pageData.data) {
-            this.transactionList = Array.isArray(pageData.data) ? [...pageData.data] : [];
-          } else {
-            this.transactionList = [];
-          }
-
-          // Update pagination properties only if they exist
-          if (pageData) {
-            this.pageSize = pageData.pageSize || this.pageSize;
-            this.prevCursor = pageData.prevCursor || null;
-            this.nextCursor = pageData.nextCursor || null;
-          } else {
-            // Reset pagination if no data
-            this.prevCursor = null;
-            this.nextCursor = null;
-          }
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.transactionList = [...res.data.data];
         } else {
-          // Clear data on error
-          this.transactionList = [];
-          this.prevCursor = null;
-          this.nextCursor = null;
           this.alertService.showAlertMessage(
             res.responseCode,
             res.responseMessage
@@ -199,10 +164,6 @@ export class TransactionListComponent implements OnInit {
         }
       },
       error: (err: any) => {
-        // Clear data on error
-        this.transactionList = [];
-        this.prevCursor = null;
-        this.nextCursor = null;
         this.alertService.showErrorMessage(
           err.error.responseMessage,
           err.error.responseCode
@@ -241,39 +202,10 @@ export class TransactionListComponent implements OnInit {
     });
   }
 
-  navigateToNext() {
-    if (this.nextCursor) {
-      this.queryModel.forward = true;
-      this.currentCursor = this.nextCursor;
-      this.getTransactionHistory();
-    }
-  }
-
-  navigateToPrevious() {
-    if (this.prevCursor) {
-      this.queryModel.forward = false;
-      this.currentCursor = this.prevCursor;
-      this.getTransactionHistory();
-    }
-  }
-
-  canNavigateNext(): boolean {
-    return this.nextCursor !== null && this.nextCursor !== undefined;
-  }
-
-  canNavigatePrevious(): boolean {
-    return this.prevCursor !== null && this.prevCursor !== undefined;
-  }
-
-  onPageSizeChange() {
-    // Reset cursor pagination when page size changes
-    this.currentCursor = null;
-    this.prevCursor = null;
-    this.nextCursor = null;
-    this.queryModel.cursor = null;
-    this.queryModel.forward = true;
-    // Clear transaction list immediately for better UX
-    this.transactionList = [];
+  loadData(event: LazyLoadEvent) {
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
     this.getTransactionHistory();
   }
 
@@ -284,15 +216,15 @@ export class TransactionListComponent implements OnInit {
 
       this.queryModel.fromDate = this.queryModel?.fromDate
         ? this.commonService
-          .getUTCDate(this.queryModel.fromDate)
-          .toISOString()
-          .split('T')[0]
+            .getUTCDate(this.queryModel.fromDate)
+            .toISOString()
+            .split('T')[0]
         : null;
       this.queryModel.toDate = this.queryModel?.toDate
         ? this.commonService
-          .getUTCDate(this.queryModel.toDate)
-          .toISOString()
-          .split('T')[0]
+            .getUTCDate(this.queryModel.toDate)
+            .toISOString()
+            .split('T')[0]
         : null;
     }
 
@@ -309,12 +241,8 @@ export class TransactionListComponent implements OnInit {
       this.queryModel.transactionRefNo ||
       this.queryModel.transactionStatus
     ) {
-      // Reset cursor pagination when filtering
-      this.currentCursor = null;
-      this.prevCursor = null;
-      this.nextCursor = null;
-      this.queryModel.cursor = null;
-      this.queryModel.forward = true;
+      this.queryModel.pageNumber = 0;
+      this.queryModel.pageSize = 10;
       this.getTransactionHistory();
     }
   }
@@ -322,39 +250,9 @@ export class TransactionListComponent implements OnInit {
   onReset() {
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
-
-    // Reset all filter fields to null/undefined (matching initial state)
-    this.queryModel.amount = null;
-    this.queryModel.fromDate = null;
-    this.queryModel.toDate = null;
-    this.queryModel.transactionCategoryName = null;
-    this.queryModel.transactionCategoryCode = null;
-    this.queryModel.transactionFeatureCode = null;
-    this.queryModel.transactionRefNo = null;
-    this.queryModel.transactionStatus = null;
-    this.queryModel.senderName = null;
-    this.queryModel.receiverName = null;
-    this.queryModel.senderWalletNo = null;
-    this.queryModel.receiverWalletNo = null;
-    this.queryModel.userIdentity = null;
-    this.queryModel.userType = null;
-    this.queryModel.receiverWalletAccount = null;
-
-    // Reset cursor pagination
-    this.currentCursor = null;
-    this.prevCursor = null;
-    this.nextCursor = null;
-    this.queryModel.cursor = null;
-    this.queryModel.forward = true;
-
-    // Reset pageSize to default
-    this.pageSize = 50;
-
-    // Reset transaction features
-    this.transactionFeatures = [];
-
-    // Load fresh data (same as initial call)
+    this.queryModel = new TransactionFilter(0, 10);
     this.getTransactionHistory();
+    this.transactionFeatures = [];
   }
 
   onExport() {
