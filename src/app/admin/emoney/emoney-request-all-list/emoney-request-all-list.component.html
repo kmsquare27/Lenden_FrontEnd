@@ -155,10 +155,10 @@
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
-      <div class="w-full">
+      <div class="flex flex-col w-full">
+        <label htmlFor="bankName">Select Bank</label>
         <p-dropdown [options]="bankList" [(ngModel)]="queryModel.bankName" placeholder="Select Bank" [filter]="true"
-          filterBy="label" optionLabel="label" optionValue="value" styleClass="w-full">
-        </p-dropdown>
+          filterBy="label" optionLabel="label" optionValue="value" styleClass="w-full" [style]="{ width: '100%' }"></p-dropdown>
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="userIdentity">User Identity</label>
