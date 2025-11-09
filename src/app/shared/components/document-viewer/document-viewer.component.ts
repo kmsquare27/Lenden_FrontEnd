@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { DocumentDownloadService, DocumentItem, DownloadRequest } from '../../services/document-download.service';
 
@@ -13,7 +13,7 @@ export interface DocumentViewerData {
     templateUrl: './document-viewer.component.html',
     styleUrls: ['./document-viewer.component.scss']
 })
-export class DocumentViewerComponent implements OnInit, OnDestroy {
+export class DocumentViewerComponent implements OnInit, OnChanges, OnDestroy {
     private _visible: boolean = false;
 
     @Input()
@@ -21,8 +21,14 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         return this._visible;
     }
     set visible(value: boolean) {
+        const previousValue = this._visible;
         this._visible = value;
         this.visibleChange.emit(value);
+
+        // When dialog becomes visible, select first document if available
+        if (value && !previousValue && this.documents.length > 0) {
+            this.selectFirstDocument();
+        }
     }
 
     @Output() visibleChange = new EventEmitter<boolean>();
@@ -43,9 +49,22 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
     constructor(private documentDownloadService: DocumentDownloadService) { }
 
     ngOnInit(): void {
-        if (this.documents.length > 0) {
-            this.selectedDocument = this.documents[0];
-            this.selectedIndex = 0;
+        this.selectFirstDocument();
+    }
+
+    ngOnChanges(changes: SimpleChanges): void {
+        // When documents change and dialog is visible, select first document if none selected
+        if (changes['documents'] && this.visible && this.documents.length > 0) {
+            if (!this.selectedDocument || this.selectedIndex >= this.documents.length) {
+                this.selectFirstDocument();
+            }
+        }
+
+        // When dialog becomes visible, select first document if available
+        if (changes['visible'] && this.visible && this.documents.length > 0) {
+            if (!this.selectedDocument) {
+                this.selectFirstDocument();
+            }
         }
     }
 
@@ -59,6 +78,22 @@ export class DocumentViewerComponent implements OnInit, OnDestroy {
         this.visibleChange.emit(false);
         this.selectedDocument = null;
         this.selectedIndex = 0;
+        // Clear image load errors when closing dialog
+        this.imageLoadErrors.clear();
+    }
+
+    onShow(): void {
+        // Always select first document when dialog is shown
+        if (this.documents.length > 0) {
+            this.selectFirstDocument();
+        }
+    }
+
+    private selectFirstDocument(): void {
+        if (this.documents.length > 0) {
+            this.selectedDocument = this.documents[0];
+            this.selectedIndex = 0;
+        }
     }
 
     selectDocument(document: DocumentItem, index: number): void {

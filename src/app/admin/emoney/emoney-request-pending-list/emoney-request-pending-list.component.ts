@@ -213,8 +213,8 @@ export class EmoneyRequestPendingListComponent {
             if (def) {
               this.reportDefinition = def;
               if (def.filterRangeInDays) {
-                // Cap the filterRangeInDays at 31 days maximum
-                this.filterRangeInDays = Math.min(def.filterRangeInDays, 31);
+                // Use filterRangeInDays value from backend
+                this.filterRangeInDays = def.filterRangeInDays;
               }
             }
           }
@@ -224,6 +224,15 @@ export class EmoneyRequestPendingListComponent {
   }
 
   validateAndRequestDownload() {
+    // If no dates are selected, allow download with today's date for both fromDate and toDate
+    if (!this.queryModel.fromDate || !this.queryModel.toDate) {
+      const today = new Date();
+      this.downloadDateRangeText = `${format(today, 'dd-MM-yyyy')} to ${format(today, 'dd-MM-yyyy')}`;
+      this.showDownloadConfirmModal = true;
+      return;
+    }
+
+    // Validate dates if they are selected
     const validation = this.dateRangeValidationService.validateDateRangeForDownload(
       this.queryModel.fromDate,
       this.queryModel.toDate
@@ -236,28 +245,21 @@ export class EmoneyRequestPendingListComponent {
       return;
     }
 
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      const from = new Date(this.queryModel.fromDate);
-      const to = new Date(this.queryModel.toDate);
-      const diffDays = differenceInDays(to, from);
+    const from = new Date(this.queryModel.fromDate);
+    const to = new Date(this.queryModel.toDate);
+    const diffDays = differenceInDays(to, from);
 
-      if (diffDays > this.filterRangeInDays) {
-        this.alertService.showErrorMessage(
-          `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
-        );
-        return;
-      }
-
-      this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(
-        to,
-        'dd-MM-yyyy'
-      )}`;
-    } else {
-      // Default to today if no date is selected
-      const today = new Date();
-      this.downloadDateRangeText = format(today, 'dd-MM-yyyy');
+    if (diffDays > this.filterRangeInDays) {
+      this.alertService.showErrorMessage(
+        `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
+      );
+      return;
     }
 
+    this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(
+      to,
+      'dd-MM-yyyy'
+    )}`;
     this.showDownloadConfirmModal = true;
   }
 
