@@ -55,11 +55,8 @@
           <app-date-time-display [date]="request?.createdDate || request?.depositeDate"></app-date-time-display>
         </td>
         <td class="min-w-[200px] text-center">
-          <app-document-viewer-button
-            [documents]="request?.uploadedDocumentList || []"
-            [referenceId]="request?.tnxRefNo"
-            entityName="documents"
-            title="Request Documents">
+          <app-document-viewer-button [documents]="request?.uploadedDocumentList || []"
+            [referenceId]="request?.tnxRefNo" entityName="documents" title="Request Documents">
           </app-document-viewer-button>
         </td>
         <td class="min-w-[150px] text-right">
@@ -81,7 +78,7 @@
               (click)="updateRequestStatus(request)"></button>
             <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details" tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              [routerLink]="['/admin/distributor/e-money/details']"
+              [routerLink]="['/admin/distributor/e-money/details']" [queryParams]="{ level: 1 }"
               [state]="{ selectedRequest: request, showStatusUpdateAction: true }"></button>
           </div>
         </td>

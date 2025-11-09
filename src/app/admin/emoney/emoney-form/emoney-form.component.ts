@@ -1,14 +1,14 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
 import { Location } from '@angular/common';
-import { EmoneyService } from '../emoney.service';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   getUserTypeLabel,
 } from '../../../shared/common/common.constant';
-import { Subject, takeUntil } from 'rxjs';
+import { EmoneyService } from '../emoney.service';
 
 @Component({
   selector: 'app-emoney-form',
@@ -23,6 +23,7 @@ export class EmoneyFormComponent implements OnInit, OnDestroy {
   displayDialog: boolean = false;
   remarks: string = '';
   unsubscribe$ = new Subject<void>();
+  level: string | null = null;
 
   constructor(
     private router: Router,
@@ -30,9 +31,16 @@ export class EmoneyFormComponent implements OnInit, OnDestroy {
     private location: Location,
     private alertService: AlertService,
     private emoneyService: EmoneyService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
+    // Capture query parameter 'level'
+    this.activatedRoute.queryParams
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((params) => {
+        this.level = params['level'] || null;
+      });
+
     // Read showStatusUpdateAction from route state
     const navigation = this.router.getCurrentNavigation();
     const state = navigation?.extras?.state as {
@@ -94,69 +102,61 @@ export class EmoneyFormComponent implements OnInit, OnDestroy {
     this.displayDialog = true;
   }
 
-  onApprove() {
-    if (this.remarks?.trim()) {
-      const payload = {
-        id: this.emoneyDetails.id,
-        status: 4,
-        comments: this.remarks,
-      };
-      this.emoneyService
-        .updateStatus(payload)
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe({
-          next: (res) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.displayDialog = false;
-            this.remarks = '';
-            // Refresh the details to get updated status
-            if (this.reqId) {
-              this.getDetails(this.reqId);
-            }
-          },
-          error: (err) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+  /**
+   * Get the appropriate service method based on level
+   * @returns Observable for the status update API call
+   */
+  private getStatusUpdateMethod(payload: any) {
+    if (this.level === '1') {
+      return this.emoneyService.updateFirstLevelEmoneyStatus(payload);
+    } else if (this.level === '2') {
+      return this.emoneyService.updateStatus(payload);
+    } else {
+      // Default to first level if level is not specified
+      return this.emoneyService.updateFirstLevelEmoneyStatus(payload);
     }
   }
 
-  onReject() {
-    if (this.remarks?.trim()) {
-      const payload = {
-        id: this.emoneyDetails.id,
-        status: 5,
-        comments: this.remarks,
-      };
-      this.emoneyService
-        .updateStatus(payload)
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe({
-          next: (res) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.displayDialog = false;
-            this.remarks = '';
-            // Refresh the details to get updated status
-            if (this.reqId) {
-              this.getDetails(this.reqId);
-            }
-          },
-          error: (err) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+  /**
+   * Common method to handle status update API call
+   * @param status - Status code (4 for approve, 5 for reject)
+   */
+  private handleStatusUpdate(status: number): void {
+    if (!this.remarks?.trim()) {
+      return;
     }
+
+    const payload = {
+      id: this.emoneyDetails.id,
+      status,
+      comments: this.remarks,
+    };
+
+    this.getStatusUpdateMethod(payload)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res) => {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          this.displayDialog = false;
+          this.goBack();
+        },
+        error: (err) => {
+          this.alertService.showCommonAlertMessage(
+            err.error.responseMessage,
+            err.error.responseCode
+          );
+        },
+      });
+  }
+
+  onApprove(): void {
+    this.handleStatusUpdate(4);
+  }
+
+  onReject(): void {
+    this.handleStatusUpdate(5);
   }
 }

@@ -78,7 +78,7 @@
               (click)="updateRequestStatus(request)"></button>
             <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details" tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              [routerLink]="['/admin/distributor/e-money/details']"
+              [routerLink]="['/admin/emoney/request', 'details', request?.id]" [queryParams]="{ level: 1 }"
               [state]="{ selectedRequest: request, showStatusUpdateAction: true }"></button>
           </div>
         </td>
