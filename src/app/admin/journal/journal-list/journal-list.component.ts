@@ -30,6 +30,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
   journalList: any[] = [];
   totalSize = 0;
   loading = false;
+  exportLoading = false;
   exportDialogVisible = false;
   exportDateRange: Date[] | null = null;
   exportFilters: { glAccountId?: any; transactionId?: string | null } = {};
@@ -252,10 +253,6 @@ export class JournalListComponent implements OnInit, OnDestroy{
     this.exportDialogVisible = true;
   }
 
-  onExportDialogHide() {
-    // Optionally reset transient state if needed
-  }
-
   resetExportFilters() {
     this.exportDateRange = null;
     this.exportFilters = {};
@@ -278,27 +275,23 @@ export class JournalListComponent implements OnInit, OnDestroy{
       transactionId: this.exportFilters.transactionId || null
     };
 
-    this.loading = true;
+    this.exportLoading = true;
     this.journalService.exportJournalEntries(payload)
       .pipe(takeUntil(this.$unsubscribe))
       .subscribe({
         next: (res: any) => {
-          try {
-            const blob = res instanceof Blob ? res : new Blob([res], { type: 'application/octet-stream' });
-            this.commonService.downloadFromBlob(blob, `journal-entries-${fromDate}_to_${toDate}.xlsx`);
-            this.alertService.showCommonAlertMessage('Export successful', 'SUCCESS');
-          } catch (e) {
-            this.alertService.showCommonAlertMessage('Failed to process export', 'ERROR');
-          }
-          this.loading = false;
+          this.exportLoading = false;
+          // try {
+          //   const blob = res instanceof Blob ? res : new Blob([res], { type: 'application/octet-stream' });
+          //   this.commonService.downloadFromBlob(blob, `journal-entries-${fromDate}_to_${toDate}.xlsx`);
+          //   this.alertService.showSuccessMessage('Export successful');
+          // } catch (e) {
+          //   this.alertService.showCommonAlertMessage('Failed to process export', 'ERROR');
+          // }
           this.exportDialogVisible = false;
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err?.error?.responseMessage || 'Export failed',
-            err?.error?.responseCode || 'ERROR'
-          );
-          this.loading = false;
+          this.exportLoading = false;
         }
       });
   }

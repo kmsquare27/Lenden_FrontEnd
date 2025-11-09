@@ -1,6 +1,18 @@
+<!-- Reusable Data Table -->
+<app-reusable-data-table [config]="tableConfig" [data]="journalList" [totalRecords]="totalSize"
+  [loading]="loading" (tableEvent)="handleTableEvent($event)">
+</app-reusable-data-table>
+
+<!-- Advanced Filter Popover -->
+<app-advanced-filter #advancedFilter [title]="'Filter Journal Entries'"
+  [fields]="advancedFilterFields" [initialValues]="initialFilterValues"
+  (apply)="onAdvancedFilterApply($event)" (reset)="onAdvancedFilterReset()"
+  (cancel)="onAdvancedFilterCancel()"></app-advanced-filter>
+<!-- Advanced filter overlay removed (replaced by component) -->
+
 <!-- Export Dialog -->
 <p-dialog [(visible)]="exportDialogVisible" [modal]="true" [style]="{width: '480px'}"
-  header="Export Journal Entries" [closable]="true" (onHide)="onExportDialogHide()">
+  header="Export Journal Entries" [closable]="true">
   <div class="flex flex-col gap-4">
     <p-fluid>
       <div class="grid gap-4">
@@ -32,15 +44,3 @@
     </div>
   </div>
 </p-dialog>
-
-<!-- Reusable Data Table -->
-<app-reusable-data-table [config]="tableConfig" [data]="journalList" [totalRecords]="totalSize"
-  [loading]="loading" (tableEvent)="handleTableEvent($event)">
-</app-reusable-data-table>
-
-<!-- Advanced Filter Popover -->
-<app-advanced-filter #advancedFilter [title]="'Filter Journal Entries'"
-  [fields]="advancedFilterFields" [initialValues]="initialFilterValues"
-  (apply)="onAdvancedFilterApply($event)" (reset)="onAdvancedFilterReset()"
-  (cancel)="onAdvancedFilterCancel()"></app-advanced-filter>
-<!-- Advanced filter overlay removed (replaced by component) -->
