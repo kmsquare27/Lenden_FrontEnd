@@ -46,7 +46,7 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
     this.renderer.addClass(this.copyIcon, 'pi');
     this.renderer.addClass(this.copyIcon, 'pi-copy');
     this.renderer.addClass(this.copyIcon, 'cursor-pointer');
-    this.renderer.addClass(this.copyIcon, 'text-sm');
+    this.renderer.addClass(this.copyIcon, 'text-base');
     this.renderer.addClass(this.copyIcon, this.copyIconColor);
     this.renderer.addClass(this.copyIcon, 'transition-opacity');
     this.renderer.addClass(this.copyIcon, 'duration-200');
