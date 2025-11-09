@@ -6,6 +6,7 @@ import {UIComponentModule} from 'src/app/uicomponent/uicomponent.module';
 import {JournalFormComponent} from "./journal-form/journal-form.component";
 import {ReactiveFormsModule} from "@angular/forms";
 import { JournalDetailsComponent } from './journal-details/journal-details.component';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 
 @NgModule({
@@ -18,7 +19,8 @@ import { JournalDetailsComponent } from './journal-details/journal-details.compo
     JournalRoutingModule,
     UIComponentModule,
     CommonModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    SharedModule
   ]
 })
 export class JournalModule {
