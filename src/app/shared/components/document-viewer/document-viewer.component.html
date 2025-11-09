@@ -1,7 +1,7 @@
 <p-dialog [visible]="visible" (visibleChange)="visible = $event; visibleChange.emit($event)" [header]="title"
     [modal]="true" [draggable]="false" [resizable]="true" [style]="{ width: '95vw', maxWidth: '1200px' }"
     [breakpoints]="{ '960px': '98vw', '640px': '98vw' }" [closeOnEscape]="true" [dismissableMask]="true"
-    styleClass="document-viewer-dialog" (onHide)="onHide()">
+    styleClass="document-viewer-dialog" (onHide)="onHide()" (onShow)="onShow()">
 
     <div class="document-viewer-container">
         <!-- Document List Sidebar -->
