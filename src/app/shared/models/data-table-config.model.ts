@@ -188,6 +188,18 @@ export interface DataTableColumn {
   
   /** Disable column toggle for this column */
   toggleDisabled?: boolean;
+
+  /** Enable copy to clipboard for this column (default: false) */
+  copyable?: boolean;
+
+  /** Enable text truncation with tooltip (default: false) */
+  truncate?: boolean;
+
+  /** Max length before truncation (default: 30) */
+  truncateLength?: number;
+
+  /** Tooltip position when truncated: 'top' | 'bottom' | 'left' | 'right' (default: 'top') */
+  tooltipPosition?: 'top' | 'bottom' | 'left' | 'right';
 }
 
 export interface DataTableAction {

@@ -77,7 +77,11 @@ export class JournalListComponent implements OnInit, OnDestroy{
           field: 'transactionId',
           header: 'Settlement Id',
           minWidth: '150px',
-          filterable: false
+          filterable: false,
+          truncate: true,
+          truncateLength: 30,
+          copyable: true,
+          tooltipPosition: 'top'
         },
         {
           field: 'createdDateTime',
@@ -91,7 +95,11 @@ export class JournalListComponent implements OnInit, OnDestroy{
           field: 'glAccountCode',
           header: 'GL Account Code',
           minWidth: '150px',
-          filterable: false
+          filterable: false,
+          truncate: true,
+          truncateLength: 25,
+          copyable: true,
+          tooltipPosition: 'top'
         },
         {
           field: 'glAccountName',
