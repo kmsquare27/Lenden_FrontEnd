@@ -81,14 +81,15 @@ export class JournalListComponent implements OnInit, OnDestroy{
           truncate: true,
           truncateLength: 30,
           copyable: true,
-          tooltipPosition: 'top'
+          tooltipPosition: 'top',
+          bodyClass: 'font-semibold text-danger'
         },
         {
           field: 'createdDateTime',
           header: 'Transaction Date',
           minWidth: '180px',
           dataType: 'date',
-          dateFormat: 'MMM d, y',
+          dateDisplayMode: 'date-time',
           filterable: false
         },
         {
