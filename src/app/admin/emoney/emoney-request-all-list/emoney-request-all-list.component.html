@@ -1,7 +1,7 @@
 <div class="card p-3 pb-0 mb-0">
   <section class="flex justify-between items-center mb-2">
     <div class="text-left text-xl">
-      <h3>All E-Money Requests</h3>
+      <h3>All Merchant E-Money Requests</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
       <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm" type="button"
@@ -18,14 +18,15 @@
     [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
     [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
     class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [appScrollToRight]="requestList"
+    scrollTarget="auto">
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
         <th>Account Type</th>
         <th>Trx Ref</th>
         <th>Merchant Name</th>
-        <th>A/C Name</th>
+        <th>To A/C</th>
         <th>Bank</th>
         <th>Deposit Date</th>
         <th class="text-center">Document</th>
@@ -51,7 +52,7 @@
           <app-tooltip-text [text]="request?.userName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.accountName" [maxLength]="28"></app-tooltip-text>
+          <app-tooltip-text [text]="request?.toAccountNumber" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
@@ -115,13 +116,14 @@
         <td class="min-w-[150px]">
           <app-remarks-display [remarks]="request?.secondLevelComments"></app-remarks-display>
         </td>
-        <td class="min-w-[150px]">
+        <td class="min-w-[150px] text-center">
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details" tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised"
               [routerLink]="['/admin/emoney/request', 'details', request?.id]" [state]="{ selectedRequest: request }"></button>
           </div>
-        </td>
+      </td>
+
       </tr>
     </ng-template>
 

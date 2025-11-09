@@ -15,6 +15,7 @@ import { DocumentViewerComponent } from './components/document-viewer/document-v
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 import { RemarksDisplayComponent } from './components/remarks-display/remarks-display.component';
 import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.component';
+import { ScrollToRightDirective } from './directives/scroll-to-right.directive';
 import { TruncateCopyDirective } from './directives/truncate-copy.directive';
 import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
 import { EnumToValuePipe } from './pipes/enum-to-value.pipe';
@@ -29,6 +30,7 @@ import { SafeHtmlPipePipe } from './pipes/safe-html-pipe.pipe';
     BreadcrumbComponent,
     SafeHtmlPipePipe,
     CameltoTitleCasePipe,
+    ScrollToRightDirective,
     TruncateCopyDirective,
     TooltipTextComponent,
     DateTimeDisplayComponent,
@@ -53,6 +55,7 @@ import { SafeHtmlPipePipe } from './pipes/safe-html-pipe.pipe';
     BreadcrumbComponent,
     SafeHtmlPipePipe,
     CameltoTitleCasePipe,
+    ScrollToRightDirective,
     TruncateCopyDirective,
     TooltipTextComponent,
     DateTimeDisplayComponent,
