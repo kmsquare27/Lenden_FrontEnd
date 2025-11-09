@@ -28,6 +28,8 @@ export interface AdvancedFilterField {
   maxDate?: Date | string;
   /** For dateRange map to from/to keys in outgoing payload */
   rangeKeys?: { from: string; to: string };
+  /** Date format override: 'YYYY-MM-DD' (default) or 'ISO' (ISO 8601 string) */
+  dateFormat?: 'YYYY-MM-DD' | 'ISO';
   /** For rangeNumber map to min/max keys */
   numberRangeKeys?: { min: string; max: string };
   /** Max input length (text only) */

@@ -21,7 +21,6 @@ import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app
 })
 export class JournalListComponent implements OnInit, OnDestroy{
   @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
-  @ViewChild('exportOp') exportOp!: OverlayPanel;
   tableConfig!: DataTableConfig;
   queryModel: JournalFilter = new JournalFilter(0, 10);
   params: JournalExport = new JournalExport();
@@ -39,7 +38,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
 
   maxToDate: any = new Date();
   reportedDate: any;
-  reportDate: any;
+  // Removed legacy reportDate (was causing key mismatch with advanced filter)
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
@@ -72,14 +71,12 @@ export class JournalListComponent implements OnInit, OnDestroy{
           field: 'rowIndex',
           header: 'SL',
           width: '80px',
-          sortable: false,
           filterable: false
         },
         {
           field: 'transactionId',
           header: 'Settlement Id',
           minWidth: '150px',
-          sortable: true,
           filterable: false
         },
         {
@@ -88,28 +85,24 @@ export class JournalListComponent implements OnInit, OnDestroy{
           minWidth: '180px',
           dataType: 'date',
           dateFormat: 'MMM d, y',
-          sortable: true,
           filterable: false
         },
         {
           field: 'glAccountCode',
           header: 'GL Account Code',
           minWidth: '150px',
-          sortable: true,
           filterable: false
         },
         {
           field: 'glAccountName',
           header: 'GL Account Name',
           minWidth: '200px',
-          sortable: true,
           filterable: false
         },
         {
           field: 'glAccountTypeValue',
           header: 'GL Account Type',
           minWidth: '150px',
-          sortable: true,
           filterable: false
         },
         {
@@ -117,7 +110,6 @@ export class JournalListComponent implements OnInit, OnDestroy{
           header: 'Debit',
           width: '150px',
           dataType: 'number',
-          sortable: true,
           filterable: false
         },
         {
@@ -125,7 +117,6 @@ export class JournalListComponent implements OnInit, OnDestroy{
           header: 'Credit',
           width: '150px',
           dataType: 'number',
-          sortable: true,
           filterable: false
         }
       ],
@@ -208,7 +199,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
         this.loading = false;
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(err);
+        // this.alertService.showErrorMessage(err);
         this.loading = false;
       },
     });
@@ -281,13 +272,18 @@ export class JournalListComponent implements OnInit, OnDestroy{
       .subscribe({
         next: (res: any) => {
           this.exportLoading = false;
-          // try {
-          //   const blob = res instanceof Blob ? res : new Blob([res], { type: 'application/octet-stream' });
-          //   this.commonService.downloadFromBlob(blob, `journal-entries-${fromDate}_to_${toDate}.xlsx`);
-          //   this.alertService.showSuccessMessage('Export successful');
-          // } catch (e) {
-          //   this.alertService.showCommonAlertMessage('Failed to process export', 'ERROR');
-          // }
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showCommonAlertMessage(
+              res.responseMessage,
+              res.responseCode
+            );
+          }
+          else {
+            this.alertService.showCommonAlertMessage(
+              res.responseMessage,
+              res.responseCode
+            );
+          }
           this.exportDialogVisible = false;
         },
         error: (err: any) => {
@@ -302,12 +298,13 @@ export class JournalListComponent implements OnInit, OnDestroy{
       this.advancedFilterFields = [
         { key: 'glAccountId', label: 'GL Account', type: 'select', options: this.glAccountList.map(acc => ({ label: acc.name, value: acc.id })) },
         { key: 'transactionId', label: 'Settlement Id', type: 'text', placeholder: 'Enter Settlement Id' },
-        { key: 'reportDateRange', label: 'Report Date Range', type: 'dateRange', rangeKeys: { from: 'fromDate', to: 'toDate' } }
+        // Use fromDate key directly so emitted filters align with onAdvancedFilterApply mapping
+        { key: 'fromDate', label: 'Report Date', type: 'date' }
       ];
       this.initialFilterValues = {
         glAccountId: this.queryModel.glAccountId || null,
         transactionId: this.queryModel.transactionId || null,
-        reportDateRange: this.queryModel.fromDate && this.queryModel.toDate ? [this.queryModel.fromDate, this.queryModel.toDate] : null
+        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null
       };
     }
     this.advancedFilter?.toggle(event);
@@ -315,12 +312,14 @@ export class JournalListComponent implements OnInit, OnDestroy{
 
   onAdvancedFilterApply(event: AdvancedFilterApplyEvent) {
     const f = event.filters;
+    console.log('[AdvancedFilterApply] Received filters:', f); // temporary debug
     const current = this.queryModel;
     this.queryModel = new JournalFilter(current.pageNumber, current.pageSize);
     this.queryModel.glAccountId = f['glAccountId'] ?? null;
     this.queryModel.transactionId = f['transactionId'] ?? null;
+    // fromDate key now matches emitted filter directly
     this.queryModel.fromDate = f['fromDate'] ?? null;
-    this.queryModel.toDate = f['toDate'] ?? null;
+    this.queryModel.toDate = f['fromDate'] ?? null; // single-date acts as both from and to
     this.queryModel.pageNumber = 0;
     this.getJournalList();
   }
@@ -330,11 +329,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
     this.getJournalList();
   }
 
-  onAdvancedFilterCancel() {
-    // Just close the popover, no action needed
-  }
-
-  exportJournalReport(op?: OverlayPanel) {
+  exportJournalReport() {
     if (!this.reportedDate) {
       this.alertService.showCommonAlertMessage(
         'Reported date is required',
@@ -358,7 +353,6 @@ export class JournalListComponent implements OnInit, OnDestroy{
             res.responseMessage,
             res.responseCode
           );
-          op?.hide();
         }
       },
       error: (err: any) => {

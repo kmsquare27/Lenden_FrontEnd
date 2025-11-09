@@ -1,12 +1,14 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { Popover } from 'primeng/popover';
+import { format } from 'date-fns';
 import { AdvancedFilterField, AdvancedFilterApplyEvent } from './advanced-filter.model';
 
 @Component({
   selector: 'app-advanced-filter',
   templateUrl: './advanced-filter.component.html',
   styleUrls: ['./advanced-filter.component.scss'],
-  standalone: false
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false,
 })
 export class AdvancedFilterComponent {
   @ViewChild(Popover) popover!: Popover;
@@ -21,8 +23,10 @@ export class AdvancedFilterComponent {
   @Input() showActions: boolean = true;
   /** Two column layout breakpoint */
   @Input() twoColumn: boolean = true;
-  /** Popover width (e.g., '24rem', '400px') */
-  @Input() cssClass: string = 'w-50';
+  /** Popover width (e.g., '24rem', '400px', '50vw'). Default: '400px' */
+  @Input() widthOfContainer: string = '400px';
+  /** Default date format for all date fields: 'YYYY-MM-DD' (default) or 'ISO' (ISO 8601) */
+  @Input() dateFormat: 'YYYY-MM-DD' | 'ISO' = 'YYYY-MM-DD';
 
   /** Emit when user applies filters */
   @Output() apply = new EventEmitter<AdvancedFilterApplyEvent>();
@@ -36,6 +40,8 @@ export class AdvancedFilterComponent {
 
   ngOnInit() {
     this.model = { ...this.initialValues };
+    console.log(this.model);
+    
   }
 
   onApply() {
@@ -44,11 +50,13 @@ export class AdvancedFilterComponent {
       if (field.type === 'dateRange' && field.rangeKeys) {
         const range = this.model[field.key];
         if (range && Array.isArray(range) && range.length === 2 && range[0] && range[1]) {
-          raw[field.rangeKeys.from] = range[0];
-          raw[field.rangeKeys.to] = range[1];
+          const format = field.dateFormat ?? this.dateFormat;
+          raw[field.rangeKeys.from] = this.formatDate(range[0], format);
+          raw[field.rangeKeys.to] = this.formatDate(range[1], format);
         }
         continue;
       }
+
       if (field.type === 'rangeNumber' && field.numberRangeKeys) {
         const range = this.model[field.key];
         if (range && typeof range === 'object' && (range.min !== undefined || range.max !== undefined)) {
@@ -57,10 +65,21 @@ export class AdvancedFilterComponent {
         }
         continue;
       }
+
+      // Format single date fields
+      if (field.type === 'date' && this.model[field.key] instanceof Date) {
+        const format = field.dateFormat ?? this.dateFormat;
+        raw[field.key] = this.formatDate(this.model[field.key], format);
+        continue;
+      }
+
       raw[field.key] = this.model[field.key];
     }
 
+    console.log('Raw',raw);
     const payload = this.sanitizePayload(raw);
+    console.log('Sanitized',payload);
+
     this.apply.emit({ filters: payload });
     this.popover?.hide();
   }
@@ -103,12 +122,33 @@ export class AdvancedFilterComponent {
       const isEmptyString = typeof v === 'string' && v.trim() === '';
       const isNullish = v === null || v === undefined;
       const isEmptyArray = Array.isArray(v) && v.length === 0;
-      const isEmptyObject = typeof v === 'object' && !Array.isArray(v) && v !== null && Object.keys(v).length === 0;
+      // Treat Date objects as valid values, only drop truly empty plain objects
+      const isPlainObject = typeof v === 'object' && !Array.isArray(v) && v !== null && !(v instanceof Date);
+      const isEmptyObject = isPlainObject && Object.keys(v).length === 0;
       if (!(isNullish || isEmptyString || isEmptyArray || isEmptyObject)) {
         clean[k] = v;
       }
     });
     return clean;
+  }
+
+  /**
+   * Format Date to string based on format type using date-fns
+   * @param date Date object to format
+   * @param formatType 'YYYY-MM-DD' (default) or 'ISO' (ISO 8601 string)
+   * @returns Formatted date string
+   */
+  private formatDate(date: Date, formatType: 'YYYY-MM-DD' | 'ISO' = 'YYYY-MM-DD'): string {
+    if (!(date instanceof Date) || isNaN(date.getTime())) {
+      return '';
+    }
+
+    if (formatType === 'ISO') {
+      return date.toISOString();
+    }
+
+    // YYYY-MM-DD format using date-fns
+    return format(date, 'yyyy-MM-dd');
   }
 
   /** PrimeNG KeyFilter token based on field meta */
