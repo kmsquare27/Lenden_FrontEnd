@@ -7,18 +7,13 @@ import { Component, Input } from '@angular/core';
       <p-button
         [icon]="icon"
         [styleClass]="buttonClass"
-        (onClick)="remarksOP.toggle($event)">
+        (onClick)="remarksPopover.toggle($event)">
       </p-button>
-      <p-overlayPanel
-        [showCloseIcon]="true"
-        appendTo="body"
-        #remarksOP>
-        <ng-template pTemplate>
-          <div [class]="panelClass">
-            {{ remarks }}
-          </div>
-        </ng-template>
-      </p-overlayPanel>
+      <p-popover #remarksPopover appendTo="body">
+        <div [class]="panelClass">
+          {{ remarks }}
+        </div>
+      </p-popover>
     </ng-container>
     <ng-template #noRemarks>
       <span class="text-muted">{{ emptyText }}</span>
