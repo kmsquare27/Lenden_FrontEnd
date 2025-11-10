@@ -185,4 +185,19 @@ export class PayoutService {
       }
     );
   }
+
+  queryFirstLevelPayout(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(
+      `${this.payoutResourceUrl}/request/list/final/payout-first-level?${options}`
+    );
+  }
+
+
+  updatePayoutFirstLevelStatus(payload: any): Observable<any> {
+    return this.http.put<any[]>(
+      `${this.payoutResourceUrl}/request/payout/update/first-level/status`,
+      payload);
+  }
+
 }

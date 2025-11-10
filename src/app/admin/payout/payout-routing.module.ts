@@ -10,6 +10,8 @@ import { PayoutPendingListComponent } from './pending/payout-pending-list/payout
 import { CreatePayoutRequestComponent } from './create-payout-request/create-payout-request.component';
 import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-all-request-list.component';
 import { PayoutDetailsComponent } from './payout-details/payout-details.component';
+import { PayoutFirstLevelListComponent } from './payout-first-level-list/payout-first-level-list.component';
+import { UserType } from '../transaction/settlement-configuration/settlement-configuration.model';
 
 const routes: Routes = [
   {
@@ -50,6 +52,16 @@ const routes: Routes = [
     path: 'merchant-all-payout-request',
     component: PayoutAllRequestListComponent,
     data: { breadcrumb: 'Merchant All Refund Request' },
+  },
+  {
+    path: 'merchant-payout-level-1-pending',
+    component: PayoutFirstLevelListComponent,
+    data: { breadcrumb: 'Merchant L-1 Pending Refunds', userType: UserType.Merchant },
+  },
+  {
+    path: 'distributor-payout-level-1-pending',
+    component: PayoutFirstLevelListComponent,
+    data: { breadcrumb: 'Distributor L-1 Pending Refunds', userType: UserType.Distributor },
   },
   {
     path: 'details',

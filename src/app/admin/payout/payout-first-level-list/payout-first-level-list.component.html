@@ -1,0 +1,219 @@
+<div class="card p-3 pb-0 mb-0">
+  <section class="user-list-header flex justify-between items-center mb-2">
+    <div class="user-list-header__title text-left text-xl">
+      <h3>{{ pageTitle }}</h3>
+    </div>
+    <div class="user-list-header__action text-right">
+      <button pButton icon="pi pi-filter" label="Filter"
+        class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
+      </button>
+    </div>
+  </section>
+
+  <!-- Data Table -->
+  <p-table [value]="isLoading ? [] : requestList" [lazy]="true" [lazyLoadOnInit]="false"
+    (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
+    scrollHeight="flex" [loading]="isLoading" [showLoader]="false"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Trx Ref.</th>
+        <th>From A/C</th>
+        <th>To A/C</th>
+        <!-- <th>Merchant Name</th> -->
+        <th>Initiator</th>
+        <th>Purpose</th>
+        <th class="text-right">Amount</th>
+        <th>Bank</th>
+        <th>Branch</th>
+        <th>A/C Name</th>
+        <th>Routing No.</th>
+        <th>Deposit Date</th>
+        <th>Checker</th>
+        <th>Approved Date</th>
+        <th>User Identity</th>
+        <th>Status</th>
+        <th>Remarks</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-i="rowIndex" let-request>
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td class="min-w-[150px]">
+          <span [appTruncateCopy]="request?.tnxRefNo" [truncateLength]="30"></span>
+        </td>
+        <td class="min-w-[150px]">
+          <span [appTruncateCopy]="request?.fromAccountNumber" [truncateLength]="30"></span>
+        </td>
+        <td class="min-w-[150px]">
+          <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
+        </td>
+        <!-- <td class="min-w-[150px]">
+          <app-tooltip-text [text]="request?.merchantName" [maxLength]="28"></app-tooltip-text>
+        </td> -->
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="request?.portalIdentity" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="request?.purposeList" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount) }}</td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="request?.branchName" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="request?.accountName" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="request?.routingNumber" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[120px]">
+          <app-date-time-display [date]="request?.depositeDate"></app-date-time-display>
+        </td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="request?.updatedBy" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[150px]">
+          <app-date-time-display [date]="request?.approvedDate"></app-date-time-display>
+        </td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="request?.userIdentity" [maxLength]="28"></app-tooltip-text>
+        </td>
+        <td class="min-w-[150px]">
+          <span [ngClass]="getEmoneyStatusClass(request.status)"
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+            {{ getEmoneyStatus(request.status) }}
+          </span>
+        </td>
+        <td class="min-w-[70px]">
+          <app-remarks-display [remarks]="request?.remarks"></app-remarks-display>
+        </td>
+        <!-- <td>
+          <p-image
+            [alt]="request.tnxRefNo"
+            [preview]="true"
+            [width]="'150'"
+            [src]="request.uploadedDocuments ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'"
+          ></p-image>
+        </td> -->
+        <td class="min-w-[150px]">
+          <div class="flex justify-center items-center gap-2">
+            <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check"
+              pTooltip="Approve or Reject" tooltipPosition="top"
+              class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
+              (click)="updateRequestStatus(request)"></button>
+
+            <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="Details"
+              tooltipPosition="top"
+              class="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              [routerLink]="['/admin/payout/details']"
+              [state]="{ selectedRequest: request }"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]" [class.min-w-[150px]]="j > 1">
+          <p-skeleton height="2rem"></p-skeleton>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="19">
+          <app-empty-state
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-inbox"
+            emptyTitle="No First Level Requests Found"
+            [emptyMessage]="'There are currently no ' + (userTypeLabel ? userTypeLabel.toLowerCase() : '') + ' payout requests at first level. Requests will appear here once they are submitted and require your review.'">
+          </app-empty-state>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Status Update Dialog -->
+<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }"
+  header="Request Status Update" [modal]="true" [draggable]="false" [resizable]="false"
+  styleClass="kyc-status-dialog" [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
+  [closeOnEscape]="true" [dismissableMask]="true">
+  <div class="p-fluid">
+    <div class="request-info mb-2 border-round surface-ground">
+      <div class="grid">
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Transaction Ref</label>
+          <span>{{ selectedRequest?.tnxRefNo }}</span>
+        </div>
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Amount</label>
+          <span>{{ selectedRequest?.amount }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="remarks" class="font-medium required-field">Remarks</label>
+      <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
+        placeholder="Please enter your remarks here..." class="w-full"></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button pButton label="Reject" class="p-button-danger" (click)="onReject()"
+        [disabled]="!remarks.trim()"></button>
+      <button pButton label="Approve" class="p-button-success" (click)="onApprove()"
+        [disabled]="!remarks.trim()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Filter Overlay Panel -->
+<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+  <ng-template pTemplate>
+    <div class="flex flex-col gap-2 w-full">
+      <div class="w-full">
+        <p-dropdown [options]="bankList" [(ngModel)]="queryModel.bankName" placeholder="Select Bank"
+          [filter]="true" styleClass="w-full" optionLabel="label" optionValue="value" [showClear]="true"></p-dropdown>
+      </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="userIdentity">User Identity</label>
+        <input pInputText placeholder="User Identity" id="userIdentity" type="text" maxlength="30"
+          [ngModel]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event" pKeyFilter="int" />
+      </div>
+      <div class="flex gap-2">
+        <div class="flex flex-col w-full">
+          <label htmlFor="username">From Date</label>
+          <app-custom-calendar [queryModel]="this.queryModel"
+            calendarType="from"></app-custom-calendar>
+        </div>
+        <div class="flex flex-col w-full">
+          <label htmlFor="username">To Date</label>
+          <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+        </div>
+      </div>
+      <div class="flex gap-2 justify-end items-center text-right">
+        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
+          (click)="onReset(op, $event)">
+        </button>
+        <button pButton label="Apply" class="p-button-primary p-button-sm"
+          (click)="onFilter(op, $event)">
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-overlayPanel>
