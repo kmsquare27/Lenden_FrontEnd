@@ -264,6 +264,50 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="bgColorCode"
+              >Background Color Code<span class="required">*</span></label
+            >
+            <div class="p-inputgroup">
+              <input
+                pInputText
+                id="bgColorCode"
+                type="text"
+                formControlName="bgColorCode"
+                placeholder="Enter color code (e.g., #FF5733) (required)"
+                [style.border-right]="'none'"
+              />
+              <span
+                class="p-inputgroup-addon"
+                [style.background-color]="
+                  bannerForm.get('bgColorCode')?.value || '#ffffff'
+                "
+                [style.border]="'1px solid #ced4da'"
+                [style.border-left]="'none'"
+                [style.width]="'40px'"
+                [style.cursor]="'pointer'"
+                [pTooltip]="
+                  bannerForm.get('bgColorCode')?.value || 'No color selected'
+                "
+                tooltipPosition="top"
+              >
+              </span>
+            </div>
+            <div
+              *ngIf="
+                bannerForm.get('bgColorCode')?.invalid &&
+                bannerForm.get('bgColorCode')?.touched
+              "
+              class="error-message"
+              style="color: red; font-size: 12px"
+            >
+              Background color code is required
+            </div>
+            <small class="text-muted"
+              >Enter a valid hex color code (e.g., #FF5733)</small
+            >
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="isActive"
               >Status <span class="required">*</span></label
             >
