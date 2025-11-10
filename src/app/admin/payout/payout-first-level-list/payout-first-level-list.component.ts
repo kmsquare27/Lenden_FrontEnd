@@ -195,10 +195,11 @@ export class PayoutFirstLevelListComponent implements OnInit {
           this.getList();
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+        console.error('Error loading banks:', err);
+          // this.alertService.showCommonAlertMessage(
+          //   err.error.responseMessage,
+          //   err.error.responseCode
+          // );
         },
       });
       this.displayDialog = false;
@@ -224,10 +225,11 @@ export class PayoutFirstLevelListComponent implements OnInit {
           this.getList();
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+        console.error('Error loading banks:', err);
+          // this.alertService.showCommonAlertMessage(
+          //   err.error.responseMessage,
+          //   err.error.responseCode
+          // );
         },
       });
       this.displayDialog = false;

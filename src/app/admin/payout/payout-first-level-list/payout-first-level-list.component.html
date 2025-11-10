@@ -38,7 +38,7 @@
         <th>User Identity</th>
         <th>Status</th>
         <th>Remarks</th>
-        <th class="text-center">Action</th>
+        <th class="text-center" alignFrozen="right" pFrozenColumn>Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
@@ -104,7 +104,7 @@
             [src]="request.uploadedDocuments ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'"
           ></p-image>
         </td> -->
-        <td class="min-w-[150px]">
+        <td class="min-w-[150px]" alignFrozen="right" pFrozenColumn>
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check"
               pTooltip="Approve or Reject" tooltipPosition="top"
@@ -115,7 +115,7 @@
               tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised"
               [routerLink]="['/admin/payout/details']"
-              [state]="{ selectedRequest: request }"></button>
+              [state]="{ selectedRequest: request, requestType: 'first-level-payout', userType: userType }"></button>
           </div>
         </td>
       </tr>
