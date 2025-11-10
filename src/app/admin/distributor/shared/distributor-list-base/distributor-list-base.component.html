@@ -13,99 +13,102 @@
     </div>
   </section>
   <!-- <div class="card-body"> -->
-    <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-      <ng-template pTemplate>
-        <div class="col-12 form-container">
-          <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-            <div class="form-group m-1 col-12 w-100" *ngIf="config.showStatusFilter">
-              <label htmlFor="kycStatus">KYC Status</label>
-              <p-dropdown id="kycStatus" [options]="[
+  <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+    <ng-template pTemplate>
+      <div class="col-12 form-container">
+        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-12 w-100" *ngIf="config.showStatusFilter">
+            <label htmlFor="kycStatus">KYC Status</label>
+            <!-- TODO: Uncomment below line in options array to enable KYC_REVERTED option -->
+            <!-- { label: 'Reverted', value: kycStatus.KYC_REVERTED } -->
+            <p-dropdown id="kycStatus" [options]="[
                   {
                     label: 'Not Submitted',
                     value: kycStatus.KYC_NOT_SUBMITTED
                   },
                   { label: 'Submitted', value: kycStatus.KYC_SUBMITTED },
                   { label: 'Approved', value: kycStatus.KYC_APPROVED },
-                                        { label: 'Rejected', value: kycStatus.KYC_REJECTED },
-                      { label: 'Reverted', value: kycStatus.KYC_REVERTED }
+                  { label: 'Rejected', value: kycStatus.KYC_REJECTED }
                 ]" [(ngModel)]="selectedStatus" optionLabel="label" optionValue="value" placeholder="Select Status"
-                [filter]="true">
-              </p-dropdown>
-            </div>
+              [filter]="true">
+            </p-dropdown>
+          </div>
 
-            <div class="form-group m-1 col-12 w-100">
-              <label>Mobile Number</label>
-              <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.userIdentity" />
-            </div>
+          <div class="form-group m-1 col-12 w-100">
+            <label>Mobile Number</label>
+            <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.userIdentity" />
+          </div>
 
-            <div class="form-group m-1 col-12 w-100">
-              <label>NID</label>
-              <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.nid" />
-            </div>
+          <div class="form-group m-1 col-12 w-100">
+            <label>NID</label>
+            <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.nid" />
+          </div>
 
-            <div class="form-group m-1 col-12 w-100">
-              <label>Date of Birth</label>
-              <p-calendar [(ngModel)]="queryModel.dob" [showIcon]="true" dateFormat="yy-mm-dd" [showButtonBar]="true"
-                class="w-100"></p-calendar>
-            </div>
-            <div class="form-group m-1 col-12 w-100">
-              <label>Date Range</label>
-              <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
-                <div>
-                  <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" dateFormat="yy-mm-dd"
-                    [showButtonBar]="true" placeholder="From Date" class="w-100"></p-calendar>
-                </div>
-                <div>
-                  <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" dateFormat="yy-mm-dd"
-                    [showButtonBar]="true" placeholder="To Date" class="w-100"></p-calendar>
-                </div>
+          <div class="form-group m-1 col-12 w-100">
+            <label>Date of Birth</label>
+            <p-calendar [(ngModel)]="queryModel.dob" [showIcon]="true" dateFormat="yy-mm-dd" [showButtonBar]="true"
+              class="w-100"></p-calendar>
+          </div>
+          <div class="form-group m-1 col-12 w-100">
+            <label>Date Range</label>
+            <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
+              <div>
+                <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" dateFormat="yy-mm-dd"
+                  [showButtonBar]="true" placeholder="From Date" class="w-100"></p-calendar>
+              </div>
+              <div>
+                <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" dateFormat="yy-mm-dd"
+                  [showButtonBar]="true" placeholder="To Date" class="w-100"></p-calendar>
               </div>
             </div>
+          </div>
 
-            <div class="m-1 col-12 w-100 text-right">
-              <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-                Reset
-              </button>
-              <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-                Apply
-              </button>
-            </div>
+          <div class="m-1 col-12 w-100 text-right">
+            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
+              Reset
+            </button>
+            <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
+              Apply
+            </button>
           </div>
         </div>
-      </ng-template>
-    </p-overlayPanel>
+      </div>
+    </ng-template>
+  </p-overlayPanel>
 
-    <p-table #dataTable [value]="distributors" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
-      [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
-      [lazyLoadOnInit]="false" scrollHeight="flex"
-      class="xl:h-[calc(100vh-150px)] lg:h-[calc(100vh-130px)] md:h-[calc(100vh-250px)] h-[calc(100vh-300px)]"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-      <ng-template pTemplate="header">
-        <tr>
-          <th>SL</th>
-          <th>Mobile</th>
-          <th>Name</th>
-          <th>Business Name</th>
-          <th>NID</th>
-          <th>DOB</th>
-          <th>User Level</th>
-          <!-- <th>Gender</th> -->
-          <th>Onboarder</th>
-          <th>Requested At</th>
-          <th class='text-center'>Actions</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-distributor let-i="rowIndex">
-        <tr>
-          <td>{{ i + 1 }}</td>
-          <td class='min-w-[120px]'>{{ distributor.phoneNumber }}</td>
-          <td class='min-w-[120px]'>{{ distributor.fullName }}</td>
-          <td class='min-w-[120px]'>{{ distributor.businessName }}</td>
-          <td class='min-w-[120px]'>{{ distributor.nid }}</td>
-          <td class='min-w-[120px]'>{{ distributor.dob | date }}</td>
-          <td class='min-w-[120px]'>
-            <span [ngClass]="{
+  <p-table #dataTable [value]="distributors" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
+    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true" [lazyLoadOnInit]="false"
+    scrollHeight="flex"
+    class="xl:h-[calc(100vh-150px)] lg:h-[calc(100vh-130px)] md:h-[calc(100vh-250px)] h-[calc(100vh-300px)]"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>SL</th>
+        <th>Mobile</th>
+        <th>Name</th>
+        <th>Business Name</th>
+        <th>NID</th>
+        <th>DOB</th>
+        <th>User Level</th>
+        <!-- <th>Gender</th> -->
+        <th>Onboarder</th>
+        <th>Requested At</th>
+        <th class='text-center'>Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-distributor let-i="rowIndex">
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td class='min-w-[120px]'>{{ distributor.phoneNumber }}</td>
+        <td class='min-w-[120px]'>{{ distributor.fullName }}</td>
+        <td class='min-w-[120px]'>{{ distributor.businessName }}</td>
+        <td class='min-w-[120px]'>{{ distributor.nid }}</td>
+        <td class='min-w-[120px]'>{{ distributor.dob | date }}</td>
+        <td class='min-w-[120px]'>
+          <!-- TODO: Uncomment below line in ngClass to enable KYC_REVERTED styling -->
+          <!-- , 'bg-orange-100 text-orange-800': distributor.userLevel === 'KYC_REVERTED' -->
+          <span [ngClass]="{
                 'bg-green-100 text-green-800':
                   distributor.userLevel === 'KYC_APPROVED',
                 'bg-yellow-100 text-yellow-800':
@@ -113,59 +116,57 @@
                 'bg-blue-100 text-blue-800':
                   distributor.userLevel === 'KYC_SUBMITTED',
                 'bg-red-100 text-red-800':
-                distributor.userLevel === 'KYC_REJECTED',
-                'bg-orange-100 text-orange-800':
-                distributor.userLevel === 'KYC_REVERTED'
+                distributor.userLevel === 'KYC_REJECTED'
               }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-              {{ distributor.userLevel }}
-            </span>
-          </td>
-          <!-- <td>{{ distributor.gender }}</td> -->
-          <td class='min-w-[120px]'>
-            {{ distributor.onboarderIdentity }}
-            <small class="text-muted d-block">{{
-              distributor.onboarderUserType
-              }}</small>
-          </td>
-          <td class="min-w-[120px]">
-            {{ distributor.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
-            <small class="text-muted d-block">{{
-              distributor.requstedAt | date : "h:mm a" : "Asia/Dhaka"
-              }}</small>
-          </td>
-          <td class='min-w-[150px]'>
-            <div class="flex gap-1 justify-center items-center">
-              <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-                pTooltip="View Details" tooltipPosition="top" [routerLink]="[
+            {{ distributor.userLevel }}
+          </span>
+        </td>
+        <!-- <td>{{ distributor.gender }}</td> -->
+        <td class='min-w-[120px]'>
+          {{ distributor.onboarderIdentity }}
+          <small class="text-muted d-block">{{
+            distributor.onboarderUserType
+            }}</small>
+        </td>
+        <td class="min-w-[120px]">
+          {{ distributor.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
+          <small class="text-muted d-block">{{
+            distributor.requstedAt | date : "h:mm a" : "Asia/Dhaka"
+            }}</small>
+        </td>
+        <td class='min-w-[150px]'>
+          <div class="flex gap-1 justify-center items-center">
+            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
+              pTooltip="View Details" tooltipPosition="top" [routerLink]="[
                   '/admin/distributor/details',
                   distributor.phoneNumber
                 ]"></p-button>
-              <p-button icon="pi pi-file-edit"
-                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
-                tooltipPosition="top" [routerLink]="['/admin/distributor/registration']"
-                [queryParams]="{ mobile: distributor.phoneNumber, mode: 'edit' }">
-              </p-button>
-              <p-button *ngIf="distributor.userLevel !== 'KYC_APPROVED'" icon="pi pi-check-square"
-                styleClass="p-button-rounded p-button-warning p-button-text p-button-raised"
-                pTooltip="Action" tooltipPosition="top" (click)="updateDistributorStatus(distributor)">
-              </p-button>
-            </div>
-          </td>
-        </tr>
-      </ng-template>
+            <p-button icon="pi pi-file-edit"
+              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
+              tooltipPosition="top" [routerLink]="['/admin/distributor/registration']"
+              [queryParams]="{ mobile: distributor.phoneNumber, mode: 'edit' }">
+            </p-button>
+            <p-button *ngIf="distributor.userLevel !== 'KYC_APPROVED'" icon="pi pi-check-square"
+              styleClass="p-button-rounded p-button-warning p-button-text p-button-raised" pTooltip="Action"
+              tooltipPosition="top" (click)="updateDistributorStatus(distributor)">
+            </p-button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
 
-      <ng-template pTemplate="emptymessage">
-        <tr>
-          <td colspan="9" class="text-center p-4">
-            {{
-            distributors.length === 0
-            ? "Use the filter to load distributor data"
-            : "No matching records found"
-            }}
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9" class="text-center p-4">
+          {{
+          distributors.length === 0
+          ? "Use the filter to load distributor data"
+          : "No matching records found"
+          }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
   <!-- </div> -->
 </div>
 
@@ -196,8 +197,9 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Revert" class="p-button-warning" *ngIf="selectedDistributor?.userLevel !== 'KYC_REVERTED'"  (click)="onRevert()" [disabled]="!remarks"></button>
-      <button pButton label="Reject" class="p-button-danger" *ngIf="selectedDistributor?.userLevel !== 'KYC_REJECTED'" (click)="onReject()" [disabled]="!remarks"></button>
+      <!-- <button pButton label="Revert" class="p-button-warning" *ngIf="selectedDistributor?.userLevel !== 'KYC_REVERTED'"  (click)="onRevert()" [disabled]="!remarks"></button> -->
+      <button pButton label="Reject" class="p-button-danger" *ngIf="selectedDistributor?.userLevel !== 'KYC_REJECTED'"
+        (click)="onReject()" [disabled]="!remarks"></button>
       <button pButton label="Approve" class="p-button-success" (click)="onApprove()" [disabled]="!remarks"></button>
     </div>
   </ng-template>
