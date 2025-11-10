@@ -177,7 +177,6 @@ export class PayoutService {
   }
 
   find(id: any): Observable<any> {
-    console.log('URL' + id);
     return this.http.get<any>(
       `${this.payoutResourceUrl}/request/get/by/${id}`,
       {
