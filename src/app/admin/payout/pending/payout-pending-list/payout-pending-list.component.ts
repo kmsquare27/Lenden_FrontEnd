@@ -53,7 +53,6 @@ export class PayoutPendingListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
-    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
