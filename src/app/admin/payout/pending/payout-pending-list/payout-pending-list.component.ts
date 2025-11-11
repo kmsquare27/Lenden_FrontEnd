@@ -6,6 +6,7 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { UserType } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.model';
 import { IEmoneyRequestFilter } from 'src/app/admin/emoney/emoney.model';
 import { EmoneyService } from 'src/app/admin/emoney/emoney.service';
 import { HttpClient } from '@angular/common/http';
@@ -68,7 +69,7 @@ export class PayoutPendingListComponent implements OnInit {
 
   protected getList() {
     this.isLoading = true;
-    this.queryModel.userType = 2;
+  this.queryModel.userType = UserType.Merchant;
 
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };

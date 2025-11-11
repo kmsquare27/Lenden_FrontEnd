@@ -1,17 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import { EMONEY_STATUS } from 'src/app/shared/common/common.constant';
+import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IEmoneyRequest } from '../../emoney/emoney.model';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
-import * as saveAs from 'file-saver';
+import { saveAs } from 'file-saver';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-payout-all-request-list',
@@ -19,7 +20,7 @@ import * as saveAs from 'file-saver';
   styleUrls: ['./payout-all-request-list.component.scss'],
   providers: [DialogService],
 })
-export class PayoutAllRequestListComponent {
+export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
   requestList: any[] = [];
   isLoading = false;
@@ -42,17 +43,26 @@ export class PayoutAllRequestListComponent {
   maxToDate: any = new Date();
   minToDate: any;
   emoneyStatus = EMONEY_STATUS;
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     public router: Router,
     public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationService,
     private emoneyService: EmoneyService
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.getList();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -61,19 +71,22 @@ export class PayoutAllRequestListComponent {
   }
 
   protected getList() {
-    this.queryModel.userType = 2;
+    this.isLoading = true;
+  this.queryModel.userType = UserType.Merchant;
     this.emoneyService.queryPayoutAll(this.queryModel).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.requestList = [...res.body.data.data];
+        this.isLoading = false;
       },
-      error: (err: any) => {},
+      error: (err: any) => { this.isLoading = false; },
     });
   }
 
   protected loadData(event: LazyLoadEvent) {
+    this.isLoading = true;
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -124,6 +137,11 @@ export class PayoutAllRequestListComponent {
 
   getEmoneyStatus(value: any) {
     return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
+  }
+
+  getEmoneyStatusClass(value: any): string {
+    const key = String(value);
+    return (EMONEY_STATUS_STYLE as any)[key] ?? 'bg-blue-100 text-blue-800';
   }
 
   exportReport() {

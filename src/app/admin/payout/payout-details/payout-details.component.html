@@ -1,8 +1,7 @@
-
 <div class="col-12" *ngIf="selectedRequest">
   <div class="bg-white p-6 rounded-lg shadow-md max-w-5xl mx-auto">
   <h3 class="text-3xl font-semibold text-gray-800 mb-4">
-    Payout Request Details
+    Refund Request Details
   </h3>
     <!-- Request Information -->
     <div class="space-y-6">
@@ -72,27 +71,27 @@
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Account Name</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.accountName || '--' }}</span>
             </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Institute Code</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.instituteCode || '--' }}</span>
+            </div>
           </div>
 
           <div class="space-y-4">
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">To Account Number</span>
-              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.toAccountNumber || '--' }}</span>
-            </div>
-
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Account Number</span>
               <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.fromAccountNumber || '--' }}</span>
             </div>
 
             <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Routing Number</span>
-              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.routingNumber || '--' }}</span>
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">To Account Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.toAccountNumber || '--' }}</span>
             </div>
 
             <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Institute Code</span>
-              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.instituteCode || '--' }}</span>
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Routing Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.routingNumber || '--' }}</span>
             </div>
           </div>
         </div>
@@ -210,7 +209,7 @@
               <span class="text-base text-gray-900">{{ selectedRequest?.remarks || '--' }}</span>
             </div>
 
-            <div class="flex flex-col space-y-2">
+            <!-- <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Maker Comments</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.makerComments || '--' }}</span>
             </div>
@@ -218,7 +217,7 @@
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Checker Comments</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.checkerComments || '--' }}</span>
-            </div>
+            </div> -->
 
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Purpose</span>
@@ -253,7 +252,7 @@
               </div>
             </div> -->
 
-            <div class="flex flex-col space-y-2">
+            <!-- <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved By</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.approvedBy || '--' }}</span>
             </div>
@@ -264,7 +263,7 @@
                 <span class="text-base text-gray-900">{{ selectedRequest?.approvedDate | date: 'MMM d, y' }}</span>
                 <span class="text-sm text-gray-700">{{ selectedRequest?.approvedDate | date: 'h:mm a' }}</span>
               </div>
-            </div>
+            </div> -->
             <!--
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Is Editable</span>
@@ -281,7 +280,7 @@
     </div>
 
     <!-- Documents Section -->
-    <div class="mt-12">
+    <!-- <div class="mt-12">
       <div class="border-t border-gray-200 pt-8">
         <h4 class="text-xl font-semibold text-gray-800 mb-6">Uploaded Documents</h4>
 
@@ -289,7 +288,6 @@
           <div *ngFor="let doc of selectedRequest.uploadedDocumentList"
             class="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
 
-            <!-- Document Header -->
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -302,9 +300,7 @@
               </div>
             </div>
 
-            <!-- Document Content -->
             <div class="space-y-4">
-              <!-- Image Preview -->
               <div class="flex justify-center">
                 <p-image [src]="doc.path" [alt]="doc.type" width="250" [preview]="true">
                 </p-image>
@@ -313,7 +309,6 @@
           </div>
         </div>
 
-        <!-- Empty State -->
         <div *ngIf="!selectedRequest?.uploadedDocumentList?.length"
           class="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
           <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -323,7 +318,7 @@
           <p class="text-gray-500">No documents have been uploaded for this request.</p>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- Action Buttons - Sticky Footer -->
     <div class="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 mt-8 py-2 flex justify-center space-x-4">
@@ -396,7 +391,7 @@
       <button
         pButton
         label="Reject"
-        class="p-button-danger p-button-sm p-button-outlined"
+        class="p-button-danger p-button-sm"
         (click)="onReject()"
         [disabled]="!remarks.trim()"
       ></button>

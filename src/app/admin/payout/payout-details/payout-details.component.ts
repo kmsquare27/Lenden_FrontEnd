@@ -47,6 +47,8 @@ export class PayoutDetailsComponent implements OnInit {
       } else if (this.userType === UserType.Distributor) {
         this.returnUrl = '/admin/payout/distributor-payout-level-1-pending';
       }
+    } else if(this.requestType === 'all-requests') {
+      this.returnUrl = '/admin/payout/merchant-all-payout-request';
     }
 
     if (!this.selectedRequest && !this.requestType) {
