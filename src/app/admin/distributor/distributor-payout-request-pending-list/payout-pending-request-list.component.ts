@@ -10,6 +10,7 @@ import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { HttpClient } from '@angular/common/http';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -68,8 +69,8 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
   }
 
   protected getList() {
-    this.isLoading = true;
-    this.queryModel.userType = 4;
+  this.isLoading = true;
+  this.queryModel.userType = UserType.Distributor;
 
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };

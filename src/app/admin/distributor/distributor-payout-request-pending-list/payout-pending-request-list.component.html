@@ -1,11 +1,11 @@
 <div class="card p-3 pb-0 mb-0">
   <section class="user-list-header flex justify-between items-center mb-2">
     <div class="user-list-header__title text-left text-xl">
-      <h3>Distributor Payout Requests Pending Approval</h3>
+      <h3>Distributor Refund Requests Pending Approval</h3>
     </div>
     <div class="user-list-header__action text-right">
-      <button pButton icon="pi pi-filter" label="Filter"
-        class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)">
+      <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm"
+        type="button" (click)="op.toggle($event)">
       </button>
     </div>
   </section>
@@ -24,7 +24,7 @@
         <th>Trx Ref.</th>
         <th>From A/C</th>
         <th>To A/C</th>
-        <th>Merchant Name</th>
+        <!-- <th>Merchant Name</th> -->
         <th>Initiator</th>
         <th>Purpose</th>
         <th class="text-right">Amount</th>
@@ -38,7 +38,7 @@
         <th>User Identity</th>
         <th>Status</th>
         <th>Remarks</th>
-        <th class="text-center">Action</th>
+        <th class="text-center" alignFrozen="right" pFrozenColumn>Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
@@ -53,9 +53,9 @@
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
         </td>
-        <td class="min-w-[150px]">
+        <!-- <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.merchantName" [maxLength]="28"></app-tooltip-text>
-        </td>
+        </td> -->
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.portalIdentity" [maxLength]="28"></app-tooltip-text>
         </td>
@@ -63,7 +63,7 @@
           <app-tooltip-text [text]="request?.purposeList" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount) }}</td>
-        <td class="min-w-[150px]">
+        <td class="min-w-[200px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
@@ -96,7 +96,7 @@
         <td class="min-w-[70px]">
           <app-remarks-display [remarks]="request?.remarks"></app-remarks-display>
         </td>
-        <td class="min-w-[150px]">
+        <td class="min-w-[150px]" alignFrozen="right" pFrozenColumn>
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check"
               pTooltip="Approve or Reject" tooltipPosition="top"
@@ -107,7 +107,7 @@
               tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised"
               [routerLink]="['/admin/distributor/payout/details']"
-              [state]="{ selectedRequest: request }"></button>
+              [state]="{ selectedRequest: request, requestType: 'pending-payout' }"></button>
           </div>
         </td>
       </tr>
@@ -115,7 +115,8 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]"
+          [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -125,10 +126,7 @@
     <ng-template pTemplate="emptymessage">
       <tr>
         <td colspan="19">
-          <app-empty-state
-            [isLoading]="false"
-            [isEmpty]="true"
-            emptyIcon="pi pi-inbox"
+          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
             emptyTitle="No Pending Requests Found"
             emptyMessage="There are currently no payout requests pending approval. Requests will appear here once they are submitted and require your review.">
           </app-empty-state>
@@ -166,9 +164,9 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Reject" class="p-button-danger" (click)="onReject()"
+      <button pButton label="Reject" class="p-button-danger p-button-sm" (click)="onReject()"
         [disabled]="!remarks.trim()"></button>
-      <button pButton label="Approve" class="p-button-success" (click)="onApprove()"
+      <button pButton label="Approve" class="p-button-primary p-button-sm" (click)="onApprove()"
         [disabled]="!remarks.trim()"></button>
     </div>
   </ng-template>
@@ -180,12 +178,14 @@
     <div class="flex flex-col gap-2 w-full">
       <div class="w-full">
         <p-dropdown [options]="bankList" [(ngModel)]="queryModel.bankName" placeholder="Select Bank"
-          [filter]="true" styleClass="w-full" optionLabel="label" optionValue="value" [showClear]="true"></p-dropdown>
+          [filter]="true" styleClass="w-full" optionLabel="label" optionValue="value"
+          [showClear]="true"></p-dropdown>
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="userIdentity">User Identity</label>
         <input pInputText placeholder="User Identity" id="userIdentity" type="text" maxlength="30"
-          [ngModel]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event" pKeyFilter="int" />
+          [ngModel]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event"
+          pKeyFilter="int" />
       </div>
       <div class="flex gap-2">
         <div class="flex flex-col w-full">
@@ -195,7 +195,8 @@
         </div>
         <div class="flex flex-col w-full">
           <label htmlFor="username">To Date</label>
-          <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
+          <app-custom-calendar [queryModel]="this.queryModel"
+            calendarType="to"></app-custom-calendar>
         </div>
       </div>
       <div class="flex gap-2 justify-end items-center text-right">
