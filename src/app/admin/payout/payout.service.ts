@@ -47,9 +47,9 @@ export class PayoutService {
       this.applicationConfigService.getEndpointFor('meta/branches/list');
   }
   getBankList(): Observable<any> {
-    console.log('Fetching bank list data');
     return this.http.get<any>(this.basebankUrl);
   }
+
   getBranches(bankName: string): Observable<any> {
     const fullUrl = `${this.bankBranchUrl}/${encodeURIComponent(bankName)}`;
     return this.http.get<any>(fullUrl);

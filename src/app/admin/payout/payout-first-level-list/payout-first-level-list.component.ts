@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
@@ -11,6 +11,7 @@ import { EmoneyService } from 'src/app/admin/emoney/emoney.service';
 import { PayoutService } from '../payout.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
+import { Subject, takeUntil } from 'rxjs';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -20,7 +21,7 @@ const ITEMS_PER_PAGE = 10;
   styleUrls: ['./payout-first-level-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
 })
-export class PayoutFirstLevelListComponent implements OnInit {
+export class PayoutFirstLevelListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
   requestList: any[] = [];
   isLoading = false;
@@ -51,13 +52,14 @@ export class PayoutFirstLevelListComponent implements OnInit {
   remarks: string = '';
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
+  unsubscribe$ = new Subject<void>();
+
   constructor(
     public router: Router,
     private activatedRoute: ActivatedRoute,
     public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private emoneyService: EmoneyService,
     private payoutService: PayoutService,
   ) {}
 
@@ -83,10 +85,45 @@ export class PayoutFirstLevelListComponent implements OnInit {
     this.getList();
   }
 
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
     this.minToDate = new Date(this.queryModel.fromDate);
     this.minFromDate = new Date(this.queryModel.fromDate);
+  }
+
+  setMaxToDate(event?: any) {
+    const value = this.queryModel.fromDate;
+    if (event) {
+      this.queryModel.toDate = null;
+    }
+
+    if (!value) {
+      return;
+    }
+
+    this.maxToDate = new Date();
+    this.minToDate = new Date(value);
+  }
+
+  setDays(days: number) {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(to.getDate() - days);
+    this.queryModel.fromDate = from;
+    this.queryModel.toDate = to;
+    this.setMaxToDate();
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.maxToDate = new Date();
+    this.minToDate = new Date();
   }
 
   protected getList() {
@@ -184,7 +221,9 @@ export class PayoutFirstLevelListComponent implements OnInit {
         status: 4,
         comments: this.remarks,
       };
-      this.payoutService.updatePayoutFirstLevelStatus(payload).subscribe({
+      this.payoutService.updatePayoutFirstLevelStatus(payload)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
         next: (res) => {
           this.alertService.showCommonAlertMessage(
             res.responseMessage,
@@ -195,11 +234,7 @@ export class PayoutFirstLevelListComponent implements OnInit {
           this.getList();
         },
         error: (err) => {
-        console.error('Error loading banks:', err);
-          // this.alertService.showCommonAlertMessage(
-          //   err.error.responseMessage,
-          //   err.error.responseCode
-          // );
+          console.error('Error loading banks:', err);
         },
       });
       this.displayDialog = false;
@@ -214,7 +249,9 @@ export class PayoutFirstLevelListComponent implements OnInit {
         status: 5,
         comments: this.remarks,
       };
-      this.payoutService.updatePayoutFirstLevelStatus(payload).subscribe({
+      this.payoutService.updatePayoutFirstLevelStatus(payload)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
         next: (res) => {
           this.alertService.showCommonAlertMessage(
             res.responseMessage,
@@ -238,10 +275,12 @@ export class PayoutFirstLevelListComponent implements OnInit {
   }
 
   getBankList() {
-    this.emoneyService.bankList().subscribe({
+    this.payoutService.getBankList()
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe({
       next: (res) => {
-        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.bankList = res.body.data.map((bank: any) => ({
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankList = res.data.map((bank: any) => ({
             label: bank.bankName,
             value: bank.bankName,
           }));

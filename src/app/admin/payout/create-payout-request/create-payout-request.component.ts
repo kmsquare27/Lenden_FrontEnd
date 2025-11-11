@@ -121,7 +121,8 @@ export class CreatePayoutRequestComponent {
   }
 
   fetchBankList() {
-    this.payoutService.getBankList().subscribe(
+    this.payoutService.getBankList()
+    .subscribe(
       (response: any) => {
         if (response.responseCode === 'S100000') {
           this.bankList = response.data.map((bankObj: any) => ({
