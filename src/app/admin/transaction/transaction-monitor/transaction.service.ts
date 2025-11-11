@@ -17,8 +17,35 @@ export class TransactionService {
   constructor(private http: HttpClient, private commonService: CommonService, private configService: ApplicationConfigService) { }
 
   getTransactionList(query: TransactionFilter) {
-    const queryStr = this.commonService.toQueryString(query);
-    const api = this.configService.getEndpointFor(`${this.url}/all`, '/api/', 'v1/');
+    // Build query params excluding pageNumber
+    const queryParams: any = { ...query };
+    delete queryParams.pageNumber;
+
+    // Clean up empty strings and null values - convert to undefined so they're excluded from query string
+    Object.keys(queryParams).forEach(key => {
+      const value = queryParams[key];
+      if (value === null || value === '' || value === undefined) {
+        delete queryParams[key];
+      }
+    });
+
+    // Include pageSize if it exists
+    if (queryParams.pageSize) {
+      queryParams.pageSize = queryParams.pageSize;
+    }
+
+    // Only include cursor if it exists and is not null
+    if (!queryParams.cursor) {
+      delete queryParams.cursor;
+    }
+
+    // Add forward parameter (default true for next cursor)
+    if (queryParams.forward === undefined || queryParams.forward === null) {
+      queryParams.forward = true;
+    }
+
+    const queryStr = this.commonService.toQueryString(queryParams);
+    const api = this.configService.getEndpointFor('user/transaction/history/admin/all', '/api/', 'v1/');
     return this.http.get(`${api}?${queryStr}`);
   }
 
@@ -28,14 +55,14 @@ export class TransactionService {
     return this.http.get(`${api}?${queryStr}`);
   }
 
-  getTransactionDetails(referenceNo:any) {
+  getTransactionDetails(referenceNo: any) {
     const api = this.configService.getEndpointFor(`${this.url}/${referenceNo}`, '/api/', 'v1/');
     return this.http.get(api);
   }
 
-  exportTransactionHistory(queryModel?:TransactionFilter) {
+  exportTransactionHistory(queryModel?: TransactionFilter) {
     const queryStr = this.commonService.toQueryString(queryModel);
     const api = this.configService.getEndpointFor(`${this.url}/export`, '/api/', 'v1/');
-    return this.http.get(`${api}?${queryStr}`, {responseType:'arraybuffer'});
+    return this.http.get(`${api}?${queryStr}`, { responseType: 'arraybuffer' });
   }
 }
