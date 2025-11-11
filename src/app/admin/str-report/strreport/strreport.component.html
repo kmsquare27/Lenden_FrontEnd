@@ -18,7 +18,7 @@
         <i class="pi pi-filter mr-2"></i>
         <span>Filter</span>
       </button>
-      <button
+      <!-- <button
         pButton
         class="p-button-sm bg-white hover:bg-gray-50 text-gray-700"
         style="
@@ -35,7 +35,7 @@
           style="width: 14px; height: 14px"
         />
         <span class="text-[#64748B]">Export</span>
-      </button>
+      </button> -->
     </div>
   </div>
 
@@ -102,7 +102,7 @@
               class="w-full"
             />
           </div>
-          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+          <!-- <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
             <label htmlFor="userType" class="block mb-2">User Type</label>
             <p-dropdown
               [options]="userTypeOptions"
@@ -112,7 +112,7 @@
               [style]="{ width: '100%' }"
               [showClear]="true"
             ></p-dropdown>
-          </div>
+          </div> -->
           <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
             <div class="grid grid-cols-2 gap-4">
               <div class="col">
@@ -184,7 +184,11 @@
         <th>STR ID</th>
         <th>User Identity</th>
         <th>User Type</th>
+        <th>Customer Name</th>
+        <th>Customer Mobile</th>
         <th>Transaction Ref No</th>
+        <th>Suspicious Amount</th>
+        <th>Activity Type</th>
         <th>Report Type</th>
         <th>Description</th>
         <th>Status</th>
@@ -212,17 +216,34 @@
         <td class="min-w-[100px]">
           {{ getUserTypeLabel(report.userType) }}
         </td>
+        <td class="min-w-[120px]">
+          {{ report.customerName || "N/A" }}
+        </td>
+        <td class="min-w-[120px]">
+          {{ report.customerMobile || "N/A" }}
+        </td>
         <td class="min-w-[150px]">
           <span
             [appTruncateCopy]="report.transactionRefNo"
             [truncateLength]="30"
           ></span>
         </td>
+        <td class="min-w-[120px]">
+          <span class="font-medium whitespace-nowrap"
+            ><span class="text-lg">৳</span>
+            {{ formatAmount(report.suspiciousAmount) }}</span
+          >
+        </td>
         <td class="min-w-[150px]">
-          <app-tooltip-text
-            [text]="report.reportType || report.reportType"
-            [maxLength]="20"
-          ></app-tooltip-text>
+          <span
+            [appTruncateCopy]="
+              report.suspiciousActivityTypeDescription || 'N/A'
+            "
+            [truncateLength]="25"
+          ></span>
+        </td>
+        <td class="min-w-[100px]">
+          {{ report.reportType || "N/A" }}
         </td>
         <td class="min-w-[80px] text-center">
           <app-remarks-display
@@ -300,7 +321,9 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]">
-        <td *ngFor="let j of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]">
+        <td
+          *ngFor="let j of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]"
+        >
           <div class="animate-pulse bg-gray-200 h-6 rounded"></div>
         </td>
       </tr>
@@ -309,7 +332,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="11">
+        <td colspan="15">
           <app-empty-state
             [isLoading]="false"
             [isEmpty]="true"
