@@ -1,24 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import { EMONEY_STATUS, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IEmoneyRequest } from '../../emoney/emoney.model';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
-import * as saveAs from 'file-saver';
+import { saveAs } from 'file-saver';
+import { Subject, takeUntil } from 'rxjs';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+
 @Component({
   selector: 'app-emoney-all-request-list',
   templateUrl: './payout-all-request-list.component.html',
   styleUrls: ['./payout-all-request-list.component.scss'],
   providers: [DialogService],
 })
-export class PayoutAllRequestListComponent {
+export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
   requestList: any[] = [];
   isLoading = false;
@@ -42,16 +45,24 @@ export class PayoutAllRequestListComponent {
   minToDate: any;
   emoneyStatus = EMONEY_STATUS;
 
+  unsubscribe$ = new Subject<void>();
+
   constructor(
     public router: Router,
     public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationService,
     private emoneyService: EmoneyService
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.getList();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -60,19 +71,24 @@ export class PayoutAllRequestListComponent {
   }
 
   protected getList() {
-    this.queryModel.userType = 4;
-    this.emoneyService.queryPayoutAll(this.queryModel).subscribe({
+    this.isLoading = true;
+    this.queryModel.userType = UserType.Distributor;
+    this.emoneyService.queryPayoutAll(this.queryModel)
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.requestList = [...res.body.data.data];
+        this.isLoading = false;
       },
-      error: (err: any) => {},
+      error: (err: any) => { this.isLoading = false; },
     });
   }
 
   protected loadData(event: LazyLoadEvent) {
+    this.isLoading = true;
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -125,11 +141,18 @@ export class PayoutAllRequestListComponent {
     return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
   }
 
+  getEmoneyStatusClass(value: any): string {
+    const key = String(value);
+    return (EMONEY_STATUS_STYLE as any)[key] ?? 'bg-blue-100 text-blue-800';
+  }
+
   exportReport() {
-    this.emoneyService.exportRequestHistory(this.queryModel).subscribe({
+    this.emoneyService.exportRequestHistory(this.queryModel)
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe({
       next: (res: any) => {
         this.downloadFile(res);
-        if (res.body.responseCode !== 'S100000') {
+        if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.alertService.showCommonAlertMessage(
             res.responseMessage,
             res.responseCode
@@ -137,10 +160,7 @@ export class PayoutAllRequestListComponent {
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.responseMessage,
-          err.responseCode
-        );
+        console.log(err);
       },
     });
   }
