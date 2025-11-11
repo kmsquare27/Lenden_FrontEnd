@@ -31,7 +31,7 @@ export class PayoutFirstLevelListComponent implements OnInit {
   totalItems = 0;
   totalSize = 0;
   userType: number | null = null;
-  pageTitle: string = 'Payout Requests First Level';
+  pageTitle: string = 'Refund Requests First Level';
   userTypeLabel: string = '';
 
   status = [

@@ -63,7 +63,7 @@
           <app-tooltip-text [text]="request?.purposeList" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount) }}</td>
-        <td class="min-w-[150px]">
+        <td class="min-w-[200px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
@@ -174,10 +174,20 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Reject" class="p-button-danger" (click)="onReject()"
-        [disabled]="!remarks.trim()"></button>
-      <button pButton label="Approve" class="p-button-success" (click)="onApprove()"
-        [disabled]="!remarks.trim()"></button>
+      <button
+        pButton
+        label="Reject"
+        class="p-button-danger p-button-sm"
+        (click)="onReject()"
+        [disabled]="!remarks.trim()"
+      ></button>
+      <button
+        pButton
+        label="Approve"
+        class="p-button-primary p-button-sm"
+        (click)="onApprove()"
+        [disabled]="!remarks.trim()"
+      ></button>
     </div>
   </ng-template>
 </p-dialog>
