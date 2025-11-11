@@ -176,10 +176,10 @@
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
-      <div class="w-full">
-        <p-dropdown [options]="bankList" [(ngModel)]="queryModel.bankName" placeholder="Select Bank"
-          [filter]="true" styleClass="w-full" optionLabel="label" optionValue="value"
-          [showClear]="true"></p-dropdown>
+      <div class="flex flex-col w-full">
+        <label htmlFor="bankName">Bank List</label>
+        <p-dropdown [options]="bankList" id="bankName" [(ngModel)]="queryModel.bankName" placeholder="Select Bank"
+          [filter]="true" styleClass="w-full" optionLabel="label" optionValue="value" [showClear]="true"></p-dropdown>
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="userIdentity">User Identity</label>
@@ -187,16 +187,24 @@
           [ngModel]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event"
           pKeyFilter="int" />
       </div>
-      <div class="flex gap-2">
-        <div class="flex flex-col w-full">
-          <label htmlFor="username">From Date</label>
-          <app-custom-calendar [queryModel]="this.queryModel"
-            calendarType="from"></app-custom-calendar>
+      <div class="flex gap-2 items-center w-full">
+        <div class="flex flex-col">
+          <label htmlFor="fromDate">From Date</label>
+          <p-calendar [showIcon]="true" appendTo="body"
+            dateFormat="dd-mm-yy" [(ngModel)]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
+            <ng-template pTemplate="footer" styleClass="w-full">
+              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+            </ng-template>
+          </p-calendar>
         </div>
-        <div class="flex flex-col w-full">
-          <label htmlFor="username">To Date</label>
-          <app-custom-calendar [queryModel]="this.queryModel"
-            calendarType="to"></app-custom-calendar>
+        <div class="flex flex-col">
+          <label htmlFor="toDate">To Date</label>
+          <p-calendar [showIcon]="true" appendTo="body" styleClass="w-full" dateFormat="dd-mm-yy"
+            [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate" [minDate]="minToDate">
+            <ng-template pTemplate="footer">
+              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+            </ng-template>
+          </p-calendar>
         </div>
       </div>
       <div class="flex gap-2 justify-end items-center text-right">
@@ -210,3 +218,12 @@
     </div>
   </ng-template>
 </p-overlayPanel>
+
+<ng-template #calendarFooter>
+  <div class="border-top p-2 flex flex-wrap gap-2 items-center">
+    <button pButton type="button" (click)="setDays(0)" class="p-button-outlined p-button-sm">Today</button>
+    <button pButton type="button" (click)="setDays(6)" class="p-button-outlined p-button-sm">Last 7 days</button>
+    <button pButton type="button" (click)="setDays(30)" class="p-button-outlined p-button-sm">Last 30 days</button>
+    <button pButton type="button" (click)="resetCalenders()" class="p-button-text p-button-danger p-button-sm">Clear</button>
+  </div>
+</ng-template>

@@ -11,6 +11,7 @@ import { IEmoneyRequestFilter } from 'src/app/admin/emoney/emoney.model';
 import { EmoneyService } from 'src/app/admin/emoney/emoney.service';
 import { HttpClient } from '@angular/common/http';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { PayoutService } from '../../payout.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -54,6 +55,7 @@ export class PayoutPendingListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
+        private payoutService: PayoutService,
   ) {}
 
   ngOnInit(): void {
@@ -65,6 +67,36 @@ export class PayoutPendingListComponent implements OnInit {
     this.maxFromDate = new Date(this.queryModel.toDate);
     this.minToDate = new Date(this.queryModel.fromDate);
     this.minFromDate = new Date(this.queryModel.fromDate);
+  }
+
+  setMaxToDate(event?: any) {
+    const value = this.queryModel.fromDate;
+    if (event) {
+      this.queryModel.toDate = null;
+    }
+
+    if (!value) {
+      return;
+    }
+
+    this.maxToDate = new Date();
+    this.minToDate = new Date(value);
+  }
+
+  setDays(days: number) {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(to.getDate() - days);
+    this.queryModel.fromDate = from;
+    this.queryModel.toDate = to;
+    this.setMaxToDate();
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.maxToDate = new Date();
+    this.minToDate = new Date();
   }
 
   protected getList() {
@@ -210,10 +242,10 @@ export class PayoutPendingListComponent implements OnInit {
   }
 
   getBankList() {
-    this.emoneyService.bankList().subscribe({
+    this.payoutService.getBankList().subscribe({
       next: (res) => {
-        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.bankList = res.body.data.map((bank: any) => ({
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankList = res.data.map((bank: any) => ({
             label: bank.bankName,
             value: bank.bankName,
           }));

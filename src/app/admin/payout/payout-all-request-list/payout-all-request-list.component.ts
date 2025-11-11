@@ -12,7 +12,9 @@ import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import { saveAs } from 'file-saver';
-import { Subject } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
+import { PayoutService } from '../payout.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-payout-all-request-list',
@@ -32,6 +34,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   totalItems = 0;
   // page = 1;
   totalSize = 0;
+  bankList: { label: string; value: string }[] = [];
 
   status = [
     { name: 'Active', value: 'true' },
@@ -52,10 +55,12 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
     public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private emoneyService: EmoneyService
+    private emoneyService: EmoneyService,
+    private payoutService: PayoutService
   ) {}
 
   ngOnInit(): void {
+    this.getBankList();
     this.getList();
   }
 
@@ -68,6 +73,36 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
     this.maxFromDate = new Date(this.queryModel.toDate);
     this.minToDate = new Date(this.queryModel.fromDate);
     this.minFromDate = new Date(this.queryModel.fromDate);
+  }
+
+  setMaxToDate(event?: any) {
+    const value = this.queryModel.fromDate;
+    if (event) {
+      this.queryModel.toDate = null;
+    }
+
+    if (!value) {
+      return;
+    }
+
+    this.maxToDate = new Date();
+    this.minToDate = new Date(value);
+  }
+
+  setDays(days: number) {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(to.getDate() - days);
+    this.queryModel.fromDate = from;
+    this.queryModel.toDate = to;
+    this.setMaxToDate();
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.maxToDate = new Date();
+    this.minToDate = new Date();
   }
 
   protected getList() {
@@ -172,4 +207,28 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
     });
     saveAs(file);
   }
+
+
+    getBankList() {
+      this.payoutService.getBankList()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res) => {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.bankList = res.data.map((bank: any) => ({
+              label: bank.bankName,
+              value: bank.bankName,
+            }));
+          } else {
+            this.alertService.showCommonAlertMessage(
+              'Failed to load banks',
+              'ERROR'
+            );
+          }
+        },
+        error: (err) => {
+          console.error('Error loading banks:', err);
+        },
+      });
+    }
 }
