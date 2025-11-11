@@ -760,6 +760,14 @@ const routes: Routes = [
         data: { breadcrumb: null, breadcrumbParent: 'Developer Settings' },
       },
       {
+        path: 'str-report',
+        loadChildren: () =>
+          import('./str-report/str-report.module').then(
+            (m) => m.STRReportModule
+          ),
+        data: { breadcrumb: 'STR Report' },
+      },
+      {
         path: 'not-found',
         component: NotFoundComponent,
         data: { breadcrumb: 'Page Not Found' },
