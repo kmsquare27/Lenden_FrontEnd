@@ -5,17 +5,17 @@ import { STRReportRoutingModule } from './str-report-routing.module';
 import { STRReportComponent } from './strreport/strreport.component';
 import { STRDetailsComponent } from './str-details/str-details.component';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { ReceiveReportModalComponent } from './receive-report-modal/receive-report-modal.component';
 
 @NgModule({
-  declarations: [
-    STRDetailsComponent
-  ],
+  declarations: [STRDetailsComponent],
   imports: [
-    CommonModule, 
+    CommonModule,
     STRReportRoutingModule,
     STRReportComponent,
     FormsModule,
-    SharedModule
+    SharedModule,
+    ReceiveReportModalComponent,
   ],
 })
 export class STRReportModule {}

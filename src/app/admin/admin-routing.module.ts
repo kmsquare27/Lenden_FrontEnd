@@ -765,7 +765,7 @@ const routes: Routes = [
           import('./str-report/str-report.module').then(
             (m) => m.STRReportModule
           ),
-        data: { breadcrumb: null, breadcrumbParent: 'STR Report' },
+        data: { breadcrumb: 'STR Report' },
       },
       {
         path: 'not-found',

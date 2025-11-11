@@ -13,6 +13,7 @@ export class STRReportService {
   private accountUrl: string;
   private updateStatusUrl: string;
   private exportSTRListUrl: string;
+  private strDetailsUrl: string;
 
   constructor(
     private http: HttpClient,
@@ -21,20 +22,25 @@ export class STRReportService {
   ) {
     // TODO: Replace with actual endpoints when available
     this.strReportListUrl = this.applicationService.getEndpointFor(
-      'admin/str-reports/list'
+      'user/str-sar/admin/list'
     );
     this.accountUrl = this.applicationService.getEndpointFor('admin/me');
     this.updateStatusUrl = this.applicationService.getEndpointFor(
-      'admin/str-reports/update'
+      'user/str-sar/admin/update'
     );
     this.exportSTRListUrl = this.applicationService.getEndpointFor(
       'admin/str-reports/export'
+    );
+    this.strDetailsUrl = this.applicationService.getEndpointFor(
+      'user/str-sar/details'
     );
   }
 
   getSTRReports(queryModel: STRReportFilter): Observable<any> {
     const params = this.commonService.toQueryString(queryModel);
-    const url = params ? `${this.strReportListUrl}?${params}` : this.strReportListUrl;
+    const url = params
+      ? `${this.strReportListUrl}?${params}`
+      : this.strReportListUrl;
     return this.http.get(url);
   }
 
@@ -51,5 +57,9 @@ export class STRReportService {
       params: params,
       responseType: 'blob',
     });
+  }
+
+  getSTRDetails(id: string): Observable<any> {
+    return this.http.get(`${this.strDetailsUrl}/${id}`);
   }
 }

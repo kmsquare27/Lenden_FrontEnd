@@ -7,7 +7,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { STRReportFilter } from '../str-report.model';
 import { InputTextModule } from 'primeng/inputtext';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { DropdownModule } from 'primeng/dropdown';
@@ -17,8 +17,13 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { saveAs } from 'file-saver';
 import { ButtonModule } from 'primeng/button';
 import { SelectButtonModule } from 'primeng/selectbutton';
+import { TooltipModule } from 'primeng/tooltip';
+import { ReceiveReportModalComponent } from '../receive-report-modal/receive-report-modal.component';
 import { format } from 'date-fns';
-import { USER_TYPE_LIST, UserType } from 'src/app/shared/common/common.constant';
+import {
+  USER_TYPE_LIST,
+  UserType,
+} from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-strreport',
@@ -36,6 +41,8 @@ import { USER_TYPE_LIST, UserType } from 'src/app/shared/common/common.constant'
     SharedModule,
     ButtonModule,
     SelectButtonModule,
+    TooltipModule,
+    ReceiveReportModalComponent,
   ],
 })
 export class STRReportComponent implements OnInit, OnDestroy {
@@ -44,7 +51,8 @@ export class STRReportComponent implements OnInit, OnDestroy {
   rows = 10;
   first = 1;
   isLoading = false;
-  searchQuery = '';
+  strIdSearch = '';
+  transactionIdSearch = '';
   sortField = 'createdDate';
   sortOrder = 'desc';
   queryModel: STRReportFilter = new STRReportFilter(0, 10);
@@ -54,12 +62,6 @@ export class STRReportComponent implements OnInit, OnDestroy {
   selectedUserType: { name: string; value: number } | null = null;
   userTypeList = USER_TYPE_LIST;
 
-  searchType = 'complainRefNo';
-  searchTypeOptions = [
-    { name: 'STR ID', value: 'complainRefNo' },
-    { name: 'Transaction ID', value: 'transactionRefNo' },
-  ];
-
   // Only Merchant and Agent for STR reports
   userTypeOptions = [
     { name: 'Merchant', value: UserType.MERCHANT },
@@ -67,50 +69,67 @@ export class STRReportComponent implements OnInit, OnDestroy {
   ];
 
   statusOptions = [
-    { name: 'Initiated', value: 'Initiated' },
     { name: 'Pending', value: 'Pending' },
+    { name: 'Received', value: 'Received' },
     { name: 'Resolved', value: 'Resolved' },
   ];
 
-  private searchSubject = new Subject<{ query: string; type: string }>();
+  private strIdSearchSubject = new Subject<string>();
+  private transactionIdSearchSubject = new Subject<string>();
   unsubscribe$ = new Subject<void>();
+  currentUserType: number = 3; // Default to Agent
+  pageTitle: string = 'Agent STR/SAR Report';
+  showReceiveModal: boolean = false;
+  selectedReportId: string = '';
 
   constructor(
     private strReportService: STRReportService,
     private alertService: AlertService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
-  get searchPlaceholder(): string {
-    return this.searchType === 'complainRefNo'
-      ? 'Search by STR ID'
-      : 'Search by Transaction ID';
-  }
-
   ngOnInit(): void {
+    // Get userType from route data
+    this.currentUserType = this.route.snapshot.data['userType'] || 3;
+    this.queryModel.userType = this.currentUserType;
+
+    // Set page title based on user type
+    this.pageTitle =
+      this.currentUserType === 2
+        ? 'Merchant STR/SAR Report'
+        : 'Agent STR/SAR Report';
+
     // Initialize queryModel with default sort values
     this.queryModel.sortBy = this.sortField;
     this.queryModel.sortOrder = this.sortOrder;
 
-    this.searchSubject
+    // STR ID search subject
+    this.strIdSearchSubject
       .pipe(
         debounceTime(500),
         distinctUntilChanged(),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(({ query, type }) => {
-        this.queryModel.complainRefNo = null;
-        this.queryModel.transactionRefNo = null;
-        if (query.trim()) {
-          if (type === 'complainRefNo') {
-            this.queryModel.complainRefNo = query;
-          } else if (type === 'transactionRefNo') {
-            this.queryModel.transactionRefNo = query;
-          }
-        }
-
+      .subscribe((query) => {
+        this.queryModel.complainRefNo = query.trim() || null;
         this.applyFilter();
       });
+
+    // Transaction ID search subject
+    this.transactionIdSearchSubject
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((query) => {
+        this.queryModel.transactionRefNo = query.trim() || null;
+        this.applyFilter();
+      });
+
+    // Load initial data
+    this.loadSTRReports();
   }
 
   ngOnDestroy(): void {
@@ -120,9 +139,12 @@ export class STRReportComponent implements OnInit, OnDestroy {
 
   loadSTRReports(): void {
     this.isLoading = true;
-
-    // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
+
+    // Ensure userType is set
+    if (!apiQuery.userType) {
+      apiQuery.userType = this.currentUserType;
+    }
 
     // Format dates for API if they exist
     if (apiQuery.fromDate) {
@@ -151,6 +173,7 @@ export class STRReportComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res) => {
+          // API returns 1-based currentPage, but we use 0-based pageNumber for API calls
           this.queryModel.pageNumber = res.data.currentPage - 1;
           this.queryModel.pageSize = res.data.pageSize;
           this.allSTRReports = res.data.data;
@@ -165,16 +188,22 @@ export class STRReportComponent implements OnInit, OnDestroy {
       });
   }
 
-  onSearchInput(): void {
-    this.searchSubject.next({
-      query: this.searchQuery,
-      type: this.searchType,
-    });
+  onStrIdInput(): void {
+    this.strIdSearchSubject.next(this.strIdSearch);
   }
 
-  clearSearch(): void {
-    this.searchQuery = '';
+  onTransactionIdInput(): void {
+    this.transactionIdSearchSubject.next(this.transactionIdSearch);
+  }
+
+  clearStrIdSearch(): void {
+    this.strIdSearch = '';
     this.queryModel.complainRefNo = null;
+    this.applyFilter();
+  }
+
+  clearTransactionIdSearch(): void {
+    this.transactionIdSearch = '';
     this.queryModel.transactionRefNo = null;
     this.applyFilter();
   }
@@ -187,16 +216,24 @@ export class STRReportComponent implements OnInit, OnDestroy {
     const hasStatus = this.selectedStatus;
     const hasUserType = this.selectedUserType;
 
-    if (!hasUserIdentity && !hasFromDate && !hasToDate && !hasStatus && !hasUserType) {
-      this.alertService.showErrorMessage('Please select at least one filter criteria before applying.');
+    if (
+      !hasUserIdentity &&
+      !hasFromDate &&
+      !hasToDate &&
+      !hasStatus &&
+      !hasUserType
+    ) {
+      this.alertService.showErrorMessage(
+        'Please select at least one filter criteria before applying.'
+      );
       return;
     }
 
     // Map selected status to queryModel
     if (this.selectedStatus && this.selectedStatus.name) {
       const statusMap: { [key: string]: string } = {
-        Initiated: '0',
-        Pending: '1',
+        Pending: '0',
+        Received: '1',
         Resolved: '2',
       };
       this.queryModel.complainStatus =
@@ -204,13 +241,7 @@ export class STRReportComponent implements OnInit, OnDestroy {
     } else {
       this.queryModel.complainStatus = null;
     }
-
-    // Map selected user type to queryModel
-    if (this.selectedUserType) {
-      this.queryModel.userType = this.selectedUserType.value;
-    } else {
-      this.queryModel.userType = null;
-    }
+    this.queryModel.userType = this.currentUserType;
 
     this.applyFilter();
     op.hide();
@@ -223,9 +254,18 @@ export class STRReportComponent implements OnInit, OnDestroy {
     const hasToDate = this.queryModel.toDate;
     const hasStatus = this.selectedStatus;
     const hasUserType = this.selectedUserType;
-    const hasSearch = this.searchQuery?.trim();
+    const hasStrIdSearch = this.strIdSearch?.trim();
+    const hasTransactionIdSearch = this.transactionIdSearch?.trim();
 
-    if (!hasUserIdentity && !hasFromDate && !hasToDate && !hasStatus && !hasUserType && !hasSearch) {
+    if (
+      !hasUserIdentity &&
+      !hasFromDate &&
+      !hasToDate &&
+      !hasStatus &&
+      !hasUserType &&
+      !hasStrIdSearch &&
+      !hasTransactionIdSearch
+    ) {
       return;
     }
 
@@ -236,10 +276,12 @@ export class STRReportComponent implements OnInit, OnDestroy {
     this.queryModel.complainStatus = null;
     this.queryModel.complainRefNo = null;
     this.queryModel.transactionRefNo = null;
-    this.queryModel.userType = null;
-    this.searchQuery = '';
+    this.strIdSearch = '';
+    this.transactionIdSearch = '';
     this.selectedStatus = null;
     this.selectedUserType = null;
+    // Preserve route-based userType
+    this.queryModel.userType = this.currentUserType;
     this.applyFilter();
     op.hide();
   }
@@ -248,18 +290,10 @@ export class STRReportComponent implements OnInit, OnDestroy {
     this.loadSTRReports();
   }
 
-  toggleSort(): void {
-    // Toggle sort order in queryModel (single source of truth)
-    this.queryModel.sortOrder = this.queryModel.sortOrder === 'asc' ? 'desc' : 'asc';
-    this.queryModel.sortBy = this.sortField;
-    // Sync component property with queryModel
-    this.sortOrder = this.queryModel.sortOrder;
-    this.loadSTRReports();
-  }
-
   viewSTRReportDetails(report: any) {
+    const userTypePath = this.currentUserType === 2 ? 'merchant' : 'agent';
     this.router.navigate(
-      ['admin/str-report/details', report.complainRefNo],
+      ['admin/str-report', userTypePath, 'details', report.complainRefNo],
       {
         state: { reportData: report },
       }
@@ -308,7 +342,7 @@ export class STRReportComponent implements OnInit, OnDestroy {
 
     // Filter out empty/null fields
     const filteredParams: any = {};
-    Object.keys(params).forEach(key => {
+    Object.keys(params).forEach((key) => {
       const value = params[key];
       if (value !== null && value !== undefined && value !== '') {
         filteredParams[key] = value;
@@ -330,9 +364,9 @@ export class STRReportComponent implements OnInit, OnDestroy {
   getStatusText(status: number): string {
     switch (status) {
       case 0:
-        return 'Initiated';
-      case 1:
         return 'Pending';
+      case 1:
+        return 'Received';
       case 2:
         return 'Resolved';
       default:
@@ -343,9 +377,9 @@ export class STRReportComponent implements OnInit, OnDestroy {
   getStatusClass(status: number): string {
     switch (status) {
       case 0:
-        return 'status-initiated';
-      case 1:
         return 'status-pending';
+      case 1:
+        return 'status-received';
       case 2:
         return 'status-resolved';
       default:
@@ -389,5 +423,49 @@ export class STRReportComponent implements OnInit, OnDestroy {
       (type) => type.value === String(userType)
     );
     return userTypeObj ? userTypeObj.label : 'Unknown';
+  }
+
+  getReceiveTooltip(status: number): string {
+    switch (status) {
+      case 0:
+        return 'Receive Report';
+      case 1:
+        return 'Received';
+      case 2:
+        return 'Resolved';
+      default:
+        return '';
+    }
+  }
+
+  openReceiveModal(report: any): void {
+    if (report.complainStatus === 0) {
+      this.selectedReportId = report.complainRefNo;
+      this.showReceiveModal = true;
+    }
+  }
+
+  handleReceive(data: { assignedTo: string; remarks: string }): void {
+    const payload = {
+      complainRefNo: this.selectedReportId,
+      complainStatus: 1,
+      complainRemarks: data.remarks,
+      assignedTo: data.assignedTo,
+    };
+
+    this.strReportService.updateSTRReport(payload).subscribe({
+      next: (res) => {
+        this.alertService.showCommonAlertMessage(
+          res.responseMessage,
+          res.responseCode
+        );
+        this.loadSTRReports();
+      },
+      error: (err) => {
+        this.alertService.showCommonAlertMessage(
+          err.error?.responseMessage || 'Failed to receive report'
+        );
+      },
+    });
   }
 }

@@ -2,30 +2,18 @@
   <div class="border border-gray-400 rounded-md">
     <!-- Header Section -->
     <div
-      class="bg-[#F9FAFB] border-b border-[#dddede] rounded-t-md p-4 flex justify-between items-center"
+      class="bg-[#F9FAFB] border-b border-[#dddede] rounded-t-md px-3 py-4 flex justify-between items-center"
     >
-      <h2 class="text-2xl font-bold text-[#1E293B] mb-0">
+      <h2 class="text-xl font-bold text-[#1E293B] mb-0">
         Details of {{ report?.complainRefNo }}
       </h2>
       <!-- Status Badge -->
       <div class="flex gap-2">
         <span
-          *ngIf="report?.complainStatus === 0"
-          class="inline-block px-3 py-1 rounded-full text-sm font-medium text-[#0083CB]"
+          class="inline-block px-3 py-1 rounded-full text-sm font-medium"
+          [ngClass]="getStatusClass(report?.complainStatus)"
         >
-          Unassigned
-        </span>
-        <span
-          *ngIf="report?.complainStatus === 1"
-          class="inline-block px-3 py-1 rounded-full text-sm font-medium text-[#0083CB]"
-        >
-          Pending
-        </span>
-        <span
-          *ngIf="report?.complainStatus === 2"
-          class="inline-block px-3 py-1 rounded-full text-sm font-medium text-[#0083CB]"
-        >
-          Resolved
+          {{ getStatusText(report?.complainStatus) }}
         </span>
       </div>
     </div>
@@ -53,7 +41,11 @@
           <div>
             <h3 class="text-sm font-medium text-gray-500 mb-1">Type</h3>
             <p class="text-sm text-gray-900">
-              {{ report?.transactionFeatureName || report?.transactionFeatureCode || " " }}
+              {{
+                report?.transactionFeatureName ||
+                  report?.transactionFeatureCode ||
+                  " "
+              }}
             </p>
           </div>
         </div>
@@ -116,7 +108,7 @@
             <img
               *ngFor="let imageUrl of imageUrls; let i = index"
               [src]="imageUrl"
-              alt="Uploaded document {{i + 1}}"
+              alt="Uploaded document {{ i + 1 }}"
               class="max-w-[48px] h-auto rounded-md border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
               (click)="openPreview(i)"
             />
@@ -129,29 +121,33 @@
   <div *ngIf="report?.activityLogs?.length" class="mt-6 space-y-4">
     <div
       *ngFor="let log of report?.activityLogs"
-      class="border border-gray-200 rounded-lg bg-white shadow-sm"
+      class="border rounded-lg bg-white shadow-sm"
+      [ngClass]="{
+        'border-blue-200': log.actionType === 'Received',
+        'border-green-200': log.actionType === 'Resolved'
+      }"
     >
       <!-- Top Section -->
-      <div class="flex items-center justify-between p-4 bg-gray-50 border-b">
+      <div
+        class="flex items-center justify-between px-2 py-4 border-b"
+        [ngClass]="{
+          'bg-blue-50 border-blue-200': log.actionType === 'Received',
+          'bg-green-50 border-green-200': log.actionType === 'Resolved'
+        }"
+      >
         <div class="flex items-center gap-2">
           <span
             class="w-2 h-2 rounded-full"
             [ngClass]="{
-              'bg-yellow-500': log.actionType === 'Pending',
+              'bg-blue-500': log.actionType === 'Received',
               'bg-green-500': log.actionType === 'Resolved'
             }"
           ></span>
           <span class="text-lg font-medium text-gray-700">
-            Assigned By: {{ log.actionBy }}
-          </span>
-          <span
-            class="text-lg font-semibold capitalize"
-            [ngClass]="{
-              'text-yellow-600': log.actionType === 'Pending',
-              'text-green-600': log.actionType === 'Resolved'
-            }"
-          >
-            {{ log.actionType }}
+            {{
+              log.actionType === "Resolved" ? "Resolved By:" : "Received By:"
+            }}
+            {{ log.actionBy }}
           </span>
         </div>
         <span class="text-lg text-gray-500">
@@ -165,7 +161,7 @@
         <div class="flex items-center gap-3">
           <span class="text-sm font-semibold text-gray-600">
             {{
-              log.actionType === "Resolved" ? "Resolved By:" : "Assigned By:"
+              log.actionType === "Resolved" ? "Resolved By:" : "Received By:"
             }}
           </span>
           <span class="text-sm text-gray-700">{{ log.actionBy }}</span>
@@ -175,7 +171,7 @@
           <span
             class="ml-2 px-2 py-1 rounded-full text-xs font-medium capitalize"
             [ngClass]="{
-              'bg-yellow-100 text-yellow-800': log.actionType === 'Pending',
+              'bg-blue-100 text-blue-800': log.actionType === 'Received',
               'bg-green-100 text-green-800': log.actionType === 'Resolved'
             }"
           >
@@ -198,45 +194,27 @@
     </div>
   </div>
 
+  <!-- Receive Button Section - Show when status is Pending (0) -->
   <div
-    *ngIf="!report?.activityLogs?.length"
+    *ngIf="showReceiveButton && !report?.activityLogs?.length"
     class="flex flex-col items-center justify-center gap-4 mt-6"
   >
-    <!-- Textarea Section -->
-    <div class="w-full max-w-2xl space-y-2">
-      <label class="block text-sm font-medium text-gray-700 text-left">
-        Remarks<span class="text-red-500">*</span>
-      </label>
-      <textarea
-        [(ngModel)]="remarks"
-        rows="3"
-        class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-        placeholder="Enter your remarks"
-      ></textarea>
-    </div>
-
-    <!-- Buttons Container -->
-    <div class="flex justify-center w-full max-w-2xl space-x-3">
+    <!-- Receive Button -->
+    <div class="flex justify-center w-full max-w-2xl">
       <button
-        (click)="onResolve()"
-        class="border border-[#21C458] bg-white text-[#21C458] px-4 py-2 rounded transition-colors"
+        (click)="openReceiveModal()"
+        class="bg-[#0083CB] text-white px-6 py-2 rounded hover:bg-[#0069a3] transition-colors"
       >
-        Resolve
-      </button>
-      <button
-        (click)="onAssign()"
-        class="bg-[#0083CB] text-white px-4 py-2 rounded hover:bg-[#0069a3] transition-colors"
-      >
-        Assign
+        Receive
       </button>
     </div>
   </div>
-  <!-- Take Action Form (conditionally rendered) -->
-  <div *ngIf="showTakeAction" class="border border-[#0077C8] rounded-md mt-6">
+  <!-- Resolve Form - Show when status is Received (1) and assignedTo matches username -->
+  <div *ngIf="showResolveForm" class="border border-[#0077C8] rounded-md mt-6">
     <div
       class="bg-[#F9FAFB] p-4 border-b border-gray-200 rounded-t-md flex justify-between items-center"
     >
-      <h3 class="text-base font-semibold text-gray-800">Take Action</h3>
+      <h3 class="text-base font-semibold text-gray-800">Resolve Report</h3>
       <button (click)="toggleForm()" class="text-sm text-[#0077C8]">
         <svg
           class="w-5 h-5 transform"
@@ -304,12 +282,27 @@
     class="relative w-full max-w-4xl max-h-[70vh] bg-white rounded-lg overflow-hidden"
     (click)="$event.stopPropagation()"
   >
-    <button
-      (click)="closePreview()"
-      class="absolute top-3 right-3 z-50 text-gray-600 hover:text-gray-900 bg-white rounded-full w-8 h-8 flex items-center justify-center shadow-md transition-colors"
-    >
-      <span class="text-xl font-bold">&times;</span>
-    </button>
+    <!-- Action Buttons -->
+    <div class="absolute top-3 right-3 z-50 flex gap-2">
+      <!-- Download Button -->
+      <button
+        (click)="downloadDocument()"
+        class="text-gray-600 hover:text-gray-900 bg-white rounded-full w-8 h-8 flex items-center justify-center shadow-md transition-colors"
+        pTooltip="Download"
+        tooltipPosition="bottom"
+      >
+        <i class="pi pi-download text-sm"></i>
+      </button>
+      <!-- Close Button -->
+      <button
+        (click)="closePreview()"
+        class="text-gray-600 hover:text-gray-900 bg-white rounded-full w-8 h-8 flex items-center justify-center shadow-md transition-colors"
+        pTooltip="Close"
+        tooltipPosition="bottom"
+      >
+        <span class="text-xl font-bold">&times;</span>
+      </button>
+    </div>
 
     <div class="h-full flex items-center justify-center p-4">
       <img
@@ -320,3 +313,10 @@
     </div>
   </div>
 </div>
+
+<!-- Receive Report Modal -->
+<app-receive-report-modal
+  [(visible)]="showReceiveModal"
+  [reportId]="report?.complainRefNo"
+  (onReceive)="handleReceive($event)"
+></app-receive-report-modal>

@@ -1,12 +1,12 @@
 .status {
-  &-initiated {
-    background-color: #e8e5ff;
-    color: #5b46ff;
-  }
-
   &-pending {
     background-color: #fff0e5;
     color: #dc5800;
+  }
+
+  &-received {
+    background-color: #e8e5ff;
+    color: #5b46ff;
   }
 
   &-resolved {
