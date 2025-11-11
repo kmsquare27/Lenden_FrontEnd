@@ -1,0 +1,332 @@
+<div class="card">
+  <div class="card-title flex justify-between items-center">
+    <p class="text-2xl text-[#1E293B] font-inter">{{ pageTitle }}</p>
+  </div>
+
+  <div class="flex justify-end items-center my-3">
+    <div class="flex gap-2 items-center">
+      <button
+        pButton
+        class="p-button-sm text-white"
+        style="
+          background-color: #1e3a8a;
+          border-color: #1e3a8a;
+          font-family: 'DM Sans', sans-serif;
+        "
+        (click)="op.toggle($event)"
+      >
+        <i class="pi pi-filter mr-2"></i>
+        <span>Filter</span>
+      </button>
+      <button
+        pButton
+        class="p-button-sm bg-white hover:bg-gray-50 text-gray-700"
+        style="
+          border: 1px solid #cbd5e1;
+          background: #ffffff;
+          font-family: 'DM Sans', sans-serif;
+        "
+        (click)="export()"
+      >
+        <img
+          src="assets/images/svg/cloud.svg"
+          alt="Export"
+          class="mr-2"
+          style="width: 14px; height: 14px"
+        />
+        <span class="text-[#64748B]">Export</span>
+      </button>
+    </div>
+  </div>
+
+  <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
+    <ng-template pTemplate>
+      <div class="col-12 form-container">
+        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
+          <!-- STR ID Search -->
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <label class="block mb-2">STR ID</label>
+            <div class="relative flex">
+              <input
+                pInputText
+                type="text"
+                class="p-inputtext-sm flex-1"
+                [(ngModel)]="strIdSearch"
+                (input)="onStrIdInput()"
+                placeholder="Search by STR ID"
+              />
+              <button
+                pButton
+                *ngIf="strIdSearch"
+                type="button"
+                (click)="clearStrIdSearch()"
+                class="p-button-plain p-button-text p-button-sm ml-1"
+                icon="pi pi-times"
+              ></button>
+            </div>
+          </div>
+
+          <!-- Transaction ID Search -->
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <label class="block mb-2">Transaction ID</label>
+            <div class="relative flex">
+              <input
+                pInputText
+                type="text"
+                class="p-inputtext-sm flex-1"
+                [(ngModel)]="transactionIdSearch"
+                (input)="onTransactionIdInput()"
+                placeholder="Search by Transaction ID"
+              />
+              <button
+                pButton
+                *ngIf="transactionIdSearch"
+                type="button"
+                (click)="clearTransactionIdSearch()"
+                class="p-button-plain p-button-text p-button-sm ml-1"
+                icon="pi pi-times"
+              ></button>
+            </div>
+          </div>
+
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <label htmlFor="userIdentity" class="block mb-2"
+              >User Identity</label
+            >
+            <input
+              type="text"
+              pInputText
+              id="userIdentity"
+              placeholder="Enter User Identity"
+              [(ngModel)]="queryModel.userIdentity"
+              class="w-full"
+            />
+          </div>
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <label htmlFor="userType" class="block mb-2">User Type</label>
+            <p-dropdown
+              [options]="userTypeOptions"
+              [(ngModel)]="selectedUserType"
+              placeholder="Select User Type"
+              optionLabel="name"
+              [style]="{ width: '100%' }"
+              [showClear]="true"
+            ></p-dropdown>
+          </div>
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="col">
+                <label htmlFor="fromDate" class="block mb-2">From Date</label>
+                <app-custom-calendar
+                  [queryModel]="queryModel"
+                  calendarType="from"
+                ></app-custom-calendar>
+              </div>
+              <div class="col">
+                <label htmlFor="toDate" class="block mb-2">To Date</label>
+                <app-custom-calendar
+                  [queryModel]="queryModel"
+                  calendarType="to"
+                ></app-custom-calendar>
+              </div>
+            </div>
+          </div>
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <label htmlFor="status" class="block mb-2">Status</label>
+            <p-dropdown
+              [options]="statusOptions"
+              [(ngModel)]="selectedStatus"
+              placeholder="Select Status"
+              optionLabel="name"
+              [style]="{ width: '100%' }"
+              [showClear]="true"
+            ></p-dropdown>
+          </div>
+          <div
+            class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 flex justify-end gap-2"
+          >
+            <button
+              class="btn btn-outline-secondary"
+              (click)="onReset(op, $event)"
+            >
+              Reset
+            </button>
+            <button class="btn btn-primary" (click)="onFilter(op, $event)">
+              Apply
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-overlayPanel>
+
+  <p-table
+    [value]="isLoading ? [] : filteredSTRReports"
+    [lazy]="true"
+    [lazyLoadOnInit]="false"
+    [loading]="isLoading"
+    [showLoader]="false"
+    (onLazyLoad)="loadSTRReportsLazy($event)"
+    [rows]="rows"
+    [totalRecords]="totalRecords"
+    [paginator]="true"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    [scrollable]="true"
+    scrollHeight="flex"
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+  >
+    <ng-template pTemplate="header">
+      <tr class="bg-[#EEF2FB]">
+        <th>SI</th>
+        <th>STR ID</th>
+        <th>User Identity</th>
+        <th>User Type</th>
+        <th>Transaction Ref No</th>
+        <th>Report Type</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Elapsed Time</th>
+        <th>Created Date</th>
+        <th>Action</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-report let-i="rowIndex">
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td class="min-w-[150px]">
+          <span
+            [appTruncateCopy]="report.complainRefNo"
+            [truncateLength]="30"
+          ></span>
+        </td>
+        <td class="min-w-[120px]">
+          <span
+            [appTruncateCopy]="report.userIdentity"
+            [truncateLength]="28"
+          ></span>
+        </td>
+        <td class="min-w-[100px]">
+          {{ getUserTypeLabel(report.userType) }}
+        </td>
+        <td class="min-w-[150px]">
+          <span
+            [appTruncateCopy]="report.transactionRefNo"
+            [truncateLength]="30"
+          ></span>
+        </td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text
+            [text]="report.reportType || report.reportType"
+            [maxLength]="20"
+          ></app-tooltip-text>
+        </td>
+        <td class="min-w-[80px] text-center">
+          <app-remarks-display
+            [remarks]="report.complainDetails"
+            icon="pi pi-info-circle"
+          ></app-remarks-display>
+        </td>
+        <td class="min-w-[120px]">
+          <span
+            class="inline-block px-3 py-1 rounded-full text-sm font-medium"
+            [ngClass]="getStatusClass(report.complainStatus)"
+          >
+            {{ getStatusText(report.complainStatus) }}
+          </span>
+        </td>
+        <td class="min-w-[150px]">
+          {{ getElapsedTimeDisplay(report.createdDate) }}
+        </td>
+        <td class="min-w-[135px]">
+          <app-date-time-display
+            [date]="report.createdDate"
+          ></app-date-time-display>
+        </td>
+        <td class="min-w-[120px] text-center">
+          <div class="flex items-center justify-center gap-2">
+            <!-- View Details Button - Always visible -->
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-eye"
+              class="p-button-rounded p-button-outlined p-button-secondary"
+              pTooltip="View Details"
+              tooltipPosition="top"
+              (click)="viewSTRReportDetails(report)"
+            ></button>
+            <!-- Receive Button - Only show for Pending status (0) -->
+            <button
+              *ngIf="report.complainStatus === 0"
+              pButton
+              pRipple
+              type="button"
+              class="p-button-rounded p-button-outlined p-button-secondary receive-btn"
+              pTooltip="Receive Report"
+              tooltipPosition="top"
+              (click)="openReceiveModal(report)"
+            >
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M1.28285 2.99316C0.579547 2.99316 0 3.57271 0 4.27601V10.717C0 11.4203 0.579547 11.9998 1.28285 11.9998H10.6904C11.3937 11.9998 11.9733 11.4203 11.9733 10.717V4.27601C11.9733 3.49823 11.7386 2.99316 11.118 2.99316H9.40757C9.17141 2.99316 8.97995 3.18462 8.97995 3.42078C8.97995 3.65695 9.17141 3.8484 9.40757 3.8484H10.9852L6.46854 7.82891C6.16334 8.09792 5.80993 8.09792 5.50473 7.82891L1.0632 3.91438C1.12764 3.87628 1.19919 3.8484 1.28285 3.8484H2.5657C2.80187 3.8484 2.99332 3.65695 2.99332 3.42078C2.99332 3.18462 2.80187 2.99316 2.5657 2.99316H1.28285Z"
+                  fill="#1E3A8A"
+                />
+                <path
+                  d="M5.98596 0C5.74979 0 5.55834 0.191453 5.55834 0.427617V4.17344L4.58702 3.14115C4.39813 2.95468 4.1596 2.96749 3.98234 3.12276C3.8102 3.28462 3.80197 3.55542 3.96397 3.72744L5.67443 5.54481C5.84331 5.72437 6.12861 5.72437 6.29748 5.54481L8.00796 3.72744C8.16995 3.55542 8.16171 3.28462 7.98957 3.12276C7.81754 2.96077 7.54675 2.969 7.38489 3.14115L6.41358 4.17344V0.427617C6.41358 0.191453 6.22213 0 5.98596 0Z"
+                  fill="#1E3A8A"
+                />
+              </svg>
+            </button>
+
+            <!-- Invisible placeholder button to maintain alignment when receive button is hidden -->
+            <div
+              *ngIf="report.complainStatus !== 0"
+              class="w-12 h-12 mr-2"
+            ></div>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Loading template -->
+    <ng-template pTemplate="loadingbody">
+      <tr *ngFor="let i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]">
+        <td *ngFor="let j of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]">
+          <div class="animate-pulse bg-gray-200 h-6 rounded"></div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <!-- Empty state template -->
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="11">
+          <app-empty-state
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-exclamation-triangle"
+            emptyTitle="No STR Reports Found"
+            emptyMessage="There are currently no STR reports to display. Reports will appear here once they are generated."
+          >
+          </app-empty-state>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <!-- Receive Report Modal -->
+  <app-receive-report-modal
+    [(visible)]="showReceiveModal"
+    [reportId]="selectedReportId"
+    (onReceive)="handleReceive($event)"
+  ></app-receive-report-modal>
+</div>
