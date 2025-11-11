@@ -23,6 +23,7 @@ import { format } from 'date-fns';
 import {
   USER_TYPE_LIST,
   UserType,
+  formatNumberWithFourDecimals,
 } from 'src/app/shared/common/common.constant';
 
 @Component({
@@ -386,6 +387,8 @@ export class STRReportComponent implements OnInit, OnDestroy {
         return '';
     }
   }
+
+  formatAmount = formatNumberWithFourDecimals;
 
   getElapsedTimeDisplay(createdDate: string | Date): string {
     const created = new Date(createdDate);
