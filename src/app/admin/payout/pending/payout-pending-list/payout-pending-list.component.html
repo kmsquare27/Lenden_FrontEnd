@@ -1,7 +1,7 @@
 <div class="card p-3 pb-0 mb-0">
   <section class="user-list-header flex justify-between items-center mb-2">
     <div class="user-list-header__title text-left text-xl">
-      <h3>Merchant Payout Requests Pending Approval</h3>
+      <h3>Merchant Refund Requests Pending Approval</h3>
     </div>
     <div class="user-list-header__action text-right">
       <button pButton icon="pi pi-filter" label="Filter"
@@ -24,7 +24,7 @@
         <th>Trx Ref.</th>
         <th>From A/C</th>
         <th>To A/C</th>
-        <th>Merchant Name</th>
+        <!-- <th>Merchant Name</th> -->
         <th>Initiator</th>
         <th>Purpose</th>
         <th class="text-right">Amount</th>
@@ -38,7 +38,7 @@
         <th>User Identity</th>
         <th>Status</th>
         <th>Remarks</th>
-        <th class="text-center">Action</th>
+  <th class="text-center" alignFrozen="right" pFrozenColumn>Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
@@ -53,9 +53,9 @@
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
         </td>
-        <td class="min-w-[150px]">
+        <!-- <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.merchantName" [maxLength]="28"></app-tooltip-text>
-        </td>
+        </td> -->
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.portalIdentity" [maxLength]="28"></app-tooltip-text>
         </td>
@@ -63,7 +63,7 @@
           <app-tooltip-text [text]="request?.purposeList" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount) }}</td>
-        <td class="min-w-[150px]">
+        <td class="min-w-[200px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
@@ -104,7 +104,7 @@
             [src]="request.uploadedDocuments ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'"
           ></p-image>
         </td> -->
-        <td class="min-w-[150px]">
+        <td class="min-w-[150px]" alignFrozen="right" pFrozenColumn>
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check"
               pTooltip="Approve or Reject" tooltipPosition="top"
@@ -174,10 +174,20 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Reject" class="p-button-danger" (click)="onReject()"
-        [disabled]="!remarks.trim()"></button>
-      <button pButton label="Approve" class="p-button-success" (click)="onApprove()"
-        [disabled]="!remarks.trim()"></button>
+      <button
+        pButton
+        label="Reject"
+        class="p-button-danger p-button-sm"
+        (click)="onReject()"
+        [disabled]="!remarks.trim()"
+      ></button>
+      <button
+        pButton
+        label="Approve"
+        class="p-button-primary p-button-sm"
+        (click)="onApprove()"
+        [disabled]="!remarks.trim()"
+      ></button>
     </div>
   </ng-template>
 </p-dialog>
