@@ -7,7 +7,6 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { IEmoneyRequestFilter } from 'src/app/admin/emoney/emoney.model';
-import { EmoneyService } from 'src/app/admin/emoney/emoney.service';
 import { PayoutService } from '../payout.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
