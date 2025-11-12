@@ -43,7 +43,7 @@
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-asset>
-                  <tr>
+                  <tr [ngClass]="{'font-weight-bold': isHeaderRow(asset)}">
                     <td>{{ asset.row[0] }}</td>
                     <td>{{ asset.row[1] }}</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(asset.row[3]) }}</td>
@@ -106,7 +106,7 @@
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-liability>
-                  <tr>
+                  <tr [ngClass]="{'font-weight-bold': isHeaderRow(liability)}">
                     <td>{{ liability.row[0] }}</td>
                     <td>{{ liability.row[1] }}</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(liability.row[3]) }}</td>
