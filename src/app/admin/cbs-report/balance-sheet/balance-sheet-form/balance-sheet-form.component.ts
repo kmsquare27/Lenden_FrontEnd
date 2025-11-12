@@ -93,11 +93,13 @@ export class BalanceSheetFormComponent implements OnInit {
       'Balance Type',
       'GL Code',
       'Name',
+      'Type',
       'Balance',
       '',
       'Balance Type',
       'GL Code',
       'Name',
+      'Type',
       'Balance',
     ]);
 
@@ -122,18 +124,22 @@ export class BalanceSheetFormComponent implements OnInit {
       const isAssetHeader = assetRow[4] === 'Header';
       const isLiabilityHeader = liabilityRow[4] === 'Header';
 
-      const assetName = assetRow[1] ? (isAssetHeader ? `${assetRow[1]} (Header)` : assetRow[1]) : '';
-      const liabilityName = liabilityRow[1] ? (isLiabilityHeader ? `${liabilityRow[1]} (Header)` : liabilityRow[1]) : '';
+      const assetName = assetRow[1] || '';
+      const liabilityName = liabilityRow[1] || '';
+      const assetAccountType = assetRow[4] || '';
+      const liabilityAccountType = liabilityRow[4] || '';
 
       excelData.push([
         assetRow[2] || '',
         assetRow[0] || '',
         assetName,
+        assetAccountType,
         assetBalance,
         '||', // Separator
         liabilityRow[2] || '',
         liabilityRow[0] || '',
         liabilityName,
+        liabilityAccountType,
         liabilityBalance
         // '||', // Separator
         // expenseRow[2] || '',
@@ -172,9 +178,11 @@ export class BalanceSheetFormComponent implements OnInit {
       'Asset Total',
       '',
       '',
+      '',
       totalAsset,
       '',
       'Liability Total',
+      '',
       '',
       '',
       totalLiability
@@ -217,27 +225,29 @@ export class BalanceSheetFormComponent implements OnInit {
     const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
 
     const colWidths = [
-      { wch: 20 },
-      { wch: 15 },
-      { wch: 30 },
-      { wch: 15 },
-      { wch: 5 },
-      { wch: 20 },
-      { wch: 15 },
-      { wch: 30 },
-      { wch: 15 },
+      { wch: 20 },  // Balance Type
+      { wch: 15 },  // GL Code
+      { wch: 30 },  // Name
+      { wch: 15 },  // Type
+      { wch: 15 },  // Balance
+      { wch: 5 },   // Separator
+      { wch: 20 },  // Balance Type
+      { wch: 15 },  // GL Code
+      { wch: 30 },  // Name
+      { wch: 15 },  // Type
+      { wch: 15 },  // Balance
     ];
     ws['!cols'] = colWidths;
 
     const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
     for (let rowIdx = 1; rowIdx <= range.e.r; rowIdx++) {
-      const leftBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 3 });
+      const leftBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 4 });
       if (ws[leftBalanceCell]) {
         ws[leftBalanceCell].z = '#,##0.00';
         ws[leftBalanceCell].t = 'n';
       }
 
-      const rightBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 8 });
+      const rightBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 10 });
       if (ws[rightBalanceCell]) {
         ws[rightBalanceCell].z = '#,##0.00';
         ws[rightBalanceCell].t = 'n';

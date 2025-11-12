@@ -39,6 +39,7 @@
                   <tr>
                     <th>GL Code</th>
                     <th>Name</th>
+                    <th>Type</th>
                     <th class="text-center">Balance</th>
                   </tr>
                 </ng-template>
@@ -46,12 +47,13 @@
                   <tr [ngClass]="{'font-weight-bold': isHeaderRow(asset)}">
                     <td>{{ asset.row[0] }}</td>
                     <td>{{ asset.row[1] }}</td>
+                    <td>{{ asset.row[4] }}</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(asset.row[3]) }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr class="total-row">
-                    <td colspan="2">Total Assets</td>
+                    <td colspan="3">Total Assets</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(totalAsset) }}</td>
                   </tr>
                 </ng-template>
@@ -102,6 +104,7 @@
                   <tr>
                     <th>GL Code</th>
                     <th>Name</th>
+                    <th>Type</th>
                     <th>Balance</th>
                   </tr>
                 </ng-template>
@@ -109,12 +112,13 @@
                   <tr [ngClass]="{'font-weight-bold': isHeaderRow(liability)}">
                     <td>{{ liability.row[0] }}</td>
                     <td>{{ liability.row[1] }}</td>
+                    <td>{{ liability.row[4] }}</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(liability.row[3]) }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr class="total-row">
-                    <td colspan="2">Total Liabilities</td>
+                    <td colspan="3">Total Liabilities</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(totalLiability) }}</td>
                   </tr>
                   <!--                <tr class="total-row">-->
