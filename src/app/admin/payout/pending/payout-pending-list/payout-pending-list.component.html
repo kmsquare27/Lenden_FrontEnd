@@ -152,23 +152,28 @@
   styleClass="kyc-status-dialog" [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
   [closeOnEscape]="true" [dismissableMask]="true">
   <div class="p-fluid">
-    <div class="request-info mb-2 border-round surface-ground">
-      <div class="grid">
-        <div class="col-12 md:col-6">
-          <label class="font-semibold block mb-1">Transaction Ref</label>
-          <span>{{ selectedRequest?.tnxRefNo }}</span>
+    <div class="request-info mb-2 border-round surface-ground bg-gray-50 p-3 rounded">
+      <div class="grid gap-2">
+        <div class="col-12">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Ref</span>
+              <span class="font-bold">{{ selectedRequest?.tnxRefNo }}</span>
+            </div>
         </div>
-        <div class="col-12 md:col-6">
-          <label class="font-semibold block mb-1">Amount</label>
-          <span>{{ selectedRequest?.amount }}</span>
+        <div class="col-12">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
+              <span class="text-2xl font-bold text-green-600">{{ formatNumberWithFourDecimals(selectedRequest?.amount) }}</span>
+            </div>
         </div>
       </div>
     </div>
 
     <div class="field">
-      <label for="remarks" class="font-medium required-field">Remarks</label>
+      <label for="remarks" class="font-medium required-field">Remarks <span class="text-red-500">*</span></label>
       <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
-        placeholder="Please enter your remarks here..." class="w-full"></textarea>
+        placeholder="Please enter your remarks here..." class="w-full" maxlength="300"></textarea>
+      <small class="text-gray-500">{{remarks.length}} / 300</small>
     </div>
   </div>
 
