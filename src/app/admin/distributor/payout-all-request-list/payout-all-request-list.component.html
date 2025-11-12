@@ -29,23 +29,23 @@
         <th>SL</th>
         <th>Trx Ref.</th>
         <th>From A/C</th>
-        <th>To A/C</th>
+        <!-- <th>To A/C</th> -->
         <!-- <th>Distributor Name</th> -->
-        <th>Initiator</th>
-        <th>Checker</th>
-        <th>Approver</th>
+        <!-- <th>Initiator</th> -->
+        <!-- <th>Checker</th> -->
+        <!-- <th>Approver</th> -->
         <th class="text-right">Amount</th>
         <th>Bank</th>
         <th>Branch</th>
         <th>A/C Name</th>
         <th>Routing No.</th>
-        <th>Withdrawal Date</th>
-        <th>Transaction No.</th>
-        <th>Reference No.</th>
-        <th>Approved Date</th>
+        <!-- <th>Withdrawal Date</th> -->
+        <!-- <th>Transaction No.</th>
+        <th>Reference No.</th> -->
+        <th>Request Date</th>
         <th>User Identity</th>
         <th>Status</th>
-        <th>Comments (Approver)</th>
+        <!-- <th>Comments (Approver)</th> -->
         <th>Remarks</th>
         <th class="text-center" alignFrozen="right" pFrozenColumn>Action</th>
       </tr>
@@ -55,27 +55,27 @@
         <td>{{ i + 1 }}</td>
         <td class="min-w-[150px]"><span [appTruncateCopy]="request?.tnxRefNo" [truncateLength]="30"></span></td>
         <td class="min-w-[150px]"><span [appTruncateCopy]="request?.fromAccountNumber" [truncateLength]="30"></span></td>
-        <td class="min-w-[150px]"><span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span></td>
+        <!-- <td class="min-w-[150px]"><span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span></td> -->
         <!-- <td class="min-w-[150px]"><app-tooltip-text [text]="request?.userName" [maxLength]="28"></app-tooltip-text></td> -->
-        <td class="min-w-[150px]"><app-tooltip-text [text]="request?.portalIdentity" [maxLength]="28"></app-tooltip-text></td>
-        <td class="min-w-[150px]"><app-tooltip-text [text]="request?.approvedBy" [maxLength]="28"></app-tooltip-text></td>
-        <td class="min-w-[150px]"><app-tooltip-text [text]="request?.approvedBy" [maxLength]="28"></app-tooltip-text></td>
+        <!-- <td class="min-w-[150px]"><app-tooltip-text [text]="request?.portalIdentity" [maxLength]="28"></app-tooltip-text></td> -->
+        <!-- <td class="min-w-[150px]"><app-tooltip-text [text]="request?.approvedBy" [maxLength]="28"></app-tooltip-text></td> -->
+        <!-- <td class="min-w-[150px]"><app-tooltip-text [text]="request?.approvedBy" [maxLength]="28"></app-tooltip-text></td> -->
         <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount) }}</td>
         <td class="min-w-[200px]"><app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text></td>
         <td class="min-w-[150px]"><app-tooltip-text [text]="request?.branchName" [maxLength]="28"></app-tooltip-text></td>
         <td class="min-w-[150px]"><app-tooltip-text [text]="request?.accountName" [maxLength]="28"></app-tooltip-text></td>
         <td class="min-w-[150px]"><app-tooltip-text [text]="request?.routingNumber" [maxLength]="28"></app-tooltip-text></td>
-        <td class="min-w-[150px]"><app-date-time-display [date]="request?.withdrawalDate"></app-date-time-display></td>
-        <td class="min-w-[150px]"><app-tooltip-text [text]="request?.transactionNumber" [maxLength]="28"></app-tooltip-text></td>
-        <td class="min-w-[150px]"><app-tooltip-text [text]="request?.referenceNo" [maxLength]="28"></app-tooltip-text></td>
-        <td class="min-w-[150px]"><app-date-time-display [date]="request?.approvedDate"></app-date-time-display></td>
+        <!-- <td class="min-w-[150px]"><app-date-time-display [date]="request?.withdrawalDate"></app-date-time-display></td> -->
+        <!-- <td class="min-w-[150px]"><app-tooltip-text [text]="request?.transactionNumber" [maxLength]="28"></app-tooltip-text></td>
+        <td class="min-w-[150px]"><app-tooltip-text [text]="request?.referenceNo" [maxLength]="28"></app-tooltip-text></td> -->
+        <td class="min-w-[150px]"><app-date-time-display [date]="request?.createdDate"></app-date-time-display></td>
         <td class="min-w-[150px]"><app-tooltip-text [text]="request?.userIdentity" [maxLength]="28"></app-tooltip-text></td>
         <td class="min-w-[150px]">
           <span [ngClass]="getEmoneyStatusClass(request.status)" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
             {{ getEmoneyStatus(request.status) }}
           </span>
         </td>
-        <td class="min-w-[70px]"><app-remarks-display [remarks]="request?.checkerComments"></app-remarks-display></td>
+        <!-- <td class="min-w-[70px]"><app-remarks-display [remarks]="request?.checkerComments"></app-remarks-display></td> -->
         <td class="min-w-[70px]"><app-remarks-display [remarks]="request?.remarks"></app-remarks-display></td>
         <td class="min-w-[150px]" alignFrozen="right" pFrozenColumn>
           <div class="flex justify-center items-center gap-2">
@@ -91,7 +91,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -100,7 +100,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="22">
+        <td colspan="13">
           <app-empty-state
             [isLoading]="false"
             [isEmpty]="true"

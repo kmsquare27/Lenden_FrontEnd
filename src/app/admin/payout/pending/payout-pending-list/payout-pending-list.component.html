@@ -23,22 +23,22 @@
         <th>SL</th>
         <th>Trx Ref.</th>
         <th>From A/C</th>
-        <th>To A/C</th>
+        <!-- <th>To A/C</th> -->
         <!-- <th>Merchant Name</th> -->
-        <th>Initiator</th>
-        <th>Purpose</th>
+        <!-- <th>Initiator</th> -->
+        <!-- <th>Purpose</th> -->
         <th class="text-right">Amount</th>
         <th>Bank</th>
         <th>Branch</th>
         <th>A/C Name</th>
         <th>Routing No.</th>
-        <th>Deposit Date</th>
-        <th>Checker</th>
-        <th>Approved Date</th>
+        <th>Request Date</th>
+        <!-- <th>Checker</th> -->
+        <!-- <th>Approved Date</th> -->
         <th>User Identity</th>
         <th>Status</th>
         <th>Remarks</th>
-  <th class="text-center" alignFrozen="right" pFrozenColumn>Action</th>
+        <th class="text-center" alignFrozen="right" pFrozenColumn>Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
@@ -50,18 +50,18 @@
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="request?.fromAccountNumber" [truncateLength]="30"></span>
         </td>
-        <td class="min-w-[150px]">
+        <!-- <td class="min-w-[150px]">
           <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
-        </td>
+        </td> -->
         <!-- <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.merchantName" [maxLength]="28"></app-tooltip-text>
         </td> -->
-        <td class="min-w-[150px]">
+        <!-- <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.portalIdentity" [maxLength]="28"></app-tooltip-text>
-        </td>
-        <td class="min-w-[150px]">
+        </td> -->
+        <!-- <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.purposeList" [maxLength]="28"></app-tooltip-text>
-        </td>
+        </td> -->
         <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount) }}</td>
         <td class="min-w-[200px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
@@ -76,14 +76,14 @@
           <app-tooltip-text [text]="request?.routingNumber" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[120px]">
-          <app-date-time-display [date]="request?.depositeDate"></app-date-time-display>
+          <app-date-time-display [date]="request?.createdDate"></app-date-time-display>
         </td>
-        <td class="min-w-[150px]">
+        <!-- <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.updatedBy" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
           <app-date-time-display [date]="request?.approvedDate"></app-date-time-display>
-        </td>
+        </td> -->
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.userIdentity" [maxLength]="28"></app-tooltip-text>
         </td>
@@ -96,14 +96,6 @@
         <td class="min-w-[70px]">
           <app-remarks-display [remarks]="request?.remarks"></app-remarks-display>
         </td>
-        <!-- <td>
-          <p-image
-            [alt]="request.tnxRefNo"
-            [preview]="true"
-            [width]="'150'"
-            [src]="request.uploadedDocuments ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'"
-          ></p-image>
-        </td> -->
         <td class="min-w-[150px]" alignFrozen="right" pFrozenColumn>
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check"
@@ -123,7 +115,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -132,7 +124,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="19">
+        <td colspan="13">
           <app-empty-state
             [isLoading]="false"
             [isEmpty]="true"
