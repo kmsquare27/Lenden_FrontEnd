@@ -23,18 +23,12 @@
         <th>SL</th>
         <th>Trx Ref.</th>
         <th>From A/C</th>
-        <!-- <th>To A/C</th> -->
-        <!-- <th>Merchant Name</th> -->
-        <!-- <th>Initiator</th> -->
-        <!-- <th>Purpose</th> -->
         <th class="text-right">Amount</th>
         <th>Bank</th>
         <th>Branch</th>
         <th>A/C Name</th>
         <th>Routing No.</th>
         <th>Request Date</th>
-        <!-- <th>Checker</th> -->
-        <!-- <th>Approved Date</th> -->
         <th>User Identity</th>
         <th>Status</th>
         <th>Remarks</th>
@@ -50,18 +44,6 @@
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="request?.fromAccountNumber" [truncateLength]="30"></span>
         </td>
-        <!-- <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
-        </td> -->
-        <!-- <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.merchantName" [maxLength]="28"></app-tooltip-text>
-        </td> -->
-        <!-- <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.portalIdentity" [maxLength]="28"></app-tooltip-text>
-        </td> -->
-        <!-- <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.purposeList" [maxLength]="28"></app-tooltip-text>
-        </td> -->
         <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount) }}</td>
         <td class="min-w-[200px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
@@ -78,12 +60,6 @@
         <td class="min-w-[120px]">
           <app-date-time-display [date]="request?.createdDate"></app-date-time-display>
         </td>
-        <!-- <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.updatedBy" [maxLength]="28"></app-tooltip-text>
-        </td>
-        <td class="min-w-[150px]">
-          <app-date-time-display [date]="request?.approvedDate"></app-date-time-display>
-        </td> -->
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.userIdentity" [maxLength]="28"></app-tooltip-text>
         </td>
@@ -147,16 +123,16 @@
     <div class="request-info mb-2 border-round surface-ground bg-gray-50 p-3 rounded">
       <div class="grid gap-2">
         <div class="col-12">
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Ref</span>
-              <span class="font-bold">{{ selectedRequest?.tnxRefNo }}</span>
-            </div>
+          <div class="flex flex-col space-y-2">
+            <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Ref</span>
+            <span class="font-bold">{{ selectedRequest?.tnxRefNo }}</span>
+          </div>
         </div>
         <div class="col-12">
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
-              <span class="text-2xl font-bold text-green-600">{{ formatNumberWithFourDecimals(selectedRequest?.amount) }}</span>
-            </div>
+          <div class="flex flex-col space-y-2">
+            <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
+            <span class="text-2xl font-bold text-green-600">{{ formatNumberWithFourDecimals(selectedRequest?.amount) }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -195,28 +171,48 @@
     <div class="flex flex-col gap-2 w-full">
       <div class="flex flex-col w-full">
         <label htmlFor="bankName">Bank List</label>
-        <p-dropdown [options]="bankList" id="bankName" [(ngModel)]="queryModel.bankName" placeholder="Select Bank"
+        <p-dropdown [options]="bankList" id="bankName" [ngModel]="queryModel.bankName" (ngModelChange)="queryModel.bankName = $event" placeholder="Select Bank"
           [filter]="true" styleClass="w-full" optionLabel="label" optionValue="value" [showClear]="true"></p-dropdown>
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="userIdentity">User Identity</label>
-        <input pInputText placeholder="User Identity" id="userIdentity" type="text" maxlength="30"
+        <input pInputText placeholder="User Identity" id="userIdentity" maxlength="11"
           [ngModel]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event" pKeyFilter="int" />
       </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="amount">Amount</label>
+        <input pInputText placeholder="Amount" id="amount" maxlength="50"
+          [ngModel]="queryModel.amount" (ngModelChange)="queryModel.amount = $event" pKeyFilter="int" />
+      </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="fromAccount">From Account</label>
+        <input pInputText placeholder="From Account" id="fromAccount" maxlength="30"
+          [ngModel]="queryModel.fromAccountNumber" (ngModelChange)="queryModel.fromAccountNumber = $event" pKeyFilter="int" />
+      </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="routingNumber">Routing Number</label>
+        <input pInputText placeholder="Routing Number" id="routingNumber" maxlength="30"
+          [ngModel]="queryModel.routingNumber" (ngModelChange)="queryModel.routingNumber = $event" pKeyFilter="int" />
+      </div>
+      <div class="flex flex-col w-full">
+        <label htmlFor="tnxRefNo">Transaction Ref</label>
+        <input pInputText placeholder="Transaction Ref" id="tnxRefNo" type="text" maxlength="50"
+          [ngModel]="queryModel.tnxRefNo" (ngModelChange)="queryModel.tnxRefNo = $event" />
+      </div>
       <div class="flex gap-2 items-center w-full">
-        <div class="flex flex-col">
+        <div class="flex flex-col w-full">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [showIcon]="true" appendTo="body"
-            dateFormat="dd-mm-yy" [(ngModel)]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
+          <p-calendar [showIcon]="true" appendTo="body" [maxDate]="maxToDate"
+            dateFormat="dd-mm-yy" [ngModel]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
             <ng-template pTemplate="footer" styleClass="w-full">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>
           </p-calendar>
         </div>
-        <div class="flex flex-col">
+        <div class="flex flex-col w-full">
           <label htmlFor="toDate">To Date</label>
           <p-calendar [showIcon]="true" appendTo="body" styleClass="w-full" dateFormat="dd-mm-yy"
-            [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate" [minDate]="minToDate">
+            [ngModel]="queryModel.toDate" (ngModelChange)="queryModel.toDate = $event" [maxDate]="maxToDate" [minDate]="minToDate">
             <ng-template pTemplate="footer">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>
@@ -225,10 +221,10 @@
       </div>
       <div class="flex gap-2 justify-end items-center text-right">
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
-          (click)="onReset(op, $event)">
+          [disabled]="isFilterEmpty()" (click)="onReset(op, $event)">
         </button>
         <button pButton label="Apply" class="p-button-primary p-button-sm"
-          (click)="onFilter(op, $event)">
+          [disabled]="isFilterEmpty()" (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>
