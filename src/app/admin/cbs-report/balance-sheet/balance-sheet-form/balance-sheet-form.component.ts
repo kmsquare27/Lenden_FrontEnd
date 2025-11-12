@@ -60,7 +60,6 @@ export class BalanceSheetFormComponent implements OnInit {
     public router: Router,
     private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
-    private commonService: CommonService,
     private cbsReportService: CbsReportService,
     private datePipe: DatePipe
   ) {}
@@ -106,11 +105,11 @@ export class BalanceSheetFormComponent implements OnInit {
 
     for (let i = 0; i < maxRows; i++) {
       const assetRow =
-        i < assetData.length ? assetData[i].row : ['', '', '', ''];
+        i < assetData.length ? assetData[i].row : ['', '', '', '', ''];
       // const expenseRow =
       //   i < expenseData.length ? expenseData[i].row : ['', '', '', ''];
       const liabilityRow =
-        i < liabilityData.length ? liabilityData[i].row : ['', '', '', ''];
+        i < liabilityData.length ? liabilityData[i].row : ['', '', '', '', ''];
       // const incomeRow =
       //   i < incomeData.length ? incomeData[i].row : ['', '', '', ''];
 
@@ -119,15 +118,22 @@ export class BalanceSheetFormComponent implements OnInit {
       const liabilityBalance = liabilityRow[3] ? Number(liabilityRow[3]) : null;
       // const incomeBalance = incomeRow[3] ? Number(incomeRow[3]) : null;
 
+      // Check if rows are headers and append (Header) to name
+      const isAssetHeader = assetRow[4] === 'Header';
+      const isLiabilityHeader = liabilityRow[4] === 'Header';
+
+      const assetName = assetRow[1] ? (isAssetHeader ? `${assetRow[1]} (Header)` : assetRow[1]) : '';
+      const liabilityName = liabilityRow[1] ? (isLiabilityHeader ? `${liabilityRow[1]} (Header)` : liabilityRow[1]) : '';
+
       excelData.push([
         assetRow[2] || '',
         assetRow[0] || '',
-        assetRow[1] || '',
+        assetName,
         assetBalance,
         '||', // Separator
         liabilityRow[2] || '',
         liabilityRow[0] || '',
-        liabilityRow[1] || '',
+        liabilityName,
         liabilityBalance
         // '||', // Separator
         // expenseRow[2] || '',
@@ -255,7 +261,7 @@ export class BalanceSheetFormComponent implements OnInit {
     });
 
     this.cbsReportService
-      .getBalanceSheet(this.balanceSheetForm?.value)
+      .getFineractBalanceSheet(this.balanceSheetForm?.value)
       .subscribe({
         next: (res: any) => {
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
@@ -268,10 +274,7 @@ export class BalanceSheetFormComponent implements OnInit {
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          console.log(err);
         },
       });
   }
@@ -400,5 +403,10 @@ export class BalanceSheetFormComponent implements OnInit {
       firstCell === 'Liability Total' ||
       firstCell === 'Equity Total'
     );
+  }
+
+  isHeaderRow(rowData: any): boolean {
+    // Check if accounttype (index 4) is "Header"
+    return rowData.row[4] === 'Header';
   }
 }

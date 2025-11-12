@@ -28,6 +28,14 @@ export class CbsReportService {
     return this.http.get(api, { params });
   }
 
+  getFineractBalanceSheet(data: any): Observable<any> {
+    const params = new HttpParams().set('endDate', data.endDate);
+
+    const api = this.applicationConfigService.getEndpointFor('report/fineract/balance-sheet');
+
+    return this.http.get(api, { params });
+  }
+
   exportBalanceSheet(data: any) {
     const params = new HttpParams().set('endDate', data.endDate);
 
