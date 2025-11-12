@@ -74,6 +74,7 @@ export class CreatePayoutRequestComponent {
   ];
 
   bankInfo: string | null = null;
+  originalBankData: any = null; // Store original bank data
 
   constructor(
     private fb: FormBuilder,
@@ -104,14 +105,30 @@ export class CreatePayoutRequestComponent {
   onPayoutOtherBankToggle(): void {
     const isOtherBank =
       this.distributorPayoutForm.get('payoutOtherBank')?.value;
-    if (!isOtherBank) {
+
+    if (isOtherBank) {
+      // Switching to "other bank" mode - clear fields for manual input
       this.distributorPayoutForm.patchValue({
         bankName: '',
         branchName: '',
+        withdrawalBranchName: '',
         routingNumber: '',
         accountName: '',
         accountNumber: '',
       });
+    } else {
+      // Switching back to original bank - restore user's bank info
+      if (this.originalBankData) {
+        this.setBankData(this.originalBankData);
+      } else {
+        this.distributorPayoutForm.patchValue({
+          bankName: '',
+          branchName: '',
+          routingNumber: '',
+          accountName: '',
+          accountNumber: '',
+        });
+      }
     }
 
     // Trigger Angular change detection
@@ -216,6 +233,9 @@ export class CreatePayoutRequestComponent {
 
   setBankData(bank: any): void {
     if (bank) {
+      // Store original bank data for later use
+      this.originalBankData = bank;
+
       this.distributorPayoutForm.patchValue({
         bankName:
           bank.bankName +
@@ -233,6 +253,7 @@ export class CreatePayoutRequestComponent {
         // instituteCode: bank.instituteCode, // Uncomment if needed and the key exists
       });
     } else {
+      this.originalBankData = null;
       this.clearBankData();
     }
     this.logInvalidFields(this.distributorPayoutForm);
@@ -281,6 +302,7 @@ export class CreatePayoutRequestComponent {
 
   clearBankData(): void {
     this.bankInfo = null;
+    this.originalBankData = null; // Clear stored bank data
     this.distributorPayoutForm.patchValue({
       bankName: '',
       branchName: '',

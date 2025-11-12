@@ -150,11 +150,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
         : '';
     }
 
-    if (
-      this.queryModel.bankName ||
-      this.queryModel.userIdentity ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
+    if (!this.isFilterEmpty()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
@@ -163,11 +159,26 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
+    if (this.isFilterEmpty()) {
+      return; // prevent reset when all fields are empty
+    }
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, 10);
     this.getList();
     op.hide();
+  }
+
+  isFilterEmpty(): boolean {
+    return !(
+      this.queryModel.bankName ||
+      this.queryModel.userIdentity ||
+      this.queryModel.tnxRefNo ||
+      this.queryModel.fromAccountNumber ||
+      this.queryModel.routingNumber ||
+      this.queryModel.amount ||
+      (this.queryModel.fromDate && this.queryModel.toDate)
+    );
   }
 
   getEmoneyStatus(value: any) {

@@ -20,10 +20,6 @@
               <span class="text-base text-gray-900">{{ selectedRequest?.userName || '--' }}</span>
             </div>
 
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Reference</span>
-              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.tnxRefNo || '--' }}</span>
-            </div>
 
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Feature Code</span>
@@ -32,6 +28,11 @@
           </div>
 
           <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Reference</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.tnxRefNo || '--' }}</span>
+            </div>
+
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
               <span class="text-2xl font-bold text-green-600">{{ formatNumberWithFourDecimals(selectedRequest?.amount) }}</span>
@@ -43,11 +44,11 @@
                 {{ getEmoneyStatus(selectedRequest.status) }}
               </span>
             </div>
-
+<!--
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Portal Identity</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.portalIdentity || '--' }}</span>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
@@ -58,9 +59,27 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="space-y-4">
             <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Bank Name</span>
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Bank</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.bankName || '--' }}</span>
             </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Routing Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.routingNumber || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Institute Code</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.instituteCode || '--' }}</span>
+            </div>
+
+          </div>
+
+          <div class="space-y-4">
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">To Account Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.toAccountNumber || '--' }}</span>
+            </div> -->
 
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Branch Name</span>
@@ -70,28 +89,6 @@
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Account Name</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.accountName || '--' }}</span>
-            </div>
-
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Institute Code</span>
-              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.instituteCode || '--' }}</span>
-            </div>
-          </div>
-
-          <div class="space-y-4">
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Account Number</span>
-              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.fromAccountNumber || '--' }}</span>
-            </div>
-
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">To Account Number</span>
-              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.toAccountNumber || '--' }}</span>
-            </div>
-
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Routing Number</span>
-              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.routingNumber || '--' }}</span>
             </div>
           </div>
         </div>
@@ -103,24 +100,34 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="space-y-4">
             <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Account Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.fromAccountNumber || '--' }}</span>
+            </div>
+
+            <!-- <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Bank Name</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.fromBankName || '--' }}</span>
-            </div>
+            </div> -->
 
-            <div class="flex flex-col space-y-2">
+            <!-- <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Deposit Branch</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.depositBranchName || '--' }}</span>
-            </div>
+            </div> -->
 
-            <div class="flex flex-col space-y-2">
+            <!-- <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Deposit Date</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.depositeDate | date: 'MMM d, y, h:mm a' }}</span>
-            </div>
+            </div> -->
 
             <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Request Date</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.createdDate | date: 'MMM d, y, h:mm a' }}</span>
+            </div>
+
+            <!-- <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Number</span>
               <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.transactionNumber || '--' }}</span>
-            </div>
+            </div> -->
           </div>
 
           <div class="space-y-4">
@@ -134,10 +141,10 @@
               <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.requestId || '--' }}</span>
             </div>
 
-            <div class="flex flex-col space-y-2">
+            <!-- <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Reference Number</span>
               <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.referenceNo || '--' }}</span>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
@@ -219,10 +226,10 @@
               <span class="text-base text-gray-900">{{ selectedRequest?.checkerComments || '--' }}</span>
             </div> -->
 
-            <div class="flex flex-col space-y-2">
+            <!-- <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Purpose</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.purposeList || '--' }}</span>
-            </div>
+            </div> -->
           </div>
 
           <div class="space-y-4">
@@ -240,19 +247,6 @@
             </div>
 
             <!-- <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Updated By</span>
-              <span class="text-base text-gray-900">{{ selectedRequest?.updatedBy || '--' }}</span>
-            </div> -->
-
-            <!-- <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.updatedDate">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Updated Date</span>
-              <div class="flex flex-col items-start">
-                <span class="text-base text-gray-900">{{ selectedRequest?.updatedDate | date: 'MMM d, y' }}</span>
-                <span class="text-sm text-gray-700">{{ selectedRequest?.updatedDate | date: 'h:mm a' }}</span>
-              </div>
-            </div> -->
-
-            <!-- <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved By</span>
               <span class="text-base text-gray-900">{{ selectedRequest?.approvedBy || '--' }}</span>
             </div>
@@ -264,61 +258,10 @@
                 <span class="text-sm text-gray-700">{{ selectedRequest?.approvedDate | date: 'h:mm a' }}</span>
               </div>
             </div> -->
-            <!--
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Is Editable</span>
-              <span class="text-base text-gray-900">{{ selectedRequest?.isEditable ? 'Yes' : 'No' }}</span>
-            </div>
-
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Is Deleted</span>
-              <span class="text-base text-gray-900">{{ selectedRequest?.isDeleted ? 'Yes' : 'No' }}</span>
-            </div> -->
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Documents Section -->
-    <!-- <div class="mt-12">
-      <div class="border-t border-gray-200 pt-8">
-        <h4 class="text-xl font-semibold text-gray-800 mb-6">Uploaded Documents</h4>
-
-        <div *ngIf="selectedRequest?.uploadedDocumentList?.length" class="space-y-6">
-          <div *ngFor="let doc of selectedRequest.uploadedDocumentList"
-            class="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
-
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                  <i class="pi pi-file text-blue-600 text-lg"></i>
-                </div>
-                <div>
-                  <h5 class="font-medium text-gray-900">{{ doc.type }}</h5>
-                  <p class="text-sm text-gray-500">Document</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="space-y-4">
-              <div class="flex justify-center">
-                <p-image [src]="doc.path" [alt]="doc.type" width="250" [preview]="true">
-                </p-image>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div *ngIf="!selectedRequest?.uploadedDocumentList?.length"
-          class="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
-          <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i class="pi pi-file-excel text-gray-400 text-2xl"></i>
-          </div>
-          <h5 class="text-lg font-medium text-gray-600 mb-2">No Documents</h5>
-          <p class="text-gray-500">No documents have been uploaded for this request.</p>
-        </div>
-      </div>
-    </div> -->
 
     <!-- Action Buttons - Sticky Footer -->
     <div class="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 mt-8 py-2 flex justify-center space-x-4">

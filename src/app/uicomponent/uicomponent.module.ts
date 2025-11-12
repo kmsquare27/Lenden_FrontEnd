@@ -34,6 +34,7 @@ import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { MessagesModule } from 'primeng/messages';
 import { DividerModule } from 'primeng/divider';
+import { KeyFilterModule } from 'primeng/keyfilter';
 
 @NgModule({
   declarations: [],
@@ -69,7 +70,8 @@ import { DividerModule } from 'primeng/divider';
     DialogModule,
     TagModule,
     MessagesModule,
-    DividerModule
+    DividerModule,
+    KeyFilterModule
   ],
   exports: [
     InputTextModule,
@@ -104,7 +106,8 @@ import { DividerModule } from 'primeng/divider';
     DialogModule,
     TagModule,
     MessagesModule,
-    DividerModule
+    DividerModule,
+    KeyFilterModule
   ]
 })
 export class UIComponentModule { }

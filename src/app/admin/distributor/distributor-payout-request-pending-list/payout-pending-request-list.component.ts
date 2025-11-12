@@ -146,11 +146,7 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit, OnD
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (
-      this.queryModel.bankName ||
-      this.queryModel.userIdentity ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
+    if (!this.isFilterEmpty()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -159,11 +155,26 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit, OnD
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
+    if (this.isFilterEmpty()) {
+      return; // avoid unnecessary reset
+    }
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
+  }
+
+  isFilterEmpty(): boolean {
+    return !(
+      this.queryModel.bankName ||
+      this.queryModel.userIdentity ||
+      this.queryModel.tnxRefNo ||
+      this.queryModel.fromAccountNumber ||
+      this.queryModel.routingNumber ||
+      this.queryModel.amount ||
+      (this.queryModel.fromDate && this.queryModel.toDate)
+    );
   }
 
   closeCommentForm(op: OverlayPanel, event: any) {

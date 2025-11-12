@@ -12,4 +12,7 @@ export class IEmoneyRequestFilter extends QueryModel {
   toDate?: any | null;
   tnxRefNo?: string | any;
   toAccountNumber?: string | any;
+  fromAccountNumber?: string | any;
+  routingNumber?: string | any;
+  amount?: string | number | any;
 }

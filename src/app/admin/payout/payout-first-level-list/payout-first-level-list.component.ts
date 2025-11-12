@@ -168,11 +168,7 @@ export class PayoutFirstLevelListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (
-      this.queryModel.bankName ||
-      this.queryModel.userIdentity ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
+    if (!this.isFilterEmpty()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -181,11 +177,26 @@ export class PayoutFirstLevelListComponent implements OnInit, OnDestroy {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
+    if (this.isFilterEmpty()) {
+      return;
+    }
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
+  }
+
+  isFilterEmpty(): boolean {
+    return !(
+      this.queryModel.bankName ||
+      this.queryModel.userIdentity ||
+      this.queryModel.tnxRefNo ||
+      this.queryModel.fromAccountNumber ||
+      this.queryModel.routingNumber ||
+      this.queryModel.amount ||
+      (this.queryModel.fromDate && this.queryModel.toDate)
+    );
   }
 
   // Public method to refresh data (can be called from template)
