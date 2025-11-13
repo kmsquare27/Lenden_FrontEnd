@@ -211,7 +211,11 @@ export interface DataTableColumn {
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right';
 
   /** Optional config for long-text (remarks) renderer */
+  remarksButtonConfig?: {variant?:  "text" | "outlined" | undefined, link?: boolean, severity?: 'secondary' | 'success' | 'info' | 'warn' | 'help' | 'danger' | 'contrast' | undefined, styleClass?: string};
   remarksIcon?: string;
+  remarksButtonLabel?: string;
+  remarksShowEllipsis?: boolean;
+  remarksThreshold?: number;
   remarksButtonClass?: string;
   remarksPanelClass?: string;
   remarksEmptyText?: string;

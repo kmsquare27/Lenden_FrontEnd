@@ -262,7 +262,10 @@
                 <app-remarks-display
                   [remarks]="rowData[col.field]"
                   [icon]="col.remarksIcon"
-                  [buttonClass]="col.remarksButtonClass"
+                  [buttonConfig]="col.remarksButtonConfig"
+                  [buttonLabel]="col.remarksButtonLabel"
+                  [showEllipsis]="col.remarksShowEllipsis"
+                  [threshold]="col.remarksThreshold"
                   [panelClass]="col.remarksPanelClass"
                   [emptyText]="col.remarksEmptyText || '--'">
                 </app-remarks-display>

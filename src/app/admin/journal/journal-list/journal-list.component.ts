@@ -106,7 +106,11 @@ export class JournalListComponent implements OnInit, OnDestroy{
           field: 'glAccountName',
           header: 'GL Account Name',
           minWidth: '200px',
-          filterable: false
+          filterable: false,
+          remarksButtonConfig: { severity: 'info' },
+          remarksButtonLabel: 'View Remarks',
+          remarksShowEllipsis: true,
+          remarksThreshold: 5
         },
         {
           field: 'glAccountTypeValue',
