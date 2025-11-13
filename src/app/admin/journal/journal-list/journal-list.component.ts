@@ -82,7 +82,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
           truncateLength: 30,
           copyable: true,
           tooltipPosition: 'top',
-          bodyClass: 'font-semibold text-danger'
+          bodyClass: 'font-semibold'
         },
         {
           field: 'createdDateTime',
@@ -130,26 +130,10 @@ export class JournalListComponent implements OnInit, OnDestroy{
         }
       ],
       features: {
-        pagination: true,
-        globalSearch: false,
-        rowSelection: false,
-        clickableRows: true,
-        columnReorder: false,
-        columnResize: false,
-        columnToggle: false,
-        statePersistence: false,
         export: true,
         filter: true,
         create: true,
-        stripedRows: false,
-        gridLines: false,
         rowHover: true
-      },
-      pagination: {
-        rows: 10,
-        rowsPerPageOptions: [10, 20, 30, 50, 100],
-        showCurrentPageReport: true,
-        currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries'
       },
       actions: [
         {
@@ -321,14 +305,12 @@ export class JournalListComponent implements OnInit, OnDestroy{
 
   onAdvancedFilterApply(event: AdvancedFilterApplyEvent) {
     const f = event.filters;
-    console.log('[AdvancedFilterApply] Received filters:', f); // temporary debug
     const current = this.queryModel;
     this.queryModel = new JournalFilter(current.pageNumber, current.pageSize);
     this.queryModel.glAccountId = f['glAccountId'] ?? null;
     this.queryModel.transactionId = f['transactionId'] ?? null;
-    // fromDate key now matches emitted filter directly
     this.queryModel.fromDate = f['fromDate'] ?? null;
-    this.queryModel.toDate = f['fromDate'] ?? null; // single-date acts as both from and to
+    this.queryModel.toDate = f['fromDate'] ?? null;
     this.queryModel.pageNumber = 0;
     this.getJournalList();
   }
