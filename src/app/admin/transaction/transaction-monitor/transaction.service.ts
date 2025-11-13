@@ -45,7 +45,7 @@ export class TransactionService {
     }
 
     const queryStr = this.commonService.toQueryString(queryParams);
-    const api = this.configService.getEndpointFor('user/transaction/history/admin/all', '/api/', 'v1/');
+    const api = this.configService.getEndpointFor('report/dynamic-pagination/transaction/history/admin/all', '/api/', 'v1/');
     return this.http.get(`${api}?${queryStr}`);
   }
 
