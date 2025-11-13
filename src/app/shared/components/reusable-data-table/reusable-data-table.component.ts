@@ -65,19 +65,19 @@ export class ReusableDataTableComponent implements OnInit {
   private defaultConfig: Partial<DataTableConfig> = {
     features: {
       pagination: true,
-      globalSearch: true,
+      globalSearch: false,
       rowSelection: false,
       selectionMode: 'multiple',
-      clickableRows: false,
-      columnReorder: true,
-      columnResize: true,
+      clickableRows: true,
+      columnReorder: false,
+      columnResize: false,
       columnToggle: true,
       statePersistence: false,
-      export: true,
+      export: false,
       import: false,
       filter: false,
       create: false,
-      stripedRows: true,
+      stripedRows: false,
       gridLines: false,
       rowHover: true,
     },
@@ -100,7 +100,6 @@ export class ReusableDataTableComponent implements OnInit {
       size: null,
       tableClass: '"md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]',
       wrapperClass: '',
-      // Default responsive layout for p-table
       responsiveLayout: 'scroll'
     },
     dataKey: 'id',
