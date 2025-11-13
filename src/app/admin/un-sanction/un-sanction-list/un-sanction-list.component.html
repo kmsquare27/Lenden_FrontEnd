@@ -4,11 +4,11 @@
       <h3>Sanction Screening List</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton icon="pi pi-download" label="Download Template"
+      <!-- <button pButton icon="pi pi-download" label="Download Template"
         class="p-button-outlined p-button-success p-button-sm" type="button"
         (click)="downloadBulkUpdateTemplate()"></button>
       <button pButton icon="pi pi-upload" label="Bulk Upload" class="p-button-outlined p-button-info p-button-sm"
-        type="button" (click)="openBulkUploadDialog()"></button>
+        type="button" (click)="openBulkUploadDialog()"></button> -->
       <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm" type="button"
         (click)="op.toggle($event)"></button>
     </div>
@@ -27,7 +27,8 @@
         <th>NID</th>
         <th>Name</th>
         <th>Mobile Number</th>
-        <th>Sanction Status</th>
+        <th>Sanction State</th>
+        <th>Status</th>
         <th class="text-center">Action</th>
       </tr>
     </ng-template>
@@ -43,9 +44,12 @@
         <td class="min-w-[130px]">
           <span [appTruncateCopy]="unSanction.phoneNumber" [truncateLength]="15"></span>
         </td>
+        <td class="min-w-[150px]">
+          <app-tooltip-text [text]="unSanction.sanctionStateDescription || '-'" [maxLength]="20"></app-tooltip-text>
+        </td>
         <td class="min-w-[130px]">
-          <span [class]="unSanction.status ? 'status-badge status-sanctioned' : 'status-badge status-revoked'">
-            {{ unSanction.status ? "Sanctioned" : "Revoked Sanction" }}
+          <span [ngClass]="getStatusBadgeClass(unSanction)">
+            {{ getSanctionStatusLabel(unSanction.sanctionState) }}
           </span>
         </td>
         <td class="min-w-[150px]">
@@ -56,8 +60,8 @@
               *ngIf="unSanction.sanctionScreeningResponse" (click)="viewSanctionResponse(unSanction)"></button>
             <button pButton pRipple type="button" icon="pi pi-file-edit" pTooltip="Edit" tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised leading-[0]"
-              [routerLink]="unSanction.status === false ? null : ['./', 'edit', unSanction.nid]"
-              [disabled]="unSanction.status === false"></button>
+              [routerLink]="canEdit(unSanction) ? ['./', 'edit', unSanction.nid] : null"
+              [disabled]="!canEdit(unSanction)"></button>
           </div>
         </td>
       </tr>
@@ -66,7 +70,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6]">
+        <td *ngFor="let j of [1,2,3,4,5,6,7]">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -75,7 +79,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="6">
+        <td colspan="7">
           <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
             emptyTitle="No Sanction Screening Data Found"
             emptyMessage="There are currently no Sanction Screening data available.">
@@ -138,7 +142,7 @@
 
     <!-- Raw View (JSON) -->
     <div class="raw-view-container" *ngIf="isRawView">
-      <pre class="json-data">{{ selectedSanctionResponse | json }}</pre>
+      <pre class="json-data">{{ selectedSanctionResponseRaw || (selectedSanctionResponse | json) }}</pre>
     </div>
 
     <!-- No Data Message -->
@@ -165,12 +169,10 @@
         <small class="text-danger" *ngIf="phoneError">{{ phoneError }}</small>
       </div>
       <div class="flex flex-col w-full">
-        <label htmlFor="status">Status</label>
-        <p-dropdown [options]="[
-              { label: 'Active', value: true },
-              { label: 'Inactive', value: false }
-            ]" [(ngModel)]="queryModel.status" placeholder="Select Status" [filter]="true"
-          [showClear]="true"></p-dropdown>
+        <label htmlFor="sanctionStateFilter">Sanction State</label>
+        <p-dropdown inputId="sanctionStateFilter" [options]="sanctionStateFilterOptions"
+          [(ngModel)]="queryModel.sanctionState" placeholder="Select Sanction State" [filter]="true" optionLabel="label"
+          optionValue="value" [showClear]="true" styleClass="w-full"></p-dropdown>
       </div>
       <div class="flex gap-2 justify-end items-center text-right">
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"

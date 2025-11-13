@@ -39,6 +39,11 @@
   color: #0f5132;
 }
 
+.status-pending {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
 /* Loading Skeleton Styles */
 .skeleton-container {
   padding: 1rem;
@@ -221,7 +226,7 @@
 
   input.is-invalid {
     border-color: #dc3545 !important;
-    
+
     &:focus {
       border-color: #dc3545 !important;
       box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;

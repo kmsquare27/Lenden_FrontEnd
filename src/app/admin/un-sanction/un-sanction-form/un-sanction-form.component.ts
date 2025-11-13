@@ -8,11 +8,16 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { finalize, Observable, Subscription } from 'rxjs';
+import { finalize, Observable } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { WhiteSpaceValidator } from 'src/app/shared/validators/white-space.validator';
-import { IUNSanctionedUser } from '../un-sanction.model';
+import {
+  ISanctionRemarksOption,
+  ISanctionStateOption,
+  IUNSanctionEditPayload,
+  IUNSanctionedUser,
+} from '../un-sanction.model';
 import { TempRequestService } from './../../../core/services/temp-request.service';
 import { UnSanctionService } from './../un-sanction.service';
 
@@ -20,7 +25,9 @@ type UnSanctionFormGroupContent = {
   nid: FormControl<string | null>;
   phoneNumber: FormControl<string | null>;
   name: FormControl<string | null>;
-  status: FormControl<boolean | null>;
+  sanctionState: FormControl<number | null>;
+  remarks: FormControl<string | null>;
+  remarksOption: FormControl<string | null>;
 };
 
 type UnSanctionFormGroup = FormGroup<UnSanctionFormGroupContent>;
@@ -55,8 +62,15 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
   unSanction!: IUNSanctionedUser;
   editForm!: UnSanctionFormGroup;
   isSaving = false;
-  private statusChangeSubscription: Subscription | null = null;
   private nid: string = '';
+  sanctionStateDescription: string | null = null;
+  availableStateOptions: ISanctionStateOption[] = [];
+  availableRemarksOptions: ISanctionRemarksOption[] = [];
+  initialSanctionState: number | null = null;
+  sanctionScreeningResponse: any = null;
+  sanctionScreeningResponseRaw: string | null = null;
+  isSanctionResponseRawView = false;
+  displaySanctionResponseDialog = false;
 
   constructor(
     private unSanctionService: UnSanctionService,
@@ -64,11 +78,12 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private tempRequestService: TempRequestService,
     private nidlengthvalidation: NidlengthvalidationService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.editForm = this.createFormGroup();
     this.addNidValidator();
+    this.setupFormSubscriptions();
     this.loadUserData();
   }
 
@@ -113,54 +128,44 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
 
   private updateForm(userData: IUNSanctionedUser): void {
     this.unSanction = userData;
+    this.availableStateOptions = this.getAllowedStateOptions(
+      userData.sanctionState,
+      userData.availableStateOptions
+    );
+    this.availableRemarksOptions = userData.availableRemarksOptions || [];
+    this.sanctionStateDescription = userData.sanctionStateDescription || null;
+    this.initialSanctionState =
+      userData.sanctionState !== undefined && userData.sanctionState !== null
+        ? Number(userData.sanctionState)
+        : null;
+    this.sanctionScreeningResponse = this.parseSanctionScreeningResponse(
+      userData.sanctionScreeningResponse
+    );
+    this.sanctionScreeningResponseRaw = this.getSanctionScreeningResponseRaw(
+      userData.sanctionScreeningResponse
+    );
+    this.isSanctionResponseRawView = false;
+    this.displaySanctionResponseDialog = false;
+
+    const remarksOptionKey = this.getRemarksOptionKey(userData.remarks);
+    const initialSanctionState = this.getInitialSanctionStateValue(
+      userData.sanctionState,
+      this.availableStateOptions
+    );
+
     this.editForm.reset({
       nid: userData.nid ?? '',
       phoneNumber: userData.phoneNumber ?? '',
       name: userData.name ?? '',
-      status: userData.status ?? false,
+      sanctionState: initialSanctionState,
+      remarks: userData.remarks ?? this.getDefaultRemarksValue(),
+      remarksOption: remarksOptionKey,
     });
 
-    this.setupStatusControl(userData.status ?? false);
+    const sanctionStateValue =
+      this.editForm.get('sanctionState')?.value ?? null;
+    this.updateRemarksValidators(sanctionStateValue);
     this.editForm.updateValueAndValidity();
-  }
-
-  private setupStatusControl(currentStatus: boolean): void {
-    const statusControl = this.editForm.get('status');
-    if (!statusControl || !(statusControl instanceof FormControl)) return;
-
-    if (currentStatus === true) {
-      statusControl.enable();
-      statusControl.setValue(true);
-      this.subscribeToStatusChanges(statusControl);
-    } else {
-      statusControl.setValue(false);
-      statusControl.disable();
-    }
-  }
-
-  private subscribeToStatusChanges(
-    statusControl: FormControl<boolean | null>
-  ): void {
-    if (this.statusChangeSubscription) {
-      this.statusChangeSubscription.unsubscribe();
-    }
-
-    this.statusChangeSubscription = statusControl.valueChanges.subscribe(
-      (newValue: boolean | null) => {
-        if (!newValue) {
-          statusControl.setValue(false, { emitEvent: false });
-          statusControl.disable({ emitEvent: false });
-          this.unsubscribeStatusChanges();
-        }
-      }
-    );
-  }
-
-  private unsubscribeStatusChanges(): void {
-    if (this.statusChangeSubscription) {
-      this.statusChangeSubscription.unsubscribe();
-      this.statusChangeSubscription = null;
-    }
   }
 
   private createFormGroup(): UnSanctionFormGroup {
@@ -173,14 +178,21 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
       }),
       phoneNumber: new FormControl('', {
         validators: [
+          Validators.required,
           WhiteSpaceValidator.cannotContainOnlySpace,
-          optionalPatternValidator(/^[0-9]{11}$/),
+          Validators.pattern(/^(01)[0-9]{9}$/),
         ],
       }),
       name: new FormControl('', {
         validators: [WhiteSpaceValidator.cannotContainOnlySpace],
       }),
-      status: new FormControl<boolean>(false),
+      sanctionState: new FormControl<number | null>(null, {
+        validators: [Validators.required],
+      }),
+      remarks: new FormControl<string | null>(null, {
+        validators: [Validators.maxLength(500)],
+      }),
+      remarksOption: new FormControl<string | null>(null),
     });
   }
 
@@ -189,60 +201,47 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
       nid: this.unSanction?.nid,
       phoneNumber: this.unSanction?.phoneNumber,
       name: this.unSanction?.name,
-      status: this.unSanction?.status,
+      sanctionState: this.unSanction?.sanctionState,
+      remarks: this.unSanction?.remarks,
     };
 
     const rawValue = this.editForm.getRawValue();
-    const statusControl = this.editForm.get('status');
-    const statusValue = statusControl?.disabled
-      ? false
-      : statusControl?.value === true;
 
     const updatedData = {
       nid: rawValue.nid,
       phoneNumber: rawValue.phoneNumber,
       name: rawValue.name,
-      status: statusValue,
+      sanctionState: rawValue.sanctionState,
+      sanctionStateDescription: this.getSanctionStateDescription(
+        rawValue.sanctionState
+      ),
+      remarks: rawValue.remarks,
     };
 
     return { previousData, updatedData };
   }
 
   private isFormValid(): boolean {
-    // Form is valid only when status is false (unchecked)
-    const statusControl = this.editForm.get('status');
-    const statusValue = statusControl?.disabled
-      ? statusControl.value
-      : statusControl?.value ?? this.editForm.getRawValue().status;
-    return statusValue === false;
+    return this.editForm.valid;
   }
 
   canSubmit(): boolean {
-    // Submit is only allowed when status is false (not true) and not saving
-    const statusControl = this.editForm.get('status');
-    const statusValue = statusControl?.disabled
-      ? statusControl.value
-      : statusControl?.value ?? this.editForm.getRawValue().status;
-    return statusValue === false && !this.isSaving;
+    return this.editForm.valid && !this.isSaving;
   }
 
-  private getSanctionData(): IUNSanctionedUser {
-    const rawValue = this.editForm.getRawValue() as IUNSanctionedUser;
-    const statusControl = this.editForm.get('status');
-
-    if (statusControl?.disabled) {
-      rawValue.status = false;
-    } else {
-      rawValue.status = statusControl?.value === true;
-    }
-
-    return rawValue;
+  private getSanctionData(): IUNSanctionEditPayload {
+    const rawValue = this.editForm.getRawValue();
+    return {
+      phoneNumber: rawValue.phoneNumber || '',
+      sanctionState: rawValue.sanctionState as number,
+      remarks: this.sanitizeRemarks(rawValue.remarks),
+    };
   }
 
   saveFormData(): void {
     if (!this.isFormValid()) {
       this.alertService.showCommonAlertMessage(
-        'Please uncheck Revoke Sanction to proceed'
+        'Please resolve the validation errors before submitting.'
       );
       return;
     }
@@ -259,8 +258,17 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.isSaving = true;
     const unsanction = this.getSanctionData();
+    if (!this.isTransitionAllowed(this.initialSanctionState, unsanction.sanctionState)) {
+      const message =
+        this.initialSanctionState === 2 && unsanction.sanctionState === 3
+          ? 'FALSE_POSITIVE state cannot be changed. Only remarks can be updated.'
+          : 'Selected sanction state transition is not allowed.';
+      this.alertService.showCommonAlertMessage(message);
+      return;
+    }
+
+    this.isSaving = true;
 
     this.subscribeToSaveResponse(
       this.unSanctionService.update(unsanction, displayData, remarksDetails)
@@ -296,17 +304,371 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
         if (fieldName === 'nid') {
           return 'NID must contain only numbers';
         } else if (fieldName === 'phoneNumber') {
-          return 'Mobile number must be exactly 11 digits';
+          return 'Invalid mobile number format. Expected: 01XXXXXXXXX';
         }
       }
       if (control.errors['invalidLength']) {
         return 'NID must be 10, 13, or 17 digits';
+      }
+      if (control.errors['maxlength'] && fieldName === 'remarks') {
+        return 'Remarks cannot exceed 500 characters';
+      }
+      if (control.errors['required'] && fieldName === 'remarks') {
+        return 'Remarks are required for the selected sanction state';
+      }
+      if (control.errors['required'] && fieldName === 'sanctionState') {
+        return 'Please select a sanction state';
       }
     }
     return '';
   }
 
   ngOnDestroy(): void {
-    this.unsubscribeStatusChanges();
+    this.availableStateOptions = [];
+    this.availableRemarksOptions = [];
+    this.sanctionScreeningResponse = null;
+    this.sanctionScreeningResponseRaw = null;
+    this.isSanctionResponseRawView = false;
+    this.displaySanctionResponseDialog = false;
+  }
+
+  getSanctionStateDescription(code: number | null): string {
+    if (code === null || code === undefined) {
+      return '';
+    }
+    const option = this.availableStateOptions.find(
+      (item) => item.code === Number(code)
+    );
+    return option?.description || '';
+  }
+
+  onSanctionStateChange(value: number | null) {
+    this.updateRemarksValidators(value);
+    const remarksControl = this.editForm.get('remarks');
+
+    if (!remarksControl) {
+      return;
+    }
+
+    if (value === 2) {
+      if (this.initialSanctionState === 3) {
+        remarksControl.enable({ emitEvent: false });
+        remarksControl.setValue('', { emitEvent: false });
+        remarksControl.markAsPristine();
+        this.editForm
+          .get('remarksOption')
+          ?.setValue(null, { emitEvent: false });
+      } else if (!remarksControl.value) {
+        const defaultRemarks = this.getDefaultRemarksValue();
+        remarksControl.setValue(defaultRemarks, { emitEvent: false });
+        const defaultOption = this.getRemarksOptionKey(defaultRemarks);
+        this.editForm
+          .get('remarksOption')
+          ?.setValue(defaultOption, { emitEvent: false });
+      }
+    }
+
+    if (value === 3) {
+      this.editForm.get('remarksOption')?.setValue(null, { emitEvent: false });
+    }
+  }
+
+  onRemarksOptionChange(key: string | null) {
+    const remarksControl = this.editForm.get('remarks');
+    if (!remarksControl) {
+      return;
+    }
+
+    if (!key) {
+      remarksControl.enable({ emitEvent: false });
+      return;
+    }
+
+    const option = this.availableRemarksOptions.find(
+      (item) => item.key === key
+    );
+
+    if (!option) {
+      remarksControl.enable({ emitEvent: false });
+      return;
+    }
+
+    if (option.key === 'OTHER') {
+      remarksControl.enable({ emitEvent: false });
+      remarksControl.setValue('', { emitEvent: false });
+      remarksControl.markAsPristine();
+    } else {
+      remarksControl.setValue(option.value, { emitEvent: false });
+      remarksControl.markAsDirty();
+      remarksControl.enable({ emitEvent: false });
+    }
+  }
+
+  showRemarksOptions(): boolean {
+    const sanctionState = this.editForm.get('sanctionState')?.value;
+    return (
+      sanctionState === 2 &&
+      this.initialSanctionState !== 3 &&
+      (this.availableRemarksOptions?.length || 0) > 0
+    );
+  }
+
+  hasRemarksHint(): boolean {
+    const sanctionState = this.editForm.get('sanctionState')?.value;
+    return (
+      sanctionState === 3 ||
+      (sanctionState === 2 && this.initialSanctionState === 3)
+    );
+  }
+
+  isSanctionStateReadOnly(): boolean {
+    const optionsCount = this.availableStateOptions?.length || 0;
+    const currentValue = this.editForm.get('sanctionState')?.value;
+    return optionsCount <= 1 && currentValue === this.initialSanctionState;
+  }
+
+  getDecisionHint(): string | null {
+    if (this.initialSanctionState === 2) {
+      return 'State is locked to False Positive. You can update remarks';
+    }
+
+    if (this.initialSanctionState === 3) {
+      return 'You can keep the customer as True Match or re-evaluate to False Positive with mandatory remarks.';
+    }
+
+    if (this.initialSanctionState === 1) {
+      return 'Decide whether the customer is False Positive or True Match.';
+    }
+
+    return null;
+  }
+
+  private setupFormSubscriptions(): void {
+    this.editForm
+      .get('sanctionState')
+      ?.valueChanges.subscribe((value: number | null) =>
+        this.onSanctionStateChange(value)
+      );
+
+    this.editForm
+      .get('remarksOption')
+      ?.valueChanges.subscribe((key: string | null) =>
+        this.onRemarksOptionChange(key)
+      );
+  }
+
+  private updateRemarksValidators(sanctionState: number | null): void {
+    const remarksControl = this.editForm.get('remarks');
+    if (!remarksControl) {
+      return;
+    }
+
+    const validators = [WhiteSpaceValidator.cannotContainOnlySpace].filter(
+      Boolean
+    ) as ValidatorFn[];
+    validators.push(Validators.maxLength(500));
+
+    const requiresManualRemarks =
+      sanctionState === 3 ||
+      (sanctionState === 2 && this.initialSanctionState === 3);
+
+    if (requiresManualRemarks) {
+      validators.push(Validators.required);
+    }
+
+    remarksControl.setValidators(validators);
+    remarksControl.updateValueAndValidity({ emitEvent: false });
+  }
+
+  toggleSanctionResponseView(): void {
+    this.isSanctionResponseRawView = !this.isSanctionResponseRawView;
+  }
+
+  openSanctionResponseDialog(): void {
+    if (!this.hasSanctionResponse()) {
+      return;
+    }
+    this.isSanctionResponseRawView = false;
+    this.displaySanctionResponseDialog = true;
+  }
+
+  closeSanctionResponseDialog(): void {
+    this.displaySanctionResponseDialog = false;
+  }
+
+  hasSanctionResponse(): boolean {
+    return !!this.getSanctionResponseRows().length;
+  }
+
+  getSanctionResponseRows(): any[] {
+    if (!this.sanctionScreeningResponse) {
+      return [];
+    }
+
+    if (Array.isArray(this.sanctionScreeningResponse)) {
+      return this.sanctionScreeningResponse;
+    }
+
+    if (Array.isArray(this.sanctionScreeningResponse?.data)) {
+      return this.sanctionScreeningResponse.data;
+    }
+
+    return [];
+  }
+
+  getMatchBadgeClass(matched: string | number | null | undefined): string {
+    const numericMatch = Number(matched);
+    if (Number.isNaN(numericMatch)) {
+      return 'match-badge';
+    }
+    if (numericMatch >= 90) {
+      return 'match-badge match-badge-high';
+    }
+    if (numericMatch >= 85) {
+      return 'match-badge match-badge-medium';
+    }
+    return 'match-badge match-badge-low';
+  }
+
+  formatMatchedValue(matched: string | number | null | undefined): string {
+    if (matched === null || matched === undefined) {
+      return '-';
+    }
+    const numericMatch = Number(matched);
+    if (!Number.isNaN(numericMatch)) {
+      return `${numericMatch}%`;
+    }
+    const value = String(matched).trim();
+    return value ? (value.includes('%') ? value : `${value}%`) : '-';
+  }
+
+  private parseSanctionScreeningResponse(response: any): any {
+    if (!response) {
+      return null;
+    }
+
+    if (typeof response === 'string') {
+      const trimmed = response.trim();
+      if (!trimmed) {
+        return null;
+      }
+
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (typeof parsed === 'string' && parsed !== response) {
+          return this.parseSanctionScreeningResponse(parsed);
+        }
+        return parsed;
+      } catch (error) {
+        try {
+          const sanitized = trimmed.replace(/\\u0000/g, '');
+          const parsed = JSON.parse(sanitized);
+          if (typeof parsed === 'string' && parsed !== response) {
+            return this.parseSanctionScreeningResponse(parsed);
+          }
+          return parsed;
+        } catch (innerError) {
+          return response;
+        }
+      }
+    }
+
+    return response;
+  }
+
+  private getSanctionScreeningResponseRaw(response: any): string | null {
+    if (!response) {
+      return null;
+    }
+
+    if (typeof response === 'string') {
+      return response;
+    }
+
+    try {
+      return JSON.stringify(response, null, 2);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  private getDefaultRemarksValue(): string | null {
+    if (!this.availableRemarksOptions || !this.availableRemarksOptions.length) {
+      return null;
+    }
+    const defaultOption = this.availableRemarksOptions.find(
+      (option) => option.key !== 'OTHER'
+    );
+    return defaultOption?.value ?? null;
+  }
+
+  private getAllowedStateOptions(
+    currentState: number | null | undefined,
+    options: ISanctionStateOption[] | null | undefined
+  ): ISanctionStateOption[] {
+    if (!options || !options.length) {
+      return [];
+    }
+
+    const state = currentState !== null && currentState !== undefined
+      ? Number(currentState)
+      : null;
+
+    return options.filter((option) =>
+      this.isTransitionAllowed(state, Number(option.code))
+    );
+  }
+
+  private getInitialSanctionStateValue(
+    currentState: number | null | undefined,
+    options: ISanctionStateOption[]
+  ): number | null {
+    if (
+      currentState === null ||
+      currentState === undefined ||
+      !options?.length
+    ) {
+      return null;
+    }
+
+    const numericCurrentState = Number(currentState);
+    return options.some((option) => Number(option.code) === numericCurrentState)
+      ? numericCurrentState
+      : null;
+  }
+
+  private isTransitionAllowed(
+    currentState: number | null,
+    targetState: number
+  ): boolean {
+    switch (currentState) {
+      case 1:
+        return targetState === 2 || targetState === 3;
+      case 2:
+        return targetState === 2;
+      case 3:
+        return targetState === 2 || targetState === 3;
+      default:
+        return targetState === 2 || targetState === 3;
+    }
+  }
+
+  private getRemarksOptionKey(remarks: string | null | undefined): string | null {
+    if (!remarks || !this.availableRemarksOptions?.length) {
+      return null;
+    }
+
+    const matchedOption = this.availableRemarksOptions.find(
+      (option) => option.value === remarks
+    );
+    return matchedOption?.key || null;
+  }
+
+  private sanitizeRemarks(value: string | null | undefined): string | null {
+    if (value === null || value === undefined) {
+      return null;
+    }
+    const trimmed = value.trim();
+    return trimmed ? trimmed : null;
   }
 }
