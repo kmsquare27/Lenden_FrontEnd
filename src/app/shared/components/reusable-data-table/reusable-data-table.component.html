@@ -3,11 +3,32 @@
     styleClass="flex flex-col flex-1" class="flex flex-col flex-1">
     <!-- Card Header -->
     <ng-container *ngIf="config.card?.title || config.card?.subtitle">
-      <section class="flex justify-between mb-2">
+      <section class="flex justify-between items-center mb-2">
         <div>
-          <h4 *ngIf="config.card?.title" class="font-semibold">{{ config.card?.title }}</h4>
+          <h4 *ngIf="config.card?.title" class="font-semibold !mb-0">{{ config.card?.title }}</h4>
           <p *ngIf="config.card?.subtitle" class="text-surface-600 mt-1">{{ config.card?.subtitle }}
           </p>
+        </div>
+        
+        <div class="flex gap-2 flex-wrap">
+          <p-button *ngIf="config.features?.filter" [label]="config.labels?.filter || 'Filter'"
+            icon="pi pi-filter" (onClick)="onFilter($event)" severity="secondary" [outlined]="true"
+            size="small">
+          </p-button>
+
+          <p-button *ngIf="config.features?.create" [label]="config.labels?.create" icon="pi pi-plus"
+            (onClick)="onCreate()" severity="primary" size="small">
+          </p-button>
+
+          <p-button *ngIf="config.features?.import" [label]="config.labels?.import"
+            icon="pi pi-upload" (onClick)="onImport()" severity="secondary" [outlined]="true"
+            size="small">
+          </p-button>
+
+          <p-button *ngIf="config.features?.export" [label]="config.labels?.export"
+            icon="pi pi-download" (onClick)="onExport($event)" severity="secondary" [outlined]="true"
+            size="small">
+          </p-button>
         </div>
       </section>
     </ng-container>
@@ -28,16 +49,16 @@
       <!-- Left side buttons -->
       <div class="flex gap-2 items-center flex-wrap">
         <!-- Column Toggle -->
-        <p-multiselect *ngIf="config.features?.columnToggle" [(ngModel)]="visibleColumns"
+        <p-multiselect *ngIf="config.features?.columnToggle" [(ngModel)]="selectedColumns"
           [options]="allColumns" optionLabel="header" (onChange)="updateVisibleColumns()"
           [placeholder]="'Toggle Columns'" [showToggleAll]="true" [filter]="true"
           filterPlaceholder="Search columns" class="column-toggle-multiselect"
-          [style]="{ 'min-width': '180px' }" display="chip">
+          [style]="{ 'min-width': '180px' }" display="chip" size="small">
           <ng-template #item let-column>
             <div class="flex items-center gap-2">
               <i [class]="column.frozen ? 'pi pi-lock text-primary' : 'pi pi-lock-open text-gray-400'"
                 *ngIf="column.freezable"
-                (click)="toggleColumnFreeze(column); $event.stopPropagation()"
+                (click)="toggleColumnFreeze(column, $event)"
                 class="cursor-pointer"
                 [title]="column.frozen ? 'Unfreeze column' : 'Freeze column'"></i>
               <span>{{ column.header }}</span>
@@ -56,12 +77,6 @@
             class="w-full md:w-64" />
         </p-iconfield>
 
-        <p-button *ngIf="config.features?.filter" [label]="config.labels?.filter || 'Filter'"
-          icon="pi pi-filter" (onClick)="onFilter($event)" severity="secondary" [outlined]="true"
-          size="small">
-        </p-button>
-
-
         <!-- Clear Filters -->
         <p-button *ngIf="globalFilterValue" icon="pi pi-filter-slash" (onClick)="clearFilters()"
           [text]="true" [rounded]="true" severity="secondary" size="small"
@@ -69,41 +84,40 @@
         </p-button>
       </div>
 
-      <!-- Right side - Search and Column Toggle -->
-      <div class="flex gap-2 flex-wrap">
-        <p-button *ngIf="config.features?.create" [label]="config.labels?.create" icon="pi pi-plus"
-          (onClick)="onCreate()" severity="primary" size="small">
-        </p-button>
-
-        <p-button *ngIf="config.features?.import" [label]="config.labels?.import"
-          icon="pi pi-upload" (onClick)="onImport()" severity="secondary" [outlined]="true"
-          size="small">
-        </p-button>
-
-        <p-button *ngIf="config.features?.export" [label]="config.labels?.export"
-          icon="pi pi-download" (onClick)="onExport($event)" severity="secondary" [outlined]="true"
-          size="small">
-        </p-button>
-      </div>
     </div>
 
     <!-- Table -->
-    <p-table #dt [value]="loading ? [] : data" [columns]="visibleColumns"
-      [dataKey]="config.dataKey" [lazy]="config.lazy || false" [loading]="loading"
-      [showLoader]="false" [paginator]="showPagination" [rows]="config.pagination?.rows"
+    <p-table #dt 
+      [value]="loading ? [] : data" 
+      [columns]="visibleColumns"
+      [dataKey]="config.dataKey" 
+      [lazy]="config.lazy || false" 
+      [lazyLoadOnInit]="false"
+      [loading]="loading" 
+      [showLoader]="false" 
+      [paginator]="showPagination" 
+      [rows]="config.pagination?.rows"
       [totalRecords]="config.lazy ? totalRecords : data.length"
       [rowsPerPageOptions]="config.pagination?.rowsPerPageOptions"
       [showCurrentPageReport]="config.pagination?.showCurrentPageReport"
       [currentPageReportTemplate]="config.pagination?.currentPageReportTemplate || ''"
-      [globalFilterFields]="config.globalFilterFields" [scrollable]="true" [scrollHeight]="'flex'"
+      [globalFilterFields]="config.globalFilterFields" 
+      [scrollable]="true" 
+      [scrollHeight]="'flex'" 
       [resizableColumns]="config.features?.columnResize"
-      [reorderableColumns]="config.features?.columnReorder" [rowHover]="config.features?.rowHover"
-      [stripedRows]="config.features?.stripedRows" [showGridlines]="config.features?.gridLines"
-      [(selection)]="selection" (selectionChange)="onSelectionChange($event)"
-      (onLazyLoad)="onLazyLoad($event)" [lazyLoadOnInit]="false" [(first)]="first"
+      [reorderableColumns]="config.features?.columnReorder" 
+      [rowHover]="config.features?.rowHover"
+      [stripedRows]="config.features?.stripedRows" 
+      [showGridlines]="config.features?.gridLines"
+      [(selection)]="selection" 
+      (selectionChange)="onSelectionChange($event)"
+      (onLazyLoad)="onLazyLoad($event)"
+      [(first)]="first"
       [stateKey]="config.features?.statePersistence ? config.tableId : undefined"
-      stateStorage="local" [tableStyle]="{ 'min-width': '100%' }"
-      [size]="config.styling?.size || undefined" class="{{config.styling?.tableClass}}"
+      stateStorage="local" 
+      [tableStyle]="{ 'min-width': '100%' }"
+      [size]="config.styling?.size || undefined" 
+      class="{{config.styling?.tableClass}}"
       [responsiveLayout]="config.styling?.responsiveLayout || 'scroll'">
 
       <!-- Header Template -->
@@ -117,11 +131,12 @@
 
           <!-- Data Columns -->
           <th *ngFor="let col of columns; trackBy: trackByColumnField" [pSortableColumn]="col.sortable ? col.field : null"
+            pFrozenColumn [frozen]="col.frozen" [alignFrozen]="col.alignFrozen || 'right'"
             [ngStyle]="{ 'width': col.width, 'min-width': col.minWidth }"
             [ngClass]="col.headerClass" class="table-header-cell whitespace-nowrap">
             <div class="flex items-center gap-2">
               <!-- Freeze Icon -->
-              <i *ngIf="col.freezable && col.frozen"
+              <i *ngIf="col.frozen"
                 class="pi pi-lock text-primary cursor-pointer" (click)="toggleColumnFreeze(col)"
                 title="Click to unfreeze"></i>
 
@@ -187,7 +202,7 @@
           </td>
 
           <!-- Data Columns -->
-          <td *ngFor="let col of columns; trackBy: trackByColumnField" [ngClass]="col.bodyClass" class="table-body-cell">
+          <td *ngFor="let col of columns; trackBy: trackByColumnField" [ngClass]="col.bodyClass" class="table-body-cell"  pFrozenColumn [frozen]="col.frozen" [alignFrozen]="col.alignFrozen || 'left'">
 
             <!-- Custom Template -->
             <ng-container *ngIf="hasCustomTemplate(col)">

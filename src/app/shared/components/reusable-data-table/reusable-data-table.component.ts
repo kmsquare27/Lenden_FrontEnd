@@ -44,6 +44,7 @@ export class ReusableDataTableComponent implements OnInit {
   // Internal state
   visibleColumns: DataTableColumn[] = [];
   allColumns: DataTableColumn[] = [];
+  selectedColumns: DataTableColumn[] = []; // For column toggle multiselect
   globalFilterValue: string = '';
   first: number = 0;
 
@@ -71,7 +72,7 @@ export class ReusableDataTableComponent implements OnInit {
       clickableRows: true,
       columnReorder: false,
       columnResize: false,
-      columnToggle: true,
+      columnToggle: false,
       statePersistence: false,
       export: false,
       import: false,
@@ -182,6 +183,8 @@ export class ReusableDataTableComponent implements OnInit {
    * Initialize columns with default values
    */
   private initializeColumns(): void {
+    console.log(this.config.columns);
+    
     this.allColumns = this.config.columns.map(col => ({
       sortable: false,
       filterable: true,
@@ -194,16 +197,25 @@ export class ReusableDataTableComponent implements OnInit {
       visible: true,
       toggleDisabled: false,
       ...col
-    }));
+    }));    
 
     this.updateVisibleColumns();
+    // Initialize selectedColumns for toggle
+    this.selectedColumns = this.allColumns.filter(col => col.visible == false);
+    this.visibleColumns = [...this.selectedColumns];
   }
 
   /**
    * Update visible columns based on toggle state
    */
   updateVisibleColumns(): void {
-    this.visibleColumns = this.allColumns.filter(col => col.visible !== false);
+    // Update visible property based on selectedColumns
+    this.allColumns.forEach(col => {
+      col.visible = this.selectedColumns.includes(col);
+    });
+
+    // Update visibleColumns array - ensure it's a new reference for change detection
+    this.visibleColumns = [...this.selectedColumns];
   }
 
   /**
@@ -481,8 +493,24 @@ export class ReusableDataTableComponent implements OnInit {
   /**
    * Toggle column frozen state
    */
-  toggleColumnFreeze(column: DataTableColumn): void {
+  toggleColumnFreeze(column: DataTableColumn, event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+    }
+    
     column.frozen = !column.frozen;
+    
+    // // Update frozen and scrollable column arrays
+    // this.frozenColumns = this.visibleColumns.filter(col => col.frozen);
+    // this.scrollableColumns = this.visibleColumns.filter(col => !col.frozen);
+    
+    // // Force table re-render by updating the visible columns reference
+    // this.visibleColumns = [...this.visibleColumns];
+    
+    // // Also update the selectedColumns to maintain consistency
+    // this.selectedColumns = [...this.selectedColumns];
   }
 
   /**

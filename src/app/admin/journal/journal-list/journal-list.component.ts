@@ -100,7 +100,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
           truncate: true,
           truncateLength: 25,
           copyable: true,
-          tooltipPosition: 'top'
+          tooltipPosition: 'top',
         },
         {
           field: 'glAccountName',
@@ -133,7 +133,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
         export: true,
         filter: true,
         create: true,
-        rowHover: true
+        rowHover: true,
       },
       actions: [
         {
@@ -148,6 +148,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
       dataKey: 'id',
       lazy: true,
       emptyMessage: 'No journal entries found.',
+      
       card: {
         enabled: true,
         title: 'Journal Entry'
