@@ -1,24 +1,13 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.3.5/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
   },
   "files": {
-    "include": ["src/**/*.ts", "src/**/*.html", "src/**/*.scss"],
-    "ignore": [
-      "dist",
-      "node_modules",
-      "**/*.spec.ts",
-      "*.js",
-      "**/*.js",
-      "!src/**/*.js",
-      "karma.conf.js",
-      "src/test.ts",
-      "src/polyfills.ts",
-      "src/environments/*.ts"
-    ]
+    "ignoreUnknown": true,
+    "includes": ["src/**/*.ts", "src/**/*.html", "src/**/*.scss"]
   },
   "formatter": {
     "enabled": true,
@@ -27,18 +16,13 @@
     "lineWidth": 120,
     "lineEnding": "lf"
   },
-  "organizeImports": {
-    "enabled": true
-  },
   "linter": {
     "enabled": true,
     "rules": {
       "recommended": true,
       "complexity": {
         "noExtraBooleanCast": "error",
-        "noMultipleSpacesInRegularExpressionLiterals": "error",
-        "noUselessCatch": "error",
-        "noWith": "error"
+        "noUselessCatch": "error"
       },
       "correctness": {
         "noConstAssign": "error",
@@ -47,7 +31,7 @@
         "noEmptyPattern": "error",
         "noGlobalObjectCalls": "error",
         "noInvalidConstructorSuper": "error",
-        "noInvalidNewBuiltin": "error",
+        "noInvalidBuiltinInstantiation": "error",
         "noNonoctalDecimalEscape": "error",
         "noPrecisionLoss": "error",
         "noSelfAssign": "error",
@@ -64,10 +48,10 @@
         "useValidForDirection": "error"
       },
       "style": {
-        "noArguments": "error",
-        "noVar": "error",
         "useConst": "error",
-        "useTemplate": "warn"
+        "useTemplate": "warn",
+        "noNonNullAssertion": "warn",
+        "useNodejsImportProtocol": "off"
       },
       "suspicious": {
         "noAsyncPromiseExecutor": "error",
@@ -93,8 +77,7 @@
         "noRedeclare": "error",
         "noShadowRestrictedNames": "error",
         "noUnsafeNegation": "error",
-        "useGetterReturn": "error",
-        "useValidTypeof": "error"
+        "useGetterReturn": "error"
       }
     }
   },
@@ -109,21 +92,5 @@
       "bracketSpacing": true,
       "bracketSameLine": false
     }
-  },
-  "overrides": [
-    {
-      "include": ["src/**/*.ts"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noUnusedVariables": "warn"
-          },
-          "style": {
-            "useNodejsImportProtocol": "off",
-            "noNonNullAssertion": "warn"
-          }
-        }
-      }
-    }
-  ]
+  }
 }
