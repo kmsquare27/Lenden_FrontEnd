@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["src/**/*.ts", "src/**/*.html", "src/**/*.scss"]
+    "includes": ["src/**/*.ts", "src/**/*.html"]
   },
   "formatter": {
     "enabled": true,
@@ -51,7 +51,8 @@
         "useConst": "error",
         "useTemplate": "warn",
         "noNonNullAssertion": "warn",
-        "useNodejsImportProtocol": "off"
+        "useNodejsImportProtocol": "off",
+        "useImportType": "off"
       },
       "suspicious": {
         "noAsyncPromiseExecutor": "error",
@@ -91,6 +92,12 @@
       "arrowParentheses": "always",
       "bracketSpacing": true,
       "bracketSameLine": false
+    },
+    "globals": ["describe", "it", "expect", "beforeEach", "afterEach", "beforeAll", "afterAll", "jasmine", "spyOn", "fail", "fdescribe", "fit", "xdescribe", "xit", "pending"]
+  },
+  "html": {
+    "parser": {
+      "interpolation": true
     }
   }
 }

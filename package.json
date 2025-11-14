@@ -24,7 +24,7 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "*.{ts,html,scss}": [
+    "*.{ts,html}": [
       "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
     ]
   },
