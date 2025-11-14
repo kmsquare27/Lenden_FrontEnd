@@ -8,7 +8,14 @@ import { WalletBalanceListComponent } from './wallet-balance/wallet-balance-list
 import { WalletBalanceDetailsComponent } from './wallet-balance/wallet-balance-details/wallet-balance-details.component';
 import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge-transaction-history-list/mobile-recharge-transaction-history-list.component';
 import { BillerAccountStatementComponent } from './biller-account-statement/biller-account-statement.component';
-
+import { DistributorCommissionReportComponent } from './distributor-commission/distributor-commission-report.component';
+import { DistributorDetailsBillReportComponent } from './distributor-details-bill-report/distributor-details-bill-report.component';
+import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-report/distributor-wise-agent-report.component';
+import { DescoDetailBillReportComponent } from './desco-detail-bill-report/desco-detail-bill-report.component';
+import { NescoDetailBillReportComponent } from './nesco-detail-bill-report/nesco-detail-bill-report.component';
+import { DpdcDetailBillReportComponent } from './dpdc-detail-bill-report/dpdc-detail-bill-report.component';
+import { BPDBDetailBillRportComponent } from './bpdb-detail-bill-rport/bpdb-detail-bill-rport.component'; 
+import { NLIDetailsBillReportComponent } from './nli-details-bill-report/nli-details-bill-report.component';
 const routes: Routes = [
   {
     path: 'balance/:userType',
@@ -47,6 +54,36 @@ const routes: Routes = [
     path: 'biller-account-statement',
     component: BillerAccountStatementComponent,
   },
+  {
+    path: 'distributor-commission',
+    component: DistributorCommissionReportComponent,
+  },
+  {
+    path: 'distributor-details-bill',
+    component: DistributorDetailsBillReportComponent,
+  },
+  {
+    path: 'distributor-wise-agent',
+    component: DistributorWiseAgentReportComponent,
+  },
+  {
+    path: 'desco-detail-bill',
+    component: DescoDetailBillReportComponent,
+  },
+  {
+    path: 'nesco-detail-bill',
+    component: NescoDetailBillReportComponent,
+  },
+  {path:'dpdc-detail-bill',
+  component:DpdcDetailBillReportComponent
+  },
+  {path:'bpdb-detail-bill',
+  component:BPDBDetailBillRportComponent
+  },
+  {
+    path: 'nli-detail-bill',
+    component: NLIDetailsBillReportComponent,
+  }
 ];
 
 @NgModule({

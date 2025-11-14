@@ -14,7 +14,7 @@ import { forkJoin, catchError, of } from 'rxjs';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { format } from 'date-fns';
+import { format, differenceInDays } from 'date-fns';
 
 @Component({
     selector: 'app-sms-history',
@@ -43,6 +43,11 @@ export class SMSHistoryComponent implements OnInit {
   downloadDateRangeText: string = '';
   reportDefinition: any = null;
 
+  // Resend SMS
+  showResendConfirmModal: boolean = false;
+  selectedSmsForResend: ISMSHistory | null = null;
+  resendLoading: boolean = false;
+
   constructor(
     private notificationTemplateService: NotificationTemplateService,
     private alertService: AlertService,
@@ -66,7 +71,6 @@ export class SMSHistoryComponent implements OnInit {
       .getDynamicReportDefinition('R-SMS-HISTORY')
       .subscribe({
         next: (res: any) => {
-          console.log('Dynamic Report Response:', res);
           const defs = Array.isArray(res?.data) ? res.data : [];
           const def = defs.find((d: any) => d.reportCode === 'R-SMS-HISTORY');
           if (def) {
@@ -170,14 +174,17 @@ export class SMSHistoryComponent implements OnInit {
         this.queryModel.transactionFeatureCode;
     }
     if (this.queryModel.fromDate) {
-      filterParams.fromDate = new Date(this.queryModel.fromDate)
-        .toISOString()
-        .split('T')[0];
+      // Format date without timezone conversion
+      const date = new Date(this.queryModel.fromDate);
+      filterParams.fromDate = format(date, 'yyyy-MM-dd');
     }
     if (this.queryModel.toDate) {
-      filterParams.toDate = new Date(this.queryModel.toDate)
-        .toISOString()
-        .split('T')[0];
+      // Format date without timezone conversion
+      const date = new Date(this.queryModel.toDate);
+      filterParams.toDate = format(date, 'yyyy-MM-dd');
+    }
+    if (this.queryModel.transactionRefNo) {
+      filterParams.transactionRefNo = this.queryModel.transactionRefNo;
     }
 
     this.notificationTemplateService.getSMSHistory(filterParams).subscribe({
@@ -239,8 +246,7 @@ export class SMSHistoryComponent implements OnInit {
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
       const to = new Date(this.queryModel.toDate);
-      const diffTime = Math.abs(to.getTime() - from.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = differenceInDays(to, from) + 1; // +1 for inclusive date range
 
       if (diffDays > this.filterRangeInDays) {
         this.alertService.showErrorMessage(
@@ -277,13 +283,18 @@ export class SMSHistoryComponent implements OnInit {
     if (this.queryModel.smsStatus) {
       payload.status = this.queryModel.smsStatus;
     }
-    if (this.queryModel.fromDate) {
+
+    // Handle date range - if no dates selected, default to today
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
-      payload.fromDate = format(from, 'yyyy-MM-dd');
-    }
-    if (this.queryModel.toDate) {
       const to = new Date(this.queryModel.toDate);
+      payload.fromDate = format(from, 'yyyy-MM-dd');
       payload.toDate = format(to, 'yyyy-MM-dd');
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      payload.fromDate = format(today, 'yyyy-MM-dd');
+      payload.toDate = format(today, 'yyyy-MM-dd');
     }
 
     this.generateReportService.generateDynamicReport(payload).subscribe({
@@ -323,5 +334,60 @@ export class SMSHistoryComponent implements OnInit {
       type: 'application/xlsx',
     });
     saveAs(file);
+  }
+
+  onResendClick(sms: ISMSHistory) {
+    this.selectedSmsForResend = sms;
+    // Only show confirmation if status is not FAILED
+    if (sms.status !== 'FAILED') {
+      this.showResendConfirmModal = true;
+    } else {
+      // Directly resend if status is FAILED
+      this.confirmResend();
+    }
+  }
+
+  confirmResend() {
+    if (!this.selectedSmsForResend) return;
+
+    this.resendLoading = true;
+    const requestId = this.selectedSmsForResend.requestId;
+
+    this.notificationTemplateService.resendSMS(requestId).subscribe({
+      next: (res: any) => {
+        this.resendLoading = false;
+        this.showResendConfirmModal = false;
+        if (res?.responseCode === 'S100000') {
+          this.alertService.showSuccessMessage(
+            res.responseMessage || 'SMS resent successfully'
+          );
+          // Reload the table to reflect any changes
+          this.loadSMSHistory();
+        } else {
+          this.alertService.showErrorMessage(
+            res?.responseMessage || 'Failed to resend SMS'
+          );
+        }
+        this.selectedSmsForResend = null;
+      },
+      error: (err: any) => {
+        this.resendLoading = false;
+        this.showResendConfirmModal = false;
+        this.selectedSmsForResend = null;
+        if (err.error) {
+          this.alertService.showResponseAlert(
+            err.error.responseCode,
+            err.error.responseMessage
+          );
+        } else {
+          this.alertService.showErrorMessage('Failed to resend SMS');
+        }
+      },
+    });
+  }
+
+  cancelResend() {
+    this.showResendConfirmModal = false;
+    this.selectedSmsForResend = null;
   }
 }

@@ -1,0 +1,9 @@
+<button
+  class="btn btn-success mx-2"
+  type="button"
+  (click)="onDownloadRequest()"
+  [disabled]="disabled || loading"
+>
+  <i [class]="loading ? 'pi pi-spin pi-spinner' : 'pi pi-download'"></i> 
+  {{ label }}
+</button>

@@ -2,19 +2,53 @@
     border: none !important;
 }
 
-.transaction-filter ::ng-deep  .p-fieldset-legend>a, .p-fieldset-legend>span {
+.transaction-filter ::ng-deep .p-fieldset-legend>a,
+.p-fieldset-legend>span {
     text-align: left;
     display: flex;
     justify-content: flex-start;
 }
 
-.transaction-filter ::ng-deep .p-fieldset .p-fieldset-legend  {
 
-}
 .transaction-filter ::ng-deep .p-fieldset.p-fieldset-toggleable .p-fieldset-legend a {
     font-size: 15px;
 }
 
 .mr-2 {
     margin-right: 2px;
+}
+
+.pagination-container {
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    border-top: 1px solid #dee2e6;
+}
+
+.pagination-controls {
+    .btn {
+        min-width: 100px;
+
+        &.btn-disabled,
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        i {
+            margin: 0 0.25rem;
+        }
+    }
+}
+
+.pagination-info {
+    font-size: 0.9rem;
+}
+
+.page-size-selector {
+    label {
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
 }

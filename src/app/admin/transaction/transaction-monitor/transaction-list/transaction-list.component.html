@@ -97,10 +97,7 @@
       </section>
     </div>
 
-    <p-table [value]="transactionList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-      [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-      [scrollable]="true" scrollHeight="700px"
-      [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    <p-table [value]="transactionList" [scrollable]="true" scrollHeight="700px" [loading]="false">
       <ng-template pTemplate="header">
         <tr>
           <th>SL</th>
@@ -117,6 +114,7 @@
           <th>Charge</th>
           <th>Grand Total</th>
           <th>Charge Bearer</th>
+          <th>Trnx. Type <small class="text-muted">(Sender)</small></th>
           <!-- <th>Dynamic Details</th>  -->
           <!-- <th>Remarks</th> -->
           <th>Date</th>
@@ -145,6 +143,18 @@
             {{ formatNumberWithFourDecimals(transactionInfo.grandTotal) }}
           </td>
           <td>{{ transactionInfo.chargeBearer }}</td>
+          <td>
+            <div class="flex flex-col gap-1">
+              <span *ngIf="transactionInfo.isReversed === true"
+                class="inline-flex items-center px-2 py-1 text-xs font-semibold leading-none text-white bg-orange-600 rounded-full w-fit">
+                Reversed
+              </span>
+              <span *ngIf="transactionInfo.isReversed === false"
+                class="inline-flex items-center px-2 py-1 text-xs font-semibold leading-none text-white bg-green-600 rounded-full w-fit">
+                Success
+              </span>
+            </div>
+          </td>
           <!-- <td>
             {{transactionInfo.dynamicDetails | slice: 0:20}}
             <span *ngIf="transactionInfo?.dynamicDetails?.length > 20">...</span>
@@ -168,6 +178,40 @@
           </td>
         </tr>
       </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [attr.colspan]="16" class="text-center p-4">
+            <div class="text-muted">No transactions found</div>
+          </td>
+        </tr>
+      </ng-template>
     </p-table>
+
+    <!-- Custom Cursor-based Pagination -->
+    <div class="pagination-container mt-3 d-flex justify-content-between align-items-center">
+      <div class="pagination-info d-flex align-items-center gap-3">
+        <span class="text-muted">
+          Showing {{ transactionList.length }} transaction{{ transactionList.length !== 1 ? 's' : '' }}
+        </span>
+        <div class="page-size-selector d-flex align-items-center gap-2">
+          <label for="pageSize" class="text-muted mb-0">Items per page:</label>
+          <p-dropdown id="pageSize" [options]="pageSizeOptions" [(ngModel)]="pageSize" (onChange)="onPageSizeChange()"
+            [style]="{'min-width': '100px'}" [showClear]="false" [filter]="false">
+          </p-dropdown>
+        </div>
+      </div>
+      <div class="pagination-controls d-flex gap-2">
+        <button type="button" class="btn btn-md btn-secondary" [disabled]="!canNavigatePrevious()"
+          (click)="navigateToPrevious()" [class.btn-disabled]="!canNavigatePrevious()">
+          <i class="pi pi-chevron-left"></i>
+          Previous
+        </button>
+        <button type="button" class="btn btn-md btn-primary" [disabled]="!canNavigateNext()" (click)="navigateToNext()"
+          [class.btn-disabled]="!canNavigateNext()">
+          Next
+          <i class="pi pi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
   </div>
 </div>

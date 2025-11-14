@@ -9,35 +9,28 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
-import { ITransaction, TransactionFilter } from '../transaction-monitor.models';
+import { TransactionFeatureService } from '../../transaction-feature/transaction-feature.service';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { DynamicDetailsPopupComponent } from '../transaction-details-popup/transaction-details-popup.component';
+import { CursorPageResponse, ITransaction, TransactionFilter } from '../transaction-monitor.models';
 import { TransactionService } from '../transaction.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
-import { TransactionFeatureService } from '../../transaction-feature/transaction-feature.service';
-import {
-  DialogService,
-  DynamicDialogRef,
-} from 'primeng/dynamicdialog';
-import { DynamicDetailsPopupComponent } from '../transaction-details-popup/transaction-details-popup.component';
-import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-    selector: 'app-transaction-list',
-    templateUrl: './transaction-list.component.html',
-    styleUrls: ['./transaction-list.component.scss'],
-    providers: [DialogService, DynamicDialogRef],
-    standalone: false
+  selector: 'app-transaction-list',
+  templateUrl: './transaction-list.component.html',
+  styleUrls: ['./transaction-list.component.scss'],
+  providers: [DialogService, DynamicDialogRef],
+  standalone: false,
 })
 export class TransactionListComponent implements OnInit {
   ref: DynamicDialogRef | undefined;
   queryModel: TransactionFilter = new TransactionFilter(0, 10);
-  totalSize: number = 0;
   transactionList: ITransaction[] = [];
   dropdownItems: any[] = [...TRANSACTION_STATUS];
   userTypeList: any[] = [...USER_TYPE_LIST];
-  transactionCategories: any[] | any = [
-    { transactionCategoryName: 'All', transactionCategoryCode: null },
-  ];
+  transactionCategories: any[] | any = [{ transactionCategoryName: 'All', transactionCategoryCode: null }];
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
   transactionFeatures: any[] | any;
   maxFromDate: any = new Date();
@@ -46,6 +39,13 @@ export class TransactionListComponent implements OnInit {
   minToDate: any;
   reportDefinition: any = null;
   filterRangeInDays: number = 7;
+
+  // Cursor pagination properties
+  currentCursor: string | null = null;
+  prevCursor: string | null = null;
+  nextCursor: string | null = null;
+  pageSize: number = 50;
+  pageSizeOptions: number[] = [50, 100, 150, 200];
 
   constructor(
     private transactionService: TransactionService,
@@ -63,31 +63,33 @@ export class TransactionListComponent implements OnInit {
     this.userTypeList = [...USER_TYPE_LIST];
     this.queryModel.transactionCategoryCode = null;
     this.loadDynamicReportDefinition();
+    // Initialize cursor pagination
+    this.currentCursor = null;
+    this.queryModel.cursor = null;
+    this.queryModel.forward = true;
+    // Load initial transaction data
+    this.getTransactionHistory();
   }
 
   loadDynamicReportDefinition() {
-    this.generateReportService
-      .getDynamicReportDefinition('R-USER-TRANSACTION-HISTORY')
-      .subscribe({
-        next: (res: any) => {
-          console.log('Dynamic Report Response for R-USER-TRANSACTION-HISTORY:', res);
-          const defs = Array.isArray(res?.data) ? res.data : [];
-          const def = defs.find(
-            (d: any) => d.reportCode === 'R-USER-TRANSACTION-HISTORY'
-          );
-          if (def) {
-            this.reportDefinition = def;
-            if (def.filterRangeInDays) {
-              this.filterRangeInDays = def.filterRangeInDays;
-            }
-            console.log('Report Definition:', this.reportDefinition);
-            console.log('Filter Range In Days:', this.filterRangeInDays);
+    this.generateReportService.getDynamicReportDefinition('R-USER-TRANSACTION-HISTORY').subscribe({
+      next: (res: any) => {
+        // console.log('Dynamic Report Response for R-USER-TRANSACTION-HISTORY:', res);
+        const defs = Array.isArray(res?.data) ? res.data : [];
+        const def = defs.find((d: any) => d.reportCode === 'R-USER-TRANSACTION-HISTORY');
+        if (def) {
+          this.reportDefinition = def;
+          if (def.filterRangeInDays) {
+            this.filterRangeInDays = def.filterRangeInDays;
           }
-        },
-        error: (err: any) => {
-          console.error('Dynamic Report Error:', err);
-        },
-      });
+          // console.log('Report Definition:', this.reportDefinition);
+          // console.log('Filter Range In Days:', this.filterRangeInDays);
+        }
+      },
+      error: (err: any) => {
+        console.error('Dynamic Report Error:', err);
+      },
+    });
   }
 
   setMinMaxDate() {
@@ -106,9 +108,7 @@ export class TransactionListComponent implements OnInit {
 
   private getDropDowns() {
     forkJoin({
-      categories: this.chargeService
-        .getCategoryCodeDropDown()
-        .pipe(catchError((error) => of(error))),
+      categories: this.chargeService.getCategoryCodeDropDown().pipe(catchError((error) => of(error))),
       // features: this.chargeService.getFeatureCodeDropDown().pipe(catchError(error => of(error))),
     }).subscribe((res: any) => {
       console.log(res);
@@ -127,17 +127,11 @@ export class TransactionListComponent implements OnInit {
           if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.transactionFeatures = [...res?.body?.data];
           } else {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
     } else {
@@ -146,45 +140,61 @@ export class TransactionListComponent implements OnInit {
   }
 
   getTransactionHistory() {
-    if (this.queryModel.transactionCategoryCode === 'All')
-      this.queryModel.transactionCategoryCode = '';
+    if (this.queryModel.transactionCategoryCode === 'All') this.queryModel.transactionCategoryCode = '';
+
+    // Set cursor, forward direction, and pageSize
+    this.queryModel.cursor = this.currentCursor || null;
+    this.queryModel.forward = this.queryModel.forward !== undefined ? this.queryModel.forward : true;
+    this.queryModel.pageSize = this.pageSize;
+
     this.transactionService.getTransactionList(this.queryModel).subscribe({
       next: (res: any) => {
         console.log(res);
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.transactionList = [...res.data.data];
+          const pageData: CursorPageResponse<ITransaction> = res.data;
+
+          // Handle null or undefined data
+          if (pageData && pageData.data) {
+            this.transactionList = Array.isArray(pageData.data) ? [...pageData.data] : [];
+          } else {
+            this.transactionList = [];
+          }
+
+          // Update pagination properties only if they exist
+          if (pageData) {
+            this.pageSize = pageData.pageSize || this.pageSize;
+            this.prevCursor = pageData.prevCursor || null;
+            this.nextCursor = pageData.nextCursor || null;
+          } else {
+            // Reset pagination if no data
+            this.prevCursor = null;
+            this.nextCursor = null;
+          }
         } else {
-          this.alertService.showAlertMessage(
-            res.responseCode,
-            res.responseMessage
-          );
+          // Clear data on error
+          this.transactionList = [];
+          this.prevCursor = null;
+          this.nextCursor = null;
+          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        // Clear data on error
+        this.transactionList = [];
+        this.prevCursor = null;
+        this.nextCursor = null;
+        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
 
   show(content: string, trxRef: string) {
     const dynamicDetailsArray = JSON.parse(content);
-    const grandTotalIndex = dynamicDetailsArray.findIndex(
-      (item: any) => item.level === 'Grand Total Amount'
-    );
+    const grandTotalIndex = dynamicDetailsArray.findIndex((item: any) => item.level === 'Grand Total Amount');
 
     if (grandTotalIndex !== -1) {
       const grandTotalItem = dynamicDetailsArray[grandTotalIndex];
-      if (
-        grandTotalItem.value &&
-        typeof grandTotalItem.value === 'string' &&
-        grandTotalItem.value.includes('E')
-      ) {
+      if (grandTotalItem.value && typeof grandTotalItem.value === 'string' && grandTotalItem.value.includes('E')) {
         grandTotalItem.value = parseFloat(grandTotalItem.value).toString();
       }
     }
@@ -202,10 +212,39 @@ export class TransactionListComponent implements OnInit {
     });
   }
 
-  loadData(event: TableLazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
+  navigateToNext() {
+    if (this.nextCursor) {
+      this.queryModel.forward = true;
+      this.currentCursor = this.nextCursor;
+      this.getTransactionHistory();
+    }
+  }
+
+  navigateToPrevious() {
+    if (this.prevCursor) {
+      this.queryModel.forward = false;
+      this.currentCursor = this.prevCursor;
+      this.getTransactionHistory();
+    }
+  }
+
+  canNavigateNext(): boolean {
+    return this.nextCursor !== null && this.nextCursor !== undefined;
+  }
+
+  canNavigatePrevious(): boolean {
+    return this.prevCursor !== null && this.prevCursor !== undefined;
+  }
+
+  onPageSizeChange() {
+    // Reset cursor pagination when page size changes
+    this.currentCursor = null;
+    this.prevCursor = null;
+    this.nextCursor = null;
+    this.queryModel.cursor = null;
+    this.queryModel.forward = true;
+    // Clear transaction list immediately for better UX
+    this.transactionList = [];
     this.getTransactionHistory();
   }
 
@@ -215,16 +254,10 @@ export class TransactionListComponent implements OnInit {
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
       this.queryModel.fromDate = this.queryModel?.fromDate
-        ? this.commonService
-            .getUTCDate(this.queryModel.fromDate)
-            .toISOString()
-            .split('T')[0]
+        ? this.commonService.getUTCDate(this.queryModel.fromDate).toISOString().split('T')[0]
         : null;
       this.queryModel.toDate = this.queryModel?.toDate
-        ? this.commonService
-            .getUTCDate(this.queryModel.toDate)
-            .toISOString()
-            .split('T')[0]
+        ? this.commonService.getUTCDate(this.queryModel.toDate).toISOString().split('T')[0]
         : null;
     }
 
@@ -241,8 +274,12 @@ export class TransactionListComponent implements OnInit {
       this.queryModel.transactionRefNo ||
       this.queryModel.transactionStatus
     ) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
+      // Reset cursor pagination when filtering
+      this.currentCursor = null;
+      this.prevCursor = null;
+      this.nextCursor = null;
+      this.queryModel.cursor = null;
+      this.queryModel.forward = true;
       this.getTransactionHistory();
     }
   }
@@ -250,9 +287,39 @@ export class TransactionListComponent implements OnInit {
   onReset() {
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
-    this.queryModel = new TransactionFilter(0, 10);
-    this.getTransactionHistory();
+
+    // Reset all filter fields to null/undefined (matching initial state)
+    this.queryModel.amount = null;
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.queryModel.transactionCategoryName = null;
+    this.queryModel.transactionCategoryCode = null;
+    this.queryModel.transactionFeatureCode = null;
+    this.queryModel.transactionRefNo = null;
+    this.queryModel.transactionStatus = null;
+    this.queryModel.senderName = null;
+    this.queryModel.receiverName = null;
+    this.queryModel.senderWalletNo = null;
+    this.queryModel.receiverWalletNo = null;
+    this.queryModel.userIdentity = null;
+    this.queryModel.userType = null;
+    this.queryModel.receiverWalletAccount = null;
+
+    // Reset cursor pagination
+    this.currentCursor = null;
+    this.prevCursor = null;
+    this.nextCursor = null;
+    this.queryModel.cursor = null;
+    this.queryModel.forward = true;
+
+    // Reset pageSize to default
+    this.pageSize = 50;
+
+    // Reset transaction features
     this.transactionFeatures = [];
+
+    // Load fresh data (same as initial call)
+    this.getTransactionHistory();
   }
 
   onExport() {
@@ -273,11 +340,9 @@ export class TransactionListComponent implements OnInit {
 
   downloadFile(res: any) {
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
-    const file = new File(
-      [blob],
-      'Customer Transaction History Report' + '.xlsx',
-      { type: 'application/vnd.ms.excel' }
-    );
+    const file = new File([blob], 'Customer Transaction History Report' + '.xlsx', {
+      type: 'application/vnd.ms.excel',
+    });
     saveAs(file);
   }
 
@@ -295,17 +360,8 @@ export class TransactionListComponent implements OnInit {
         // DD-MM-YYYY HH:mm:ss format: "10-09-2025 12:08:46"
         const [datePart, timePart] = dateStr.split(' ');
         const [day, month, year] = datePart.split('-').map(Number);
-        const [hour, minute, second] = (timePart || '00:00:00')
-          .split(':')
-          .map(Number);
-        dateObj = new Date(
-          year,
-          month - 1,
-          day,
-          hour || 0,
-          minute || 0,
-          second || 0
-        );
+        const [hour, minute, second] = (timePart || '00:00:00').split(':').map(Number);
+        dateObj = new Date(year, month - 1, day, hour || 0, minute || 0, second || 0);
       }
 
       // Check if date is valid
@@ -340,17 +396,8 @@ export class TransactionListComponent implements OnInit {
         // DD-MM-YYYY HH:mm:ss format: "10-09-2025 12:08:46"
         const [datePart, timePart] = dateStr.split(' ');
         const [day, month, year] = datePart.split('-').map(Number);
-        const [hour, minute, second] = (timePart || '00:00:00')
-          .split(':')
-          .map(Number);
-        dateObj = new Date(
-          year,
-          month - 1,
-          day,
-          hour || 0,
-          minute || 0,
-          second || 0
-        );
+        const [hour, minute, second] = (timePart || '00:00:00').split(':').map(Number);
+        dateObj = new Date(year, month - 1, day, hour || 0, minute || 0, second || 0);
       }
 
       // Check if date is valid
