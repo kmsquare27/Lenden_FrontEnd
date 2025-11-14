@@ -16,7 +16,17 @@
     "check-preprod": "npm run build-preprod && http-server dist/abg-admin-preprod",
     "check-qa": "npm run build-qa && http-server dist/abg-admin-qa",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "lint:unsafe": "biome check --write --unsafe .",
+    "format": "biome format --write .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,html,scss}": [
+      "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
+    ]
   },
   "private": true,
   "dependencies": {
@@ -70,18 +80,21 @@
     "@angular-devkit/build-angular": "^19.2.17",
     "@angular/cli": "^19.2.17",
     "@angular/compiler-cli": "^19.2.15",
+    "@biomejs/biome": "2.3.5",
     "@types/dompurify": "^3.0.5",
     "@types/file-saver": "^2.0.5",
     "@types/jasmine": "~4.0.0",
     "@types/jwt-decode": "^3.1.0",
     "@types/lodash": "^4.17.17",
     "browser-sync": "^3.0.2",
+    "husky": "9.1.7",
     "jasmine-core": "~4.3.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.1.0",
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.0.0",
+    "lint-staged": "16.2.6",
     "sass": "^1.54.0",
     "tailwindcss": "^3.4.17",
     "typescript": "5.5.4"
