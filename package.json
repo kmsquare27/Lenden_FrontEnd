@@ -37,7 +37,6 @@
     ]
   },
   "private": true,
-  "type": "module",
   "dependencies": {
     "@angular/animations": "^19.2.15",
     "@angular/common": "^19.2.15",
