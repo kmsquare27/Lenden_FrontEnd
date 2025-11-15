@@ -1,46 +1,85 @@
 <!-- Reusable Data Table -->
-<app-reusable-data-table [config]="tableConfig" [data]="journalList" [totalRecords]="totalSize"
-  [loading]="loading" (tableEvent)="handleTableEvent($event)">
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="journalList"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  (tableEvent)="handleTableEvent($event)"
+>
 </app-reusable-data-table>
 
 <!-- Advanced Filter Popover -->
-<app-advanced-filter #advancedFilter [title]="'Filter Journal Entries'"
-  [fields]="advancedFilterFields" [initialValues]="initialFilterValues"
-  (apply)="onAdvancedFilterApply($event)" (reset)="onAdvancedFilterReset()"
-  ></app-advanced-filter>
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Journal Entries'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  (apply)="onAdvancedFilterApply($event)"
+  (reset)="onAdvancedFilterReset()"
+></app-advanced-filter>
 <!-- Advanced filter overlay removed (replaced by component) -->
 
 <!-- Export Dialog -->
-<p-dialog [(visible)]="exportDialogVisible" [modal]="true" [style]="{width: '480px'}"
-  header="Export Journal Entries" [closable]="true">
+<p-dialog
+  [(visible)]="exportDialogVisible"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  header="Export Journal Entries"
+  [closable]="true"
+>
   <div class="flex flex-col gap-4">
     <p-fluid>
       <div class="grid gap-4">
         <div>
           <label class="font-medium mb-2 block" requiredLabel>Date Range</label>
-          <p-datepicker [(ngModel)]="exportDateRange" selectionMode="range" [maxDate]="maxToDate"
-            [showButtonBar]="true" appendTo="body" [iconDisplay]="'input'" [showIcon]="true" placeholder="Select date range" />
+          <p-datepicker
+            [(ngModel)]="exportDateRange"
+            selectionMode="range"
+            [maxDate]="maxToDate"
+            [showButtonBar]="true"
+            appendTo="body"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            placeholder="Select date range"
+          />
           <p class="mt-2 text-sm text-surface-600">Choose a start and end date to export entries.</p>
         </div>
         <div>
           <label class="font-medium mb-2 block">GL Account (Optional)</label>
-          <p-select [options]="glAccountList" optionLabel="name" optionValue="id" size="small"
-            placeholder="Select GL Account" [filter]="true" [(ngModel)]="exportFilters.glAccountId"
-            [showClear]="true" />
+          <p-select
+            [options]="glAccountList"
+            optionLabel="name"
+            optionValue="id"
+            size="small"
+            placeholder="Select GL Account"
+            [filter]="true"
+            [(ngModel)]="exportFilters.glAccountId"
+            [showClear]="true"
+          />
         </div>
         <div>
           <label class="font-medium mb-2 block">Settlement Id (Optional)</label>
-          <input pInputText placeholder="Enter Settlement Id"
-            [(ngModel)]="exportFilters.transactionId" />
+          <input pInputText placeholder="Enter Settlement Id" [(ngModel)]="exportFilters.transactionId" />
         </div>
       </div>
     </p-fluid>
     <div class="flex justify-end gap-2 mt-2">
-      <p-button label="Reset" icon="pi pi-refresh" (onClick)="resetExportFilters()" [text]="true"
-        severity="secondary" size="small"></p-button>
-      <p-button label="Export" icon="pi pi-download" (onClick)="confirmExport()"
-        [disabled]="!exportDateRange || exportDateRange.length !== 2" severity="primary"
-        size="small"></p-button>
+      <p-button
+        label="Reset"
+        icon="pi pi-refresh"
+        (onClick)="resetExportFilters()"
+        [text]="true"
+        severity="secondary"
+        size="small"
+      ></p-button>
+      <p-button
+        label="Export"
+        icon="pi pi-download"
+        (onClick)="confirmExport()"
+        [disabled]="!exportDateRange || exportDateRange.length !== 2"
+        severity="primary"
+        size="small"
+      ></p-button>
     </div>
   </div>
 </p-dialog>
