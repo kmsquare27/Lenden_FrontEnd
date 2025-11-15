@@ -4,7 +4,6 @@
       <p-card class="shadow-lg border-0 rounded-lg" styleClass="p-4">
         <div class="text-center mb-6">
           <img src="/assets/images/logo/Logo.svg" alt="Company Logo" class="mx-auto mb-4" />
-          <h2 class="text-xl font-semibold text-gray-800 mb-2">Welcome Back</h2>
           <p class="text-gray-600">Login to your account</p>
         </div>
         <form [formGroup]="loginForm" (ngSubmit)="login()" class="space-y-4">
@@ -12,41 +11,57 @@
             <label for="userIdentity" class="text-sm font-medium text-gray-700">Username</label>
             <p-iconfield>
               <p-inputicon styleClass="pi pi-user" />
-              <input type="text" pInputText id="userIdentity" formControlName="userIdentity"
-                placeholder="Enter your username" class="w-full"
-                [class.ng-invalid]="loginForm.get('userIdentity')?.invalid && loginForm.get('userIdentity')?.touched" />
+              <input
+                type="text"
+                pInputText
+                id="userIdentity"
+                formControlName="userIdentity"
+                placeholder="Enter your username"
+                class="w-full"
+                [class.ng-invalid]="loginForm.get('userIdentity')?.invalid && loginForm.get('userIdentity')?.touched"
+              />
             </p-iconfield>
-            <small class="p-error" *ngIf="
-                loginForm.get('userIdentity')?.invalid &&
-                loginForm.get('userIdentity')?.touched
-              ">
+            <small
+              class="text-danger"
+              *ngIf="loginForm.get('userIdentity')?.invalid && loginForm.get('userIdentity')?.touched"
+            >
               Username is required
             </small>
           </div>
           <div class="flex flex-col gap-2">
             <label for="password" class="text-sm font-medium text-gray-700">Password</label>
-            <p-iconfield>
-              <p-inputicon styleClass="pi pi-lock" />
-              <p-password id="password" formControlName="password" placeholder="Enter your password"
-                [toggleMask]="true" [feedback]="false" inputStyleClass="w-full"
-                [class.ng-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" />
-            </p-iconfield>
-            <small class="p-error" *ngIf="
-                loginForm.get('password')?.invalid &&
-                loginForm.get('password')?.touched
-              ">
+            <p-password
+              id="password"
+              formControlName="password"
+              placeholder="Enter your password"
+              [toggleMask]="true"
+              [feedback]="false"
+              inputStyleClass="w-full"
+              [class.ng-invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+            />
+            <small class="text-danger" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
               Password is required
             </small>
             <div class="flex justify-end mt-1">
-              <a routerLink="/auth/forgot-password" class="text-sm font-medium !text-primary-600 hover:!text-primary-700 hover:underline">
+              <a
+                routerLink="/auth/forgot-password"
+                class="text-sm font-medium !text-primary-600 hover:!text-primary-700 hover:underline"
+              >
                 Forgot Password?
               </a>
             </div>
           </div>
 
           <div class="mt-4">
-            <p-button type="submit" icon="pi pi-sign-in" label="Log In" [loading]="loading"
-              [disabled]="loginForm.invalid" styleClass="w-full" size="small" />
+            <p-button
+              type="submit"
+              icon="pi pi-sign-in"
+              label="Log In"
+              [loading]="loading"
+              [disabled]="loginForm.invalid"
+              styleClass="w-full"
+              size="small"
+            />
           </div>
         </form>
       </p-card>

@@ -1,7 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-import primeui from 'tailwindcss-primeui';
-
-export default {
+module.exports = {
   content: ["./src/**/*.{html,ts}"],
   theme: {
     extend: {
@@ -140,7 +138,7 @@ export default {
       },
     },
   },
-  plugins: [primeui],
+  plugins: [require('tailwindcss-primeui')],
   corePlugins: {
     // Disable conflicting base styles that might interfere with PrimeNG
     preflight: true,
