@@ -69,7 +69,7 @@ module.exports = [
 
             // Project preferences
             '@angular-eslint/no-output-on-prefix': 'warn',
-            '@angular-eslint/prefer-standalone': 'warn',
+            '@angular-eslint/prefer-standalone': 'off',
             '@angular-eslint/prefer-inject': 'off',
 
             '@typescript-eslint/no-explicit-any': 'off',
@@ -138,6 +138,9 @@ module.exports = [
 
             // Disable label association requirement per project preference
             '@angular-eslint/template/label-has-associated-control': 'off',
+            // Disabled per project preference (handled manually in UI components)
+            '@angular-eslint/template/click-events-have-key-events': 'off',
+            '@angular-eslint/template/interactive-supports-focus': 'off',
 
             '@angular-eslint/template/no-negated-async': 'error',
             '@angular-eslint/template/use-track-by-function': 'warn',
