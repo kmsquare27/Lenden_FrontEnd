@@ -17,8 +17,8 @@
     "check-qa": "npm run build-qa && http-server dist/abg-admin-qa",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "eslint \"src/**/*.{ts,html}\"",
-    "lint:fix": "eslint \"src/**/*.{ts,html}\" --fix",
+    "lint": "eslint \"src/**/*.{ts,html}\" --max-warnings=0",
+    "lint:fix": "eslint \"src/**/*.{ts,html}\" --fix --max-warnings=0",
     "format": "prettier --write \"src/**/*.{ts,html,scss,css,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,scss,css,json}\"",
     "prepare": "husky"
@@ -37,6 +37,7 @@
     ]
   },
   "private": true,
+  "type": "module",
   "dependencies": {
     "@angular/animations": "^19.2.15",
     "@angular/common": "^19.2.15",
@@ -101,6 +102,7 @@
     "browser-sync": "^3.0.2",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-prettier": "^5.5.4",
     "husky": "9.1.7",
     "jasmine-core": "~4.3.0",
