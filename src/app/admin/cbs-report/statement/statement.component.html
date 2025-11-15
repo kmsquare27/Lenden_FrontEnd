@@ -154,6 +154,22 @@
               <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
             </div>
           </div>
+          <div class="flex">
+            <div class="w-64 flex-shrink-0">
+              <p-skeleton width="10rem" height="1.2rem"></p-skeleton>
+            </div>
+            <div class="flex-1 text-right">
+              <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
+            </div>
+          </div>
+          <div class="flex">
+            <div class="w-64 flex-shrink-0">
+              <p-skeleton width="10rem" height="1.2rem"></p-skeleton>
+            </div>
+            <div class="flex-1 text-right">
+              <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -236,7 +252,7 @@
               </ng-template>
             </div>
           </div>
-          <!-- <div class="flex">
+          <div class="flex">
             <div class="w-64 flex-shrink-0">
               <label class="font-medium text-gray-700">Current Balance: </label>
             </div>
@@ -244,7 +260,7 @@
               <span class="text-gray-900">{{
                 formatNumberWithFourDecimals(statementData.currentBalance) || '--' }}</span>
             </div>
-          </div> -->
+          </div>
           <div class="flex">
             <div class="w-64 flex-shrink-0">
               <label class="font-medium text-gray-700">Opening Balance:</label>
@@ -261,6 +277,15 @@
             <div class="flex-1 text-right">
               <span class="text-gray-900">{{
                 formatNumberWithFourDecimals(statementData.closingBalance) }}</span>
+            </div>
+          </div>
+          <div class="flex">
+            <div class="w-64 flex-shrink-0">
+              <label class="font-medium text-gray-700">Ledger Balance:</label>
+            </div>
+            <div class="flex-1 text-right">
+              <span class="text-gray-900">{{ formatNumberWithFourDecimals(statementData.ledgerBalance)
+                }}</span>
             </div>
           </div>
           <div class="flex">
