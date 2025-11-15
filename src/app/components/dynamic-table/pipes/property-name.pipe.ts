@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'propertyName'
+  name: 'propertyName',
+  standalone: false,
 })
 export class PropertyNamePipe implements PipeTransform {
   /**
@@ -41,7 +42,7 @@ export class PropertyNamePipe implements PipeTransform {
   private capitalizeWords(str: string): string {
     return str
       .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
   }
 }

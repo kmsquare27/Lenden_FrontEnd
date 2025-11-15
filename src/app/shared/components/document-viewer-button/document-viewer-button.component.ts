@@ -1,12 +1,14 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
+
 import { DocumentDownloadService, DocumentItem } from '../../services/document-download.service';
 
 @Component({
   selector: 'app-document-viewer-button',
   templateUrl: './document-viewer-button.component.html',
-  styleUrls: ['./document-viewer-button.component.scss']
+  styleUrls: ['./document-viewer-button.component.scss'],
+  standalone: false,
 })
-export class DocumentViewerButtonComponent implements OnInit {
+export class DocumentViewerButtonComponent {
   @Input() documents: DocumentItem[] = [];
   @Input() referenceId?: string;
   @Input() entityName: string = 'documents';
@@ -15,7 +17,7 @@ export class DocumentViewerButtonComponent implements OnInit {
 
   constructor(private documentDownloadService: DocumentDownloadService) {}
 
-  ngOnInit(): void {}
+  // removed empty lifecycle hook to satisfy lint
 
   get documentCount(): number {
     return this.documents?.length || 0;
@@ -70,4 +72,3 @@ export class DocumentViewerButtonComponent implements OnInit {
     this.showViewer = false;
   }
 }
-

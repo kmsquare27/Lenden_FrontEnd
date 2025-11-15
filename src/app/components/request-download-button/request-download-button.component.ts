@@ -3,7 +3,8 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 @Component({
   selector: 'app-request-download-button',
   templateUrl: './request-download-button.component.html',
-  styleUrls: ['./request-download-button.component.scss']
+  styleUrls: ['./request-download-button.component.scss'],
+  standalone: false,
 })
 export class RequestDownloadButtonComponent {
   @Input() disabled: boolean = false;

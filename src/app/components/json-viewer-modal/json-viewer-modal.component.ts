@@ -5,6 +5,7 @@ import { DynamicDialogConfig } from 'primeng/dynamicdialog';
   selector: 'app-json-viewer-modal',
   templateUrl: './json-viewer-modal.component.html',
   styleUrls: ['./json-viewer-modal.component.scss'],
+  standalone: false,
 })
 export class JsonViewerModalComponent implements OnInit {
   jsonData!: Record<string, any>;

@@ -1,6 +1,8 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { AlertService } from 'src/app/shared/services/alert.service';
+
 import {
   DynamicParameter,
   FilterValues,
@@ -12,12 +14,12 @@ import {
   PaginationEvent,
 } from '../../../components/dynamic-table/dynamic-table.interface';
 import { GenerateReportService } from '../../../shared/services/generate-report.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-dpdc-detail-bill-report',
   templateUrl: './dpdc-detail-bill-report.component.html',
   styleUrls: ['./dpdc-detail-bill-report.component.scss'],
+  standalone: false,
 })
 export class DpdcDetailBillReportComponent implements OnInit {
   @ViewChild('filterPanel') filterPanel!: OverlayPanel;
@@ -63,25 +65,23 @@ export class DpdcDetailBillReportComponent implements OnInit {
 
   loadReportDefinition(): void {
     this.loading = true;
-    this.generateReportService
-      .getDynamicReportDefinition(this.reportCode)
-      .subscribe({
-        next: (response: DynamicReportResponse) => {
-          if (response.responseCode === 'S100000' && response.data.length > 0) {
-            const reportDef = response.data[0];
-            this.filterParameters = reportDef.dynamicParameterDtoList;
-            this.reportTitle = reportDef.reportName || this.reportTitle;
-            this.filterRangeInDays = reportDef.filterRangeInDays || 31;
-          } else {
-            this.alertService.showErrorMessage('reportcode not found');
-          }
-          this.loading = false;
-        },
-        error: (err) => {
-          this.alertService.showErrorMessage(err);
-          this.loading = false;
-        },
-      });
+    this.generateReportService.getDynamicReportDefinition(this.reportCode).subscribe({
+      next: (response: DynamicReportResponse) => {
+        if (response.responseCode === 'S100000' && response.data.length > 0) {
+          const reportDef = response.data[0];
+          this.filterParameters = reportDef.dynamicParameterDtoList;
+          this.reportTitle = reportDef.reportName || this.reportTitle;
+          this.filterRangeInDays = reportDef.filterRangeInDays || 31;
+        } else {
+          this.alertService.showErrorMessage('reportcode not found');
+        }
+        this.loading = false;
+      },
+      error: (err) => {
+        this.alertService.showErrorMessage(err);
+        this.loading = false;
+      },
+    });
   }
 
   loadTableData(): void {
@@ -164,13 +164,9 @@ export class DpdcDetailBillReportComponent implements OnInit {
       }
 
       // Format date range text
-      this.downloadDateRangeText = `${this.formatDate(
-        fromDate
-      )} to ${this.formatDate(toDate)}`;
+      this.downloadDateRangeText = `${this.formatDate(fromDate)} to ${this.formatDate(toDate)}`;
     } else if (fromDateStr || toDateStr) {
-      this.alertService.showErrorMessage(
-        'Please select both From Date and To Date for download request.'
-      );
+      this.alertService.showErrorMessage('Please select both From Date and To Date for download request.');
       return;
     } else {
       // Default to today if no date is selected
@@ -222,9 +218,7 @@ export class DpdcDetailBillReportComponent implements OnInit {
             'Report download request submitted successfully. You will be notified when the report is ready.'
           );
         } else {
-          this.alertService.showErrorMessage(
-            'Failed to request download: ' + response.responseMessage
-          );
+          this.alertService.showErrorMessage('Failed to request download: ' + response.responseMessage);
         }
         this.downloadLoading = false;
       },
