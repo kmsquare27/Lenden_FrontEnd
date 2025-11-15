@@ -82,6 +82,8 @@ module.exports = [
             'no-empty': 'warn',
             'prefer-const': 'error',
             'no-var': 'error',
+            // Normalize to LF; kept as warn to avoid blocking commits
+            'linebreak-style': ['warn', 'unix'],
 
             // Import rules as warnings (per request)
             'import/order': [
@@ -133,6 +135,9 @@ module.exports = [
         rules: {
             ...angularTemplate.configs.recommended.rules,
             ...angularTemplate.configs.accessibility.rules,
+
+            // Disable label association requirement per project preference
+            '@angular-eslint/template/label-has-associated-control': 'off',
 
             '@angular-eslint/template/no-negated-async': 'error',
             '@angular-eslint/template/use-track-by-function': 'warn',
