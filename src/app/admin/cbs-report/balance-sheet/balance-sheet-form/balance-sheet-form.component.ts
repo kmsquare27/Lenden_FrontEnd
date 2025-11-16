@@ -10,12 +10,6 @@ import { IBalanceSheet } from '../../cbs-report-response.model';
 import { CbsReportService } from '../../cbs-report.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
-interface BalanceEntry {
-  glcode: string;
-  name: string;
-  balance: number;
-}
-
 @Component({
   selector: 'app-general-ledger-form',
   templateUrl: './balance-sheet-form.component.html',
@@ -52,13 +46,12 @@ export class BalanceSheetFormComponent implements OnInit {
 
   dataList: any = {};
   maxFromDate = new Date();
-  totalAssetExpense :number = 0;
+  totalAssetExpense: number = 0;
   income: any[] = [];
-  totalLiabilityIncome :number = 0;
+  totalLiabilityIncome: number = 0;
 
   constructor(
     public router: Router,
-    private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private cbsReportService: CbsReportService,
     private datePipe: DatePipe
@@ -140,7 +133,7 @@ export class BalanceSheetFormComponent implements OnInit {
         liabilityRow[0] || '',
         liabilityName,
         liabilityAccountType,
-        liabilityBalance
+        liabilityBalance,
         // '||', // Separator
         // expenseRow[2] || '',
         // expenseRow[0] || '',
@@ -155,7 +148,8 @@ export class BalanceSheetFormComponent implements OnInit {
     }
 
     const totalAsset = assetData.reduce(
-      (sum: number, row: any) => (row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3])),
+      (sum: number, row: any) =>
+        row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3]),
       0
     );
     // const totalExpense = expenseData.reduce(
@@ -163,7 +157,8 @@ export class BalanceSheetFormComponent implements OnInit {
     //   0
     // );
     const totalLiability = liabilityData.reduce(
-      (sum: number, row: any) => (row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3])),
+      (sum: number, row: any) =>
+        row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3]),
       0
     );
     // const totalIncome = incomeData.reduce(
@@ -185,7 +180,7 @@ export class BalanceSheetFormComponent implements OnInit {
       '',
       '',
       '',
-      totalLiability
+      totalLiability,
       // '',
       // 'Expense Total',
       // '',
@@ -225,17 +220,17 @@ export class BalanceSheetFormComponent implements OnInit {
     const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
 
     const colWidths = [
-      { wch: 20 },  // Balance Type
-      { wch: 15 },  // GL Code
-      { wch: 30 },  // Name
-      { wch: 15 },  // Type
-      { wch: 15 },  // Balance
-      { wch: 5 },   // Separator
-      { wch: 20 },  // Balance Type
-      { wch: 15 },  // GL Code
-      { wch: 30 },  // Name
-      { wch: 15 },  // Type
-      { wch: 15 },  // Balance
+      { wch: 20 }, // Balance Type
+      { wch: 15 }, // GL Code
+      { wch: 30 }, // Name
+      { wch: 15 }, // Type
+      { wch: 15 }, // Balance
+      { wch: 5 }, // Separator
+      { wch: 20 }, // Balance Type
+      { wch: 15 }, // GL Code
+      { wch: 30 }, // Name
+      { wch: 15 }, // Type
+      { wch: 15 }, // Balance
     ];
     ws['!cols'] = colWidths;
 
@@ -261,13 +256,13 @@ export class BalanceSheetFormComponent implements OnInit {
 
   initiateForm() {
     this.balanceSheetForm = new FormGroup({
-      endDate: new FormControl('', [Validators.required]),
+      toDate: new FormControl('', [Validators.required]),
     });
   }
 
   searchBalanceSheet() {
     this.balanceSheetForm?.patchValue({
-      endDate: this.formattedDate,
+      toDate: this.formattedDate,
     });
 
     this.cbsReportService
@@ -279,7 +274,7 @@ export class BalanceSheetFormComponent implements OnInit {
             this.data = res;
             this.getDataList();
             this.balanceSheetForm?.patchValue({
-              endDate: this.selecteddate,
+              toDate: this.selecteddate,
             });
           }
         },

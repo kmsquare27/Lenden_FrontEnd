@@ -13,21 +13,21 @@
           <div class="flex flex-col md:flex-row gap-4 flex-grow w-full">
             <!-- Start Date -->
             <div class="flex flex-col flex-1">
-              <label htmlFor="startDate" class="mb-1 font-medium">
+              <label htmlFor="fromDate" class="mb-1 font-medium">
                 Start Date<span class="text-red-500">*</span>
               </label>
-              <p-calendar [showIcon]="true" inputId="startDate" [maxDate]="maxFromDate" dateFormat="dd-mm-yy"
-                formControlName="startDate" (onSelect)="onDateSelect($event, 'start')"
-                styleClass="w-full"></p-calendar>
+              <p-calendar [showIcon]="true" inputId="fromDate" [maxDate]="maxFromDate"
+                dateFormat="dd-mm-yy" formControlName="fromDate"
+                (onSelect)="onDateSelect($event, 'start')" styleClass="w-full"></p-calendar>
             </div>
 
             <!-- End Date -->
             <div class="flex flex-col flex-1">
-              <label htmlFor="endDate" class="mb-1 font-medium">
+              <label htmlFor="toDate" class="mb-1 font-medium">
                 End Date<span class="text-red-500">*</span>
               </label>
-              <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxToDate" dateFormat="dd-mm-yy"
-                [minDate]="minToDate" formControlName="endDate"
+              <p-calendar [showIcon]="true" inputId="toDate" [maxDate]="maxToDate"
+                dateFormat="dd-mm-yy" [minDate]="minToDate" formControlName="toDate"
                 (onSelect)="onDateSelect($event, 'end')" styleClass="w-full"></p-calendar>
             </div>
           </div>
