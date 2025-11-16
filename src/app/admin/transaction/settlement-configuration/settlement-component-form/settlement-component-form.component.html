@@ -1,35 +1,37 @@
 <div class="col-12">
-    <div class="card min-h-screen">
-        <div class="card-title">
-            <h3>{{ isEditMode ? "Edit" : "Create" }} Settlement Configuration</h3>
-        </div>
+  <div class="card max-w-7xl mx-auto">
+    <div class="card-title">
+      <h3>{{ isEditMode ? "Edit" : "Create" }} Gl to Gl Transfer Configuration</h3>
+    </div>
 
-        <div class="col-12">
-            <form [formGroup]="settlementForm" class="form-container">
-                <div class="p-fluid p-form grid d-flex flex-column align-items-center col-lg-8 col-md-12 col-sm-12">
+    <div class="col-12">
+      <form [formGroup]="settlementForm" class="form-container">
+        <div
+          class="p-fluid p-form grid d-flex flex-column align-items-center col-lg-8 col-md-12 col-sm-12">
 
-                    <!-- Configuration Name -->
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="configurationName">Configuration Name <span class="required">*</span></label>
-                        <input pInputText id="configurationName" type="text" formControlName="configurationName"
-                            placeholder="Enter configuration name" />
-                        <div *ngIf="isFieldInvalid('configurationName')" class="text-danger mt-1">
-                            {{ getFieldError('configurationName') }}
-                        </div>
-                    </div>
+          <!-- Configuration Name -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="configurationName">Configuration Name <span
+                class="required">*</span></label>
+            <input pInputText id="configurationName" type="text" formControlName="configurationName"
+              placeholder="Enter configuration name" />
+            <div *ngIf="isFieldInvalid('configurationName')" class="text-danger mt-1">
+              {{ getFieldError('configurationName') }}
+            </div>
+          </div>
 
-                    <!-- Description -->
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="description">Description <span class="required">*</span></label>
-                        <textarea pInputTextarea id="description" rows="3" formControlName="description"
-                            placeholder="Enter description" class="form-control"></textarea>
-                        <div *ngIf="isFieldInvalid('description')" class="text-danger mt-1">
-                            {{ getFieldError('description') }}
-                        </div>
-                    </div>
+          <!-- Description -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="description">Description <span class="required">*</span></label>
+            <textarea pInputTextarea id="description" rows="3" formControlName="description"
+              placeholder="Enter description" class="form-control"></textarea>
+            <div *ngIf="isFieldInvalid('description')" class="text-danger mt-1">
+              {{ getFieldError('description') }}
+            </div>
+          </div>
 
-                    <!-- Transaction Feature -->
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <!-- Transaction Feature -->
+          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
                         <label for="transactionFeatureCode">Transaction Feature <span class="required">*</span></label>
                         <p-dropdown [options]="transactionFeatures" placeholder="Select feature"
                             formControlName="transactionFeatureCode" optionLabel="transactionFeatureDescription"
@@ -39,49 +41,53 @@
                         <div *ngIf="isFieldInvalid('transactionFeatureCode')" class="text-danger mt-1">
                             {{ getFieldError('transactionFeatureCode') }}
                         </div>
-                    </div>
+                    </div> -->
 
-                    <!-- Liability Account -->
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="liabilityAccountId">Liability Account <span class="required">*</span></label>
-                        <p-dropdown [options]="glAccounts" placeholder="Select liability account"
-                            formControlName="liabilityAccountId" optionLabel="name" optionValue="id" [filter]="true"
-                            class="w-full"
-                            [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
-                            <ng-template let-account pTemplate="item">
-                                {{ account.name + ' (' + account.glCode + ')' }}
-                            </ng-template>
-                        </p-dropdown>
-                        <div *ngIf="isFieldInvalid('liabilityAccountId')" class="text-danger mt-1">
-                            {{ getFieldError('liabilityAccountId') }}
-                        </div>
-                    </div>
+          <!-- Liability Account -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="fromGlAccountId">From Account <span class="required">*</span></label>
+            <p-dropdown [options]="glAccounts" placeholder="Select from account"
+              formControlName="fromGlAccountId" optionLabel="name" optionValue="id" [filter]="true"
+              styleClass="w-full">
+              <ng-template let-account pTemplate="item">
+                {{ account.name + ' (' + account.glCode + ')' }}
+              </ng-template>
+            </p-dropdown>
+            <div *ngIf="isFieldInvalid('fromGlAccountId')" class="text-danger mt-1">
+              {{ getFieldError('fromGlAccountId') }}
+            </div>
+          </div>
 
-                    <!-- TCS Account -->
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <label for="tcsAccountId">TCS Account <span class="required">*</span></label>
-                        <p-dropdown [options]="glAccounts" placeholder="Select TCS account"
-                            formControlName="tcsAccountId" optionLabel="name" optionValue="id" [filter]="true"
-                            class="w-full"
-                            [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
-                            <ng-template let-account pTemplate="item">
-                                {{ account.name + ' (' + account.glCode + ')' }}
-                            </ng-template>
-                        </p-dropdown>
-                        <div *ngIf="isFieldInvalid('tcsAccountId')" class="text-danger mt-1">
-                            {{ getFieldError('tcsAccountId') }}
-                        </div>
-                    </div>
+          <!-- TCS Account -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="toGlAccountId">To Account <span class="required">*</span></label>
+            <p-dropdown [options]="glAccounts" placeholder="Select to account"
+              formControlName="toGlAccountId" optionLabel="name" optionValue="id" [filter]="true"
+              styleClass="w-full">
+              <ng-template let-account pTemplate="item">
+                {{ account.name + ' (' + account.glCode + ')' }}
+              </ng-template>
+            </p-dropdown>
+            <div *ngIf="isFieldInvalid('toGlAccountId')" class="text-danger mt-1">
+              {{ getFieldError('toGlAccountId') }}
+            </div>
+          </div>
 
-                    <!-- Transaction Fee (Optional) -->
-                    <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label htmlFor="rateCard">Rate Card Value</label>
+            <textarea pInputText id="rateCard" type="number" rows="7" formControlName="rateCard"
+              placeholder="Enter Rate Card Value"></textarea>
+          </div>
+
+          <!-- Transaction Fee (Optional) -->
+          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
                         <p-checkbox formControlName="hasTransactionFee" inputId="hasTransactionFee"
                             [binary]="true"></p-checkbox>
                         <label htmlFor="hasTransactionFee" class="mx-2">Has Transaction Fee</label>
                     </div> -->
 
-                    <!-- Dynamic Transaction Fee Field -->
-                    <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+          <!-- Dynamic Transaction Fee Field -->
+          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
                         *ngIf="settlementForm.get('hasTransactionFee')?.value">
                         <label for="transactionFee">Transaction Fee (%) <span class="required">*</span></label>
                         <input pInputText id="transactionFee" type="number" formControlName="transactionFee"
@@ -91,26 +97,26 @@
                         </div>
                     </div> -->
 
-                    <!-- Status -->
-                    <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <p-checkbox formControlName="status" inputId="status" [binary]="true"></p-checkbox>
-                        <label htmlFor="status" class="mx-2">Active Status</label>
-                    </div>
+          <!-- Status -->
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <p-checkbox formControlName="status" inputId="status" [binary]="true"></p-checkbox>
+            <label htmlFor="status" class="mx-2">Active Status</label>
+          </div>
 
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="m-3 col-lg-8 col-md-12 col-sm-12 text-center">
-                    <button class="btn btn-outline-danger m-1" (click)="cancel()">
-                        Cancel
-                    </button>
-
-                    <button [disabled]="settlementForm.invalid" class="btn btn-primary m-1" type="button"
-                        (click)="onSubmit()">
-                        {{ isEditMode ? "Update" : "Create" }}
-                    </button>
-                </div>
-            </form>
         </div>
+
+        <!-- Action Buttons -->
+        <div class="m-3 col-lg-8 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" (click)="cancel()">
+            Cancel
+          </button>
+
+          <button [disabled]="settlementForm.invalid" class="btn btn-primary m-1" type="button"
+            (click)="onSubmit()">
+            {{ isEditMode ? "Update" : "Create" }}
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
 </div>

@@ -24,7 +24,6 @@ export class SettlementConfigurationService {
     protected tempRequestService: TempRequestService
   ) {}
 
-
   setTransactionFeatures(data: any[]) {
     this.transactionFeatures.next(data);
   }
@@ -33,13 +32,12 @@ export class SettlementConfigurationService {
     this.glAccounts.next(data);
   }
 
-
   getSettlementConfigurationList(query?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query);
     const queryString = options ? `?${options}` : '';
     return this.http.get<any[]>(
       `${this.applicationConfigService.getEndpointFor(
-        'payment/settlement-configuration/list'
+        'charge-and-fee/gl-to-gl-configuration/list'
       )}${queryString}`
     );
   }
@@ -60,10 +58,10 @@ export class SettlementConfigurationService {
       data,
       displayData,
       remarksDetails,
-      url: `/api/v1/payment/settlement-configuration/create`,
+      url: `/api/v1/charge-and-fee/gl-to-gl-configuration/create`,
       actionType: ActionTypeEnum.POST,
-      featureCode: FeatureCodeEnum.SETTLEMENT_CONFIGURATION_CREATE,
-      remarks: FeatureCodeEnum.SETTLEMENT_CONFIGURATION_CREATE,
+      featureCode: FeatureCodeEnum.GL_TO_GL_TRANSFER_CONFIGURATION_CREATE,
+      remarks: FeatureCodeEnum.GL_TO_GL_TRANSFER_CONFIGURATION_CREATE,
     };
     return this.tempRequestService.makeRequest(payload);
   }
@@ -77,10 +75,10 @@ export class SettlementConfigurationService {
       data,
       displayData,
       remarksDetails,
-      url: `/api/v1/payment/settlement-configuration/update`,
+      url: `/api/v1/charge-and-fee/gl-to-gl-configuration/update`,
       actionType: ActionTypeEnum.PUT,
-      featureCode: FeatureCodeEnum.SETTLEMENT_CONFIGURATION_UPDATE,
-      remarks: FeatureCodeEnum.SETTLEMENT_CONFIGURATION_UPDATE,
+      featureCode: FeatureCodeEnum.GL_TO_GL_TRANSFER_CONFIGURATION_UPDATE,
+      remarks: FeatureCodeEnum.GL_TO_GL_TRANSFER_CONFIGURATION_UPDATE,
     };
     return this.tempRequestService.makeRequest(payload);
   }
@@ -94,7 +92,9 @@ export class SettlementConfigurationService {
     return this.http.get<SettlementGetResponse>(`${url}${queryString}`);
   }
 
-  getSettlementConfigDetailsById(id: number): Observable<SettlementGetResponse> {
+  getSettlementConfigDetailsById(
+    id: number
+  ): Observable<SettlementGetResponse> {
     const url = this.applicationConfigService.getEndpointFor(
       `payment/settlement-configuration/details/${id}`
     );

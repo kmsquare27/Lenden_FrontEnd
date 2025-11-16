@@ -14,6 +14,7 @@ import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ReconciliationService } from '../../../reconciliation/reconciliation.service';
 import { forkJoin } from 'rxjs';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-settlement-configuration-list',
@@ -53,17 +54,17 @@ export class SettlementConfigurationListComponent implements OnInit {
     private settlementConfigurationService: SettlementConfigurationService
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    // Load initial dropdowns and first page, matching payout list patterns
+    this.isInitialized = true;
+    this.loadInitialData();
+  }
+
   protected loadData(event: LazyLoadEvent): void {
-    if (!this.isInitialized) {
-      this.isInitialized = true;
-      this.loadInitialData();
-    } else {
-      this.queryModel = {
-        ...this.commonService.getPaginationQuery(event, this.queryModel),
-      };
-      this.getList();
-    }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+    this.getList();
   }
 
   private loadInitialData(): void {
@@ -117,14 +118,15 @@ export class SettlementConfigurationListComponent implements OnInit {
   }
 
   private processListResponse(res: any): void {
-    if (res.responseCode === 'S100000') {
+    if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
       this.queryModel.pageNumber = res.data.currentPage;
       this.queryModel.pageSize = res.data.pageSize;
       this.totalSize = res.data.totalItems;
       this.configurationList = [...res.data.data];
-      this.settlementConfigurationService
-      .mapAccountsNames(this.configurationList, this.glAccounts);
-
+      this.settlementConfigurationService.mapAccountsNames(
+        this.configurationList,
+        this.glAccounts
+      );
     } else {
       this.configurationList = [];
       this.alertService.showCommonAlertMessage(
@@ -136,7 +138,7 @@ export class SettlementConfigurationListComponent implements OnInit {
   }
 
   protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.queryModel.featureCode || this.queryModel.configurationName) {
+    if (!this.isFilterEmpty()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
@@ -145,9 +147,22 @@ export class SettlementConfigurationListComponent implements OnInit {
   }
 
   protected onReset(op: OverlayPanel, event: Event): void {
+    if (this.isFilterEmpty()) {
+      return;
+    }
     this.queryModel = new ISettlementConfigurationFilter(0, 10);
     this.getList();
     op.hide();
+  }
+
+  isFilterEmpty(): boolean {
+    return !(
+      this.queryModel.configurationName ||
+      this.queryModel.featureCode ||
+      this.queryModel.fromGlAccount ||
+      this.queryModel.toGlAccount ||
+      this.queryModel.status
+    );
   }
 
   getStatusClass(status: boolean): string {
