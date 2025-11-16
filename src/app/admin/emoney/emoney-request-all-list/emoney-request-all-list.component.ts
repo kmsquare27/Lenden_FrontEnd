@@ -9,6 +9,7 @@ import {
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
   UserType,
+  USER_TYPE_LIST,
 } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -393,6 +394,15 @@ export class EmoneyRequestAllListComponent implements OnInit, OnDestroy {
 
   getImageUrl(imageUrl: string) {
     return this.commonService.getImageUrl(imageUrl);
+  }
+
+  getUserTypeLabel(userType?: string | number): string {
+    if (!userType) {
+      return 'Merchant';
+    }
+    const typeStr = String(userType);
+    const userTypeObj = USER_TYPE_LIST.find(type => type.value === typeStr);
+    return userTypeObj?.label || 'Merchant';
   }
 
   getBankList() {
