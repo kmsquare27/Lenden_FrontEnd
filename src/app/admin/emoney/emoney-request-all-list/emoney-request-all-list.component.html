@@ -127,7 +127,8 @@
             <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
               tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              [routerLink]="['/admin/emoney/request/details', request?.id]"></button>
+              [routerLink]="['/admin/emoney/request/details']"
+              [state]="{ emoneyDetails: request }"></button>
           </div>
         </td>
       </tr>
