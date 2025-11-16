@@ -20,41 +20,37 @@
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="type">Type <span class="required">*</span></label>
             <p-dropdown [options]="accountTypeList" placeholder="Select Type" formControlName="type" optionLabel="value"
-                        optionValue="id" ></p-dropdown>
+              optionValue="id"></p-dropdown>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="usage">Usage <span class="required">*</span></label>
             <p-dropdown [options]="usageList" placeholder="Select Usage" formControlName="usage" optionLabel="value"
-                        optionValue="id" ></p-dropdown>
+              optionValue="id"></p-dropdown>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="parent">Parent</label>
-            <p-dropdown [options]="parentsList" placeholder="Select Parent" formControlName="parentId" optionLabel="name"
-                        optionValue="id" [filter]="true" (click)="getParent()">
-                        <ng-template let-account pTemplate="item">
-                          {{ account.name + '(' + account.glCode + ')' }}
-                        </ng-template>
-                      </p-dropdown>
+            <p-dropdown [options]="parentsList" placeholder="Select Parent" formControlName="parentId"
+              optionLabel="name" optionValue="id" [filter]="true" (click)="getParent()">
+              <ng-template let-account pTemplate="item">
+                {{ account.name + '(' + account.glCode + ')' }}
+              </ng-template>
+            </p-dropdown>
           </div>
 
           <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
             <label htmlFor="description">Description</label>
-            <textarea
-              pInputTextarea
-              id="description"
-              rows="4"
-              formControlName="description"
-              class="form-control"
-            ></textarea>
+            <textarea pInputTextarea id="description" rows="4" formControlName="description"
+              class="form-control"></textarea>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <p-checkbox formControlName="disabled" inputId="disabled" [binary]="true"></p-checkbox>
             <label htmlFor="disabled" class="mx-2">IsActive <span class="required">*</span></label>
 
-            <p-checkbox formControlName="manualEntriesAllowed" inputId="manualEntriesAllowed" [binary]="true"></p-checkbox>
+            <p-checkbox formControlName="manualEntriesAllowed" inputId="manualEntriesAllowed"
+              [binary]="true"></p-checkbox>
             <label htmlFor="manualEntriesAllowed" class="mx-2">Manual Entry<span class="required">*</span></label>
           </div>
 
@@ -64,7 +60,8 @@
             Cancel
           </button>
 
-          <button [disabled]="glAccountForm.invalid" class="btn btn-primary m-1" type="button" (click)="isEditMode ? edit() : create()">
+          <button [disabled]="glAccountForm.invalid" class="btn btn-primary m-1" type="button"
+            (click)="isEditMode ? edit() : create()">
             {{ isEditMode ? "Update" : "Create" }}
           </button>
         </div>
