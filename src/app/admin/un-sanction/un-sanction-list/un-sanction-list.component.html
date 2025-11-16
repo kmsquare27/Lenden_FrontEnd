@@ -1,314 +1,285 @@
 <div class="card p-3 pb-0 mb-0">
-  <section class="user-list-header flex justify-between items-center mb-2">
-    <div class="user-list-header__title text-left text-xl">
-      <h3>Sanction Screening List</h3>
-    </div>
-    <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <!-- <button pButton icon="pi pi-download" label="Download Template"
+    <section class="user-list-header flex justify-between items-center mb-2">
+        <div class="user-list-header__title text-left text-xl">
+            <h3>Sanction Screening List</h3>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 text-right">
+            <!-- <button pButton icon="pi pi-download" label="Download Template"
         class="p-button-outlined p-button-success p-button-sm" type="button"
         (click)="downloadBulkUpdateTemplate()"></button>
       <button pButton icon="pi pi-upload" label="Bulk Upload" class="p-button-outlined p-button-info p-button-sm"
         type="button" (click)="openBulkUploadDialog()"></button> -->
-      <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm" type="button"
-        (click)="op.toggle($event)"></button>
-    </div>
-  </section>
+            <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm" type="button" (click)="op.toggle($event)"></button>
+        </div>
+    </section>
 
-  <!-- Data Table -->
-  <p-table [value]="isLoading ? [] : unSanctions" [lazy]="true" [lazyLoadOnInit]="false" [loading]="isLoading"
-    [showLoader]="false" (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-        <th>NID</th>
-        <th>Name</th>
-        <th>Mobile Number</th>
-        <th>Sanction State</th>
-        <th>Status</th>
-        <th class="text-center">Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-unSanction>
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td class="min-w-[120px]">
-          <span [appTruncateCopy]="unSanction.nid" [truncateLength]="15"></span>
-        </td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="unSanction.name || '-'" [maxLength]="20"></app-tooltip-text>
-        </td>
-        <td class="min-w-[130px]">
-          <span [appTruncateCopy]="unSanction.phoneNumber" [truncateLength]="15"></span>
-        </td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="unSanction.sanctionStateDescription || '-'" [maxLength]="20"></app-tooltip-text>
-        </td>
-        <td class="min-w-[130px]">
-          <span [ngClass]="getStatusBadgeClass(unSanction)">
-            {{ getSanctionStatusLabel(unSanction.sanctionState) }}
-          </span>
-        </td>
-        <td class="min-w-[150px]">
-          <div class="flex justify-center items-center gap-2">
-            <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Sanction Screening Response"
-              tooltipPosition="top"
-              class="p-button-rounded p-button-secondary p-button-text p-button-raised leading-[0]"
-              *ngIf="unSanction.sanctionScreeningResponse" (click)="viewSanctionResponse(unSanction)"></button>
-            <button pButton pRipple type="button" icon="pi pi-file-edit" pTooltip="Edit" tooltipPosition="top"
-              class="p-button-rounded p-button-secondary p-button-text p-button-raised leading-[0]"
-              [routerLink]="canEdit(unSanction) ? ['./', 'edit', unSanction.nid] : null"
-              [disabled]="!canEdit(unSanction)"></button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
+    <!-- Data Table -->
+    <p-table [value]="isLoading ? [] : unSanctions" [lazy]="true" [lazyLoadOnInit]="false" [loading]="isLoading" [showLoader]="false" (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex" class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>SL</th>
+                <th>NID</th>
+                <th>Name</th>
+                <th>Mobile Number</th>
+                <th>Sanction State</th>
+                <!-- <th>Status</th> -->
+                <th class="text-center">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-i="rowIndex" let-unSanction>
+            <tr>
+                <td>{{ i + 1 }}</td>
+                <td class="min-w-[120px]">
+                    <span [appTruncateCopy]="unSanction.nid" [truncateLength]="15"></span>
+                </td>
+                <td class="min-w-[150px]">
+                    <app-tooltip-text [text]="unSanction.name || '-'" [maxLength]="20"></app-tooltip-text>
+                </td>
+                <td class="min-w-[130px]">
+                    <span [appTruncateCopy]="unSanction.phoneNumber" [truncateLength]="15"></span>
+                </td>
+                <td class="min-w-[150px]">
+                    <app-tooltip-text [text]="unSanction.sanctionStateDescription || '-'" [maxLength]="20" class="font-bold uppercase"></app-tooltip-text>
+                </td>
+                <!-- <td class="min-w-[130px]">
+                    <span [ngClass]="getStatusBadgeClass(unSanction)">
+                        {{ getSanctionStatusLabel(unSanction.sanctionState) }}
+                    </span>
+                </td> -->
+                <td class="min-w-[150px]">
+                    <div class="flex justify-center items-center gap-2">
+                        <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Sanction Screening Response" tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text p-button-raised leading-[0]" *ngIf="unSanction.sanctionScreeningResponse" (click)="viewSanctionResponse(unSanction)"></button>
+                        <button pButton pRipple type="button" icon="pi pi-file-edit" pTooltip="Edit" tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text p-button-raised leading-[0]" [routerLink]="canEdit(unSanction) ? ['./', 'edit', unSanction.nid] : null" [disabled]="!canEdit(unSanction)"></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
 
-    <!-- Loading template -->
-    <ng-template pTemplate="loadingbody">
-      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7]">
-          <p-skeleton height="2rem"></p-skeleton>
-        </td>
-      </tr>
-    </ng-template>
+        <!-- Loading template -->
+        <ng-template pTemplate="loadingbody">
+            <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
+                <td *ngFor="let j of [1,2,3,4,5,6,7]">
+                    <p-skeleton height="2rem"></p-skeleton>
+                </td>
+            </tr>
+        </ng-template>
 
-    <!-- Empty state template -->
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="7">
-          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
-            emptyTitle="No Sanction Screening Data Found"
-            emptyMessage="There are currently no Sanction Screening data available.">
-          </app-empty-state>
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
+        <!-- Empty state template -->
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="7">
+                    <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox" emptyTitle="No Sanction Screening Data Found" emptyMessage="There are currently no Sanction Screening data available.">
+                    </app-empty-state>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
 </div>
 
 <!-- Sanction Screening Response Dialog -->
-<p-dialog [(visible)]="displaySanctionResponseDialog" [modal]="true" [style]="{ width: '1000px', maxHeight: '90vh' }"
-  [header]="'Sanction Screening Response'" [draggable]="false" [resizable]="true" [maximizable]="true">
-  <div class="sanction-response-container">
-    <!-- Toggle View Header -->
-    <div class="view-toggle-header">
-      <h5 class="section-title">Details</h5>
-      <a href="javascript:void(0)" class="toggle-view-link" (click)="toggleView()">
-        {{ isRawView ? 'Table View' : 'Raw View' }}
-      </a>
-    </div>
+<p-dialog [(visible)]="displaySanctionResponseDialog" [modal]="true" [style]="{ width: '1000px', maxHeight: '90vh' }" [header]="'Sanction Screening Response'" [draggable]="false" [resizable]="true" [maximizable]="true">
+    <div class="sanction-response-container">
+        <!-- Toggle View Header -->
+        <div class="view-toggle-header">
+            <h5 class="section-title">Details</h5>
+            <a href="javascript:void(0)" class="toggle-view-link" (click)="toggleView()">
+                {{ isRawView ? 'Table View' : 'Raw View' }}
+            </a>
+        </div>
 
-    <!-- Table View -->
-    <div class="table-view-container" *ngIf="!isRawView && getSanctionData().length > 0">
-      <div class="table-responsive">
-        <table class="table table-bordered sanction-table">
-          <thead>
-            <tr>
-              <th>SL</th>
-              <th>Sanction Type</th>
-              <th>Sanction Name</th>
-              <th>Nationality</th>
-              <th>Date of Birth</th>
-              <th>Listed By</th>
-              <th>Match %</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of getSanctionData(); let i = index">
-              <td>{{ i + 1 }}</td>
-              <td>{{ item.sanctionType }}</td>
-              <td>{{ item.sanctionName }}</td>
-              <td>{{ item.nationality }}</td>
-              <td>{{ item.dob }}</td>
-              <td>{{ item.listedBy }}</td>
-              <td>
-                <span class="badge" [ngClass]="{
+        <!-- Table View -->
+        <div class="table-view-container" *ngIf="!isRawView && getSanctionData().length > 0">
+            <div class="table-responsive">
+                <table class="table table-bordered sanction-table">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Sanction Type</th>
+                            <th>Sanction Name</th>
+                            <th>Nationality</th>
+                            <th>Date of Birth</th>
+                            <th>Listed By</th>
+                            <th>Match %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of getSanctionData(); let i = index">
+                            <td>{{ i + 1 }}</td>
+                            <td>{{ item.sanctionType }}</td>
+                            <td>{{ item.sanctionName }}</td>
+                            <td>{{ item.nationality }}</td>
+                            <td>{{ item.dob }}</td>
+                            <td>{{ item.listedBy }}</td>
+                            <td>
+                                <span class="badge" [ngClass]="{
                   'badge-danger': item.matched >= 90,
                   'badge-warning': item.matched >= 85 && item.matched < 90,
                   'badge-info': item.matched < 85
                 }">
-                  {{ item.matched }}%
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+                                    {{ item.matched }}%
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-    <!-- Raw View (JSON) -->
-    <div class="raw-view-container" *ngIf="isRawView">
-      <pre class="json-data">{{ selectedSanctionResponseRaw || (selectedSanctionResponse | json) }}</pre>
-    </div>
+        <!-- Raw View (JSON) -->
+        <div class="raw-view-container" *ngIf="isRawView">
+            <pre class="json-data">{{ selectedSanctionResponseRaw || (selectedSanctionResponse | json) }}</pre>
+        </div>
 
-    <!-- No Data Message -->
-    <div class="alert alert-warning" *ngIf="getSanctionData().length === 0">
-      No sanction screening data available.
+        <!-- No Data Message -->
+        <div class="alert alert-warning" *ngIf="getSanctionData().length === 0">
+            No sanction screening data available.
+        </div>
     </div>
-  </div>
 </p-dialog>
 
 <!-- Filter Overlay Panel -->
 <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="flex flex-col gap-2 w-full">
-      <div class="flex flex-col w-full">
-        <label htmlFor="nid">NID</label>
-        <input pInputText placeholder="NID" id="nid" type="text" [(ngModel)]="queryModel.nid"
-          (ngModelChange)="onNidChange($event)" [class.is-invalid]="nidError" />
-        <small class="text-danger" *ngIf="nidError">{{ nidError }}</small>
-      </div>
-      <div class="flex flex-col w-full">
-        <label htmlFor="phoneNumber">Mobile Number</label>
-        <input pInputText placeholder="Mobile Number" id="phoneNumber" type="text" [(ngModel)]="queryModel.phoneNumber"
-          (ngModelChange)="onPhoneChange($event)" [class.is-invalid]="phoneError" />
-        <small class="text-danger" *ngIf="phoneError">{{ phoneError }}</small>
-      </div>
-      <div class="flex flex-col w-full">
-        <label htmlFor="sanctionStateFilter">Sanction State</label>
-        <p-dropdown inputId="sanctionStateFilter" [options]="sanctionStateFilterOptions"
-          [(ngModel)]="queryModel.sanctionState" placeholder="Select Sanction State" [filter]="true" optionLabel="label"
-          optionValue="value" [showClear]="true" styleClass="w-full"></p-dropdown>
-      </div>
-      <div class="flex gap-2 justify-end items-center text-right">
-        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
-          (click)="onReset(op, $event)">
-        </button>
-        <button pButton label="Apply" class="p-button-primary p-button-sm" (click)="onFilter(op, $event)"
-          [disabled]="hasValidationErrors()">
-        </button>
-      </div>
-    </div>
-  </ng-template>
+    <ng-template pTemplate>
+        <div class="flex flex-col gap-2 w-full">
+            <div class="flex flex-col w-full">
+                <label htmlFor="nid">NID</label>
+                <input pInputText placeholder="NID" id="nid" type="text" [(ngModel)]="queryModel.nid" (ngModelChange)="onNidChange($event)" [class.is-invalid]="nidError" />
+                <small class="text-danger" *ngIf="nidError">{{ nidError }}</small>
+            </div>
+            <div class="flex flex-col w-full">
+                <label htmlFor="phoneNumber">Mobile Number</label>
+                <input pInputText placeholder="Mobile Number" id="phoneNumber" type="text" [(ngModel)]="queryModel.phoneNumber" (ngModelChange)="onPhoneChange($event)" [class.is-invalid]="phoneError" />
+                <small class="text-danger" *ngIf="phoneError">{{ phoneError }}</small>
+            </div>
+            <div class="flex flex-col w-full">
+                <label htmlFor="sanctionStateFilter">Sanction State</label>
+                <p-dropdown inputId="sanctionStateFilter" [options]="sanctionStateFilterOptions" [(ngModel)]="queryModel.sanctionState" placeholder="Select Sanction State" [filter]="true" optionLabel="label" optionValue="value" [showClear]="true" styleClass="w-full"></p-dropdown>
+            </div>
+            <div class="flex gap-2 justify-end items-center text-right">
+                <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm" (click)="onReset(op, $event)">
+                </button>
+                <button pButton label="Apply" class="p-button-primary p-button-sm" (click)="onFilter(op, $event)" [disabled]="hasValidationErrors()">
+                </button>
+            </div>
+        </div>
+    </ng-template>
 </p-overlayPanel>
 
 <!-- Bulk Upload Dialog -->
-<p-dialog [(visible)]="displayBulkUploadDialog" [modal]="true" [style]="{ width: '500px' }"
-  [header]="'Bulk Update of Sanction Screening Data'" [draggable]="false" [resizable]="false"
-  (onHide)="closeBulkUploadDialog()">
-  <div class="bulk-upload-container">
-    <div class="p-fluid">
-      <!-- File Selection -->
-      <div class="form-group mb-3">
-        <label htmlFor="fileInput" class="mb-2">Select Excel File</label>
-        <input #fileInput type="file" id="fileInput" accept=".xlsx,.xls" (change)="onFileSelect($event)"
-          class="form-control" />
-        <small class="text-muted">Accepted formats: .xlsx, .xls</small>
-        <div *ngIf="selectedFile" class="mt-2">
-          <span class="badge bg-success">
-            <i class="pi pi-check"></i>
-            {{ selectedFile.name }}
-          </span>
+<p-dialog [(visible)]="displayBulkUploadDialog" [modal]="true" [style]="{ width: '500px' }" [header]="'Bulk Update of Sanction Screening Data'" [draggable]="false" [resizable]="false" (onHide)="closeBulkUploadDialog()">
+    <div class="bulk-upload-container">
+        <div class="p-fluid">
+            <!-- File Selection -->
+            <div class="form-group mb-3">
+                <label htmlFor="fileInput" class="mb-2">Select Excel File</label>
+                <input #fileInput type="file" id="fileInput" accept=".xlsx,.xls" (change)="onFileSelect($event)" class="form-control" />
+                <small class="text-muted">Accepted formats: .xlsx, .xls</small>
+                <div *ngIf="selectedFile" class="mt-2">
+                    <span class="badge bg-success">
+                        <i class="pi pi-check"></i>
+                        {{ selectedFile.name }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="alert alert-info">
+                <i class="pi pi-info-circle"></i>
+                <strong>Instructions:</strong>
+                <ol class="mb-0 mt-2">
+                    <li>Download the template using "Download Template" button</li>
+                    <li>Fill in the user details in the template</li>
+                    <li>Upload the completed file</li>
+                </ol>
+            </div>
         </div>
-      </div>
-
-      <!-- Instructions -->
-      <div class="alert alert-info">
-        <i class="pi pi-info-circle"></i>
-        <strong>Instructions:</strong>
-        <ol class="mb-0 mt-2">
-          <li>Download the template using "Download Template" button</li>
-          <li>Fill in the user details in the template</li>
-          <li>Upload the completed file</li>
-        </ol>
-      </div>
     </div>
-  </div>
 
-  <ng-template pTemplate="footer">
-    <button type="button" pButton label="Cancel" class="p-button-outlined p-button-secondary"
-      (click)="closeBulkUploadDialog()" [disabled]="isUploading">
-    </button>
-    <button type="button" pButton [label]="isUploading ? 'Uploading...' : 'Upload'" class="p-button-primary"
-      (click)="uploadBulkUpdate()" [disabled]="!selectedFile || isUploading" [loading]="isUploading">
-    </button>
-  </ng-template>
+    <ng-template pTemplate="footer">
+        <button type="button" pButton label="Cancel" class="p-button-outlined p-button-secondary" (click)="closeBulkUploadDialog()" [disabled]="isUploading">
+        </button>
+        <button type="button" pButton [label]="isUploading ? 'Uploading...' : 'Upload'" class="p-button-primary" (click)="uploadBulkUpdate()" [disabled]="!selectedFile || isUploading" [loading]="isUploading">
+        </button>
+    </ng-template>
 </p-dialog>
 
 <!-- Bulk Upload Results Dialog -->
-<p-dialog [(visible)]="displayBulkUploadResultDialog" [modal]="true" [style]="{ width: '900px', maxHeight: '90vh' }"
-  [header]="'Bulk Upload Results'" [draggable]="false" [resizable]="true" [maximizable]="true"
-  (onHide)="closeBulkUploadResultDialog()">
-  <div class="bulk-upload-results-container" *ngIf="bulkUploadResults">
-    <!-- Summary Cards -->
-    <div class="row mb-4">
-      <div class="col-md-4">
-        <div class="card text-center bg-light">
-          <div class="card-body">
-            <h3 class="text-primary">{{ bulkUploadResults.totalRecords }}</h3>
-            <p class="mb-0">Total Records</p>
-          </div>
+<p-dialog [(visible)]="displayBulkUploadResultDialog" [modal]="true" [style]="{ width: '900px', maxHeight: '90vh' }" [header]="'Bulk Upload Results'" [draggable]="false" [resizable]="true" [maximizable]="true" (onHide)="closeBulkUploadResultDialog()">
+    <div class="bulk-upload-results-container" *ngIf="bulkUploadResults">
+        <!-- Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-center bg-light">
+                    <div class="card-body">
+                        <h3 class="text-primary">{{ bulkUploadResults.totalRecords }}</h3>
+                        <p class="mb-0">Total Records</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center bg-light">
+                    <div class="card-body">
+                        <h3 class="text-success">{{ bulkUploadResults.successCount }}</h3>
+                        <p class="mb-0">Success</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center bg-light">
+                    <div class="card-body">
+                        <h3 class="text-danger">{{ bulkUploadResults.failedCount }}</h3>
+                        <p class="mb-0">Failed</p>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-      <div class="col-md-4">
-        <div class="card text-center bg-light">
-          <div class="card-body">
-            <h3 class="text-success">{{ bulkUploadResults.successCount }}</h3>
-            <p class="mb-0">Success</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="card text-center bg-light">
-          <div class="card-body">
-            <h3 class="text-danger">{{ bulkUploadResults.failedCount }}</h3>
-            <p class="mb-0">Failed</p>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Results Table -->
-    <div class="table-responsive" *ngIf="bulkUploadResults.results && bulkUploadResults.results.length > 0">
-      <h5 class="mb-3">Detailed Results</h5>
-      <table class="table table-bordered table-striped">
-        <thead>
-          <tr>
-            <th>SL</th>
-            <th>Phone Number</th>
-            <th>Full Name</th>
-            <th>NID</th>
-            <th>Status</th>
-            <th>Result</th>
-            <th>Message</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let result of bulkUploadResults.results; let i = index"
-            [ngClass]="{'table-success': result.success, 'table-danger': !result.success}">
-            <td>{{ i + 1 }}</td>
-            <td>{{ result.phoneNumber }}</td>
-            <td>{{ result.fullName }}</td>
-            <td>{{ result.nid }}</td>
-            <td>
-              <span [ngClass]="{
+        <!-- Results Table -->
+        <div class="table-responsive" *ngIf="bulkUploadResults.results && bulkUploadResults.results.length > 0">
+            <h5 class="mb-3">Detailed Results</h5>
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Phone Number</th>
+                        <th>Full Name</th>
+                        <th>NID</th>
+                        <th>Status</th>
+                        <th>Result</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let result of bulkUploadResults.results; let i = index" [ngClass]="{'table-success': result.success, 'table-danger': !result.success}">
+                        <td>{{ i + 1 }}</td>
+                        <td>{{ result.phoneNumber }}</td>
+                        <td>{{ result.fullName }}</td>
+                        <td>{{ result.nid }}</td>
+                        <td>
+                            <span [ngClass]="{
                 'badge bg-success': result.status === true,
                 'badge bg-secondary': result.status === false
               }">
-                {{ result.status ? 'Sanctioned' : 'Revoked Sanction' }}
-              </span>
-            </td>
-            <td>
-              <span [ngClass]="{
+                                {{ result.status ? 'Sanctioned' : 'Revoked Sanction' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span [ngClass]="{
                 'badge bg-success': result.success,
                 'badge bg-danger': !result.success
               }">
-                {{ result.success ? 'Success' : 'Failed' }}
-              </span>
-            </td>
-            <td>{{ result.message }}</td>
-          </tr>
-        </tbody>
-      </table>
+                                {{ result.success ? 'Success' : 'Failed' }}
+                            </span>
+                        </td>
+                        <td>{{ result.message }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
-  </div>
 
-  <ng-template pTemplate="footer">
-    <button type="button" pButton label="Close" class="p-button-primary" (click)="closeBulkUploadResultDialog()">
-    </button>
-  </ng-template>
+    <ng-template pTemplate="footer">
+        <button type="button" pButton label="Close" class="p-button-primary" (click)="closeBulkUploadResultDialog()">
+        </button>
+    </ng-template>
 </p-dialog>
