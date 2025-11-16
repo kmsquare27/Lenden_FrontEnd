@@ -88,7 +88,7 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
       globalSearch: false,
       rowSelection: false,
       selectionMode: 'multiple',
-      clickableRows: true,
+      clickableRows: false,
       columnReorder: false,
       columnResize: false,
       columnToggle: false,
@@ -103,6 +103,7 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
     },
     pagination: {
       rows: 10,
+      rowsPerPageOptions: [10, 20, 50, 100],
       showCurrentPageReport: true,
       cursorPagination: false,
       currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries',
@@ -220,6 +221,7 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
       dataType: 'text',
       visible: true,
       toggleDisabled: false,
+      remarksIcon: 'pi pi-info-circle',
       ...col,
     }));
 

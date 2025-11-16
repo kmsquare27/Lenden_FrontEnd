@@ -233,7 +233,13 @@
           </th>
 
           <!-- Actions Column -->
-          <th *ngIf="config.actions && config.actions.length > 0" class="text-center whitespace-nowrap min-w-20">
+          <th
+            *ngIf="config.actions && config.actions.length > 0"
+            class="text-center whitespace-nowrap min-w-20"
+            pFrozenColumn
+            [frozen]="config.features?.frozenActionColumn || false"
+            [alignFrozen]="config.features?.alignFrozenActionColumn || 'right'"
+          >
             Actions
           </th>
         </tr>
@@ -387,6 +393,7 @@
                 [threshold]="col.remarksThreshold"
                 [panelClass]="col.remarksPanelClass"
                 [emptyText]="col.remarksEmptyText || '--'"
+                [popoverTitle]="col.remarksPopoverTitle"
               >
               </app-remarks-display>
             </ng-container>
@@ -407,7 +414,13 @@
             </span>
           </td>
           <!-- Actions Column -->
-          <td *ngIf="config.actions && config.actions.length > 0" class="text-center">
+          <td
+            *ngIf="config.actions && config.actions.length > 0"
+            class="text-center"
+            pFrozenColumn
+            [frozen]="config.features?.frozenActionColumn || false"
+            [alignFrozen]="config.features?.alignFrozenActionColumn || 'left'"
+          >
             <div class="flex items-center justify-center gap-1">
               <ng-container *ngFor="let action of config.actions; trackBy: trackByActionId">
                 <p-button
