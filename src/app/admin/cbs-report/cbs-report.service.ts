@@ -29,9 +29,11 @@ export class CbsReportService {
   }
 
   getFineractBalanceSheet(data: any): Observable<any> {
-    const params = new HttpParams().set('endDate', data.endDate);
+    const params = new HttpParams().set('toDate', data.toDate);
 
-    const api = this.applicationConfigService.getEndpointFor('report/fineract/balance-sheet');
+    const api = this.applicationConfigService.getEndpointFor(
+      'report/fineract/balance-sheet'
+    );
 
     return this.http.get(api, { params });
   }
@@ -107,10 +109,12 @@ export class CbsReportService {
 
   getTrailNewBalance(data: any): Observable<any> {
     const params = new HttpParams()
-      .set('endDate', data.endDate)
-      .set('startDate', data.startDate);
+      .set('toDate', data.toDate)
+      .set('fromDate', data.fromDate);
 
-    const api = this.applicationConfigService.getEndpointFor('report/fineract/trial-balance');
+    const api = this.applicationConfigService.getEndpointFor(
+      'report/fineract/trial-balance'
+    );
 
     return this.http.get(api, { params });
   }
@@ -327,10 +331,15 @@ export class CbsReportService {
     const url = this.applicationConfigService.getEndpointFor(
       `report/account-statement/generate-transaction-history/${userIdentity}`
     );
-    return this.http.get<any>(`${url}?startDate=${fromDate}&endDate=${toDate}&${options}`);
+    return this.http.get<any>(
+      `${url}?startDate=${fromDate}&endDate=${toDate}&${options}`
+    );
   }
 
-  getAccountStatementSummary(userIdentity: string, query: any): Observable<any> {
+  getAccountStatementSummary(
+    userIdentity: string,
+    query: any
+  ): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get(
       `${this.applicationConfigService.getEndpointFor(
@@ -355,7 +364,6 @@ export class CbsReportService {
     return this.http.get(api);
   }
 
-
   getReportList(query: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const url = this.applicationConfigService.getEndpointFor(
@@ -370,7 +378,10 @@ export class CbsReportService {
    * @param fileName - Optional custom filename
    * @returns Observable containing the HTTP response with blob data
    */
-  downloadReportFile(url: string, fileName?: string): Observable<HttpResponse<Blob>> {
+  downloadReportFile(
+    url: string,
+    fileName?: string
+  ): Observable<HttpResponse<Blob>> {
     // Handle relative and absolute URLs
     const downloadUrl = url.startsWith('http')
       ? url
@@ -378,7 +389,7 @@ export class CbsReportService {
 
     return this.http.get(downloadUrl, {
       observe: 'response',
-      responseType: 'blob'
+      responseType: 'blob',
     });
   }
 }

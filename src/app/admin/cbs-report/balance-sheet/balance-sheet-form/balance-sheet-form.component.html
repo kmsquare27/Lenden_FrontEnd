@@ -5,7 +5,8 @@
         <h3>Balance Sheet</h3>
       </div>
       <div class="user-list-header__action text-right">
-        <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!isExportable" (click)="downloadXlsx()">
+        <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!isExportable"
+          (click)="downloadXlsx()">
           Export
         </button>
       </div>
@@ -15,8 +16,8 @@
         <div class="form-inline-row">
           <div class="form-group">
             <label htmlFor="endDate" class="mb-1">End Date<span class="required">*</span></label>
-            <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxFromDate" formControlName="endDate"
-              (onSelect)="onDateSelect($event)"></p-calendar>
+            <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxFromDate"
+              formControlName="toDate" (onSelect)="onDateSelect($event)"></p-calendar>
           </div>
           <button class="btn btn-primary" type="button" [disabled]="balanceSheetForm.invalid"
             (click)="searchBalanceSheet()">
