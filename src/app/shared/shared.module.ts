@@ -1,19 +1,26 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
 import { MessageService } from 'primeng/api';
-import { EnumToValuePipe } from './pipes/enum-to-value.pipe';
-import { KeyToLabelPipe } from './pipes/key-to-label.pipe';
-import { CustomCalendarComponent } from './components/custom-calendar/custom-calendar.component';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { RippleModule } from 'primeng/ripple';
+import { TooltipModule } from 'primeng/tooltip';
 import { UIComponentModule } from '../uicomponent/uicomponent.module';
 import { BreadcrumbComponent } from './components/breadcrumb/breadcrumb.component';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
-import { SafeHtmlPipePipe } from './pipes/safe-html-pipe.pipe';
-import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
-import { TruncateCopyDirective } from './directives/truncate-copy.directive';
-import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.component';
+import { CustomCalendarComponent } from './components/custom-calendar/custom-calendar.component';
 import { DateTimeDisplayComponent } from './components/date-time-display/date-time-display.component';
-import { RemarksDisplayComponent } from './components/remarks-display/remarks-display.component';
+import { DocumentViewerButtonComponent } from './components/document-viewer-button/document-viewer-button.component';
+import { DocumentViewerComponent } from './components/document-viewer/document-viewer.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
+import { RemarksDisplayComponent } from './components/remarks-display/remarks-display.component';
+import { TooltipTextComponent } from './components/tooltip-text/tooltip-text.component';
+import { ScrollToRightDirective } from './directives/scroll-to-right.directive';
+import { TruncateCopyDirective } from './directives/truncate-copy.directive';
+import { CameltoTitleCasePipe } from './pipes/camelto-title-case.pipe';
+import { EnumToValuePipe } from './pipes/enum-to-value.pipe';
+import { KeyToLabelPipe } from './pipes/key-to-label.pipe';
+import { SafeHtmlPipePipe } from './pipes/safe-html-pipe.pipe';
 
 @NgModule({
   declarations: [
@@ -23,13 +30,24 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
     BreadcrumbComponent,
     SafeHtmlPipePipe,
     CameltoTitleCasePipe,
+    ScrollToRightDirective,
     TruncateCopyDirective,
     TooltipTextComponent,
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
     EmptyStateComponent,
+    DocumentViewerComponent,
+    DocumentViewerButtonComponent,
   ],
-  imports: [UIComponentModule, CommonModule, BreadcrumbModule],
+  imports: [
+    UIComponentModule,
+    CommonModule,
+    BreadcrumbModule,
+    DialogModule,
+    ButtonModule,
+    RippleModule,
+    TooltipModule,
+  ],
   exports: [
     EnumToValuePipe,
     KeyToLabelPipe,
@@ -37,12 +55,15 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
     BreadcrumbComponent,
     SafeHtmlPipePipe,
     CameltoTitleCasePipe,
+    ScrollToRightDirective,
     TruncateCopyDirective,
     TooltipTextComponent,
     DateTimeDisplayComponent,
     RemarksDisplayComponent,
     EmptyStateComponent,
+    DocumentViewerComponent,
+    DocumentViewerButtonComponent,
   ],
   providers: [MessageService],
 })
-export class SharedModule {}
+export class SharedModule { }

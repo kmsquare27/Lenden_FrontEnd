@@ -195,14 +195,8 @@
         </span>
         <div class="page-size-selector d-flex align-items-center gap-2">
           <label for="pageSize" class="text-muted mb-0">Items per page:</label>
-          <p-dropdown 
-            id="pageSize"
-            [options]="pageSizeOptions" 
-            [(ngModel)]="pageSize" 
-            (onChange)="onPageSizeChange()"
-            [style]="{'min-width': '100px'}"
-            [showClear]="false"
-            [filter]="false">
+          <p-dropdown id="pageSize" [options]="pageSizeOptions" [(ngModel)]="pageSize" (onChange)="onPageSizeChange()"
+            [style]="{'min-width': '100px'}" [showClear]="false" [filter]="false">
           </p-dropdown>
         </div>
       </div>

@@ -1,27 +1,29 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { addDays, differenceInDays, format } from 'date-fns';
 import { LazyLoadEvent } from 'primeng/api';
-import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { Subject, takeUntil } from 'rxjs';
 import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  getUserTypeLabel,
   UserType,
 } from 'src/app/shared/common/common.constant';
-import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
-import { EmoneyService } from '../../emoney/emoney.service';
-import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
-import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { DateRangeValidationService } from 'src/app/shared/services/date-range-validation.service';
 import {
   DocumentDownloadService,
   DownloadRequest,
 } from 'src/app/shared/services/document-download.service';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
-import { format, differenceInDays, isAfter, addDays } from 'date-fns';
-import { Subject, takeUntil } from 'rxjs';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
+import { EmoneyService } from '../../emoney/emoney.service';
+import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
 
 const ITEMS_PER_PAGE = 100;
 @Component({
@@ -52,6 +54,7 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
   today: Date = new Date();
   maxToDate: Date = new Date();
   minToDate: Date = new Date();
+  maxFromDate: Date = new Date();
   emoneyStatus = EMONEY_STATUS;
   comments: any;
   currentRequestData: any;
@@ -72,8 +75,15 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
     private commonService: CommonService,
     private emoneyService: EmoneyService,
     public documentDownloadService: DocumentDownloadService,
-    private generateReportService: GenerateReportService
-  ) {}
+    private generateReportService: GenerateReportService,
+    private dateRangeValidationService: DateRangeValidationService
+  ) {
+    // Initialize date constraints
+    const constraints = this.dateRangeValidationService.getInitialConstraints();
+    this.maxToDate = constraints.maxToDate;
+    this.minToDate = constraints.minToDate;
+    this.maxFromDate = constraints.maxFromDate;
+  }
 
   ngOnInit(): void {
     this.getBankList();
@@ -104,6 +114,7 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
             if (def) {
               this.reportDefinition = def;
               if (def.filterRangeInDays) {
+                // Use filterRangeInDays value from backend
                 this.filterRangeInDays = def.filterRangeInDays;
               }
             } else {
@@ -111,40 +122,47 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
           } else {
           }
         },
-        error: (err: any) => {},
+        error: (err: any) => { },
       });
   }
 
   validateAndRequestDownload() {
-    // Validate date range for download only
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      const from = new Date(this.queryModel.fromDate);
-      const to = new Date(this.queryModel.toDate);
-      const diffDays = differenceInDays(to, from);
-
-      if (diffDays > this.filterRangeInDays) {
-        this.alertService.showErrorMessage(
-          `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
-        );
-        return;
-      }
-
-      this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(
-        to,
-        'dd-MM-yyyy'
-      )}`;
-    } else if (this.queryModel.fromDate || this.queryModel.toDate) {
-      // If only one date is selected, show error
-      this.alertService.showErrorMessage(
-        'Please select both From Date and To Date for download request.'
-      );
-      return;
-    } else {
-      // Default to today if no date is selected
+    // If no dates are selected, allow download with today's date for both fromDate and toDate
+    if (!this.queryModel.fromDate || !this.queryModel.toDate) {
       const today = new Date();
-      this.downloadDateRangeText = format(today, 'dd-MM-yyyy');
+      this.downloadDateRangeText = `${format(today, 'dd-MM-yyyy')} to ${format(today, 'dd-MM-yyyy')}`;
+      this.showDownloadConfirmModal = true;
+      return;
     }
 
+    // Validate dates if they are selected
+    const validation = this.dateRangeValidationService.validateDateRangeForDownload(
+      this.queryModel.fromDate,
+      this.queryModel.toDate
+    );
+
+    if (!validation.isValid) {
+      if (validation.errorMessage) {
+        this.dateRangeValidationService.showValidationError(validation.errorMessage);
+      }
+      return;
+    }
+
+    const from = new Date(this.queryModel.fromDate);
+    const to = new Date(this.queryModel.toDate);
+    const diffDays = differenceInDays(to, from);
+
+    if (diffDays > this.filterRangeInDays) {
+      this.alertService.showErrorMessage(
+        `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
+      );
+      return;
+    }
+
+    this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(
+      to,
+      'dd-MM-yyyy'
+    )}`;
     this.showDownloadConfirmModal = true;
   }
 
@@ -200,7 +218,6 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.showDownloadConfirmModal = false;
-          console.error('Generate Report Error:', err);
           this.alertService.showErrorMessage(
             'Error requesting report generation'
           );
@@ -223,22 +240,90 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
     }
 
     if (!value) {
+      const constraints = this.dateRangeValidationService.getInitialConstraints();
+      this.minToDate = constraints.minToDate;
       return;
     }
 
-    if (isAfter(value, new Date())) {
-      this.queryModel.toDate = new Date();
+    const result = this.dateRangeValidationService.handleFromDateSelection(value, this.queryModel.toDate);
+
+    if (!result.isValid) {
+      if (result.errorMessage) {
+        this.dateRangeValidationService.showValidationError(result.errorMessage);
+      }
+      if (result.shouldResetFromDate) {
+        this.queryModel.fromDate = null;
+      }
+      const constraints = this.dateRangeValidationService.getInitialConstraints();
+      this.minToDate = constraints.minToDate;
+      return;
     }
 
-    this.maxToDate = new Date();
-    this.minToDate = new Date(value);
+    if (result.shouldResetToDate) {
+      this.queryModel.toDate = null;
+    }
+
+    this.maxToDate = result.constraints.maxToDate;
+    this.minToDate = result.constraints.minToDate;
+    this.maxFromDate = result.constraints.maxFromDate;
+  }
+
+  /**
+   * Validate fromDate when it's selected
+   */
+  validateFromDate() {
+    if (this.queryModel.fromDate) {
+      const result = this.dateRangeValidationService.handleFromDateSelection(
+        this.queryModel.fromDate,
+        this.queryModel.toDate
+      );
+
+      if (!result.isValid) {
+        if (result.errorMessage) {
+          this.dateRangeValidationService.showValidationError(result.errorMessage);
+        }
+        if (result.shouldResetFromDate) {
+          this.queryModel.fromDate = null;
+        }
+        const constraints = this.dateRangeValidationService.getInitialConstraints();
+        this.minToDate = constraints.minToDate;
+      } else {
+        if (result.shouldResetToDate) {
+          this.queryModel.toDate = null;
+        }
+        this.maxToDate = result.constraints.maxToDate;
+        this.minToDate = result.constraints.minToDate;
+        this.maxFromDate = result.constraints.maxFromDate;
+      }
+    }
   }
 
   resetCalenders() {
     this.queryModel.fromDate = null;
     this.queryModel.toDate = null;
-    this.maxToDate = new Date();
-    this.minToDate = new Date();
+    const constraints = this.dateRangeValidationService.getInitialConstraints();
+    this.maxToDate = constraints.maxToDate;
+    this.minToDate = constraints.minToDate;
+    this.maxFromDate = constraints.maxFromDate;
+  }
+
+  /**
+   * Validate and adjust toDate when it's selected
+   */
+  validateToDate() {
+    const result = this.dateRangeValidationService.handleToDateSelection(
+      this.queryModel.fromDate,
+      this.queryModel.toDate
+    );
+
+    if (!result.isValid) {
+      if (result.errorMessage) {
+        this.dateRangeValidationService.showValidationError(result.errorMessage);
+      }
+      if (result.shouldResetToDate) {
+        this.queryModel.toDate = null;
+      }
+    }
   }
 
   setDays(dayCount: number) {
@@ -291,6 +376,21 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
+    // Validate date range if both dates are selected
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      const validation = this.dateRangeValidationService.validateDateRangeForFilter(
+        this.queryModel.fromDate,
+        this.queryModel.toDate
+      );
+
+      if (!validation.isValid) {
+        if (validation.errorMessage) {
+          this.dateRangeValidationService.showValidationError(validation.errorMessage);
+        }
+        return;
+      }
+    }
+
     if (
       this.queryModel.bankName ||
       this.queryModel.userIdentity ||
@@ -327,6 +427,8 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
     return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
   }
 
+  getUserTypeLabel = getUserTypeLabel;
+
   /**
    * Download documents using the reusable service
    */
@@ -353,7 +455,6 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
           // Success handled by service
         },
         error: (error) => {
-          console.error('Download failed:', error);
         },
       });
   }
