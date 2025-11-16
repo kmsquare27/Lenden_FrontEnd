@@ -39,51 +39,44 @@
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
-        <th>Trx Ref</th>
-        <th>From A/C</th>
-        <th>To A/C</th>
+        <th>Account Type</th>
+        <th>Trx Ref.</th>
         <th>Merchant Name</th>
-        <th>A/C Name</th>
+        <th>To A/C</th>
         <th>Bank</th>
         <th>Deposit Date</th>
-        <th>Approver</th>
-        <th>Approved Date</th>
-        <th>Document</th>
-        <th>Amount</th>
+        <th class="text-center">Document</th>
+        <th class="text-center">Amount</th>
         <th>Status</th>
-        <th>Remarks</th>
+        <th>First Level Approver</th>
+        <th>First Level Action Date</th>
+        <th>First Level Remarks</th>
+        <th>Second Level Approver</th>
+        <th>Second Level Action Date</th>
+        <th>Second Level Remarks</th>
         <th class="text-center">Action</th>
       </tr>
     </ng-template>
-        <ng-template pTemplate="body" let-i="rowIndex" let-request>
+    <ng-template pTemplate="body" let-i="rowIndex" let-request>
       <tr>
         <td>{{ i + 1 }}</td>
+        <td class="min-w-[120px]">
+          <span class="font-medium">{{ getUserTypeLabel() }}</span>
+        </td>
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="request?.tnxRefNo" [truncateLength]="30"></span>
-        </td>
-        <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.fromAccountNumber" [truncateLength]="30"></span>
-        </td>
-        <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
         </td>
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.userName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.accountName" [maxLength]="28"></app-tooltip-text>
+          <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
         </td>
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[135px]">
-          <app-date-time-display [date]="request?.createdDate || request?.depositeDate"></app-date-time-display>
-        </td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.approvedBy" [maxLength]="28"></app-tooltip-text>
-        </td>
-        <td class="min-w-[135px]">
-          <app-date-time-display [date]="request?.approvedDate"></app-date-time-display>
+          <app-date-time-display [date]="request?.depositeDate"></app-date-time-display>
         </td>
         <td class="min-w-[200px] text-center">
           <ng-container *ngIf="request?.uploadedDocumentList?.length > 0;else noDocs">
@@ -105,20 +98,36 @@
         </td>
         <td class="min-w-[150px]">
           <span [ngClass]="getEmoneyStatusClass(request?.status)"
-            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+            class="px-3 py-1 text-xs font-medium rounded-full inline-block">
             {{ getEmoneyStatus(request?.status) }}
           </span>
         </td>
-        <td class="min-w-[70px]">
-          <app-tooltip-text [text]="request?.remarks" [maxLength]="28"></app-tooltip-text>
+        <td class="min-w-[150px]">
+          <span class="font-medium">{{ request?.firstLevelApprovedBy || '--' }}</span>
+        </td>
+        <td class="min-w-[150px]">
+          <app-date-time-display *ngIf="request?.firstLevelActionDate" [date]="request?.firstLevelActionDate"></app-date-time-display>
+          <span *ngIf="!request?.firstLevelActionDate" class="text-muted">--</span>
+        </td>
+        <td class="min-w-[150px]">
+          <app-remarks-display [remarks]="request?.firstLevelComments"></app-remarks-display>
+        </td>
+        <td class="min-w-[150px]">
+          <span class="font-medium">{{ request?.secondLevelApprovedBy || '--' }}</span>
+        </td>
+        <td class="min-w-[150px]">
+          <app-date-time-display *ngIf="request?.secondLevelActionDate" [date]="request?.secondLevelActionDate"></app-date-time-display>
+          <span *ngIf="!request?.secondLevelActionDate" class="text-muted">--</span>
+        </td>
+        <td class="min-w-[150px]">
+          <app-remarks-display [remarks]="request?.secondLevelComments"></app-remarks-display>
         </td>
         <td class="min-w-[150px]">
           <div class="flex justify-center items-center gap-2">
             <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
               tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              [routerLink]="['/admin/distributor/e-money/details']"
-              [state]="{ selectedRequest: request }"></button>
+              [routerLink]="['/admin/emoney/request/details', request?.id]"></button>
           </div>
         </td>
       </tr>
@@ -127,7 +136,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -136,7 +145,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="15">
+        <td colspan="17">
           <app-empty-state
             [isLoading]="false"
             [isEmpty]="true"

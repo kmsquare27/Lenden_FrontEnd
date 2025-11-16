@@ -12,6 +12,7 @@ import {
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
   UserType,
+  USER_TYPE_LIST,
 } from 'src/app/shared/common/common.constant';
 import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
@@ -467,5 +468,19 @@ export class EmoneyRequestPendingListComponent {
         }
       },
     });
+  }
+
+  /**
+   * Get user type label based on userType value
+   * For now, we'll default to 'Merchant' since this is merchant pending list
+   * In future, if API provides userType field, we can map it properly
+   */
+  getUserTypeLabel(userType?: string | number): string {
+    if (!userType) {
+      return 'Merchant'; // Default for merchant pending list
+    }
+    const typeStr = String(userType);
+    const userTypeObj = USER_TYPE_LIST.find(type => type.value === typeStr);
+    return userTypeObj?.label || 'Merchant';
   }
 }

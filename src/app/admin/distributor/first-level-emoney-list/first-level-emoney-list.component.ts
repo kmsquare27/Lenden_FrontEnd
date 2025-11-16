@@ -10,6 +10,7 @@ import {
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
   UserType,
+  USER_TYPE_LIST,
 } from 'src/app/shared/common/common.constant';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
@@ -493,5 +494,19 @@ export class FirstLevelEmoneyListComponent implements OnInit, OnDestroy {
           }
         },
       });
+  }
+
+  /**
+   * Get user type label based on userType value
+   * For now, we'll default to 'Distributor' since this is distributor first level list
+   * In future, if API provides userType field, we can map it properly
+   */
+  getUserTypeLabel(userType?: string | number): string {
+    if (!userType) {
+      return 'Distributor'; // Default for distributor first level
+    }
+    const typeStr = String(userType);
+    const userTypeObj = USER_TYPE_LIST.find(type => type.value === typeStr);
+    return userTypeObj?.label || 'Distributor';
   }
 }
