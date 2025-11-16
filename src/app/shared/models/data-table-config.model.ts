@@ -5,10 +5,10 @@
 export interface DataTableConfig {
   /** Unique identifier for the table (used for state management) */
   tableId: string;
-  
+
   /** Column configurations */
   columns: DataTableColumn[];
-  
+
   /** Enable/disable features */
   features?: {
     /** Enable pagination (default: true) */
@@ -43,8 +43,12 @@ export interface DataTableConfig {
     gridLines?: boolean;
     /** Enable row hover (default: true) */
     rowHover?: boolean;
+    /** Frozen state (default: false) */
+    frozenActionColumn?: boolean;
+    /** Align frozen column: 'left' | 'right' (default: 'left') */
+    alignFrozenActionColumn?: 'left' | 'right';
   };
-  
+
   /** Pagination configuration */
   pagination?: {
     /** Rows per page (default: 10) */
@@ -58,10 +62,10 @@ export interface DataTableConfig {
     /** pagination without total and page number*/
     cursorPagination?: boolean;
   };
-  
+
   /** Action buttons configuration */
   actions?: DataTableAction[];
-  
+
   /** Toolbar button labels */
   labels?: {
     create?: string;
@@ -70,7 +74,7 @@ export interface DataTableConfig {
     filter?: string;
     search?: string;
   };
-  
+
   /** Table styling */
   styling?: {
     /** Table wrapper height (default: 'calc(100vh - 250px)') */
@@ -96,16 +100,16 @@ export interface DataTableConfig {
     /** Custom card header template name */
     headerTemplate?: string;
   };
-  
+
   /** Data key field for row identification */
   dataKey?: string;
-  
+
   /** Enable lazy loading */
   lazy?: boolean;
-  
+
   /** Global filter fields */
   globalFilterFields?: string[];
-  
+
   /** Empty message */
   emptyMessage?: string;
 
@@ -123,52 +127,52 @@ export interface DataTableConfig {
 export interface DataTableColumn {
   /** Field name to bind data */
   field: string;
-  
+
   /** Header label */
   header: string;
-  
+
   /** Enable sorting (default: true) */
   sortable?: boolean;
-  
+
   /** Enable filtering (default: true) */
   filterable?: boolean;
-  
+
   /** Filter type: 'text' | 'numeric' | 'date' | 'boolean' | 'custom' */
   filterType?: 'text' | 'numeric' | 'date' | 'boolean' | 'custom';
-  
+
   /** Filter match mode */
   filterMatchMode?: string;
-  
+
   /** Show filter menu (default: false for basic filter, true for advanced) */
   showFilterMenu?: boolean;
-  
+
   /** Column width (e.g., '200px', '20%') */
   width?: string;
-  
+
   /** Minimum width */
   minWidth?: string;
-  
+
   /** Enable column freezing */
   freezable?: boolean;
-  
+
   /** Frozen state (default: false) */
   frozen?: boolean;
-  
+
   /** Align frozen column: 'left' | 'right' (default: 'left') */
   alignFrozen?: 'left' | 'right';
-  
+
   /** Header CSS classes (Tailwind supported) */
   headerClass?: string;
-  
+
   /** Body cell CSS classes (Tailwind supported) */
   bodyClass?: string;
-  
+
   /** Data type for formatting: 'text' | 'long-text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom' */
   dataType?: 'text' | 'long-text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom';
-  
+
   /** Currency code for currency type (default: 'BDT') */
   currencyCode?: string;
-  
+
   /** Date format for date type (default: 'MMM d, y') */
   dateFormat?: string;
 
@@ -180,7 +184,7 @@ export interface DataTableColumn {
 
   /** Display mode override for date-related types: 'date-time' | 'date-only' | 'time-only' | 'elapsed' */
   dateDisplayMode?: 'date-time' | 'date-only' | 'time-only' | 'elapsed';
-  
+
   /** Badge severity mapping for badge type */
   badgeSeverityMap?: { [key: string]: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' };
 
@@ -188,13 +192,13 @@ export interface DataTableColumn {
 
   /** Badge rounded style (default: false) */
   badgeRounded?: boolean;
-  
+
   /** Custom template reference name */
   templateRef?: string;
-  
+
   /** Show/hide column (for column toggle) */
   visible?: boolean;
-  
+
   /** Disable column toggle for this column */
   toggleDisabled?: boolean;
 
@@ -211,7 +215,12 @@ export interface DataTableColumn {
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right';
 
   /** Optional config for long-text (remarks) renderer */
-  remarksButtonConfig?: {variant?:  "text" | "outlined" | undefined, link?: boolean, severity?: 'secondary' | 'success' | 'info' | 'warn' | 'help' | 'danger' | 'contrast' | undefined, styleClass?: string};
+  remarksButtonConfig?: {
+    variant?: 'text' | 'outlined' | undefined;
+    link?: boolean;
+    severity?: 'secondary' | 'success' | 'info' | 'warn' | 'help' | 'danger' | 'contrast' | undefined;
+    styleClass?: string;
+  };
   remarksIcon?: string;
   remarksButtonLabel?: string;
   remarksShowEllipsis?: boolean;
@@ -219,33 +228,34 @@ export interface DataTableColumn {
   remarksButtonClass?: string;
   remarksPanelClass?: string;
   remarksEmptyText?: string;
+  remarksPopoverTitle?: string;
 }
 
 export interface DataTableAction {
   /** Action identifier */
   id: string;
-  
+
   /** Action label/tooltip */
   label: string;
-  
+
   /** Icon class (PrimeIcons or custom) */
   icon: string;
-  
+
   /** Button severity */
   severity?: 'primary' | 'secondary' | 'success' | 'info' | 'warn' | 'danger' | 'help' | 'contrast';
-  
+
   /** Button style variant */
   variant?: 'text' | 'outlined' | 'raised';
-  
+
   /** Show action as text or icon button (default: icon) */
   showLabel?: boolean;
-  
+
   /** Conditional visibility function */
   visible?: (rowData: any) => boolean;
-  
+
   /** Conditional disabled state function */
   disabled?: (rowData: any) => boolean;
-  
+
   /** Custom CSS classes */
   class?: string;
 }
