@@ -2,8 +2,9 @@
   <div class="card">
     <div class="card-title flex justify-between items-center">
       <p class="text-2xl text-black">Trial Balance</p>
-      <button pButton label="Export" *ngIf="isResponse" icon="pi pi-file-excel"
-        [disabled]="trailBalanceList.length === 0" (click)="exportReport()">
+      <button *ngIf="isResponse" pButton label="Export" class="p-button-outlined p-button-sm"
+        icon="pi pi-file-excel" [disabled]="trailBalanceList.length === 0"
+        (click)="onDownloadRequest()">
       </button>
     </div>
 
@@ -80,3 +81,8 @@
     </div>
   </div>
 </div>
+
+<!-- Download Confirmation Modal -->
+<app-download-confirmation-modal [(visible)]="showDownloadConfirmModal"
+  [dateRangeText]="downloadDateRangeText" [loading]="downloadLoading" (confirm)="exportReport()"
+  (cancel)="cancelDownload()"></app-download-confirmation-modal>
