@@ -206,7 +206,7 @@ export class TrailBalanceFormComponent implements OnInit {
       endDate: this.formatDate(formValues.endDate),
     };
 
-    this.cbsReportService.getTrailBalance(apiRequest).subscribe({
+    this.cbsReportService.getTrailNewBalance(apiRequest).subscribe({
       next: (res: any) => {
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.isResponse = true;
