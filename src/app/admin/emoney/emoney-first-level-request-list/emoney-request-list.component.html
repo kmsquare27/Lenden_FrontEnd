@@ -44,11 +44,10 @@
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
+        <th>Account Type</th>
         <th>Trx Ref.</th>
-        <th>From A/C</th>
-        <th>To A/C</th>
         <th>Requester Name</th>
-        <th>A/C Name</th>
+        <th>To A/C</th>
         <th>Bank</th>
         <th>Deposit Date</th>
         <th>Document</th>
@@ -61,26 +60,23 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
       <tr>
         <td>{{ i + 1 }}</td>
+        <td class="min-w-[120px]">
+          <span class="font-medium">{{ getUserTypeLabel() }}</span>
+        </td>
         <td class="min-w-[150px]">
           <span [appTruncateCopy]="request?.tnxRefNo" [truncateLength]="30"></span>
-        </td>
-        <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.fromAccountNumber" [truncateLength]="30"></span>
-        </td>
-        <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
         </td>
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.userName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.accountName" [maxLength]="28"></app-tooltip-text>
+          <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
         </td>
         <td class="min-w-[150px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[135px]">
-          <app-date-time-display [date]="request?.createdDate || request?.depositeDate"></app-date-time-display>
+          <app-date-time-display [date]="request?.depositeDate"></app-date-time-display>
         </td>
         <td class="min-w-[200px] text-center">
           <ng-container *ngIf="request?.uploadedDocumentList?.length > 0;else noDocs">
@@ -127,7 +123,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -136,7 +132,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="13">
+        <td colspan="12">
           <app-empty-state
             [isLoading]="false"
             [isEmpty]="true"

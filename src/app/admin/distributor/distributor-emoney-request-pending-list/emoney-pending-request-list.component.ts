@@ -9,6 +9,7 @@ import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  USER_TYPE_LIST,
 } from 'src/app/shared/common/common.constant';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
@@ -477,5 +478,19 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnD
         console.error('Error loading banks:', err);
       },
     });
+  }
+
+  /**
+   * Get user type label based on userType value
+   * For now, we'll default to 'Distributor' since this is distributor pending list
+   * In future, if API provides userType field, we can map it properly
+   */
+  getUserTypeLabel(userType?: string | number): string {
+    if (!userType) {
+      return 'Distributor'; // Default for distributor pending list
+    }
+    const typeStr = String(userType);
+    const userTypeObj = USER_TYPE_LIST.find(type => type.value === typeStr);
+    return userTypeObj?.label || 'Distributor';
   }
 }
