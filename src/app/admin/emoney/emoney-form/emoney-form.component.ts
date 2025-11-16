@@ -1,8 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Location } from '@angular/common';
-import { EmoneyService } from '../emoney.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
 import { EMONEY_STATUS, EMONEY_STATUS_STYLE } from '../../../shared/common/common.constant';
 
 @Component({
@@ -12,34 +10,28 @@ import { EMONEY_STATUS, EMONEY_STATUS_STYLE } from '../../../shared/common/commo
 })
 export class EmoneyFormComponent implements OnInit {
   emoneyDetails: any;
-  reqId: any;
   emoneyStatus = EMONEY_STATUS;
+  
   constructor(
+    private router: Router,
     private activatedRoute: ActivatedRoute,
-    private location: Location,
-    private alertService: AlertService,
-    private emoneyService: EmoneyService
+    private location: Location
   ) {}
 
   ngOnInit(): void {
-    this.reqId = this.activatedRoute.snapshot.params['id'] ?? null;
-    if (this.reqId) {
-      this.getDetails(this.reqId);
+    // Try to get data from router state during navigation
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras?.state as { emoneyDetails: any };
+    
+    if (state?.emoneyDetails) {
+      this.emoneyDetails = state.emoneyDetails;
+      console.log('Merchant data loaded from navigation state:', this.emoneyDetails);
+    } else if (history.state?.emoneyDetails) {
+      this.emoneyDetails = history.state.emoneyDetails;
+      console.log('Merchant data loaded from history state:', this.emoneyDetails);
+    } else {
+      console.error('No merchant data found in router state. Please navigate from the list page.');
     }
-  }
-
-  getDetails(id: any) {
-    this.emoneyService.find(id).subscribe({
-      next: (res: any) => {
-        this.emoneyDetails = res.body.data;
-      },
-      error: (err: any) => {
-        this.alertService.showAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
   }
 
   isImage(fileType: string): boolean {
