@@ -13,7 +13,21 @@ import { WalletBalanceDetailsComponent } from './wallet-balance/wallet-balance-d
 import { SharedModule } from 'src/app/shared/shared.module';
 import { MobileRechargeTransactionHistoryListComponent } from './mobile-recharge-transaction-history-list/mobile-recharge-transaction-history-list.component';
 import { BillerAccountStatementComponent } from './biller-account-statement/biller-account-statement.component';
+import { DistributorCommissionReportComponent } from './distributor-commission/distributor-commission-report.component';
 import { DatePipe } from '@angular/common';
+import { DynamicTableModule } from 'src/app/components/dynamic-table/dynamic-table.module';
+import { DynamicFilterModule } from 'src/app/components/dynamic-filter/dynamic-filter.module';
+import { RequestDownloadButtonModule } from 'src/app/components/request-download-button/request-download-button.module';
+import { DownloadConfirmationModalModule } from 'src/app/components/download-confirmation-modal/download-confirmation-modal.module';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { DistributorDetailsBillReportComponent } from './distributor-details-bill-report/distributor-details-bill-report.component';
+import { DistributorWiseAgentReportComponent } from './distributor-wise-agent-report/distributor-wise-agent-report.component';
+import { DescoDetailBillReportComponent } from './desco-detail-bill-report/desco-detail-bill-report.component';
+import { NescoDetailBillReportComponent } from './nesco-detail-bill-report/nesco-detail-bill-report.component';
+import { DpdcDetailBillReportComponent } from './dpdc-detail-bill-report/dpdc-detail-bill-report.component';
+import { BPDBDetailBillRportComponent } from './bpdb-detail-bill-rport/bpdb-detail-bill-rport.component';
+import { NLIDetailsBillReportComponent } from './nli-details-bill-report/nli-details-bill-report.component';
+import { DynamicBillReportComponent } from './dynamic-bill-report/dynamic-bill-report.component';
 
 @NgModule({
   declarations: [
@@ -25,6 +39,15 @@ import { DatePipe } from '@angular/common';
     WalletBalanceDetailsComponent,
     MobileRechargeTransactionHistoryListComponent,
     BillerAccountStatementComponent,
+    DistributorCommissionReportComponent,
+    DistributorDetailsBillReportComponent,
+    DistributorWiseAgentReportComponent,
+    DescoDetailBillReportComponent,
+    NescoDetailBillReportComponent,
+    DpdcDetailBillReportComponent,
+    BPDBDetailBillRportComponent,
+    NLIDetailsBillReportComponent,
+    DynamicBillReportComponent,
   ],
   imports: [
     CommonModule,
@@ -34,6 +57,11 @@ import { DatePipe } from '@angular/common';
     SharedModule,
     ReactiveFormsModule,
     DatePipe,
+    DynamicTableModule,
+    DynamicFilterModule,
+    RequestDownloadButtonModule,
+    DownloadConfirmationModalModule,
+    OverlayPanelModule,
   ],
 })
 export class ReportModule {}

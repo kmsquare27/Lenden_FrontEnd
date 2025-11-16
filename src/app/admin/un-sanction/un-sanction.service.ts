@@ -1,12 +1,15 @@
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { IUNSanctionedUser } from './un-sanction.model';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
-import { HttpClient, HttpResponse } from '@angular/common/http';
-import { CommonService } from 'src/app/shared/services/common.service';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { CommonService } from 'src/app/shared/services/common.service';
+import {
+  IUNSanctionEditPayload,
+  IUNSanctionedUser,
+} from './un-sanction.model';
 
 export type EntityResponseType = HttpResponse<IUNSanctionedUser>;
 
@@ -30,9 +33,10 @@ export class UnSanctionService {
 
   query(params?: any): Observable<any> {
     const options: any = this.commonService.toQueryString(params);
-    return this.http.get<IUNSanctionedUser[]>(
-      `${this.resourceUrl}/list/all?${options}`
-    );
+    const url = options
+      ? `${this.resourceUrl}/list/all?${options}`
+      : `${this.resourceUrl}/list/all`;
+    return this.http.get<IUNSanctionedUser[]>(url);
   }
 
   find(nid: string): Observable<EntityResponseType> {
@@ -65,7 +69,7 @@ export class UnSanctionService {
   }
 
   update(
-    data: IUNSanctionedUser,
+    data: IUNSanctionEditPayload,
     displayData: any,
     remarksDetails: any
   ): Observable<any> {

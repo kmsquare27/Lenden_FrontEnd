@@ -1,15 +1,15 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { HttpResponse } from '@angular/common/http';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { LazyLoadEvent } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { Subject, takeUntil } from 'rxjs';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 import {
   IUNSanctionedUser,
   IUNSanctionedUserFilter,
 } from '../un-sanction.model';
-import { CommonService } from 'src/app/shared/services/common.service';
 import { UnSanctionService } from '../un-sanction.service';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { LazyLoadEvent } from 'primeng/api';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { HttpResponse } from '@angular/common/http';
-import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-un-sanction-list',
@@ -27,6 +27,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
 
   displaySanctionResponseDialog = false;
   selectedSanctionResponse: any = null;
+  selectedSanctionResponseRaw: string | null = null;
   isRawView: boolean = false;
 
   nidError: string = '';
@@ -39,11 +40,17 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
   displayBulkUploadResultDialog = false;
   bulkUploadResults: any = null;
 
+  sanctionStateFilterOptions = [
+    { label: 'FLAG_RAISED', value: 1 },
+    { label: 'NOT_SANCTIONED', value: 2 },
+    { label: 'SANCTIONED', value: 3 },
+  ];
+
   constructor(
     protected commonService: CommonService,
     protected unSanctionService: UnSanctionService,
     private alertService: AlertService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getList();
@@ -104,7 +111,9 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
     return !!(
       this.queryModel.nid?.trim() ||
       this.queryModel.phoneNumber?.trim() ||
-      (this.queryModel.status !== null && this.queryModel.status !== undefined)
+      (this.queryModel.status !== null && this.queryModel.status !== undefined) ||
+      (this.queryModel.sanctionState !== null &&
+        this.queryModel.sanctionState !== undefined)
     );
   }
 
@@ -119,7 +128,16 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
-          this.unSanctions = [...res.data.data];
+          this.unSanctions = [...(res.data.data || [])].map(
+            (item: IUNSanctionedUser) => ({
+              ...item,
+              sanctionScreeningResponseRaw: item.sanctionScreeningResponse,
+              sanctionScreeningResponse:
+                this.parseSanctionScreeningResponse(
+                  item.sanctionScreeningResponse
+                ),
+            })
+          );
         },
         error: (err: any) => {
           this.isLoading = false;
@@ -155,7 +173,13 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
   protected viewSanctionResponse(unSanction: IUNSanctionedUser) {
     if (!unSanction.sanctionScreeningResponse) return;
 
-    this.selectedSanctionResponse = unSanction.sanctionScreeningResponse;
+    this.selectedSanctionResponse = this.parseSanctionScreeningResponse(
+      unSanction.sanctionScreeningResponse
+    );
+    this.selectedSanctionResponseRaw =
+      typeof unSanction.sanctionScreeningResponse === 'string'
+        ? unSanction.sanctionScreeningResponse
+        : JSON.stringify(unSanction.sanctionScreeningResponse, null, 2);
     this.isRawView = false;
     this.displaySanctionResponseDialog = true;
   }
@@ -163,6 +187,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
   protected closeSanctionResponseDialog() {
     this.displaySanctionResponseDialog = false;
     this.selectedSanctionResponse = null;
+    this.selectedSanctionResponseRaw = null;
     this.isRawView = false;
   }
 
@@ -171,10 +196,43 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
   }
 
   protected getSanctionData(): any[] {
-    if (this.selectedSanctionResponse && this.selectedSanctionResponse.data) {
+    if (!this.selectedSanctionResponse) {
+      return [];
+    }
+    if (Array.isArray(this.selectedSanctionResponse)) {
+      return this.selectedSanctionResponse;
+    }
+    if (this.selectedSanctionResponse.data) {
       return this.selectedSanctionResponse.data;
     }
     return [];
+  }
+
+  private parseSanctionScreeningResponse(
+    response: any
+  ): any | null | undefined {
+    if (!response) {
+      return response;
+    }
+
+    if (typeof response === 'string') {
+      const trimmed = response.trim();
+      if (!trimmed) {
+        return null;
+      }
+
+      try {
+        return JSON.parse(trimmed);
+      } catch (error) {
+        try {
+          return JSON.parse(trimmed.replace(/\\u0000/g, ''));
+        } catch (innerError) {
+          return response;
+        }
+      }
+    }
+
+    return response;
   }
 
   protected downloadBulkUpdateTemplate() {
@@ -272,5 +330,40 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
   protected closeBulkUploadResultDialog() {
     this.displayBulkUploadResultDialog = false;
     this.bulkUploadResults = null;
+  }
+
+  canEdit(unSanction: IUNSanctionedUser | null | undefined): boolean {
+    if (!unSanction) {
+      return false;
+    }
+    const sanctionState = Number(unSanction.sanctionState);
+    return [1, 2, 3].includes(sanctionState);
+  }
+
+  getSanctionStatusLabel(sanctionState: number | null | undefined): string {
+    switch (Number(sanctionState)) {
+      case 1:
+        return 'FLAG_RAISED';
+      case 2:
+        return 'Not Sanctioned';
+      case 3:
+        return 'Sanctioned';
+      default:
+        return '-';
+    }
+  }
+
+  getStatusBadgeClass(unSanction: IUNSanctionedUser): string {
+    const sanctionState = Number(unSanction?.sanctionState);
+    if (sanctionState === 3) {
+      return 'status-badge status-sanctioned';
+    }
+    if (sanctionState === 2) {
+      return 'status-badge status-revoked';
+    }
+    if (sanctionState === 1) {
+      return 'status-badge status-pending';
+    }
+    return 'status-badge status-revoked';
   }
 }

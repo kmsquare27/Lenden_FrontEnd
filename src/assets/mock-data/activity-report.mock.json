@@ -1,0 +1,92 @@
+{
+  "responseCode": "S100000",
+  "responseMessage": "Operation is successful.",
+  "data": {
+    "currentPage": 1,
+    "pageSize": 10,
+    "totalItems": 50,
+    "totalPages": 5,
+    "data": [
+      {
+        "Wallet No": "01222278257",
+        "Activity Name": "Login",
+        "Activity Status": "Success",
+        "Activity Date": "2025-10-22T11:44:46.381+00:00",
+        "IP Address": "192.168.1.100",
+        "Device": "Mobile"
+      },
+      {
+        "Wallet No": "01222278257",
+        "Activity Name": "Transaction",
+        "Activity Status": "Success",
+        "Activity Date": "2025-10-22T11:25:06.384+00:00",
+        "IP Address": "192.168.1.100",
+        "Device": "Mobile"
+      },
+      {
+        "Wallet No": "01222278257",
+        "Activity Name": "Profile Update",
+        "Activity Status": "Success",
+        "Activity Date": "2025-10-22T11:24:20.030+00:00",
+        "IP Address": "192.168.1.100",
+        "Device": "Mobile"
+      },
+      {
+        "Wallet No": "01321125531",
+        "Activity Name": "Login",
+        "Activity Status": "Success",
+        "Activity Date": "2025-10-22T11:02:20.214+00:00",
+        "IP Address": "10.0.0.55",
+        "Device": "Desktop"
+      },
+      {
+        "Wallet No": "01321125531",
+        "Activity Name": "Password Change",
+        "Activity Status": "Success",
+        "Activity Date": "2025-10-22T11:02:15.175+00:00",
+        "IP Address": "10.0.0.55",
+        "Device": "Desktop"
+      },
+      {
+        "Wallet No": "01222267937",
+        "Activity Name": "Logout",
+        "Activity Status": "Success",
+        "Activity Date": "2025-10-22T10:57:59.393+00:00",
+        "IP Address": "172.16.0.25",
+        "Device": "Tablet"
+      },
+      {
+        "Wallet No": "01222267937",
+        "Activity Name": "Login",
+        "Activity Status": "Failed",
+        "Activity Date": "2025-10-22T10:57:31.504+00:00",
+        "IP Address": "172.16.0.25",
+        "Device": "Tablet"
+      },
+      {
+        "Wallet No": "01222267937",
+        "Activity Name": "Login",
+        "Activity Status": "Success",
+        "Activity Date": "2025-10-22T10:56:46.679+00:00",
+        "IP Address": "172.16.0.25",
+        "Device": "Tablet"
+      },
+      {
+        "Wallet No": "01321125531",
+        "Activity Name": "Transaction",
+        "Activity Status": "Pending",
+        "Activity Date": "2025-10-22T09:37:51.944+00:00",
+        "IP Address": "10.0.0.55",
+        "Device": "Desktop"
+      },
+      {
+        "Wallet No": "01321125531",
+        "Activity Name": "Login",
+        "Activity Status": "Success",
+        "Activity Date": "2025-10-22T09:37:48.257+00:00",
+        "IP Address": "10.0.0.55",
+        "Device": "Desktop"
+      }
+    ]
+  }
+}

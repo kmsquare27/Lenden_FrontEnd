@@ -20,9 +20,8 @@
           <label for="startDate" class="block mb-1 text-sm font-medium">
             Start Date <span class="required">*</span>
           </label>
-          <p-calendar [showIcon]="true" inputId="startDate" [maxDate]="maxFromDate"
-            dateFormat="dd-mm-yy" formControlName="startDate"
-            (onSelect)="onDateSelect($event, 'start')" class="w-full"
+          <p-calendar [showIcon]="true" inputId="startDate" [maxDate]="maxFromDate" dateFormat="dd-mm-yy"
+            formControlName="startDate" (onSelect)="onDateSelect($event, 'start')" class="w-full"
             placeholder="Select Start Date">
           </p-calendar>
         </div>
@@ -31,26 +30,23 @@
           <label for="endDate" class="block mb-1 text-sm font-medium">
             End Date <span class="required">*</span>
           </label>
-          <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxToDate"
-            dateFormat="dd-mm-yy" [minDate]="minToDate" formControlName="endDate"
-            (onSelect)="onDateSelect($event, 'end')" class="w-full"
+          <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxToDate" dateFormat="dd-mm-yy"
+            [minDate]="minToDate" formControlName="endDate" (onSelect)="onDateSelect($event, 'end')" class="w-full"
             placeholder="Select End Date"></p-calendar>
         </div>
 
         <ng-container
           *ngIf="!statementForm.invalid && statementData || transactionHistory && transactionHistory.length > 0">
-          <p-button icon="pi pi-refresh" pTooltip="Clear" styleClass="p-button-outlined"
-            class="self-end" (onClick)="onResetSearch($event)"></p-button>
+          <p-button icon="pi pi-refresh" pTooltip="Clear" styleClass="p-button-outlined" class="self-end"
+            (onClick)="onResetSearch($event)"></p-button>
         </ng-container>
       </div>
 
       <!-- Right Section: Buttons -->
       <div class="flex gap-2 lg:justify-end" *ngIf="!statementForm.invalid">
-        <p-button icon="pi pi-search" label="Search"
-          (onClick)="searchStatement()"></p-button>
+        <p-button icon="pi pi-search" label="Search" (onClick)="searchStatement()"></p-button>
 
-        <p-button icon="pi pi-download" label="Export"
-          (onClick)="export()"></p-button>
+        <p-button icon="pi pi-download" label="Export" (onClick)="export()"></p-button>
       </div>
     </div>
   </form>
@@ -124,6 +120,22 @@
           </div>
           <div class="flex">
             <div class="w-64 flex-shrink-0">
+              <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
+            </div>
+            <div class="flex-1 text-right">
+              <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
+            </div>
+          </div>
+          <div class="flex">
+            <div class="w-64 flex-shrink-0">
+              <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
+            </div>
+            <div class="flex-1 text-right">
+              <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
+            </div>
+          </div>
+          <div class="flex">
+            <div class="w-64 flex-shrink-0">
               <p-skeleton width="10rem" height="1.2rem"></p-skeleton>
             </div>
             <div class="flex-1 text-right">
@@ -132,7 +144,7 @@
           </div>
           <div class="flex">
             <div class="w-64 flex-shrink-0">
-              <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
+              <p-skeleton width="10rem" height="1.2rem"></p-skeleton>
             </div>
             <div class="flex-1 text-right">
               <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
@@ -140,7 +152,7 @@
           </div>
           <div class="flex">
             <div class="w-64 flex-shrink-0">
-              <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
+              <p-skeleton width="10rem" height="1.2rem"></p-skeleton>
             </div>
             <div class="flex-1 text-right">
               <p-skeleton width="8rem" height="1.2rem"></p-skeleton>
@@ -224,11 +236,10 @@
               <label class="font-medium text-gray-700">Date Range:</label>
             </div>
             <div class="flex-1 text-right">
-              <ng-container
-                *ngIf="statementData.dateRangeStart && statementData.dateRangeEnd; else noDateRange">
+              <ng-container *ngIf="statementData.dateRangeStart && statementData.dateRangeEnd; else noDateRange">
                 <span class="text-gray-900">
-                  {{ statementData.dateRangeStart | date: 'dd/MM/yy, h:mm a' }} <small
-                    class="text-muted">to</small> {{ statementData.dateRangeEnd | date: 'dd/MM/yy, h:mm a' }}
+                  {{ statementData.dateRangeStart | date: 'dd/MM/yy, h:mm a' }} <small class="text-muted">to</small> {{
+                  statementData.dateRangeEnd | date: 'dd/MM/yy, h:mm a' }}
                 </span>
               </ng-container>
               <ng-template #noDateRange>
@@ -236,15 +247,6 @@
               </ng-template>
             </div>
           </div>
-          <!-- <div class="flex">
-            <div class="w-64 flex-shrink-0">
-              <label class="font-medium text-gray-700">Current Balance: </label>
-            </div>
-            <div class="flex-1 text-right">
-              <span class="text-gray-900">{{
-                formatNumberWithFourDecimals(statementData.currentBalance) || '--' }}</span>
-            </div>
-          </div> -->
           <div class="flex">
             <div class="w-64 flex-shrink-0">
               <label class="font-medium text-gray-700">Opening Balance:</label>
@@ -261,6 +263,24 @@
             <div class="flex-1 text-right">
               <span class="text-gray-900">{{
                 formatNumberWithFourDecimals(statementData.closingBalance) }}</span>
+            </div>
+          </div>
+          <div class="flex">
+            <div class="w-64 flex-shrink-0">
+              <label class="font-medium text-gray-700">Current Balance: </label>
+            </div>
+            <div class="flex-1 text-right">
+              <span class="text-gray-900">{{
+                formatNumberWithFourDecimals(statementData.currentBalance) || '--' }}</span>
+            </div>
+          </div>
+          <div class="flex">
+            <div class="w-64 flex-shrink-0">
+              <label class="font-medium text-gray-700">Ledger Balance:</label>
+            </div>
+            <div class="flex-1 text-right">
+              <span class="text-gray-900">{{ formatNumberWithFourDecimals(statementData.ledgerBalance)
+                }}</span>
             </div>
           </div>
           <div class="flex">
@@ -321,12 +341,9 @@
             <td class="min-w-[120px]"><p-skeleton width="10rem" height="1rem"></p-skeleton></td>
             <td class="min-w-[120px]"><p-skeleton width="12rem" height="1rem"></p-skeleton></td>
             <td class="min-w-[120px]"><p-skeleton width="15rem" height="1rem"></p-skeleton></td>
-            <td class='min-w-[140px] text-right'><p-skeleton width="6rem"
-                height="1rem"></p-skeleton></td>
-            <td class='min-w-[140px] text-right'><p-skeleton width="6rem"
-                height="1rem"></p-skeleton></td>
-            <td class='min-w-[140px] text-right'><p-skeleton width="6rem"
-                height="1rem"></p-skeleton></td>
+            <td class='min-w-[140px] text-right'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+            <td class='min-w-[140px] text-right'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
+            <td class='min-w-[140px] text-right'><p-skeleton width="6rem" height="1rem"></p-skeleton></td>
           </tr>
         </ng-template>
       </p-table>
@@ -347,10 +364,9 @@
     <!-- Transaction History Data -->
     <ng-container *ngIf="!isLoadingHistory && transactionHistory && transactionHistory.length > 0">
       <p-table [value]="transactionHistory" [scrollable]="true" scrollHeight="550px" [lazy]="true"
-        [lazyLoadOnInit]="false" [paginator]="true" [rows]="pageSize"
-        [first]="currentPage * pageSize" [totalRecords]="totalRecords" [loading]="false"
-        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [showCurrentPageReport]="true"
-        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [lazyLoadOnInit]="false" [paginator]="true" [rows]="pageSize" [first]="currentPage * pageSize"
+        [totalRecords]="totalRecords" [loading]="false" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+        [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
         (onLazyLoad)="loadTransactionHistory($event)">
         <ng-template pTemplate="header">
           <tr>

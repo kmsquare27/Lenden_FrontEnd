@@ -155,7 +155,7 @@ export class BalanceSheetFormComponent implements OnInit {
     }
 
     const totalAsset = assetData.reduce(
-      (sum: number, row: any) => sum + Number(row.row[3]),
+      (sum: number, row: any) => (row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3])),
       0
     );
     // const totalExpense = expenseData.reduce(
@@ -163,7 +163,7 @@ export class BalanceSheetFormComponent implements OnInit {
     //   0
     // );
     const totalLiability = liabilityData.reduce(
-      (sum: number, row: any) => sum + Number(row.row[3]),
+      (sum: number, row: any) => (row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3])),
       0
     );
     // const totalIncome = incomeData.reduce(
@@ -321,7 +321,7 @@ export class BalanceSheetFormComponent implements OnInit {
     // this.income = this.data.data.income.data;
 
     this.totalAsset = this.assets.reduce(
-      (sum, item) => sum + Number(item.row[3]),
+      (sum, item) => (this.isHeaderRow(item) ? sum : sum + Number(item.row[3])),
       0
     );
     // this.totalExpense = this.expense.reduce(
@@ -329,7 +329,7 @@ export class BalanceSheetFormComponent implements OnInit {
     //   0
     // );
     this.totalLiability = this.liabilities.reduce(
-      (sum, item) => sum + Number(item.row[3]),
+      (sum, item) => (this.isHeaderRow(item) ? sum : sum + Number(item.row[3])),
       0
     );
     // this.totalIncome= this.income.reduce(

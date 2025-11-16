@@ -105,6 +105,16 @@ export class CbsReportService {
     return this.http.get(api, { params });
   }
 
+  getTrailNewBalance(data: any): Observable<any> {
+    const params = new HttpParams()
+      .set('endDate', data.endDate)
+      .set('startDate', data.startDate);
+
+    const api = this.applicationConfigService.getEndpointFor('report/fineract/trial-balance');
+
+    return this.http.get(api, { params });
+  }
+
   getAllGlAccounts() {
     const api = `${this.resourceUrl}/get-gl-accounts`;
 
