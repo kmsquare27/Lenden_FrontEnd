@@ -29,6 +29,7 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
   tableConfig!: DataTableConfig;
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
+  appliedFilters: { key: string; label: string; value: any }[] = [];
 
   private initializeTableConfig(): void {
     this.tableConfig = {
@@ -160,7 +161,7 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
           this.loading = false;
         },
         error: (err: any) => {
-          this.alertService.showErrorMessage(err);
+          // this.alertService.showErrorMessage(err);
           this.loading = false;
         },
       });
@@ -190,6 +191,24 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
       case 'rowClick':
         this.showDetails(event.data);
         break;
+
+      case 'filterRemove':
+        if (event.filterKey) {
+          this.appliedFilters = this.appliedFilters.filter((f) => f.key !== event.filterKey);
+          if (event.filterKey === 'featureCode') this.queryModel.featureCode = null;
+          if (event.filterKey === 'createdBy') this.queryModel.createdBy = null;
+          if (event.filterKey === 'fromDate') this.queryModel.fromDate = null;
+          if (event.filterKey === 'toDate') this.queryModel.toDate = null;
+          this.queryModel.pageNumber = 0;
+          this.getList();
+        }
+        break;
+
+      case 'clearFilters':
+        this.appliedFilters = [];
+        this.queryModel = new IMakerCheckerRequestFilter(0, 10);
+        this.getList();
+        break;
     }
   }
 
@@ -198,9 +217,15 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
       this.advancedFilterFields = [
         { key: 'featureCode', label: 'Feature Name', type: 'text', placeholder: 'Feature Name' },
         { key: 'createdBy', label: 'Created By', type: 'text', placeholder: 'Created By' },
-        { key: 'fromDate', label: 'From Date', type: 'date' },
-        { key: 'toDate', label: 'To Date', type: 'date' },
+        {
+          key: 'dateRange',
+          label: 'Date Range',
+          type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
+          dateFormat: 'YYYY-MM-DD',
+        },
       ];
+
       this.initialFilterValues = {
         featureCode: this.queryModel.featureCode || null,
         createdBy: this.queryModel.createdBy || null,
@@ -208,6 +233,7 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
         toDate: this.queryModel.toDate ? new Date(this.queryModel.toDate) : null,
       };
     }
+
     this.advancedFilter?.toggle(event);
   }
 
@@ -218,11 +244,44 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
     this.queryModel.fromDate = f['fromDate'] ?? null;
     this.queryModel.toDate = f['toDate'] ?? null;
     this.queryModel.pageNumber = 0;
+
+    // Build applied filters for display
+    this.appliedFilters = [];
+    if (f['featureCode']) {
+      this.appliedFilters.push({
+        key: 'featureCode',
+        label: 'Feature Code',
+        value: f['featureCode'],
+      });
+    }
+    if (f['createdBy']) {
+      this.appliedFilters.push({
+        key: 'createdBy',
+        label: 'Created By',
+        value: f['createdBy'],
+      });
+    }
+    if (f['fromDate']) {
+      this.appliedFilters.push({
+        key: 'fromDate',
+        label: 'From Date',
+        value: f['fromDate'],
+      });
+    }
+    if (f['toDate']) {
+      this.appliedFilters.push({
+        key: 'toDate',
+        label: 'To Date',
+        value: f['toDate'],
+      });
+    }
+
     this.getList();
   }
 
   onAdvancedFilterReset(): void {
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
+    this.appliedFilters = [];
     this.getList();
   }
 
