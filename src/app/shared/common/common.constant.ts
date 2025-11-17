@@ -46,6 +46,12 @@ export const USER_TYPE_LIST = [
   { value: '8', label: 'Retail Merchant' },
 ];
 
+export function getUserTypeLabel(value: string | number): string {
+  return (
+    USER_TYPE_LIST.find((type) => type.value === String(value))?.label ?? ''
+  );
+}
+
 export enum UserType {
   CUSTOMER = 1,
   MERCHANT = 2,
@@ -227,7 +233,9 @@ export enum KycStatusString {
 export const getUserTypesAsOptions = (filterOut: UserType[] = []) => {
   return Object.keys(UserType)
     .filter((key) => isNaN(Number(key)) && key !== 'All')
-    .filter((key) => !filterOut.includes(UserType[key as keyof typeof UserType]))
+    .filter(
+      (key) => !filterOut.includes(UserType[key as keyof typeof UserType])
+    )
     .map((key) => ({
       label: key.replace('_', ' '),
       value: UserType[key as keyof typeof UserType],

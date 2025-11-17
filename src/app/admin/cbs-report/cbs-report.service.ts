@@ -87,6 +87,19 @@ export class CbsReportService {
     return this.http.get(api, { params });
   }
 
+  getGeneralLedgerReport(data: any): Observable<any> {
+    const params = new HttpParams()
+      .set('toDate', data.toDate)
+      .set('glAccountId', data.glAccountId)
+      .set('fromDate', data.fromDate);
+
+    const api = this.applicationConfigService.getEndpointFor(
+      'report/fineract/general-ledger'
+    );
+
+    return this.http.get(api, { params });
+  }
+
   getIncomeStatement(data: any): Observable<any> {
     const params = new HttpParams()
       .set('endDate', data.endDate)

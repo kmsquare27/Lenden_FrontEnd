@@ -28,6 +28,8 @@
         <!-- <th>Initiator</th>
         <th>Purpose</th> -->
         <th class="text-right">Amount</th>
+        <th class="text-right">Charge Amount</th>
+        <th class="text-right">Total Amount</th>
         <th>Bank</th>
         <th>Branch</th>
         <th>A/C Name</th>
@@ -63,6 +65,8 @@
           <app-tooltip-text [text]="request?.purposeList" [maxLength]="28"></app-tooltip-text>
         </td> -->
         <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount) }}</td>
+        <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.chargeAmount) }}</td>
+        <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.totalAmount) }}</td>
         <td class="min-w-[200px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
         </td>
@@ -115,7 +119,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -124,7 +128,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="13">
+        <td colspan="15">
           <app-empty-state
             [isLoading]="false"
             [isEmpty]="true"
