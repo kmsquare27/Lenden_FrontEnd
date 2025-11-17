@@ -4,18 +4,17 @@
       <h3>Distributor Refund Requests Pending Approval</h3>
     </div>
     <div class="user-list-header__action text-right">
-      <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm"
-        type="button" (click)="op.toggle($event)">
+      <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm" type="button"
+        (click)="op.toggle($event)">
       </button>
     </div>
   </section>
 
   <!-- Data Table -->
-  <p-table [value]="isLoading ? [] : requestList" [lazy]="true" [lazyLoadOnInit]="false"
-    (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
-    scrollHeight="flex" [loading]="isLoading" [showLoader]="false"
+  <p-table [value]="isLoading ? [] : requestList" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)"
+    [paginator]="true" [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
+    [scrollable]="true" scrollHeight="flex" [loading]="isLoading" [showLoader]="false"
     class="md:h-[calc(100vh-150px)] h-[calc(100vh-100px)]"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
     <ng-template pTemplate="header">
@@ -28,6 +27,8 @@
         <!-- <th>Initiator</th> -->
         <!-- <th>Purpose</th> -->
         <th class="text-right">Amount</th>
+        <th class="text-right">Charge Amount</th>
+        <th class="text-right">Total Amount</th>
         <th>Bank</th>
         <th>Branch</th>
         <th>A/C Name</th>
@@ -63,6 +64,8 @@
           <app-tooltip-text [text]="request?.purposeList" [maxLength]="28"></app-tooltip-text>
         </td> -->
         <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount) }}</td>
+        <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.chargeAmount) }}</td>
+        <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.totalAmount) }}</td>
         <td class="min-w-[200px]">
           <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
         </td>
@@ -98,13 +101,11 @@
         </td>
         <td class="min-w-[150px]" alignFrozen="right" pFrozenColumn>
           <div class="flex justify-center items-center gap-2">
-            <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check"
-              pTooltip="Approve or Reject" tooltipPosition="top"
-              class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
+            <button pButton pRipple type="button" icon="fi fi-rs-memo-circle-check" pTooltip="Approve or Reject"
+              tooltipPosition="top" class="p-button-rounded p-button-warning p-button-text p-button-raised leading-[0]"
               (click)="updateRequestStatus(request)"></button>
 
-            <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="Details"
-              tooltipPosition="top"
+            <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="Details" tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised"
               [routerLink]="['/admin/distributor/payout/details']"
               [state]="{ selectedRequest: request, requestType: 'pending-payout' }"></button>
@@ -115,8 +116,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13]"
-          [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -125,7 +125,7 @@
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="13">
+        <td colspan="15">
           <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
             emptyTitle="No Pending Requests Found"
             emptyMessage="There are currently no payout requests pending approval. Requests will appear here once they are submitted and require your review.">
@@ -137,24 +137,24 @@
 </div>
 
 <!-- Status Update Dialog -->
-<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }"
-  header="Request Status Update" [modal]="true" [draggable]="false" [resizable]="false"
-  styleClass="kyc-status-dialog" [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
-  [closeOnEscape]="true" [dismissableMask]="true">
+<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }" header="Request Status Update"
+  [modal]="true" [draggable]="false" [resizable]="false" styleClass="kyc-status-dialog"
+  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }" [closeOnEscape]="true" [dismissableMask]="true">
   <div class="p-fluid">
     <div class="request-info mb-2 border-round surface-ground bg-gray-50 p-3 rounded">
       <div class="grid gap-2">
         <div class="col-12">
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Ref</span>
-              <span class="font-bold">{{ selectedRequest?.tnxRefNo }}</span>
-            </div>
+          <div class="flex flex-col space-y-2">
+            <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Ref</span>
+            <span class="font-bold">{{ selectedRequest?.tnxRefNo }}</span>
+          </div>
         </div>
         <div class="col-12">
-            <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
-              <span class="text-2xl font-bold text-green-600">{{ formatNumberWithFourDecimals(selectedRequest?.amount) }}</span>
-            </div>
+          <div class="flex flex-col space-y-2">
+            <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
+            <span class="text-2xl font-bold text-green-600">{{ formatNumberWithFourDecimals(selectedRequest?.amount)
+              }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -183,24 +183,25 @@
     <div class="flex flex-col gap-2 w-full">
       <div class="flex flex-col w-full">
         <label htmlFor="bankName">Bank List</label>
-        <p-dropdown [options]="bankList" id="bankName" [ngModel]="queryModel.bankName" (ngModelChange)="queryModel.bankName = $event" placeholder="Select Bank"
-          [filter]="true" styleClass="w-full" optionLabel="label" optionValue="value" [showClear]="true"></p-dropdown>
+        <p-dropdown [options]="bankList" id="bankName" [ngModel]="queryModel.bankName"
+          (ngModelChange)="queryModel.bankName = $event" placeholder="Select Bank" [filter]="true" styleClass="w-full"
+          optionLabel="label" optionValue="value" [showClear]="true"></p-dropdown>
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="userIdentity">User Identity</label>
         <input pInputText placeholder="User Identity" id="userIdentity" maxlength="11"
-          [ngModel]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event"
-          pKeyFilter="int" />
+          [ngModel]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event" pKeyFilter="int" />
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="amount">Amount</label>
-        <input pInputText placeholder="Amount" id="amount" maxlength="50"
-          [ngModel]="queryModel.amount" (ngModelChange)="queryModel.amount = $event" pKeyFilter="int" />
+        <input pInputText placeholder="Amount" id="amount" maxlength="50" [ngModel]="queryModel.amount"
+          (ngModelChange)="queryModel.amount = $event" pKeyFilter="int" />
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="fromAccount">From Account</label>
         <input pInputText placeholder="From Account" id="fromAccount" maxlength="30"
-          [ngModel]="queryModel.fromAccountNumber" (ngModelChange)="queryModel.fromAccountNumber = $event" pKeyFilter="int" />
+          [ngModel]="queryModel.fromAccountNumber" (ngModelChange)="queryModel.fromAccountNumber = $event"
+          pKeyFilter="int" />
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="routingNumber">Routing Number</label>
@@ -215,8 +216,8 @@
       <div class="flex gap-2 items-center w-full">
         <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [showIcon]="true" appendTo="body" [maxDate]="maxToDate"
-            dateFormat="dd-mm-yy" [ngModel]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
+          <p-calendar [showIcon]="true" appendTo="body" [maxDate]="maxToDate" dateFormat="dd-mm-yy"
+            [ngModel]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
             <ng-template pTemplate="footer" styleClass="w-full">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>
@@ -225,7 +226,8 @@
         <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
           <p-calendar [showIcon]="true" appendTo="body" styleClass="w-full" dateFormat="dd-mm-yy"
-            [ngModel]="queryModel.toDate" (ngModelChange)="queryModel.toDate = $event" [maxDate]="maxToDate" [minDate]="minToDate">
+            [ngModel]="queryModel.toDate" (ngModelChange)="queryModel.toDate = $event" [maxDate]="maxToDate"
+            [minDate]="minToDate">
             <ng-template pTemplate="footer">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>
@@ -236,8 +238,8 @@
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
           [disabled]="isFilterEmpty()" (click)="onReset(op, $event)">
         </button>
-        <button pButton label="Apply" class="p-button-primary p-button-sm"
-          [disabled]="isFilterEmpty()" (click)="onFilter(op, $event)">
+        <button pButton label="Apply" class="p-button-primary p-button-sm" [disabled]="isFilterEmpty()"
+          (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>
@@ -249,6 +251,7 @@
     <button pButton type="button" (click)="setDays(0)" class="p-button-outlined p-button-sm">Today</button>
     <button pButton type="button" (click)="setDays(6)" class="p-button-outlined p-button-sm">Last 7 days</button>
     <button pButton type="button" (click)="setDays(30)" class="p-button-outlined p-button-sm">Last 30 days</button>
-    <button pButton type="button" (click)="resetCalenders()" class="p-button-text p-button-danger p-button-sm">Clear</button>
+    <button pButton type="button" (click)="resetCalenders()"
+      class="p-button-text p-button-danger p-button-sm">Clear</button>
   </div>
 </ng-template>

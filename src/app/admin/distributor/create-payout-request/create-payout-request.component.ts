@@ -1,24 +1,26 @@
 import {
-  Component,
-  ViewChild,
-  ElementRef,
   ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
 } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import {
-  FormGroup,
-  FormBuilder,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
+  distinctUntilChanged,
+  filter,
+  map,
+  startWith,
+  takeUntil,
+} from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { environment } from 'src/environments/environment';
 import { EmoneyService } from '../../emoney/emoney.service';
-import { MessageService } from 'primeng/api';
 import { IDistributorRegisteredFilter } from '../distributor-registered.model';
 import { DistributorRegistrationService } from '../distributor-registration.service';
-import { PayoutService } from '../../payout/payout.service';
 const { v4: uuidv4 } = require('uuid');
 // First, define an interface for the branch structure
 interface Branch {
@@ -31,7 +33,7 @@ interface Branch {
   templateUrl: './create-payout-request.component.html',
   styleUrls: ['./create-payout-request.component.scss'],
 })
-export class CreatePayoutRequestComponent {
+export class CreatePayoutRequestComponent implements OnDestroy {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;
   ngAfterViewInit() {
     if (this.fileInput) {
@@ -47,44 +49,28 @@ export class CreatePayoutRequestComponent {
   bankList: { label: string; value: string }[] = [];
   branchList: Branch[] = [];
   bank: any;
-  reqDetails: any;
-  reqId: any;
   distributorPayoutForm: FormGroup | any;
-  emoneyDetails: any;
-  isEditMode = false;
   image: any;
   distributorList: any = [];
   maxDate: Date;
-  isPurposeDisabled: boolean = true;
-  purposeDefaultValue: string = 'default';
-  disableSubmitButton: boolean = true;
 
   uploadedFiles: any[] = [];
   payloadDocuments: any[] = [];
   baseUrl = environment.baseUrl;
 
-  purposeList = [
-    // { label: 'Salary', value: 'Salary' },
-    // { label: 'Supplier', value: 'Supplier' },
-    // { label: 'Stipend', value: 'Stipend' },
-    // { label: 'Donation', value: 'Donation' },
-    // { label: 'Random', value: 'Random' },
-    // { label: 'Mobile Recharge', value: 'Mobile Recharge' },
-    { label: 'Others', value: 'Others' },
-  ];
-
   bankInfo: string | null = null;
-  originalBankData: any = null; // Store original bank data
+  userBanklist: any = null;
+  isLoading = false;
+  prevPayoutOtherBank = false;
+  private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private fileService: FileService,
     private eMoneyService: EmoneyService,
     private distributorRegService: DistributorRegistrationService,
-    private messageService: MessageService,
     private cd: ChangeDetectorRef
   ) {
     this.maxDate = new Date();
@@ -92,50 +78,149 @@ export class CreatePayoutRequestComponent {
 
   ngOnInit(): void {
     this.getRegisteredDistributorList();
-    this.fetchBankList();
     this.initializeForm();
-    // this.merchantIdentity = this.authService.getLoggedInuserInfo.merchantIdentity;
-    this.reqId = this.activatedRoute.snapshot.params['id'] ?? null;
-    if (this.reqId != null) {
-      this.isEditMode = true;
-      this.getDetails(this.reqId);
-    }
+    this.setupReactiveEffects();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   onPayoutOtherBankToggle(): void {
     const isOtherBank =
       this.distributorPayoutForm.get('payoutOtherBank')?.value;
-
-    if (isOtherBank) {
-      // Switching to "other bank" mode - clear fields for manual input
-      this.distributorPayoutForm.patchValue({
-        bankName: '',
-        branchName: '',
-        withdrawalBranchName: '',
-        routingNumber: '',
-        accountName: '',
-        accountNumber: '',
-      });
-    } else {
-      // Switching back to original bank - restore user's bank info
-      if (this.originalBankData) {
-        this.setBankData(this.originalBankData);
-      } else {
-        this.distributorPayoutForm.patchValue({
-          bankName: '',
-          branchName: '',
-          routingNumber: '',
-          accountName: '',
-          accountNumber: '',
-        });
-      }
-    }
-
+    this.updateOtherBankValidators(isOtherBank);
     // Trigger Angular change detection
     this.cd.detectChanges();
   }
 
+  // Setup reactive effects for form value changes
+  private setupReactiveEffects(): void {
+    // Watch payoutOtherBank
+    this.distributorPayoutForm
+      .get('payoutOtherBank')
+      ?.valueChanges.pipe(distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe((payoutOtherBank: boolean) => {
+        // Effect: When toggling from false -> true, clear bank fields
+        if (payoutOtherBank && !this.prevPayoutOtherBank) {
+          this.distributorPayoutForm.patchValue(
+            {
+              bankName: '',
+              branchName: '',
+              withdrawalBranchName: '',
+              routingNumber: '',
+              accountNumber: '',
+              accountName: '',
+            },
+            { emitEvent: false }
+          );
+          this.branchList = [];
+        }
+        // Effect: When payoutOtherBank is false and user has bank info, populate it
+        else if (!payoutOtherBank && this.userBanklist?.bankInfo) {
+          const info = this.userBanklist.bankInfo;
+          this.distributorPayoutForm.patchValue(
+            {
+              bankName: info.bankName || '',
+              branchName: info.bankBranchName || '',
+              withdrawalBranchName: info.bankBranchName || '',
+              routingNumber: info.routingNumber || '',
+              accountNumber: info.bankAccountNo || '',
+              accountName: info.bankAccountName || '',
+            },
+            { emitEvent: false }
+          );
+        }
+
+        // Fetch bank list only when payoutOtherBank is true
+        if (payoutOtherBank && this.bankList.length === 0) {
+          this.fetchBankList();
+        }
+
+        this.prevPayoutOtherBank = payoutOtherBank;
+      });
+
+    // Watch bankName changes when payoutOtherBank is true
+    const payoutOtherBank$: Observable<boolean> = this.distributorPayoutForm
+      .get('payoutOtherBank')
+      ?.valueChanges.pipe(
+        startWith(
+          this.distributorPayoutForm.get('payoutOtherBank')?.value ?? false
+        ),
+        map((val) => val ?? false)
+      )!;
+
+    const bankName$: Observable<string> = this.distributorPayoutForm
+      .get('bankName')
+      ?.valueChanges.pipe(
+        startWith(this.distributorPayoutForm.get('bankName')?.value ?? ''),
+        map((val) => val ?? '')
+      )!;
+
+    combineLatest([payoutOtherBank$, bankName$])
+      .pipe(
+        filter((values) => values[0] === true),
+        map((values) => values[1]),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((selectedBankName: string) => {
+        // Effect: When bank changes, clear branch and routing
+        if (selectedBankName) {
+          this.distributorPayoutForm.patchValue(
+            {
+              branchName: '',
+              withdrawalBranchName: '',
+              routingNumber: '',
+            },
+            { emitEvent: false }
+          );
+          this.fetchBranchList(selectedBankName);
+        } else {
+          this.branchList = [];
+        }
+      });
+
+    // Watch branchName to compute routingNumber
+    const withdrawalBranchName$: Observable<string> = this.distributorPayoutForm
+      .get('withdrawalBranchName')
+      ?.valueChanges.pipe(
+        startWith(
+          this.distributorPayoutForm.get('withdrawalBranchName')?.value ?? ''
+        ),
+        map((val) => val ?? '')
+      )!;
+
+    combineLatest([payoutOtherBank$, withdrawalBranchName$])
+      .pipe(
+        filter((values) => values[0] === true),
+        map((values) => values[1]),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((selectedBranchName: string) => {
+        if (selectedBranchName && this.branchList.length > 0) {
+          const branch = this.branchList.find(
+            (b: Branch) => b.branchName === selectedBranchName
+          );
+          if (branch?.routingNumber) {
+            this.distributorPayoutForm.patchValue(
+              {
+                routingNumber: branch.routingNumber,
+              },
+              { emitEvent: false }
+            );
+          }
+        }
+      });
+  }
+
   fetchBankList() {
+    // Only fetch if bankList is empty
+    if (this.bankList.length > 0) {
+      return;
+    }
     this.distributorRegService.getBankList().subscribe(
       (response: any) => {
         if (response.responseCode === 'S100000') {
@@ -177,43 +262,26 @@ export class CreatePayoutRequestComponent {
       });
   }
 
-  getDetails(id: any) {
-    this.eMoneyService.find(id).subscribe({
-      next: (res: any) => {
-        this.emoneyDetails = res.body.data;
-        this.distributorPayoutForm.patchValue(this.emoneyDetails);
-        this.purposeDefaultValue = this.emoneyDetails.purposeList;
-      },
-      error: (err: any) => {
-        this.alertService.showAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
-  }
-
   initializeForm() {
     this.distributorPayoutForm = this.fb.group({
       id: [''],
       payoutOtherBank: [false],
       bankName: [''],
-      // tobBankName: [''],
       branchName: [''],
+      withdrawalBranchName: [''],
+      routingNumber: [''],
       accountNumber: [''],
       accountName: [''],
-      routingNumber: [''],
       fromAccountNumber: [''],
-      withdrawalBranchName: [''],
-      withdrawalDate: [new Date().toISOString().split('T')[0]],
+      withdrawalDate: [null, Validators.required],
       requestedChannel: ['WEB', Validators.required],
       transactionNumber: [uuidv4() as string],
       referenceNo: [''],
-      amount: ['', Validators.required],
+      amount: ['', [Validators.required, Validators.min(1)]],
       remarks: [''],
       transactionCode: ['PAYOUT', Validators.required],
       featureCode: ['PAYOUT_DI', Validators.required],
-      userIdentity: [''],
+      userIdentity: ['', Validators.required],
       status: [''],
       instituteCode: ['INST-001'],
       isEditable: [''],
@@ -226,16 +294,48 @@ export class CreatePayoutRequestComponent {
       checkerComments: [''],
       fromBankName: [''],
       portalIdentity: [''],
-      // purposeList: [[], Validators.required],
     });
+    this.updateOtherBankValidators(false);
     this.logInvalidFields(this.distributorPayoutForm);
+  }
+
+  private updateOtherBankValidators(isOtherBank: boolean): void {
+    const bankNameControl = this.distributorPayoutForm.get('bankName');
+    const branchControl = this.distributorPayoutForm.get(
+      'withdrawalBranchName'
+    );
+    const routingControl = this.distributorPayoutForm.get('routingNumber');
+    const accountNameControl = this.distributorPayoutForm.get('accountName');
+    const accountNumberControl =
+      this.distributorPayoutForm.get('accountNumber');
+
+    const controls = [
+      bankNameControl,
+      branchControl,
+      routingControl,
+      accountNameControl,
+      accountNumberControl,
+    ];
+
+    controls.forEach((control) => {
+      if (!control) {
+        return;
+      }
+      if (isOtherBank) {
+        if (control === accountNumberControl) {
+          control.setValidators([Validators.required]);
+        } else {
+          control.setValidators([Validators.required]);
+        }
+      } else {
+        control.clearValidators();
+      }
+      control.updateValueAndValidity({ emitEvent: false });
+    });
   }
 
   setBankData(bank: any): void {
     if (bank) {
-      // Store original bank data for later use
-      this.originalBankData = bank;
-
       this.distributorPayoutForm.patchValue({
         bankName:
           bank.bankName +
@@ -248,12 +348,11 @@ export class CreatePayoutRequestComponent {
         branchName: bank.bankBranchName,
         routingNumber: bank.routingNumber,
         accountName: bank.bankAccountName,
-        toAccountNumber: bank.bankAccountNo,
+        accountNumber: bank.bankAccountNo,
         // featureCode: bank.transactionFeatureCode, // Uncomment if needed and the key exists
         // instituteCode: bank.instituteCode, // Uncomment if needed and the key exists
       });
     } else {
-      this.originalBankData = null;
       this.clearBankData();
     }
     this.logInvalidFields(this.distributorPayoutForm);
@@ -275,21 +374,30 @@ export class CreatePayoutRequestComponent {
     const selectedUserId =
       this.distributorPayoutForm.get('userIdentity')?.value;
     if (selectedUserId) {
-      // Call your service to get bank info
+      // Fetch user bank info
       this.distributorRegService.getUserBank(selectedUserId).subscribe({
         next: (response: any) => {
           if (response?.data) {
-            // Directly assign the data array
-            if (
-              response.data.bankInfo.bankName == null ||
-              response.data.bankInfo.bankName == ''
-            ) {
+            this.userBanklist = response.data;
+            const bankInfo = response.data.bankInfo;
+            const payoutOtherBank =
+              this.distributorPayoutForm.get('payoutOtherBank')?.value;
+
+            // Only auto-populate if payoutOtherBank is false
+            if (!payoutOtherBank && bankInfo?.bankName) {
+              this.distributorPayoutForm.patchValue({
+                bankName: bankInfo.bankName || '',
+                branchName: bankInfo.bankBranchName || '',
+                withdrawalBranchName: bankInfo.bankBranchName || '',
+                routingNumber: bankInfo.routingNumber || '',
+                accountNumber: bankInfo.bankAccountNo || '',
+                accountName: bankInfo.bankAccountName || '',
+              });
+            } else if (!bankInfo?.bankName) {
               this.alertService.showAlertMessage(
                 'E000122R',
                 'No bank info found'
               );
-            } else {
-              this.setBankData(response.data.bankInfo);
             }
           }
         },
@@ -302,42 +410,52 @@ export class CreatePayoutRequestComponent {
 
   clearBankData(): void {
     this.bankInfo = null;
-    this.originalBankData = null; // Clear stored bank data
     this.distributorPayoutForm.patchValue({
       bankName: '',
       branchName: '',
       routingNumber: '',
       accountName: '',
-      toAccountNumber: '',
+      accountNumber: '',
       withdrawalBranchName: '',
     });
   }
 
   onBankNameChange() {
+    // This is handled by reactive effects now, but keeping for template compatibility
     const bank = this.distributorPayoutForm.get('bankName')?.value;
-
     if (bank) {
-      this.distributorRegService.getBranches(bank).subscribe(
-        (response: any) => {
-          if (response?.data) {
-            // Directly assign the data array
-            this.branchList = response.data;
-            console.log('Mapped branches for dropdown:', this.branchList);
-          }
-        },
-        (error) => {
-          this.alertService.showErrorMessage(error);
-        }
-      );
+      this.fetchBranchList(bank);
     }
   }
 
+  private fetchBranchList(bankName: string) {
+    if (!bankName) {
+      this.branchList = [];
+      return;
+    }
+    this.distributorRegService.getBranches(bankName).subscribe(
+      (response: any) => {
+        if (response?.data) {
+          this.branchList = response.data;
+        } else {
+          this.branchList = [];
+        }
+      },
+      (error) => {
+        this.alertService.showErrorMessage(error);
+        this.branchList = [];
+      }
+    );
+  }
+
   onBranchChange(event: any) {
-    if (event.value) {
-      const selectedBranch = event.value;
+    if (event?.value) {
+      const selectedBranch = this.branchList.find(
+        (branch) => branch.branchName === event.value
+      );
       this.distributorPayoutForm.patchValue({
-        withdrawalBranchName: selectedBranch.branchName,
-        routingNumber: selectedBranch.routingNumber,
+        withdrawalBranchName: event.value,
+        routingNumber: selectedBranch?.routingNumber || '',
       });
     }
   }
@@ -390,63 +508,75 @@ export class CreatePayoutRequestComponent {
 
   submit() {
     this.logInvalidFields(this.distributorPayoutForm);
+    this.distributorPayoutForm.markAllAsTouched();
     if (this.distributorPayoutForm.valid) {
-      if (this.isEditMode) {
-        this.eMoneyService
-          .updateRequest(this.distributorPayoutForm.value)
-          .subscribe(
-            (res) => {
-              if (res?.responseCode.startsWith('S')) {
-                this.router.navigate(['/admin', 'emoney']);
-                this.alertService.showSuccessMessage(
-                  res.responseMessage,
-                  res.responseCode
-                );
-              } else {
-                this.router.navigate(['/admin', 'emoney']);
-                this.alertService.showAlertMessage(
-                  res?.responseMessage,
-                  res.responseCode
-                );
-              }
-            },
-            (err) => {
-              this.alertService.showAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            }
-          );
-      } else {
-        this.distributorPayoutForm.patchValue({
-          uploadedDocumentList: this.payloadDocuments,
-        });
-        this.eMoneyService
-          .createDistributorPayoutRequest(this.distributorPayoutForm.value)
-          .subscribe(
-            (res) => {
-              if (res.responseCode.startsWith('S')) {
-                this.router.navigate([
-                  '/admin/distributor',
-                  'payout',
-                  'all-request-list',
-                ]);
-                this.alertService.showSuccessMessage(res.responseMessage);
-              } else {
-                this.alertService.showAlertMessage(
-                  res.responseMessage,
-                  res.responseCode
-                );
-              }
-            },
-            (err) => {
-              this.alertService.showAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            }
-          );
+      const formData = this.distributorPayoutForm.value;
+      const isOtherBank = formData.payoutOtherBank;
+      const bankName = formData.bankName;
+      const branchName = formData.withdrawalBranchName || formData.branchName;
+
+      // Validation: If payoutOtherBank is true, bankName and branchName must be provided
+      if (isOtherBank && (!bankName || !branchName)) {
+        this.alertService.showWarningMessage(
+          "If you don't have personal bank info, please use payout with another bank."
+        );
+        return;
       }
+
+      // Validation: If payoutOtherBank is false, bankName must exist
+      if (!isOtherBank && !bankName) {
+        this.alertService.showWarningMessage(
+          "If you don't have personal bank info, please use payout with another bank."
+        );
+        return;
+      }
+
+      // Format bankName for submission when payoutOtherBank is true
+      let formattedData = { ...formData };
+      if (isOtherBank && bankName && branchName) {
+        formattedData.bankName =
+          bankName +
+          ' - ' +
+          branchName +
+          ' - ' +
+          (formData.accountName || '') +
+          ' - ' +
+          (formData.accountNumber || '');
+      }
+
+      formattedData.uploadedDocumentList = this.payloadDocuments;
+      this.isLoading = true;
+
+      this.eMoneyService
+        .createDistributorPayoutRequest(formattedData)
+        .subscribe(
+          (res) => {
+            this.isLoading = false;
+            if (res.responseCode.startsWith('S')) {
+              // Reset form to defaults
+              this.distributorPayoutForm.reset();
+              this.initializeForm();
+              this.alertService.showSuccessMessage(res.responseMessage);
+              this.router.navigate([
+                '/admin/distributor',
+                'payout',
+                'all-request-list',
+              ]);
+            } else {
+              this.alertService.showAlertMessage(
+                res.responseMessage,
+                res.responseCode
+              );
+            }
+          },
+          (err) => {
+            this.isLoading = false;
+            this.alertService.showAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          }
+        );
     }
   }
 
