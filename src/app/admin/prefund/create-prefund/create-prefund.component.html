@@ -1,151 +1,66 @@
-<div class="card p-4">
-    <div class="mb-4">
-        <h3 class="text-2xl font-semibold text-gray-800">Create Prefund Request</h3>
-        <p class="text-gray-600 text-sm mt-1">Fill in the details to create a new prefund request
-        </p>
+<div class="card p-4 max-w-3xl mx-auto">
+  <div class="mb-4">
+    <h3 class="text-2xl font-semibold text-gray-800">Create Prefund Request</h3>
+    <p class="text-gray-600 text-sm mt-1">Provide details to create a new prefund request.</p>
+  </div>
+
+  <form [formGroup]="prefundForm" (ngSubmit)="onSubmit()">
+    <div class="grid gap-4">
+      <!-- GL to GL Transfer Configuration -->
+      <div class="col-12">
+        <div class="flex flex-col">
+          <label for="glToGlTransferConfigurationId" class="font-medium mb-2">
+            GL to GL Transfer Configuration <span class="text-red-500">*</span>
+          </label>
+          <p-dropdown id="glToGlTransferConfigurationId"
+            formControlName="glToGlTransferConfigurationId" [options]="glConfigOptions"
+            optionLabel="label" optionValue="value" placeholder="Select Configuration"
+            [filter]="true" [showClear]="true" styleClass="w-full"
+            [class.ng-invalid]="isFieldInvalid('glToGlTransferConfigurationId')"
+            [class.ng-dirty]="isFieldInvalid('glToGlTransferConfigurationId')"></p-dropdown>
+          <small *ngIf="isFieldInvalid('glToGlTransferConfigurationId')" class="text-red-500 mt-1">
+            {{ getErrorMessage('glToGlTransferConfigurationId') }}
+          </small>
+        </div>
+      </div>
+
+      <!-- Amount -->
+      <div class="col-12">
+        <div class="flex flex-col">
+          <label for="amount" class="font-medium mb-2">
+            Amount <span class="text-red-500">*</span>
+          </label>
+          <input pInputText id="amount" formControlName="amount" pKeyFilter="int" maxlength="50"
+            inputmode="numeric" placeholder="Enter amount"
+            [class.ng-invalid]="isFieldInvalid('amount')"
+            [class.ng-dirty]="isFieldInvalid('amount')" />
+          <small *ngIf="isFieldInvalid('amount')" class="text-red-500 mt-1">
+            {{ getErrorMessage('amount') }}
+          </small>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="col-12">
+        <div class="flex flex-col">
+          <label for="description" class="font-medium mb-2">Description</label>
+          <textarea pInputTextarea id="description" formControlName="description" rows="3"
+            maxlength="300" placeholder="Enter description (optional)"
+            [autoResize]="false"></textarea>
+          <small class="text-gray-500 mt-1">
+            {{ prefundForm.get('description')?.value?.length || 0 }} / 300
+          </small>
+        </div>
+      </div>
     </div>
 
-    <form [formGroup]="prefundForm" (ngSubmit)="onSubmit()">
-        <div class="grid gap-4">
-            <!-- From Account Number -->
-            <div class="col-12 md:col-6">
-                <div class="flex flex-col">
-                    <label for="fromAccountNumber" class="font-medium mb-2">
-                        From Account Number <span class="text-red-500">*</span>
-                    </label>
-                    <input pInputText id="fromAccountNumber" formControlName="fromAccountNumber"
-                        placeholder="Enter from account number"
-                        [class.ng-invalid]="isFieldInvalid('fromAccountNumber')"
-                        [class.ng-dirty]="isFieldInvalid('fromAccountNumber')" />
-                    <small *ngIf="isFieldInvalid('fromAccountNumber')" class="text-red-500 mt-1">
-                        {{ getErrorMessage('fromAccountNumber') }}
-                    </small>
-                </div>
-            </div>
-
-            <!-- To Account Number -->
-            <div class="col-12 md:col-6">
-                <div class="flex flex-col">
-                    <label for="toAccountNumber" class="font-medium mb-2">
-                        To Account Number <span class="text-red-500">*</span>
-                    </label>
-                    <input pInputText id="toAccountNumber" formControlName="toAccountNumber"
-                        placeholder="Enter to account number"
-                        [class.ng-invalid]="isFieldInvalid('toAccountNumber')"
-                        [class.ng-dirty]="isFieldInvalid('toAccountNumber')" />
-                    <small *ngIf="isFieldInvalid('toAccountNumber')" class="text-red-500 mt-1">
-                        {{ getErrorMessage('toAccountNumber') }}
-                    </small>
-                </div>
-            </div>
-
-            <!-- Amount -->
-            <div class="col-12 md:col-6">
-                <div class="flex flex-col">
-                    <label for="amount" class="font-medium mb-2">
-                        Amount <span class="text-red-500">*</span>
-                    </label>
-                    <p-inputNumber id="amount" formControlName="amount" mode="decimal"
-                        [minFractionDigits]="2" [maxFractionDigits]="4" placeholder="Enter amount"
-                        styleClass="w-full" [class.ng-invalid]="isFieldInvalid('amount')"
-                        [class.ng-dirty]="isFieldInvalid('amount')"></p-inputNumber>
-                    <small *ngIf="isFieldInvalid('amount')" class="text-red-500 mt-1">
-                        {{ getErrorMessage('amount') }}
-                    </small>
-                </div>
-            </div>
-
-            <!-- Bank Name -->
-            <div class="col-12 md:col-6">
-                <div class="flex flex-col">
-                    <label for="bankName" class="font-medium mb-2">
-                        Bank Name <span class="text-red-500">*</span>
-                    </label>
-                    <p-dropdown id="bankName" formControlName="bankName" [options]="bankList"
-                        optionLabel="label" optionValue="value" placeholder="Select Bank"
-                        [filter]="true" filterBy="label" [showClear]="true"
-                        (onChange)="onBankChange($event)" styleClass="w-full"
-                        [class.ng-invalid]="isFieldInvalid('bankName')"
-                        [class.ng-dirty]="isFieldInvalid('bankName')"></p-dropdown>
-                    <small *ngIf="isFieldInvalid('bankName')" class="text-red-500 mt-1">
-                        {{ getErrorMessage('bankName') }}
-                    </small>
-                </div>
-            </div>
-
-            <!-- Branch Name -->
-            <div class="col-12 md:col-6">
-                <div class="flex flex-col">
-                    <label for="branchName" class="font-medium mb-2">
-                        Branch Name <span class="text-red-500">*</span>
-                    </label>
-                    <p-dropdown id="branchName" formControlName="branchName" [options]="branchList"
-                        optionLabel="branchName" optionValue="branchName"
-                        placeholder="Select Branch" [filter]="true" filterBy="branchName"
-                        [showClear]="true" [disabled]="!selectedBank || branchList.length === 0"
-                        (onChange)="onBranchChange($event)" styleClass="w-full"
-                        [class.ng-invalid]="isFieldInvalid('branchName')"
-                        [class.ng-dirty]="isFieldInvalid('branchName')"></p-dropdown>
-                    <small *ngIf="isFieldInvalid('branchName')" class="text-red-500 mt-1">
-                        {{ getErrorMessage('branchName') }}
-                    </small>
-                </div>
-            </div>
-
-            <!-- Routing Number -->
-            <div class="col-12 md:col-6">
-                <div class="flex flex-col">
-                    <label for="routingNumber" class="font-medium mb-2">
-                        Routing Number <span class="text-red-500">*</span>
-                    </label>
-                    <input pInputText id="routingNumber" formControlName="routingNumber"
-                        placeholder="Routing number" [readonly]="true"
-                        [class.ng-invalid]="isFieldInvalid('routingNumber')"
-                        [class.ng-dirty]="isFieldInvalid('routingNumber')" />
-                    <small *ngIf="isFieldInvalid('routingNumber')" class="text-red-500 mt-1">
-                        {{ getErrorMessage('routingNumber') }}
-                    </small>
-                </div>
-            </div>
-
-            <!-- Account Name -->
-            <div class="col-12 md:col-6">
-                <div class="flex flex-col">
-                    <label for="accountName" class="font-medium mb-2">
-                        Account Name <span class="text-red-500">*</span>
-                    </label>
-                    <input pInputText id="accountName" formControlName="accountName"
-                        placeholder="Enter account name"
-                        [class.ng-invalid]="isFieldInvalid('accountName')"
-                        [class.ng-dirty]="isFieldInvalid('accountName')" />
-                    <small *ngIf="isFieldInvalid('accountName')" class="text-red-500 mt-1">
-                        {{ getErrorMessage('accountName') }}
-                    </small>
-                </div>
-            </div>
-
-            <!-- Remarks -->
-            <div class="col-12">
-                <div class="flex flex-col">
-                    <label for="remarks" class="font-medium mb-2">Remarks</label>
-                    <textarea pInputTextarea id="remarks" formControlName="remarks" rows="4"
-                        placeholder="Enter remarks (optional)" maxlength="300"
-                        [autoResize]="false"></textarea>
-                    <small class="text-gray-500 mt-1">
-                        {{ prefundForm.get('remarks')?.value?.length || 0 }} / 300
-                    </small>
-                </div>
-            </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex gap-3 justify-end mt-6">
-            <button pButton type="button" label="Reset" class="p-button-outlined p-button-secondary"
-                (click)="onReset()" [disabled]="isSubmitting"></button>
-            <button pButton type="button" label="Cancel" class="p-button-outlined p-button-danger"
-                (click)="onCancel()" [disabled]="isSubmitting"></button>
-            <button pButton type="submit" label="Submit" class="p-button-primary"
-                [disabled]="prefundForm.invalid || isSubmitting" [loading]="isSubmitting"></button>
-        </div>
-    </form>
+    <!-- Action Buttons -->
+    <div class="flex gap-3 justify-end mt-6">
+      <button pButton type="button" label="Cancel"
+        class="p-button-outlined p-button-danger p-button-sm" (click)="onCancel()"
+        [disabled]="isSubmitting"></button>
+      <button pButton type="submit" label="Submit" class="p-button-primary p-button-sm"
+        [disabled]="prefundForm.invalid || isSubmitting" [loading]="isSubmitting"></button>
+    </div>
+  </form>
 </div>

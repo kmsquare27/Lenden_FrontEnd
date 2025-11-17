@@ -4,6 +4,10 @@ import { Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { PrefundService } from '../prefund.service';
 import { Subject, takeUntil } from 'rxjs';
+import { SettlementConfigurationService } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.service';
+import { AuthService } from 'src/app/auth/auth.service';
+import { format } from 'date-fns';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 interface Branch {
   branchName: string;
@@ -17,10 +21,8 @@ interface Branch {
 })
 export class CreatePrefundComponent implements OnInit, OnDestroy {
   prefundForm: FormGroup | any;
-  bankList: { label: string; value: string }[] = [];
-  branchList: Branch[] = [];
   isSubmitting = false;
-  selectedBank: string = '';
+  glConfigOptions: { label: string; value: number }[] = [];
 
   unsubscribe$ = new Subject<void>();
 
@@ -28,12 +30,14 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private router: Router,
     private alertService: AlertService,
-    private prefundService: PrefundService
+    private prefundService: PrefundService,
+    private settlementService: SettlementConfigurationService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
     this.initializeForm();
-    this.fetchBankList();
+    this.fetchGlToGlConfigs();
   }
 
   ngOnDestroy(): void {
@@ -43,110 +47,36 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
 
   initializeForm() {
     this.prefundForm = this.fb.group({
-      fromAccountNumber: [
+      glToGlTransferConfigurationId: ['', [Validators.required]],
+      amount: [
         '',
-        [Validators.required, Validators.pattern(/^\d+$/)],
+        [
+          Validators.required,
+          Validators.maxLength(50),
+          Validators.pattern(/^\d+$/),
+        ],
       ],
-      toAccountNumber: ['', [Validators.required, Validators.pattern(/^\d+$/)]],
-      amount: ['', [Validators.required, Validators.min(0.01)]],
-      bankName: ['', Validators.required],
-      branchName: ['', Validators.required],
-      accountName: ['', Validators.required],
-      routingNumber: ['', [Validators.required, Validators.pattern(/^\d+$/)]],
-      remarks: ['', Validators.maxLength(300)],
+      description: ['', [Validators.maxLength(300)]],
     });
   }
 
-  fetchBankList() {
-    this.prefundService
-      .getBankList()
+  fetchGlToGlConfigs() {
+    const query = { pageNumber: 0, pageSize: -1 };
+    this.settlementService
+      .getSettlementConfigurationList(query)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
-        next: (response: any) => {
-          if (response.responseCode === 'S100000') {
-            this.bankList = response.data.map((bankObj: any) => ({
-              label: bankObj.bankName,
-              value: bankObj.bankName,
-            }));
-          } else {
-            this.alertService.showCommonAlertMessage(
-              'Failed to fetch bank list',
-              'ERROR'
-            );
-          }
+        next: (res: any) => {
+          const list = res?.data?.data || res?.data || res || [];
+          this.glConfigOptions = (list || []).map((item: any) => ({
+            label: item.configurationName || `Configuration #${item.id}`,
+            value: item.id,
+          }));
         },
-        error: (error) => {
-          console.error('Error fetching bank list:', error);
-          this.alertService.showCommonAlertMessage(
-            'Failed to fetch bank list',
-            'ERROR'
-          );
+        error: () => {
+          this.glConfigOptions = [];
         },
       });
-  }
-
-  onBankChange(event: any) {
-    const selectedBankName = event.value;
-    this.selectedBank = selectedBankName;
-
-    // Clear branch and routing number when bank changes
-    this.prefundForm.patchValue({
-      branchName: '',
-      routingNumber: '',
-    });
-
-    if (selectedBankName) {
-      this.fetchBranchList(selectedBankName);
-    } else {
-      this.branchList = [];
-    }
-  }
-
-  fetchBranchList(bankName: string) {
-    this.prefundService
-      .getBranches(bankName)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (response: any) => {
-          if (response.responseCode === 'S100000') {
-            this.branchList = response.data.map((branch: any) => ({
-              branchName: branch.branchName,
-              routingNumber: branch.routingNumber,
-            }));
-          } else {
-            this.branchList = [];
-            this.alertService.showCommonAlertMessage(
-              'Failed to fetch branch list',
-              'ERROR'
-            );
-          }
-        },
-        error: (error) => {
-          console.error('Error fetching branches:', error);
-          this.branchList = [];
-          this.alertService.showCommonAlertMessage(
-            'Failed to fetch branch list',
-            'ERROR'
-          );
-        },
-      });
-  }
-
-  onBranchChange(event: any) {
-    const selectedBranchName = event.value;
-    const selectedBranch = this.branchList.find(
-      (branch) => branch.branchName === selectedBranchName
-    );
-
-    if (selectedBranch && selectedBranch.routingNumber) {
-      this.prefundForm.patchValue({
-        routingNumber: selectedBranch.routingNumber,
-      });
-    } else {
-      this.prefundForm.patchValue({
-        routingNumber: '',
-      });
-    }
   }
 
   onSubmit() {
@@ -162,38 +92,61 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
     this.isSubmitting = true;
     const formData = this.prefundForm.value;
 
-    // Prepare display data for checker review
+    // Add createdBy and createdDate to payload
+    const currentDate = format(new Date(), 'yyyy-MM-dd');
+    const username = this.authService.getLoggedInUserInfo()?.username || '';
+
+    const payload = {
+      ...formData,
+      createdBy: username,
+      createdDate: currentDate,
+    };
+
+    // Prepare display data for checker review (only the 3 fields)
+    const selectedConfigLabel = this.glConfigOptions.find(
+      (opt) => opt.value === formData.glToGlTransferConfigurationId
+    )?.label;
+
+    const amountNum = parseFloat(formData.amount);
+    const amountFormatted = isNaN(amountNum) ? '0.0000' : amountNum.toFixed(4);
+
     const displayData = {
-      'From Account Number': formData.fromAccountNumber,
-      'To Account Number': formData.toAccountNumber,
-      Amount: formData.amount ? formData.amount.toFixed(4) : '0.0000',
-      'Bank Name': formData.bankName,
-      'Branch Name': formData.branchName,
-      'Account Name': formData.accountName,
-      'Routing Number': formData.routingNumber,
-      Remarks: formData.remarks || 'N/A',
+      'GL to GL Configuration':
+        selectedConfigLabel || formData.glToGlTransferConfigurationId,
+      Amount: amountFormatted,
+      Description: formData.description || 'N/A',
+      'Created By': username,
+      'Created Date': currentDate,
     };
 
     this.prefundService
-      .createPrefundRequest(formData, displayData)
+      .createPrefundRequest(payload, displayData)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response: any) => {
           this.isSubmitting = false;
-          this.alertService.showCommonAlertMessage(
-            response.responseMessage || 'Prefund request created successfully',
-            response.responseCode
-          );
 
-          // Navigate to all requests list after successful creation
-          this.router.navigate(['/admin/prefund/all-requests']);
+          if (
+            response?.body?.responseCode ===
+            ResponseCodeEnum.OPERATION_SUCCESSFUL
+          ) {
+            this.alertService.showCommonAlertMessage(
+              response.body.responseMessage ||
+                'Prefund request created successfully',
+              response.body.responseCode
+            );
+            // Navigate to all requests list after successful creation
+            this.router.navigate(['/admin/prefund/all-requests']);
+          } else {
+            this.alertService.showCommonAlertMessage(
+              response?.body?.responseMessage ||
+                'Failed to create prefund request',
+              'ERROR'
+            );
+          }
         },
         error: (error: any) => {
           this.isSubmitting = false;
-          this.alertService.showCommonAlertMessage(
-            error?.error?.responseMessage || 'Failed to create prefund request',
-            'ERROR'
-          );
         },
       });
   }
@@ -204,8 +157,6 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
 
   onReset() {
     this.prefundForm.reset();
-    this.branchList = [];
-    this.selectedBank = '';
   }
 
   private markFormGroupTouched(formGroup: FormGroup) {

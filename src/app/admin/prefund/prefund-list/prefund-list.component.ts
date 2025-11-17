@@ -273,20 +273,24 @@ export class PrefundListComponent implements OnInit, OnDestroy {
 
       serviceCall.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res) => {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = ITEMS_PER_PAGE;
-          this.getList();
+          if (
+            res?.body?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
+          ) {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = ITEMS_PER_PAGE;
+            this.getList();
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res?.body?.responseMessage || 'Failed to approve request',
+              'ERROR'
+            );
+          }
         },
-        error: (err) => {
-          this.alertService.showCommonAlertMessage(
-            err?.error?.responseMessage || 'Failed to approve request',
-            'ERROR'
-          );
-        },
+        error: (err) => {},
       });
       this.displayDialog = false;
       this.remarks = '';
@@ -337,20 +341,24 @@ export class PrefundListComponent implements OnInit, OnDestroy {
 
       serviceCall.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res) => {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = ITEMS_PER_PAGE;
-          this.getList();
+          if (
+            res?.body?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
+          ) {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = ITEMS_PER_PAGE;
+            this.getList();
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res?.body?.responseMessage || 'Failed to reject request',
+              'ERROR'
+            );
+          }
         },
-        error: (err) => {
-          this.alertService.showCommonAlertMessage(
-            err?.error?.responseMessage || 'Failed to reject request',
-            'ERROR'
-          );
-        },
+        error: (err) => {},
       });
       this.displayDialog = false;
       this.remarks = '';
