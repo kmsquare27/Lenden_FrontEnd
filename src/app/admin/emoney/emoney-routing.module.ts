@@ -13,7 +13,7 @@ const routes: Routes = [
   //   data: { breadcrumb: null },
   // },
   {
-    path: 'request/details',
+    path: 'request/details/:id',
     component: EmoneyFormComponent,
     data: { breadcrumb: null },
   },
