@@ -119,11 +119,11 @@ export class TrailBalanceFormComponent implements OnInit {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
-  }
+  // protected loadData(event: LazyLoadEvent) {
+  //   this.queryModel = {
+  //     ...this.commonService.getPaginationQuery(event, this.queryModel),
+  //   };
+  // }
 
   onDateSelect($event: any, type: string) {
     const selectedDateTime = new Date($event);
