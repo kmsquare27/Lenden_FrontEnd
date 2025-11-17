@@ -136,7 +136,7 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
               response.body.responseCode
             );
             // Navigate to all requests list after successful creation
-            // this.router.navigate(['/admin/prefund/all-requests']);
+            this.router.navigate(['/admin/prefund/all-requests']);
           } else {
             this.alertService.showCommonAlertMessage(
               response?.body?.responseMessage ||
