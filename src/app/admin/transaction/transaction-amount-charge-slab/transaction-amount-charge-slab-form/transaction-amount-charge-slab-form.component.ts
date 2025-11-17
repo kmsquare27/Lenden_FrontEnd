@@ -251,67 +251,78 @@ export class TransactionAmountChargeSlabFormComponent {
       chargeSlabDeleteList: [[]],
     });
 
-    this.activatedRoute.paramMap.pipe(
-      switchMap((params) => {
-        const transactionFeatureCode = params.get('transactionFeatureCode');
-        const senderGroup = this.activatedRoute.snapshot.queryParams['senderGroupCode'] || null;
-        let receiverGroup = this.activatedRoute.snapshot.queryParams['receiverGroupCode'] || null;
-        if (receiverGroup && receiverGroup.toLowerCase() == 'default') {
-          receiverGroup = '';
-        }
+    this.activatedRoute.paramMap
+      .pipe(
+        switchMap((params) => {
+          const transactionFeatureCode = params.get('transactionFeatureCode');
+          const senderGroup =
+            this.activatedRoute.snapshot.queryParams['senderGroupCode'] || null;
+          let receiverGroup =
+            this.activatedRoute.snapshot.queryParams['receiverGroupCode'] ||
+            null;
+          if (receiverGroup && receiverGroup.toLowerCase() == 'default') {
+            receiverGroup = '';
+          }
 
-        if (transactionFeatureCode) {
-          this.isEditMode = true;
-          this.formTitle = 'Edit Amount Charge Slab';
+          if (transactionFeatureCode) {
+            this.isEditMode = true;
+            this.formTitle = 'Edit Amount Charge Slab';
 
-          return this.loadFeatureCodeOptionsAsync(true).pipe(
-            tap(() => this.loadChargeSelectors()),
-            switchMap(() =>
-              this.transactionAmountChargeSlabService.getDetailsByTransactionFeatureCode({
-                transactionFeatureCode,
-                senderGroup,
-                receiverGroup
+            return this.loadFeatureCodeOptionsAsync(true).pipe(
+              tap(() => this.loadChargeSelectors()),
+              switchMap(() =>
+                this.transactionAmountChargeSlabService.getDetailsByTransactionFeatureCode(
+                  {
+                    transactionFeatureCode,
+                    senderGroup,
+                    receiverGroup,
+                  }
+                )
+              ),
+              tap((response: any) => {
+                const data = response.data?.data || response.data;
+                let editData = null;
+
+                if (Array.isArray(data) && data.length > 0) {
+                  editData = data[0];
+                } else if (
+                  data &&
+                  Array.isArray(data.data) &&
+                  data.data.length > 0
+                ) {
+                  editData = data.data[0];
+                } else if (data) {
+                  editData = data;
+                }
+
+                if (editData) {
+                  this.patchFormForEdit(editData);
+                }
+              }),
+              catchError((error) => {
+                this.alertService.showCommonAlertMessage(
+                  error.error?.responseMessage || 'Error loading charge slab',
+                  'error'
+                );
+                return of(null);
               })
-            ),
-            tap((response: any) => {
-              const data = response.data?.data || response.data;
-              let editData = null;
+            );
+          } else {
+            this.isEditMode = false;
+            this.formTitle = 'Create Amount Charge Slab';
 
-              if (Array.isArray(data) && data.length > 0) {
-                editData = data[0];
-              } else if (data && Array.isArray(data.data) && data.data.length > 0) {
-                editData = data.data[0];
-              } else if (data) {
-                editData = data;
-              }
-
-              if (editData) {
-                this.patchFormForEdit(editData);
-              }
-            }),
-            catchError((error) => {
-              this.alertService.showCommonAlertMessage(
-                error.error?.responseMessage || 'Error loading charge slab',
-                'error'
-              );
-              return of(null);
-            })
-          );
-        } else {
-          this.isEditMode = false;
-          this.formTitle = 'Create Amount Charge Slab';
-
-          return this.loadFeatureCodeOptionsAsync().pipe(
-            tap(() => this.loadChargeSelectors())
-          );
-        }
-      })
-    ).subscribe();
+            return this.loadFeatureCodeOptionsAsync().pipe(
+              tap(() => this.loadChargeSelectors())
+            );
+          }
+        })
+      )
+      .subscribe();
 
     // Initialize user types from constant
     this.userTypes = USER_TYPE_LIST.map((u: any) => ({
       label: u.label,
-      value: Number(u.value)
+      value: Number(u.value),
     }));
   }
 
@@ -414,18 +425,24 @@ export class TransactionAmountChargeSlabFormComponent {
   }
 
   loadReceiverGroups(userType: number, groupCode: string): void {
-    this.groupPermissionService.getGroupReceiver(userType, groupCode).subscribe({
-      next: (response: any) => {
-        this.receiverGroups = response.data || [];
-      },
-      error: (error) => {
-        this.receiverGroups = [];
-        // this.alertService.showErrorMessage(error);
-      },
-    });
+    this.groupPermissionService
+      .getGroupReceiver(userType, groupCode)
+      .subscribe({
+        next: (response: any) => {
+          this.receiverGroups = response.data || [];
+        },
+        error: (error) => {
+          this.receiverGroups = [];
+          // this.alertService.showErrorMessage(error);
+        },
+      });
   }
 
-  private loadCascadingDropdowns(userType: number, senderGroupCode: string, receiverGroupCode?: string): Observable<void> {
+  private loadCascadingDropdowns(
+    userType: number,
+    senderGroupCode: string,
+    receiverGroupCode?: string
+  ): Observable<void> {
     // First, set the selected user type
     this.selectedUserType = userType;
 
@@ -443,29 +460,33 @@ export class TransactionAmountChargeSlabFormComponent {
       // Step 2: Load features and receiver groups in parallel using forkJoin
       switchMap(() => {
         return forkJoin({
-          features: this.groupPermissionService.getGroupFeature(userType, senderGroupCode).pipe(
-            tap((response: any) => {
-              this.features = response.data || [];
-            }),
-            catchError((error) => {
-              console.error('Error loading features:', error);
-              this.features = [];
-              return of({ data: [] });
-            })
-          ),
-          receiverGroups: this.groupPermissionService.getGroupReceiver(userType, senderGroupCode).pipe(
-            tap((response: any) => {
-              this.receiverGroups = response.data || [];
-              if (receiverGroupCode) {
-                this.selectedReceiverGroup = receiverGroupCode;
-              }
-            }),
-            catchError((error) => {
-              console.error('Error loading receiver groups:', error);
-              this.receiverGroups = [];
-              return of({ data: [] });
-            })
-          )
+          features: this.groupPermissionService
+            .getGroupFeature(userType, senderGroupCode)
+            .pipe(
+              tap((response: any) => {
+                this.features = response.data || [];
+              }),
+              catchError((error) => {
+                console.error('Error loading features:', error);
+                this.features = [];
+                return of({ data: [] });
+              })
+            ),
+          receiverGroups: this.groupPermissionService
+            .getGroupReceiver(userType, senderGroupCode)
+            .pipe(
+              tap((response: any) => {
+                this.receiverGroups = response.data || [];
+                if (receiverGroupCode) {
+                  this.selectedReceiverGroup = receiverGroupCode;
+                }
+              }),
+              catchError((error) => {
+                console.error('Error loading receiver groups:', error);
+                this.receiverGroups = [];
+                return of({ data: [] });
+              })
+            ),
         });
       }),
       map(() => void 0)
@@ -477,8 +498,11 @@ export class TransactionAmountChargeSlabFormComponent {
 
     // If we have cascading dropdown data, load it first
     if (data.userType && data.senderGroupCode) {
-      this.loadCascadingDropdowns(data.userType, data.senderGroupCode, data.receiverGroupCode)
-      .subscribe({
+      this.loadCascadingDropdowns(
+        data.userType,
+        data.senderGroupCode,
+        data.receiverGroupCode
+      ).subscribe({
         next: () => {
           // Wait a tick to ensure dropdowns are populated
           setTimeout(() => {
@@ -491,7 +515,7 @@ export class TransactionAmountChargeSlabFormComponent {
           // Continue with patching even if dropdowns fail
           this.patchFormData(data);
           this.cdr.detectChanges();
-        }
+        },
       });
     } else {
       this.patchFormData(data);
@@ -1039,7 +1063,10 @@ export class TransactionAmountChargeSlabFormComponent {
       transactionFeatureCode: formValue.transactionFeatureCode,
       hasNoSlab: formValue.hasNoSlab,
       senderGroupCode: this.selectedSenderGroup,
-      receiverGroupCode: this.selectedReceiverGroup || null,
+      receiverGroupCode:
+        this.selectedReceiverGroup == 'Default'
+          ? null
+          : (this.selectedReceiverGroup || null),
       walletChargeSlabRequestList: formValue.walletChargeSlabRequestList.map(
         (wallet: any, index: number) => {
           if (this.isSlabMode) {
