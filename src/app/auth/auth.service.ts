@@ -104,13 +104,11 @@ export class AuthService {
     return this.currentUserSourceForSignatory.value!;
   }
 
-    get getLoggedInUserInfo() {
+  get getLoggedInUserInfo() {
     return this.currentUserSourceForSignatory.value!;
   }
 
   hasPermission(permission: number[] | null) {
-    console.log(this.getLoggedInuserInfo);
-
     if (this.getLoggedInuserInfo.role === 1001) {
       return true;
     } else {
