@@ -1,6 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { OverlayPanel } from 'primeng/overlaypanel';
 import { catchError, forkJoin, of, Subject, takeUntil } from 'rxjs';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
@@ -377,33 +376,4 @@ export class JournalListComponent implements OnInit, OnDestroy {
     this.appliedFilters = [];
     this.getJournalList();
   }
-
-  exportJournalReport() {
-    if (!this.reportedDate) {
-      this.alertService.showCommonAlertMessage('Reported date is required', 'VALIDATION');
-      return;
-    }
-
-    const dateStr = this.commonService.getUTCDate(this.reportedDate).toISOString().split('T')[0];
-
-    this.params.fromDate = dateStr;
-    this.params.toDate = dateStr;
-
-    this.journalService.exportJournalEntries(this.params).subscribe({
-      next: (res: any) => {
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
-        }
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-      },
-    });
-  }
-
-  // onExportReset(op: OverlayPanel, event: Event) {
-  //   this.params = new JournalExport();
-  //   this.reportedDate = null;
-  //   op.hide();
-  // }
 }
