@@ -120,9 +120,10 @@ export class SettlementComponentFormComponent implements OnInit {
 
   loadSettlementConfiguration(id: number): void {
     this.loading = true;
-    this.settlementService.getSettlementConfigurationById(id).subscribe({
+    this.settlementService.getGltoGlConfigurationById(id).subscribe({
       next: (response: any) => {
         if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          response.data.status = response.data.statusBoolean;
           this.settlementForm.patchValue(response.data);
           this.previousData = { ...response.data };
         } else {
@@ -163,7 +164,18 @@ export class SettlementComponentFormComponent implements OnInit {
       }
 
       if (this.isEditMode && this.settlementId) {
-        this.updatedData = { ...payload };
+        const fromGlCode =
+          this.glAccounts.find((gl) => gl.id === payload.fromGlAccountId)
+            ?.glCode || '';
+        const toGlCode =
+          this.glAccounts.find((gl) => gl.id === payload.toGlAccountId)
+            ?.glCode || '';
+
+        this.updatedData = {
+          ...payload,
+          fromGlCode,
+          toGlCode,
+        };
         this.displayData = JSON.stringify(this.updatedData);
         this.remarksDetails = this.tempRequestService.compareChanges(
           this.previousData,
@@ -205,8 +217,17 @@ export class SettlementComponentFormComponent implements OnInit {
             },
           });
       } else {
+        const fromGlCode =
+          this.glAccounts.find((gl) => gl.id === payload.fromGlAccountId)
+            ?.glCode || '';
+        const toGlCode =
+          this.glAccounts.find((gl) => gl.id === payload.toGlAccountId)
+            ?.glCode || '';
+
         const payloadWithCreatedInfo = {
           ...payload,
+          fromGlCode,
+          toGlCode,
           createdBy: this.username,
           createdDate: new Date(),
         };
