@@ -173,36 +173,13 @@ export class SettlementConfigurationListComponent implements OnInit {
     return status ? 'Active' : 'Inactive';
   }
 
-  protected copyToClipboard(text: string, event: Event): void {
-    event.stopPropagation();
-
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard
-        .writeText(text)
-        .then(() => {
-          this.alertService.showSuccessMessage(
-            'Text copied to clipboard!',
-            'Copied!'
-          );
-        })
-        .catch(() => {
-          this.alertService.showErrorMessage('Failed to copy to clipboard');
-        });
-    } else {
-      this.alertService.showAlertMessage(
-        'INFO',
-        'Copy not supported in this context. Please copy manually.'
-      );
-    }
-  }
-
-  protected getTransactionFeatureDescription(
-    featureCode: string | undefined
-  ): string {
-    if (!featureCode) return '';
-    const feature = this.transactionFeatures.find(
-      (f) => f.transactionFeatureCode === featureCode
-    );
-    return feature?.transactionFeatureDescription || featureCode || '';
-  }
+  // protected getTransactionFeatureDescription(
+  //   featureCode: string | undefined
+  // ): string {
+  //   if (!featureCode) return '';
+  //   const feature = this.transactionFeatures.find(
+  //     (f) => f.transactionFeatureCode === featureCode
+  //   );
+  //   return feature?.transactionFeatureDescription || featureCode || '';
+  // }
 }
