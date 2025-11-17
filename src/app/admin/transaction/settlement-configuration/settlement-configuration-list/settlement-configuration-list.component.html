@@ -23,9 +23,9 @@
         <th>SL</th>
         <th>Configuration Name</th>
         <th>Description</th>
-        <!-- <th>Feature</th> -->
         <th>From GL Account</th>
         <th>To GL Account</th>
+        <th>Rate Card</th>
         <th>Status</th>
         <th>Created By</th>
         <th>Created Date</th>
@@ -44,10 +44,6 @@
         <td class="min-w-[200px]">
           <app-tooltip-text [text]="config?.description" [maxLength]="28"></app-tooltip-text>
         </td>
-        <!-- <td class="min-w-[200px]">
-          <span [appTruncateCopy]="getTransactionFeatureDescription(config?.transactionFeatureCode)"
-            [truncateLength]="30"></span>
-        </td> -->
         <td class="min-w-[180px]">
           <app-tooltip-text [text]="config?.liabilityAccountName"
             [maxLength]="28"></app-tooltip-text>
@@ -127,14 +123,24 @@
 
       <div class="flex flex-col w-full">
         <label htmlFor="fromGlAccount">From GL Account</label>
-        <input pInputText placeholder="From GL Account" id="fromGlAccount" type="text"
-          [(ngModel)]="queryModel.fromGlAccount" />
+        <p-dropdown [options]="glAccounts" placeholder="From GL Account" id="fromGlAccount"
+          [(ngModel)]="queryModel.fromGlAccount" optionLabel="name" optionValue="id" [filter]="true"
+          styleClass="w-full">
+          <ng-template let-account pTemplate="item">
+            {{ account.name + ' (' + account.glCode + ')' }}
+          </ng-template>
+        </p-dropdown>
       </div>
 
-      <div class="flex flex-col w-full">
+      <div class="flex flex-col w-full">this.glAccounts
         <label htmlFor="toGlAccount">To GL Account</label>
-        <input pInputText placeholder="To GL Account" id="toGlAccount" type="text"
-          [(ngModel)]="queryModel.toGlAccount" />
+        <p-dropdown [options]="glAccounts" placeholder="To GL Account" id="toGlAccount"
+          [(ngModel)]="queryModel.toGlAccount" optionLabel="name" optionValue="id" [filter]="true"
+          styleClass="w-full">
+          <ng-template let-account pTemplate="item">
+            {{ account.name + ' (' + account.glCode + ')' }}
+          </ng-template>
+        </p-dropdown>
       </div>
 
       <div class="flex flex-col w-full">

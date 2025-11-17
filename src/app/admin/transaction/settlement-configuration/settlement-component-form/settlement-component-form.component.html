@@ -46,7 +46,7 @@
           <!-- Liability Account -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="fromGlAccountId">From GL Account <span class="required">*</span></label>
-            <p-dropdown [options]="glAccounts" placeholder="Select from account"
+            <p-dropdown [options]="glAccounts" placeholder="Select From GL Account"
               formControlName="fromGlAccountId" optionLabel="name" optionValue="id" [filter]="true"
               styleClass="w-full">
               <ng-template let-account pTemplate="item">
@@ -61,7 +61,7 @@
           <!-- TCS Account -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="toGlAccountId">To GL Account <span class="required">*</span></label>
-            <p-dropdown [options]="glAccounts" placeholder="Select to account"
+            <p-dropdown [options]="glAccounts" placeholder="Select To GL Account"
               formControlName="toGlAccountId" optionLabel="name" optionValue="id" [filter]="true"
               styleClass="w-full">
               <ng-template let-account pTemplate="item">
