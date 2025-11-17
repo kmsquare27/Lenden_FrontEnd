@@ -270,8 +270,19 @@ export interface DataTableLazyLoadEvent {
 }
 
 export interface DataTableEvent<T = any> {
-  type: 'create' | 'export' | 'import' | 'filter' | 'action' | 'rowClick' | 'rowSelect' | 'lazyLoad';
+  type:
+    | 'create'
+    | 'export'
+    | 'import'
+    | 'filter'
+    | 'action'
+    | 'rowClick'
+    | 'rowSelect'
+    | 'lazyLoad'
+    | 'filterRemove'
+    | 'clearFilters';
   action?: string;
   data?: T | T[];
   event?: any;
+  filterKey?: string;
 }
