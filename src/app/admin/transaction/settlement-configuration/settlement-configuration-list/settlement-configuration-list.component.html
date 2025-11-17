@@ -51,6 +51,9 @@
         <td class="min-w-[180px]">
           <app-tooltip-text [text]="config?.tcsAccountName" [maxLength]="28"></app-tooltip-text>
         </td>
+        <td class="min-w-[180px]">
+          {{ config?.rateCard }}
+        </td>
         <td class="min-w-[150px]">
           <span [ngClass]="getStatusClass(config?.statusBoolean)"
             class="px-3 py-1 text-xs font-medium rounded-full inline-block">

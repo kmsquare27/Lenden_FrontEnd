@@ -49,6 +49,14 @@ export class SettlementConfigurationService {
     );
   }
 
+  getGltoGlConfigurationById(id: number): Observable<any> {
+    return this.http.get(
+      `${this.applicationConfigService.getEndpointFor(
+        'charge-and-fee/gl-to-gl-configuration/details'
+      )}/${id}`
+    );
+  }
+
   createSettlementConfiguration(
     data: any,
     displayData: any,
