@@ -48,8 +48,8 @@
     </div>
 
     <div *ngIf="isResponse" class="border border-[#D9DDE3] rounded-md mt-4">
-      <p-table [value]="rows" [lazy]="true" (onLazyLoad)="loadData($event)" [rows]="rowss"
-        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="noOfRows" [paginator]="true"
+      <p-table [value]="rows" [lazy]="true" [rows]="rowss"
+        [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="noOfRows" [paginator]="false"
         [showCurrentPageReport]="true"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
         styleClass="w-full">
