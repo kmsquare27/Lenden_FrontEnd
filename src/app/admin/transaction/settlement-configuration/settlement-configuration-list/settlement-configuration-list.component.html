@@ -23,7 +23,7 @@
         <th>SL</th>
         <th>Configuration Name</th>
         <th>Description</th>
-        <th>Feature</th>
+        <!-- <th>Feature</th> -->
         <th>From GL Account</th>
         <th>To GL Account</th>
         <th>Status</th>
@@ -38,16 +38,16 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-config>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td class="min-w-[150px]">
-          <span [appTruncateCopy]="config?.configurationName" [truncateLength]="30"></span>
+        <td class="min-w-[200px]">
+          <span [appTruncateCopy]="config?.configurationName" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[200px]">
           <app-tooltip-text [text]="config?.description" [maxLength]="28"></app-tooltip-text>
         </td>
-        <td class="min-w-[200px]">
+        <!-- <td class="min-w-[200px]">
           <span [appTruncateCopy]="getTransactionFeatureDescription(config?.transactionFeatureCode)"
             [truncateLength]="30"></span>
-        </td>
+        </td> -->
         <td class="min-w-[180px]">
           <app-tooltip-text [text]="config?.liabilityAccountName"
             [maxLength]="28"></app-tooltip-text>
@@ -56,9 +56,9 @@
           <app-tooltip-text [text]="config?.tcsAccountName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[150px]">
-          <span [ngClass]="getStatusClass(config?.status)"
+          <span [ngClass]="getStatusClass(config?.statusBoolean)"
             class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-            {{ getStatusText(config?.status) }}
+            {{ getStatusText(config?.statusBoolean) }}
           </span>
         </td>
         <td class="min-w-[150px]">

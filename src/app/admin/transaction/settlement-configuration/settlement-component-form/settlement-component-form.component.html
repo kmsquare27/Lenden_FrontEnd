@@ -1,7 +1,7 @@
 <div class="col-12">
   <div class="card max-w-7xl mx-auto">
     <div class="card-title">
-      <h3>{{ isEditMode ? "Edit" : "Create" }} Gl to Gl Transfer Configuration</h3>
+      <h3>{{ isEditMode ? "Edit" : "Create" }} GL to GL Transfer Configuration</h3>
     </div>
 
     <div class="col-12">
@@ -45,7 +45,7 @@
 
           <!-- Liability Account -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="fromGlAccountId">From Account <span class="required">*</span></label>
+            <label for="fromGlAccountId">From GL Account <span class="required">*</span></label>
             <p-dropdown [options]="glAccounts" placeholder="Select from account"
               formControlName="fromGlAccountId" optionLabel="name" optionValue="id" [filter]="true"
               styleClass="w-full">
@@ -60,7 +60,7 @@
 
           <!-- TCS Account -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="toGlAccountId">To Account <span class="required">*</span></label>
+            <label for="toGlAccountId">To GL Account <span class="required">*</span></label>
             <p-dropdown [options]="glAccounts" placeholder="Select to account"
               formControlName="toGlAccountId" optionLabel="name" optionValue="id" [filter]="true"
               styleClass="w-full">
