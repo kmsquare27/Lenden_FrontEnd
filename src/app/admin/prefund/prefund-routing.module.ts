@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { CreatePrefundComponent } from './create-prefund/create-prefund.component';
 import { PrefundListComponent } from './prefund-list/prefund-list.component';
+import { PrefundDetailsComponent } from './prefund-details/prefund-details.component';
 
 const routes: Routes = [
   {
@@ -32,6 +33,11 @@ const routes: Routes = [
       title: 'Second Level Approvals',
       routeType: 'second-level',
     },
+  },
+  {
+    path: 'details',
+    component: PrefundDetailsComponent,
+    data: { title: 'Prefund Details' },
   },
   {
     path: '',

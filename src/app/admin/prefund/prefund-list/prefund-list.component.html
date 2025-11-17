@@ -22,17 +22,12 @@
       <tr>
         <th>SL</th>
         <th>Trx Ref.</th>
-        <th>From A/C</th>
-        <th>To A/C</th>
+        <th>From GL</th>
+        <th>To GL</th>
         <th class="text-right">Amount</th>
-        <th>Bank</th>
-        <th>Branch</th>
-        <th>A/C Name</th>
-        <th>Routing No.</th>
-        <th>Request Date</th>
-        <th>User Identity</th>
+        <th>Rate Card</th>
+        <th>Created Date</th>
         <th>Status</th>
-        <th>Remarks</th>
         <th class="text-center" alignFrozen="right" pFrozenColumn>Action</th>
       </tr>
     </ng-template>
@@ -40,42 +35,31 @@
       <tr>
         <td>{{ i + 1 }}</td>
         <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.tnxRefNo" [truncateLength]="30"></span>
+          <span [appTruncateCopy]="request?.transactionRefNo" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.fromAccountNumber" [truncateLength]="30"></span>
+          <span [appTruncateCopy]="request?.fromGlAccountIdStr" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.toAccountNumber" [truncateLength]="30"></span>
+          <span [appTruncateCopy]="request?.toGlAccountIdStr" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount)
           }}</td>
-        <td class="min-w-[200px]">
-          <app-tooltip-text [text]="request?.bankName" [maxLength]="28"></app-tooltip-text>
-        </td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.branchName" [maxLength]="28"></app-tooltip-text>
-        </td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.accountName" [maxLength]="28"></app-tooltip-text>
-        </td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.routingNumber" [maxLength]="28"></app-tooltip-text>
+        <td class="min-w-[180px]">
+          <div class="text-center">
+            <p-button *ngIf="request?.rateCard && request?.rateCard !== '{}' ; else noRateCard"
+              icon="pi pi-eye" styleClass="p-button-text p-button-outlined p-button-sm"
+              [label]="'View Details'"
+              (onClick)="showRateCard($event, request?.rateCard)"></p-button>
+            <ng-template #noRateCard>-</ng-template>
+          </div>
         </td>
         <td class="min-w-[120px]">
           <app-date-time-display [date]="request?.createdDate"></app-date-time-display>
         </td>
         <td class="min-w-[150px]">
-          <app-tooltip-text [text]="request?.userIdentity" [maxLength]="28"></app-tooltip-text>
-        </td>
-        <td class="min-w-[150px]">
-          <span [ngClass]="getEmoneyStatusClass(request.status)"
-            class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-            {{ getEmoneyStatus(request.status) }}
-          </span>
-        </td>
-        <td class="min-w-[70px]">
-          <app-remarks-display [remarks]="request?.remarks"></app-remarks-display>
+          <p-tag [value]="request.status" [severity]="getStatusSeverity(request.status)"
+            [rounded]="true"></p-tag>
         </td>
         <td class="min-w-[150px]" alignFrozen="right" pFrozenColumn>
           <div class="flex justify-center items-center gap-2">
@@ -128,7 +112,7 @@
           <div class="flex flex-col space-y-2">
             <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction
               Ref</span>
-            <span class="font-bold">{{ selectedRequest?.tnxRefNo }}</span>
+            <span class="font-bold">{{ selectedRequest?.transactionRefNo }}</span>
           </div>
         </div>
         <div class="col-12">
@@ -168,25 +152,26 @@
       <div class="flex flex-col w-full">
         <label htmlFor="glConfig">GL to GL Configuration</label>
         <p-dropdown [options]="glConfigOptions" id="glConfig"
-          [ngModel]="queryModel.glToGlTransferConfigurationId"
-          (ngModelChange)="queryModel.glToGlTransferConfigurationId = $event"
-          placeholder="Select Configuration" [filter]="true" styleClass="w-full" optionLabel="label"
-          optionValue="value" [showClear]="true"></p-dropdown>
+          [ngModel]="queryModel.glToGlTransferId"
+          (ngModelChange)="queryModel.glToGlTransferId = $event" placeholder="Select Configuration"
+          [filter]="true" styleClass="w-full" optionLabel="label" optionValue="value"
+          [showClear]="true"></p-dropdown>
       </div>
 
       <!-- Transaction Ref - All route types -->
       <div class="flex flex-col w-full">
         <label htmlFor="tnxRefNo">Transaction Ref</label>
         <input pInputText placeholder="Transaction Ref" id="tnxRefNo" maxlength="50"
-          [ngModel]="queryModel.tnxRefNo" (ngModelChange)="queryModel.tnxRefNo = $event" />
+          [ngModel]="queryModel.transactionRefNo"
+          (ngModelChange)="queryModel.transactionRefNo = $event" />
       </div>
 
       <!-- Status Dropdown - Only for 'all' route -->
       <div class="flex flex-col w-full" *ngIf="routeType === 'all'">
         <label htmlFor="status">Status</label>
-        <p-dropdown [options]="emoneyStatus" id="status" [ngModel]="queryModel.status"
+        <p-dropdown [options]="statusOption" id="status" [ngModel]="queryModel.status"
           (ngModelChange)="queryModel.status = $event" placeholder="Select Status"
-          styleClass="w-full" optionLabel="label" optionValue="value"
+          styleClass="w-full" optionLabel="name" optionValue="value"
           [showClear]="true"></p-dropdown>
       </div>
 

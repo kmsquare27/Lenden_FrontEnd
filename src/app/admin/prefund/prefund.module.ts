@@ -5,6 +5,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PrefundRoutingModule } from './prefund-routing.module';
 import { CreatePrefundComponent } from './create-prefund/create-prefund.component';
 import { PrefundListComponent } from './prefund-list/prefund-list.component';
+import { PrefundDetailsComponent } from './prefund-details/prefund-details.component';
 
 // PrimeNG Modules
 import { ButtonModule } from 'primeng/button';
@@ -27,7 +28,11 @@ import { SharedModule } from '../../shared/shared.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 
 @NgModule({
-  declarations: [CreatePrefundComponent, PrefundListComponent],
+  declarations: [
+    CreatePrefundComponent,
+    PrefundListComponent,
+    PrefundDetailsComponent,
+  ],
   imports: [
     CommonModule,
     FormsModule,

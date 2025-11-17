@@ -5,16 +5,14 @@ import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import {
-  EMONEY_STATUS,
-  EMONEY_STATUS_STYLE,
-  formatNumberWithFourDecimals,
-} from 'src/app/shared/common/common.constant';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { PrefundRequestFilter } from '../prefund.model';
 import { PrefundService } from '../prefund.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { Subject, takeUntil } from 'rxjs';
 import { SettlementConfigurationService } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.service';
+import { ReconciliationService } from '../../reconciliation/reconciliation.service';
+import { SettlementConfigRateCardDetailsComponent } from '../../transaction/settlement-configuration/settlement-config-rate-card-details/settlement-config-rate-card-details.component';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -33,8 +31,8 @@ export class PrefundListComponent implements OnInit, OnDestroy {
   );
   requestList: any[] = [];
   isLoading = false;
-  bankList: { label: string; value: string }[] = [];
   glConfigOptions: { label: string; value: number }[] = [];
+  glAccounts: any[] = [];
   totalSize = 0;
   pageTitle: string = 'Prefund Requests';
   routeType: RouteType = 'all';
@@ -45,7 +43,13 @@ export class PrefundListComponent implements OnInit, OnDestroy {
   minFromDate: any;
   maxToDate: any = new Date();
   minToDate: any;
-  emoneyStatus = EMONEY_STATUS;
+  readonly statusOption = [
+    { name: 'Pending', value: 'PENDING' },
+    { name: 'Approved', value: 'APPROVED' },
+    { name: 'Rejected', value: 'REJECTED' },
+    { name: 'Executed', value: 'EXECUTED' },
+  ];
+
   displayDialog: boolean = false;
   selectedRequest: any = null;
   remarks: string = '';
@@ -60,7 +64,8 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     private alertService: AlertService,
     private commonService: CommonService,
     private prefundService: PrefundService,
-    private settlementService: SettlementConfigurationService
+    private settlementService: SettlementConfigurationService,
+    private reconciliationService: ReconciliationService
   ) {}
 
   ngOnInit(): void {
@@ -86,7 +91,8 @@ export class PrefundListComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.getBankList();
+    // Load GL accounts (for rate card and name mapping)
+    this.loadGlAccounts();
     this.fetchGlToGlConfigs();
     this.getList();
   }
@@ -142,7 +148,7 @@ export class PrefundListComponent implements OnInit, OnDestroy {
       apiQuery.toDate = toDate.toISOString().split('T')[0];
     }
 
-    // Call appropriate service method based on route type
+    // Call appropriate service method based on route type (same response shape)
     let serviceCall;
     switch (this.routeType) {
       case 'first-level':
@@ -204,18 +210,18 @@ export class PrefundListComponent implements OnInit, OnDestroy {
 
   isFilterEmpty(): boolean {
     if (this.routeType === 'all') {
-      // For 'all' route: fromDate, toDate, tnxRefNo, glToGlTransferConfigurationId, status
+      // For 'all' route: fromDate, toDate, transactionRefNo, glToGlTransferId, status
       return !(
-        this.queryModel.tnxRefNo ||
-        this.queryModel.glToGlTransferConfigurationId ||
+        this.queryModel.transactionRefNo ||
+        this.queryModel.glToGlTransferId ||
         this.queryModel.status ||
         (this.queryModel.fromDate && this.queryModel.toDate)
       );
     } else {
-      // For 'first-level' and 'second-level': fromDate, toDate, tnxRefNo, glToGlTransferConfigurationId
+      // For 'first-level' and 'second-level': fromDate, toDate, transactionRefNo, glToGlTransferId
       return !(
-        this.queryModel.tnxRefNo ||
-        this.queryModel.glToGlTransferConfigurationId ||
+        this.queryModel.transactionRefNo ||
+        this.queryModel.glToGlTransferId ||
         (this.queryModel.fromDate && this.queryModel.toDate)
       );
     }
@@ -225,13 +231,20 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     this.getList();
   }
 
-  getEmoneyStatus(value: any) {
-    return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
-  }
-
-  getEmoneyStatusClass(value: any): string {
+  getStatusSeverity(value: any): string {
     const key = String(value);
-    return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
+    switch (key) {
+      case 'PENDING':
+        return 'warning';
+      case 'APPROVED':
+        return 'success';
+      case 'REJECTED':
+        return 'danger';
+      case 'EXECUTED':
+        return 'info';
+      default:
+        return 'secondary';
+    }
   }
 
   updateRequestStatus(request: any) {
@@ -244,7 +257,7 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     if (this.remarks?.trim()) {
       const payload = {
         id: this.selectedRequest.id,
-        status: 4, // Approved status
+        status: 'APPROVED',
         comments: this.remarks,
       };
 
@@ -289,7 +302,7 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     if (this.remarks?.trim()) {
       const payload = {
         id: this.selectedRequest.id,
-        status: 5, // Rejected status
+        status: 'REJECTED',
         comments: this.remarks,
       };
 
@@ -331,26 +344,16 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     }
   }
 
-  getBankList() {
-    this.prefundService
-      .getBankList()
+  loadGlAccounts() {
+    this.reconciliationService
+      .getAllGlAccounts()
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
-        next: (res) => {
-          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.bankList = res.data.map((bank: any) => ({
-              label: bank.bankName,
-              value: bank.bankName,
-            }));
-          } else {
-            this.alertService.showCommonAlertMessage(
-              'Failed to load banks',
-              'ERROR'
-            );
-          }
+        next: (res: any) => {
+          this.glAccounts = res?.data || [];
         },
-        error: (err) => {
-          console.error('Error loading banks:', err);
+        error: () => {
+          this.glAccounts = [];
         },
       });
   }
@@ -372,5 +375,58 @@ export class PrefundListComponent implements OnInit, OnDestroy {
           this.glConfigOptions = [];
         },
       });
+  }
+
+  getGlAccountName(id: number | string | null | undefined): string {
+    if (!id) return '-';
+    const acc = this.glAccounts.find((a: any) => a.id === +id);
+    return acc?.name || String(id);
+  }
+
+  showRateCard(event: Event, rateCard: string) {
+    event.stopPropagation();
+    try {
+      if (rateCard && rateCard.trim() !== '' && rateCard !== '{}') {
+        const parsed = JSON.parse(rateCard);
+        this.mapRateCardAccountNames(parsed);
+        this.dialogService.open(SettlementConfigRateCardDetailsComponent, {
+          header: 'Rate Card Details',
+          width: '50%',
+          data: { rateCard: parsed },
+          baseZIndex: 10000,
+          contentStyle: { 'max-height': '500px', overflow: 'auto' },
+        });
+      }
+    } catch (e) {
+      this.alertService.showCommonAlertMessage(
+        'Invalid rate card format',
+        'ERROR'
+      );
+    }
+  }
+
+  private mapRateCardAccountNames(rateCard: any): void {
+    const mapAccountName = (obj: any) => {
+      if (obj && obj.account) {
+        const account = this.glAccounts.find(
+          (acc: any) => acc.id === +obj.account
+        );
+        obj.accountName = account?.name || '-';
+      }
+    };
+    if (rateCard.preSettlement) {
+      Object.keys(rateCard.preSettlement).forEach((k) =>
+        mapAccountName(rateCard.preSettlement[k])
+      );
+    }
+    if (rateCard.postSettlement) {
+      Object.keys(rateCard.postSettlement).forEach((k) =>
+        mapAccountName(rateCard.postSettlement[k])
+      );
+    }
+    if (rateCard.debitFromLiabilityAccount)
+      mapAccountName(rateCard.debitFromLiabilityAccount);
+    if (rateCard.creditToTCSAccount)
+      mapAccountName(rateCard.creditToTCSAccount);
   }
 }

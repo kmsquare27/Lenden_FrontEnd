@@ -19,17 +19,11 @@ export interface IPrefundRequest {
 }
 
 export class PrefundRequestFilter extends QueryModel {
-  bankName?: string | any;
-  userIdentity?: string | any;
   fromDate?: any | null;
   toDate?: any | null;
-  tnxRefNo?: string | any;
-  toAccountNumber?: string | any;
-  fromAccountNumber?: string | any;
-  routingNumber?: string | any;
-  amount?: string | number | any;
-  glToGlTransferConfigurationId?: number | any;
-  status?: number | any;
+  transactionRefNo?: string | any;
+  glToGlTransferId?: number | any;
+  status?: string | any;
 }
 
 export interface IPrefundCreateRequest {

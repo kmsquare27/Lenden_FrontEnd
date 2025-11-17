@@ -109,21 +109,16 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
         next: (response: any) => {
           this.isSubmitting = false;
 
-          if (
-            response?.body?.responseCode ===
-            ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
+          if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.alertService.showCommonAlertMessage(
-              response.body.responseMessage ||
-                'Prefund request created successfully',
-              response.body.responseCode
+              response.responseMessage,
+              response.responseCode
             );
             // Navigate to all requests list after successful creation
             this.router.navigate(['/admin/prefund/all-requests']);
           } else {
             this.alertService.showCommonAlertMessage(
-              response?.body?.responseMessage ||
-                'Failed to create prefund request',
+              response.responseMessage,
               'ERROR'
             );
           }
