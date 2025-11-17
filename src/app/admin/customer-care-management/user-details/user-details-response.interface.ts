@@ -133,6 +133,7 @@ export interface UserDetails {
   otherLink: string | null;
   tinnumber: string | null;
   binnumber: string | null;
+  sanctionState?: string | null;
 }
 
 export interface EkycData {
