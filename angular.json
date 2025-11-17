@@ -36,8 +36,7 @@
               "node_modules/primeng/resources/primeng.min.css",
               "node_modules/@flaticon/flaticon-uicons/css/all/all.css"
             ],
-            "scripts": [
-            ],
+            "scripts": [],
             "allowedCommonJsDependencies": [
               "file-saver",
               "dompurify",
@@ -169,7 +168,7 @@
               "optimization": false,
               "vendorChunk": true,
               "extractLicenses": false,
-              "sourceMap": false,
+              "sourceMap": true,
               "namedChunks": true
             }
           },

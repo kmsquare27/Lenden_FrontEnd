@@ -94,7 +94,7 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
 
     // Add createdBy and createdDate to payload
     const currentDate = format(new Date(), 'yyyy-MM-dd');
-    const username = this.authService.getLoggedInUserInfo()?.username || '';
+    const username = this.authService.getLoggedInUserInfo?.username || '';
 
     const payload = {
       ...formData,
