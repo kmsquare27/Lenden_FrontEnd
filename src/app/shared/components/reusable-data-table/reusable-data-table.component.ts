@@ -251,6 +251,7 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
     const value = (event.target as HTMLInputElement).value;
     this.globalFilterValue = value;
     this.table?.filterGlobal(value, 'contains');
+    // Note: pagination reset is handled automatically in onLazyLoad
   }
 
   /**
@@ -262,11 +263,37 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
   }
 
   /**
+   * Reset pagination to first page
+   * Call this when applying filters to avoid staying on page 2+ with no results
+   */
+  resetPagination(): void {
+    this.first = 0;
+    if (this.table) {
+      this.table.first = 0;
+    }
+  }
+
+  /**
    * Handle lazy load event
    */
   onLazyLoad(event: any): void {
     // Clear caches on data reload
     this.clearCaches();
+
+    // Detect if this is a filter operation (has filters or globalFilter)
+    const hasFilters = event.filters && Object.keys(event.filters).length > 0;
+    const hasGlobalFilter = event.globalFilter && event.globalFilter.length > 0;
+    const isFilterOperation = hasFilters || hasGlobalFilter;
+
+    // Auto-reset pagination when filtering from a non-first page
+    // This prevents the edge case of staying on page 2+ with no results after filtering
+    if (isFilterOperation && event.first > 0) {
+      event.first = 0;
+      this.first = 0;
+      if (this.table) {
+        this.table.first = 0;
+      }
+    }
 
     const lazyEvent: DataTableLazyLoadEvent = {
       first: event.first,
@@ -327,6 +354,12 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
 
   /** Remove a single filter */
   onRemoveFilter(key: string): void {
+    // Emit event to parent to handle filter removal from appliedFilters
+    this.tableEvent.emit({
+      type: 'filterRemove',
+      filterKey: key,
+    });
+
     if (key === 'Global') {
       this.globalFilterValue = '';
       this.table?.filterGlobal('', 'contains');
@@ -344,13 +377,21 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
       if (this.globalFilterValue) this.table?.filterGlobal(this.globalFilterValue, 'contains');
     }
     this.refreshActiveFilters();
+    // Note: pagination reset is handled automatically in onLazyLoad
   }
 
   /** Clear all filters */
   onClearAllFilters(): void {
+    // Emit event to parent to handle clearing appliedFilters
+    this.tableEvent.emit({
+      type: 'clearFilters',
+    });
+
     this.globalFilterValue = '';
     this.table?.clear();
     this.activeFilters = [];
+    // Reset pagination
+    this.resetPagination();
   }
 
   /** Build active filters list from lazy load event */
