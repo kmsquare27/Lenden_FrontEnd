@@ -49,7 +49,7 @@ export class PrefundService {
    * Create new prefund request
    * POST API - /api/v1/send-money/e-money/prefunded/create
    */
-  createPrefundRequest(data: any, displayData?: any): Observable<any> {
+  createPrefundMakeRequest(data: any, displayData?: any): Observable<any> {
     const url = '/api/v1/send-money/e-money/prefunded/create';
     const payload = {
       data,
@@ -60,6 +60,17 @@ export class PrefundService {
       remarks: 'Create Prefund Request',
     };
     return this.tempRequestService.makeRequest(payload);
+  }
+
+  /**
+   * Create new prefund request
+   * POST API - /api/v1/send-money/e-money/prefunded/create
+   */
+  createPrefundRequest(data: any): Observable<any> {
+    const api = this.applicationConfigService.getEndpointFor(
+      'send-money/e-money/prefunded/create'
+    );
+    return this.http.post(api, data);
   }
 
   /**
@@ -106,7 +117,10 @@ export class PrefundService {
    * Update first level prefund status
    * PUT API - /api/v1/send-money/e-money/prefunded/update/first-level/status
    */
-  updatePrefundFirstLevelStatus(data: any, displayData?: any): Observable<any> {
+  updatePrefundFirstLevelMakeStatus(
+    data: any,
+    displayData?: any
+  ): Observable<any> {
     const url =
       '/api/v1/send-money/e-money/prefunded/update/first-level/status';
     const requestPayload = {
@@ -121,10 +135,22 @@ export class PrefundService {
   }
 
   /**
+   * Update first level prefund status
+   * PUT API - /api/v1/send-money/e-money/prefunded/update/first-level/status
+   */
+  updatePrefundFirstLevelStatus(data: any): Observable<any> {
+    const url = this.applicationConfigService.getEndpointFor(
+      'send-money/e-money/prefunded/update/first-level/status'
+    );
+
+    return this.http.put(url, data);
+  }
+
+  /**
    * Update second level prefund status
    * PUT API - /api/v1/send-money/e-money/prefunded/update/status
    */
-  updatePrefundSecondLevelStatus(
+  updatePrefundSecondLevelMakeStatus(
     data: any,
     displayData?: any
   ): Observable<any> {
@@ -138,5 +164,17 @@ export class PrefundService {
       remarks: 'Prefund Second Level Approval',
     };
     return this.tempRequestService.makeRequest(requestPayload);
+  }
+
+  /**
+   * Update first level prefund status
+   * PUT API - /api/v1/send-money/e-money/prefunded/update/first-level/status
+   */
+  updatePrefundSecondLevelStatus(data: any): Observable<any> {
+    const url = this.applicationConfigService.getEndpointFor(
+      'send-money/e-money/prefunded/update/status'
+    );
+
+    return this.http.put(url, data);
   }
 }

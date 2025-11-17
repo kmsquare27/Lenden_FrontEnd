@@ -248,31 +248,13 @@ export class PrefundListComponent implements OnInit, OnDestroy {
         comments: this.remarks,
       };
 
-      const displayData = {
-        'Transaction Reference': this.selectedRequest.tnxRefNo,
-        Amount: this.formatNumberWithFourDecimals(this.selectedRequest.amount),
-        'From Account': this.selectedRequest.fromAccountNumber,
-        'To Account': this.selectedRequest.toAccountNumber,
-        'Bank Name': this.selectedRequest.bankName,
-        'Branch Name': this.selectedRequest.branchName,
-        'Account Name': this.selectedRequest.accountName,
-        'Routing Number': this.selectedRequest.routingNumber,
-        'User Identity': this.selectedRequest.userIdentity,
-        Status: 'Approved',
-        Comments: this.remarks,
-      };
-
       let serviceCall;
       if (this.routeType === 'first-level') {
-        serviceCall = this.prefundService.updatePrefundFirstLevelStatus(
-          payload,
-          displayData
-        );
+        serviceCall =
+          this.prefundService.updatePrefundFirstLevelStatus(payload);
       } else if (this.routeType === 'second-level') {
-        serviceCall = this.prefundService.updatePrefundSecondLevelStatus(
-          payload,
-          displayData
-        );
+        serviceCall =
+          this.prefundService.updatePrefundSecondLevelStatus(payload);
       } else {
         // For 'all' route type, no approval action should be available
         this.alertService.showCommonAlertMessage(
@@ -284,21 +266,16 @@ export class PrefundListComponent implements OnInit, OnDestroy {
 
       serviceCall.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res) => {
-          if (
-            res?.body?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
+              res.responseMessage,
+              res.responseCode
             );
             this.queryModel.pageNumber = 0;
             this.queryModel.pageSize = ITEMS_PER_PAGE;
             this.getList();
           } else {
-            this.alertService.showCommonAlertMessage(
-              res?.body?.responseMessage || 'Failed to approve request',
-              'ERROR'
-            );
+            this.alertService.showErrorMessage(res.responseMessage);
           }
         },
         error: (err) => {},
@@ -316,56 +293,34 @@ export class PrefundListComponent implements OnInit, OnDestroy {
         comments: this.remarks,
       };
 
-      const displayData = {
-        'Transaction Reference': this.selectedRequest.tnxRefNo,
-        Amount: this.formatNumberWithFourDecimals(this.selectedRequest.amount),
-        'From Account': this.selectedRequest.fromAccountNumber,
-        'To Account': this.selectedRequest.toAccountNumber,
-        'Bank Name': this.selectedRequest.bankName,
-        'Branch Name': this.selectedRequest.branchName,
-        'Account Name': this.selectedRequest.accountName,
-        'Routing Number': this.selectedRequest.routingNumber,
-        'User Identity': this.selectedRequest.userIdentity,
-        Status: 'Rejected',
-        Comments: this.remarks,
-      };
-
       let serviceCall;
       if (this.routeType === 'first-level') {
-        serviceCall = this.prefundService.updatePrefundFirstLevelStatus(
-          payload,
-          displayData
-        );
+        serviceCall =
+          this.prefundService.updatePrefundFirstLevelStatus(payload);
       } else if (this.routeType === 'second-level') {
-        serviceCall = this.prefundService.updatePrefundSecondLevelStatus(
-          payload,
-          displayData
-        );
+        serviceCall =
+          this.prefundService.updatePrefundSecondLevelStatus(payload);
       } else {
         // For 'all' route type, no rejection action should be available
-        this.alertService.showCommonAlertMessage(
-          'Rejection action not available for this view',
-          'ERROR'
+        this.alertService.showErrorMessage(
+          'Rejection action not available for this view'
         );
         return;
       }
 
       serviceCall.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res) => {
-          if (
-            res?.body?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
+              res.responseMessage,
+              res.responseCode
             );
             this.queryModel.pageNumber = 0;
             this.queryModel.pageSize = ITEMS_PER_PAGE;
             this.getList();
           } else {
-            this.alertService.showCommonAlertMessage(
-              res?.body?.responseMessage || 'Failed to reject request',
-              'ERROR'
+            this.alertService.showErrorMessage(
+              res.responseMessage || 'Failed to reject request'
             );
           }
         },

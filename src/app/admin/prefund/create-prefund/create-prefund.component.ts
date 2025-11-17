@@ -102,25 +102,8 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
       createdDate: currentDate,
     };
 
-    // Prepare display data for checker review (only the 3 fields)
-    const selectedConfigLabel = this.glConfigOptions.find(
-      (opt) => opt.value === formData.glToGlTransferConfigurationId
-    )?.label;
-
-    const amountNum = parseFloat(formData.amount);
-    const amountFormatted = isNaN(amountNum) ? '0.0000' : amountNum.toFixed(4);
-
-    const displayData = {
-      'GL to GL Configuration':
-        selectedConfigLabel || formData.glToGlTransferConfigurationId,
-      Amount: amountFormatted,
-      Description: formData.description || 'N/A',
-      'Created By': username,
-      'Created Date': currentDate,
-    };
-
     this.prefundService
-      .createPrefundRequest(payload, displayData)
+      .createPrefundRequest(payload)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response: any) => {
