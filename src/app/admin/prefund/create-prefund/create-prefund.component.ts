@@ -94,7 +94,7 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
 
     // Add createdBy and createdDate to payload
     const currentDate = format(new Date(), 'yyyy-MM-dd');
-    const username = this.authService.getLoggedInUserInfo()?.username || '';
+    const username = this.authService.getLoggedInUserInfo?.username || '';
 
     const payload = {
       ...formData,
@@ -136,7 +136,7 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
               response.body.responseCode
             );
             // Navigate to all requests list after successful creation
-            this.router.navigate(['/admin/prefund/all-requests']);
+            // this.router.navigate(['/admin/prefund/all-requests']);
           } else {
             this.alertService.showCommonAlertMessage(
               response?.body?.responseMessage ||
