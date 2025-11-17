@@ -28,6 +28,8 @@ export class PrefundRequestFilter extends QueryModel {
   fromAccountNumber?: string | any;
   routingNumber?: string | any;
   amount?: string | number | any;
+  glToGlTransferConfigurationId?: number | any;
+  status?: number | any;
 }
 
 export interface IPrefundCreateRequest {

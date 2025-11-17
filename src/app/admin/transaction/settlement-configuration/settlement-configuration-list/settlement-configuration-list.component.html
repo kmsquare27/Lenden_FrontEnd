@@ -38,7 +38,7 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-config>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td class="min-w-[200px]">
+        <td class="min-w-[250px]">
           <span [appTruncateCopy]="config?.configurationName" [truncateLength]="20"></span>
         </td>
         <td class="min-w-[200px]">
@@ -52,7 +52,13 @@
           <app-tooltip-text [text]="config?.tcsAccountName" [maxLength]="28"></app-tooltip-text>
         </td>
         <td class="min-w-[180px]">
-          {{ config?.rateCard }}
+          <div class="text-center">
+            <p-button *ngIf="config?.rateCard && config?.rateCard !== '{}'; else noRateCard"
+              icon="pi pi-eye" styleClass="p-button-text p-button-outlined p-button-sm"
+              [label]="'View Details'"
+              (onClick)="showRateCard($event, config?.rateCard)"></p-button>
+            <ng-template #noRateCard>-</ng-template>
+          </div>
         </td>
         <td class="min-w-[150px]">
           <span [ngClass]="getStatusClass(config?.statusBoolean)"

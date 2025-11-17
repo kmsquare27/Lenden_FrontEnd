@@ -14,6 +14,7 @@ import { PrefundRequestFilter } from '../prefund.model';
 import { PrefundService } from '../prefund.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { Subject, takeUntil } from 'rxjs';
+import { SettlementConfigurationService } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -33,6 +34,7 @@ export class PrefundListComponent implements OnInit, OnDestroy {
   requestList: any[] = [];
   isLoading = false;
   bankList: { label: string; value: string }[] = [];
+  glConfigOptions: { label: string; value: number }[] = [];
   totalSize = 0;
   pageTitle: string = 'Prefund Requests';
   routeType: RouteType = 'all';
@@ -57,7 +59,8 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private prefundService: PrefundService
+    private prefundService: PrefundService,
+    private settlementService: SettlementConfigurationService
   ) {}
 
   ngOnInit(): void {
@@ -84,6 +87,7 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     });
 
     this.getBankList();
+    this.fetchGlToGlConfigs();
     this.getList();
   }
 
@@ -199,15 +203,22 @@ export class PrefundListComponent implements OnInit, OnDestroy {
   }
 
   isFilterEmpty(): boolean {
-    return !(
-      this.queryModel.bankName ||
-      this.queryModel.userIdentity ||
-      this.queryModel.tnxRefNo ||
-      this.queryModel.fromAccountNumber ||
-      this.queryModel.routingNumber ||
-      this.queryModel.amount ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    );
+    if (this.routeType === 'all') {
+      // For 'all' route: fromDate, toDate, tnxRefNo, glToGlTransferConfigurationId, status
+      return !(
+        this.queryModel.tnxRefNo ||
+        this.queryModel.glToGlTransferConfigurationId ||
+        this.queryModel.status ||
+        (this.queryModel.fromDate && this.queryModel.toDate)
+      );
+    } else {
+      // For 'first-level' and 'second-level': fromDate, toDate, tnxRefNo, glToGlTransferConfigurationId
+      return !(
+        this.queryModel.tnxRefNo ||
+        this.queryModel.glToGlTransferConfigurationId ||
+        (this.queryModel.fromDate && this.queryModel.toDate)
+      );
+    }
   }
 
   refreshData() {
@@ -385,6 +396,25 @@ export class PrefundListComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           console.error('Error loading banks:', err);
+        },
+      });
+  }
+
+  fetchGlToGlConfigs() {
+    const query = { pageNumber: 0, pageSize: -1 };
+    this.settlementService
+      .getSettlementConfigurationList(query)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          const list = res?.data?.data || res?.data || res || [];
+          this.glConfigOptions = (list || []).map((item: any) => ({
+            label: item.configurationName || `Configuration #${item.id}`,
+            value: item.id,
+          }));
+        },
+        error: () => {
+          this.glConfigOptions = [];
         },
       });
   }

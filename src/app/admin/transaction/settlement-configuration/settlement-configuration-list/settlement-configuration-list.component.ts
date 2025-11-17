@@ -15,11 +15,14 @@ import { of } from 'rxjs';
 import { ReconciliationService } from '../../../reconciliation/reconciliation.service';
 import { forkJoin } from 'rxjs';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { DialogService } from 'primeng/dynamicdialog';
+import { SettlementConfigRateCardDetailsComponent } from '../settlement-config-rate-card-details/settlement-config-rate-card-details.component';
 
 @Component({
   selector: 'app-settlement-configuration-list',
   templateUrl: './settlement-configuration-list.component.html',
   styleUrls: ['./settlement-configuration-list.component.scss'],
+  providers: [DialogService],
 })
 export class SettlementConfigurationListComponent implements OnInit {
   // Data models
@@ -39,6 +42,7 @@ export class SettlementConfigurationListComponent implements OnInit {
   itemsPerPage = ITEMS_PER_PAGE;
   totalSize = 0;
   private isInitialized = false;
+  formattedRateCard: any = null;
 
   // Status options
   readonly status = [
@@ -51,7 +55,8 @@ export class SettlementConfigurationListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private reconciliationService: ReconciliationService,
-    private settlementConfigurationService: SettlementConfigurationService
+    private settlementConfigurationService: SettlementConfigurationService,
+    public dialogService: DialogService
   ) {}
 
   ngOnInit(): void {
@@ -171,6 +176,82 @@ export class SettlementConfigurationListComponent implements OnInit {
 
   getStatusText(status: boolean): string {
     return status ? 'Active' : 'Inactive';
+  }
+
+  showRateCard(event: Event, rateCard: string): void {
+    event.stopPropagation();
+
+    try {
+      if (rateCard && rateCard.trim() !== '' && rateCard !== '{}') {
+        const parsedRateCard = JSON.parse(rateCard);
+
+        // Map account names for all nested objects in the rate card
+        this.mapRateCardAccountNames(parsedRateCard);
+
+        this.formattedRateCard = parsedRateCard;
+        this.dialogService.open(SettlementConfigRateCardDetailsComponent, {
+          header: 'Rate Card Details',
+          width: '50%',
+          data: { rateCard: this.formattedRateCard },
+          baseZIndex: 10000,
+          contentStyle: { 'max-height': '500px', overflow: 'auto' },
+        });
+      }
+    } catch (error) {
+      this.alertService.showCommonAlertMessage(
+        'Invalid rate card format',
+        'ERROR'
+      );
+    }
+  }
+
+  private mapRateCardAccountNames(rateCard: any): void {
+    // Helper function to map account name for a given object
+    const mapAccountName = (obj: any) => {
+      if (obj && obj.account) {
+        const account = this.glAccounts.find((acc) => acc.id === +obj.account);
+        obj.accountName = account?.name || '-';
+      }
+    };
+
+    // Map account names for all possible rate card structures
+    if (rateCard.debitFromLiabilityAccount) {
+      mapAccountName(rateCard.debitFromLiabilityAccount);
+    }
+
+    if (rateCard.creditToTCSAccount) {
+      mapAccountName(rateCard.creditToTCSAccount);
+    }
+
+    // Handle preSettlement section
+    if (rateCard.preSettlement) {
+      Object.keys(rateCard.preSettlement).forEach((key) => {
+        mapAccountName(rateCard.preSettlement[key]);
+      });
+    }
+
+    // Handle postSettlement section
+    if (rateCard.postSettlement) {
+      Object.keys(rateCard.postSettlement).forEach((key) => {
+        mapAccountName(rateCard.postSettlement[key]);
+      });
+    }
+
+    // Handle any other nested objects
+    Object.keys(rateCard).forEach((key) => {
+      if (
+        typeof rateCard[key] === 'object' &&
+        rateCard[key] !== null &&
+        ![
+          'preSettlement',
+          'postSettlement',
+          'debitFromLiabilityAccount',
+          'creditToTCSAccount',
+        ].includes(key)
+      ) {
+        mapAccountName(rateCard[key]);
+      }
+    });
   }
 
   // protected getTransactionFeatureDescription(
