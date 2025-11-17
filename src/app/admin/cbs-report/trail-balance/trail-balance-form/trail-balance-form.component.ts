@@ -1,9 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import * as saveAs from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
+import { differenceInDays, format } from 'date-fns';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -12,6 +11,7 @@ import { ErrorMessage } from '../../../../shared/Entity/error-message.enum';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { ITrailBalance } from '../../cbs-report-response.model';
 import { CbsReportService } from '../../cbs-report.service';
+import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
 
 export let data: any;
 @Component({
@@ -33,7 +33,7 @@ export class TrailBalanceFormComponent implements OnInit {
   columnHeaders: any[] = [];
   columnNames: any[] = [];
   rows: any[] = [];
-  endDate: ITrailBalance | any;
+  toDate: ITrailBalance | any;
   listDataTemp: any[] = [];
   isResponse: boolean = false;
   colSize: any;
@@ -61,7 +61,6 @@ export class TrailBalanceFormComponent implements OnInit {
   isExportable: boolean = false;
 
   fromDate: any = new Date();
-  toDate: any = new Date();
 
   trialBalanceForm: FormGroup | any;
 
@@ -74,15 +73,19 @@ export class TrailBalanceFormComponent implements OnInit {
 
   selectedStartdate: any;
   selectedEndDate: any;
+  exportDateRangeInDays: number = 100;
+  downloadDateRangeText: string = '';
+  showDownloadConfirmModal: boolean = false;
+  reportCode: string = 'R-TRIAL-BALANCE-REPORT';
+  downloadLoading: boolean = false;
 
   constructor(
-    private activatedRoute: ActivatedRoute,
-    private router: Router,
     private alertService: AlertService,
     private commonService: CommonService,
     private cbsReportService: CbsReportService,
     private formBuilder: FormBuilder,
-    private datePipe: DatePipe
+    private datePipe: DatePipe,
+    private generateReportService: GenerateReportService
   ) {}
 
   ngOnInit(): void {
@@ -103,8 +106,8 @@ export class TrailBalanceFormComponent implements OnInit {
 
     // Initialize form with Date objects
     this.trialBalanceForm = this.formBuilder.group({
-      startDate: [thirtyDaysAgo, [Validators.required]],
-      endDate: [today, [Validators.required]],
+      fromDate: [thirtyDaysAgo, [Validators.required]],
+      toDate: [today, [Validators.required]],
     });
 
     // Format dates for API calls
@@ -127,8 +130,8 @@ export class TrailBalanceFormComponent implements OnInit {
 
   onDateSelect($event: any, type: string) {
     const selectedDateTime = new Date($event);
-    this.selectedStartdate = this.trialBalanceForm?.value.startDate;
-    this.selectedEndDate = this.trialBalanceForm?.value.endDate;
+    this.selectedStartdate = this.trialBalanceForm?.value.fromDate;
+    this.selectedEndDate = this.trialBalanceForm?.value.toDate;
 
     if (!isNaN(selectedDateTime.getTime())) {
       if (type.toLowerCase() == 'start') {
@@ -147,15 +150,15 @@ export class TrailBalanceFormComponent implements OnInit {
   }
 
   checkDateValidity() {
-    const startDate = this.trialBalanceForm.get('startDate').value;
-    const endDate = this.trialBalanceForm.get('endDate').value;
+    const fromDate = this.trialBalanceForm.get('fromDate').value;
+    const toDate = this.trialBalanceForm.get('toDate').value;
 
-    if (startDate && endDate && startDate > endDate) {
+    if (fromDate && toDate && fromDate > toDate) {
       this.trialBalanceForm
-        .get('startDate')
+        .get('fromDate')
         .setErrors({ greaterThanEndDate: true });
       this.trialBalanceForm
-        .get('endDate')
+        .get('toDate')
         .setErrors({ lessThanStartDate: true });
 
       this.alertService.showCommonAlertMessage(
@@ -163,32 +166,30 @@ export class TrailBalanceFormComponent implements OnInit {
         ResponseCodeEnum.DATE_ERROR
       );
     } else {
-      this.trialBalanceForm.get('startDate').setErrors(null);
-      this.trialBalanceForm.get('endDate').setErrors(null);
+      this.trialBalanceForm.get('fromDate').setErrors(null);
+      this.trialBalanceForm.get('toDate').setErrors(null);
     }
 
-    if (startDate && startDate > this.today) {
+    if (fromDate && fromDate > this.today) {
       this.trialBalanceForm
-        .get('startDate')
+        .get('fromDate')
         .setErrors({ greaterThanToday: true });
       this.alertService.showCommonAlertMessage(
         ErrorMessage.START_DATE_GREATER_THAN_TODAY,
         ResponseCodeEnum.DATE_ERROR
       );
     } else {
-      this.trialBalanceForm.get('startDate').setErrors(null);
+      this.trialBalanceForm.get('fromDate').setErrors(null);
     }
 
-    if (endDate && endDate > this.today) {
-      this.trialBalanceForm
-        .get('endDate')
-        .setErrors({ greaterThanToday: true });
+    if (toDate && toDate > this.today) {
+      this.trialBalanceForm.get('toDate').setErrors({ greaterThanToday: true });
       this.alertService.showCommonAlertMessage(
         ErrorMessage.END_DATE_GREATER_THAN_TODAY,
         ResponseCodeEnum.DATE_ERROR
       );
     } else {
-      this.trialBalanceForm.get('endDate').setErrors(null);
+      this.trialBalanceForm.get('toDate').setErrors(null);
     }
   }
 
@@ -202,8 +203,8 @@ export class TrailBalanceFormComponent implements OnInit {
     // Get current form values and format them for API
     const formValues = this.trialBalanceForm.value;
     const apiRequest = {
-      startDate: this.formatDate(formValues.startDate),
-      endDate: this.formatDate(formValues.endDate),
+      fromDate: this.formatDate(formValues.fromDate),
+      toDate: this.formatDate(formValues.toDate),
     };
 
     this.cbsReportService.getTrailNewBalance(apiRequest).subscribe({
@@ -225,10 +226,10 @@ export class TrailBalanceFormComponent implements OnInit {
 
           // Store selected dates in the data object
           data.selectedDates = {
-            startDate: formValues.startDate,
-            endDate: formValues.endDate,
-            formattedStartDate: apiRequest.startDate,
-            formattedEndDate: apiRequest.endDate,
+            fromDate: formValues.fromDate,
+            toDate: formValues.toDate,
+            formattedStartDate: apiRequest.fromDate,
+            formattedEndDate: apiRequest.toDate,
           };
         }
         // this.alertService.showCommonAlertMessage(
@@ -245,7 +246,42 @@ export class TrailBalanceFormComponent implements OnInit {
     });
   }
 
+  onDownloadRequest(): void {
+    // Validate date range for download
+    const { fromDate, toDate } = this.trialBalanceForm.value;
+
+    if (fromDate && toDate) {
+      const diffDays = differenceInDays(toDate, fromDate) + 1;
+
+      if (diffDays > this.exportDateRangeInDays) {
+        this.alertService.showWarningMessage(
+          `You can only download data for a maximum of ${this.exportDateRangeInDays} days at a time.`
+        );
+        return;
+      }
+
+      // Format date range text
+      this.downloadDateRangeText = `${format(
+        fromDate,
+        'dd-MM-yyyy'
+      )} to ${format(toDate, 'dd-MM-yyyy')}`;
+    } else if (!fromDate || !toDate) {
+      this.alertService.showErrorMessage(
+        'Please select both From Date and To Date for download request.'
+      );
+      return;
+    } else {
+      const today = new Date();
+      this.downloadDateRangeText = this.formatDate(today);
+    }
+
+    // Show confirmation modal
+    this.showDownloadConfirmModal = true;
+  }
+
   exportReport() {
+    this.downloadLoading = true;
+
     this.queryModel.pageSize = -1;
     this.checkDateValidity();
 
@@ -253,50 +289,64 @@ export class TrailBalanceFormComponent implements OnInit {
       return;
     }
 
-    // Format dates to ISO format for export
     const formData = { ...this.trialBalanceForm.value };
 
-    if (formData.startDate) {
-      formData.startDate = this.commonService.formatDateToISO(formData.startDate, 'start', 'date');
-    }
+    const payload: any = {
+      reportCode: this.reportCode,
+      fromDate: format(formData.fromDate, 'yyyy-MM-dd'),
+      toDate: format(formData.toDate, 'yyyy-MM-dd'),
+    };
 
-    if (formData.endDate) {
-      formData.endDate = this.commonService.formatDateToISO(formData.endDate, 'end', 'date');
-    }
-
-    if (!formData.startDate || !formData.endDate) {
-      return;
-    }
-
-    this.cbsReportService
-      .exportTrailBalance(formData)
-      .subscribe({
-        next: (res: any) => {
-          this.downloadFile(res);
-          this.queryModel.pageSize = 10;
-          if (res.body.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-          }
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
+    this.generateReportService.generateDynamicReport(payload).subscribe({
+      next: (response: any) => {
+        this.showDownloadConfirmModal = false;
+        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.alertService.showSuccessMessage(response.responseMessage);
+        } else {
+          this.alertService.showErrorMessage(
+            'Failed to request download: ' + response.responseMessage
           );
-        },
-      });
+        }
+        this.downloadLoading = false;
+      },
+      error: (err) => {
+        this.showDownloadConfirmModal = false;
+        this.alertService.showErrorMessage(err);
+        this.downloadLoading = false;
+      },
+    });
+
+    // this.cbsReportService.exportTrailBalance(formData).subscribe({
+    //   next: (res: any) => {
+    //     this.downloadFile(res);
+    //     this.queryModel.pageSize = 10;
+    //     if (res.body.responseCode !== 'S100000') {
+    //       this.alertService.showCommonAlertMessage(
+    //         res.body.responseMessage,
+    //         res.body.responseCode
+    //       );
+    //     }
+    //   },
+    //   error: (err: any) => {
+    //     // this.alertService.showCommonAlertMessage(
+    //     //   err.error.responseMessage,
+    //     //   err.error.responseCode
+    //     // );
+    //   },
+    // });
   }
 
-  downloadFile(res: any) {
-    const fileName = 'Trail-Balance-Report';
-    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
-    const file = new File([blob], fileName + '.xlsx', {
-      type: 'application/vnd.ms.excel',
-    });
-    saveAs(file);
+  // downloadFile(res: any) {
+  //   const fileName = 'Trial-Balance-Report';
+  //   const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+  //   const file = new File([blob], fileName + '.xlsx', {
+  //     type: 'application/vnd.ms.excel',
+  //   });
+  //   saveAs(file);
+  // }
+
+  cancelDownload(): void {
+    this.showDownloadConfirmModal = false;
   }
 
   formatCellValue(value: any, columnIndex: number): string {
