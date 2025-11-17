@@ -1,25 +1,29 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { AdvancedFilterField, AdvancedFilterApplyEvent } from 'src/app/shared/components/advanced-filter/advanced-filter.model';
-import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
 import { catchError, forkJoin, of, Subject, takeUntil } from 'rxjs';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import {
+  AdvancedFilterField,
+  AdvancedFilterApplyEvent,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { CbsReportService } from '../../cbs-report/cbs-report.service';
 import { JournalExport, JournalFilter } from '../journal.model';
 import { JournalService } from '../journal.service';
-import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 
 @Component({
-    selector: 'app-journal-list',
-    templateUrl: './journal-list.component.html',
-    styleUrls: ['./journal-list.component.scss'],
-    standalone: false
+  selector: 'app-journal-list',
+  templateUrl: './journal-list.component.html',
+  styleUrls: ['./journal-list.component.scss'],
+  standalone: false,
 })
-export class JournalListComponent implements OnInit, OnDestroy{
+export class JournalListComponent implements OnInit, OnDestroy {
   @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
   tableConfig!: DataTableConfig;
   queryModel: JournalFilter = new JournalFilter(0, 10);
@@ -42,6 +46,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
+  appliedFilters: { key: string; label: string; value: any }[] = [];
   $unsubscribe = new Subject<void>();
 
   constructor(
@@ -71,7 +76,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
           field: 'rowIndex',
           header: 'SL',
           width: '80px',
-          filterable: false
+          filterable: false,
         },
         {
           field: 'transactionId',
@@ -82,7 +87,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
           truncateLength: 30,
           copyable: true,
           tooltipPosition: 'top',
-          bodyClass: 'font-semibold'
+          bodyClass: 'font-semibold',
         },
         {
           field: 'createdDateTime',
@@ -90,7 +95,7 @@ export class JournalListComponent implements OnInit, OnDestroy{
           minWidth: '180px',
           dataType: 'date',
           dateDisplayMode: 'date-time',
-          filterable: false
+          filterable: false,
         },
         {
           field: 'glAccountCode',
@@ -110,28 +115,28 @@ export class JournalListComponent implements OnInit, OnDestroy{
           remarksButtonConfig: { severity: 'info' },
           remarksButtonLabel: 'View Remarks',
           remarksShowEllipsis: true,
-          remarksThreshold: 5
+          remarksThreshold: 5,
         },
         {
           field: 'glAccountTypeValue',
           header: 'GL Account Type',
           minWidth: '150px',
-          filterable: false
+          filterable: false,
         },
         {
           field: 'debitAmount',
           header: 'Debit',
           width: '150px',
           dataType: 'number',
-          filterable: false
+          filterable: false,
         },
         {
           field: 'creditAmount',
           header: 'Credit',
           width: '150px',
           dataType: 'number',
-          filterable: false
-        }
+          filterable: false,
+        },
       ],
       features: {
         export: true,
@@ -146,25 +151,26 @@ export class JournalListComponent implements OnInit, OnDestroy{
           icon: 'pi pi-eye',
           severity: 'secondary',
           variant: 'text',
-          showLabel: false
-        }
+          showLabel: false,
+        },
       ],
       dataKey: 'id',
       lazy: true,
       emptyMessage: 'No journal entries found.',
-      
+
       card: {
         enabled: true,
-        title: 'Journal Entry'
-      }
+        title: 'Journal Entry',
+      },
     };
   }
 
   private getDropDowns() {
     forkJoin({
-      glAccount: this.cbsReportService
-        .getAllGlAccounts()
-        .pipe(catchError((error) => of(error)), takeUntil(this.$unsubscribe)),
+      glAccount: this.cbsReportService.getAllGlAccounts().pipe(
+        catchError((error) => of(error)),
+        takeUntil(this.$unsubscribe)
+      ),
     }).subscribe((res: any) => {
       this.glAccountList = [...res.glAccount.data];
     });
@@ -172,47 +178,46 @@ export class JournalListComponent implements OnInit, OnDestroy{
 
   protected getJournalList() {
     this.loading = true;
-    this.journalService.getJournalEntries(this.queryModel)
-    .pipe(takeUntil(this.$unsubscribe))
-    .subscribe({
-      next: (res: any) => {
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          // Add row index and transform data
-          this.journalList = res.data.data.map((item: any, index: number) => ({
-            ...item,
-            rowIndex: (this.queryModel.pageNumber * this.queryModel.pageSize) + index + 1,
-            debitAmount: item.glAccountType === 'DR' ? item.amount : 0,
-            creditAmount: item.glAccountType === 'CR' ? item.amount : 0,
-            glAccountTypeValue: item.glAccountType === 'DR' ? 'Debit' : 'Credit'
-          }));
-        } else {
-          this.alertService.showAlertMessage(
-            res.responseCode,
-            res.responseMessage
-          );
-        }
-        this.loading = false;
-      },
-      error: (err: any) => {
-        // this.alertService.showErrorMessage(err);
-        this.loading = false;
-      },
-    });
+    this.journalService
+      .getJournalEntries(this.queryModel)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (res: any) => {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.queryModel.pageNumber = res.data.currentPage;
+            this.queryModel.pageSize = res.data.pageSize;
+            this.totalSize = res.data.totalItems;
+            // Add row index and transform data
+            this.journalList = res.data.data.map((item: any, index: number) => ({
+              ...item,
+              rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+              debitAmount: item.glAccountType === 'DR' ? item.amount : 0,
+              creditAmount: item.glAccountType === 'CR' ? item.amount : 0,
+              glAccountTypeValue: item.glAccountType === 'DR' ? 'Debit' : 'Credit',
+            }));
+          } else {
+            this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
+          }
+          this.loading = false;
+        },
+        error: () => {
+          // this.alertService.showErrorMessage(err);
+          this.loading = false;
+        },
+      });
   }
 
   handleTableEvent(event: DataTableEvent): void {
     switch (event.type) {
-      case 'lazyLoad':
+      case 'lazyLoad': {
         const lazyEvent = event.event as DataTableLazyLoadEvent;
         this.queryModel = {
           ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
         };
         this.getJournalList();
         break;
-      
+      }
+
       case 'create':
         this.router.navigate(['/admin/journal/create']);
         break;
@@ -220,19 +225,41 @@ export class JournalListComponent implements OnInit, OnDestroy{
       case 'filter':
         this.toggleAdvancedFilter(event.event);
         break;
-      
+
       case 'export':
         this.openExportDialog();
         break;
-      
+
       case 'action':
         if (event.action === 'view') {
           this.router.navigate(['/admin/journal', event.data.transactionId]);
         }
         break;
-      
+
       case 'rowClick':
         this.router.navigate(['/admin/journal', event.data.transactionId]);
+        break;
+
+      case 'filterRemove':
+        // Remove filter by key
+        if (event.filterKey) {
+          this.appliedFilters = this.appliedFilters.filter((f) => f.key !== event.filterKey);
+          // Clear the corresponding query model property
+          if (event.filterKey === 'glAccountId') this.queryModel.glAccountId = null;
+          if (event.filterKey === 'transactionId') this.queryModel.transactionId = null;
+          if (event.filterKey === 'fromDate') {
+            this.queryModel.fromDate = null;
+            this.queryModel.toDate = null;
+          }
+          this.queryModel.pageNumber = 0;
+          this.getJournalList();
+        }
+        break;
+
+      case 'clearFilters':
+        this.appliedFilters = [];
+        this.queryModel = new JournalFilter(0, 10);
+        this.getJournalList();
         break;
     }
   }
@@ -261,32 +288,26 @@ export class JournalListComponent implements OnInit, OnDestroy{
       fromDate,
       toDate,
       glAccountId: this.exportFilters.glAccountId || null,
-      transactionId: this.exportFilters.transactionId || null
+      transactionId: this.exportFilters.transactionId || null,
     };
 
     this.exportLoading = true;
-    this.journalService.exportJournalEntries(payload)
+    this.journalService
+      .exportJournalEntries(payload)
       .pipe(takeUntil(this.$unsubscribe))
       .subscribe({
         next: (res: any) => {
           this.exportLoading = false;
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(
-              res.responseMessage,
-              res.responseCode
-            );
-          }
-          else {
-            this.alertService.showCommonAlertMessage(
-              res.responseMessage,
-              res.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+          } else {
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
           }
           this.exportDialogVisible = false;
         },
-        error: (err: any) => {
+        error: () => {
           this.exportLoading = false;
-        }
+        },
       });
   }
 
@@ -294,15 +315,20 @@ export class JournalListComponent implements OnInit, OnDestroy{
   toggleAdvancedFilter(event: any) {
     if (this.advancedFilterFields.length === 0) {
       this.advancedFilterFields = [
-        { key: 'glAccountId', label: 'GL Account', type: 'select', options: this.glAccountList.map(acc => ({ label: acc.name, value: acc.id })) },
+        {
+          key: 'glAccountId',
+          label: 'GL Account',
+          type: 'select',
+          options: this.glAccountList.map((acc) => ({ label: acc.name, value: acc.id })),
+        },
         { key: 'transactionId', label: 'Settlement Id', type: 'text', placeholder: 'Enter Settlement Id' },
         // Use fromDate key directly so emitted filters align with onAdvancedFilterApply mapping
-        { key: 'fromDate', label: 'Report Date', type: 'date' }
+        { key: 'fromDate', label: 'Report Date', type: 'date' },
       ];
       this.initialFilterValues = {
         glAccountId: this.queryModel.glAccountId || null,
         transactionId: this.queryModel.transactionId || null,
-        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null
+        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null,
       };
     }
     this.advancedFilter?.toggle(event);
@@ -317,27 +343,48 @@ export class JournalListComponent implements OnInit, OnDestroy{
     this.queryModel.fromDate = f['fromDate'] ?? null;
     this.queryModel.toDate = f['fromDate'] ?? null;
     this.queryModel.pageNumber = 0;
+
+    // Build applied filters for display
+    this.appliedFilters = [];
+    if (f['glAccountId']) {
+      const selectedAccount = this.glAccountList.find((acc) => acc.id === f['glAccountId']);
+      this.appliedFilters.push({
+        key: 'glAccountId',
+        label: 'GL Account',
+        value: selectedAccount?.name || f['glAccountId'],
+      });
+    }
+    if (f['transactionId']) {
+      this.appliedFilters.push({
+        key: 'transactionId',
+        label: 'Settlement Id',
+        value: f['transactionId'],
+      });
+    }
+    if (f['fromDate']) {
+      this.appliedFilters.push({
+        key: 'fromDate',
+        label: 'Report Date',
+        value: f['fromDate'],
+      });
+    }
+
     this.getJournalList();
   }
 
   onAdvancedFilterReset() {
     this.queryModel = new JournalFilter(0, 10);
+    this.appliedFilters = [];
     this.getJournalList();
   }
 
   exportJournalReport() {
     if (!this.reportedDate) {
-      this.alertService.showCommonAlertMessage(
-        'Reported date is required',
-        'VALIDATION'
-      );
+      this.alertService.showCommonAlertMessage('Reported date is required', 'VALIDATION');
       return;
     }
 
-    const dateStr = this.commonService
-      .getUTCDate(this.reportedDate)
-      .toISOString()
-      .split('T')[0];
+    const dateStr = this.commonService.getUTCDate(this.reportedDate).toISOString().split('T')[0];
 
     this.params.fromDate = dateStr;
     this.params.toDate = dateStr;
@@ -345,24 +392,18 @@ export class JournalListComponent implements OnInit, OnDestroy{
     this.journalService.exportJournalEntries(this.params).subscribe({
       next: (res: any) => {
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
 
-  onExportReset(op: OverlayPanel, event: Event) {
-    this.params = new JournalExport();
-    this.reportedDate = null;
-    op.hide();
-  }
+  // onExportReset(op: OverlayPanel, event: Event) {
+  //   this.params = new JournalExport();
+  //   this.reportedDate = null;
+  //   op.hide();
+  // }
 }
