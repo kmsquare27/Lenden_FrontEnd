@@ -61,6 +61,18 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
     return acc?.name || String(id);
   }
 
+  getGlAccountCodeAndName(str: string | null | undefined): {
+    code: string;
+    name: string;
+  } {
+    if (!str) return { code: '-', name: '' };
+    const match = String(str).match(/^([^(]+)\(([^)]+)\)$/);
+    if (match) {
+      return { code: match[1].trim(), name: match[2].trim() };
+    }
+    return { code: String(str), name: '' };
+  }
+
   processRateCard(rateCard: string): void {
     try {
       if (!rateCard || rateCard.trim() === '' || rateCard === '{}') {
