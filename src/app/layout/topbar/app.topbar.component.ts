@@ -1,17 +1,19 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, OnInit, HostListener } from '@angular/core';
+import { Router } from '@angular/router';
 import { MenuItem } from 'primeng/api';
+import { Menu } from 'primeng/menu';
+
 import { AccountService } from '../../auth/account.service';
 import { AuthService } from '../../auth/auth.service';
 import { MenuService } from '../menu/app.menu.service';
 import { LayoutService } from '../service/app.layout.service';
-import { Router } from '@angular/router';
 
 @Component({
-    selector: 'app-topbar',
-    templateUrl: './app.topbar.component.html',
-    standalone: false
+  selector: 'app-topbar',
+  templateUrl: './app.topbar.component.html',
+  standalone: false,
 })
-export class AppTopBarComponent {
+export class AppTopBarComponent implements OnInit {
   items!: MenuItem[];
 
   @ViewChild('menubutton') menuButton!: ElementRef;
@@ -19,6 +21,9 @@ export class AppTopBarComponent {
   @ViewChild('topbarmenubutton') topbarMenuButton!: ElementRef;
 
   @ViewChild('topbarmenu') menu!: ElementRef;
+
+  @ViewChild('menu') profileMenu!: Menu;
+
   user: any;
   homeRoute: any;
 
@@ -35,21 +40,21 @@ export class AppTopBarComponent {
     this.getProfile();
     this.homeRoute = this.menuService.homeRoute;
     this.items = [
-    {
+      {
         label: 'Profile',
         icon: 'pi pi-user',
         command: () => {
-            this.router.navigate(['/admin/account/me']);
-        }
-    },
-    {
+          this.router.navigate(['/admin/account/me']);
+        },
+      },
+      {
         label: 'Logout',
         icon: 'pi pi-power-off',
         command: () => {
-            this.logout();
-        }
-    },
-  ];
+          this.logout();
+        },
+      },
+    ];
   }
 
   back() {
@@ -74,10 +79,18 @@ export class AppTopBarComponent {
     this.user = JSON.parse(this.user);
   }
 
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    // Hide menu on scroll to prevent positioning issues
+    if (this.profileMenu && this.profileMenu.visible) {
+      this.profileMenu.hide();
+    }
+  }
+
   logout() {
     this.authService.logout().subscribe({
       next: () => {
-        console.log('User logged out successfully');
+        // console.log('User logged out successfully');
       },
       error: (error) => {
         console.error('Logout error:', error);

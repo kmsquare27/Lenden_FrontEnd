@@ -3,6 +3,24 @@ module.exports = {
   content: ["./src/**/*.{html,ts}"],
   theme: {
     extend: {
+      // Custom 14px base font size (matches styles.scss body { font-size: 14px; })
+      // This makes 1rem = 14px throughout the app for intellisense accuracy
+      fontSize: {
+        xs: ['0.75rem', '1rem'],      // 10.5px
+        sm: ['0.857rem', '1.25rem'],  // 12px (12 / 14 = 0.857)
+        base: ['1rem', '1.5rem'],     // 14px
+        md: ['1.071rem', '1.5rem'],   // 15px (15 / 14 = 1.071)
+        lg: ['1.143rem', '1.75rem'],  // 16px (16 / 14 = 1.143)
+        xl: ['1.286rem', '1.75rem'],  // 18px (18 / 14 = 1.286)
+        '2xl': ['1.5rem', '2rem'],    // 21px
+        '3xl': ['1.875rem', '2.25rem'], // 26.25px
+        '4xl': ['2.25rem', '2.5rem'], // 31.5px
+        '5xl': ['3rem', '1'],         // 42px
+        '6xl': ['3.75rem', '1'],      // 52.5px
+        '7xl': ['4.5rem', '1'],       // 63px
+        '8xl': ['6rem', '1'],         // 84px
+        '9xl': ['8rem', '1'],         // 112px
+      },
       // Map PrimeNG CSS variables to Tailwind colors (direct var() mapping per request)
       colors: {
         primary: {
