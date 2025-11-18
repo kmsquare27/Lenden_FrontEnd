@@ -349,12 +349,10 @@
                 [defaultDate]="defaultCalendarDate"
                 [maxDate]="defaultCalendarDate"
                 [readonlyInput]="true"
-                [disabled]="isEditMode && !isReverted"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     basicInfoForm.get('dob')?.touched &&
-                    basicInfoForm.get('dob')?.invalid,
-                  'opacity-50 cursor-not-allowed': isEditMode && !isReverted
+                    basicInfoForm.get('dob')?.invalid
                 }"
               >
               </p-calendar>

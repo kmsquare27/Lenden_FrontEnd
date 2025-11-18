@@ -337,8 +337,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
    */
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
-      // Make phone, NID, and DOB read-only in edit mode
-      // const readOnlyFields = ['phone', 'nid', 'dob'];
+      // Make only phone read-only in edit mode (NID and DOB can be edited)
       const readOnlyFields = ['phone'];
       readOnlyFields.forEach((field) => {
         const control = this.basicInfoForm.get(field);
@@ -1609,8 +1608,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
 
     // Check Basic Info
     for (const key of Object.keys(currentFormValues.basicInfo)) {
-      // Skip read-only fields in edit mode
-      // if (this.isEditMode && ['phone', 'nid', 'dob'].includes(key)) {
+      // Skip read-only fields in edit mode (only phone is read-only, NID and DOB can be edited)
       if (this.isEditMode && !this.isReverted && ['phone'].includes(key)) {
         continue;
       }
@@ -1705,7 +1703,7 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
       const ekycDataChanges: any = {};
 
       // Map basicInfo changes (exclude address fields to avoid duplication)
-      // Note: phone, nid, and dob are read-only in edit mode, so we don't include them in changes
+      // Note: phone is read-only in edit mode, but NID and DOB can be edited
       if (formChanges.basicInfo.phone && (!this.isEditMode || this.isReverted)) {
         changes.phoneNo = currentData.phoneNo;
       }
@@ -1721,10 +1719,10 @@ export class AgentRegistrationComponent implements OnInit, OnDestroy {
           currentFormValues.basicInfo.gender
         );
       }
-      if (formChanges.basicInfo.nid && (!this.isEditMode || this.isReverted)) {
+      if (formChanges.basicInfo.nid) {
         ekycDataChanges.nid = currentData.ekycData.nid;
       }
-      if (formChanges.basicInfo.dob && (!this.isEditMode || this.isReverted)) {
+      if (formChanges.basicInfo.dob) {
         ekycDataChanges.dob = currentData.ekycData.dob;
       }
       if (formChanges.basicInfo.occupation) {
