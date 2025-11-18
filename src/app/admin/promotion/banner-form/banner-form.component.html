@@ -1,18 +1,18 @@
-<div class="col-12">
-  <div class="card">
-    <div class="card-title">
-      <h3>{{ bannerDetails ? "Edit Banner Info" : "Create Banner" }}</h3>
+<div class="w-full">
+  <div class="surface-card p-6 shadow-2 border-round">
+    <div class="mb-6">
+      <h3 class="text-2xl font-semibold text-900 m-0">{{ bannerDetails ? "Edit Banner Info" : "Create Banner" }}</h3>
     </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="bannerForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="notification-type m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="notificationType"
-              >Notification Type<span class="required">*</span></label
+    <div class="w-full">
+      <form [formGroup]="bannerForm">
+        <div class="flex flex-col items-center w-full max-w-3xl mx-auto">
+          <p-fluid class="w-full">
+          <!-- Notification Type -->
+          <div class="w-full mb-4">
+            <label htmlFor="notificationType" class="block text-900 font-medium mb-2"
+              >Notification Type<span class="text-red-500 ml-1">*</span></label
             >
-            <p-dropdown
+            <p-select
               [options]="notificationTypes"
               [filter]="true"
               placeholder="Select notification type"
@@ -20,46 +20,52 @@
               optionValue="notificationTypeCode"
               formControlName="notificationType"
               (onChange)="notificationType()"
-            ></p-dropdown>
+              styleClass="w-full"
+            ></p-select>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="notificationTitle">Push Notification Title</label>
+          <!-- Push Notification Title -->
+          <div class="w-full mb-4">
+            <label htmlFor="notificationTitle" class="block text-900 font-medium mb-2">Push Notification Title</label>
             <input
               pInputText
               id="notificationTitle"
               type="text"
               formControlName="notificationTitle"
+              class="w-full"
             />
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="notificationDescription"
+          <!-- Push Notification Description -->
+          <div class="w-full mb-4">
+            <label htmlFor="notificationDescription" class="block text-900 font-medium mb-2"
               >Push Notification Description</label
             >
             <textarea
               rows="3"
-              pInputText
+              pInputTextarea
               [maxlength]="maxLength"
               id="notificationDescription"
               (ngModelChange)="
                 showRemainingCharsPush = true; updateCountdownPush($event)
               "
               formControlName="notificationDescription"
-              class="p-inputtextarea p-col-12"
+              class="w-full"
             >
             </textarea>
-            <p
+            <small
               *ngIf="showRemainingCharsPush && remainingCharsPush <= maxLength"
+              class="block mt-2 text-600"
             >
               {{ remainingCharsPush }} character{{
                 remainingCharsPush > 1 ? "s" : ""
               }}
               remaining
-            </p>
+            </small>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <!-- Image Only Banner -->
+          <div class="w-full mb-4 flex align-items-center">
             <p-checkbox
               formControlName="imageOnly"
               [binary]="true"
@@ -67,14 +73,15 @@
               (onChange)="bannerLocationRequired()"
             >
             </p-checkbox>
-            <label for="ny" style="margin-left: 5px">Image only banner</label>
+            <label for="binary" class="ml-2 text-900 font-medium cursor-pointer">Image only banner</label>
           </div>
 
+          <!-- Banner Title -->
           <div
             *ngIf="!bannerForm?.value.imageOnly"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            class="w-full mb-4"
           >
-            <label htmlFor="bannerTitle">Banner Title</label>
+            <label htmlFor="bannerTitle" class="block text-900 font-medium mb-2">Banner Title</label>
             <input
               pInputText
               id="bannerTitle"
@@ -85,22 +92,22 @@
                 showBannerTitleRemainingChars = true;
                 BannerTitleCountdown($event)
               "
+              class="w-full"
             />
-            <p *ngIf="showBannerTitleRemainingChars">
+            <small *ngIf="showBannerTitleRemainingChars" class="block mt-2 text-600">
               {{ bannerTitleRemainingChars }} character{{
                 bannerTitleRemainingChars > 1 ? "s" : ""
               }}
               remaining
-            </p>
+            </small>
           </div>
+          <!-- Description -->
           <div
             *ngIf="!bannerForm?.value.imageOnly"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            class="w-full mb-4"
           >
-            <label htmlFor="description">Description</label>
-            <div
-              class="form-group my-2 col-lg-6 col-md-12 col-sm-12 w-100 border rounded"
-            >
+            <label htmlFor="description" class="block text-900 font-medium mb-2">Description</label>
+            <div class="border-1 surface-border border-round mb-2">
               <ngx-editor-menu
                 [editor]="editor"
                 [toolbar]="toolbar"
@@ -116,34 +123,33 @@
               "
               formControlName="description"
             ></ngx-editor>
-            <p *ngIf="showRemainingChars && remainingChars > 0">
+            <small *ngIf="showRemainingChars && remainingChars > 0" class="block mt-2 text-600">
               {{ remainingChars }} character{{
                 remainingChars > 1 ? "s" : ""
               }}
               remaining
-            </p>
-            <p style="color: hsl(354, 91%, 45%)" *ngIf="isLimitExceeded">
+            </small>
+            <small class="block mt-2 text-red-500" *ngIf="isLimitExceeded">
               Characters limit exceeded. Please write it briefly.
-            </p>
+            </small>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="bannerImage">
+          <!-- Banner Image -->
+          <div class="w-full mb-4">
+            <label htmlFor="bannerImage" class="block text-900 font-medium mb-2">
               Banner Image
-              <span *ngIf="imageRequiredIcon" class="required">*</span>
-              <span style="font-size: 0.8em; color: #6c757d; margin-left: 5px"
+              <span *ngIf="imageRequiredIcon" class="text-red-500 ml-1">*</span>
+              <span class="text-sm text-600 ml-2"
                 >(Image aspect ratio must be 16:9 & size max 2MB)</span
               >
             </label>
-            <div class="p-inputgroup">
-              <input
-                id="bannerImage"
-                type="file"
-                class="form-control"
-                formControlName="fileSource"
-                (change)="onFiledSourceChange($event)"
-              />
-            </div>
-            <div *ngIf="isEditMode && bannerDetails?.bannerImage">
+            <input
+              id="bannerImage"
+              type="file"
+              class="w-full p-3 surface-border border-1 border-round"
+              formControlName="fileSource"
+              (change)="onFiledSourceChange($event)"
+            />
+            <div *ngIf="isEditMode && bannerDetails?.bannerImage" class="mt-3">
               <p-image
                 [src]="bannerDetails?.bannerImage"
                 alt="Image"
@@ -154,11 +160,12 @@
             </div>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="description"
-              >Scheduling <span class="required">*</span></label
+          <!-- Scheduling -->
+          <div class="w-full mb-4">
+            <label htmlFor="schedulerType" class="block text-900 font-medium mb-2"
+              >Scheduling <span class="text-red-500 ml-1">*</span></label
             >
-            <p-dropdown
+            <p-select
               [options]="schedulingDropdown"
               [filter]="true"
               placeholder="Select Scheduling Type"
@@ -166,7 +173,8 @@
               optionValue="scheduleTypeCode"
               formControlName="schedulerType"
               (onChange)="disableEnableCreateButton()"
-            ></p-dropdown>
+              styleClass="w-full"
+            ></p-select>
           </div>
 
           <!-- <div class="w-100 d-flex justify-content-between" *ngIf="bannerForm?.value.schedulerType==2">
@@ -279,77 +287,77 @@
             ></p-dropdown>
           </div> -->
 
-          <div class="w-100 d-flex justify-content-between">
-            <div class="w-40 form-group col-lg-5 col-md-12 col-sm-12">
-              <label htmlFor="endDate"
-                >Start Date <span class="required">*</span></label
+          <!-- Date Range -->
+          <div class="w-full flex gap-4 mb-4">
+            <div class="flex-1">
+              <label htmlFor="startDate" class="block text-900 font-medium mb-2"
+                >Start Date <span class="text-red-500 ml-1">*</span></label
               >
-              <p-calendar
+              <p-datepicker
                 appendTo="body"
                 dataType="string"
                 formControlName="startDate"
                 (onSelect)="setMinMaxDate('1')"
                 [showButtonBar]="true"
-                inputId="icon"
+                inputId="startDate"
                 dateFormat="yy-mm-dd"
                 [showTime]="true"
                 [showSeconds]="true"
                 hourFormat="12"
-              ></p-calendar>
-              <div
+                styleClass="w-full"
+              ></p-datepicker>
+              <small
                 *ngIf="
                   bannerForm.get('startDate')?.hasError('invalidStartDate')
                 "
-                class="error-message"
-                style="color: red"
+                class="block mt-2 text-red-500"
               >
                 Start date can't be less than current date
-              </div>
+              </small>
             </div>
 
-            <div class="w-40 form-group col-lg-5 col-md-12 col-sm-12">
-              <label htmlFor="endDate"
-                >End Date <span class="required">*</span></label
+            <div class="flex-1">
+              <label htmlFor="endDate" class="block text-900 font-medium mb-2"
+                >End Date <span class="text-red-500 ml-1">*</span></label
               >
-              <p-calendar
+              <p-datepicker
                 appendTo="body"
                 dataType="string"
                 formControlName="endDate"
                 (onSelect)="setMinMaxDate('2')"
                 [showButtonBar]="true"
-                inputId="icon"
+                inputId="endDate"
                 dateFormat="yy-mm-dd"
                 [showTime]="true"
                 [showSeconds]="true"
                 hourFormat="12"
-              ></p-calendar>
-              <!-- <div *ngIf="isEndDateBeforeStartDate()" class="error-message">End Date cannot be before Start Date</div> -->
-              <div
+                styleClass="w-full"
+              ></p-datepicker>
+              <small
                 *ngIf="bannerForm.get('endDate')?.hasError('invalidEndDate')"
-                class="error-message"
-                style="color: red"
+                class="block mt-2 text-red-500"
               >
                 End Date cannot be before Start Date
-              </div>
-              <div
+              </small>
+              <small
                 *ngIf="bannerForm.get('endDate')?.hasError('invalidEndDate2')"
-                class="error-message"
-                style="color: red"
+                class="block mt-2 text-red-500"
               >
                 End date can't be less than current date
-              </div>
+              </small>
             </div>
           </div>
 
+          <!-- Recurring Options -->
           <div
             *ngIf="bannerForm?.value.schedulerType === 3"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            class="w-full mb-4"
           >
             <div *ngIf="bannerForm?.value.frequencyType !== 1">
-              <label htmlFor="description"
-                >Repeat Every <span class="required">*</span></label
+              <label htmlFor="frequencyType" class="block text-900 font-medium mb-2"
+                >Repeat Every <span class="text-red-500 ml-1">*</span></label
               >
-              <p-dropdown
+              <p-select
                 [options]="repeatDropdown"
                 [filter]="true"
                 placeholder="Select Repeat Type"
@@ -357,18 +365,19 @@
                 optionValue="value"
                 formControlName="frequencyType"
                 (onChange)="disableEnableCreateButton()"
-              ></p-dropdown>
+                styleClass="w-full"
+              ></p-select>
             </div>
 
             <div
-              class="w-100 d-flex justify-content-between"
+              class="w-full flex gap-4"
               *ngIf="bannerForm?.value.frequencyType == 1"
             >
-              <div class="w-40 form-group col-lg-5 col-md-12 col-sm-12">
-                <label htmlFor="description"
-                  >Reapet Every <span class="required">*</span></label
+              <div class="flex-1">
+                <label htmlFor="frequencyType" class="block text-900 font-medium mb-2"
+                  >Repeat Every <span class="text-red-500 ml-1">*</span></label
                 >
-                <p-dropdown
+                <p-select
                   [options]="repeatDropdown"
                   [filter]="true"
                   placeholder="Select Repeat Type"
@@ -376,52 +385,52 @@
                   optionValue="value"
                   formControlName="frequencyType"
                   (onChange)="disableEnableCreateButton()"
-                ></p-dropdown>
+                  styleClass="w-full"
+                ></p-select>
               </div>
 
-              <div class="w-40 form-group col-lg-5 col-md-12 col-sm-12">
-                <label htmlFor="recuringDays"
-                  >Recuring Day<span class="required">*</span></label
+              <div class="flex-1">
+                <label htmlFor="recuringDays" class="block text-900 font-medium mb-2"
+                  >Recurring Day<span class="text-red-500 ml-1">*</span></label
                 >
                 <input
                   pInputText
                   type="number"
                   formControlName="frequencyRate"
-                  placeholder="Enter Recuring Day"
+                  placeholder="Enter Recurring Day"
                   (input)="disableEnableCreateButton(); setRecuringValidation()"
+                  class="w-full"
                 />
-                <div
+                <small
                   *ngIf="
                     bannerForm
                       .get('frequencyRate')
                       ?.hasError('invalidRecuringDay')
                   "
-                  class="error-message"
-                  style="color: red"
+                  class="block mt-2 text-red-500"
                 >
                   Recurring day value should not be less than 1
-                </div>
-                <div
+                </small>
+                <small
                   *ngIf="
                     bannerForm
                       .get('frequencyRate')
                       ?.hasError('invalidRecuringRate')
                   "
-                  class="error-message"
-                  style="color: red"
+                  class="block mt-2 text-red-500"
                 >
                   Recurring day value exceeds the date range
-                </div>
+                </small>
               </div>
             </div>
 
             <div
               *ngIf="bannerForm?.value.frequencyType == 2"
-              style="margin-top: 15px"
+              class="mt-4"
             >
-              <label htmlFor="description"
-                >Select Recuring Week <span class="required">*</span></label
-              ><br />
+              <label htmlFor="recuringWeek" class="block text-900 font-medium mb-3"
+                >Select Recurring Week <span class="text-red-500 ml-1">*</span></label
+              >
               <ng-container *ngFor="let day of recuringWeekDays; let i = index">
                 <div
                   *ngIf="!recuringWeekDaysColor[i]"
@@ -438,30 +447,29 @@
                   {{ day }}
                 </div>
               </ng-container>
-              <div
+              <small
                 *ngIf="weekDaysValidation && startRecuringDay != endRecuringDay"
-                class="error-message"
-                style="color: red"
+                class="block mt-2 text-red-500"
               >
-                As date range, week days must be in beetween
+                As date range, week days must be in between
                 {{ startRecuringDay }} to {{ endRecuringDay }}
-              </div>
-              <div
+              </small>
+              <small
                 *ngIf="weekDaysValidation && startRecuringDay == endRecuringDay"
-                class="error-message"
-                style="color: red"
+                class="block mt-2 text-red-500"
               >
                 As date range, week day must be {{ endRecuringDay }}
-              </div>
+              </small>
             </div>
           </div>
 
+          <!-- Showing Order -->
           <div
             *ngIf="showOrderButton"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            class="w-full mb-4"
           >
-            <label htmlFor="showingOrder"
-              >Showing Order <span class="required">*</span></label
+            <label htmlFor="showingOrder" class="block text-900 font-medium mb-2"
+              >Showing Order <span class="text-red-500 ml-1">*</span></label
             >
             <input
               pInputText
@@ -469,19 +477,20 @@
               type="number"
               formControlName="showingOrder"
               [class.invalid]="!isShowingOrderValid()"
+              class="w-full"
             />
-            <!-- <div *ngIf="!isShowingOrderValid()" class="error-message">Showing Order must be greater than 0</div> -->
           </div>
 
+          <!-- Notification Location -->
           <div
             *ngIf="!bannerForm?.value.imageOnly"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            class="w-full mb-4"
           >
-            <label htmlFor="linkedFeature"
+            <label htmlFor="notificationLocation" class="block text-900 font-medium mb-2"
               >Notification Location
-              <span *ngIf="showRequiredIcon" class="required">*</span></label
+              <span *ngIf="showRequiredIcon" class="text-red-500 ml-1">*</span></label
             >
-            <p-dropdown
+            <p-select
               [options]="notificationLocationOptions"
               [filter]="true"
               [showClear]="true"
@@ -490,14 +499,16 @@
               optionLabel="name"
               optionValue="value"
               formControlName="bannerLocation"
-            ></p-dropdown>
+              styleClass="w-full"
+            ></p-select>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="linkedFeature"
-              >Linked Feature <span class="required">*</span></label
+          <!-- Linked Feature -->
+          <div class="w-full mb-4">
+            <label htmlFor="linkedFeature" class="block text-900 font-medium mb-2"
+              >Linked Feature <span class="text-red-500 ml-1">*</span></label
             >
-            <p-dropdown
+            <p-select
               [options]="linkedFeatures"
               [filter]="true"
               id="linkedFeature"
@@ -511,15 +522,17 @@
                   this.bannerForm?.value.linkedFeatureCode === 'URL'
                 )
               "
-            ></p-dropdown>
+              styleClass="w-full"
+            ></p-select>
           </div>
 
+          <!-- Linked URL -->
           <div
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            class="w-full mb-4"
             *ngIf="this.bannerForm?.value.linkedFeatureCode == 'URL'"
           >
-            <label htmlFor="linkedUrl"
-              >Linked URL <span class="required">*</span></label
+            <label htmlFor="linkedUrl" class="block text-900 font-medium mb-2"
+              >Linked URL <span class="text-red-500 ml-1">*</span></label
             >
             <input
               pInputText
@@ -527,21 +540,24 @@
               type="text"
               formControlName="linkedUrl"
               placeholder="Please Enter valid URL"
+              class="w-full"
             />
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userType"
-              >User Type <span class="required">*</span></label
+          <!-- User Type -->
+          <div class="w-full mb-4">
+            <label htmlFor="userType" class="block text-900 font-medium mb-2"
+              >User Type <span class="text-red-500 ml-1">*</span></label
             >
-            <p-dropdown
+            <p-select
               [options]="userTypes"
               [filter]="true"
               placeholder="Select user type"
               optionLabel="name"
               optionValue="code"
               formControlName="userType"
-            ></p-dropdown>
+              styleClass="w-full"
+            ></p-select>
           </div>
 
           <!-- <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
@@ -554,12 +570,20 @@
             <p-checkbox inputId="isActive" formControlName="isActive" [binary]="true"></p-checkbox>
             <label for="isActive" class="mx-2">Is Active</label>
           </div> -->
+          </p-fluid>
         </div>
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button class="btn btn-outline-danger m-1" (click)="previousState()">
-            Cancel
-          </button>
-          <button
+        
+        <!-- Action Buttons -->
+        <div class="flex justify-center gap-3 mt-6">
+          <p-button
+            label="Cancel"
+            severity="danger"
+            [text]="true"
+            (onClick)="previousState()"
+          ></p-button>
+          <p-button
+            [label]="bannerDetails ? 'Update' : 'Create'"
+            severity="primary"
             [disabled]="
               bannerForm.invalid ||
               makeDisableEnableCreateButton ||
@@ -568,12 +592,9 @@
                 this.bannerForm?.value?.frequencyType == '2' &&
                 weekDaysValidation)
             "
-            class="btn btn-primary m-1"
             type="button"
-            (click)="submit()"
-          >
-            {{ bannerDetails ? "Update" : "Create" }}
-          </button>
+            (onClick)="submit()"
+          ></p-button>
         </div>
       </form>
     </div>
