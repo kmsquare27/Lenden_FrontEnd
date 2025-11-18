@@ -9,30 +9,26 @@ import { AuthService } from 'src/app/auth/auth.service';
 import { format } from 'date-fns';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
-interface Branch {
-  branchName: string;
-  routingNumber: string | null;
-}
-
 @Component({
   selector: 'app-create-prefund',
   templateUrl: './create-prefund.component.html',
   styleUrls: ['./create-prefund.component.scss'],
 })
 export class CreatePrefundComponent implements OnInit, OnDestroy {
-  prefundForm: FormGroup | any;
+  prefundForm!: FormGroup;
+  glConfigOptions: { label: string; value: number; data?: any }[] = [];
   isSubmitting = false;
-  glConfigOptions: { label: string; value: number }[] = [];
-
-  unsubscribe$ = new Subject<void>();
+  selectedConfigDetails: any = null;
+  processedRateCard: any = null;
+  private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
-    private router: Router,
-    private alertService: AlertService,
     private prefundService: PrefundService,
-    private settlementService: SettlementConfigurationService,
-    private authService: AuthService
+    private settlementConfigurationService: SettlementConfigurationService,
+    private authService: AuthService,
+    private router: Router,
+    private alertService: AlertService
   ) {}
 
   ngOnInit(): void {
@@ -41,8 +37,8 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe$.next();
-    this.unsubscribe$.complete();
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   initializeForm() {
@@ -62,21 +58,104 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
 
   fetchGlToGlConfigs() {
     const query = { pageNumber: 0, pageSize: -1 };
-    this.settlementService
+    this.settlementConfigurationService
       .getSettlementConfigurationList(query)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
           const list = res?.data?.data || res?.data || res || [];
           this.glConfigOptions = (list || []).map((item: any) => ({
             label: item.configurationName || `Configuration #${item.id}`,
             value: item.id,
+            data: item, // Store full configuration data
           }));
         },
         error: () => {
           this.glConfigOptions = [];
         },
       });
+  }
+
+  onConfigurationChange(event: any) {
+    const selectedId = event.value;
+    if (!selectedId) {
+      this.selectedConfigDetails = null;
+      this.processedRateCard = null;
+      return;
+    }
+
+    // Find the full configuration from stored data
+    const selectedOption = this.glConfigOptions.find(
+      (opt) => opt.value === selectedId
+    );
+    if (selectedOption && selectedOption.data) {
+      const configData = selectedOption.data;
+
+      // Parse GL account strings (format: "code(name)")
+      const fromGlParts = this.parseGlAccountString(
+        configData.fromGlAccountIdStr
+      );
+      const toGlParts = this.parseGlAccountString(configData.toGlAccountIdStr);
+
+      this.selectedConfigDetails = {
+        ...configData,
+        fromGlAccount: fromGlParts.code,
+        fromGlAccountName: fromGlParts.name,
+        toGlAccount: toGlParts.code,
+        toGlAccountName: toGlParts.name,
+      };
+
+      this.processRateCard(this.selectedConfigDetails.rateCard);
+    }
+  }
+
+  parseGlAccountString(glAccountStr: string): { code: string; name: string } {
+    if (!glAccountStr) {
+      return { code: 'N/A', name: '' };
+    }
+
+    // Format: "201000000(E-money Creation)"
+    const match = glAccountStr.match(/^([^(]+)\(([^)]+)\)$/);
+    if (match) {
+      return {
+        code: match[1].trim(),
+        name: match[2].trim(),
+      };
+    }
+
+    // If no parentheses found, return the whole string as code
+    return { code: glAccountStr, name: '' };
+  }
+
+  processRateCard(rateCard: any) {
+    if (!rateCard) {
+      this.processedRateCard = null;
+      return;
+    }
+
+    try {
+      // Validate and parse rate card if it's a string
+      let parsedRateCard = rateCard;
+      if (typeof rateCard === 'string') {
+        try {
+          parsedRateCard = JSON.parse(rateCard);
+        } catch (parseError) {
+          console.error('Invalid rate card JSON:', parseError);
+          this.processedRateCard = null;
+          return;
+        }
+      }
+
+      // Handle nested structure
+      if (parsedRateCard?.rateCardDetails) {
+        this.processedRateCard = parsedRateCard.rateCardDetails;
+      } else {
+        this.processedRateCard = parsedRateCard;
+      }
+    } catch (error) {
+      console.error('Error processing rate card:', error);
+      this.processedRateCard = null;
+    }
   }
 
   onSubmit() {
@@ -104,7 +183,7 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
 
     this.prefundService
       .createPrefundRequest(payload)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: any) => {
           this.isSubmitting = false;

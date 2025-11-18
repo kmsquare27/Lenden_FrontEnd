@@ -15,12 +15,13 @@
           class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-12 col-md-12 col-sm-12">
           <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-full">
             <label for="service">
-              Settlement Config
+              Settlement Configuration
               <span *ngIf="isRequiredValidation('configurationId')" class="text-red-500">*</span>
             </label>
             <p-dropdown [options]="settlementConfigList" placeholder="Select config"
               optionLabel="configurationName" optionValue="id" (onChange)="onConfigChange($event)"
-              (onFilter)="onConfigFilter($event)" formControlName="configurationId" [filter]="true" class="w-full"
+              (onFilter)="onConfigFilter($event)" formControlName="configurationId" [filter]="true"
+              class="w-full"
               [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
             </p-dropdown>
             <small
@@ -35,8 +36,7 @@
             <label for="service">Transaction Feature</label>
             <p-dropdown [options]="transactionFeatures" placeholder="Select feature"
               optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
-              formControlName="transactionFeatureCode" [filter]="true" class="w-full"
-              [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
+              formControlName="transactionFeatureCode" [filter]="true" styleClass="w-full">
             </p-dropdown>
             <!-- <small
               *ngIf="settlementForm.get('transactionFeatureCode')?.invalid && settlementForm.get('transactionFeatureCode')?.touched"
@@ -46,13 +46,12 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="liabilityAccount">Liability Account(Debit)
+            <label for="liabilityAccount">From GL Account
               <!-- <span class="text-red-500">*</span> -->
             </label>
-            <p-dropdown [options]="glAccounts" placeholder="Select liability account"
+            <p-dropdown [options]="glAccounts" placeholder="Select From GL Account"
               optionLabel="name" optionValue="id" formControlName="liabilityAccountId"
-              [filter]="true" class="w-full"
-              [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
+              [filter]="true" styleClass="w-full">
               <ng-template let-account pTemplate="item">
                 {{ account.name + '(' + account.glCode + ')' }}
               </ng-template>
@@ -65,12 +64,11 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="tcsAccount">TCS Account(Credit)
+            <label for="tcsAccount">To GL Account
               <!-- <span class="text-red-500">*</span> -->
             </label>
-            <p-dropdown [options]="glAccounts" placeholder="Select TCS account" optionLabel="name"
-              optionValue="id" formControlName="tcsAccountId" [filter]="true" class="w-full"
-              [panelStyle]="{ 'max-width': '95vw', 'width': '100%', 'min-width': '200px', 'box-sizing': 'border-box' }">
+            <p-dropdown [options]="glAccounts" placeholder="Select To GL Account" optionLabel="name"
+              optionValue="id" formControlName="tcsAccountId" [filter]="true" styleClass="w-full">
               <ng-template let-account pTemplate="item">
                 {{ account.name + '(' + account.glCode + ')' }}
               </ng-template>

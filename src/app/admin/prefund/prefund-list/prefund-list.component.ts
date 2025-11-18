@@ -165,11 +165,22 @@ export class PrefundListComponent implements OnInit, OnDestroy {
 
     serviceCall.subscribe({
       next: (res: any) => {
+        this.isLoading = false;
+
+        if (res.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.alertService.showCommonAlertMessage(
+            res.responseMessage,
+            'ERROR'
+          );
+          this.requestList = [];
+          this.totalSize = 0;
+          return;
+        }
+
         this.queryModel.pageNumber = res.data.currentPage;
         this.queryModel.pageSize = res.data.pageSize;
         this.totalSize = res.data.totalItems;
         this.requestList = [...res.data.data];
-        this.isLoading = false;
       },
       error: (err: any) => {
         this.isLoading = false;

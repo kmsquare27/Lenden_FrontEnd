@@ -16,11 +16,57 @@
             formControlName="glToGlTransferConfigurationId" [options]="glConfigOptions"
             optionLabel="label" optionValue="value" placeholder="Select Configuration"
             [filter]="true" [showClear]="true" styleClass="w-full"
+            (onChange)="onConfigurationChange($event)"
             [class.ng-invalid]="isFieldInvalid('glToGlTransferConfigurationId')"
             [class.ng-dirty]="isFieldInvalid('glToGlTransferConfigurationId')"></p-dropdown>
           <small *ngIf="isFieldInvalid('glToGlTransferConfigurationId')" class="text-red-500 mt-1">
             {{ getErrorMessage('glToGlTransferConfigurationId') }}
           </small>
+        </div>
+      </div>
+
+      <!-- Configuration Preview -->
+      <div class="col-12" *ngIf="selectedConfigDetails">
+        <div class="border rounded-lg p-4 bg-gray-50">
+          <h4 class="text-lg font-semibold mb-3 text-gray-700">Configuration Details</h4>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <!-- From GL Account -->
+            <div class="bg-white rounded p-3 border-l-4 border-blue-500">
+              <div class="text-xs text-gray-500 uppercase mb-1">From GL Account</div>
+              <div class="font-semibold text-gray-800">{{ selectedConfigDetails.fromGlAccount ||
+                'N/A' }}</div>
+              <div class="text-sm text-gray-600 mt-1"
+                *ngIf="selectedConfigDetails.fromGlAccountName">
+                {{ selectedConfigDetails.fromGlAccountName }}
+              </div>
+            </div>
+
+            <!-- To GL Account -->
+            <div class="bg-white rounded p-3 border-l-4 border-green-500">
+              <div class="text-xs text-gray-500 uppercase mb-1">To GL Account</div>
+              <div class="font-semibold text-gray-800">{{ selectedConfigDetails.toGlAccount || 'N/A'
+                }}</div>
+              <div class="text-sm text-gray-600 mt-1" *ngIf="selectedConfigDetails.toGlAccountName">
+                {{ selectedConfigDetails.toGlAccountName }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Rate Card Details -->
+          <div *ngIf="processedRateCard" class="mt-4">
+            <h5 class="font-semibold mb-2 text-gray-700">Rate Card Details</h5>
+            <div class="bg-white rounded overflow-hidden border">
+              <div class="p-3">
+                <pre class="text-sm bg-gray-50 p-3 rounded border overflow-x-auto">{{
+                  processedRateCard | json }}</pre>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="!processedRateCard" class="mt-4 text-sm text-gray-500 italic">
+            No rate card details available
+          </div>
         </div>
       </div>
 
