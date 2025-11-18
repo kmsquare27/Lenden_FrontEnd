@@ -268,7 +268,7 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     if (this.remarks?.trim()) {
       const payload = {
         id: this.selectedRequest.id,
-        status: 'APPROVED',
+        status: 4, // 'APPROVED'
         comments: this.remarks,
       };
 
@@ -313,7 +313,7 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     if (this.remarks?.trim()) {
       const payload = {
         id: this.selectedRequest.id,
-        status: 'REJECTED',
+        status: 5, // 'REJECTED'
         comments: this.remarks,
       };
 
