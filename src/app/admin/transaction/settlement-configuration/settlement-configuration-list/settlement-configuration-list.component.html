@@ -41,15 +41,14 @@
         <td class="min-w-[250px]">
           <span [appTruncateCopy]="config?.configurationName" [truncateLength]="20"></span>
         </td>
-        <td class="min-w-[200px]">
-          <app-tooltip-text [text]="config?.description" [maxLength]="28"></app-tooltip-text>
+        <td class="min-w-[220px]">
+          <app-tooltip-text [text]="config?.description" [maxLength]="22"></app-tooltip-text>
         </td>
-        <td class="min-w-[180px]">
-          <app-tooltip-text [text]="config?.liabilityAccountName"
-            [maxLength]="28"></app-tooltip-text>
+        <td class="min-w-[220px]">
+          <app-tooltip-text [text]="config?.fromGlAccountIdStr" [maxLength]="25"></app-tooltip-text>
         </td>
-        <td class="min-w-[180px]">
-          <app-tooltip-text [text]="config?.tcsAccountName" [maxLength]="28"></app-tooltip-text>
+        <td class="min-w-[220px]">
+          <app-tooltip-text [text]="config?.toGlAccountIdStr" [maxLength]="25"></app-tooltip-text>
         </td>
         <td class="min-w-[180px]">
           <div class="text-center">

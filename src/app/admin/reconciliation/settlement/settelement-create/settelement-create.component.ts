@@ -114,7 +114,7 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   private initForm() {
     this.settlementForm = this.fb.group({
       configurationId: ['', Validators.required],
-      transactionFeatureCode: [{ value: '', disabled: true }],
+      transactionFeatureCode: [''],
       liabilityAccountId: [{ value: '', disabled: true }],
       tcsAccountId: [{ value: '', disabled: true }],
       toDate: ['', [Validators.required, this.noFutureDateValidator]],
@@ -177,49 +177,66 @@ export class SettelementCreateComponent implements OnInit, OnDestroy {
   }
 
   onConfigChange(event: any) {
-    this.settlementConfigService
-      .getSettlementConfigDetailsById(event.value)
-      .pipe(takeUntil(this.unsubscribr$))
-      .subscribe({
-        next: (res: any) => {
-          if (
-            res &&
-            res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
-            const configDetails = res.data as any;
-            this.settlementForm.patchValue({
-              transactionFeatureCode: configDetails.transactionFeatureCode,
-              liabilityAccountId: configDetails.liabilityAccountId,
-              tcsAccountId: configDetails.tcsAccountId,
-            });
-          } else {
-            this.alertService.showCommonAlertMessage(
-              'Failed to load settlement configuration details',
-              'ERROR'
-            );
-            this.settlementForm.patchValue({
-              transactionFeatureCode: '',
-              liabilityAccountId: '',
-              tcsAccountId: '',
-            });
-            this.liabilityAccount = null;
-            this.tcsAccount = null;
-          }
-        },
-        error: () => {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load settlement configuration details',
-            'ERROR'
-          );
-          this.settlementForm.patchValue({
-            transactionFeatureCode: '',
-            liabilityAccountId: '',
-            tcsAccountId: '',
-          });
-          this.liabilityAccount = null;
-          this.tcsAccount = null;
-        },
+    // console.log(event);
+    const settlementDetails = this.settlementConfigList.find(
+      (config) => config.id === event.value
+    );
+    if (settlementDetails) {
+      this.settlementForm.patchValue({
+        transactionFeatureCode: settlementDetails.transactionFeatureCode,
+        liabilityAccountId: settlementDetails.fromGlAccountId,
+        tcsAccountId: settlementDetails.toGlAccountId,
       });
+    }
+    // const configDetails = res.data as any;
+    // this.settlementForm.patchValue({
+    //   transactionFeatureCode: configDetails.transactionFeatureCode,
+    //   liabilityAccountId: configDetails.liabilityAccountId,
+    //   tcsAccountId: configDetails.tcsAccountId,
+    // });
+    // this.settlementConfigService
+    //   .getSettlementConfigDetailsById(event.value)
+    //   .pipe(takeUntil(this.unsubscribr$))
+    //   .subscribe({
+    //     next: (res: any) => {
+    //       if (
+    //         res &&
+    //         res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
+    //       ) {
+    //         const configDetails = res.data as any;
+    //         this.settlementForm.patchValue({
+    //           transactionFeatureCode: configDetails.transactionFeatureCode,
+    //           liabilityAccountId: configDetails.liabilityAccountId,
+    //           tcsAccountId: configDetails.tcsAccountId,
+    //         });
+    //       } else {
+    //         this.alertService.showCommonAlertMessage(
+    //           'Failed to load settlement configuration details',
+    //           'ERROR'
+    //         );
+    //         this.settlementForm.patchValue({
+    //           transactionFeatureCode: '',
+    //           liabilityAccountId: '',
+    //           tcsAccountId: '',
+    //         });
+    //         this.liabilityAccount = null;
+    //         this.tcsAccount = null;
+    //       }
+    //     },
+    //     error: () => {
+    //       this.alertService.showCommonAlertMessage(
+    //         'Failed to load settlement configuration details',
+    //         'ERROR'
+    //       );
+    //       this.settlementForm.patchValue({
+    //         transactionFeatureCode: '',
+    //         liabilityAccountId: '',
+    //         tcsAccountId: '',
+    //       });
+    //       this.liabilityAccount = null;
+    //       this.tcsAccount = null;
+    //     },
+    //   });
   }
 
   private setupTransactionFeatureListener(): void {
