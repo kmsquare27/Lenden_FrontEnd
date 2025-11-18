@@ -24,7 +24,7 @@
         <th>Trx Ref.</th>
         <th>From GL</th>
         <th>To GL</th>
-        <th class="text-right">Amount</th>
+        <th class="text-center">Amount</th>
         <th>Rate Card</th>
         <th>Created Date</th>
         <th>Status</th>
@@ -34,16 +34,16 @@
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
       <tr>
         <td>{{ i + 1 }}</td>
-        <td class="min-w-[150px]">
+        <td class="min-w-[220px]">
           <span [appTruncateCopy]="request?.transactionRefNo" [truncateLength]="20"></span>
         </td>
-        <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.fromGlAccountIdStr" [truncateLength]="20"></span>
+        <td class="min-w-[280px]">
+          <span [appTruncateCopy]="request?.fromGlAccountIdStr" [truncateLength]="35"></span>
         </td>
-        <td class="min-w-[150px]">
-          <span [appTruncateCopy]="request?.toGlAccountIdStr" [truncateLength]="20"></span>
+        <td class="min-w-[280px]">
+          <span [appTruncateCopy]="request?.toGlAccountIdStr" [truncateLength]="35"></span>
         </td>
-        <td class="min-w-[150px] text-right">{{ formatNumberWithFourDecimals(request.amount)
+        <td class="min-w-[200px] text-right">{{ formatNumberWithFourDecimals(request.amount)
           }}</td>
         <td class="min-w-[180px]">
           <div class="text-center">

@@ -1,10 +1,10 @@
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DialogService } from 'primeng/dynamicdialog';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { PrefundService } from '../prefund.service';
-import { SettlementConfigRateCardDetailsComponent } from '../../transaction/settlement-configuration/settlement-config-rate-card-details/settlement-config-rate-card-details.component';
 import { ReconciliationService } from '../../reconciliation/reconciliation.service';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -22,6 +22,7 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
   rateCardSections: any[] = [];
   displayDialog: boolean = false;
   unsubscribe = new Subject<void>();
+  formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   constructor(
     public router: Router,
@@ -71,6 +72,18 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
       return { code: match[1].trim(), name: match[2].trim() };
     }
     return { code: String(str), name: '' };
+  }
+
+  getRouteTypeLabel(): string {
+    switch (this.routeType) {
+      case 'first-level':
+        return 'First Level Approval';
+      case 'second-level':
+        return 'Second Level Approval';
+      case 'all':
+      default:
+        return 'All Requests';
+    }
   }
 
   processRateCard(rateCard: string): void {
