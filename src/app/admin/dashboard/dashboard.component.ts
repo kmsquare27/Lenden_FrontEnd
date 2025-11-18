@@ -16,12 +16,12 @@ export class DashboardComponent implements OnInit {
   selectedUnit: 'K' | 'L' | 'M' | null = null;
 
   iconMapping: { [key: string]: string } = {
-    'Customer Balance': 'assets/images/dashboard/customer_balance.png',
-    'Agent Balance': 'assets/images/dashboard/agent_balance.png',
-    'Distributor Balance': 'assets/images/dashboard/distributor_balance.png',
-    'Merchant Balance': 'assets/images/dashboard/merchant_balance.png',
-    'DSR Balance': 'assets/images/dashboard/dsr_balance.png',
-    'PRA Balance': 'assets/images/dashboard/pra_balance.png',
+    'Customer Balance': '/assets/images/dashboard/customer_balance.png',
+    'Agent Balance': '/assets/images/dashboard/agent_balance.png',
+    'Distributor Balance': '/assets/images/dashboard/distributor_balance.png',
+    'Merchant Balance': '/assets/images/dashboard/merchant_balance.png',
+    'DSR Balance': '/assets/images/dashboard/dsr_balance.png',
+    'PRA Balance': '/assets/images/dashboard/pra_balance.png',
   };
 
   colorMapping: { [key: string]: string } = {
@@ -125,8 +125,7 @@ export class DashboardComponent implements OnInit {
 
   getIconPath(balanceType: string): string {
     return (
-      this.iconMapping[balanceType] ||
-      '../../../assets/images/dashboard/default.png'
+      this.iconMapping[balanceType] || '/assets/images/dashboard/default.png'
     );
   }
 
