@@ -44,6 +44,10 @@ export const USER_TYPE_LIST = [
   { value: '8', label: 'Retail Merchant' },
 ];
 
+export function getUserTypeLabel(value: string | number): string {
+  return USER_TYPE_LIST.find((type) => type.value === String(value))?.label ?? '';
+}
+
 export enum UserType {
   CUSTOMER = 1,
   MERCHANT = 2,
@@ -100,8 +104,8 @@ export const formatDate = (today: any) => {
 
 type NonNullableObject<T> = {
   [K in keyof T]: T[K] extends object
-    ? NonNullableObject<T[K]>
-    : Exclude<T[K], null | undefined>;
+  ? NonNullableObject<T[K]>
+  : Exclude<T[K], null | undefined>;
 };
 
 export function removeNullAndUndefined<T extends object>(

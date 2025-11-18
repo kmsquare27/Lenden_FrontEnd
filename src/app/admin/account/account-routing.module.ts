@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule, type Routes } from '@angular/router';
 import { UserChangePassswordComponent } from './user-change-passsword/user-change-passsword.component';
 import { UserProfileComponent } from './user-profile/user-profile.component';
 
@@ -7,12 +7,12 @@ const routes: Routes = [
   {
     path: 'me',
     component: UserProfileComponent,
-    data: { breadcrumb: 'Me' }
+    data: { breadcrumb: 'Me' },
   },
   {
     path: 'change-password',
     component: UserChangePassswordComponent,
-    data: { breadcrumb: 'Change Password' }
+    data: { breadcrumb: 'Change Password' },
   },
   {
     path: '',
@@ -24,6 +24,6 @@ const routes: Routes = [
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AccountRoutingModule { }
+export class AccountRoutingModule {}

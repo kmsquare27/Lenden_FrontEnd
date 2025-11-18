@@ -1,13 +1,56 @@
 <div class="reusable-data-table-wrapper h-full flex flex-col" [ngClass]="config.styling?.wrapperClass">
-  <p-card *ngIf="config.card?.enabled; else tableOnly" 
-    styleClass="flex flex-col flex-1" class="flex flex-col flex-1">
+  <p-card *ngIf="config.card?.enabled; else tableOnly" styleClass="flex flex-col flex-1" class="flex flex-col flex-1">
     <!-- Card Header -->
     <ng-container *ngIf="config.card?.title || config.card?.subtitle">
-      <section class="flex justify-between mb-2">
+      <section class="flex justify-between items-center mb-2">
         <div>
-          <h4 *ngIf="config.card?.title" class="font-semibold">{{ config.card?.title }}</h4>
-          <p *ngIf="config.card?.subtitle" class="text-surface-600 mt-1">{{ config.card?.subtitle }}
-          </p>
+          <h4 *ngIf="config.card?.title" class="font-semibold !mb-0">{{ config.card?.title }}</h4>
+          <p *ngIf="config.card?.subtitle" class="text-surface-600 mt-1">{{ config.card?.subtitle }}</p>
+        </div>
+
+        <div class="flex gap-2 flex-wrap">
+          <p-button
+            *ngIf="config.features?.filter"
+            [label]="config.labels?.filter || 'Filter'"
+            icon="pi pi-filter"
+            (onClick)="onFilter($event)"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+          >
+          </p-button>
+
+          <p-button
+            *ngIf="config.features?.create"
+            [label]="config.labels?.create"
+            icon="pi pi-plus"
+            (onClick)="onCreate()"
+            severity="primary"
+            size="small"
+          >
+          </p-button>
+
+          <p-button
+            *ngIf="config.features?.import"
+            [label]="config.labels?.import"
+            icon="pi pi-upload"
+            (onClick)="onImport()"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+          >
+          </p-button>
+
+          <p-button
+            *ngIf="config.features?.export"
+            [label]="config.labels?.export"
+            icon="pi pi-download"
+            (onClick)="onExport($event)"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+          >
+          </p-button>
         </div>
       </section>
     </ng-container>
@@ -28,102 +71,146 @@
       <!-- Left side buttons -->
       <div class="flex gap-2 items-center flex-wrap">
         <!-- Column Toggle -->
-        <p-multiselect *ngIf="config.features?.columnToggle" [(ngModel)]="visibleColumns"
-          [options]="allColumns" optionLabel="header" (onChange)="updateVisibleColumns()"
-          [placeholder]="'Toggle Columns'" [showToggleAll]="true" [filter]="true"
-          filterPlaceholder="Search columns" class="column-toggle-multiselect"
-          [style]="{ 'min-width': '180px' }" display="chip">
+        <p-multiselect
+          *ngIf="config.features?.columnToggle"
+          [(ngModel)]="selectedColumns"
+          [options]="allColumns"
+          optionLabel="header"
+          (onChange)="updateVisibleColumns()"
+          [placeholder]="'Toggle Columns'"
+          [showToggleAll]="true"
+          [filter]="true"
+          filterPlaceholder="Search columns"
+          class="column-toggle-multiselect"
+          [style]="{ 'min-width': '180px' }"
+          display="chip"
+          size="small"
+        >
           <ng-template #item let-column>
             <div class="flex items-center gap-2">
-              <i [class]="column.frozen ? 'pi pi-lock text-primary' : 'pi pi-lock-open text-gray-400'"
+              <i
+                [class]="column.frozen ? 'pi pi-lock text-primary' : 'pi pi-lock-open text-gray-400'"
                 *ngIf="column.freezable"
-                (click)="toggleColumnFreeze(column); $event.stopPropagation()"
+                (click)="toggleColumnFreeze(column, $event)"
                 class="cursor-pointer"
-                [title]="column.frozen ? 'Unfreeze column' : 'Freeze column'"></i>
+                [title]="column.frozen ? 'Unfreeze column' : 'Freeze column'"
+              ></i>
               <span>{{ column.header }}</span>
             </div>
           </ng-template>
         </p-multiselect>
 
         <!-- Global Search -->
-        <p-iconfield *ngIf="config.features?.globalSearch" iconPosition="left"
-          class="global-search-field">
+        <p-iconfield *ngIf="config.features?.globalSearch" iconPosition="left" class="global-search-field">
           <p-inputicon>
             <i class="pi pi-search"></i>
           </p-inputicon>
-          <input pInputText type="text" [(ngModel)]="globalFilterValue"
-            (input)="onGlobalFilter($event)" [placeholder]="config.labels?.search || 'Search...'"
-            class="w-full md:w-64" />
+          <input
+            pInputText
+            type="text"
+            [(ngModel)]="globalFilterValue"
+            (input)="onGlobalFilter($event)"
+            [placeholder]="config.labels?.search || 'Search...'"
+            class="w-full md:w-64"
+          />
         </p-iconfield>
 
-        <p-button *ngIf="config.features?.filter" [label]="config.labels?.filter || 'Filter'"
-          icon="pi pi-filter" (onClick)="onFilter($event)" severity="secondary" [outlined]="true"
-          size="small">
-        </p-button>
-
-
         <!-- Clear Filters -->
-        <p-button *ngIf="globalFilterValue" icon="pi pi-filter-slash" (onClick)="clearFilters()"
-          [text]="true" [rounded]="true" severity="secondary" size="small"
-          title="Clear all filters">
+        <p-button
+          *ngIf="globalFilterValue"
+          icon="pi pi-filter-slash"
+          (onClick)="clearFilters()"
+          [text]="true"
+          [rounded]="true"
+          severity="secondary"
+          size="small"
+          title="Clear all filters"
+        >
         </p-button>
       </div>
-
-      <!-- Right side - Search and Column Toggle -->
-      <div class="flex gap-2 flex-wrap">
-        <p-button *ngIf="config.features?.create" [label]="config.labels?.create" icon="pi pi-plus"
-          (onClick)="onCreate()" severity="primary" size="small">
-        </p-button>
-
-        <p-button *ngIf="config.features?.import" [label]="config.labels?.import"
-          icon="pi pi-upload" (onClick)="onImport()" severity="secondary" [outlined]="true"
-          size="small">
-        </p-button>
-
-        <p-button *ngIf="config.features?.export" [label]="config.labels?.export"
-          icon="pi pi-download" (onClick)="onExport($event)" severity="secondary" [outlined]="true"
-          size="small">
-        </p-button>
+      <!-- Active / Applied Filters Chips -->
+      <div class="flex items-center flex-wrap gap-2" *ngIf="!loading && displayFilters.length > 0">
+        <p-chip
+          *ngFor="let f of displayFilters; trackBy: trackByFilterKey"
+          [label]="formatFilter(f)"
+          removable
+          (onRemove)="onRemoveFilter(f.key)"
+          styleClass="text-sm"
+        >
+        </p-chip>
+        <p-button
+          label="Clear All"
+          icon="pi pi-times"
+          (onClick)="onClearAllFilters()"
+          [text]="true"
+          severity="secondary"
+          size="small"
+        ></p-button>
       </div>
     </div>
 
     <!-- Table -->
-    <p-table #dt [value]="loading ? [] : data" [columns]="visibleColumns"
-      [dataKey]="config.dataKey" [lazy]="config.lazy || false" [loading]="loading"
-      [showLoader]="false" [paginator]="showPagination" [rows]="config.pagination?.rows"
+    <p-table
+      #dt
+      [value]="loading ? [] : data"
+      [columns]="visibleColumns"
+      [dataKey]="config.dataKey"
+      [lazy]="config.lazy || false"
+      [lazyLoadOnInit]="false"
+      [loading]="loading"
+      [showLoader]="false"
+      [paginator]="showPagination"
+      [rows]="config.pagination?.rows"
       [totalRecords]="config.lazy ? totalRecords : data.length"
       [rowsPerPageOptions]="config.pagination?.rowsPerPageOptions"
       [showCurrentPageReport]="config.pagination?.showCurrentPageReport"
       [currentPageReportTemplate]="config.pagination?.currentPageReportTemplate || ''"
-      [globalFilterFields]="config.globalFilterFields" [scrollable]="true" [scrollHeight]="'flex'"
+      [globalFilterFields]="config.globalFilterFields"
+      [scrollable]="true"
+      [scrollHeight]="'flex'"
       [resizableColumns]="config.features?.columnResize"
-      [reorderableColumns]="config.features?.columnReorder" [rowHover]="config.features?.rowHover"
-      [stripedRows]="config.features?.stripedRows" [showGridlines]="config.features?.gridLines"
-      [(selection)]="selection" (selectionChange)="onSelectionChange($event)"
-      (onLazyLoad)="onLazyLoad($event)" [lazyLoadOnInit]="false" [(first)]="first"
+      [reorderableColumns]="config.features?.columnReorder"
+      [rowHover]="config.features?.rowHover"
+      [stripedRows]="config.features?.stripedRows"
+      [showGridlines]="config.features?.gridLines"
+      [(selection)]="selection"
+      (selectionChange)="onSelectionChange($event)"
+      (onLazyLoad)="onLazyLoad($event)"
+      [(first)]="first"
       [stateKey]="config.features?.statePersistence ? config.tableId : undefined"
-      stateStorage="local" [tableStyle]="{ 'min-width': '100%' }"
-      [size]="config.styling?.size || undefined" class="{{config.styling?.tableClass}}"
-      [responsiveLayout]="config.styling?.responsiveLayout || 'scroll'">
-
+      stateStorage="local"
+      [tableStyle]="{ 'min-width': '100%' }"
+      [size]="config.styling?.size || undefined"
+      class="{{ config.styling?.tableClass }}"
+      [responsiveLayout]="config.styling?.responsiveLayout || 'scroll'"
+    >
       <!-- Header Template -->
       <ng-template #header let-columns>
         <tr *ngIf="!isEmptyState">
           <!-- Selection Column -->
-          <th *ngIf="config.features?.rowSelection && isMultipleSelection" style="width: 3rem;"
-            class="text-center">
+          <th *ngIf="config.features?.rowSelection && isMultipleSelection" style="width: 3rem" class="text-center">
             <p-tableHeaderCheckbox />
           </th>
 
           <!-- Data Columns -->
-          <th *ngFor="let col of columns; trackBy: trackByColumnField" [pSortableColumn]="col.sortable ? col.field : null"
-            [ngStyle]="{ 'width': col.width, 'min-width': col.minWidth }"
-            [ngClass]="col.headerClass" class="table-header-cell whitespace-nowrap">
+          <th
+            *ngFor="let col of columns; trackBy: trackByColumnField"
+            [pSortableColumn]="col.sortable ? col.field : null"
+            pFrozenColumn
+            [frozen]="col.frozen"
+            [alignFrozen]="col.alignFrozen || 'right'"
+            [ngStyle]="{ width: col.width, 'min-width': col.minWidth }"
+            [ngClass]="col.headerClass"
+            class="table-header-cell whitespace-nowrap"
+          >
             <div class="flex items-center gap-2">
               <!-- Freeze Icon -->
-              <i *ngIf="col.freezable && col.frozen"
-                class="pi pi-lock text-primary cursor-pointer" (click)="toggleColumnFreeze(col)"
-                title="Click to unfreeze"></i>
+              <i
+                *ngIf="col.frozen"
+                class="pi pi-lock text-primary cursor-pointer"
+                (click)="toggleColumnFreeze(col)"
+                title="Click to unfreeze"
+              ></i>
 
               <!-- Column Label -->
               <span class="flex-1">{{ col.header }}</span>
@@ -132,16 +219,27 @@
               <p-sortIcon *ngIf="col.sortable" [field]="col.field" />
 
               <!-- Filter Icon/Menu -->
-              <p-columnFilter *ngIf="col.filterable" [type]="col.filterType" [field]="col.field"
-                [display]="col.showFilterMenu ? 'menu' : 'row'" [showMenu]="col.showFilterMenu"
-                [matchMode]="col.filterMatchMode" class="ml-auto">
+              <p-columnFilter
+                *ngIf="col.filterable"
+                [type]="col.filterType"
+                [field]="col.field"
+                [display]="col.showFilterMenu ? 'menu' : 'row'"
+                [showMenu]="col.showFilterMenu"
+                [matchMode]="col.filterMatchMode"
+                class="ml-auto"
+              >
               </p-columnFilter>
             </div>
           </th>
 
           <!-- Actions Column -->
-          <th *ngIf="config.actions && config.actions.length > 0"
-            class="text-center whitespace-nowrap min-w-20">
+          <th
+            *ngIf="config.actions && config.actions.length > 0"
+            class="text-center whitespace-nowrap min-w-20"
+            pFrozenColumn
+            [frozen]="config.features?.frozenActionColumn || false"
+            [alignFrozen]="config.features?.alignFrozenActionColumn || 'right'"
+          >
             Actions
           </th>
         </tr>
@@ -153,16 +251,33 @@
 
           <!-- Filter Inputs -->
           <th *ngFor="let col of columns; trackBy: trackByColumnField">
-            <p-columnFilter *ngIf="col.filterable && !col.showFilterMenu" [type]="col.filterType"
-              [field]="col.field" display="row" [matchMode]="col.filterMatchMode || 'contains'">
+            <p-columnFilter
+              *ngIf="col.filterable && !col.showFilterMenu"
+              [type]="col.filterType"
+              [field]="col.field"
+              display="row"
+              [matchMode]="col.filterMatchMode || 'contains'"
+            >
               <ng-template #filter let-value let-filter="filterCallback">
-                <input *ngIf="col.filterType === 'text'" pInputText type="text" [value]="value"
+                <input
+                  *ngIf="col.filterType === 'text'"
+                  pInputText
+                  type="text"
+                  [value]="value"
                   (input)="filter($any($event.target).value)"
-                  placeholder="Search {{ col.header }}" class="w-full p-inputtext-sm" />
+                  placeholder="Search {{ col.header }}"
+                  class="w-full p-inputtext-sm"
+                />
 
-                <input *ngIf="col.filterType === 'numeric'" pInputText type="number"
-                  [value]="value" (input)="filter($any($event.target).value)"
-                  [placeholder]="'Filter ' + col.header" class="w-full p-inputtext-sm" />
+                <input
+                  *ngIf="col.filterType === 'numeric'"
+                  pInputText
+                  type="number"
+                  [value]="value"
+                  (input)="filter($any($event.target).value)"
+                  [placeholder]="'Filter ' + col.header"
+                  class="w-full p-inputtext-sm"
+                />
               </ng-template>
             </p-columnFilter>
           </th>
@@ -174,9 +289,13 @@
 
       <!-- Body Template -->
       <ng-template #body let-rowData let-columns="columns" let-rowIndex="rowIndex">
-        <tr [pSelectableRow]="rowData" [pSelectableRowIndex]="rowIndex"
-          (click)="onRowClick(rowData)" [ngStyle]="{ 'cursor': rowCursor }" class="table-row">
-
+        <tr
+          [pSelectableRow]="rowData"
+          [pSelectableRowIndex]="rowIndex"
+          (click)="onRowClick(rowData)"
+          [ngStyle]="{ cursor: rowCursor }"
+          class="table-row"
+        >
           <!-- Selection Column -->
           <td *ngIf="config.features?.rowSelection && isMultipleSelection" class="text-center">
             <p-tableCheckbox [value]="rowData" />
@@ -187,90 +306,138 @@
           </td>
 
           <!-- Data Columns -->
-          <td *ngFor="let col of columns; trackBy: trackByColumnField" [ngClass]="col.bodyClass" class="table-body-cell">
-
+          <td
+            *ngFor="let col of columns; trackBy: trackByColumnField"
+            [ngClass]="col.bodyClass"
+            class="table-body-cell"
+            pFrozenColumn
+            [frozen]="col.frozen"
+            [alignFrozen]="col.alignFrozen || 'left'"
+          >
             <!-- Custom Template -->
             <ng-container *ngIf="hasCustomTemplate(col)">
               <ng-container
-                *ngTemplateOutlet="getCustomTemplate(col); context: { $implicit: rowData, field: col.field, column: col }">
+                *ngTemplateOutlet="
+                  getCustomTemplate(col);
+                  context: { $implicit: rowData, field: col.field, column: col }
+                "
+              >
               </ng-container>
             </ng-container>
 
             <!-- Truncate + Copy -->
             <ng-container *ngIf="!hasCustomTemplate(col) && col.truncate && col.copyable">
-              <span [appTruncateCopy]="rowData[col.field]" 
-                    [truncateLength]="col.truncateLength || 30"
-                    (click)="$event.stopPropagation()">
+              <span
+                [appTruncateCopy]="rowData[col.field]"
+                [truncateLength]="col.truncateLength || 30"
+                (click)="$event.stopPropagation()"
+              >
               </span>
             </ng-container>
 
             <!-- Truncate Only (with tooltip) -->
             <ng-container *ngIf="!hasCustomTemplate(col) && col.truncate && !col.copyable">
-              <app-tooltip-text [text]="rowData[col.field]" 
-                                [maxLength]="col.truncateLength || 30"
-                                [tooltipPosition]="col.tooltipPosition || 'top'">
+              <app-tooltip-text
+                [text]="rowData[col.field]"
+                [maxLength]="col.truncateLength || 30"
+                [tooltipPosition]="col.tooltipPosition || 'top'"
+              >
               </app-tooltip-text>
             </ng-container>
 
             <!-- Copy Only (no truncation) -->
             <ng-container *ngIf="!hasCustomTemplate(col) && !col.truncate && col.copyable">
-              <span [appTruncateCopy]="rowData[col.field]" 
-                    [truncateLength]="999999"
-                    (click)="$event.stopPropagation()">
+              <span [appTruncateCopy]="rowData[col.field]" [truncateLength]="999999" (click)="$event.stopPropagation()">
               </span>
             </ng-container>
 
             <!-- Badge Type -->
-            <p-tag *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'badge'"
-              [value]="rowData[col.field]" [icon]="getBadgeIcon(rowData, col)"
-              [rounded]="col.badgeRounded" [severity]="getBadgeSeverity(rowData, col)">
+            <p-tag
+              *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'badge'"
+              [value]="rowData[col.field]"
+              [icon]="getBadgeIcon(rowData, col)"
+              [rounded]="col.badgeRounded"
+              [severity]="getBadgeSeverity(rowData, col)"
+            >
             </p-tag>
 
             <!-- Boolean Type -->
-            <i *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'boolean'"
-              [class]="rowData[col.field] ? 'pi pi-check-circle text-green-500' : 'pi pi-times-circle text-red-500'">
+            <i
+              *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'boolean'"
+              [class]="rowData[col.field] ? 'pi pi-check-circle text-green-500' : 'pi pi-times-circle text-red-500'"
+            >
             </i>
 
-              <!-- Date/Time Types -->
-              <ng-container *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'date'">
-                <app-date-time-display
-                  [date]="rowData[col.field]"
-                  [dateFormat]="col.dateFormat || 'MMM d, y'"
-                  [timeFormat]="col.timeFormat || 'h:mm a'"
-                  [timezone]="col.timezone || 'Asia/Dhaka'"
-                  [displayMode]="col.dateDisplayMode || 'date-time'">
-                </app-date-time-display>
-              </ng-container>
+            <!-- Date/Time Types -->
+            <ng-container *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'date'">
+              <app-date-time-display
+                [date]="rowData[col.field]"
+                [dateFormat]="col.dateFormat || 'MMM d, y'"
+                [timeFormat]="col.timeFormat || 'h:mm a'"
+                [timezone]="col.timezone || 'Asia/Dhaka'"
+                [displayMode]="col.dateDisplayMode || 'date-time'"
+              >
+              </app-date-time-display>
+            </ng-container>
 
-              <!-- Long Text (Remarks) Type -->
-              <ng-container *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'long-text'">
-                <app-remarks-display
-                  [remarks]="rowData[col.field]"
-                  [icon]="col.remarksIcon"
-                  [buttonClass]="col.remarksButtonClass"
-                  [panelClass]="col.remarksPanelClass"
-                  [emptyText]="col.remarksEmptyText || '--'">
-                </app-remarks-display>
-              </ng-container>
+            <!-- Long Text (Remarks) Type -->
+            <ng-container
+              *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType === 'long-text'"
+            >
+              <app-remarks-display
+                [remarks]="rowData[col.field]"
+                [icon]="col.remarksIcon"
+                [buttonConfig]="col.remarksButtonConfig"
+                [buttonLabel]="col.remarksButtonLabel"
+                [showEllipsis]="col.remarksShowEllipsis"
+                [threshold]="col.remarksThreshold"
+                [panelClass]="col.remarksPanelClass"
+                [emptyText]="col.remarksEmptyText || '--'"
+                [popoverTitle]="col.remarksPopoverTitle"
+              >
+              </app-remarks-display>
+            </ng-container>
 
-              <!-- Default/Other Types -->
-              <span
-                *ngIf="!hasCustomTemplate(col) && !col.truncate && !col.copyable && col.dataType !== 'badge' && col.dataType !== 'boolean' && col.dataType !== 'date' && col.dataType !== 'long-text'">
-                {{ getFormattedValue(rowData, col) }}
-              </span>
-            </td>
-            <!-- Actions Column -->
-          <td *ngIf="config.actions && config.actions.length > 0" class="text-center">
+            <!-- Default/Other Types -->
+            <span
+              *ngIf="
+                !hasCustomTemplate(col) &&
+                !col.truncate &&
+                !col.copyable &&
+                col.dataType !== 'badge' &&
+                col.dataType !== 'boolean' &&
+                col.dataType !== 'date' &&
+                col.dataType !== 'long-text'
+              "
+            >
+              {{ getFormattedValue(rowData, col) }}
+            </span>
+          </td>
+          <!-- Actions Column -->
+          <td
+            *ngIf="config.actions && config.actions.length > 0"
+            class="text-center"
+            pFrozenColumn
+            [frozen]="config.features?.frozenActionColumn || false"
+            [alignFrozen]="config.features?.alignFrozenActionColumn || 'left'"
+          >
             <div class="flex items-center justify-center gap-1">
               <ng-container *ngFor="let action of config.actions; trackBy: trackByActionId">
-                <p-button *ngIf="isActionVisible(action, rowData)" [icon]="action.icon"
+                <p-button
+                  *ngIf="isActionVisible(action, rowData)"
+                  [icon]="action.icon"
                   [label]="action.showLabel ? action.label : undefined"
                   [severity]="action.severity || 'secondary'"
-                  [outlined]="action.variant === 'outlined'" [text]="action.variant === 'text'"
-                  [raised]="action.variant === 'raised'" [rounded]="!action.showLabel"
+                  [outlined]="action.variant === 'outlined'"
+                  [text]="action.variant === 'text'"
+                  [raised]="action.variant === 'raised'"
+                  [rounded]="!action.showLabel"
                   [disabled]="isActionDisabled(action, rowData)"
-                  (onClick)="onAction(action, rowData)" [title]="action.label"
-                  [ngClass]="action.class" size="small">
+                  (onClick)="onAction(action, rowData)"
+                  [title]="action.label"
+                  [ngClass]="action.class"
+                  size="small"
+                >
                 </p-button>
               </ng-container>
             </div>
@@ -287,7 +454,8 @@
               [isEmpty]="isEmptyState"
               [emptyIcon]="config.emptyState?.icon || 'pi pi-inbox'"
               [emptyTitle]="config.emptyState?.title || config.emptyMessage || 'No records found.'"
-              [emptyMessage]="config.emptyState?.message || 'Try adjusting your search or filter criteria'">
+              [emptyMessage]="config.emptyState?.message || 'Try adjusting your search or filter criteria'"
+            >
             </app-empty-state>
           </td>
         </tr>

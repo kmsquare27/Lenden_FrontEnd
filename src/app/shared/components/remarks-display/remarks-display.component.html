@@ -1,0 +1,44 @@
+<ng-container *ngIf="remarks; else noRemarks">
+  <ng-container *ngIf="!isLong; else longContent">
+    <span class="whitespace-normal break-words">{{ remarks }}</span>
+  </ng-container>
+  <ng-template #longContent>
+    <span class="flex items-center gap-2">
+      <span class="whitespace-normal break-words">
+        {{ truncatedRemarks }} <ng-container *ngIf="showEllipsis">...</ng-container>
+      </span>
+      <p-button
+        [label]="buttonLabel"
+        [icon]="icon"
+        [styleClass]="buttonConfig.styleClass"
+        [link]="buttonConfig.link"
+        [variant]="buttonConfig.variant"
+        [severity]="buttonConfig.severity"
+        (onClick)="remarksPopover.toggle($event); $event.stopPropagation()"
+      >
+      </p-button>
+    </span>
+  </ng-template>
+</ng-container>
+<ng-template #noRemarks>
+  <span class="text-muted">{{ emptyText }}</span>
+</ng-template>
+
+<p-popover #remarksPopover appendTo="body" [dismissable]="true">
+  <div class="flex justify-between items-center pb-2 mb-2" [class.border-b]="popoverTitle">
+    <span class="font-medium text-sm" *ngIf="popoverTitle">{{ popoverTitle }}</span>
+    <p-button
+      icon="pi pi-times"
+      [rounded]="true"
+      severity="danger"
+      [text]="true"
+      size="small"
+      (click)="remarksPopover.hide()"
+      [attr.aria-label]="remarksPopover.ariaCloseLabel"
+    />
+  </div>
+
+  <div [class]="panelClass">
+    {{ remarks }}
+  </div>
+</p-popover>

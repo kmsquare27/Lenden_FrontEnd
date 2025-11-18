@@ -13,7 +13,7 @@
                         
                         <!-- Text -->
                         <p-iconfield *ngIf="field.type === 'text'">
-                            <input pInputText size="small"
+                            <input pInputText pSize="small"
                                 [placeholder]="field.placeholder || field.label"
                                 [(ngModel)]="model[field.key]"
                                 [attr.maxlength]="getMaxLength(field) || null"
@@ -29,7 +29,7 @@
         
                         <!-- Boolean (InputSwitch) -->
                         <div *ngIf="field.type === 'boolean'" class="flex items-center gap-2">
-                            <p-inputSwitch [(ngModel)]="model[field.key]"></p-inputSwitch>
+                            <p-inputSwitch [(ngModel)]="model[field.key]" ></p-inputSwitch>
                             <span>{{ field.placeholder || field.label }}</span>
                         </div>
         

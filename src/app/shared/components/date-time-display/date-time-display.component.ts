@@ -27,7 +27,7 @@ import { formatDistance } from 'date-fns';
       <!-- Date-time mode (default): display both date and time -->
       <ng-container *ngIf="displayMode === 'date-time'">
         <span class="date-text">{{ date | date : dateFormat : timezone }}</span>
-        <small class="text-muted d-block time-text">{{ date | date : timeFormat : timezone }}</small>
+        <small class="text-surface-500 d-block time-text">{{ date | date : timeFormat : timezone }}</small>
       </ng-container>
     </div>
   </ng-container>

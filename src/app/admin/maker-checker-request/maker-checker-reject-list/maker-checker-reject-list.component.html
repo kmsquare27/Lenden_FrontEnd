@@ -1,126 +1,21 @@
-<div class="card">
-  <section class="flex justify-between mb-2">
-    <div class="text-xl">
-      <h3>All Rejected Actions</h3>
-    </div>
-    <p-button label="Filter" icon="pi pi-filter" [outlined]="true"
-      (onClick)="op.toggle($event)"></p-button>
-  </section>
+<!-- Reusable Data Table -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="requestList"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  [appliedFilters]="appliedFilters"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
 
-  <p-table [value]="requestList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-        <th class="min-w-[180px]">Feature Name</th>
-        <th class="min-w-[180px]">Created By (Username)</th>
-        <th class="min-w-[180px]">Created By (Full Name)</th>
-        <th class="min-w-[180px]">Rejected By</th>
-        <th class="min-w-[120px]">Remarks</th>
-        <th class="min-w-[180px]">Created At</th>
-        <th class="min-w-[80px] text-center">Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-request>
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td>{{ request.featureCode }}</td>
-        <td>{{ request.createdBy }}</td>
-        <td>{{ request.createdByName || 'N/A' }}</td>
-        <td>{{ request.updatedBy }}</td>
-        <td>
-          {{ request.remarks | slice: 0:20}}
-          <span *ngIf="request.remarks.length > 20">...</span>
-          <span>
-            <p-button *ngIf="request.remarks.length > 20" icon="pi pi-arrow-up-right"
-              [rounded]="true" [text]="true" severity="secondary"
-              (onClick)="show(request?.remarksDetails)"></p-button>
-          </span>
-          <p-toast></p-toast>
-        </td>
-        <td>
-          {{ request.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">
-            {{ request.createdDate | date : "h:mm a" : "Asia/Dhaka" }}
-          </small>
-        </td>
-        <td>
-          <div class="btn-wrapper">
-            <p-button icon="pi pi-eye" [rounded]="true" [text]="true" [raised]="true"
-              severity="secondary" pTooltip="View Details" tooltipPosition="top"
-              (onClick)="showDetails(request)"></p-button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="paginatorleft"> </ng-template>
-    <ng-template pTemplate="paginatorright"> </ng-template>
-    <tr>
-      <td>{{ totalSize }}</td>
-    </tr>
-  </p-table>
-</div>
-
-<p-popover #op [style]="{ width: '450px' }">
-  <ng-template pTemplate="content">
-    <div class="p-fluid p-formgrid grid gap-4 p-3">
-      <div class="flex flex-col">
-        <label htmlFor="featureCode">Feature Name</label>
-        <input pInputText placeholder="Feature Name" id="featureCode" type="text" pSize="small"
-          [(ngModel)]="queryModel.featureCode"
-          (ngModelChange)="queryModel.featureCode = $event.trim()" />
-      </div>
-      <div class="flex flex-col">
-        <label htmlFor="createdBy">Created By</label>
-        <input pInputText placeholder="Created By" id="createdBy" type="text" pSize="small"
-          [(ngModel)]="queryModel.createdBy"
-          (ngModelChange)="queryModel.createdBy = $event.trim()" />
-      </div>
-
-      <div class="flex gap-2 items-center w-full">
-        <div class="flex flex-col">
-          <label htmlFor="fromDate">From Date</label>
-          <p-datepicker [showIcon]="true" [iconDisplay]="'input'" size="small"
-            [(ngModel)]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
-            <ng-template pTemplate="footer">
-              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
-            </ng-template>
-          </p-datepicker>
-        </div>
-        <div class="flex flex-col">
-          <label htmlFor="toDate">To Date</label>
-          <p-datepicker [showIcon]="true" [iconDisplay]="'input'" size="small"
-            [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate" [minDate]="minToDate">
-            <ng-template pTemplate="footer">
-              <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
-            </ng-template>
-          </p-datepicker>
-        </div>
-      </div>
-      <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-        <p-button label="Reset" [outlined]="true" severity="secondary" size="small"
-          (onClick)="onReset(op, $event)"></p-button>
-        <p-button label="Apply" severity="primary" styleClass="ml-2" size="small"
-          (onClick)="onFilter(op, $event)"></p-button>
-      </div>
-    </div>
-  </ng-template>
-</p-popover>
-
-<!-- <p-confirmDialog></p-confirmDialog> -->
-
-<ng-template #calendarFooter>
-  <div class="border-top p-2 flex flex-wrap gap-2 items-center">
-    <p-button label="Today" [outlined]="true" size="small"
-      (onClick)="setDays(0)"></p-button>
-    <p-button label="Last 7 days" [outlined]="true" size="small"
-      (onClick)="setDays(6)"></p-button>
-    <p-button label="Last 30 days" [outlined]="true" size="small"
-      (onClick)="setDays(31)"></p-button>
-    <p-button label="Clear" [text]="true" severity="danger" size="small"
-      (onClick)="resetCalenders()"></p-button>
-  </div>
-</ng-template>
+<!-- Advanced Filter Popover -->
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Rejected Actions'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [dateFormat]="'YYYY-MM-DD'"
+  (apply)="onAdvancedFilterApply($event)"
+  (reset)="onAdvancedFilterReset()"
+></app-advanced-filter>

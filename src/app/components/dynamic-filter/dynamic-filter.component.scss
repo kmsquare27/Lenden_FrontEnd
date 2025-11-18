@@ -1,0 +1,26 @@
+// Dynamic Filter Component Styles - PrimeNG
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+:host ::ng-deep {
+  .p-dropdown,
+  .p-calendar,
+  .p-inputtext {
+    width: 100%;
+  }
+
+  .p-calendar .p-inputtext {
+    width: 100%;
+  }
+
+  .text-red-500 {
+    color: #ef4444;
+  }
+
+  .text-muted {
+    color: #6c757d;
+  }
+}

@@ -1,25 +1,26 @@
 import { Component, OnInit } from '@angular/core';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { ReconciliationService } from '../reconciliation.service';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { Router } from '@angular/router';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { isAfter, format } from 'date-fns';
+import { DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { forkJoin, catchError, of, shareReplay } from 'rxjs';
-import { SettlementList } from './settlement-response.interface';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
-import { DialogService } from 'primeng/dynamicdialog';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+import { ReconciliationService } from '../reconciliation.service';
 import { SettlementRateCardDetailsComponent } from './settlement-rate-card-details/settlement-rate-card-details.component';
+import { SettlementList } from './settlement-response.interface';
 import { SettlementConfigurationService } from '../../transaction/settlement-configuration/settlement-configuration.service';
-import { isAfter, format } from 'date-fns';
 
 @Component({
-    selector: 'app-settlement',
-    templateUrl: './settlement.component.html',
-    styleUrls: ['./settlement.component.scss'],
-    providers: [DialogService],
-    standalone: false
+  selector: 'app-settlement',
+  templateUrl: './settlement.component.html',
+  styleUrls: ['./settlement.component.scss'],
+  providers: [DialogService],
+  standalone: false,
 })
 export class SettlementComponent implements OnInit {
   queryModel = {
@@ -65,7 +66,9 @@ export class SettlementComponent implements OnInit {
     public dialogService: DialogService
   ) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.loadInitialData();
+  }
 
   protected loadData(event: TableLazyLoadEvent): void {
     if (!this.isInitialized) {
@@ -83,16 +86,14 @@ export class SettlementComponent implements OnInit {
     this.isLoading = true;
 
     forkJoin({
-      features: this.reconciliationService
-        .getFeatureCodeDropDown()
-        .pipe(shareReplay({ bufferSize: 1, refCount: true }),
-        catchError(() => of({ data: [] }))),
-      glAccounts: this.reconciliationService
-        .getAllGlAccounts()
-        .pipe(catchError(() => of({ data: [] }))),
+      features: this.reconciliationService.getFeatureCodeDropDown().pipe(
+        shareReplay({ bufferSize: 1, refCount: true }),
+        catchError(() => of({ data: [] }))
+      ),
+      glAccounts: this.reconciliationService.getAllGlAccounts().pipe(catchError(() => of({ data: [] }))),
       list: this.settlementConfigurationService
         .getSettlementList(this.queryModel)
-        .pipe(catchError(() => of({ responseCode: 'ERROR', data: {} })))
+        .pipe(catchError(() => of({ responseCode: 'ERROR', data: {} }))),
     }).subscribe({
       next: (response: any) => {
         this.transactionFeatures = response.features.data;
@@ -105,10 +106,7 @@ export class SettlementComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.alertService.showCommonAlertMessage(
-          'Failed to load initial data',
-          'ERROR'
-        );
+        this.alertService.showCommonAlertMessage('Failed to load initial data', 'ERROR');
       },
     });
   }
@@ -116,18 +114,13 @@ export class SettlementComponent implements OnInit {
   protected getList(): void {
     this.isLoading = true;
 
-    this.settlementConfigurationService
-      .getSettlementList(this.queryModel)
-      .subscribe({
-        next: (res: any) => this.processListResponse(res),
-        error: () => {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load settlements',
-            'ERROR'
-          );
-          this.isLoading = false;
-        },
-      });
+    this.settlementConfigurationService.getSettlementList(this.queryModel).subscribe({
+      next: (res: any) => this.processListResponse(res),
+      error: () => {
+        this.alertService.showCommonAlertMessage('Failed to load settlements', 'ERROR');
+        this.isLoading = false;
+      },
+    });
   }
 
   private processListResponse(res: any): void {
@@ -136,14 +129,10 @@ export class SettlementComponent implements OnInit {
       this.queryModel.pageSize = res.data.pageSize;
       this.totalSize = res.data.totalItems;
       this.settlementList = [...res.data.data];
-      this.settlementConfigurationService
-      .mapAccountsNames(this.settlementList, this.glAccounts);
+      this.settlementConfigurationService.mapAccountsNames(this.settlementList, this.glAccounts);
     } else {
       this.settlementList = [];
-      this.alertService.showCommonAlertMessage(
-        res.responseMessage || 'Failed to load settlements',
-        'ERROR'
-      );
+      this.alertService.showCommonAlertMessage(res.responseMessage || 'Failed to load settlements', 'ERROR');
     }
     this.isLoading = false;
   }
@@ -189,9 +178,7 @@ export class SettlementComponent implements OnInit {
 
   protected getTransactionFeatureDescription(featureCode: string | undefined): string {
     if (!featureCode) return '';
-    const feature = this.transactionFeatures.find(
-      (f) => f.transactionFeatureCode === featureCode
-    );
+    const feature = this.transactionFeatures.find((f) => f.transactionFeatureCode === featureCode);
     return feature?.transactionFeatureDescription || featureCode || '';
   }
 
@@ -203,15 +190,13 @@ export class SettlementComponent implements OnInit {
 
         if (parsedRateCard.debitFromLiabilityAccount) {
           const liabilityGLAccount = this.glAccounts.find(
-            acc => acc.id === +parsedRateCard.debitFromLiabilityAccount.account
+            (acc) => acc.id === +parsedRateCard.debitFromLiabilityAccount.account
           );
           parsedRateCard.debitFromLiabilityAccount.accountName = liabilityGLAccount?.name || '-';
         }
 
         if (parsedRateCard.creditToTCSAccount) {
-          const tcsGLAccount = this.glAccounts.find(
-            acc => acc.id === +parsedRateCard.creditToTCSAccount.account
-          );
+          const tcsGLAccount = this.glAccounts.find((acc) => acc.id === +parsedRateCard.creditToTCSAccount.account);
           parsedRateCard.creditToTCSAccount.accountName = tcsGLAccount?.name || '-';
         }
 
@@ -221,7 +206,7 @@ export class SettlementComponent implements OnInit {
           width: '50%',
           data: { rateCard: this.formattedRateCard },
           baseZIndex: 10000,
-          contentStyle: { "max-height": "500px", "overflow": "auto" }
+          contentStyle: { 'max-height': '500px', overflow: 'auto' },
         });
       }
     } catch (error) {

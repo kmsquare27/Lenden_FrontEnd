@@ -1,11 +1,24 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, TemplateRef, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ViewChild,
+  OnInit,
+  TemplateRef,
+  ViewEncapsulation,
+  ChangeDetectionStrategy,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import { Table } from 'primeng/table';
-import { 
-  DataTableConfig, 
-  DataTableColumn, 
+
+import {
+  DataTableConfig,
+  DataTableColumn,
   DataTableAction,
   DataTableEvent,
-  DataTableLazyLoadEvent 
+  DataTableLazyLoadEvent,
 } from '../../models/data-table-config.model';
 
 @Component({
@@ -14,9 +27,9 @@ import {
   styleUrls: ['./reusable-data-table.component.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
-export class ReusableDataTableComponent implements OnInit {
+export class ReusableDataTableComponent implements OnInit, OnChanges {
   @ViewChild('dt') table!: Table;
 
   /** Table configuration */
@@ -40,10 +53,15 @@ export class ReusableDataTableComponent implements OnInit {
 
   /** Event emitter for all table events */
   @Output() tableEvent = new EventEmitter<DataTableEvent>();
+  /** Active filters derived internally from table filters & global search */
+  activeFilters: { key: string; label: string; value: any }[] = [];
+  /** Backwards-compatible external filters input (optional). If provided, overrides internal chips. */
+  @Input() appliedFilters?: { key: string; label?: string; value: any }[];
 
   // Internal state
   visibleColumns: DataTableColumn[] = [];
   allColumns: DataTableColumn[] = [];
+  selectedColumns: DataTableColumn[] = []; // For column toggle multiselect
   globalFilterValue: string = '';
   first: number = 0;
 
@@ -61,50 +79,51 @@ export class ReusableDataTableComponent implements OnInit {
     this._formattedValueCache.clear();
   }
 
+  // (filter chip helpers injected later after core table methods)
+
   // Default configuration values
   private defaultConfig: Partial<DataTableConfig> = {
     features: {
       pagination: true,
-      globalSearch: true,
+      globalSearch: false,
       rowSelection: false,
       selectionMode: 'multiple',
       clickableRows: false,
-      columnReorder: true,
-      columnResize: true,
-      columnToggle: true,
+      columnReorder: false,
+      columnResize: false,
+      columnToggle: false,
       statePersistence: false,
-      export: true,
+      export: false,
       import: false,
       filter: false,
       create: false,
-      stripedRows: true,
+      stripedRows: false,
       gridLines: false,
       rowHover: true,
     },
     pagination: {
       rows: 10,
-      rowsPerPageOptions: [10, 20, 30, 50, 100],
+      rowsPerPageOptions: [10, 20, 50, 100],
       showCurrentPageReport: true,
       cursorPagination: false,
-      currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries'
+      currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries',
     },
     labels: {
       create: 'Create',
       export: 'Export',
       import: 'Import',
       filter: 'Filter',
-      search: 'Search...'
+      search: 'Search...',
     },
     styling: {
       height: 'h-[calc(100vh-100px)]',
       size: null,
       tableClass: '"md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]',
       wrapperClass: '',
-      // Default responsive layout for p-table
-      responsiveLayout: 'scroll'
+      responsiveLayout: 'scroll',
     },
     dataKey: 'id',
-    emptyMessage: 'No records found.'
+    emptyMessage: 'No records found.',
   };
 
   ngOnInit(): void {
@@ -118,11 +137,17 @@ export class ReusableDataTableComponent implements OnInit {
     return (!this.data || this.data.length === 0) && (!this.config.lazy || this.totalRecords === 0);
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['data'] && !this.loading) {
+      this.refreshActiveFilters();
+    }
+  }
+
   /** Calculate colspan for empty message row */
   get emptyColspan(): number {
-    return this.visibleColumns.length + 
-           (this.config.features?.rowSelection ? 1 : 0) + 
-           (this.config.actions?.length || 0);
+    return (
+      this.visibleColumns.length + (this.config.features?.rowSelection ? 1 : 0) + (this.config.actions?.length || 0)
+    );
   }
 
   /** Get table selection mode */
@@ -168,14 +193,14 @@ export class ReusableDataTableComponent implements OnInit {
       features: { ...this.defaultConfig.features, ...this.config.features },
       pagination: { ...this.defaultConfig.pagination, ...this.config.pagination },
       labels: { ...this.defaultConfig.labels, ...this.config.labels },
-      styling: { ...this.defaultConfig.styling, ...this.config.styling }
+      styling: { ...this.defaultConfig.styling, ...this.config.styling },
     };
 
     // Set global filter fields if not provided
     if (!this.config.globalFilterFields) {
       this.config.globalFilterFields = this.config.columns
-        .filter(col => col.filterable !== false)
-        .map(col => col.field);
+        .filter((col) => col.filterable !== false)
+        .map((col) => col.field);
     }
   }
 
@@ -183,7 +208,9 @@ export class ReusableDataTableComponent implements OnInit {
    * Initialize columns with default values
    */
   private initializeColumns(): void {
-    this.allColumns = this.config.columns.map(col => ({
+    // Columns initialization
+
+    this.allColumns = this.config.columns.map((col) => ({
       sortable: false,
       filterable: true,
       filterType: 'text',
@@ -194,17 +221,27 @@ export class ReusableDataTableComponent implements OnInit {
       dataType: 'text',
       visible: true,
       toggleDisabled: false,
-      ...col
+      remarksIcon: 'pi pi-info-circle',
+      ...col,
     }));
 
     this.updateVisibleColumns();
+    // Initialize selectedColumns for toggle
+    this.selectedColumns = this.allColumns.filter((col) => col.visible == false);
+    this.visibleColumns = [...this.selectedColumns];
   }
 
   /**
    * Update visible columns based on toggle state
    */
   updateVisibleColumns(): void {
-    this.visibleColumns = this.allColumns.filter(col => col.visible !== false);
+    // Update visible property based on selectedColumns
+    this.allColumns.forEach((col) => {
+      col.visible = this.selectedColumns.includes(col);
+    });
+
+    // Update visibleColumns array - ensure it's a new reference for change detection
+    this.visibleColumns = [...this.selectedColumns];
   }
 
   /**
@@ -214,6 +251,7 @@ export class ReusableDataTableComponent implements OnInit {
     const value = (event.target as HTMLInputElement).value;
     this.globalFilterValue = value;
     this.table?.filterGlobal(value, 'contains');
+    // Note: pagination reset is handled automatically in onLazyLoad
   }
 
   /**
@@ -225,11 +263,37 @@ export class ReusableDataTableComponent implements OnInit {
   }
 
   /**
+   * Reset pagination to first page
+   * Call this when applying filters to avoid staying on page 2+ with no results
+   */
+  resetPagination(): void {
+    this.first = 0;
+    if (this.table) {
+      this.table.first = 0;
+    }
+  }
+
+  /**
    * Handle lazy load event
    */
   onLazyLoad(event: any): void {
     // Clear caches on data reload
     this.clearCaches();
+
+    // Detect if this is a filter operation (has filters or globalFilter)
+    const hasFilters = event.filters && Object.keys(event.filters).length > 0;
+    const hasGlobalFilter = event.globalFilter && event.globalFilter.length > 0;
+    const isFilterOperation = hasFilters || hasGlobalFilter;
+
+    // Auto-reset pagination when filtering from a non-first page
+    // This prevents the edge case of staying on page 2+ with no results after filtering
+    if (isFilterOperation && event.first > 0) {
+      event.first = 0;
+      this.first = 0;
+      if (this.table) {
+        this.table.first = 0;
+      }
+    }
 
     const lazyEvent: DataTableLazyLoadEvent = {
       first: event.first,
@@ -237,13 +301,13 @@ export class ReusableDataTableComponent implements OnInit {
       sortField: event.sortField,
       sortOrder: event.sortOrder,
       filters: event.filters,
-      globalFilter: event.globalFilter
+      globalFilter: event.globalFilter,
     };
 
-    this.tableEvent.emit({
-      type: 'lazyLoad',
-      event: lazyEvent
-    });
+    // Emit event upward
+    this.tableEvent.emit({ type: 'lazyLoad', event: lazyEvent });
+    // Build active filters from event (data update will re-run refreshActiveFilters)
+    this.buildActiveFiltersFromLazyEvent(lazyEvent);
   }
 
   /**
@@ -251,8 +315,120 @@ export class ReusableDataTableComponent implements OnInit {
    */
   onCreate(): void {
     this.tableEvent.emit({
-      type: 'create'
+      type: 'create',
     });
+  }
+
+  /** TrackBy for filter chips */
+  trackByFilterKey(index: number, item: { key: string }): string {
+    return item.key;
+  }
+
+  /** Format filter chip label */
+  formatFilter(filter: { key: string; label: string; value: any }): string {
+    const keyLabel = filter.label || filter.key;
+    let value = filter.value;
+    if (Array.isArray(value)) {
+      value = value.join(', ');
+    } else if (value instanceof Date) {
+      value = value.toLocaleDateString();
+    } else if (typeof value === 'object' && value !== null) {
+      if ('label' in value) {
+        value = (value as any).label;
+      } else if ('name' in value) {
+        value = (value as any).name;
+      } else {
+        value = JSON.stringify(value);
+      }
+    }
+    return `${keyLabel}: ${value}`;
+  }
+
+  /** Filters to render (prefer external if supplied) */
+  get displayFilters(): { key: string; label: string; value: any }[] {
+    if (this.appliedFilters && this.appliedFilters.length) {
+      return this.appliedFilters.map((f) => ({ key: f.key, label: f.label || f.key, value: f.value }));
+    }
+    return this.activeFilters;
+  }
+
+  /** Remove a single filter */
+  onRemoveFilter(key: string): void {
+    // Emit event to parent to handle filter removal from appliedFilters
+    this.tableEvent.emit({
+      type: 'filterRemove',
+      filterKey: key,
+    });
+
+    if (key === 'Global') {
+      this.globalFilterValue = '';
+      this.table?.filterGlobal('', 'contains');
+    } else {
+      const filters = (this.table as any)?.filters;
+      if (filters && filters[key]) delete filters[key];
+      const remaining = { ...filters };
+      this.table?.clear();
+      Object.keys(remaining).forEach((fKey) => {
+        const raw = remaining[fKey];
+        if (!raw) return;
+        const val = Array.isArray(raw) ? raw[0]?.value : raw.value;
+        if (val !== undefined && val !== null && val !== '') this.table?.filter(val, fKey, 'contains');
+      });
+      if (this.globalFilterValue) this.table?.filterGlobal(this.globalFilterValue, 'contains');
+    }
+    this.refreshActiveFilters();
+    // Note: pagination reset is handled automatically in onLazyLoad
+  }
+
+  /** Clear all filters */
+  onClearAllFilters(): void {
+    // Emit event to parent to handle clearing appliedFilters
+    this.tableEvent.emit({
+      type: 'clearFilters',
+    });
+
+    this.globalFilterValue = '';
+    this.table?.clear();
+    this.activeFilters = [];
+    // Reset pagination
+    this.resetPagination();
+  }
+
+  /** Build active filters list from lazy load event */
+  private buildActiveFiltersFromLazyEvent(lazyEvent: DataTableLazyLoadEvent): void {
+    this.activeFilters = [];
+    const filters = lazyEvent.filters || {};
+    Object.keys(filters).forEach((field) => {
+      const raw = filters[field];
+      if (!raw) return;
+      const val = Array.isArray(raw) ? raw[0]?.value : raw.value;
+      if (val !== undefined && val !== null && val !== '') {
+        const colDef = this.allColumns.find((c) => c.field === field);
+        this.activeFilters.push({ key: field, label: colDef?.header || field, value: val });
+      }
+    });
+    if (lazyEvent.globalFilter) {
+      this.activeFilters.push({ key: 'Global', label: 'Global', value: lazyEvent.globalFilter });
+    }
+  }
+
+  /** Refresh active filters from current table state */
+  private refreshActiveFilters(): void {
+    if (!this.table) return;
+    const filters = (this.table as any).filters || {};
+    this.activeFilters = [];
+    Object.keys(filters).forEach((field) => {
+      const raw = filters[field];
+      if (!raw) return;
+      const val = Array.isArray(raw) ? raw[0]?.value : raw.value;
+      if (val !== undefined && val !== null && val !== '') {
+        const colDef = this.allColumns.find((c) => c.field === field);
+        this.activeFilters.push({ key: field, label: colDef?.header || field, value: val });
+      }
+    });
+    if (this.globalFilterValue) {
+      this.activeFilters.push({ key: 'Global', label: 'Global', value: this.globalFilterValue });
+    }
   }
 
   /**
@@ -261,7 +437,7 @@ export class ReusableDataTableComponent implements OnInit {
   onExport(event?: any): void {
     this.tableEvent.emit({
       type: 'export',
-      event
+      event,
     });
   }
 
@@ -271,7 +447,7 @@ export class ReusableDataTableComponent implements OnInit {
   onFilter(event?: any): void {
     this.tableEvent.emit({
       type: 'filter',
-      event
+      event,
     });
   }
 
@@ -280,7 +456,7 @@ export class ReusableDataTableComponent implements OnInit {
    */
   onImport(): void {
     this.tableEvent.emit({
-      type: 'import'
+      type: 'import',
     });
   }
 
@@ -291,7 +467,7 @@ export class ReusableDataTableComponent implements OnInit {
     this.tableEvent.emit({
       type: 'action',
       action: action.id,
-      data: rowData
+      data: rowData,
     });
   }
 
@@ -302,7 +478,7 @@ export class ReusableDataTableComponent implements OnInit {
     if (this.config.features?.clickableRows) {
       this.tableEvent.emit({
         type: 'rowClick',
-        data: rowData
+        data: rowData,
       });
     }
   }
@@ -315,7 +491,7 @@ export class ReusableDataTableComponent implements OnInit {
     this.selectionChange.emit(value);
     this.tableEvent.emit({
       type: 'rowSelect',
-      data: value
+      data: value,
     });
   }
 
@@ -352,7 +528,7 @@ export class ReusableDataTableComponent implements OnInit {
     // For cacheable values (primitives with dataType formatting)
     if (column.dataType && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')) {
       const cacheKey = `${column.field}_${value}_${column.dataType}`;
-      
+
       // Check cache first
       if (this._formattedValueCache.has(cacheKey)) {
         return this._formattedValueCache.get(cacheKey);
@@ -387,7 +563,7 @@ export class ReusableDataTableComponent implements OnInit {
       case 'currency':
         return typeof value === 'number' ? this.formatCurrency(value, column.currencyCode || 'BDT') : value;
       case 'date':
-  return this.formatDate(value as string | Date, column.dateFormat || 'MMM d, y');
+        return this.formatDate(value as string | Date, column.dateFormat || 'MMM d, y');
       case 'boolean':
         return value ? 'Yes' : 'No';
       case 'number':
@@ -402,13 +578,13 @@ export class ReusableDataTableComponent implements OnInit {
    */
   getBadgeSeverity(rowData: any, column: DataTableColumn): string {
     const value = rowData[column.field];
-    
+
     if (!column.badgeSeverityMap) {
       return 'secondary';
     }
 
     const cacheKey = `${column.field}_${value}_severity`;
-    
+
     // Check cache first
     if (this._badgeSeverityCache.has(cacheKey)) {
       return this._badgeSeverityCache.get(cacheKey)!;
@@ -417,10 +593,10 @@ export class ReusableDataTableComponent implements OnInit {
     // Compute and cache
     const severity = column.badgeSeverityMap[value] || 'secondary';
     this._badgeSeverityCache.set(cacheKey, severity);
-    
+
     return severity;
   }
-    
+
   /**
    * Get badge icon for badge type columns with memoization
    */
@@ -431,7 +607,7 @@ export class ReusableDataTableComponent implements OnInit {
 
     const value = rowData[col.field];
     const cacheKey = `${col.field}_${value}_icon`;
-    
+
     // Check cache first
     if (this._badgeIconCache.has(cacheKey)) {
       return this._badgeIconCache.get(cacheKey);
@@ -440,7 +616,7 @@ export class ReusableDataTableComponent implements OnInit {
     // Compute and cache
     const icon = col.badgeIconMap[value];
     this._badgeIconCache.set(cacheKey, icon);
-    
+
     return icon;
   }
 
@@ -459,7 +635,7 @@ export class ReusableDataTableComponent implements OnInit {
     // Simple date formatting - in production, use a proper date library
     const date = new Date(value);
     if (isNaN(date.getTime())) return value.toString();
-    
+
     // Basic format support
     if (format === 'MMM d, y') {
       return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -468,7 +644,7 @@ export class ReusableDataTableComponent implements OnInit {
     } else if (format === 'yyyy-MM-dd') {
       return date.toISOString().split('T')[0];
     }
-    
+
     return date.toLocaleDateString();
   }
 
@@ -482,8 +658,24 @@ export class ReusableDataTableComponent implements OnInit {
   /**
    * Toggle column frozen state
    */
-  toggleColumnFreeze(column: DataTableColumn): void {
+  toggleColumnFreeze(column: DataTableColumn, event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+    }
+
     column.frozen = !column.frozen;
+
+    // // Update frozen and scrollable column arrays
+    // this.frozenColumns = this.visibleColumns.filter(col => col.frozen);
+    // this.scrollableColumns = this.visibleColumns.filter(col => !col.frozen);
+
+    // // Force table re-render by updating the visible columns reference
+    // this.visibleColumns = [...this.visibleColumns];
+
+    // // Also update the selectedColumns to maintain consistency
+    // this.selectedColumns = [...this.selectedColumns];
   }
 
   /**

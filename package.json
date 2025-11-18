@@ -16,7 +16,25 @@
     "check-preprod": "npm run build-preprod && http-server dist/abg-admin-preprod",
     "check-qa": "npm run build-qa && http-server dist/abg-admin-qa",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "lint": "eslint \"src/**/*.{ts,html}\" --max-warnings=0",
+    "lint:fix": "eslint \"src/**/*.{ts,html}\" --fix --max-warnings=0",
+    "format": "prettier --write \"src/**/*.{ts,html,scss,css,json}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss,css,json}\"",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.html": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{scss,css,json}": [
+      "prettier --write"
+    ]
   },
   "private": true,
   "dependencies": {
@@ -68,6 +86,9 @@
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^19.2.17",
+    "@angular-eslint/eslint-plugin": "^20.6.0",
+    "@angular-eslint/eslint-plugin-template": "^20.6.0",
+    "@angular-eslint/template-parser": "^20.6.0",
     "@angular/cli": "^19.2.17",
     "@angular/compiler-cli": "^19.2.15",
     "@types/dompurify": "^3.0.5",
@@ -75,13 +96,22 @@
     "@types/jasmine": "~4.0.0",
     "@types/jwt-decode": "^3.1.0",
     "@types/lodash": "^4.17.17",
+    "@typescript-eslint/eslint-plugin": "^8.46.4",
+    "@typescript-eslint/parser": "^8.46.4",
     "browser-sync": "^3.0.2",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-prettier": "^5.5.4",
+    "husky": "9.1.7",
     "jasmine-core": "~4.3.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.1.0",
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.0.0",
+    "lint-staged": "16.2.6",
+    "prettier": "^3.6.2",
     "sass": "^1.54.0",
     "tailwindcss": "^3.4.17",
     "typescript": "5.5.4"

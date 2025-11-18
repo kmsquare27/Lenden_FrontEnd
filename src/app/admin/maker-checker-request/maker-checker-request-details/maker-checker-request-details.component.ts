@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
@@ -6,12 +6,12 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-    selector: 'app-maker-checker-request-details',
-    templateUrl: './maker-checker-request-details.component.html',
-    styleUrls: ['./maker-checker-request-details.component.scss'],
-    standalone: false,
+  selector: 'app-maker-checker-request-details',
+  templateUrl: './maker-checker-request-details.component.html',
+  styleUrls: ['./maker-checker-request-details.component.scss'],
+  standalone: false,
 })
-export class MakerCheckerRequestDetailsComponent {
+export class MakerCheckerRequestDetailsComponent implements OnInit {
   requestDetails: any;
   payload: any;
   dataKeys: any;
@@ -33,14 +33,13 @@ export class MakerCheckerRequestDetailsComponent {
 
   ngOnInit() {
     this.requestDetails = this.dialogConfig.data;
-    console.log(this.dialogConfig.data);
-    
+
     // Parse the displayData which contains our payload
     // this.payload = JSON.parse(this.requestDetails?.displayData);
 
     try {
       this.payload = JSON.parse(this.requestDetails?.displayData);
-    } catch (e) {
+    } catch {
       this.payload = this.requestDetails?.displayData; // Fallback to raw text
     }
 
@@ -65,11 +64,7 @@ export class MakerCheckerRequestDetailsComponent {
       this.hideButtons = true;
     }
 
-    if (
-      this.payload[0]?.name &&
-      this.payload[0]?.amount &&
-      this.payload[0]?.type
-    ) {
+    if (this.payload[0]?.name && this.payload[0]?.amount && this.payload[0]?.type) {
       this.monthend_process = true;
     }
   }
@@ -89,9 +84,7 @@ export class MakerCheckerRequestDetailsComponent {
     return Object.keys(obj);
   }
   isArrayOfObjects(data: any[]): boolean {
-    return (
-      data.length > 0 && typeof data[0] === 'object' && !Array.isArray(data[0])
-    );
+    return data.length > 0 && typeof data[0] === 'object' && !Array.isArray(data[0]);
   }
 
   booleanToString(value: any): string | undefined {
@@ -117,21 +110,14 @@ export class MakerCheckerRequestDetailsComponent {
     if (Array.isArray(data)) {
       return (
         data.length > 0 &&
-        data.every(
-          (item) =>
-            'menuName' in item &&
-            'subMenuName' in item &&
-            'browsePermission' in item
-        )
+        data.every((item) => 'menuName' in item && 'subMenuName' in item && 'browsePermission' in item)
       );
     } else if (data && typeof data === 'object') {
       return (
         data.menuPermissions &&
         Array.isArray(data.menuPermissions) &&
         data.menuPermissions.length > 0 &&
-        data.menuPermissions.every(
-          (item: any) => 'menuName' in item && 'browsePermission' in item
-        )
+        data.menuPermissions.every((item: any) => 'menuName' in item && 'browsePermission' in item)
       );
     }
     return false;
@@ -155,24 +141,16 @@ export class MakerCheckerRequestDetailsComponent {
       message: `Are you sure that you want to ${type}?`,
       header: 'Update Status',
       icon: 'pi pi-exclamation-circle',
-      rejectButtonStyleClass:
-        status === 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      acceptButtonStyleClass:
-        status !== 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      rejectButtonStyleClass: status === 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
+      acceptButtonStyleClass: status !== 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
       accept: () => {
         this.tempRequestService.checkRequest(id, status, remarks).subscribe({
           next: (res: any) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
             this.dialogRef.close();
           },
           error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
+            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
           },
         });
       },
@@ -184,20 +162,13 @@ export class MakerCheckerRequestDetailsComponent {
 
   isNewRoleStructure(): boolean {
     return (
-      this.payload &&
-      typeof this.payload === 'object' &&
-      !Array.isArray(this.payload) &&
-      this.payload.menuPermissions
+      this.payload && typeof this.payload === 'object' && !Array.isArray(this.payload) && this.payload.menuPermissions
     );
   }
 
   // Helper method to check if payload is old role structure
   isOldRoleStructure(): boolean {
-    return (
-      Array.isArray(this.payload) &&
-      this.payload.length > 0 &&
-      'menuName' in this.payload[0]
-    );
+    return Array.isArray(this.payload) && this.payload.length > 0 && 'menuName' in this.payload[0];
   }
 
   // Check if any permission item has subMenuName
@@ -237,9 +208,17 @@ export class MakerCheckerRequestDetailsComponent {
 
   isTransactionAmountChargeSlab(): boolean {
     return (
-      this.requestDetails?.featureCode ===
-        'ADD_TRANSACTION_AMOUNT_CHARGE_SLAB' ||
+      this.requestDetails?.featureCode === 'ADD_TRANSACTION_AMOUNT_CHARGE_SLAB' ||
       this.requestDetails?.featureCode === 'EDIT_TRANSACTION_AMOUNT_CHARGE_SLAB'
     );
+  }
+
+  // TrackBy functions for ngFor loops
+  trackByKey(index: number, item: any): any {
+    return item.key;
+  }
+
+  trackByIndex(index: number): number {
+    return index;
   }
 }

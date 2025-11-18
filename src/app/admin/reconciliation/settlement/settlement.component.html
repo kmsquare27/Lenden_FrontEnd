@@ -4,18 +4,32 @@
       <h3>Settlement History</h3>
     </div>
     <div class="flex gap-2 items-center justify-end">
-      <p-button label="Filter" icon="pi pi-filter" styleClass="p-button-outlined"
-        (onClick)="op.toggle($event)"></p-button>
+      <p-button
+        label="Filter"
+        icon="pi pi-filter"
+        styleClass="p-button-outlined"
+        (onClick)="op.toggle($event)"
+      ></p-button>
       <p-button label="Create" [routerLink]="['create']"></p-button>
     </div>
   </section>
 
-  <p-table [value]="settlementList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+  <p-table
+    [value]="settlementList"
+    [lazy]="true"
+    (onLazyLoad)="loadData($event)"
+    [lazyLoadOnInit]="false"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    [scrollable]="true"
+    scrollHeight="flex"
     class="xl:h-[calc(100vh-200px)] lg:h-[calc(100vh-250px)] md:h-[calc(100vh-300px)] h-[calc(100vh-350px)]"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -49,72 +63,96 @@
           </div>
         </td> -->
         <td class="min-w-[200px] max-w-[200px]">
-          <div class="text-cell"
+          <div
+            class="text-cell"
             [pTooltip]="settlement?.transactionFeatureName?.length > 30 ? settlement?.transactionFeatureName : null"
-            tooltipPosition="top" [showDelay]="300">
-            {{ settlement?.transactionFeatureName | slice:0:30 }}
+            tooltipPosition="top"
+            [showDelay]="300"
+          >
+            {{ settlement?.transactionFeatureName | slice: 0 : 30 }}
             <span *ngIf="settlement?.transactionFeatureName?.length > 30">...</span>
           </div>
         </td>
         <td class="min-w-[120px]">
-          <div class="text-cell"
+          <div
+            class="text-cell"
             [pTooltip]="settlement?.transactionFeatureCode?.length > 20 ? settlement?.transactionFeatureCode : null"
-            tooltipPosition="top" [showDelay]="300" [autoHide]="false"
-            [appTruncateCopy]="settlement?.transactionFeatureCode" [truncateLength]="20">
+            tooltipPosition="top"
+            [showDelay]="300"
+            [autoHide]="false"
+            [appTruncateCopy]="settlement?.transactionFeatureCode"
+            [truncateLength]="20"
+          >
             <!-- {{ settlement?.transactionFeatureCode }} -->
           </div>
         </td>
-        <td class="min-w-[200px]">{{ settlement?.liabilityAccountName || "-"}}</td>
-        <td class="min-w-[200px]">{{ settlement?.tcsAccountName || "-"}}</td>
+        <td class="min-w-[200px]">{{ settlement?.liabilityAccountName || '-' }}</td>
+        <td class="min-w-[200px]">{{ settlement?.tcsAccountName || '-' }}</td>
         <td class="min-w-[155px] text-right">{{ settlement?.transactionCount }}</td>
         <td class="min-w-[155px] text-right">{{ formatNumberWithFourDecimals(settlement?.totalAmount) }}</td>
         <td class="min-w-[155px] text-right">{{ settlement?.transactionFee }}</td>
         <td class="min-w-[200px]">
           <div class="text-center">
-            <p-button *ngIf="settlement?.rateCard;else noRateCard" icon="pi pi-eye" styleClass="p-button-text p-button-outlined p-button-sm"
-            [label]="'View Details'" (onClick)="showRateCard($event, settlement?.rateCard)"></p-button>
+            <p-button
+              *ngIf="settlement?.rateCard; else noRateCard"
+              icon="pi pi-eye"
+              styleClass="p-button-text p-button-outlined p-button-sm"
+              [label]="'View Details'"
+              (onClick)="showRateCard($event, settlement?.rateCard)"
+            ></p-button>
             <ng-template #noRateCard>-</ng-template>
           </div>
         </td>
         <td class="min-w-[120px]">
-          <span [ngClass]="getStatusClass(settlement?.status)"
-            class="px-3 py-1 text-sm font-medium rounded-full inline-block">
+          <span
+            [ngClass]="getStatusClass(settlement?.status)"
+            class="px-3 py-1 text-sm font-medium rounded-full inline-block"
+          >
             {{ settlement?.status }}
           </span>
         </td>
         <td class="min-w-[150px] max-w-[150px]">
-          <div class="text-cell text-truncate"
+          <div
+            class="text-cell text-truncate"
             [pTooltip]="settlement?.createdBy?.length > 20 ? settlement?.createdBy : null"
-            tooltipPosition="top" [showDelay]="300">
+            tooltipPosition="top"
+            [showDelay]="300"
+          >
             {{ settlement?.createdBy || '-' }}
           </div>
         </td>
         <td class="min-w-[120px]">
           <div class="flex flex-col items-start">
-            {{ settlement?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
+            {{ settlement?.createdDate | date: 'MMM d, y' : 'Asia/Dhaka' }}
             <small class="text-muted d-block">
-              {{ settlement?.createdDate | date : "h:mm a" : "Asia/Dhaka"}}
+              {{ settlement?.createdDate | date: 'h:mm a' : 'Asia/Dhaka' }}
             </small>
           </div>
         </td>
         <td class="min-w-[120px]">
-          <div class="text-cell text-truncate"
+          <div
+            class="text-cell text-truncate"
             [pTooltip]="settlement?.approvedBy?.length > 20 ? settlement?.approvedBy : null"
-            tooltipPosition="top" [showDelay]="300">
+            tooltipPosition="top"
+            [showDelay]="300"
+          >
             {{ settlement?.approvedBy || '-' }}
           </div>
         </td>
         <td class="min-w-[120px]">
           <div class="flex flex-col items-start">
-            {{ settlement?.approvedDate | date : "MMM d, y" : "Asia/Dhaka" }}
+            {{ settlement?.approvedDate | date: 'MMM d, y' : 'Asia/Dhaka' }}
             <small class="text-muted d-block">
-              {{ settlement?.approvedDate | date : "h:mm a" : "Asia/Dhaka"}}
+              {{ settlement?.approvedDate | date: 'h:mm a' : 'Asia/Dhaka' }}
             </small>
           </div>
         </td>
         <td class="min-w-[120px]">
-          <div class="text-cell cursor-pointer flex justify-center"
-            *ngIf="settlement?.remarks;else noRemarks" (click)="remarksOP.toggle($event)">
+          <div
+            class="text-cell cursor-pointer flex justify-center"
+            *ngIf="settlement?.remarks; else noRemarks"
+            (click)="remarksOP.toggle($event)"
+          >
             <i class="pi pi-comments text-indigo-300"></i>
             <p-overlayPanel [showCloseIcon]="true" #remarksOP>
               <ng-template pTemplate>
@@ -138,50 +176,61 @@
       <div class="flex flex-col gap-8 m-2">
         <div class="flex flex-col w-full">
           <label for="featureCode">Transaction Feature</label>
-          <p-dropdown styleClass="w-full" [options]="transactionFeatures" [(ngModel)]="queryModel.featureCode" [filter]="true"
-            optionLabel="transactionFeatureDescription" optionValue="transactionFeatureCode"
-            placeholder="Select feature">
+          <p-dropdown
+            styleClass="w-full"
+            [options]="transactionFeatures"
+            [(ngModel)]="queryModel.featureCode"
+            [filter]="true"
+            optionLabel="transactionFeatureDescription"
+            optionValue="transactionFeatureCode"
+            placeholder="Select feature"
+          >
           </p-dropdown>
         </div>
         <div class="flex gap-2 items-center w-full">
           <div class="flex flex-col">
             <label htmlFor="fromDate">From Date</label>
-            <p-calendar [showIcon]="true" appendTo="body"
-              dateFormat="yy-mm-dd" [(ngModel)]="queryModel.startDate" [maxDate]="today" (onSelect)="setMaxToDate()">
-                <ng-template pTemplate="footer">
-                  <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
-                </ng-template>
+            <p-calendar
+              [showIcon]="true"
+              appendTo="body"
+              dateFormat="yy-mm-dd"
+              [(ngModel)]="queryModel.startDate"
+              [maxDate]="today"
+              (onSelect)="setMaxToDate()"
+            >
+              <ng-template pTemplate="footer">
+                <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+              </ng-template>
             </p-calendar>
           </div>
           <div class="flex flex-col">
             <label htmlFor="toDate">To Date</label>
-            <p-calendar [showIcon]="true" appendTo="body"
-              dateFormat="yy-mm-dd"  [(ngModel)]="queryModel.endDate" [maxDate]="maxTodate" [minDate]="minTodate">
-                <ng-template pTemplate="footer">
-                  <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
-                </ng-template>
+            <p-calendar
+              [showIcon]="true"
+              appendTo="body"
+              dateFormat="yy-mm-dd"
+              [(ngModel)]="queryModel.endDate"
+              [maxDate]="maxTodate"
+              [minDate]="minTodate"
+            >
+              <ng-template pTemplate="footer">
+                <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
+              </ng-template>
             </p-calendar>
           </div>
         </div>
         <div class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-            Reset
-          </button>
-          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
+          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">Reset</button>
+          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">Apply</button>
         </div>
       </div>
     </div>
   </ng-template>
 </p-overlayPanel>
 
-
 <ng-template #calendarFooter>
   <div class="border-top p-2">
-    <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">
-      Reset
-    </button>
+    <button type="button" (click)="resetCalenders()" class="btn btn-md btn-primary">Reset</button>
   </div>
 </ng-template>
 
