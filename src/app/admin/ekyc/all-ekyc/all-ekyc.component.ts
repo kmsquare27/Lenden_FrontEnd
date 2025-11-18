@@ -1,13 +1,18 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
-import { OverlayPanel } from 'primeng/overlaypanel';
+import { ConfirmationService } from 'primeng/api';
+import { Subject, takeUntil } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { KycFilter, IEkycStatResponse } from '../ekyc.model';
 import { EkycService } from '../ekyc.service';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import { finalize } from 'rxjs/operators';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import {
+  AdvancedFilterField,
+  AdvancedFilterApplyEvent,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 
 interface EkycDetails {
   data: Array<{
@@ -26,24 +31,31 @@ interface EkycDetails {
     styleUrls: ['./all-ekyc.component.scss'],
     standalone: false
 })
-export class AllEkycComponent implements OnInit {
-  @ViewChild('dataTable') dataTable: any;
-  ekycList: IEkycStatResponse[] = [];
-  isLoading = false;
-  isExporting = false;
-  queryModel: KycFilter = new KycFilter(0, 10);
-  itemsPerPage = ITEMS_PER_PAGE;
-  totalSize = 0;
+export class AllEkycComponent implements OnInit, OnDestroy {
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
 
-  // Date range constraints
-  maxFromDate: Date = new Date();
-  minFromDate: Date | null = null;
-  maxToDate: Date = new Date();
-  minToDate: Date | null = null;
+  tableConfig!: DataTableConfig;
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
+  appliedFilters: { key: string; label: string; value: any }[] = [];
+
+  ekycList: IEkycStatResponse[] = [];
+  queryModel: KycFilter = new KycFilter(0, 10);
+  totalSize = 0;
+  loading = false;
 
   // Dialog state
   selectedEkyc: IEkycStatResponse | null = null;
   displayDetailsDialog = false;
+
+  private unsubscribe$ = new Subject<void>();
+
+  // Status options for filter
+  statusOptions = [
+    { label: 'PENDING', value: 'PENDING' },
+    { label: 'FAILED', value: 'FAILED' },
+    { label: 'SUCCESS', value: 'SUCCESS' }
+  ];
 
   constructor(
     private router: Router,
@@ -55,18 +67,106 @@ export class AllEkycComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadData({ first: 0, rows: this.itemsPerPage });
+    this.initializeTableConfig();
+    this.getList();
   }
 
-  loadData(event: TableLazyLoadEvent): void {
-    this.isLoading = true;
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
 
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'ekyc-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+        },
+        {
+          field: 'nid',
+          header: 'NID',
+          minWidth: '150px',
+          filterable: false,
+          copyable: true,
+        },
+        {
+          field: 'phoneNumber',
+          header: 'Phone Number',
+          minWidth: '150px',
+          filterable: false,
+          copyable: true,
+        },
+        {
+          field: 'name',
+          header: 'Name',
+          minWidth: '180px',
+          filterable: false,
+        },
+        {
+          field: 'submissionDate',
+          header: 'Submission Date',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+        },
+        {
+          field: 'validationDate',
+          header: 'Validation Date',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+        },
+        {
+          field: 'status',
+          header: 'Status',
+          minWidth: '120px',
+          dataType: 'badge',
+          badgeSeverityMap: {
+            PENDING: 'info',
+            SUCCESS: 'success',
+            FAILED: 'danger',
+          },
+          filterable: false,
+        },
+      ],
+      features: {
+        filter: true,
+        rowHover: true,
+      },
+      actions: [
+        {
+          id: 'view',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      dataKey: 'verificationId',
+      lazy: true,
+      emptyMessage: 'No eKYC records found.',
+      card: {
+        enabled: true,
+        title: 'eKYC Statistics',
+      },
+    };
+  }
+
+  protected getList(): void {
+    this.loading = true;
     this.ekycService
       .query(this.queryModel)
-      .pipe(finalize(() => (this.isLoading = false)))
+      .pipe(
+        finalize(() => (this.loading = false)),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe({
         next: (response: any) => this.handleListResponse(response),
         error: (error: any) => this.handleListError(error),
@@ -78,9 +178,16 @@ export class AllEkycComponent implements OnInit {
       this.queryModel.pageNumber = response.data.currentPage;
       this.queryModel.pageSize = response.data.pageSize;
       this.totalSize = response.data.totalElements || response.data.totalItems;
-      this.ekycList = response.data.data || response.data.content;
+      // Add row index to each item
+      this.ekycList = (response.data.data || response.data.content || []).map((item: any, index: number) => ({
+        ...item,
+        rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+      }));
     } else {
-      this.ekycList = response;
+      this.ekycList = response.map((item: any, index: number) => ({
+        ...item,
+        rowIndex: index + 1,
+      }));
       this.totalSize = response.length;
     }
   }
@@ -91,84 +198,143 @@ export class AllEkycComponent implements OnInit {
     this.totalSize = 0;
   }
 
-  onFilter(op: OverlayPanel, event: Event): void {
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      this.formatDateRange();
-    }
-    if (this.hasActiveFilters()) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.loadData({ first: 0, rows: 10 });
-      if (this.dataTable) {
-        this.dataTable.reset();
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event as DataTableLazyLoadEvent;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.getList();
+        break;
       }
+
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+
+      case 'action':
+        if (event.action === 'view') {
+          this.showDetailsDialog(event.data);
+        }
+        break;
+
+      case 'rowClick':
+        this.showDetailsDialog(event.data);
+        break;
+
+      case 'filterRemove':
+        if (event.filterKey) {
+          this.appliedFilters = this.appliedFilters.filter((f) => f.key !== event.filterKey);
+          if (event.filterKey === 'phoneNumber') this.queryModel.phoneNumber = null;
+          if (event.filterKey === 'nid') this.queryModel.nid = null;
+          if (event.filterKey === 'status') this.queryModel.status = null;
+          if (event.filterKey === 'fromDate') {
+            this.queryModel.fromDate = null;
+            this.queryModel.toDate = null;
+          }
+          this.queryModel.pageNumber = 0;
+          this.getList();
+        }
+        break;
+
+      case 'clearFilters':
+        this.appliedFilters = [];
+        this.queryModel = new KycFilter(0, 10);
+        this.getList();
+        break;
     }
-    op.hide();
   }
 
-  private formatDateRange(): void {
-    const fromDate = new Date(this.queryModel.fromDate!);
-    const toDate = new Date(this.queryModel.toDate!);
+  toggleAdvancedFilter(event: any): void {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        { key: 'phoneNumber', label: 'Phone Number', type: 'text', placeholder: 'Enter Phone Number' },
+        { key: 'nid', label: 'NID', type: 'text', placeholder: 'Enter NID' },
+        {
+          key: 'status',
+          label: 'Status',
+          type: 'select',
+          options: this.statusOptions,
+        },
+        {
+          key: 'dateRange',
+          label: 'Date Range',
+          type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
+          dateFormat: 'YYYY-MM-DD',
+        },
+      ];
 
-    this.queryModel.fromDate = fromDate.toISOString().split('T')[0];
-    this.queryModel.toDate = toDate.toISOString().split('T')[0];
+      this.initialFilterValues = {
+        phoneNumber: this.queryModel.phoneNumber || null,
+        nid: this.queryModel.nid || null,
+        status: this.queryModel.status || null,
+        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null,
+        toDate: this.queryModel.toDate ? new Date(this.queryModel.toDate) : null,
+      };
+    }
+
+    this.advancedFilter?.toggle(event);
   }
 
-  private hasActiveFilters(): boolean {
-    return !!(
-      this.queryModel.phoneNumber ||
-      this.queryModel.nid ||
-      this.queryModel.status ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    );
-  }
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
+    const f = event.filters;
+    this.queryModel.phoneNumber = f['phoneNumber'] ?? null;
+    this.queryModel.nid = f['nid'] ?? null;
+    this.queryModel.status = f['status'] ?? null;
+    this.queryModel.fromDate = f['fromDate'] ?? null;
+    this.queryModel.toDate = f['toDate'] ?? null;
+    this.queryModel.pageNumber = 0;
 
-  onReset(op: OverlayPanel, event: Event): void {
-    this.resetDateConstraints();
-    this.queryModel = new KycFilter(0, 10);
-    this.loadData({ first: 0, rows: 10 });
-    op.hide();
-  }
-
-  private resetDateConstraints(): void {
-    this.maxFromDate = new Date();
-    this.maxToDate = new Date();
-    this.minFromDate = null;
-    this.minToDate = null;
-  }
-
-  exportEkycList(): void {
-    this.isExporting = true;
-    const exportParams = { ...this.queryModel, export: true };
-
-    this.ekycService
-      .query(exportParams)
-      .pipe(finalize(() => (this.isExporting = false)))
-      .subscribe({
-        next: (data: any) => this.handleExportResponse(data),
-        error: (error: any) => this.handleExportError(error),
+    // Build applied filters for display
+    this.appliedFilters = [];
+    if (f['phoneNumber']) {
+      this.appliedFilters.push({
+        key: 'phoneNumber',
+        label: 'Phone Number',
+        value: f['phoneNumber'],
       });
-  }
-
-  private handleExportResponse(data: any): void {
-    if (data instanceof Blob) {
-      this.downloadFile(data);
-    } else {
     }
+    if (f['nid']) {
+      this.appliedFilters.push({
+        key: 'nid',
+        label: 'NID',
+        value: f['nid'],
+      });
+    }
+    if (f['status']) {
+      const selectedStatus = this.statusOptions.find((s) => s.value === f['status']);
+      this.appliedFilters.push({
+        key: 'status',
+        label: 'Status',
+        value: selectedStatus?.label || f['status'],
+      });
+    }
+    if (f['fromDate']) {
+      this.appliedFilters.push({
+        key: 'fromDate',
+        label: 'From Date',
+        value: f['fromDate'],
+      });
+    }
+    if (f['toDate']) {
+      this.appliedFilters.push({
+        key: 'toDate',
+        label: 'To Date',
+        value: f['toDate'],
+      });
+    }
+
+    this.getList();
   }
 
-  private handleExportError(error: any): void {
-    this.alertService.showErrorMessage('Failed to export eKYC data');
+  onAdvancedFilterReset(): void {
+    this.queryModel = new KycFilter(0, 10);
+    this.appliedFilters = [];
+    this.getList();
   }
 
-  private downloadFile(data: Blob): void {
-    const url = window.URL.createObjectURL(data);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `ekyc_export_${new Date().getTime()}.xlsx`;
-    link.click();
-    window.URL.revokeObjectURL(url);
-  }
 
   showDetailsDialog(ekyc: IEkycStatResponse): void {
     if (!ekyc.verificationId) {
@@ -184,6 +350,7 @@ export class AllEkycComponent implements OnInit {
         ekyc.verificationId,
         ekyc.scoreConfigId || null
       )
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (details: EkycDetails) => this.handleDetailsResponse(details),
         error: (error: any) => this.handleDetailsError(error),
