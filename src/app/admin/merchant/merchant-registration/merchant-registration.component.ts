@@ -431,16 +431,14 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
-      // Disable phone, NID, and DOB fields in edit mode if not reverted
+      // Disable phone and NID fields in edit mode if not reverted (only DOB is editable)
       if (!this.isReverted) {
         this.basicInfoForm.get('phone')?.disable();
         this.basicInfoForm.get('nid')?.disable();
-        this.basicInfoForm.get('dob')?.disable();
       }
       else {
         this.basicInfoForm.get('phone')?.enable({emitEvent: false});
         this.basicInfoForm.get('nid')?.enable({emitEvent: false});
-        this.basicInfoForm.get('dob')?.enable({emitEvent: false});
         this.basicInfoForm
           .get('phone')
           ?.valueChanges
@@ -1210,9 +1208,9 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Check Basic Info (exclude read-only fields in edit mode)
     for (const key of Object.keys(currentFormValues.basicInfo)) {
-      // Skip read-only fields in edit mode
+      // Skip read-only fields in edit mode (phone and NID are read-only, DOB is editable)
 
-      if (this.isEditMode && !this.isReverted && ['phone', 'nid', 'dob'].includes(key)) {
+      if (this.isEditMode && !this.isReverted && ['phone', 'nid'].includes(key)) {
         continue;
       }
 
