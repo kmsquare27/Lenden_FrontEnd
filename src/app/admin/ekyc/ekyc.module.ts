@@ -17,6 +17,8 @@ import { MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { UIComponentModule } from '../../uicomponent/uicomponent.module';
 import { SharedModule } from '../../shared/shared.module';
+import { InputGroupModule } from 'primeng/inputgroup';
+import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 
 @NgModule({
   declarations: [
@@ -38,6 +40,8 @@ import { SharedModule } from '../../shared/shared.module';
     DialogModule,
     UIComponentModule,
     SharedModule,
+    InputGroupModule,
+    InputGroupAddonModule,
   ],
   providers: [MessageService],
 })

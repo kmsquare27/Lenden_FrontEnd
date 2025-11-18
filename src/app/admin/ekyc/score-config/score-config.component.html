@@ -1,105 +1,212 @@
-<div class="col-12">
-  <div class="card" *ngIf="configForm">
-    <div class="card-title">
-      <h3>{{ displayData ? "Edit Score Configuration" : "Create Score Configuration" }}</h3>
+<div class="w-full">
+  <div class="p-card" *ngIf="configForm">
+    <div class="mb-4">
+      <h3 class="text-2xl font-semibold">
+        {{ displayData ? "Edit Score Configuration" : "Create Score Configuration" }}
+      </h3>
     </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="configForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+    
+    <div class="w-full">
+      <form [formGroup]="configForm" class="w-full">
+        <div class="flex flex-col items-center mx-auto max-w-2xl px-4">
 
           <!-- Enable Config -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="isEnable">Enable Config <span class="required">*</span></label>
-            <p-dropdown id="isEnable" [options]="enableOptions" formControlName="isEnable" placeholder="Select Status"
-              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          <div class="w-full mb-4">
+            <label for="isEnable" class="block mb-2 font-medium">
+              Enable Config <span class="text-red-500">*</span>
+            </label>
+            <p-dropdown 
+              id="isEnable" 
+              [options]="enableOptions" 
+              formControlName="isEnable" 
+              placeholder="Select Status"
+              [showClear]="false" 
+              optionLabel="label" 
+              optionValue="value" 
+              [filter]="false"
+              styleClass="w-full">
+            </p-dropdown>
           </div>
 
           <!-- Applicant Photo Card EC Match Score -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="applicantPhotoCardEcMatchScore">
-              Applicant Photo & NID EC Match Score <span class="required">*</span>
+          <div class="w-full mb-4">
+            <label for="applicantPhotoCardEcMatchScore" class="block mb-2 font-medium">
+              Applicant Photo & NID EC Match Score <span class="text-red-500">*</span>
             </label>
-            <div class="p-inputgroup">
-              <input pInputText id="applicantPhotoCardEcMatchScore" type="number" min="0" max="100"
-                formControlName="applicantPhotoCardEcMatchScore" placeholder="Enter score" />
-              <span class="p-inputgroup-addon">%</span>
-            </div>
+            <p-inputgroup>
+              <input 
+                pInputText 
+                id="applicantPhotoCardEcMatchScore" 
+                type="number" 
+                min="0" 
+                max="100"
+                formControlName="applicantPhotoCardEcMatchScore" 
+                placeholder="Enter score"
+                class="w-full" />
+              <p-inputgroup-addon>%</p-inputgroup-addon>
+            </p-inputgroup>
           </div>
 
           <!-- Applicant Photo App EC Match Score -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="applicantPhotoAppEcMatchScore">
-              Applicant Photo & App EC Match Score <span class="required">*</span>
+          <div class="w-full mb-4">
+            <label for="applicantPhotoAppEcMatchScore" class="block mb-2 font-medium">
+              Applicant Photo & App EC Match Score <span class="text-red-500">*</span>
             </label>
-            <div class="p-inputgroup">
-              <input pInputText id="applicantPhotoAppEcMatchScore" type="number" min="0" max="100"
-                formControlName="applicantPhotoAppEcMatchScore" placeholder="Enter score" />
-              <span class="p-inputgroup-addon">%</span>
-            </div>
+            <p-inputgroup>
+              <input 
+                pInputText 
+                id="applicantPhotoAppEcMatchScore" 
+                type="number" 
+                min="0" 
+                max="100"
+                formControlName="applicantPhotoAppEcMatchScore" 
+                placeholder="Enter score"
+                class="w-full" />
+              <p-inputgroup-addon>%</p-inputgroup-addon>
+            </p-inputgroup>
           </div>
 
           <!-- NID -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="nid">NID <span class="required">*</span></label>
-            <p-dropdown id="nid" [options]="enableOptions" formControlName="nid" placeholder="Select Status"
-              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          <div class="w-full mb-4">
+            <label for="nid" class="block mb-2 font-medium">
+              NID <span class="text-red-500">*</span>
+            </label>
+            <p-dropdown 
+              id="nid" 
+              [options]="enableOptions" 
+              formControlName="nid" 
+              placeholder="Select Status"
+              [showClear]="false" 
+              optionLabel="label" 
+              optionValue="value" 
+              [filter]="false"
+              styleClass="w-full">
+            </p-dropdown>
           </div>
 
           <!-- Date of Birth -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="dob">Date of Birth <span class="required">*</span></label>
-            <p-dropdown id="dob" [options]="enableOptions" formControlName="dob" placeholder="Select Status"
-              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          <div class="w-full mb-4">
+            <label for="dob" class="block mb-2 font-medium">
+              Date of Birth <span class="text-red-500">*</span>
+            </label>
+            <p-dropdown 
+              id="dob" 
+              [options]="enableOptions" 
+              formControlName="dob" 
+              placeholder="Select Status"
+              [showClear]="false" 
+              optionLabel="label" 
+              optionValue="value" 
+              [filter]="false"
+              styleClass="w-full">
+            </p-dropdown>
           </div>
 
           <!-- Name English -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="nameEng">Name (English) <span class="required">*</span></label>
-            <p-dropdown id="nameEng" [options]="enableOptions" formControlName="nameEng" placeholder="Select Status"
-              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          <div class="w-full mb-4">
+            <label for="nameEng" class="block mb-2 font-medium">
+              Name (English) <span class="text-red-500">*</span>
+            </label>
+            <p-dropdown 
+              id="nameEng" 
+              [options]="enableOptions" 
+              formControlName="nameEng" 
+              placeholder="Select Status"
+              [showClear]="false" 
+              optionLabel="label" 
+              optionValue="value" 
+              [filter]="false"
+              styleClass="w-full">
+            </p-dropdown>
           </div>
 
           <!-- Name Bangla -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="nameBn">Name (Bangla) <span class="required">*</span></label>
-            <p-dropdown id="nameBn" [options]="enableOptions" formControlName="nameBn" placeholder="Select Status"
-              [showClear]="false" optionLabel="label" optionValue="value" [filter]="false"></p-dropdown>
+          <div class="w-full mb-4">
+            <label for="nameBn" class="block mb-2 font-medium">
+              Name (Bangla) <span class="text-red-500">*</span>
+            </label>
+            <p-dropdown 
+              id="nameBn" 
+              [options]="enableOptions" 
+              formControlName="nameBn" 
+              placeholder="Select Status"
+              [showClear]="false" 
+              optionLabel="label" 
+              optionValue="value" 
+              [filter]="false"
+              styleClass="w-full">
+            </p-dropdown>
           </div>
 
           <!-- Father Name -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="fatherName">Father Name <span class="required">*</span></label>
-            <p-dropdown id="fatherName" [options]="enableOptions" formControlName="fatherName"
-              placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
-              [filter]="false"></p-dropdown>
+          <div class="w-full mb-4">
+            <label for="fatherName" class="block mb-2 font-medium">
+              Father Name <span class="text-red-500">*</span>
+            </label>
+            <p-dropdown 
+              id="fatherName" 
+              [options]="enableOptions" 
+              formControlName="fatherName"
+              placeholder="Select Status" 
+              [showClear]="false" 
+              optionLabel="label" 
+              optionValue="value"
+              [filter]="false"
+              styleClass="w-full">
+            </p-dropdown>
           </div>
 
           <!-- Mother Name -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="motherName">Mother Name <span class="required">*</span></label>
-            <p-dropdown id="motherName" [options]="enableOptions" formControlName="motherName"
-              placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
-              [filter]="false"></p-dropdown>
+          <div class="w-full mb-4">
+            <label for="motherName" class="block mb-2 font-medium">
+              Mother Name <span class="text-red-500">*</span>
+            </label>
+            <p-dropdown 
+              id="motherName" 
+              [options]="enableOptions" 
+              formControlName="motherName"
+              placeholder="Select Status" 
+              [showClear]="false" 
+              optionLabel="label" 
+              optionValue="value"
+              [filter]="false"
+              styleClass="w-full">
+            </p-dropdown>
           </div>
 
           <!-- Spouse Name -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="spouseName">Spouse Name <span class="required">*</span></label>
-            <p-dropdown id="spouseName" [options]="enableOptions" formControlName="spouseName"
-              placeholder="Select Status" [showClear]="false" optionLabel="label" optionValue="value"
-              [filter]="false"></p-dropdown>
+          <div class="w-full mb-4">
+            <label for="spouseName" class="block mb-2 font-medium">
+              Spouse Name <span class="text-red-500">*</span>
+            </label>
+            <p-dropdown 
+              id="spouseName" 
+              [options]="enableOptions" 
+              formControlName="spouseName"
+              placeholder="Select Status" 
+              [showClear]="false" 
+              optionLabel="label" 
+              optionValue="value"
+              [filter]="false"
+              styleClass="w-full">
+            </p-dropdown>
           </div>
 
         </div>
 
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button class="btn btn-outline-danger m-1" (click)="goBack()">
-            Cancel
-          </button>
-          <button [disabled]="configForm.invalid || isLoading" class="btn btn-primary m-1" type="button"
-            (click)="save()">
-            {{ displayData ? "Submit" : "Submit" }}
-          </button>
+        <div class="flex justify-center gap-4 mt-6 mb-4 px-4">
+          <p-button 
+            label="Cancel" 
+            severity="danger" 
+            [outlined]="true"
+            (onClick)="goBack()">
+          </p-button>
+          <p-button 
+            [label]="displayData ? 'Submit' : 'Submit'" 
+            severity="primary"
+            [disabled]="configForm.invalid || isLoading"
+            (onClick)="save()">
+          </p-button>
         </div>
       </form>
     </div>
