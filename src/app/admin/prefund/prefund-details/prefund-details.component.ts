@@ -226,7 +226,7 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
     this.displayDialog = false;
     const payload: any = {
       id: this.request?.id,
-      status: 1,
+      status: 4, // 'APPROVED'
       comments: this.remarks,
     };
     let call$ =
@@ -264,7 +264,7 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
     this.displayDialog = false;
     const payload: any = {
       id: this.request?.id,
-      status: 3,
+      status: 5, // 'REJECTED'
       comments: this.remarks,
     };
     let call$ =
