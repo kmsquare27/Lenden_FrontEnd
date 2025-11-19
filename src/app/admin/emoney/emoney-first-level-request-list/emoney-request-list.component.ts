@@ -1,22 +1,26 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
-import { TableLazyLoadEvent } from 'primeng/table';
 import { addDays, differenceInDays, format } from 'date-fns';
-import { OverlayPanel } from 'primeng/overlaypanel';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import {
   EMONEY_STATUS,
-  EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
   getUserTypeLabel,
   UserType,
 } from 'src/app/shared/common/common.constant';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import {
+  AdvancedFilterApplyEvent,
+  AdvancedFilterField,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { DataTableConfig, DataTableEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { DateRangeValidationService } from 'src/app/shared/services/date-range-validation.service';
 import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { DistributorEmoneyTableDetailsComponent } from '../../distributor/distributor-emoney-table-details/distributor-emoney-table-details.component';
 import { IEmoneyRequestFilter } from '../emoney.model';
@@ -31,22 +35,23 @@ const ITEMS_PER_PAGE = 100;
   providers: [DialogService, DynamicDialogRef],
   standalone: false,
 })
-export class EmoneyRequestListComponent implements OnInit {
+export class EmoneyRequestListComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
+  @ViewChild('documentTemplate') documentTemplate!: TemplateRef<any>;
+  @ViewChild('userTypeTemplate') userTypeTemplate!: TemplateRef<any>;
+
+  tableConfig!: DataTableConfig;
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
+  appliedFilters: { key: string; label: string; value: any }[] = [];
+  customTemplates: { [key: string]: TemplateRef<any> } = {};
+
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
   requestList: any[] = [];
-  isLoading = false;
+  loading = false;
   bankList: { label: string; value: string }[] = [];
-  predicate = 'id';
-  ascending = true;
-
-  itemsPerPage = ITEMS_PER_PAGE;
-  totalItems = 0;
   totalSize = 0;
 
-  status = [
-    { name: 'Active', value: 'true' },
-    { name: 'Inactive', value: 'false' },
-  ];
   ref: DynamicDialogRef | any;
   maxToDate: any = new Date();
   minToDate: any;
@@ -82,9 +87,155 @@ export class EmoneyRequestListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.initializeTableConfig();
     this.getBankList();
     this.getList();
     this.loadDynamicReportDefinition();
+  }
+
+  ngAfterViewInit(): void {
+    // Set up custom templates after view initialization
+    if (this.documentTemplate) {
+      this.customTemplates['documentTemplate'] = this.documentTemplate;
+    }
+    if (this.userTypeTemplate) {
+      this.customTemplates['userTypeTemplate'] = this.userTypeTemplate;
+    }
+  }
+
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'emoney-first-level-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+        },
+        {
+          field: 'userType',
+          header: 'Account Type',
+          minWidth: '120px',
+          filterable: false,
+          templateRef: 'userTypeTemplate',
+        },
+        {
+          field: 'tnxRefNo',
+          header: 'Trx Ref.',
+          minWidth: '150px',
+          filterable: false,
+          copyable: true,
+          truncate: true,
+          truncateLength: 30,
+        },
+        {
+          field: 'userName',
+          header: 'Requester Name',
+          minWidth: '150px',
+          filterable: false,
+          truncate: true,
+          truncateLength: 28,
+        },
+        {
+          field: 'toAccountNumber',
+          header: 'To A/C',
+          minWidth: '150px',
+          filterable: false,
+          truncate: true,
+          truncateLength: 28,
+        },
+        {
+          field: 'bankName',
+          header: 'Bank',
+          minWidth: '150px',
+          filterable: false,
+          truncate: true,
+          truncateLength: 28,
+        },
+        {
+          field: 'createdDate',
+          header: 'Deposit Date',
+          minWidth: '135px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+        },
+        {
+          field: 'document',
+          header: 'Document',
+          minWidth: '200px',
+          filterable: false,
+          templateRef: 'documentTemplate',
+        },
+        {
+          field: 'amount',
+          header: 'Amount',
+          minWidth: '150px',
+          dataType: 'number',
+          filterable: false,
+        },
+        {
+          field: 'status',
+          header: 'Status',
+          minWidth: '150px',
+          dataType: 'badge',
+          badgeSeverityMap: {
+            Pending: 'warn',
+            'Checker Approved': 'success',
+            'Checker Rejected': 'danger',
+            Approved: 'success',
+            Rejected: 'danger',
+            Failed: 'danger',
+          },
+          filterable: false,
+        },
+        {
+          field: 'remarks',
+          header: 'Remarks',
+          minWidth: '70px',
+          dataType: 'long-text',
+          remarksThreshold: 15,
+          remarksShowEllipsis: true,
+          remarksButtonLabel: '',
+          remarksPopoverTitle: 'Remarks',
+          remarksButtonConfig: { severity: 'secondary', link: true },
+          filterable: false,
+        },
+      ],
+      features: {
+        export: true,
+        filter: true,
+        rowHover: true,
+        frozenActionColumn: true,
+        alignFrozenActionColumn: 'right',
+      },
+      actions: [
+        {
+          id: 'approve-reject',
+          label: 'Approve or Reject',
+          icon: 'fi fi-rs-memo-circle-check',
+          severity: 'warn',
+          variant: 'text',
+          showLabel: false,
+        },
+        {
+          id: 'details',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'info',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      dataKey: 'id',
+      lazy: true,
+      emptyMessage: 'No e-money requests found.',
+      card: {
+        enabled: true,
+        title: "Merchant's First Level Emoney Request List",
+      },
+    };
   }
 
   ngOnDestroy(): void {
@@ -215,7 +366,9 @@ export class EmoneyRequestListComponent implements OnInit {
             }
           }
         },
-        error: (err: any) => {},
+        error: () => {
+          // Error handling not required for this operation
+        },
       });
   }
 
@@ -301,7 +454,7 @@ export class EmoneyRequestListComponent implements OnInit {
             this.alertService.showErrorMessage(res?.responseMessage || 'Failed to request report generation');
           }
         },
-        error: (err) => {
+        error: (_err) => {
           this.showDownloadConfirmModal = false;
           this.alertService.showErrorMessage('Error requesting report generation');
         },
@@ -316,8 +469,8 @@ export class EmoneyRequestListComponent implements OnInit {
     this.validateAndRequestDownload();
   }
 
-  protected getList() {
-    this.isLoading = true;
+  getList(): void {
+    this.loading = true;
     this.queryModel.userType = UserType.MERCHANT;
 
     // Create a copy of queryModel for API call with formatted dates
@@ -341,29 +494,140 @@ export class EmoneyRequestListComponent implements OnInit {
           this.queryModel.pageNumber = res.body.data.currentPage;
           this.queryModel.pageSize = res.body.data.pageSize;
           this.totalSize = res.body.data.totalItems;
-          this.requestList = [...res.body.data.data];
-          this.isLoading = false;
+          this.requestList = (res.body.data.data ?? []).map((item: any, index: number) => {
+            const statusLabel = this.getEmoneyStatus(item.status);
+            return {
+              ...item,
+              rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+              status: statusLabel || item.status,
+              createdDate: item.createdDate || item.depositeDate,
+            };
+          });
+          this.loading = false;
         },
-        error: (err: any) => {
-          this.isLoading = false;
+        error: (_err: any) => {
+          this.loading = false;
         },
       });
   }
 
-  protected loadData(event: TableLazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
-    this.getList();
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.getList();
+        break;
+      }
+
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+
+      case 'export':
+        this.validateAndRequestDownload();
+        break;
+
+      case 'action':
+        if (event.action) {
+          this.handleRowAction(event.action, event.data);
+        }
+        break;
+
+      case 'rowClick':
+        // Handle row click if needed
+        break;
+
+      case 'filterRemove':
+        if (event.filterKey) {
+          this.appliedFilters = this.appliedFilters.filter((f) => f.key !== event.filterKey);
+          if (event.filterKey === 'bankName') this.queryModel.bankName = undefined;
+          if (event.filterKey === 'userIdentity') this.queryModel.userIdentity = undefined;
+          if (event.filterKey === 'tnxRefNo') this.queryModel.tnxRefNo = undefined;
+          if (event.filterKey === 'toAccountNumber') this.queryModel.toAccountNumber = undefined;
+          if (event.filterKey === 'fromDate') this.queryModel.fromDate = undefined;
+          if (event.filterKey === 'toDate') this.queryModel.toDate = undefined;
+          this.queryModel.pageNumber = 0;
+          this.getList();
+        }
+        break;
+
+      case 'clearFilters': {
+        this.appliedFilters = [];
+        this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
+        const constraints = this.dateRangeValidationService.getInitialConstraints();
+        this.maxToDate = constraints.maxToDate;
+        this.minToDate = constraints.minToDate;
+        this.maxFromDate = constraints.maxFromDate;
+        this.getList();
+        break;
+      }
+    }
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
+  toggleAdvancedFilter(event: any): void {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        {
+          key: 'bankName',
+          label: 'Select Bank',
+          type: 'select',
+          placeholder: 'Select Bank',
+          options: this.bankList,
+          optionLabel: 'label',
+          optionValue: 'value',
+        },
+        {
+          key: 'userIdentity',
+          label: 'User Identity',
+          type: 'text',
+          placeholder: 'User Identity',
+          maxLength: 30,
+        },
+        {
+          key: 'tnxRefNo',
+          label: 'Transaction Ref No',
+          type: 'text',
+          placeholder: 'Transaction Ref No',
+          maxLength: 50,
+        },
+        {
+          key: 'toAccountNumber',
+          label: 'To Account Number',
+          type: 'text',
+          placeholder: 'To Account Number',
+          maxLength: 50,
+        },
+        {
+          key: 'dateRange',
+          label: 'Date Range',
+          type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
+          dateFormat: 'YYYY-MM-DD',
+        },
+      ];
+
+      this.initialFilterValues = {
+        bankName: this.queryModel.bankName || null,
+        userIdentity: this.queryModel.userIdentity || null,
+        tnxRefNo: this.queryModel.tnxRefNo || null,
+        toAccountNumber: this.queryModel.toAccountNumber || null,
+        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null,
+        toDate: this.queryModel.toDate ? new Date(this.queryModel.toDate) : null,
+      };
+    }
+
+    this.advancedFilter?.toggle(event);
+  }
+
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
+    const f = event.filters;
+
     // Validate date range if both dates are selected
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      const validation = this.dateRangeValidationService.validateDateRangeForFilter(
-        this.queryModel.fromDate,
-        this.queryModel.toDate
-      );
+    if (f['fromDate'] && f['toDate']) {
+      const validation = this.dateRangeValidationService.validateDateRangeForFilter(f['fromDate'], f['toDate']);
 
       if (!validation.isValid) {
         if (validation.errorMessage) {
@@ -373,40 +637,85 @@ export class EmoneyRequestListComponent implements OnInit {
       }
     }
 
-    if (
-      this.queryModel.bankName ||
-      this.queryModel.userIdentity ||
-      this.queryModel.tnxRefNo ||
-      this.queryModel.toAccountNumber ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = ITEMS_PER_PAGE;
-      this.getList();
-      op.hide();
+    this.queryModel.bankName = f['bankName'] ?? undefined;
+    this.queryModel.userIdentity = f['userIdentity'] ?? undefined;
+    this.queryModel.tnxRefNo = f['tnxRefNo'] ?? undefined;
+    this.queryModel.toAccountNumber = f['toAccountNumber'] ?? undefined;
+    this.queryModel.fromDate = f['fromDate'] ?? undefined;
+    this.queryModel.toDate = f['toDate'] ?? undefined;
+    this.queryModel.pageNumber = 0;
+
+    // Build applied filters for display
+    this.appliedFilters = [];
+    if (f['bankName']) {
+      this.appliedFilters.push({
+        key: 'bankName',
+        label: 'Bank',
+        value: f['bankName'],
+      });
     }
-  }
+    if (f['userIdentity']) {
+      this.appliedFilters.push({
+        key: 'userIdentity',
+        label: 'User Identity',
+        value: f['userIdentity'],
+      });
+    }
+    if (f['tnxRefNo']) {
+      this.appliedFilters.push({
+        key: 'tnxRefNo',
+        label: 'Transaction Ref No',
+        value: f['tnxRefNo'],
+      });
+    }
+    if (f['toAccountNumber']) {
+      this.appliedFilters.push({
+        key: 'toAccountNumber',
+        label: 'To Account Number',
+        value: f['toAccountNumber'],
+      });
+    }
+    if (f['fromDate']) {
+      this.appliedFilters.push({
+        key: 'fromDate',
+        label: 'From Date',
+        value: f['fromDate'],
+      });
+    }
+    if (f['toDate']) {
+      this.appliedFilters.push({
+        key: 'toDate',
+        label: 'To Date',
+        value: f['toDate'],
+      });
+    }
 
-  protected onReset(op: OverlayPanel, event: Event) {
-    this.maxToDate = new Date();
-    this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
-    op.hide();
   }
 
-  closeCommentForm(op: OverlayPanel, event: any) {
-    event.preventDefault();
-    op.hide();
-    this.comments = '';
+  onAdvancedFilterReset(): void {
+    this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
+    this.appliedFilters = [];
+    const constraints = this.dateRangeValidationService.getInitialConstraints();
+    this.maxToDate = constraints.maxToDate;
+    this.minToDate = constraints.minToDate;
+    this.maxFromDate = constraints.maxFromDate;
+    this.getList();
+  }
+
+  handleRowAction(actionId: string, rowData: any): void {
+    if (actionId === 'approve-reject') {
+      this.updateRequestStatus(rowData);
+    } else if (actionId === 'details') {
+      this.router.navigate(['/admin/emoney/request', 'details', rowData.id], {
+        queryParams: { level: 1 },
+        state: { selectedRequest: rowData, showStatusUpdateAction: true },
+      });
+    }
   }
 
   getEmoneyStatus(value: any) {
     return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
-  }
-
-  getEmoneyStatusClass(value: any): string {
-    const key = String(value);
-    return EMONEY_STATUS_STYLE[key] ?? 'bg-blue-100 text-blue-800';
   }
 
   /**
@@ -434,7 +743,9 @@ export class EmoneyRequestListComponent implements OnInit {
         next: () => {
           // Success handled by service
         },
-        error: (error) => {},
+        error: () => {
+          // Error handling not required for this operation
+        },
       });
   }
 

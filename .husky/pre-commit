@@ -1,1 +1,12 @@
-npx lint-staged
+#!/usr/bin/env sh
+
+# Unset PREFIX to fix nvm compatibility with GitHub Desktop (safe even if PREFIX doesn't exist)
+[ -n "$PREFIX" ] && unset PREFIX
+
+# Source nvm if available to ensure node/npm are in PATH
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+
+# Use lint-staged directly from node_modules/.bin
+# Go up one level from .husky directory to project root
+cd "$(dirname "$0")/.." && "$(pwd)/node_modules/.bin/lint-staged"
