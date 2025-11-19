@@ -296,7 +296,6 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       portalIdentity: [''],
     });
     this.updateOtherBankValidators(false);
-    this.logInvalidFields(this.distributorPayoutForm);
   }
 
   private updateOtherBankValidators(isOtherBank: boolean): void {
@@ -355,7 +354,6 @@ export class CreatePayoutRequestComponent implements OnDestroy {
     } else {
       this.clearBankData();
     }
-    this.logInvalidFields(this.distributorPayoutForm);
   }
 
   setDistributorName(userIdentity: any) {
@@ -370,7 +368,29 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   }
 
   onUserChange() {
-    this.clearBankData();
+    const payoutOtherBank =
+      this.distributorPayoutForm.get('payoutOtherBank')?.value;
+
+    // Clear bank data appropriately based on payoutOtherBank status
+    if (payoutOtherBank) {
+      // If payout to other bank is selected, clear all bank fields and keep them empty
+      this.distributorPayoutForm.patchValue(
+        {
+          bankName: '',
+          branchName: '',
+          withdrawalBranchName: '',
+          routingNumber: '',
+          accountNumber: '',
+          accountName: '',
+        },
+        { emitEvent: false }
+      );
+      this.branchList = [];
+    } else {
+      // Clear for fresh population
+      this.clearBankData();
+    }
+
     const selectedUserId =
       this.distributorPayoutForm.get('userIdentity')?.value;
     if (selectedUserId) {
@@ -380,25 +400,27 @@ export class CreatePayoutRequestComponent implements OnDestroy {
           if (response?.data) {
             this.userBanklist = response.data;
             const bankInfo = response.data.bankInfo;
-            const payoutOtherBank =
-              this.distributorPayoutForm.get('payoutOtherBank')?.value;
 
             // Only auto-populate if payoutOtherBank is false
             if (!payoutOtherBank && bankInfo?.bankName) {
-              this.distributorPayoutForm.patchValue({
-                bankName: bankInfo.bankName || '',
-                branchName: bankInfo.bankBranchName || '',
-                withdrawalBranchName: bankInfo.bankBranchName || '',
-                routingNumber: bankInfo.routingNumber || '',
-                accountNumber: bankInfo.bankAccountNo || '',
-                accountName: bankInfo.bankAccountName || '',
-              });
-            } else if (!bankInfo?.bankName) {
+              this.distributorPayoutForm.patchValue(
+                {
+                  bankName: bankInfo.bankName || '',
+                  branchName: bankInfo.bankBranchName || '',
+                  withdrawalBranchName: bankInfo.bankBranchName || '',
+                  routingNumber: bankInfo.routingNumber || '',
+                  accountNumber: bankInfo.bankAccountNo || '',
+                  accountName: bankInfo.bankAccountName || '',
+                },
+                { emitEvent: false }
+              );
+            } else if (!payoutOtherBank && !bankInfo?.bankName) {
               this.alertService.showAlertMessage(
                 'E000122R',
                 'No bank info found'
               );
             }
+            // If payoutOtherBank is true, we don't show any message or populate anything
           }
         },
         error: (error) => {
@@ -410,14 +432,18 @@ export class CreatePayoutRequestComponent implements OnDestroy {
 
   clearBankData(): void {
     this.bankInfo = null;
-    this.distributorPayoutForm.patchValue({
-      bankName: '',
-      branchName: '',
-      routingNumber: '',
-      accountName: '',
-      accountNumber: '',
-      withdrawalBranchName: '',
-    });
+    this.branchList = [];
+    this.distributorPayoutForm.patchValue(
+      {
+        bankName: '',
+        branchName: '',
+        routingNumber: '',
+        accountName: '',
+        accountNumber: '',
+        withdrawalBranchName: '',
+      },
+      { emitEvent: false }
+    );
   }
 
   onBankNameChange() {
@@ -507,7 +533,6 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   }
 
   submit() {
-    this.logInvalidFields(this.distributorPayoutForm);
     this.distributorPayoutForm.markAllAsTouched();
     if (this.distributorPayoutForm.valid) {
       const formData = this.distributorPayoutForm.value;
@@ -614,20 +639,5 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   cancelThisDocument(index: any) {
     this.uploadedFiles.splice(index, 1);
     this.payloadDocuments.splice(index, 1);
-  }
-
-  checkSubmit() {
-    if (this.distributorPayoutForm.valid) {
-    } else {
-      this.logInvalidFields(this.distributorPayoutForm);
-    }
-  }
-
-  logInvalidFields(form: any): void {
-    Object.keys(form.controls).forEach((controlName) => {
-      const control = form.get(controlName);
-      if (control?.invalid) {
-      }
-    });
   }
 }

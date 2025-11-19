@@ -244,7 +244,6 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   }
 
   protected getRegisteredMerchantList() {
-    console.log('inside get List of merchant function');
     const merchantQueryModel = new IMerchantRegisteredFilter(0, -1);
     this.merchantService.merchantRegQuery(merchantQueryModel).subscribe({
       next: (res: IMerchantApiResponse) => {
@@ -255,15 +254,14 @@ export class CreatePayoutRequestComponent implements OnDestroy {
               displayName: `${item.phoneNumber} (${item.fullName})`, // Example transformation
             })
           );
-
-          console.log('Merchant List:', this.merchantList);
         } else {
           this.merchantList = [];
-          console.log('No merchant data found');
         }
       },
       error: (err: any) => {
-        console.error('Error fetching merchant list:', err);
+        this.alertService.showErrorMessage(
+          err.error?.responseMessage || 'Error fetching merchant list'
+        );
       },
     });
   }
@@ -342,7 +340,6 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       accountName: bank.bankAccountName,
       accountNumber: bank.bankAccountNo,
     });
-    this.logInvalidFields(this.merchantPayoutForm);
   }
   setMerchantName(userIdentity: any) {
     const merchant = this.merchantList.find(
@@ -356,7 +353,29 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   }
 
   onUserChange() {
-    this.clearBankData();
+    const payoutOtherBank =
+      this.merchantPayoutForm.get('payoutOtherBank')?.value;
+
+    // Clear bank data appropriately based on payoutOtherBank status
+    if (payoutOtherBank) {
+      // If payout to other bank is selected, clear all bank fields and keep them empty
+      this.merchantPayoutForm.patchValue(
+        {
+          bankName: '',
+          branchName: '',
+          withdrawalBranchName: '',
+          routingNumber: '',
+          accountNumber: '',
+          accountName: '',
+        },
+        { emitEvent: false }
+      );
+      this.branchList = [];
+    } else {
+      // Clear for fresh population
+      this.clearBankData();
+    }
+
     const selectedUserId = this.merchantPayoutForm.get('userIdentity')?.value;
     if (selectedUserId) {
       // Fetch user bank info
@@ -365,25 +384,27 @@ export class CreatePayoutRequestComponent implements OnDestroy {
           if (response?.data) {
             this.userBanklist = response.data;
             const bankInfo = response.data.bankInfo;
-            const payoutOtherBank =
-              this.merchantPayoutForm.get('payoutOtherBank')?.value;
 
             // Only auto-populate if payoutOtherBank is false
             if (!payoutOtherBank && bankInfo?.bankName) {
-              this.merchantPayoutForm.patchValue({
-                bankName: bankInfo.bankName || '',
-                branchName: bankInfo.bankBranchName || '',
-                withdrawalBranchName: bankInfo.bankBranchName || '',
-                routingNumber: bankInfo.routingNumber || '',
-                accountNumber: bankInfo.bankAccountNo || '',
-                accountName: bankInfo.bankAccountName || '',
-              });
-            } else if (!bankInfo?.bankName) {
+              this.merchantPayoutForm.patchValue(
+                {
+                  bankName: bankInfo.bankName || '',
+                  branchName: bankInfo.bankBranchName || '',
+                  withdrawalBranchName: bankInfo.bankBranchName || '',
+                  routingNumber: bankInfo.routingNumber || '',
+                  accountNumber: bankInfo.bankAccountNo || '',
+                  accountName: bankInfo.bankAccountName || '',
+                },
+                { emitEvent: false }
+              );
+            } else if (!payoutOtherBank && !bankInfo?.bankName) {
               this.alertService.showAlertMessage(
                 'E000122R',
                 'No bank info found'
               );
             }
+            // If payoutOtherBank is true, we don't show any message or populate anything
           }
         },
         error: (error: HttpErrorResponse) => {
@@ -397,14 +418,18 @@ export class CreatePayoutRequestComponent implements OnDestroy {
 
   clearBankData(): void {
     this.bankInfo = null;
-    this.merchantPayoutForm.patchValue({
-      bankName: '',
-      branchName: '',
-      routingNumber: '',
-      accountName: '',
-      accountNumber: '',
-      withdrawalBranchName: '',
-    });
+    this.branchList = [];
+    this.merchantPayoutForm.patchValue(
+      {
+        bankName: '',
+        branchName: '',
+        routingNumber: '',
+        accountName: '',
+        accountNumber: '',
+        withdrawalBranchName: '',
+      },
+      { emitEvent: false }
+    );
   }
 
   onBankNameChange() {
@@ -494,7 +519,6 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   }
 
   submit() {
-    this.logInvalidFields(this.merchantPayoutForm);
     this.merchantPayoutForm.markAllAsTouched();
     if (this.merchantPayoutForm.valid) {
       const formData = this.merchantPayoutForm.value;
@@ -600,26 +624,5 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   cancelThisDocument(index: any) {
     this.uploadedFiles.splice(index, 1);
     this.payloadDocuments.splice(index, 1);
-  }
-
-  checkSubmit() {
-    if (this.merchantPayoutForm.valid) {
-      console.log('Form is valid and ready to submit');
-    } else {
-      console.log('Check log Form is invalid');
-      this.logInvalidFields(this.merchantPayoutForm);
-    }
-  }
-
-  logInvalidFields(form: any): void {
-    Object.keys(form.controls).forEach((controlName) => {
-      const control = form.get(controlName);
-      if (control?.invalid) {
-        console.log(
-          'Field' + controlName + 'is invalid. Errors:',
-          control.errors
-        );
-      }
-    });
   }
 }
