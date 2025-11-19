@@ -1,10 +1,6 @@
 // custom-aura-theme-preset.config.ts
-import { definePreset } from '@primeng/themes';
+import { definePreset, palette } from '@primeng/themes';
 import Aura from '@primeng/themes/aura';
-import { palette } from '@primeng/themes';
-
-// Generate color palettes from primary color
-const primaryPalette = palette('#3A82F6');
 
 // Custom preset extending Aura with specific customizations
 const AuraCustomPreset = definePreset(Aura, {
@@ -19,17 +15,17 @@ const AuraCustomPreset = definePreset(Aura, {
     },
     // Custom primary and secondary color palettes
     blue: {
-      50: primaryPalette[50],
-      100: primaryPalette[100],
-      200: primaryPalette[200],
-      300: primaryPalette[300],
-      400: primaryPalette[400],
-      500: primaryPalette[500],   // #3A82F6 base
-      600: primaryPalette[600],
-      700: primaryPalette[700],
-      800: primaryPalette[800],
-      900: primaryPalette[900],
-      950: primaryPalette[950],
+      50: '#EFF6FF',
+      100: '#DAEAFE',
+      200: '#BFDBFE',
+      300: '#93C5FD',
+      400: '#5FA6FA',
+      500: '#3A82F6', // #3A82F6 base
+      600: '#2663EB',
+      700: '#1D4ED8',
+      800: '#1F40AF',
+      900: '#1D3A8A',
+      950: '#162555',
     },
   },
 
@@ -151,7 +147,7 @@ const AuraCustomPreset = definePreset(Aura, {
       950: '{slate.950}',
       color: '{slate.900}',
     },
-    
+
     // Color scheme for light and dark modes
     colorScheme: {
       light: {
@@ -359,7 +355,7 @@ const AuraCustomPreset = definePreset(Aura, {
     // === DataTable Customization - Custom header styling ===
     datatable: {
       shape: {
-        borderRadius: '{border.radius.md}'
+        borderRadius: '{border.radius.md}',
       },
       headerCell: {
         background: '{surface.50}',

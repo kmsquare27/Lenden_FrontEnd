@@ -1,20 +1,20 @@
-import { OnInit, OnDestroy, Input } from '@angular/core';
-import { Component } from '@angular/core';
+import { OnInit, OnDestroy, Input, Component } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
-import { MenuService } from './app.menu.service';
-import { environment } from 'src/environments/environment';
-import { filter } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { DynamicMenuService } from 'src/app/admin/dynamic-menu/dynamic-menu.service';
 import { AccountService } from 'src/app/auth/account.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { environment } from 'src/environments/environment';
+
+import { MenuService } from './app.menu.service';
 import { LayoutService } from '../service/app.layout.service';
 
 @Component({
-    selector: 'app-menu',
-    templateUrl: './app.menu.component.html',
-    styleUrls: ['./app.menu.component.scss'],
-    standalone: false
+  selector: 'app-menu',
+  templateUrl: './app.menu.component.html',
+  styleUrls: ['./app.menu.component.scss'],
+  standalone: false,
 })
 export class AppMenuComponent implements OnInit, OnDestroy {
   model: any[] = [];
@@ -48,7 +48,7 @@ export class AppMenuComponent implements OnInit, OnDestroy {
 
     // Subscribe to router events to trigger scroll on navigation
     this.routerSubscription = this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
+      .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
         // Trigger scroll to active menu item after route change
         this.triggerScrollToActive();
@@ -108,10 +108,7 @@ export class AppMenuComponent implements OnInit, OnDestroy {
         });
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -121,16 +118,11 @@ export class AppMenuComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.menus.push(...res.body.data);
         const uniqueList = this.getUniqueListBy(this.menus, 'menuName');
-        const sortedMenus = uniqueList.sort(
-          (a: any, b: any) => a.position - b.position
-        );
+        const sortedMenus = uniqueList.sort((a: any, b: any) => a.position - b.position);
         this.userMenuModel = sortedMenus;
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -157,4 +149,7 @@ export class AppMenuComponent implements OnInit, OnDestroy {
       .filter(Boolean);
   }
 
+  trackByMenuItem(index: number, item: any): any {
+    return item.menuId || item.menuName || index;
+  }
 }

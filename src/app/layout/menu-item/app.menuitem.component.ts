@@ -1,24 +1,11 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  Host,
-  HostBinding,
-  Input,
-  OnDestroy,
-  OnInit,
-} from '@angular/core';
+import { animate, state, style, transition, trigger } from '@angular/animations';
+import { ChangeDetectorRef, Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import {
-  animate,
-  state,
-  style,
-  transition,
-  trigger,
-} from '@angular/animations';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
-import { LayoutService } from '../service/app.layout.service';
+
 import { MenuService } from '../menu/app.menu.service';
+import { LayoutService } from '../service/app.layout.service';
 
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
@@ -26,11 +13,12 @@ import { MenuService } from '../menu/app.menu.service';
   styles: [
     `
       .active-route-bg.active-route {
-        background-color: rgba(166, 213, 250, 0.15) !important;
+        background-color: var(--p-primary-700) !important;
         color: #e3f2fd !important;
         font-weight: 500 !important;
         border-left: 3px solid rgba(166, 213, 250, 0.6);
         box-shadow: 0 1px 3px rgba(166, 213, 250, 0.1);
+        border-radius: 0;
       }
 
       .active-route-bg.active-route .layout-menuitem-icon {
@@ -61,9 +49,7 @@ import { MenuService } from '../menu/app.menu.service';
           overflow: 'visible',
         })
       ),
-      transition('collapsed <=> expanded', [
-        animate('300ms cubic-bezier(0.4, 0.0, 0.2, 1)'),
-      ]),
+      transition('collapsed <=> expanded', [animate('300ms cubic-bezier(0.4, 0.0, 0.2, 1)')]),
     ]),
   ],
   standalone: false,
@@ -111,9 +97,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.key = this.parentKey
-      ? this.parentKey + '-' + this.index
-      : String(this.index);
+    this.key = this.parentKey ? this.parentKey + '-' + this.index : String(this.index);
 
     this.initializeSubscriptions();
 
@@ -143,24 +127,18 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
   private initializeSubscriptions(): void {
     // Menu source subscription
-    this.menuSourceSubscription = this.menuService.menuSource$.subscribe(
-      (value) => {
-        Promise.resolve(null).then(() => {
-          if (value.routeEvent) {
-            this.active =
-              value.key === this.key || value.key.startsWith(this.key + '-');
-          } else {
-            if (
-              value.key !== this.key &&
-              !value.key.startsWith(this.key + '-')
-            ) {
-              this.active = false;
-            }
+    this.menuSourceSubscription = this.menuService.menuSource$.subscribe((value) => {
+      Promise.resolve(null).then(() => {
+        if (value.routeEvent) {
+          this.active = value.key === this.key || value.key.startsWith(this.key + '-');
+        } else {
+          if (value.key !== this.key && !value.key.startsWith(this.key + '-')) {
+            this.active = false;
           }
-          this.cd.detectChanges();
-        });
-      }
-    );
+        }
+        this.cd.detectChanges();
+      });
+    });
 
     // Menu reset subscription
     this.menuResetSubscription = this.menuService.resetSource$.subscribe(() => {
@@ -198,9 +176,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
 
     const currentUrl = this.router.url;
     return this.item.subMenus.some((submenu: any) => {
-      const routeToCheck = submenu.routerLink
-        ? submenu.routerLink[0]
-        : submenu.menuUrl;
+      const routeToCheck = submenu.routerLink ? submenu.routerLink[0] : submenu.menuUrl;
       if (routeToCheck) {
         // Simple URL matching to avoid performance issues
         return currentUrl.startsWith(routeToCheck);
@@ -267,10 +243,8 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       return (
         rect.top >= 0 &&
         rect.left >= 0 &&
-        rect.bottom <=
-          (window.innerHeight || document.documentElement.clientHeight) &&
-        rect.right <=
-          (window.innerWidth || document.documentElement.clientWidth)
+        rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+        rect.right <= (window.innerWidth || document.documentElement.clientWidth)
       );
     }
 
@@ -285,8 +259,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
   }
 
   private isCurrentRoute(element: HTMLAnchorElement): boolean {
-    const href =
-      element.getAttribute('href') || element.getAttribute('routerLink');
+    const href = element.getAttribute('href') || element.getAttribute('routerLink');
     if (!href) return false;
 
     const currentPath = this.router.url;
@@ -338,13 +311,7 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
       return hasChildren || selfMatch ? 'expanded' : 'collapsed';
     }
 
-    return this.root
-      ? this.active
-        ? 'expanded'
-        : 'collapsed'
-      : this.active
-      ? 'expanded'
-      : 'collapsed';
+    return this.root ? (this.active ? 'expanded' : 'collapsed') : this.active ? 'expanded' : 'collapsed';
   }
 
   // Public method to trigger scroll from external components
