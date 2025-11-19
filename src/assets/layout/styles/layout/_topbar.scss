@@ -1,5 +1,5 @@
-@use './variables';
-@use './mixins';
+@use "./variables";
+@use "./mixins";
 
 .layout-topbar {
   position: fixed;
@@ -13,7 +13,9 @@
   transition: left variables.$transitionDuration;
   display: flex;
   align-items: center;
-  box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.02), 0px 0px 2px rgba(0, 0, 0, 0.05),
+  box-shadow:
+    0px 3px 5px rgba(0, 0, 0, 0.02),
+    0px 0px 2px rgba(0, 0, 0, 0.05),
     0px 1px 4px rgba(0, 0, 0, 0.08);
 
   .layout-topbar-logo {
@@ -22,7 +24,7 @@
     color: var(--surface-900);
     font-size: 1rem;
     font-weight: 500;
-    width: 172px;
+    // width: 172px;
     border-radius: 12px;
 
     img {
@@ -116,8 +118,10 @@
       position: absolute;
       flex-direction: column;
       background-color: var(--surface-overlay);
-      box-shadow: 0px 3px 5px rgba(0, 0, 0, 0.02),
-        0px 0px 2px rgba(0, 0, 0, 0.05), 0px 1px 4px rgba(0, 0, 0, 0.08);
+      box-shadow:
+        0px 3px 5px rgba(0, 0, 0, 0.02),
+        0px 0px 2px rgba(0, 0, 0, 0.05),
+        0px 1px 4px rgba(0, 0, 0, 0.08);
       border-radius: 12px;
       padding: 1rem;
       right: 2rem;
