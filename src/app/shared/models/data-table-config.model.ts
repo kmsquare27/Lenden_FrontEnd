@@ -37,6 +37,8 @@ export interface DataTableConfig {
     create?: boolean;
     /** Show Filter button in toolbar (default: false) */
     filter?: boolean;
+    /** Show applied filter chips below toolbar (default: true when filter is enabled) */
+    showFilterChips?: boolean;
     /** Enable striped rows (default: true) */
     stripedRows?: boolean;
     /** Show grid lines (default: false) */
