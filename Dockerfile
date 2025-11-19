@@ -11,14 +11,14 @@ COPY . .
 RUN rm -f src/environments/environment.*
 COPY src/environments/env.${APP_ENV} src/environments/environment.ts
 RUN cat src/environments/environment.ts
-RUN npm run build
+RUN npm run build-prod
 
 
 ### Step 2: Use NGINX image to serve the Angular app ###
 FROM nginx:alpine
 ENV TZ=Asia/Dhaka
 
-COPY --from=build /app/dist/bs-wallet-admin /usr/share/nginx/html
+COPY --from=build /app/dist/abg-admin-prod /usr/share/nginx/html
 RUN chmod 777 -R /usr/share/nginx/html/assets
 COPY --from=build /app/docker/nginx.conf /etc/nginx/conf.d/default.conf
 
