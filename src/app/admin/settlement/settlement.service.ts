@@ -157,7 +157,7 @@ export class SettlementService {
   processTransaction({
     data,
     displayData,
-    remarksDetails
+    remarksDetails,
   }: {
     data: any;
     displayData: any;

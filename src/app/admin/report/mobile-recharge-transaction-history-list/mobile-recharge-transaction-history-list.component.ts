@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { saveAs } from 'file-saver';
 import { LazyLoadEvent } from 'primeng/api';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -11,7 +12,6 @@ import {
   Transaction,
 } from '../mobile-recharge-report.service';
 import { TransactionFilter } from './mobile-recharge-transaction-history-list.model';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 enum Status {
   INITIATED = 0,
@@ -161,5 +161,34 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
     this.loadInitialTransactions();
+  }
+
+  reset() {
+    // Reset form to initial values
+    this.searchForm.reset(this.initialFormValues);
+
+    // Reset queryModel to default values
+    this.queryModel = new TransactionFilter(0, 10);
+    this.queryModel.transactionRefNo = null;
+    this.queryModel.transactionStatus = null;
+    this.queryModel.settlementStatus = null;
+    this.queryModel.transactionRefundStatus = null;
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+
+    // Reload transactions with reset filters
+    this.loadInitialTransactions();
+  }
+
+  hasActiveFilters(): boolean {
+    const formValues = this.searchForm.value;
+    return !!(
+      (formValues.transactionRefNo && formValues.transactionRefNo.trim()) ||
+      formValues.transactionStatus ||
+      formValues.settlementStatus ||
+      formValues.transactionRefundStatus ||
+      formValues.fromDate ||
+      formValues.toDate
+    );
   }
 }

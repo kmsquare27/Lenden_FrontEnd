@@ -125,8 +125,7 @@ export class DashboardComponent implements OnInit {
 
   getIconPath(balanceType: string): string {
     return (
-      this.iconMapping[balanceType] ||
-      '../../../assets/images/dashboard/default.png'
+      this.iconMapping[balanceType] || 'assets/images/dashboard/default.png'
     );
   }
 

@@ -57,6 +57,14 @@ const routes: Routes = [
         },
       },
       {
+        path: 'auto-pay-policy',
+        loadChildren: () =>
+          import(
+            './transaction/auto-pay-policy/auto-pay-policy.module'
+          ).then((m) => m.AutoPayPolicyModule),
+        data: { breadcrumb: 'Customer Auto Pay Policies' },
+      },
+      {
         path: 'transaction-config-selector',
         loadChildren: () =>
           import(

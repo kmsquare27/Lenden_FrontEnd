@@ -121,7 +121,7 @@ export class DisputeTransactionComponent {
           this.downloadFile(res);
         },
         error: (err: any) => {
-          console.log('error',err)
+          console.log('error', err);
         },
       });
   }
@@ -180,6 +180,8 @@ export class DisputeTransactionComponent {
       userIdentity: transaction.userIdentity,
       transactionAmount: transaction.transactionAmount,
       transactionDate: transaction.transactionDate,
+      featureCategoryCode: transaction.transactionCategoryCode,
+      featureCode: transaction.transactionFeatureCode,
     };
 
     this.displayData = JSON.stringify(disputeData, null, 2);
@@ -193,6 +195,8 @@ export class DisputeTransactionComponent {
         {
           transactionRefNo: transaction.transactionRefNo,
           isSuccess: isSuccess,
+          featureCategoryCode: transaction.transactionCategoryCode,
+          featureCode: transaction.transactionFeatureCode,
         },
         this.displayData,
         this.remarksDetails
