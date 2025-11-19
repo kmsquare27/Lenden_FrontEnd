@@ -4,6 +4,9 @@
   <div
     *ngIf="root && item.visible !== false"
     class="flex items-center justify-between p-3 pb-6.5 mb-0.5 select-none cursor-pointer transition-colors duration-200 text-white hover:text-white hover:bg-primary-700 -ml-4 border-2 border-transparent"
+    [ngClass]="{
+      'bg-primary-700': rootHasAnyActiveDescendant,
+    }"
     (click)="toggleRootSubMenu($event)"
   >
     <div class="flex items-center">
@@ -43,7 +46,7 @@
     [state]="item.state"
     [queryParams]="item.queryParams"
     [attr.target]="item.target"
-    class="flex items-center my-2 px-3 py-2 text-white hover:text-white !hover:bg-primary-700 transition-all duration-200 cursor-pointer -ml-2 mx-2 active-route-bg"
+    class="flex items-center my-2 px-3 py-2 text-white hover:text-white !hover:bg-primary-700 transition-all duration-200 cursor-pointer -ml-2 mx-2 mr-0 active-route-bg"
     tabindex="0"
     pRipple
   >
@@ -57,7 +60,13 @@
 
   <!-- Submenu Container -->
   <ul *ngIf="item.subMenus && item.visible !== false" [@children]="submenuAnimation" class="overflow-hidden">
-    <ng-template ngFor let-child let-i="index" [ngForOf]="item.subMenus | sort: 'position'">
+    <ng-template
+      ngFor
+      let-child
+      let-i="index"
+      [ngForOf]="item.subMenus | sort: 'position'"
+      [ngForTrackBy]="trackByChild"
+    >
       <li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child.badgeClass" [root]="false"></li>
     </ng-template>
   </ul>

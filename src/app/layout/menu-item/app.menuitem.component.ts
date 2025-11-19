@@ -74,13 +74,10 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
     return this.active && !this.root;
   }
 
-  // New getter for root menu active state logic
-  get isRootActiveWithoutActiveSubmenu(): boolean {
+  // Root is considered active when itself is active OR any descendant is active
+  get rootHasAnyActiveDescendant(): boolean {
     if (!this.root) return false;
-    if (this.hasActiveSubmenu()) {
-      return false;
-    }
-    return this.active;
+    return this.active || this.hasActiveSubmenu();
   }
 
   menuSourceSubscription: Subscription = new Subscription();
@@ -170,19 +167,24 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
   }
 
   private hasActiveSubmenu(): boolean {
-    if (!this.item.subMenus || this.item.subMenus.length === 0) {
+    if (!this.item?.subMenus || this.item.subMenus.length === 0) {
       return false;
     }
 
     const currentUrl = this.router.url;
-    return this.item.subMenus.some((submenu: any) => {
-      const routeToCheck = submenu.routerLink ? submenu.routerLink[0] : submenu.menuUrl;
-      if (routeToCheck) {
-        // Simple URL matching to avoid performance issues
-        return currentUrl.startsWith(routeToCheck);
+
+    const isNodeActive = (node: any): boolean => {
+      const nodeUrl = node?.routerLink ? node.routerLink[0] : node?.menuUrl;
+      const selfMatch = !!nodeUrl && typeof nodeUrl === 'string' && currentUrl.startsWith(nodeUrl);
+      if (selfMatch) return true;
+
+      if (node?.subMenus && node.subMenus.length) {
+        return node.subMenus.some((child: any) => isNodeActive(child));
       }
       return false;
-    });
+    };
+
+    return this.item.subMenus.some((child: any) => isNodeActive(child));
   }
 
   private triggerScrollToActive(): void {
@@ -269,6 +271,11 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
   updateActiveStateFromRoute(): void {
     // Simplified - let Angular's routerLinkActive handle most of the logic
     return;
+  }
+
+  // trackBy for submenu items to improve rendering performance
+  trackByChild(index: number, child: any): any {
+    return child?.menuId || child?.menuName || child?.position || index;
   }
 
   itemClick(event: Event): void {
