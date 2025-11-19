@@ -1,0 +1,221 @@
+.mycash-helm: &mycash-helm
+  HELM_NAME: mycash
+  HELM_IMAGE_KEY: admin-frontend
+  HELM_REPO_URL: oci://$IMAGE_REGISTRY/mycash-helm
+  HELM_NAMESPACE: $APP_ENV
+
+.mycash: &mycash
+  <<: *mycash-helm
+  IMAGE_REGISTRY: $MY_CASH_REGISTRY
+  REGISTRY_USERNAME: $MY_CASH_CONTAINERD_USERNAME
+  REGISTRY_PASSWORD: $MY_CASH_CONTAINERD_PASSWORD
+  PROJECT_SONAR_TOKEN: $MY_CASH_SONAR_TOKEN
+  PROJECT_SONAR_HOST_URL: $MY_CASH_SONAR_HOST_URL
+
+.build-template:
+  stage: build
+  script:
+    - echo "Building for $APP_ENV"
+    - docker login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD $IMAGE_REGISTRY
+    - docker build . -t $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA --build-arg APP_ENV=$APP_ENV --build-arg REGISTRY=$IMAGE_REGISTRY/$APP_ENV
+
+.scan-template:
+  stage: scan
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - curl -s -u "$PROJECT_SONAR_TOKEN:" $PROJECT_SONAR_HOST_URL/api/projects/create -d project=$APP_ENV-$CI_PROJECT_NAME -d name=$APP_ENV/$CI_PROJECT_NAME
+    - export SONAR_SCANNER_OPTS="-Dsonar.projectKey=$APP_ENV-$CI_PROJECT_NAME -Dsonar.projectVersion=${CI_COMMIT_SHORT_SHA} -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=1000 -Dsonar.java.binaries=classes"
+    - docker run --entrypoint /bin/sh --name $APP_ENV-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+    - docker cp $APP_ENV-$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA:/app/classes classes
+    - sonar-scanner -Dsonar.host.url="$PROJECT_SONAR_HOST_URL" -Dsonar.token="$PROJECT_SONAR_TOKEN"
+  allow_failure: true
+
+.push-template:
+  stage: push
+  script:
+    - docker login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD $IMAGE_REGISTRY
+    - docker tag $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-latest
+    - docker push $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-$CI_COMMIT_SHA
+    - docker push $IMAGE_REGISTRY/$APP_ENV/$CI_PROJECT_NAME:$APP_ENV-latest
+
+.clean-template:
+  stage: clean-scan
+  script:
+    - docker rm $APP_ENV-$CI_PROJECT_NAME-${CI_COMMIT_SHORT_SHA}
+  allow_failure: true
+
+.deploy-template:
+  stage: deploy
+  script:
+    - echo "Deploying to ${APP_ENV} (${HELM_KUBECONTEXT})"
+    - helm upgrade --install ${HELM_NAME} ${HELM_REPO_URL}/chart-${APP_ENV} --set images.${HELM_IMAGE_KEY}=${APP_ENV}-${CI_COMMIT_SHA} --reuse-values -n ${HELM_NAMESPACE} --username $REGISTRY_USERNAME --password $REGISTRY_PASSWORD
+    - kubectl --context ${HELM_KUBECONTEXT} --namespace ${HELM_NAMESPACE} rollout status deploy ${HELM_IMAGE_KEY} -w
+
+# ================================================================= #
+# Jobs using rules for dynamic tags and environment. (dev)          #
+# ================================================================= #
+
+mycash-dev-build:
+  extends: .build-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
+
+mycash-dev-push:
+  extends: .push-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
+
+mycash-dev-scan:
+  extends: .scan-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
+
+mycash-dev-clean-scan:
+  extends: .clean-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: dev
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
+
+mycash-dev-deploy:
+  extends: .deploy-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: dev
+    HELM_KUBECONTEXT: mycash-stage
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/dev"'
+
+# ================================================================= #
+# Jobs using rules for dynamic tags and environment. (alpha)        #
+# ================================================================= #
+
+mycash-alpha-build:
+  extends: .build-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: alpha
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/alpha"'
+
+mycash-alpha-push:
+  extends: .push-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: alpha
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/alpha"'
+
+mycash-alpha-scan:
+  extends: .scan-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: alpha
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/alpha"'
+
+mycash-alpha-clean-scan:
+  extends: .clean-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: alpha
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/alpha"'
+
+mycash-alpha-deploy:
+  extends: .deploy-template
+  tags:
+    - mycash-stage-builder
+  variables:
+    <<: *mycash
+    APP_ENV: alpha
+    HELM_KUBECONTEXT: mycash-stage
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/alpha"'
+
+# ================================================================= #
+# Jobs using rules for dynamic tags and environment. (prod)        #
+# ================================================================= #
+
+mycash-prod-build:
+  extends: .build-template
+  tags:
+    - mycash-prod-builder
+  variables:
+    <<: *mycash
+    APP_ENV: prod
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/prod"'
+
+mycash-prod-push:
+  extends: .push-template
+  tags:
+    - mycash-prod-builder
+  variables:
+    <<: *mycash
+    APP_ENV: prod
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/prod"'
+
+mycash-prod-scan:
+  extends: .scan-template
+  tags:
+    - mycash-prod-builder
+  variables:
+    <<: *mycash
+    APP_ENV: prod
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/prod"'
+
+mycash-prod-clean_scan:
+  extends: .clean-template
+  tags:
+    - mycash-prod-builder
+  variables:
+    <<: *mycash
+    APP_ENV: prod
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/prod"'
+
+mycash-prod-deploy:
+  extends: .deploy-template
+  parallel:
+    matrix:
+      - HELM_KUBECONTEXT: mycash-prod
+      - HELM_KUBECONTEXT: mycash-dr
+  tags:
+    - mycash-prod-builder
+  variables:
+    <<: *mycash
+    APP_ENV: prod
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "mycash/prod"'

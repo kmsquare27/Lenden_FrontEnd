@@ -1,0 +1,282 @@
+<div class="col-12" *ngIf="request">
+  <div class="bg-white p-6 rounded-lg shadow-md max-w-5xl mx-auto">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-3xl font-semibold text-gray-800">
+        Prefund Request Details
+      </h3>
+      <p-tag [value]="getRouteTypeLabel()" severity="info" [rounded]="true"></p-tag>
+    </div>
+
+    <!-- Request Information -->
+    <div class="space-y-6">
+      <!-- Basic Information -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Basic
+          Information</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction
+                Ref</span>
+              <span class="text-lg text-gray-900 font-medium">{{ request?.transactionRefNo || '--'
+                }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span
+                class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
+              <span class="text-2xl font-bold text-green-600">{{
+                formatNumberWithFourDecimals(request?.amount) }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span
+                class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Status</span>
+              <p-tag [value]="request.status" [severity]="getStatusSeverity(request.status)"
+                [rounded]="true"></p-tag>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From GL
+                Account</span>
+              <span class="text-base text-gray-900">{{ request?.fromGlAccountIdStr || '-' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">To GL
+                Account</span>
+              <span class="text-base text-gray-900">{{ request?.toGlAccountIdStr || '-' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Created
+                Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ request?.createdDate | date: 'MMM d, y'
+                  }}</span>
+                <span class="text-sm text-gray-500">{{ request?.createdDate | date: 'h:mm a'
+                  }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="bg-gray-50 p-6 rounded-lg" *ngIf="request?.description">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">
+          Description</h4>
+        <div class="text-base text-gray-900 whitespace-pre-line">{{ request?.description }}</div>
+      </div>
+
+      <!-- Rate Card Information -->
+      <div class="bg-gray-50 p-6 rounded-lg"
+        *ngIf="rateCardSections && rateCardSections.length > 0">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Rate Card
+          Details</h4>
+        <div class="space-y-4">
+          <div *ngFor="let section of rateCardSections" class="mb-4">
+            <h5 class="mb-3 text-primary font-semibold">{{ section.title }}</h5>
+            <p-table [value]="section.data" [tableStyle]="{ 'min-width': '600px' }"
+              styleClass="p-datatable-sm">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Entry Name</th>
+                  <th>Account Type</th>
+                  <th>Account Number</th>
+                  <th>Account Name</th>
+                  <th>Transaction Type</th>
+                  <th>Equation</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-entry>
+                <tr>
+                  <td>{{ entry?.name || '-' }}</td>
+                  <td>{{ entry?.accountType || '-' }}</td>
+                  <td>{{ entry?.account || '-' }}</td>
+                  <td>{{ entry?.accountName || '-' }}</td>
+                  <td>{{ entry?.transactionType || '-' }}</td>
+                  <td>{{ entry?.equation || '-' }}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+
+          <div *ngIf="rateCardSections.length === 0" class="text-center p-4">
+            <p class="text-gray-500">No rate card data available</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approval Information -->
+      <div class="bg-gray-50 p-6 rounded-lg"
+        *ngIf="request?.firstLevelApprovedBy || request?.firstLevelApprovedDate || request?.firstLevelActionDate || request?.firstLevelComments || request?.secondLevelApprovedBy || request?.secondLevelApprovedDate || request?.secondLevelActionDate || request?.secondLevelComments">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">
+          Approval Information
+        </h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- First Level Approval -->
+          <div class="space-y-4"
+            *ngIf="request?.firstLevelApprovedBy || request?.firstLevelApprovedDate || request?.firstLevelActionDate || request?.firstLevelComments">
+            <h5 class="text-md font-semibold text-gray-700 mb-3">First Level Approval</h5>
+
+            <div class="flex flex-col space-y-2" *ngIf="request?.firstLevelApprovedBy">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved
+                By</span>
+              <span class="text-base text-gray-900">{{ request?.firstLevelApprovedBy }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="request?.firstLevelApprovedDate">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved
+                Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ request?.firstLevelApprovedDate | date:
+                  'MMM
+                  d, y' }}</span>
+                <span class="text-sm text-gray-500">{{ request?.firstLevelApprovedDate | date: 'h:mm
+                  a' }}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="request?.firstLevelActionDate">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action
+                Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ request?.firstLevelActionDate | date: 'MMM
+                  d, y' }}</span>
+                <span class="text-sm text-gray-500">{{ request?.firstLevelActionDate | date: 'h:mm
+                  a' }}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="request?.firstLevelComments">
+              <span
+                class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Comments</span>
+              <span class="text-base text-gray-900">{{ request?.firstLevelComments }}</span>
+            </div>
+          </div>
+
+          <!-- Second Level Approval -->
+          <div class="space-y-4"
+            *ngIf="request?.secondLevelApprovedBy || request?.secondLevelApprovedDate || request?.secondLevelActionDate || request?.secondLevelComments">
+            <h5 class="text-md font-semibold text-gray-700 mb-3">Second Level Approval</h5>
+
+            <div class="flex flex-col space-y-2" *ngIf="request?.secondLevelApprovedBy">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved
+                By</span>
+              <span class="text-base text-gray-900">{{ request?.secondLevelApprovedBy }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="request?.secondLevelApprovedDate">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved
+                Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ request?.secondLevelApprovedDate | date:
+                  'MMM
+                  d, y' }}</span>
+                <span class="text-sm text-gray-500">{{ request?.secondLevelApprovedDate | date:
+                  'h:mm
+                  a' }}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="request?.secondLevelActionDate">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action
+                Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ request?.secondLevelActionDate | date: 'MMM
+                  d, y' }}</span>
+                <span class="text-sm text-gray-500">{{ request?.secondLevelActionDate | date: 'h:mm
+                  a' }}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="request?.secondLevelComments">
+              <span
+                class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Comments</span>
+              <span class="text-base text-gray-900">{{ request?.secondLevelComments }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Information -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">
+          Additional Information</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Created
+                By</span>
+              <span class="text-base text-gray-900">{{ request?.createdBy || '--' }}</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Request
+                ID</span>
+              <span class="text-base text-gray-900 font-mono">{{ request?.id || '--' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons - Sticky Footer -->
+    <div
+      class="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 mt-8 py-2 flex justify-center space-x-4">
+      <button pButton pRipple type="button" label="Back" icon="pi pi-arrow-left"
+        class="p-button-outlined p-button-secondary p-button-sm" (click)="goBack()"></button>
+      <button *ngIf="showStatusUpdateAction()" pButton pRipple type="button"
+        label="Approve or Reject" icon="fi fi-rs-memo-circle-check"
+        class="p-button-primary p-button-sm" (click)="updateRequestStatus()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Status Update Dialog -->
+<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }"
+  header="Request Status Update" [modal]="true" [draggable]="false" [resizable]="false"
+  styleClass="kyc-status-dialog" [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
+  [closeOnEscape]="true" [dismissableMask]="true">
+  <div class="p-fluid">
+    <div class="request-info mb-2 border-round surface-ground bg-gray-50 p-3 rounded">
+      <div class="grid gap-2">
+        <div class="col-12">
+          <div class="flex flex-col space-y-2">
+            <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction
+              Ref</span>
+            <span class="font-bold">{{ request?.transactionRefNo }}</span>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="flex flex-col space-y-2">
+            <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
+            <span class="text-2xl font-bold text-green-600">{{ request?.amount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="remarks" class="font-medium required-field">Remarks <span
+          class="text-red-500">*</span></label>
+      <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
+        placeholder="Please enter your remarks here..." class="w-full" maxlength="300"></textarea>
+      <small class="text-gray-500">{{remarks.length}} / 300</small>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button pButton label="Reject" class="p-button-danger p-button-sm" (click)="onReject()"
+        [disabled]="!remarks.trim()"></button>
+      <button pButton label="Approve" class="p-button-primary p-button-sm" (click)="onApprove()"
+        [disabled]="!remarks.trim()"></button>
+    </div>
+  </ng-template>
+</p-dialog>

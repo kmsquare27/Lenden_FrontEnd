@@ -13,11 +13,13 @@ import { SettlementComponentFormComponent } from './settlement-component-form/se
 import { SettlementConfigurationListComponent } from './settlement-configuration-list/settlement-configuration-list.component';
 import { SettlementConfigurationRoutingModule } from './settlement-configuration-routing.module';
 import { UIComponentModule } from '../../../uicomponent/uicomponent.module';
+import { SettlementConfigRateCardDetailsComponent } from './settlement-config-rate-card-details/settlement-config-rate-card-details.component';
 
 @NgModule({
   declarations: [
     SettlementConfigurationListComponent,
     SettlementComponentFormComponent,
+    SettlementConfigRateCardDetailsComponent,
   ],
   imports: [
     CommonModule,

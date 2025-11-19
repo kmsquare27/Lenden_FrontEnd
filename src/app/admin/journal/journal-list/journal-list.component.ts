@@ -105,6 +105,7 @@ export class JournalListComponent {
     if (
       this.queryModel.glAccountId ||
       this.queryModel.transactionId ||
+      this.queryModel.referenceNumber ||
       this.reportDate
     ) {
       this.queryModel.pageNumber = 0;

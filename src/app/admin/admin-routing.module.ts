@@ -445,6 +445,12 @@ const routes: Routes = [
         data: { breadcrumb: null, breadcrumbParent: 'Refund Management' },
       },
       {
+        path: 'prefund',
+        loadChildren: () =>
+          import('./prefund/prefund.module').then((m) => m.PrefundModule),
+        data: { breadcrumb: null, breadcrumbParent: 'Prefund Management' },
+      },
+      {
         path: 'tfa-config',
         loadChildren: () =>
           import('./tfa-config/tfa-config.module').then(
@@ -758,6 +764,14 @@ const routes: Routes = [
             (m) => m.MessageConfigModule
           ),
         data: { breadcrumb: null, breadcrumbParent: 'Developer Settings' },
+      },
+      {
+        path: 'str-report',
+        loadChildren: () =>
+          import('./str-report/str-report.module').then(
+            (m) => m.STRReportModule
+          ),
+        data: { breadcrumb: 'STR Report' },
       },
       {
         path: 'not-found',

@@ -1,0 +1,32 @@
+<div class="p-3">
+    <div *ngFor="let section of rateCardSections" class="mb-4">
+        <h5 class="mb-3 text-primary font-semibold">{{ section.title }}</h5>
+        <p-table [value]="section.data" [tableStyle]="{ 'min-width': '600px' }"
+            styleClass="p-datatable-sm">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Entry Name</th>
+                    <th>Account Type</th>
+                    <th>Account Number</th>
+                    <th>Account Name</th>
+                    <th>Transaction Type</th>
+                    <th>Equation</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-entry>
+                <tr>
+                    <td>{{ entry?.name || '-' }}</td>
+                    <td>{{ entry?.accountType || '-' }}</td>
+                    <td>{{ entry?.account || '-' }}</td>
+                    <td>{{ entry?.accountName || '-' }}</td>
+                    <td>{{ entry?.transactionType || '-' }}</td>
+                    <td>{{ entry?.equation || '-' }}</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <div *ngIf="rateCardSections.length === 0" class="text-center p-4">
+        <p class="text-gray-500">No rate card data available</p>
+    </div>
+</div>

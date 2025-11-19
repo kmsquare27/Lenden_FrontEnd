@@ -1,214 +1,337 @@
-<div class="col-12">
-  <div class="card">
-    <div class="card-title">
-      <h3 class="text-3xl font-semibold text-gray-800 mb-4">
-       Merchant E-Money Request Details
-      </h3>
-    </div>
+<div class="col-12" *ngIf="emoneyDetails">
+  <div class="bg-white p-6 rounded-lg shadow-md max-w-5xl mx-auto">
+    <h3 class="text-3xl font-semibold text-gray-800 mb-4">
+      {{ getUserTypeLabel(emoneyDetails?.userType) }} E-Money Request Details
+    </h3>
+    <!-- Request Information -->
+    <div class="space-y-6">
+      <!-- Basic Information -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Basic Information</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">{{
+                getUserTypeLabel(emoneyDetails?.userType) }} Identity</span>
+              <span class="text-lg text-gray-900 font-medium">{{ emoneyDetails?.userIdentity || '--' }}</span>
+            </div>
 
-    <div class="col-12">
-      <div class="bg-white p-6 rounded-lg shadow-md max-w-5xl mx-auto">
-        <!-- Request Information -->
-        <div class="space-y-6">
-          <!-- Basic Information -->
-          <div class="bg-gray-50 p-6 rounded-lg">
-            <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Basic Information</h4>
-            <div class="space-y-4">
-              <div class="flex flex-col space-y-2">
-                <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Merchant Identity</span>
-                <span class="text-lg text-gray-900 font-medium">{{ emoneyDetails?.userIdentity || 'N/A' }}</span>
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">User Name</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.userName || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Feature Code</span>
+              <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.featureCode || '--' }}</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Reference</span>
+              <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.tnxRefNo || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
+              <span class="text-2xl font-bold text-green-600">{{ emoneyDetails?.amount }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Status</span>
+              <span [ngClass]="getEmoneyStatusClass(emoneyDetails.status)"
+                class="px-3 py-1 text-xs font-medium rounded-full inline-block w-fit">
+                {{ getEmoneyStatus(emoneyDetails.status) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bank Details -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Bank Details</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Bank</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.bankName || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Routing Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.routingNumber || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Institute Code</span>
+              <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.instituteCode || '--' }}</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">To Account Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.toAccountNumber || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Branch Name</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.branchName || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Account Name</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.accountName || '--' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transaction Details -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Transaction Details</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Bank Name</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.fromBankName || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Account Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.fromAccountNumber || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Deposit Branch</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.depositBranchName || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Deposit Date</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.depositeDate | date: 'MMM d, y, h:mm a' }}</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.transactionNumber || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Code</span>
+              <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.transactionCode || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Request ID</span>
+              <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.requestId || '--' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Approval Information -->
+      <div class="bg-gray-50 p-6 rounded-lg"
+        *ngIf="emoneyDetails?.firstLevelApprovedBy || emoneyDetails?.firstLevelActionDate || emoneyDetails?.firstLevelComments || emoneyDetails?.secondLevelApprovedBy || emoneyDetails?.secondLevelActionDate || emoneyDetails?.secondLevelComments">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">
+          Approval Information
+        </h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- First Level Approval -->
+          <div class="space-y-4"
+            *ngIf="emoneyDetails?.firstLevelApprovedBy || emoneyDetails?.firstLevelActionDate || emoneyDetails?.firstLevelComments">
+            <h5 class="text-md font-semibold text-gray-700 mb-3">First Level Approval</h5>
+
+            <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.firstLevelApprovedBy">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved By</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.firstLevelApprovedBy }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.firstLevelActionDate">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ emoneyDetails?.firstLevelActionDate | date: 'MMM d, y'
+                  }}</span>
+                <span class="text-sm text-gray-500">{{ emoneyDetails?.firstLevelActionDate | date: 'h:mm a' }}</span>
               </div>
+            </div>
 
-              <div class="flex flex-col space-y-2">
-                <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
-                <span class="text-2xl font-bold text-green-600">{{ emoneyDetails?.amount }}</span>
+            <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.firstLevelComments">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Comments</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.firstLevelComments }}</span>
+            </div>
+          </div>
+
+          <!-- Second Level Approval -->
+          <div class="space-y-4"
+            *ngIf="emoneyDetails?.secondLevelApprovedBy || emoneyDetails?.secondLevelActionDate || emoneyDetails?.secondLevelComments">
+            <h5 class="text-md font-semibold text-gray-700 mb-3">Second Level Approval</h5>
+
+            <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.secondLevelApprovedBy">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved By</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.secondLevelApprovedBy }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.secondLevelActionDate">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ emoneyDetails?.secondLevelActionDate | date: 'MMM d, y'
+                  }}</span>
+                <span class="text-sm text-gray-500">{{ emoneyDetails?.secondLevelActionDate | date: 'h:mm a' }}</span>
               </div>
+            </div>
 
-              <div class="flex flex-col space-y-2">
-                <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Status</span>
-                <span [ngClass]="getEmoneyStatusClass(emoneyDetails.status)" class="px-3 py-1 text-xs font-medium rounded-full inline-block w-[100px]">
-                  {{ getEmoneyStatus(emoneyDetails.status) }}
+            <div class="flex flex-col space-y-2" *ngIf="emoneyDetails?.secondLevelComments">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Comments</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.secondLevelComments }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Information -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Additional Information</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Remarks</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.remarks || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Purpose</span>
+              <span class="text-base text-gray-900">
+                <span *ngFor="
+                              let purpose of emoneyDetails?.purposeList;
+                              let last = last
+                            ">
+                  {{ purpose }}{{ !last ? ", " : "" }}
                 </span>
-              </div>
+                <span *ngIf="!emoneyDetails?.purposeList?.length">--</span>
+              </span>
             </div>
           </div>
 
-          <!-- Bank Details -->
-          <div class="bg-gray-50 p-6 rounded-lg">
-            <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Bank Details</h4>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div class="space-y-4">
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Bank Name</span>
-                  <span class="text-base text-gray-900">{{ emoneyDetails?.bankName || 'N/A' }}</span>
-                </div>
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Created By</span>
+              <span class="text-base text-gray-900">{{ emoneyDetails?.createdBy || '--' }}</span>
+            </div>
 
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Branch Name</span>
-                  <span class="text-base text-gray-900">{{ emoneyDetails?.branchName || 'N/A' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Account Name</span>
-                  <span class="text-base text-gray-900">{{ emoneyDetails?.accountName || 'N/A' }}</span>
-                </div>
-              </div>
-
-              <div class="space-y-4">
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">To Account Number</span>
-                  <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.toAccountNumber || 'N/A' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Routing Number</span>
-                  <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.routingNumber || 'N/A' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Institute Code</span>
-                  <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.instituteCode || 'N/A' }}</span>
-                </div>
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Created Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ emoneyDetails?.createdDate | date: 'MMM d, y' }}</span>
+                <span class="text-sm text-gray-500">{{ emoneyDetails?.createdDate | date: 'h:mm a' }}</span>
               </div>
             </div>
           </div>
-
-          <!-- Transaction Details -->
-          <div class="bg-gray-50 p-6 rounded-lg">
-            <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Transaction Details</h4>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div class="space-y-4">
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Bank Name</span>
-                  <span class="text-base text-gray-900">{{ emoneyDetails?.fromBankName || 'N/A' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Account Number</span>
-                  <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.fromAccountNumber || 'N/A' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Deposit Branch</span>
-                  <span class="text-base text-gray-900">{{ emoneyDetails?.depositBranchName || 'N/A' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Deposit Date</span>
-                  <span class="text-base text-gray-900">{{ emoneyDetails?.depositeDate | date }}</span>
-                </div>
-              </div>
-
-              <div class="space-y-4">
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Number</span>
-                  <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.transactionNumber || 'N/A' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Reference</span>
-                  <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.tnxRefNo || 'N/A' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Feature Code</span>
-                  <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.featureCode || 'N/A' }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Additional Information -->
-          <div class="bg-gray-50 p-6 rounded-lg">
-            <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Additional Information
-            </h4>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div class="space-y-4">
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Remarks</span>
-                  <span class="text-base text-gray-900">{{ emoneyDetails?.remarks || 'No remarks provided' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Purpose</span>
-                  <span class="text-base text-gray-900">
-                    <span *ngFor="let purpose of emoneyDetails?.purposeList; let last = last">
-                      {{ purpose }}{{ !last ? ', ' : '' }}
-                    </span>
-                  </span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Request ID</span>
-                  <span class="text-base text-gray-900 font-mono">{{ emoneyDetails?.requestId || 'N/A' }}</span>
-                </div>
-              </div>
-
-              <div class="space-y-4">
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Created By</span>
-                  <span class="text-base text-gray-900">{{ emoneyDetails?.createdBy || 'N/A' }}</span>
-                </div>
-
-                <div class="flex flex-col space-y-2">
-                  <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">User Name</span>
-                  <span class="text-base text-gray-900">{{ emoneyDetails?.userName || 'N/A' }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Documents Section -->
-        <div class="mt-12">
-          <div class="border-t border-gray-200 pt-8">
-            <h4 class="text-xl font-semibold text-gray-800 mb-6">Uploaded Documents</h4>
-
-            <div *ngIf="emoneyDetails?.uploadedDocumentList?.length" class="space-y-6">
-              <div *ngFor="let doc of emoneyDetails.uploadedDocumentList"
-                class="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
-
-                <!-- Document Header -->
-                <div class="flex items-center justify-between mb-4">
-                  <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                      <i class="pi pi-file text-blue-600 text-lg"></i>
-                    </div>
-                    <div>
-                      <h5 class="font-medium text-gray-900">{{ doc.type }}</h5>
-                      <p class="text-sm text-gray-500">Document</p>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Document Content -->
-                <div class="space-y-4">
-                  <!-- Image Preview -->
-                  <div class="flex justify-center">
-                    <p-image [src]="doc.path" [alt]="doc.type" width="250" [preview]="true">
-                    </p-image>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Empty State -->
-            <div *ngIf="!emoneyDetails?.uploadedDocumentList?.length"
-              class="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
-              <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                <i class="pi pi-file-excel text-gray-400 text-2xl"></i>
-              </div>
-              <h5 class="text-lg font-medium text-gray-600 mb-2">No Documents</h5>
-              <p class="text-gray-500">No documents have been uploaded for this request.</p>
-            </div>
-          </div>
-        </div>
-        <div class="mt-8 flex justify-center space-x-4">
-          <button class="btn btn-outline-secondary m-1 px-8" (click)="goBack()">
-            Back
-          </button>
         </div>
       </div>
     </div>
+
+    <!-- Documents Section -->
+    <div class="mt-12">
+      <div class="border-t border-gray-200 pt-8">
+        <h4 class="text-xl font-semibold text-gray-800 mb-6">
+          Uploaded Documents
+        </h4>
+
+        <div *ngIf="emoneyDetails?.uploadedDocumentList?.length" class="space-y-6">
+          <div *ngFor="let doc of emoneyDetails.uploadedDocumentList"
+            class="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+            <!-- Document Header -->
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <i class="pi pi-file text-blue-600 text-lg"></i>
+                </div>
+                <div>
+                  <h5 class="font-medium text-gray-900">{{ doc.type }}</h5>
+                  <p class="text-sm text-gray-500">{{ doc.fileName }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <!-- Image Preview -->
+              <div class="flex justify-center">
+                <p-image [src]="doc.path" [alt]="doc.type" width="250" [preview]="true">
+                </p-image>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!emoneyDetails?.uploadedDocumentList?.length"
+          class="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+          <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="pi pi-file-excel text-gray-400 text-2xl"></i>
+          </div>
+          <h5 class="text-lg font-medium text-gray-600 mb-2">
+            No Documents
+          </h5>
+          <p class="text-gray-500">
+            No documents have been uploaded for this request.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons - Sticky Footer -->
+    <div
+      class="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 mt-8 py-2 flex justify-center space-x-4">
+      <button pButton pRipple type="button" label="Back" icon="pi pi-arrow-left"
+        class="p-button-outlined p-button-secondary p-button-sm" (click)="goBack()"></button>
+      <button *ngIf="showStatusUpdateAction" pButton pRipple type="button" label="Approve or Reject"
+        icon="fi fi-rs-memo-circle-check !text-lg" class="p-button-primary p-button-sm"
+        (click)="updateRequestStatus()"></button>
+    </div>
   </div>
 </div>
+
+<!-- Status Update Dialog -->
+<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }" header="Request Status Update"
+  [modal]="true" [draggable]="false" [resizable]="false" styleClass="kyc-status-dialog"
+  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }" [closeOnEscape]="true" [dismissableMask]="true">
+  <div class="p-fluid">
+    <div class="request-info mb-2 border-round surface-ground bg-gray-50 p-3 rounded">
+      <div class="grid gap-2">
+        <div class="col-12">
+          <div class="flex flex-col space-y-2">
+            <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Ref</span>
+            <span class="font-bold">{{ emoneyDetails?.tnxRefNo }}</span>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="flex flex-col space-y-2">
+            <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
+            <span class="text-2xl font-bold text-green-600">{{ emoneyDetails?.amount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="remarks" class="font-medium required-field">Remarks <span class="text-red-500">*</span></label>
+      <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
+        placeholder="Please enter your remarks here..." class="w-full" maxlength="300"></textarea>
+      <small class="text-gray-500">{{remarks.length}} / 300</small>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button pButton label="Reject" class="p-button-danger p-button-sm" (click)="onReject()"
+        [disabled]="!remarks.trim()"></button>
+      <button pButton label="Approve" class="p-button-primary p-button-sm" (click)="onApprove()"
+        [disabled]="!remarks.trim()"></button>
+    </div>
+  </ng-template>
+</p-dialog>

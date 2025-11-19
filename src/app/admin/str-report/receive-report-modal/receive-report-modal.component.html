@@ -1,0 +1,78 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [closable]="true"
+  [style]="{ width: '400px' }"
+  (onHide)="closeModal()"
+  styleClass="receive-report-dialog"
+>
+  <ng-template pTemplate="header">
+    <div class="flex items-center justify-between w-full">
+      <h3 class="text-lg text-black font-dm-sans font-semibold m-0">
+        Receive Report
+      </h3>
+    </div>
+  </ng-template>
+
+  <div class="py-4">
+    <!-- Report ID -->
+    <div class="mb-4">
+      <label class="block font-medium text-gray-700 mb-1">
+        Report ID: <span class="font-semibold">#{{ reportId }}</span>
+      </label>
+      <p class="text-base text-black font-dm-sans">
+        Are you sure you want to receive this report? This action cannot be
+        undone and will immediately close the case.
+      </p>
+    </div>
+
+    <!-- Assigned to -->
+    <div class="mb-4">
+      <label class="block text-sm font-dm-sans text-[#4B5564] mb-2">
+        Received to
+      </label>
+      <p-dropdown
+        [(ngModel)]="assignedTo"
+        [options]="assignedToOptions"
+        optionLabel="label"
+        optionValue="value"
+        [style]="{ width: '100%' }"
+        placeholder="Select assignee"
+      ></p-dropdown>
+    </div>
+
+    <!-- Remarks -->
+    <div class="mb-0">
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Remarks:
+      </label>
+      <textarea
+        pInputTextarea
+        [(ngModel)]="remarks"
+        rows="4"
+        class="w-full"
+        placeholder="Write here..."
+        [style]="{ width: '100%', resize: 'none' }"
+      ></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <button
+        pButton
+        label="Cancel"
+        class="p-button-text"
+        (click)="closeModal()"
+        style="color: #ef4444; border: 1px solid #fef0e6; background-color: #ffffff"
+      ></button>
+      <button
+        pButton
+        label="Receive"
+        class="p-button"
+        (click)="receive()"
+        style="background-color: #1e3a8a; border-color: #1e3a8a"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

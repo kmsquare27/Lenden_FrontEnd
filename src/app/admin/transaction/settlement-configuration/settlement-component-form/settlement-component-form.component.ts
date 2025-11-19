@@ -1,10 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  FormControl,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SettlementConfigurationService } from '../settlement-configuration.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -51,10 +46,9 @@ export class SettlementComponentFormComponent implements OnInit {
     this.settlementForm = this.fb.group({
       configurationName: ['', [Validators.required, Validators.minLength(3)]],
       description: ['', [Validators.required, Validators.minLength(10)]],
-      transactionFeatureCode: ['', Validators.required],
-      liabilityAccountId: ['', Validators.required],
-      tcsAccountId: ['', Validators.required],
-      // hasTransactionFee: [false],
+      fromGlAccountId: ['', Validators.required],
+      toGlAccountId: ['', Validators.required],
+      rateCard: [''],
       status: [true],
     });
   }
@@ -126,9 +120,10 @@ export class SettlementComponentFormComponent implements OnInit {
 
   loadSettlementConfiguration(id: number): void {
     this.loading = true;
-    this.settlementService.getSettlementConfigurationById(id).subscribe({
+    this.settlementService.getGltoGlConfigurationById(id).subscribe({
       next: (response: any) => {
         if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          response.data.status = response.data.statusBoolean;
           this.settlementForm.patchValue(response.data);
           this.previousData = { ...response.data };
         } else {
@@ -153,17 +148,7 @@ export class SettlementComponentFormComponent implements OnInit {
       const formData = this.settlementForm.value;
 
       // Handle transaction fee similar to settlement component
-      const payload = {
-        configurationName: formData.configurationName,
-        description: formData.description,
-        transactionFeatureCode: formData.transactionFeatureCode,
-        liabilityAccountId: formData.liabilityAccountId,
-        tcsAccountId: formData.tcsAccountId,
-        // settlementTransactionFeeInPercentage: formData.hasTransactionFee
-        //   ? formData.transactionFee
-        //   : 0,
-        status: formData.status,
-      };
+      const payload = formData;
 
       if (this.isEditMode) {
         // Check if there are any changes
@@ -179,7 +164,18 @@ export class SettlementComponentFormComponent implements OnInit {
       }
 
       if (this.isEditMode && this.settlementId) {
-        this.updatedData = { ...payload };
+        const fromGlCode =
+          this.glAccounts.find((gl) => gl.id === payload.fromGlAccountId)
+            ?.glCode || '';
+        const toGlCode =
+          this.glAccounts.find((gl) => gl.id === payload.toGlAccountId)
+            ?.glCode || '';
+
+        this.updatedData = {
+          ...payload,
+          fromGlCode,
+          toGlCode,
+        };
         this.displayData = JSON.stringify(this.updatedData);
         this.remarksDetails = this.tempRequestService.compareChanges(
           this.previousData,
@@ -188,7 +184,7 @@ export class SettlementComponentFormComponent implements OnInit {
 
         this.settlementService
           .updateSettlementConfiguration(
-            {...payload as any, id: this.settlementId},
+            { ...(payload as any), id: this.settlementId },
             this.displayData,
             this.remarksDetails
           )
@@ -221,9 +217,22 @@ export class SettlementComponentFormComponent implements OnInit {
             },
           });
       } else {
-        const payloadWithCreatedInfo = {...payload, createdBy: this.username, createdDate: new Date() };
+        const fromGlCode =
+          this.glAccounts.find((gl) => gl.id === payload.fromGlAccountId)
+            ?.glCode || '';
+        const toGlCode =
+          this.glAccounts.find((gl) => gl.id === payload.toGlAccountId)
+            ?.glCode || '';
+
+        const payloadWithCreatedInfo = {
+          ...payload,
+          fromGlCode,
+          toGlCode,
+          createdBy: this.username,
+          createdDate: new Date(),
+        };
         const displayData = JSON.stringify(payloadWithCreatedInfo);
-        const remarksDetails = 'Settlement configuration created';
+        const remarksDetails = 'GL to GL Transfer Configuration Created';
 
         this.settlementService
           .createSettlementConfiguration(
@@ -261,19 +270,6 @@ export class SettlementComponentFormComponent implements OnInit {
     }
   }
 
-  // if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-  //             this.alertService.showCommonAlertMessage(
-  //               res.body?.responseMessage,
-  //               res.body?.responseCode
-  //             );
-  //             this.getList();
-  //           } else {
-  //             this.alertService.showResponseAlert(
-  //               res.body.responseCode,
-  //               res.body.responseMessage,
-  //             );
-  //           }
-
   cancel(): void {
     this.router.navigate(['/admin/settlement-configuration']);
   }
@@ -293,14 +289,6 @@ export class SettlementComponentFormComponent implements OnInit {
         return `${this.getFieldLabel(fieldName)} must be at least ${
           field.errors['minlength'].requiredLength
         } characters`;
-      // if (field.errors['min'])
-      //   return `${this.getFieldLabel(fieldName)} must be at least ${
-      //     field.errors['min'].min
-      //   }`;
-      // if (field.errors['max'])
-      //   return `${this.getFieldLabel(fieldName)} must be at most ${
-      //     field.errors['max'].max
-      //   }`;
     }
     return '';
   }
@@ -310,8 +298,8 @@ export class SettlementComponentFormComponent implements OnInit {
       configurationName: 'Configuration Name',
       description: 'Description',
       transactionFeatureCode: 'Transaction Feature',
-      liabilityAccountId: 'Liability Account',
-      tcsAccountId: 'TCS Account',
+      fromGlAccountId: 'From Account',
+      toGlAccountId: 'To Account',
       // settlementTransactionFeeInPercentage: 'Transaction Fee',
     };
     return labels[fieldName] || fieldName;
@@ -324,8 +312,8 @@ export class SettlementComponentFormComponent implements OnInit {
       'configurationName',
       'description',
       'transactionFeatureCode',
-      'liabilityAccountId',
-      'tcsAccountId',
+      'fromGlAccountId',
+      'toGlAccountId',
       'status',
     ];
 

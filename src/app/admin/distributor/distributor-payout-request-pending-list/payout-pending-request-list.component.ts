@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
@@ -8,8 +8,10 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
-import { HttpClient } from '@angular/common/http';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
+import { PayoutService } from '../../payout/payout.service';
+import { Subject, takeUntil } from 'rxjs';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -19,7 +21,7 @@ const ITEMS_PER_PAGE = 10;
   styleUrls: ['./payout-pending-request-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
 })
-export class DistributorPayoutRequestPendingListComponent implements OnInit {
+export class DistributorPayoutRequestPendingListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
   requestList: any[] = [];
   isLoading = false;
@@ -46,6 +48,7 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
   selectedRequest: any = null;
   remarks: string = '';
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     public router: Router,
@@ -53,12 +56,17 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
-    private http: HttpClient
+    private payoutService: PayoutService
   ) {}
 
   ngOnInit(): void {
     this.getBankList();
     this.getList();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 
   setMinMaxDate() {
@@ -67,9 +75,39 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
     this.minFromDate = new Date(this.queryModel.fromDate);
   }
 
+  setMaxToDate(event?: any) {
+    const value = this.queryModel.fromDate;
+    if (event) {
+      this.queryModel.toDate = null;
+    }
+
+    if (!value) {
+      return;
+    }
+
+    this.maxToDate = new Date();
+    this.minToDate = new Date(value);
+  }
+
+  setDays(days: number) {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(to.getDate() - days);
+    this.queryModel.fromDate = from;
+    this.queryModel.toDate = to;
+    this.setMaxToDate();
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.maxToDate = new Date();
+    this.minToDate = new Date();
+  }
+
   protected getList() {
-    this.isLoading = true;
-    this.queryModel.userType = 4;
+  this.isLoading = true;
+  this.queryModel.userType = UserType.Distributor;
 
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
@@ -84,7 +122,9 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
       apiQuery.toDate = toDate.toISOString().split('T')[0];
     }
 
-    this.emoneyService.queryCheckerPayout(apiQuery).subscribe({
+    this.emoneyService.queryCheckerPayout(apiQuery)
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
@@ -106,11 +146,7 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (
-      this.queryModel.bankName ||
-      this.queryModel.userIdentity ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
+    if (!this.isFilterEmpty()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -119,11 +155,26 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
+    if (this.isFilterEmpty()) {
+      return; // avoid unnecessary reset
+    }
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
+  }
+
+  isFilterEmpty(): boolean {
+    return !(
+      this.queryModel.bankName ||
+      this.queryModel.userIdentity ||
+      this.queryModel.tnxRefNo ||
+      this.queryModel.fromAccountNumber ||
+      this.queryModel.routingNumber ||
+      this.queryModel.amount ||
+      (this.queryModel.fromDate && this.queryModel.toDate)
+    );
   }
 
   closeCommentForm(op: OverlayPanel, event: any) {
@@ -153,21 +204,29 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
         status: 4,
         comments: this.remarks,
       };
-      this.emoneyService.updatePayoutStatus(payload).subscribe({
+      this.emoneyService.updatePayoutStatus(payload)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
         next: (res) => {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-          this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = ITEMS_PER_PAGE;
-          this.getList();
+          if (res?.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = ITEMS_PER_PAGE;
+            this.getList();
+          }
+          else {
+            this.alertService.showCommonAlertMessage(
+              res?.body?.responseMessage || 'Failed to approve request',
+              res?.body?.responseCode || 'ERROR'
+            );
+          }
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          console.log(err);
+
         },
       });
       this.displayDialog = false;
@@ -182,21 +241,28 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
         status: 5,
         comments: this.remarks,
       };
-      this.emoneyService.updatePayoutStatus(payload).subscribe({
+      this.emoneyService.updatePayoutStatus(payload)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
         next: (res) => {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-          this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = ITEMS_PER_PAGE;
-          this.getList();
+          if (res?.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showCommonAlertMessage(
+              res.body.responseMessage,
+              res.body.responseCode
+            );
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = ITEMS_PER_PAGE;
+            this.getList();
+          }
+          else {
+            this.alertService.showCommonAlertMessage(
+              res?.body?.responseMessage || 'Failed to reject request',
+              res?.body?.responseCode || 'ERROR'
+            );
+          }
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          console.log(err);
         },
       });
       this.displayDialog = false;
@@ -205,10 +271,12 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit {
   }
 
   getBankList() {
-    this.emoneyService.bankList().subscribe({
+    this.payoutService.getBankList()
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe({
       next: (res) => {
-        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.bankList = res.body.data.map((bank: any) => ({
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankList = res.data.map((bank: any) => ({
             label: bank.bankName,
             value: bank.bankName,
           }));

@@ -47,9 +47,9 @@ export class PayoutService {
       this.applicationConfigService.getEndpointFor('meta/branches/list');
   }
   getBankList(): Observable<any> {
-    console.log('Fetching bank list data');
     return this.http.get<any>(this.basebankUrl);
   }
+
   getBranches(bankName: string): Observable<any> {
     const fullUrl = `${this.bankBranchUrl}/${encodeURIComponent(bankName)}`;
     return this.http.get<any>(fullUrl);
@@ -177,7 +177,6 @@ export class PayoutService {
   }
 
   find(id: any): Observable<any> {
-    console.log('URL' + id);
     return this.http.get<any>(
       `${this.payoutResourceUrl}/request/get/by/${id}`,
       {
@@ -185,4 +184,19 @@ export class PayoutService {
       }
     );
   }
+
+  queryFirstLevelPayout(query?: any): Observable<any> {
+    const options: any = this.commonService.toQueryString(query) ?? '';
+    return this.http.get<any[]>(
+      `${this.payoutResourceUrl}/request/list/final/payout-first-level?${options}`
+    );
+  }
+
+
+  updatePayoutFirstLevelStatus(payload: any): Observable<any> {
+    return this.http.put<any[]>(
+      `${this.payoutResourceUrl}/request/payout/update/first-level/status`,
+      payload);
+  }
+
 }

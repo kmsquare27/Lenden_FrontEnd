@@ -14,11 +14,15 @@ import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ReconciliationService } from '../../../reconciliation/reconciliation.service';
 import { forkJoin } from 'rxjs';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { DialogService } from 'primeng/dynamicdialog';
+import { SettlementConfigRateCardDetailsComponent } from '../settlement-config-rate-card-details/settlement-config-rate-card-details.component';
 
 @Component({
   selector: 'app-settlement-configuration-list',
   templateUrl: './settlement-configuration-list.component.html',
   styleUrls: ['./settlement-configuration-list.component.scss'],
+  providers: [DialogService],
 })
 export class SettlementConfigurationListComponent implements OnInit {
   // Data models
@@ -38,6 +42,7 @@ export class SettlementConfigurationListComponent implements OnInit {
   itemsPerPage = ITEMS_PER_PAGE;
   totalSize = 0;
   private isInitialized = false;
+  formattedRateCard: any = null;
 
   // Status options
   readonly status = [
@@ -50,20 +55,21 @@ export class SettlementConfigurationListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private reconciliationService: ReconciliationService,
-    private settlementConfigurationService: SettlementConfigurationService
+    private settlementConfigurationService: SettlementConfigurationService,
+    public dialogService: DialogService
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    // Load initial dropdowns and first page, matching payout list patterns
+    this.isInitialized = true;
+    this.loadInitialData();
+  }
+
   protected loadData(event: LazyLoadEvent): void {
-    if (!this.isInitialized) {
-      this.isInitialized = true;
-      this.loadInitialData();
-    } else {
-      this.queryModel = {
-        ...this.commonService.getPaginationQuery(event, this.queryModel),
-      };
-      this.getList();
-    }
+    this.queryModel = {
+      ...this.commonService.getPaginationQuery(event, this.queryModel),
+    };
+    this.getList();
   }
 
   private loadInitialData(): void {
@@ -117,14 +123,15 @@ export class SettlementConfigurationListComponent implements OnInit {
   }
 
   private processListResponse(res: any): void {
-    if (res.responseCode === 'S100000') {
+    if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
       this.queryModel.pageNumber = res.data.currentPage;
       this.queryModel.pageSize = res.data.pageSize;
       this.totalSize = res.data.totalItems;
       this.configurationList = [...res.data.data];
-      this.settlementConfigurationService
-      .mapAccountsNames(this.configurationList, this.glAccounts);
-
+      this.settlementConfigurationService.mapAccountsNames(
+        this.configurationList,
+        this.glAccounts
+      );
     } else {
       this.configurationList = [];
       this.alertService.showCommonAlertMessage(
@@ -136,7 +143,7 @@ export class SettlementConfigurationListComponent implements OnInit {
   }
 
   protected onFilter(op: OverlayPanel, event: Event): void {
-    if (this.queryModel.featureCode || this.queryModel.configurationName) {
+    if (!this.isFilterEmpty()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
       this.getList();
@@ -145,9 +152,22 @@ export class SettlementConfigurationListComponent implements OnInit {
   }
 
   protected onReset(op: OverlayPanel, event: Event): void {
+    if (this.isFilterEmpty()) {
+      return;
+    }
     this.queryModel = new ISettlementConfigurationFilter(0, 10);
     this.getList();
     op.hide();
+  }
+
+  isFilterEmpty(): boolean {
+    return !(
+      this.queryModel.configurationName ||
+      this.queryModel.featureCode ||
+      this.queryModel.fromGlAccount ||
+      this.queryModel.toGlAccount ||
+      this.queryModel.status
+    );
   }
 
   getStatusClass(status: boolean): string {
@@ -158,36 +178,89 @@ export class SettlementConfigurationListComponent implements OnInit {
     return status ? 'Active' : 'Inactive';
   }
 
-  protected copyToClipboard(text: string, event: Event): void {
+  showRateCard(event: Event, rateCard: string): void {
     event.stopPropagation();
 
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard
-        .writeText(text)
-        .then(() => {
-          this.alertService.showSuccessMessage(
-            'Text copied to clipboard!',
-            'Copied!'
-          );
-        })
-        .catch(() => {
-          this.alertService.showErrorMessage('Failed to copy to clipboard');
+    try {
+      if (rateCard && rateCard.trim() !== '' && rateCard !== '{}') {
+        const parsedRateCard = JSON.parse(rateCard);
+
+        // Map account names for all nested objects in the rate card
+        this.mapRateCardAccountNames(parsedRateCard);
+
+        this.formattedRateCard = parsedRateCard;
+        this.dialogService.open(SettlementConfigRateCardDetailsComponent, {
+          header: 'Rate Card Details',
+          width: '50%',
+          data: { rateCard: this.formattedRateCard },
+          baseZIndex: 10000,
+          contentStyle: { 'max-height': '500px', overflow: 'auto' },
         });
-    } else {
-      this.alertService.showAlertMessage(
-        'INFO',
-        'Copy not supported in this context. Please copy manually.'
+      }
+    } catch (error) {
+      this.alertService.showCommonAlertMessage(
+        'Invalid rate card format',
+        'ERROR'
       );
     }
   }
 
-  protected getTransactionFeatureDescription(
-    featureCode: string | undefined
-  ): string {
-    if (!featureCode) return '';
-    const feature = this.transactionFeatures.find(
-      (f) => f.transactionFeatureCode === featureCode
-    );
-    return feature?.transactionFeatureDescription || featureCode || '';
+  private mapRateCardAccountNames(rateCard: any): void {
+    // Helper function to map account name for a given object
+    const mapAccountName = (obj: any) => {
+      if (obj && obj.account) {
+        const account = this.glAccounts.find((acc) => acc.id === +obj.account);
+        obj.accountName = account?.name || '-';
+      }
+    };
+
+    // Map account names for all possible rate card structures
+    if (rateCard.debitFromLiabilityAccount) {
+      mapAccountName(rateCard.debitFromLiabilityAccount);
+    }
+
+    if (rateCard.creditToTCSAccount) {
+      mapAccountName(rateCard.creditToTCSAccount);
+    }
+
+    // Handle preSettlement section
+    if (rateCard.preSettlement) {
+      Object.keys(rateCard.preSettlement).forEach((key) => {
+        mapAccountName(rateCard.preSettlement[key]);
+      });
+    }
+
+    // Handle postSettlement section
+    if (rateCard.postSettlement) {
+      Object.keys(rateCard.postSettlement).forEach((key) => {
+        mapAccountName(rateCard.postSettlement[key]);
+      });
+    }
+
+    // Handle any other nested objects
+    Object.keys(rateCard).forEach((key) => {
+      if (
+        typeof rateCard[key] === 'object' &&
+        rateCard[key] !== null &&
+        ![
+          'preSettlement',
+          'postSettlement',
+          'debitFromLiabilityAccount',
+          'creditToTCSAccount',
+        ].includes(key)
+      ) {
+        mapAccountName(rateCard[key]);
+      }
+    });
   }
+
+  // protected getTransactionFeatureDescription(
+  //   featureCode: string | undefined
+  // ): string {
+  //   if (!featureCode) return '';
+  //   const feature = this.transactionFeatures.find(
+  //     (f) => f.transactionFeatureCode === featureCode
+  //   );
+  //   return feature?.transactionFeatureDescription || featureCode || '';
+  // }
 }

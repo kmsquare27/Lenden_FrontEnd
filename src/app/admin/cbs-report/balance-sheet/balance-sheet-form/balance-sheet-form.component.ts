@@ -10,12 +10,6 @@ import { IBalanceSheet } from '../../cbs-report-response.model';
 import { CbsReportService } from '../../cbs-report.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
-interface BalanceEntry {
-  glcode: string;
-  name: string;
-  balance: number;
-}
-
 @Component({
   selector: 'app-general-ledger-form',
   templateUrl: './balance-sheet-form.component.html',
@@ -52,15 +46,13 @@ export class BalanceSheetFormComponent implements OnInit {
 
   dataList: any = {};
   maxFromDate = new Date();
-  totalAssetExpense :number = 0;
+  totalAssetExpense: number = 0;
   income: any[] = [];
-  totalLiabilityIncome :number = 0;
+  totalLiabilityIncome: number = 0;
 
   constructor(
     public router: Router,
-    private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
-    private commonService: CommonService,
     private cbsReportService: CbsReportService,
     private datePipe: DatePipe
   ) {}
@@ -94,11 +86,13 @@ export class BalanceSheetFormComponent implements OnInit {
       'Balance Type',
       'GL Code',
       'Name',
+      'Type',
       'Balance',
       '',
       'Balance Type',
       'GL Code',
       'Name',
+      'Type',
       'Balance',
     ]);
 
@@ -106,11 +100,11 @@ export class BalanceSheetFormComponent implements OnInit {
 
     for (let i = 0; i < maxRows; i++) {
       const assetRow =
-        i < assetData.length ? assetData[i].row : ['', '', '', ''];
+        i < assetData.length ? assetData[i].row : ['', '', '', '', ''];
       // const expenseRow =
       //   i < expenseData.length ? expenseData[i].row : ['', '', '', ''];
       const liabilityRow =
-        i < liabilityData.length ? liabilityData[i].row : ['', '', '', ''];
+        i < liabilityData.length ? liabilityData[i].row : ['', '', '', '', ''];
       // const incomeRow =
       //   i < incomeData.length ? incomeData[i].row : ['', '', '', ''];
 
@@ -119,16 +113,27 @@ export class BalanceSheetFormComponent implements OnInit {
       const liabilityBalance = liabilityRow[3] ? Number(liabilityRow[3]) : null;
       // const incomeBalance = incomeRow[3] ? Number(incomeRow[3]) : null;
 
+      // Check if rows are headers and append (Header) to name
+      const isAssetHeader = assetRow[4] === 'Header';
+      const isLiabilityHeader = liabilityRow[4] === 'Header';
+
+      const assetName = assetRow[1] || '';
+      const liabilityName = liabilityRow[1] || '';
+      const assetAccountType = assetRow[4] || '';
+      const liabilityAccountType = liabilityRow[4] || '';
+
       excelData.push([
         assetRow[2] || '',
         assetRow[0] || '',
-        assetRow[1] || '',
+        assetName,
+        assetAccountType,
         assetBalance,
         '||', // Separator
         liabilityRow[2] || '',
         liabilityRow[0] || '',
-        liabilityRow[1] || '',
-        liabilityBalance
+        liabilityName,
+        liabilityAccountType,
+        liabilityBalance,
         // '||', // Separator
         // expenseRow[2] || '',
         // expenseRow[0] || '',
@@ -143,7 +148,8 @@ export class BalanceSheetFormComponent implements OnInit {
     }
 
     const totalAsset = assetData.reduce(
-      (sum: number, row: any) => sum + Number(row.row[3]),
+      (sum: number, row: any) =>
+        row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3]),
       0
     );
     // const totalExpense = expenseData.reduce(
@@ -151,7 +157,8 @@ export class BalanceSheetFormComponent implements OnInit {
     //   0
     // );
     const totalLiability = liabilityData.reduce(
-      (sum: number, row: any) => sum + Number(row.row[3]),
+      (sum: number, row: any) =>
+        row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3]),
       0
     );
     // const totalIncome = incomeData.reduce(
@@ -166,12 +173,14 @@ export class BalanceSheetFormComponent implements OnInit {
       'Asset Total',
       '',
       '',
+      '',
       totalAsset,
       '',
       'Liability Total',
       '',
       '',
-      totalLiability
+      '',
+      totalLiability,
       // '',
       // 'Expense Total',
       // '',
@@ -211,27 +220,29 @@ export class BalanceSheetFormComponent implements OnInit {
     const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
 
     const colWidths = [
-      { wch: 20 },
-      { wch: 15 },
-      { wch: 30 },
-      { wch: 15 },
-      { wch: 5 },
-      { wch: 20 },
-      { wch: 15 },
-      { wch: 30 },
-      { wch: 15 },
+      { wch: 20 }, // Balance Type
+      { wch: 15 }, // GL Code
+      { wch: 30 }, // Name
+      { wch: 15 }, // Type
+      { wch: 15 }, // Balance
+      { wch: 5 }, // Separator
+      { wch: 20 }, // Balance Type
+      { wch: 15 }, // GL Code
+      { wch: 30 }, // Name
+      { wch: 15 }, // Type
+      { wch: 15 }, // Balance
     ];
     ws['!cols'] = colWidths;
 
     const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
     for (let rowIdx = 1; rowIdx <= range.e.r; rowIdx++) {
-      const leftBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 3 });
+      const leftBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 4 });
       if (ws[leftBalanceCell]) {
         ws[leftBalanceCell].z = '#,##0.00';
         ws[leftBalanceCell].t = 'n';
       }
 
-      const rightBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 8 });
+      const rightBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 10 });
       if (ws[rightBalanceCell]) {
         ws[rightBalanceCell].z = '#,##0.00';
         ws[rightBalanceCell].t = 'n';
@@ -245,17 +256,17 @@ export class BalanceSheetFormComponent implements OnInit {
 
   initiateForm() {
     this.balanceSheetForm = new FormGroup({
-      endDate: new FormControl('', [Validators.required]),
+      toDate: new FormControl('', [Validators.required]),
     });
   }
 
   searchBalanceSheet() {
     this.balanceSheetForm?.patchValue({
-      endDate: this.formattedDate,
+      toDate: this.formattedDate,
     });
 
     this.cbsReportService
-      .getBalanceSheet(this.balanceSheetForm?.value)
+      .getFineractBalanceSheet(this.balanceSheetForm?.value)
       .subscribe({
         next: (res: any) => {
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
@@ -263,15 +274,12 @@ export class BalanceSheetFormComponent implements OnInit {
             this.data = res;
             this.getDataList();
             this.balanceSheetForm?.patchValue({
-              endDate: this.selecteddate,
+              toDate: this.selecteddate,
             });
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          console.log(err);
         },
       });
   }
@@ -308,7 +316,7 @@ export class BalanceSheetFormComponent implements OnInit {
     // this.income = this.data.data.income.data;
 
     this.totalAsset = this.assets.reduce(
-      (sum, item) => sum + Number(item.row[3]),
+      (sum, item) => (this.isHeaderRow(item) ? sum : sum + Number(item.row[3])),
       0
     );
     // this.totalExpense = this.expense.reduce(
@@ -316,7 +324,7 @@ export class BalanceSheetFormComponent implements OnInit {
     //   0
     // );
     this.totalLiability = this.liabilities.reduce(
-      (sum, item) => sum + Number(item.row[3]),
+      (sum, item) => (this.isHeaderRow(item) ? sum : sum + Number(item.row[3])),
       0
     );
     // this.totalIncome= this.income.reduce(
@@ -400,5 +408,10 @@ export class BalanceSheetFormComponent implements OnInit {
       firstCell === 'Liability Total' ||
       firstCell === 'Equity Total'
     );
+  }
+
+  isHeaderRow(rowData: any): boolean {
+    // Check if accounttype (index 4) is "Header"
+    return rowData.row[4] === 'Header';
   }
 }

@@ -237,6 +237,7 @@ export class SliderBannerFormComponent implements OnInit {
       linkedFeatureCode: ['', Validators.required],
       bannerUrl: [''],
       bannerOrder: ['', [Validators.required, this.bannerOrderValidator()]],
+      bgColorCode: ['', Validators.required],
       fileSource: new FormControl(null),
     });
   }
@@ -254,6 +255,7 @@ export class SliderBannerFormComponent implements OnInit {
       linkedFeatureCode: details?.linkedFeatureCode,
       bannerUrl: details?.bannerUrl,
       bannerOrder: details?.bannerOrder,
+      bgColorCode: details?.bgColorCode,
     });
   }
 
@@ -388,6 +390,7 @@ export class SliderBannerFormComponent implements OnInit {
       startDate: this.bannerDetails?.startDate,
       endDate: this.bannerDetails?.endDate,
       bannerOrder: this.bannerDetails?.bannerOrder,
+      bgColorCode: this.bannerDetails?.bgColorCode,
     };
 
     this.updatedData = {
@@ -406,6 +409,7 @@ export class SliderBannerFormComponent implements OnInit {
       startDate: this.bannerForm?.value.startDate,
       endDate: this.bannerForm?.value.endDate,
       bannerOrder: this.bannerForm?.value.bannerOrder,
+      bgColorCode: this.bannerForm?.value.bgColorCode,
     };
     delete this.updatedData.id;
     if (this.updatedData.bannerUrl === '') delete this.updatedData.bannerUrl;

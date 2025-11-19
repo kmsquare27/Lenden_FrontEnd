@@ -43,8 +43,11 @@
             <th>Content</th>
             <th>Provider</th>
             <th>Status</th>
+            <th>Triggered By</th>
+            <th>Transaction Reference</th>
             <th>Request Time</th>
             <th>Delivery Time</th>
+            <th>Actions</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-i="rowIndex" let-sms>
@@ -63,6 +66,8 @@
                 {{ sms.status }}
               </span>
             </td>
+            <td>{{ sms.triggeredBy || "-" }}</td>
+            <td>{{ sms.transactionReferenceNo || "-" }}</td>
             <td>
               {{ sms.requestTime | date : "MMM d, y" : "Asia/Dhaka" }}
               <small class="text-muted d-block">
@@ -75,11 +80,25 @@
                 {{ sms.deliveryTime | date : "h:mm a" : "Asia/Dhaka" }}
               </small>
             </td>
+            <td class="text-center">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-refresh"
+        label="Resend"
+        class="p-button-sm p-button-outlined p-button-primary"
+        (click)="onResendClick(sms)"
+        [disabled]="resendLoading || !sms.transactionFeatureCode"
+        [loading]="resendLoading"
+        [pTooltip]="!sms.transactionFeatureCode ? 'Cannot resend: This OTP SMS' : 'Resend SMS'"
+        tooltipPosition="left"
+      ></button>
+    </td>
           </tr>
         </ng-template>
         <ng-template pTemplate="emptymessage">
           <tr>
-            <td colspan="7" class="text-center p-4">
+            <td colspan="12" class="text-center p-4">
               {{
                 smsHistoryList.length === 0
                   ? "No SMS history found"
@@ -105,6 +124,18 @@
             id="phoneNumber"
             type="text"
             [(ngModel)]="queryModel.recipientPhoneNumber"
+            styleClass="w-100"
+          />
+        </div>
+
+        <div class="form-group col-12">
+          <label for="transactionRefNo">Transaction Reference Number</label>
+          <input
+            pInputText
+            placeholder="Transaction Reference Number"
+            id="transactionRefNo"
+            type="text"
+            [(ngModel)]="queryModel.transactionRefNo"
             styleClass="w-100"
           />
         </div>
@@ -246,6 +277,44 @@
       icon="pi pi-check"
       class="p-button-success"
       (click)="confirmDownload()"
+    ></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Resend Confirmation Modal -->
+<p-dialog
+  header="Confirm Resend SMS"
+  [modal]="true"
+  [(visible)]="showResendConfirmModal"
+  [style]="{ width: '400px' }"
+>
+  <div class="confirmation-content">
+    <p><i class="pi pi-exclamation-triangle" style="font-size: 2rem; color: #ff9800;"></i></p>
+    <p class="mt-3">
+      Are you sure you want to resend this SMS?
+    </p>
+    <p class="text-muted mt-2" style="font-size: 0.9rem;">
+      Recipient: <strong>{{ selectedSmsForResend?.recipientPhoneNumber }}</strong>
+    </p>
+  </div>
+  <ng-template pTemplate="footer">
+    <button
+      pButton
+      type="button"
+      label="Cancel"
+      icon="pi pi-times"
+      class="p-button-text"
+      (click)="cancelResend()"
+      [disabled]="resendLoading"
+    ></button>
+    <button
+      pButton
+      type="button"
+      label="Confirm"
+      icon="pi pi-check"
+      class="p-button-warning"
+      (click)="confirmResend()"
+      [loading]="resendLoading"
     ></button>
   </ng-template>
 </p-dialog>
